@@ -1069,7 +1069,9 @@ JOIN_MIN_HANDLE = 12
 JOIN_MIN_LINE = 40
 
 
-def true_joins(font, names, max_deg=None):
+def true_joins(font, names, max_deg=None, least_bend=False):
+    """least_bend (0.86, pass E): the handle's whole-unit point is the one round its place on the straight's line
+    that bends least (`_on_line`), not the nearest; used after a rule moves a straight (hair.diagonals)."""
     max_deg = max_deg or JOIN_MAX_DEG
     done = []
     for name in names:
@@ -1096,6 +1098,8 @@ def true_joins(font, names, max_deg=None):
                     if not 0.6 <= ang <= max_deg:
                         continue
                     x, y = round(N.x + lx / ll * hl), round(N.y + ly / ll * hl)
+                    if least_bend:
+                        x, y = _on_line((N.x, N.y), (N.x + lx, N.y + ly), (N.x + lx / ll * hl, N.y + ly / ll * hl))
                     now = abs(math.degrees(math.atan2(lx * (y - N.y) - ly * (x - N.x), lx * (x - N.x) + ly * (y - N.y))))
                     if now < ang - 0.3:
                         h.x, h.y = x, y
@@ -1159,12 +1163,18 @@ def _cut_point(a, b, c, d):
         f = lambda t: _d1(a, b, c, d, t)[axis]
         for i in range(2, N - 2):
             t0, t1 = i / N, (i + 1) / N
+            # (0.86 pass E tried a root exactly on a sample too, f(t0) zero (′ ″, the case dieresis below's dot, ꝉ's
+            # tilde: whole-unit handles put their extremes at t 0.2 and 0.5, where no sign change is seen). The nodes
+            # built in the Regular, but the masters then drew ′ ″ 20 to 108 units differently and placed the dot
+            # below 15 to 34 units away: withdrawn, the four held)
             if f(t0) * f(t1) < 0:
                 t = _root(f, t0, t1)
-                u = 1 - t
-                v = u ** 3 * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t ** 3 * d[axis]
-                if min(abs(v - a[axis]), abs(v - d[axis])) >= NODE_MIN_PAST:
-                    return ("xy"[axis], t)
+            else:
+                continue
+            u = 1 - t
+            v = u ** 3 * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t ** 3 * d[axis]
+            if min(abs(v - a[axis]), abs(v - d[axis])) >= NODE_MIN_PAST:
+                return ("xy"[axis], t)
     k = lambda t: _curv(a, b, c, d, t)
     ks = [k(i / N) for i in range(1, N)]
     for i in range(1, len(ks)):
@@ -1369,9 +1379,11 @@ def five_bowl(font):
 # the swash of the ct and st ligatures 8.2, the cent sign 7.5), both turn onto their shared direction (the mean,
 # weighted by length), lengths kept, on the whole units that bend least. Handles under CURVE_MIN_HANDLE are fillets.
 CURVE_MIN_HANDLE = 8
+CURVE_MIN_SHORT = 4          # 0.86 (pass E): a shorter handle than this has no direction to turn on whole units (one
+#                              unit is 14 degrees or more of it): pathlint's 0.5-unit test is met by rounding alone
 
 
-def true_curves(font, names, max_deg=4.5):
+def true_curves(font, names, max_deg=4.5, short=False):
     done = []
     for name in names:
         for c in font[name].contours:
@@ -1383,7 +1395,15 @@ def true_curves(font, names, max_deg=4.5):
                     continue
                 v1, v2 = (N.x - a.x, N.y - a.y), (b.x - N.x, b.y - N.y)
                 l1, l2 = math.hypot(*v1), math.hypot(*v2)
-                if min(l1, l2) < CURVE_MIN_HANDLE:
+                # 0.86 (pass E, fixlist 6.15), `short`: for the signs drawn from strokes (¶, the asterisk's arms),
+                # whose smooth nodes are all meant smooth, a curve running into a round end (one handle 6.7 to 7.8 long,
+                # the other 11 to 14) is trued too, the short handle turning onto the shared line. Not on the letters:
+                # their short-handled curve-to-curve nodes are the barbs' notches (C G S s, and Cbar ¢ € built on
+                # them) and t's and z's soft corners, meant corners (fixlist 6.13)
+                if short:
+                    if max(l1, l2) < CURVE_MIN_HANDLE or min(l1, l2) < CURVE_MIN_SHORT or not N.smooth:
+                        continue
+                elif min(l1, l2) < CURVE_MIN_HANDLE:
                     continue
                 ang = abs(math.degrees(math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1])))
                 if not 0.6 <= ang <= max_deg:
@@ -1407,6 +1427,103 @@ def true_curves(font, names, max_deg=4.5):
                     (a.x, a.y), (b.x, b.y) = best[1], best[2]
                     N.smooth = True
                     done.append(f"{name} ({N.x},{N.y}) {ang:.1f}>{best[0][0]:.1f}")
+    return done
+
+
+# Handles inside their triangle (0.86, pass E, fixlist 6.16; the Bezier rule "never past the handles' meeting
+# point"). A rule that moves a node and not the handle that leaves the curve's other node pushes that handle past
+# where the two handles' lines meet: clean.lighten moved the hooked capitals' curl 2 units in and left the level
+# handle on the old line (Ɓ Ɗ Ƕ Ƥ Ƭ, with no node at the curl's extreme), the R's bowl width moved its leg's
+# handle past (and a 0.28-unit rise over the counter's floor). Each such handle is shortened along its own line to
+# the meeting point (the whole unit on its line nearest it, `_on_line`, short of it), so the node's direction stays.
+# Kept only where the outline moves under INSIDE_MOVE, the curve takes no inflection, the glyph no extreme without a
+# node, and curvecheck no fault. Not on what the owner holds or the record leaves open (INSIDE_SKIP).
+INSIDE_MOVE = 1.5            # the fixlist's limit for a fine-tune of this kind (units, largest outline displacement)
+INSIDE_SKIP = {"germandbls", "s_t", "s_p", "Q", "Qhooktail", "g", "gstroke", "g.ss02", "uni0261", "ampersand",
+               "six", "nine", "partialdiff", "sixsuperior", "ninesuperior", "sixinferior", "nineinferior",
+               "six.tf", "nine.tf",
+               # withdrawn after the full build: the masters carry the shortened handle much further (Light æ 3.6,
+               # Bold ꞌ 4.8, Bold Ɲ 2.2 units of outline) and a's 1.5 in the Regular is the most of this pass
+               "a", "ae", "saltillo", "Nhookleft",
+               # the drawn hooks with a ball (fixlist 6.18, not this pass)
+               "florin", "Tretroflexhook", "Rtail", "glottalstop", "Glottalstopsmall", "glottalstopreversed", "Fhook",
+               "Oopen", "Whook", "whook", "yhook", "Yhook", "esh", "Chook", "Khook", "chook", "rtail", "Eopen"}
+
+
+def _bez(p0, c1, c2, p3, t):
+    u = 1 - t
+    return (u ** 3 * p0[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t ** 3 * p3[0],
+            u ** 3 * p0[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t ** 3 * p3[1])
+
+
+def _meet(p0, c1, c2, p3):
+    """(s, t): p0 + s (c1 - p0) and p3 + t (c2 - p3) at the handles' meeting point, or None."""
+    d1, d2 = (c1[0] - p0[0], c1[1] - p0[1]), (c2[0] - p3[0], c2[1] - p3[1])
+    den = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(den) < 1e-9 or d1 == (0, 0) or d2 == (0, 0):
+        return None
+    w = (p3[0] - p0[0], p3[1] - p0[1])
+    return (w[0] * d2[1] - w[1] * d2[0]) / den, (w[0] * d1[1] - w[1] * d1[0]) / den
+
+
+def _past(seg):
+    m = _meet(*seg)
+    return bool(m) and m[0] > 0 and m[1] > 0 and (m[0] < 1 or m[1] < 1)
+
+
+def _seg_move(a, b, k=64):
+    """Largest distance from curve b's samples to curve a (sampled densely)."""
+    A = [_bez(*a, i / (4 * k)) for i in range(4 * k + 1)]
+    return max(min(math.dist(_bez(*b, j / k), q) for q in A) for j in range(k + 1))
+
+
+def _seg_faults(seg):
+    import pathlint as PL
+    return PL.inflections(*seg) + len(PL.interior_extremes(*seg))
+
+
+def inside_triangle(font, names):
+    import curvecheck as K
+    done = []
+    for name in names:
+        if name in INSIDE_SKIP or name not in font or not font[name].contours:
+            continue
+        g = font[name]
+        k0 = len(K.report(name, [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours], (-3000, 3000))[0])
+        for c in g.contours:
+            P, n = c.points, len(c.points)
+            for i in range(n):
+                q0, h1, h2, q3 = P[i], P[(i + 1) % n], P[(i + 2) % n], P[(i + 3) % n]
+                if not (q0.type and h1.type is None and h2.type is None and q3.type == "curve"):
+                    continue
+                seg = tuple((q.x, q.y) for q in (q0, h1, h2, q3))
+                if not _past(seg):
+                    continue
+                s_, t_ = _meet(*seg)
+                p0, c1, c2, p3 = seg
+                best = None
+                for f in (1.0, 0.97, 0.94, 0.9):
+                    n1, n2 = c1, c2
+                    if s_ < 1:
+                        n1 = _on_line(p0, c1, (p0[0] + (c1[0] - p0[0]) * s_ * f, p0[1] + (c1[1] - p0[1]) * s_ * f))
+                    if t_ < 1:
+                        n2 = _on_line(p3, c2, (p3[0] + (c2[0] - p3[0]) * t_ * f, p3[1] + (c2[1] - p3[1]) * t_ * f))
+                    new = (p0, n1, n2, p3)
+                    if _past(new) or _seg_faults(new) > _seg_faults(seg):
+                        continue
+                    mv = max(_seg_move(seg, new), _seg_move(new, seg))
+                    if mv <= INSIDE_MOVE:
+                        best = (new, mv)
+                        break
+                if best is None:
+                    continue
+                old = ((h1.x, h1.y), (h2.x, h2.y))
+                (h1.x, h1.y), (h2.x, h2.y) = best[0][1], best[0][2]
+                k1 = len(K.report(name, [[(p.x, p.y, p.type, p.smooth) for p in c_.points] for c_ in g.contours], (-3000, 3000))[0])
+                if k1 > k0:
+                    (h1.x, h1.y), (h2.x, h2.y) = old
+                    continue
+                done.append(f"{name} ({q3.x},{q3.y}) {old} > {best[0][1:3]} moved {best[1]:.2f}")
     return done
 
 

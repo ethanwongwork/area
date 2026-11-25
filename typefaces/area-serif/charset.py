@@ -500,7 +500,10 @@ def thorns(font, m):
     st = _stem_x(p, 300)
     p_noflag = op(p, rect(-100, 300, st[0], 1000), pathops.PathOp.DIFFERENCE)
     bs = _stem_x(b, 300)
-    b_top = op(b, rect(-100, 300, bs[1] + 0.5, 1000), pathops.PathOp.INTERSECTION)
+    # 0.86 (pass E, fixlist 6.15): the ascender is cut on b's stem edge itself. Half a unit past it (to 0.86 pass D)
+    # the cut ran into b's counter curve, which leaves the edge at 300: the union split p's counter at y 317, a
+    # 17-unit straight piece and a bend of 3.3 degrees on whole units. On the edge the counter is p's, point for point
+    b_top = op(b, rect(-100, 300, bs[1], 1000), pathops.PathOp.INTERSECTION)
     put(font, "thorn", union(p_noflag, moved(b_top, st[0] - bs[0])), font["p"].width)
     P = gp(font, "P")
     I = gp(font, "I")

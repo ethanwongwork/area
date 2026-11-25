@@ -1004,6 +1004,7 @@ def smooth_curve(P, i0, max_change=0.35):
     """One cubic (from on-curve i0) with a flat place or an inflection inside it (curvecheck): its two handle lengths,
     least change, until it has neither and its end nodes read no worse than before (or under 1.25)."""
     import curvecheck as K
+    import clean as CLEAN
     n = len(P)
     i1 = (i0 + 3) % n
 
@@ -1023,8 +1024,10 @@ def smooth_curve(P, i0, max_change=0.35):
         for s2 in steps:
             Q = list(P)
             for h, nd, s in (((i0 + 1) % n, i0, s1), ((i0 + 2) % n, i1, s2)):
-                Q[h] = (round(P[nd][0] + (P[h][0] - P[nd][0]) * (1 + s)), round(P[nd][1] + (P[h][1] - P[nd][1]) * (1 + s)),
-                        None, False)
+                # 0.86 (pass E, fixlist 6.9): the whole unit on the handle's own line (`clean._on_line`), so a smooth
+                # end keeps its handles on one line (rounded alone, r's (326, 447) bent 2.7 degrees)
+                Q[h] = CLEAN._on_line(P[nd][:2], P[h][:2], (P[nd][0] + (P[h][0] - P[nd][0]) * (1 + s),
+                                                             P[nd][1] + (P[h][1] - P[nd][1]) * (1 + s))) + (None, False)
             if faults(Q) or any(ratio(Q, i) > r0[i] + 1e-6 for i in (i0, i1)):
                 continue
             c = abs(s1) + abs(s2)
@@ -1098,6 +1101,11 @@ def r_branch(font, names=("r", "rstroke")):
             return next((x[5] for x in K.nodes(Q, (-3000, 3000)) if x[0] == s and x[5]), 1.0)
         r_top = top_ratio(P)
         best = None
+        import clean as CLEAN                    # 0.86 (pass E, fixlist 6.9): a handle at a smooth node takes the whole
+        #                                          unit on its own line (`clean._on_line`), not the nearest: rounded alone,
+        #                                          the crotch curve's handle at (326, 447) bent the node 2.7 degrees
+        def along(node, u, L):
+            return CLEAN._on_line(node, (node[0] + u[0] * 100, node[1] + u[1] * 100), (node[0] + u[0] * L, node[1] + u[1] * L))
         ht = (s + 1) % n                         # the outer curve's handle at the arm's top
         Lt = math.dist(P[s][:2], P[ht][:2])
         ut = _unit((P[ht][0] - P[s][0], P[ht][1] - P[s][1]))
@@ -1106,12 +1114,12 @@ def r_branch(font, names=("r", "rstroke")):
             for a in range(int(L1), int(L1) + 40, 3):
                 for b in range(int(L2) - 20, int(L2) + 6, 2):
                     Q = list(P)
-                    Q[ht] = (round(P[s][0] + ut[0] * e), round(P[s][1] + ut[1] * e), None, False)
+                    Q[ht] = along(P[s], ut, e) + (None, False)
                     Q[o] = (P[o][0], P[o][1] + dy, P[o][2], P[o][3])
                     ho = (o - 1) % n                 # its handle with it: the branch leaves by (53, 64) (parts.check)
                     Q[ho] = (P[ho][0], P[ho][1] + dy, None, False)
                     Q[h1] = (round(P[c][0] + u1[0] * a), round(P[c][1] + u1[1] * a), None, False)
-                    Q[h2] = (round(P[top][0] + u2[0] * b), round(P[top][1] + u2[1] * b), None, False)
+                    Q[h2] = along(P[top], u2, b) + (None, False)
                     if _neck(Q, c, s) < want - 0.5 or top_ratio(Q) > r_top + 1e-6:
                         continue
                     seg = ("C", tuple(Q[(c + d) % n][:2] for d in range(4)))

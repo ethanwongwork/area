@@ -719,6 +719,8 @@ def diagonals(font):
             BAL._diag_edges = orig
         log.append(f"{name}{'+' if sign > 0 else '-'}[{lo},{hi}] {r[0]}>{r[1]}" if r else f"{name}{sign:+d}[{lo},{hi}]: none")
     log.append(z_arms(font))
+    import clean as CLEAN                 # 0.86 (pass E, fixlist 6.15): a moved diagonal's brackets back on its line
+    log.append(CLEAN.true_joins(font, sorted({d[0] for d in DIAG_HALVES if d[0] in font}), least_bend=True))   # (K's leg 1.2 degrees)
     import parts as PARTS                 # 0.86 (pass A): w's strokes moved again, its vertices' flats with them (the
     keep = PARTS.VERTICES                 # bottom right read 35 against 33 in parts.check): w's vertices once more
     try:

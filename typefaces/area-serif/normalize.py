@@ -1291,6 +1291,8 @@ def normalize(font):
     if stars:                                         # a turned arm takes a node at each of its own extremes
         CLEAN.add_nodes(font, stars)
         CLEAN.true_curves(font, stars, max_deg=9)
+        CLEAN.true_curves(font, [n for n in stars if not n.startswith("dagger")], max_deg=9, short=True)
+        #                   0.86 (pass E, 6.15): the arms' ends too; not † ‡ (row 4.6, their arms' ends open with the owner)
     print(f"arms: {len(signs)} signs drawn from one half or one arm", sorted(signs))
     CHARSET.turned_pairs(font)                        # 0.74: after the node rules, the turned glyphs once more
     CHARSET.mirrors(font)
@@ -1318,6 +1320,7 @@ def normalize(font):
     print("symbols: section", SYMBOLS.section_joins(font))   # 0.84 (pass 3, owner item 2): § joins, no points
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
+    print("clean: handles inside their triangle", CLEAN.inside_triangle(font, [g.name for g in font if g.contours]))   # 0.86 (pass E, fixlist 6.16)
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

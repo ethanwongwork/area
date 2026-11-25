@@ -271,7 +271,10 @@ def small_caps_signs(font):
 
 def run_signs(font):
     """After the charset (° is built there; ™ ℠ read the finished capitals)."""
-    return small_caps_signs(font) + [degree(font), pilcrow(font)]
+    out = small_caps_signs(font) + [degree(font), pilcrow(font)]
+    import clean as CLEAN                    # 0.86 (pass E, fixlist 6.15): ¶'s foot into its round end on one line
+    out.append(CLEAN.true_curves(font, ["paragraph"], max_deg=9, short=True))
+    return out
 
 
 # The struck letters' strokes (the owner: one value for capitals and lowercase, they read 56, 57 and 59 to 60; the

@@ -208,6 +208,46 @@ def _stem_sides(L, S0, S, min_len=100):
     return [[tuple(q) for q in P] for P in S]
 
 
+def _level_sides(L, S0, S, min_len=40):
+    """0.86 (pass E, fixlist 6.15): level straight edges of the source letter L (R's and P's counter top and floor,
+    the closing stroke) stay level in the emboldened S, as `_stem_sides` keeps the stems upright: both ends at their
+    mean y, their handles with them. embolden moves a straight's two ends along two different
+    normals (a smooth end along the curve's, a corner along its mitre), so the R's counter top tilted 2 units."""
+    S = [[list(q) for q in P] for P in S]
+    for ci, P in enumerate(L):
+        n = len(P)
+        for i in range(n):
+            a, b = P[i - 1], P[i]
+            if not (b[2] == "line" and a[2] and a[1] == b[1] and abs(b[0] - a[0]) >= min_len):
+                continue
+            ends = [(i - 1) % n, i]
+            Y = (S[ci][ends[0]][1] + S[ci][ends[1]][1]) / 2       # the mean: each end moves half the tilt
+            for j in ends:
+                d = Y - S[ci][j][1]
+                if abs(d) < 1e-9:
+                    continue
+                S[ci][j][1] = Y
+                for h in ((j - 1) % n, (j + 1) % n):
+                    if S[ci][h][2] is None:
+                        S[ci][h][1] += d
+    return [[tuple(q) for q in P] for P in S]
+
+
+def _true_nodes(S):
+    """0.86 (pass E, fixlist 6.15): the scaled and rounded letter's smooth nodes on one line again, by the face's own
+    rules on whole units (`clean.true_curves`, `clean.true_joins`): rounding each scaled point alone bent ® and ℗'s
+    smooth nodes 1.1 to 3.7 degrees (1.0 to 2.0 units off the line)."""
+    import clean as CLEAN
+    from ufoLib2.objects import Glyph, Contour, Point
+    g = Glyph("_letter")
+    for P in S:
+        g.contours.append(Contour(points=[Point(q[0], q[1], q[2], bool(q[3])) for q in P]))
+    tmp = {"_letter": g}
+    CLEAN.true_curves(tmp, ["_letter"], max_deg=9)
+    CLEAN.true_joins(tmp, ["_letter"], max_deg=9, least_bend=True)
+    return [[(p.x, p.y, p.type, p.smooth) + tuple(q[4:]) for p, q in zip(c.points, P)] for c, P in zip(g.contours, S)]
+
+
 def construct(R, kind, R0=None):
     stem = R["stem"]
     side = _interp(SIDE, stem) * stem
@@ -252,10 +292,13 @@ def construct(R, kind, R0=None):
             S = AT.embolden(S0, ex, ey)
     if kind in LETTER_STEMS:
         S = _stem_sides(L, S0, S)
+        S = _level_sides(L, S0, S)
     bx0, by0, bx1, by1 = _box(S)
     tx = (cx0 + cx1) / 2 + ox * cw - (bx0 + bx1) / 2
     ty = (cy0 + cy1) / 2 + oy * chh - (by0 + by1) / 2
     S = [[(round(q[0] + tx), round(q[1] + ty)) + tuple(q[2:]) for q in P] for P in S]
+    if kind in LETTER_STEMS:
+        S = _true_nodes(S)
     got_thick, got_thin, _b = letter_reading(S, kind)
     info = {"side": side, "top": top, "k": k, "thick": got_thick, "thin": got_thin, "dx": ex, "dy": ey,
             "want": (want_thick, want_thin)}
