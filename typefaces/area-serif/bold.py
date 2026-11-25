@@ -3290,7 +3290,13 @@ def glyph_bold(g, v):
 # adds beside them (its stem gains 62 where theirs gain 75). Every other glyph takes the letters' mean.
 BEARING_SCALE = 62 / 75
 BEARING_REST = -5.9                        # the mean of the lowercase's -6.0 and the capitals' -5.7
-SPACE = 0.98                               # the word space, Bold over Regular: Georgia Pro 1.05, Serrif 0.91
+# The word space, Bold over Regular. 0.76 took the references' mean, 0.98 (Georgia Pro 1.05, Serrif 0.91: they move
+# opposite ways; bold-master-plan.md records the number, no decision that the space should narrow), and ran it to
+# every space, the fixed ones too, and backwards to the Light (space 252 / 250 / 245, em space 1007 / 1000 / 980).
+# 0.87 (W1): the references disagree, so no law is taken from them (Crimson Pro widens its space 192 > 198 from 400
+# to 800, Georgia Pro 1.05, Serrif 0.91); the word space and nbspace stay the Regular's 250 in every master. The
+# fixed spaces are set by their definitions (fixed_advances, charset.SPACES).
+SPACE = 1.0
 _CHARS = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
           "eight": "8", "nine": "9", "period": ".", "comma": ",", "hyphen": "-", "quotesingle": "'", "colon": ":",
           "semicolon": ";", "exclam": "!", "question": "?", "endash": "\u2013", "emdash": "\u2014", "quotedbl": '"',
@@ -3340,6 +3346,35 @@ def bearing_change(name, v):
                                           d[1] * BEARING_SCALE * (v["f"] - fl) / share if share else 0))
             return lb[ch][0] + share * tb[0], lb[ch][1] + share * tb[1]
     return d[0] * BEARING_SCALE * v["f"], d[1] * BEARING_SCALE * v["f"]
+
+
+def _measured(name, v):
+    """True when bearing_change reads this glyph's own character's measured change (bold_bearings.json towards the
+    Bold, light_bearings.json towards the Light), False when it takes the letters' mean (BEARING_REST)."""
+    bearing_change(name, v)                                    # loads _BEARINGS
+    ch = name if len(name) == 1 else _CHARS.get(name)
+    return ch in _BEARINGS or (v["f"] < 0 and ch in light_bearings())
+
+
+# 0.87 (W1): an advance never runs against the axis. BEARING_REST is the letters' mean change, read on letters whose
+# ink grows with their stems (n gains 62 at the Bold); a glyph that takes it without being measured and whose ink box
+# its own rule holds (an arrow, a geometric shape, @, the daggers, the macron, the underscore: 0.86 Bold ink = Regular
+# ink) lost 2 x 4.9 at the Bold and gained 2 x 1.8 at the Light, so 71 advances ran backwards (arrowright 821 / 817 /
+# 807). The references keep such signs at one advance along the axis (Crimson Pro 200 to 900: arrows 512, macron 600,
+# en and em dash 500 / 1000; measured with tools/refadv.py) and none runs backwards. So for an unmeasured glyph the two
+# sides together change at most by as much as its ink loses (towards the Bold) or gains (towards the Light): where
+# the letters' mean would take more, the glyph keeps the Regular's advance, its ink standing by the Regular's sides
+# plus half its own ink change each. Measured characters (bold_bearings.json, light_bearings.json) keep their change.
+def side_change(name, v, r0, r1, b0, b1, width):
+    """(left change, right change, advance or None) for a glyph whose Regular zone edges are r0, r1 (advance `width`)
+    and whose master zone edges are b0, b1. The advance is given only where the rule above holds it at the Regular's."""
+    dl, dr = bearing_change(name, v)
+    if v["f"] == 0 or _measured(name, v):
+        return dl, dr, None
+    gain = (b1 - b0) - (r1 - r0)
+    if (v["f"] > 0 and gain + dl + dr < 0) or (v["f"] < 0 and gain + dl + dr > 0):
+        return -gain / 2, -gain / 2, width
+    return dl, dr, None
 
 
 # The Light's side bearings (0.81). 0.80 ran the Bold's measured change backwards (bold_bearings.json times
@@ -3454,9 +3489,10 @@ def check_light_bearings(reg, light, stem=LIGHT_STEM):
     Returns the misses [(glyph, side, want, got)]."""
     bad = []
     v = vector(stem)                                           # 0.82: the Thin's too (stem 32)
+    fixed = fixed_widths(reg)                                  # 0.87 (W1): the dashes take their fixed advance instead
     for g in reg:
         ch = g.name if len(g.name) == 1 else _CHARS.get(g.name)
-        if ch not in light_bearings() or not g.contours or g.components or g.name not in light:
+        if ch not in light_bearings() or not g.contours or g.components or g.name not in light or g.name in fixed:
             continue
         r0, r1 = _zone_edges(glyph_contours(g), g.name)
         b0, b1 = _zone_edges(glyph_contours(light[g.name]), g.name)
@@ -3998,10 +4034,10 @@ def construction_signs(reg, font, v, law, resided=None, reports=None):
         if g.width:                                            # sides: the Regular's plus the measured change
             r0, r1 = _zone_edges(R, g.name)
             b0, b1 = _zone_edges(out, g.name)
-            dl, dr = bearing_change(g.name, v)
+            dl, dr, held = side_change(g.name, v, r0, r1, b0, b1, g.width)   # 0.87 (W1): never against the axis
             shift = round(r0 + dl - b0)
             out = [[(q[0] + shift,) + tuple(q[1:]) for q in P] for P in out]
-            font[g.name].width = round(b1 + shift + (g.width - r1) + dr)
+            font[g.name].width = held or round(b1 + shift + (g.width - r1) + dr)
         for c, P in zip(font[g.name].contours, out):
             c.points = [Point(x, y, t_, smooth=sm) for x, y, t_, sm in P]
         done.append(f"{g.name} x{s:.3f}")
@@ -4086,10 +4122,10 @@ def bold_font(reg, stem=STEM, **over):
             rc = glyph_contours(g)
             r0, r1 = _zone_edges(rc, g.name)
             b0, b1 = _zone_edges(out, g.name)
-            dl, dr = bearing_change(g.name, v)
+            dl, dr, held = side_change(g.name, v, r0, r1, b0, b1, g.width)   # 0.87 (W1): never against the axis
             shift = round(r0 + dl - b0)
             out = [[(x + shift, y, t, s_) for x, y, t, s_ in P] for P in out]
-            w = round(b1 + shift + (g.width - r1) + dr)
+            w = held or round(b1 + shift + (g.width - r1) + dr)
             for key in ("X",):
                 if rep.get(key):
                     rep[key] = {k: x + shift for k, x in rep[key].items()}
@@ -4147,6 +4183,7 @@ def bold_font(reg, stem=STEM, **over):
             if name in done or any(c.baseGlyph not in done and reg[c.baseGlyph].components for c in g.components):
                 continue
             placed, adv_r, adv_b = [], 0, 0                    # [(glyph, regular offset, bold offset)]
+            n_parts, spaced_mark = 0, None                      # 0.87 (W1): spacing parts so far; a lone mark's advance
             for c, nc in zip(g.components, ng.components):
                 t = c.transformation
                 ox, oy = t[4], t[5]
@@ -4167,6 +4204,19 @@ def bold_font(reg, stem=STEM, **over):
                             break
                     if nox is None and placed and abs(ox - adv_r) <= 40 and abs(oy) <= 40 and not is_mark(reg[m]):
                         nox, noy = adv_b + round((ox - adv_r) * v["bearing"]), oy   # set after the one before it (a digraph)
+                    if nox is None and not placed and g.width and not g.contours and len(g.components) == 1 \
+                            and not reg[m].width and is_mark(reg[m]):
+                        # 0.87 (W1): a spacing form that is one mark alone (cedilla.case, ogonek.case) is spaced as a
+                        # drawn glyph: the Regular's sides plus the change (side_change), the mark placed to stand by
+                        # them. Its advance was the Regular's times v["bearing"] (the rule for a remainder after a
+                        # spacing part), with no spacing part before it: cedilla.case 229 / 213 / 170 while its ink
+                        # grew 195 / 225 / 333 and stood 51 out of its box at the Bold
+                        rb, mb_ = reg[m].getBounds(reg), font[m].getBounds(font)
+                        if rb and mb_:
+                            r0_, r1_ = ox + rb.xMin, ox + rb.xMax
+                            dl_, dr_, held_ = side_change(name, v, r0_, r1_, mb_.xMin, mb_.xMax, g.width)
+                            nox, noy = round(r0_ + dl_ - mb_.xMin), oy
+                            spaced_mark = held_ or round(nox + mb_.xMax + (g.width - r1_) + dr_)
                     if nox is None and not placed:
                         nox, noy = ox, oy                      # the base
                         if ox or oy:
@@ -4204,11 +4254,17 @@ def bold_font(reg, stem=STEM, **over):
                 placed.append((m, (ox, oy), (nox, noy)))
                 if reg[m].width and not is_mark(reg[m]):       # a mark has no advance of its own in a composite
                     adv_r, adv_b = ox + reg[m].width, nox + font[m].width
+                    n_parts += 1
             if not g.contours:                                 # advance: the base's, or the run of its parts
                 base = g.components[0].baseGlyph
-                if g.width == reg[base].width:
+                if spaced_mark is not None:                    # 0.87 (W1): a lone mark spaced as a drawn glyph
+                    ng.width = spaced_mark
+                elif g.width == reg[base].width:
                     ng.width = font[base].width
-                elif abs(g.width - adv_r) <= 40:
+                elif abs(g.width - adv_r) <= 40 or n_parts >= 2:
+                    # 0.87 (W1): a digraph (two spacing parts or more) is always the run of its parts: lj.ss04 (its j set
+                    # 61 inside l.ss04's advance, its advance 61 past the j's) took l.ss04's advance plus 265 x
+                    # v["bearing"], 622 / 615 / 597, its j's right side 174 / 138 / 42
                     ng.width = adv_b + round((g.width - adv_r) * v["bearing"])
                 else:
                     ng.width = round(font[base].width + (g.width - reg[base].width) * v["bearing"])
@@ -4553,7 +4609,7 @@ def bold_font(reg, stem=STEM, **over):
         r0, r1 = _zone_edges(glyph_contours(g), name)
         cs = glyph_contours(font[name])
         b0, b1 = _zone_edges(cs, name)
-        dl, dr = bearing_change(name, v)
+        dl, dr, held = side_change(name, v, r0, r1, b0, b1, g.width)        # 0.87 (W1): never against the axis
         shift = round(r0 + dl - b0)
         if shift:
             for c in font[name].contours:
@@ -4561,7 +4617,7 @@ def bold_font(reg, stem=STEM, **over):
                     q.x += shift
             for an in font[name].anchors:
                 an.x += shift
-        font[name].width = round(b1 + shift + (g.width - r1) + dr)
+        font[name].width = held or round(b1 + shift + (g.width - r1) + dr)
     for g in reg:                                              # owner round 8: a composite on a Z whose bar ends
         if g.components and not g.contours and g.name in font:  # moved takes its letter's advance again, as the
             b_ = g.components[0].baseGlyph                     # composites pass gave it before (Ž on Z)
@@ -4893,9 +4949,9 @@ def bold_font(reg, stem=STEM, **over):
     def _amp_sides(R_c, cs, name_="ampersand"):
         r0, r1 = _zone_edges(R_c, name_)
         b0, b1 = _zone_edges(cs, name_)
-        dl, dr = bearing_change(name_, v)
+        dl, dr, held_ = side_change(name_, v, r0, r1, b0, b1, reg[name_].width)   # 0.87 (W1)
         shift_ = round(r0 + dl - b0)
-        return shift_, round(b1 + shift_ + (reg[name_].width - r1) + dr)
+        return shift_, held_ or round(b1 + shift_ + (reg[name_].width - r1) + dr)
     # owner round 8 (0.82, item 11): the division sign's dots take the sign law (the minus's, 1 + (SIGN - 1) ft, as its
     # bar) about their centres, not the i's dot law (1.51: 178 across at the Bold, 33 from a 72 bar); towards the Bold
     # each dot stands at least the bar's thickness off the bar (the references' gap at 700 is 0.45 to 1.11 of their
@@ -5162,6 +5218,7 @@ def bold_font(reg, stem=STEM, **over):
             for an in f_[name].anchors:
                 an.x += d
             f_[name].width = max(q.x for c in f_[name].contours for q in c.points) + sr
+    notes += fixed_advances(reg, font, layer)                 # 0.87 (W1): the fixed-width system, last
     # Kerning: the Regular's pairs and groups, unchanged (a pair keeps its designed fit; both masters share one set
     # of groups), then the Regular's own collision pass on the Bold's ink: no pair closer than spacing.MIN_GAP.
     import spacing as SPACING
@@ -5173,6 +5230,116 @@ def bold_font(reg, stem=STEM, **over):
     font.info.styleName = "Bold"
     font.info.openTypeOS2WeightClass = 700
     return font, reports, notes
+
+
+# 0.87 (W1): the fixed-width system in every master. The Regular sets a family of glyphs at one advance by rule
+# (charset.tabular: every figure's tabular form at the widest figure's ink + 2 x TAB_SIDE, 612, its ink centred;
+# charset.math_widths / maths / arrows / spaces: the maths signs, the vertical arrows and the figure dash at that
+# advance, ink centred; the dashes at their own advance; the fixed spaces by definition). The masters ran each of them
+# through the general rules instead (a .tf form took its figure's proportional advance plus the Regular's remainder,
+# a sign the letters' bearing change), so tabular columns misaligned at every weight but 400: zero.tf 596 / 612 / 664,
+# five.tf 584 / 612 / 683, minus 616 / 612 / 602, plus 602 / 612 / 624, the figure space 617 / 612 / 600. The
+# references keep them at one advance at every weight (Crimson Pro 200 to 900: every tabular figure, the figure space,
+# + - = x / < 540; en and em dash 500 and 1000). Here, after every outline rule, each master takes the Regular's
+# advance for these and centres its own ink in it by the Regular's rule (charset.tabular: d = (advance - ink) / 2 - x0,
+# rounded), so the Regular's centring is the rule, not its numbers carried. Only the glyph's place moves, never a point
+# against another. Bold zero.tf: ink 564 in 612, sides 24 (Crimson Pro's zero at 800: 23 in 540 of 1024).
+TAB_SIGNS = ("arrowup", "arrowdown", "arrowupdn", "figuredash")   # set at the tabular advance by charset (arrows, spaces)
+DASHES = ("hyphen", "endash", "emdash")                    # one length at every weight (charset.dashes), so one advance
+
+
+def fixed_widths(reg):
+    """{glyph: advance} for the glyphs the Regular sets at a fixed advance (above), in the order they are set: the
+    tabular forms, the signs at the tabular advance, the dashes, then the composites that are one of them alone."""
+    import charset as CS
+    tab = reg["zero.tf"].width
+    out = {}
+    for g in reg:
+        if "tf" in g.name.split(".")[1:]:
+            out[g.name] = tab
+    for n in list(CS.MATH) + list(TAB_SIGNS):
+        if n in reg and reg[n].width == tab:
+            out[n] = tab
+    for n in DASHES:
+        if n in reg:
+            out[n] = reg[n].width
+    for g in reg:                                              # ‐ ‑ ― : the hyphen and the em dash alone
+        if not g.contours and len(g.components) == 1 and g.components[0].baseGlyph in out and g.name not in out \
+                and tuple(g.components[0].transformation) == (1, 0, 0, 1, 0, 0) \
+                and g.width == reg[g.components[0].baseGlyph].width:
+            out[g.name] = g.width
+    return out
+
+
+def fixed_advances(reg, font, layer=None):
+    """Sets every fixed-width glyph (fixed_widths) at its advance with its own ink centred, in the master and in its
+    mid layer, and the fixed spaces by definition (charset.SPACES: a number, or the advance of the glyph it names in
+    this master). Returns notes."""
+    import charset as CS
+    moved, notes = [], []
+    fixed = fixed_widths(reg)
+    shifts = {}                                                # (layer id, glyph): its move here
+    for name, adv in fixed.items():
+        for f_ in (font, layer):
+            if f_ is None or name not in f_:
+                continue
+            g = f_[name]
+            for cp in g.components:                            # a part moved here already (≠'s =, ― 's —) is put back
+                k_ = shifts.get((id(f_), cp.baseGlyph), 0)    # first, so the glyph's drawing holds; then all centred
+                if k_:
+                    t_ = tuple(cp.transformation)
+                    cp.transformation = type(cp.transformation)(*t_[:4], t_[4] - k_, t_[5])
+            if g.contours and g.components and f_ is font:
+                # drawn parts and a component (≠: the slash and =): the component stands from the drawn parts' ink
+                # centre as in the Regular. The composites pass kept its Regular offset while the drawn slash took its
+                # own sides, so ≠'s slash stood off its bars' centre -6.5 / +1.5 / +14.5 (Light / Regular / Bold)
+                def _cx(gl, gs):
+                    xs_ = [q.x for c_ in gl.contours for q in c_.points]
+                    return (min(xs_) + max(xs_)) / 2
+                for cp, rcp in zip(g.components, reg[name].components):
+                    rb_, mb_ = reg[rcp.baseGlyph].getBounds(reg), f_[cp.baseGlyph].getBounds(f_)
+                    if rb_ is None or mb_ is None:
+                        continue
+                    off = rcp.transformation[4] + (rb_.xMin + rb_.xMax) / 2 - _cx(reg[name], reg)
+                    t_ = tuple(cp.transformation)
+                    cp.transformation = type(cp.transformation)(
+                        *t_[:4], round(_cx(g, f_) + off - (mb_.xMin + mb_.xMax) / 2), t_[5])
+            try:
+                b = g.getBounds(f_)
+            except Exception:                                  # noqa: BLE001  a component the mid layer lacks
+                b = None
+            if b is None:
+                continue
+            d = round((adv - (b.xMax - b.xMin)) / 2 - b.xMin)
+            shifts[(id(f_), name)] = d
+            for c in g.contours:
+                for q in c.points:
+                    q.x += d
+            for cp in g.components:
+                t_ = tuple(cp.transformation)
+                cp.transformation = type(cp.transformation)(*t_[:4], t_[4] + d, t_[5])
+            for an in g.anchors:
+                an.x += d
+            if f_ is font and (d or g.width != adv):
+                moved.append(f"{name} {g.width}>{adv}{'' if not d else f' ({d:+d})'}")
+            g.width = adv
+    for f_ in (font, layer):                                   # any other glyph built on one of them stays as drawn
+        for g in (f_ if f_ is not None else ()):
+            if g.name in fixed:
+                continue
+            for cp in g.components:
+                k_ = shifts.get((id(f_), cp.baseGlyph), 0)
+                if k_:
+                    t_ = tuple(cp.transformation)
+                    cp.transformation = type(cp.transformation)(*t_[:4], t_[4] - k_, t_[5])
+    for name, (u, adv) in CS.SPACES.items():                   # the fixed spaces, by their definitions
+        if name in font:
+            w = font[adv].width if isinstance(adv, str) else adv
+            if font[name].width != w:
+                moved.append(f"{name} {font[name].width}>{w}")
+            font[name].width = w
+    notes.append(f"fixed advances: {len(moved)} set ({', '.join(moved)})")
+    return notes
 
 
 # 0.82 (owner round 8, axis): the user axis is 300 to 800 (stage A; 100 to 800 once the Thin is in), the design axis
