@@ -1215,6 +1215,7 @@ def normalize(font):
     print("hair: thin places", HAIR.hairlines(font))  # ladder's hairline (J f 5 G 6 9 8 C c e), the inner node moves
     print("hair: round pairs", HAIR.round_pairs(font))   # 0.86 (pass A): c e's top and side pairs towards o's
     print("hair: o", HAIR.o_mirror(font))            # 0.86 (pass A): o, the round control, its own mirror
+    print("hair: T", HAIR.stem_mirror(font))         # 0.86 (pass B, fixlist 2.7): T one with its mirror
     import figs as FIGS_                              # 0.84 (Regular pass 5, item 1): the owner's 0.80 9 and 6, brought
     print("figs: 9 and 6 of 0.80", FIGS_.nine_080(font))   # up to date (hairline, crotch, one curvature); after every rule
     print("figs: family", FIGS_.figure_family(font))       # 0.84 (pass 5, item 3): 2 3 5 bowl quarters even, one ball

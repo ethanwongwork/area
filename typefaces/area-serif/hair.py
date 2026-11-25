@@ -29,6 +29,8 @@ HAIR_LC, HAIR_CAP = 43, 47
 STROKES = {
     "J": ("bottom",), "f": ("top",), "five": ("bowl",), "G": ("bottom",), "C": ("bottom",),
     "eight": ("top", "bottom"), "c": ("bottom",), "e": ("bottom",),
+    # 0.86 (pass B, fixlist 2.14): ẞ's top and bottom read 52.0 / 52.8 (Libre Baskerville's), the capitals' hairline 47
+    "Germandbls": ("top", "bottom"),
 }
 CAPS = set("JGC") | {"five", "six", "nine", "eight"}
 
@@ -161,9 +163,9 @@ def solve(cs, outer, inner, side, target):
     return best[1] * sgn, w0, at(best[1])[0]
 
 
-def hairlines(font, names=None):
+def hairlines(font, names=None, strokes=None):
     log = []
-    for name, sides in STROKES.items():
+    for name, sides in (strokes or STROKES).items():   # strokes: a glyph built later (charset's Ω, 0.86 pass B)
         if names and name not in names or name not in font:
             continue
         g = font[name]
@@ -304,6 +306,75 @@ def round_pairs(font, names=ROUND_PAIRS):
 # mean height; points on the middle stay on it. A half unit goes outward (the fuller handle of the two), so each
 # mirrored pair of quarters carries one tension. Composites and every glyph built later from o follow.
 MIRRORS = ("o",)
+
+
+# 0.86 (pass B, fixlist 2.7): T's stem centre stood at 321.0 where its bar's ends' middle is 319.5 (the outline 3.0 off
+# its own mirror: the left beak 32 wide, the right 30; the left arm 309 from the stem's centre, the right 306), so
+# `spacing.symmetric_sides` (within 1 unit of the mirror) did not take it. T is symmetric: o's rule about one upright
+# axis for the whole glyph, the whole unit nearest the mean of the stem's centre and the outline's middle (320.25 >
+# 320: the stem moves 1, each beak and arm end at most 1, so neither the stem nor the bar is the one that moves).
+STEM_MIRRORS = ("T",)
+
+
+def stem_mirror(font, names=STEM_MIRRORS):
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        g = font[name]
+        on = [p for c in g.contours for p in c.points if p.type]
+        mid = (min(p.x for p in on) + max(p.x for p in on)) / 2
+        segs = []
+        for c in g.contours:
+            P = c.points
+            for i in range(len(P)):
+                a, b = P[i - 1], P[i]
+                if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= 300:
+                    segs.append(a.x)
+        pair = [(x1, x2) for x1 in segs for x2 in segs if 60 < x2 - x1 < 120]
+        if len(pair) != 1:
+            log.append(f"{name}: {len(pair)} stems, left")
+            continue
+        sc = sum(pair[0]) / 2
+        axis = round((sc + mid) / 2)
+        log.append(f"{name} (stem {sc:g}, outline {mid:g}, axis {axis}): " + _mirror(g, lambda c: 2 * axis))
+    return log
+
+
+def _mirror(g, cx2_of):
+    import math as _m
+    was = []
+    for c in g.contours:
+        P = c.points
+        n = len(P)
+        cx2 = cx2_of(c)
+        pts = [(p.x, p.y, p.type is not None) for p in P]
+        new = list(pts)
+        used = set()
+        for i, (x, y, oncurve) in enumerate(pts):
+            if i in used:
+                continue
+            rx = cx2 - x
+            j = min((k for k in range(n) if pts[k][2] == oncurve),
+                    key=lambda k: (pts[k][0] - rx) ** 2 + (pts[k][1] - y) ** 2)
+            if j == i:
+                new[i] = (cx2 / 2, y, oncurve)
+                used.add(i)
+                continue
+            d = (abs(2 * x - cx2) + abs(2 * pts[j][0] - cx2)) / 4
+            d = _m.ceil(d) if (cx2 % 2 == 0) else d
+            ym = (y + pts[j][1]) / 2
+            s = 1 if 2 * x > cx2 else -1
+            new[i] = (cx2 / 2 + s * d, ym, oncurve)
+            new[j] = (cx2 / 2 - s * d, ym, oncurve)
+            used |= {i, j}
+        mv = 0.0
+        for p, q in zip(P, new):
+            nx, ny = round(q[0]), round(q[1])
+            mv = max(mv, _m.hypot(nx - p.x, ny - p.y))
+            p.x, p.y = nx, ny
+        was.append(f"{mv:.1f}")
+    return f"one with its mirror (largest move {'/'.join(was)})"
 
 
 def o_mirror(font, names=MIRRORS):
@@ -587,6 +658,9 @@ DIAG_HALVES = [   # glyph, direction, target, (band low, band high): only edges 
     # read to 0.25 it reached 74.0 and the Bold's w then grew its upright stroke at 704..744 to 54, over audit_bold's
     # 52.8 target; at 0.6 it stops at 73.6 and the Bold reads 53, as before)
     ("w", -1, LD.THICK_DIAG, (0, 520), 0.6), ("w", 1, LD.THIN_DIAG, (0, 520), 0.25),
+    # 0.86 (pass B, fixlist 2.14): ẞ's diagonal read 90.3 (Libre Baskerville's), a capital thick diagonal: 86. Its
+    # whole-unit nodes read 85.0 or 86.7 only (the loop at 0.6 alternates and stops on 85.0): read to 0.75
+    ("Germandbls", 1, CAP_THICK_DIAG, (300, 712), 0.75),
     # ("Nhookleft", -1, CAP_THICK_DIAG, (0, 712)): 0.84 pass 6, item 4, withdrawn: Ɲ's diagonal at 86 (it reads 99.8)
     # put a new curvature fault in the Bold's hook (node 53, 1.44x; curvecheck --hooks 16 > 17)
 ]
@@ -634,6 +708,14 @@ def diagonals(font):
     finally:
         PARTS.VERTICES = keep
     log.append(parallel_diagonal(font, "z", 1, LD.THICK_DIAG))
+    # 0.86 (pass B, fixlist 2.9, 2.8): Z's diagonal read 84.7 to 86.8 along its length and K's leg 85.5 to 87.2 (each
+    # pair of edges 0.2 / 0.4 degrees apart) where a straight stroke is one width: z's rule at the capitals' thick
+    # diagonal, the capital stem (86). K's leg ends at its arm (a crotch, not a level arm): that end slides along the
+    # arm's straight edge (the arm keeps its line), the foot's end level on the baseline. The record's "Y Z K, tapered"
+    # (0.84 pass 2, item 5) names how the audit read these strokes, not a decision to taper them. K's arm (45.9 to
+    # 51.3, its edges 1.9 degrees apart) is not here: parallel at 48 it moves its ends 5 to 7 units (held, the report)
+    log.append(parallel_diagonal(font, "Z", 1, CAP_THICK_DIAG))
+    log.append(parallel_diagonal(font, "K", -1, CAP_THICK_DIAG, slide=True))
     return log
 
 
@@ -685,7 +767,7 @@ def z_arms(font, name="Z", target=46, cap=712):
 # direction solved, within 0.2 degrees of the edges' mean); the other two ends slide level along the arms they meet
 # (the arms keep their thickness). Tried first: the edges about the stroke's middle line, which moved the foot's outer
 # corner 2 units and with it the left side. Z (row 2.9) is left for its own pass.
-def parallel_diagonal(font, name, sign, target, min_len=150):
+def parallel_diagonal(font, name, sign, target, min_len=150, slide=False):
     import math
     if name not in font:
         return f"{name}: none"
@@ -739,26 +821,43 @@ def parallel_diagonal(font, name, sign, target, min_len=150):
         p = P[k]
         nb = [P[(k - 1) % n], P[(k + 1) % n]]
         q = next(q for q in nb if q is not pt(e, e[1]) and q is not pt(e, e[2]))
-        if abs(q.y - p.y) > 0.5:
+        if abs(q.y - p.y) <= 0.5:
+            x_new = fx + (p.y - fy) / math.tan(th)       # on the turned edge, at the end's own height
+            moves.append((p, x_new - p.x, 0.0))
+        elif slide and q.type == "line" and nb.index(q) == 1 or slide and q.type and p.type == "line" and nb.index(q) == 0:
+            # 0.86 (pass B, fixlist 2.8): an end at a crotch (K's leg meeting its arm) slides along the straight it
+            # meets: the turned edge's line cut with that straight's line (the arm keeps its edge line)
+            ux, uy = math.cos(th), math.sin(th)
+            vx, vy = q.x - p.x, q.y - p.y
+            den = ux * vy - uy * vx
+            if abs(den) < 1e-9:
+                return f"{name}: an end's straight runs along the diagonal, left"
+            s = ((p.x - fx) * vy - (p.y - fy) * vx) / den
+            moves.append((p, fx + s * ux - p.x, fy + s * uy - p.y))
+        else:
             return f"{name}: an end does not meet a level arm, left"
-        x_new = fx + (p.y - fy) / math.tan(th)           # on the turned edge, at the end's own height
-        moves.append((p, x_new - p.x))
     import itertools
-    x0 = [p.x for p, _d in moves]
+    x0 = [(p.x, p.y) for p, _dx, _dy in moves]
+    cands = []
+    for (p, dx, dy), (x, y) in zip(moves, x0):          # whole units: a level slide takes the x either side, a
+        xs = [r(x + dx) for r in (math.floor, math.ceil)]   # slide along a straight the whole point either side
+        ys = [y] if not dy else sorted({math.floor(y + dy), math.ceil(y + dy)})
+        cands.append([(xx, yy) for xx in xs for yy in ys])
     best = None
-    for fl in itertools.product((math.floor, math.ceil), repeat=len(moves)):   # whole units: the pair nearest the
-        for (p, dx), r, x in zip(moves, fl, x0):                                # target across, then parallel
-            p.x = r(x + dx)
+    for fl in itertools.product(*cands):                 # the pair nearest the target across, then parallel
+        for (p, _dx, _dy), (xx, yy) in zip(moves, fl):
+            p.x, p.y = xx, yy
         a = across(g, sign, 0, 2000, min_len)
         par = abs(math.atan2(pt(left, left[2]).y - pt(left, left[1]).y, pt(left, left[2]).x - pt(left, left[1]).x)
                   - math.atan2(pt(right, right[2]).y - pt(right, right[1]).y, pt(right, right[2]).x - pt(right, right[1]).x))
         key = (abs((a or 0) - target), par)
         if best is None or key < best[0]:
-            best = (key, [p.x for p, _d in moves])
-    for (p, _d), x in zip(moves, best[1]):
-        p.x = x
+            best = (key, list(fl))
+    for (p, _dx, _dy), (xx, yy) in zip(moves, best[1]):
+        p.x, p.y = xx, yy
     return (f"{name}: diagonal {min(before):.1f}..{max(before):.1f} > {across(g, sign, 0, 2000, min_len)} parallel "
-            f"(turned {math.degrees(th - th0):+.2f} from the mean), inner ends {', '.join(f'{d:+.1f}' for _p, d in moves)}")
+            f"(turned {math.degrees(th - th0):+.2f} from the mean), inner ends "
+            f"{', '.join(f'{dx:+.1f}' + (f'/{dy:+.1f}' if dy else '') for _p, dx, dy in moves)}")
 
 def across(g, sign, lo, hi, min_len=60):
     """A diagonal stroke's width as the stroke audit reads it: the two longest parallel straight edges leaning one way

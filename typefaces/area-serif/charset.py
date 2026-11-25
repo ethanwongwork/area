@@ -1506,6 +1506,10 @@ SHAFT_BOTH = 1.0                   # 0.83 (consistency 0a): a shaft between two 
 TAB_BAR = 1.0                      # 0.83 (consistency 0b): the tab arrows' bar, one width; 0.84 pass 6: the sign stroke (was 57)
 
 
+OMEGA_ENDS = CAP_HEIGHT - (CAP_HEIGHT - 0.13 * CAP_HEIGHT) * 0.92 + 0.13 * CAP_HEIGHT * 0.6   # 197.4: where the
+#   bowl's cut ends stood in 0.83's drawing (0.13 caps, scaled 0.92 about the cap height, lifted 0.078 caps)
+
+
 def maths(font, m, adv):
     w = m.math
     cy = m.math_y
@@ -1634,13 +1638,21 @@ def maths(font, m, adv):
     gapw = 0.22 * (x1 - x0)
     cutO = op(O, rect(cx - gapw, -100, cx + gapw, 0.30 * CAP_HEIGHT), pathops.PathOp.DIFFERENCE)
     cutO = op(cutO, rect(-100, -100, 2000, 0.13 * CAP_HEIGHT), pathops.PathOp.DIFFERENCE)
-    cutO = moved(cutO, 0, 0.13 * CAP_HEIGHT * 0.6, 1, 0.92, 0, (0, CAP_HEIGHT))
+    # 0.86 (pass B, fixlist 2.1): the cut O was scaled 0.92 about the cap height and then lifted 0.078 caps (55.5),
+    # which stood Ω's top at 776 (O's at 721) and thinned its top to 43 (0.92 of O's 47). Now the cut O runs from O's
+    # own top line (y1) down to where its ends met the legs as drawn (OMEGA_ENDS: the legs, feet and the bowl's ends
+    # keep their places), scaled about that top line; its top stroke then takes the capitals' hairline by the round
+    # strokes' rule (hair.hairlines: the counter's top node moves, upright).
+    ends = OMEGA_ENDS
+    cutO = moved(cutO, 0, 0, 1, (y1 - ends) / (y1 - 0.13 * CAP_HEIGHT), 0, (0, y1))
     feet = union(rect(x0 + 0.08 * (x1 - x0), 0, cx - gapw + m.cap_stem * 0.3, m.cap_bar),
                  rect(cx + gapw - m.cap_stem * 0.3, 0, x1 - 0.08 * (x1 - x0), m.cap_bar))
     legs = union(rect(cx - gapw - m.cap_stem * 0.85, 0, cx - gapw + 2, 0.36 * CAP_HEIGHT),
                  rect(cx + gapw - 2, 0, cx + gapw + m.cap_stem * 0.85, 0.36 * CAP_HEIGHT))
     Om = union(cutO, feet, legs)
     put(font, "Omega", Om, 0, [0x03A9, 0x2126], lsb=30, rsb=30)
+    import hair as HAIR
+    print("charset: Omega's top", HAIR.hairlines(font, ["Omega"], strokes={"Omega": ("top",)}))
 
 
 def vertex_flats(P, w):
@@ -4254,6 +4266,47 @@ QUESTION_BALL = 105.2              # ?'s ball as drawn (largest inscribed circle
 
 
 def question_ball(font):
+    """0.86 (pass B, fixlist 4.16): ? read as it is drawn when the rule runs (QUESTION_BALL, 0.83's drawing, had gone
+    stale: the scaled ball read 97.3 against 96.8), by the glottal stops' rule (`round_end_ball`, the same scaling
+    about the top node), finely; then J's ball (`j_ball`)."""
+    return round_end_ball(font, "question", BALL_CAP, fine=True) + "; " + j_ball(font)
+
+
+def j_ball(font):
+    """0.86 (pass B, fixlist 2.6): J's ball, the capitals' round end (BALL_CAP, as ? and ʔ; it read 98.5): the ball,
+    from the neck's node to the ball's left node (the outer stroke's upright extreme, which stays: the hook keeps its
+    reach), scaled about that left node, the neck's other handle moving with its node; read as ? is (`_ball_across`,
+    the box the ball's left node to its top node's mirror, its top less two radii to its top)."""
+    from normalize import flatten
+    g = font["J"]
+    c = g.contours[0]
+    P, n = c.points, len(c.points)
+    on = [i for i, p in enumerate(P) if p.type]
+    left = min(on, key=lambda i: (P[i].x, -P[i].y))
+    k1 = on[(on.index(left) - 1) % len(on)]               # the ball's top node, before the left node
+    neck = on[(on.index(left) - 2) % len(on)]
+    T, L = P[k1], P[left]
+    if not (T.y > L.y and T.x > L.x and P[neck].x > T.x and P[neck].y < T.y):
+        return "J ball: not found"
+    r = T.y - L.y
+    poly = flatten(g)[0]
+    drawn, _c = _ball_across(poly, (L.x, T.y - 2 * r, T.x + r, T.y))
+    if not drawn:
+        return "J ball: not read"
+    k = BALL_CAP / drawn
+    ox, oy = L.x, L.y
+    span = [j % n for j in range(neck, left)] if neck < left else [j % n for j in range(neck, left + n)]
+    for j in span + [(neck - 1) % n]:
+        dx, dy = (P[j].x - ox) * (k - 1), (P[j].y - oy) * (k - 1)
+        if j == (neck - 1) % n:                          # the neck's other handle moves with its node
+            dx, dy = (P[neck].x - ox) * (k - 1), (P[neck].y - oy) * (k - 1)
+        P[j].x, P[j].y = P[j].x + dx, P[j].y + dy
+    for j in span + [(neck - 1) % n]:
+        P[j].x, P[j].y = round(P[j].x), round(P[j].y)
+    return f"J ball {drawn:.1f}>{BALL_CAP:.1f}"
+
+
+def question_ball_083(font):
     """0.83 (Regular pass, consistency 1): ?'s ball is a round end at the capitals' size (BALL_CAP; it was 105, the
     heaviest ball in the face beside c's and r's). The ball, from the stroke's top to the neck's node under the ball,
     is scaled about the top node (the outer stroke's level extreme, which stays); the neck's next handle moves with
@@ -4415,6 +4468,7 @@ def run(font, lightened):
     print("charset: one drawing", one_drawing(font))                   # 0.74
     print("charset: no steps", no_steps(font))                         # 0.83
     print("charset: extended capitals", ext_capitals(font))            # 0.83 (letters 3)
+    print("charset: hooked capitals' thin strokes", hooked_thins(font))   # 0.86 (pass B, fixlist 2.13)
     print("charset: hooked lowercase", ext_lowercase(font))            # 0.83 (letters 4)
     print("charset: turned V", turned_v(font))                         # 0.83 (letters 7)
     print("charset: glottal stops", glottal_balls(font))               # 0.83 (letters 3)
@@ -4514,6 +4568,85 @@ EXT_CAPS = ("Bhook", "Dhook", "Eturned", "Fhook", "Hhook", "Hturned", "Iota-lati
 FOOT_ONLY = {"Y": (0.12, 0.28), "Yhook": (0.12, 0.28)}
 
 
+# 0.86 (pass B, fixlist 2.13): the hooked capitals' level thin strokes are Libre Baskerville's first drawings' (Ɓ's
+# top 49 and middle 52, Ɗ's top and foot 51, Ƒ's arm 51, Ɜ's crossbar 52, Ƥ's top 50 and closing 53, Ɽ's top 50 and
+# closing 53) where their core letters carry `balance.cap_thins`' values (B P R D tops and closings 47, B's middle
+# 46, H's crossbar 49, F's arm 46). The rule (`hooked_thins`): each level stroke (two level straight edges facing
+# across the ink, 40 to 60 apart, overlapping) takes the thickness of the core letter's level stroke at the same
+# height (within HOOK_MATCH) whose edges are the same kind (a counter's or the outside); the counter's edge moves (as cap_thins moves P's and R's counter bottom), and where both
+# edges are counters' or neither is, the edge further from the core letter's own edge (H's underside); the edge's
+# points move with their handles (every point of that contour on the edge's line). At most HOOK_MAX (the owner's
+# fine-tune limit), else left.
+HOOKED = {"Bhook": "B", "Dhook": "D", "Fhook": "F", "Hhook": "H", "Phook": "P", "Rtail": "R"}
+HOOK_MATCH = 30          # a stroke's middle within this of the core's (the letters share their heights; widths differ)
+HOOK_MAX = 6
+
+
+def _level_strokes(g):
+    """[(lo y, hi y, lo contour, hi contour)]: level straight edges (on-curve to on-curve, 20 or longer) facing each
+    other 40 to 60 apart across the ink, overlapping by 15 or more."""
+    from normalize import flatten, spans_at
+    segs = []
+    for ci, c in enumerate(g.contours):
+        P = c.points
+        for i in range(len(P)):
+            a, b = P[i - 1], P[i]
+            if b.type == "line" and a.type and a.y == b.y and abs(b.x - a.x) >= 20:
+                segs.append((b.y, min(a.x, b.x), max(a.x, b.x), ci))
+    fl = flatten(g)
+    out = []
+    for y1, a1, b1, c1 in segs:
+        for y2, a2, b2, c2 in segs:
+            if not 40 <= y2 - y1 <= 60:
+                continue
+            lo, hi = max(a1, a2), min(b1, b2)
+            if hi - lo < 15:
+                continue
+            xm, ym = (lo + hi) / 2, (y1 + y2) / 2
+            if not any(a <= xm <= b for a, b in spans_at(fl, ym)):
+                continue
+            if any(a <= xm <= b for a, b in spans_at(fl, y1 - 2)) or any(a <= xm <= b for a, b in spans_at(fl, y2 + 2)):
+                continue                                  # the ink runs on past an edge: not a stroke across
+            out.append((y1, y2, c1, c2))
+    return sorted(set(out))
+
+
+def hooked_thins(font):
+    done = []
+    for name, core in HOOKED.items():
+        if name not in font or core not in font:
+            continue
+        g = font[name]
+        ref = _level_strokes(font[core])
+        notes = []
+        for lo, hi, clo, chi in _level_strokes(g):
+            m = [r for r in ref if abs((r[0] + r[1]) / 2 - (lo + hi) / 2) <= HOOK_MATCH
+                 and ((r[2] != 0), (r[3] != 0)) == ((clo != 0), (chi != 0))]   # the same edges (a counter's or the
+            #                                                  outside): the hook's own top (Ɓ Ɗ Ƥ, 43) is not B's top
+            if not m:
+                continue
+            r = min(m, key=lambda r_: abs((r_[0] + r_[1]) / 2 - (lo + hi) / 2))
+            want = r[1] - r[0]
+            d = (hi - lo) - want
+            if not d or abs(d) > HOOK_MAX:
+                if d:
+                    notes.append(f"{lo}-{hi} {hi - lo}>{want} left ({d:+d})")
+                continue
+            lo_counter, hi_counter = clo != 0, chi != 0
+            if lo_counter != hi_counter:
+                move_hi = hi_counter
+            else:
+                move_hi = abs(hi - r[1]) > abs(lo - r[0])
+            ci, y, dy = (chi, hi, -d) if move_hi else (clo, lo, d)
+            for p in g.contours[ci].points:
+                if p.y == y:
+                    p.y += dy
+            notes.append(f"{lo}-{hi} {hi - lo}>{want} ({'top' if move_hi else 'bottom'} edge {dy:+d})")
+        if notes:
+            done.append(f"{name} ({core}): " + ", ".join(notes))
+    return done
+
+
 def _ext_capitals(font):
     return [n for n in EXT_CAPS + ("Y",) if n in font and font[n].contours]
 
@@ -4603,7 +4736,17 @@ def _inscribed(P, box, step=2.0):
     return 2 * best[0], best[1]
 
 
-def round_end_ball(font, name, target):
+def _ball_across(poly, box):
+    """0.86 (pass B, fixlist 2.6, 4.16): the largest inscribed circle read to a quarter unit (the 2-unit grid, then a
+    0.25 grid within 3 of its centre): read on the 2-unit grid alone, a capital ball scaled to 96.8 came out 97.3 to
+    98.6 across (? 97.3, ʔ 98.6, Ɂ 97.5, ʕ 97.5; J 98.5), one ball read four ways."""
+    d, at = _inscribed(poly, box)
+    if not d:
+        return d, at
+    return _inscribed(poly, (at[0] - 3, at[1] - 3, at[0] + 3.01, at[1] + 3.01), step=0.25)
+
+
+def round_end_ball(font, name, target, fine=False):
     """The ball of a ? shape (the stroke's top, then the ball's outer side, its bottom and the neck's node) scaled about
     the top node to `target` across (largest inscribed circle); a ball drawn on the right (ʕ) is read turned over."""
     from normalize import flatten
@@ -4619,7 +4762,7 @@ def round_end_ball(font, name, target):
             continue
         poly = flatten(g)[font[name].contours.index(c)]
         x0, x1 = sorted((P[side].x, P[top].x + (P[top].x - P[side].x)))
-        drawn, _c = _inscribed(poly, (x0, P[bottom].y, x1, P[top].y))
+        drawn, _c = (_ball_across if fine else _inscribed)(poly, (x0, P[bottom].y, x1, P[top].y))
         if not drawn:
             return f"{name}: ball not read"
         k = target / drawn
@@ -4640,6 +4783,8 @@ def glottal_balls(font):
     for name in GLOTTALS:
         if name in font:
             top = max(p.y for c in font[name].contours for p in c.points)
+            # 0.86 (pass B): read finely here too (fixlist 4.16), ʕ and Ɂ took new curvature faults in their balls
+            # (curvecheck --hooks, all three masters) and ʕ a ray fault between the masters: withdrawn, as it was
             out.append(round_end_ball(font, name, BALL_CAP if top > X_HEIGHT + 100 else LC_BALL))
             out.append(_even_ball(font, name))
     return out
@@ -4698,6 +4843,12 @@ STEM_KEEP = ("rtail", "s_p")   # 0.83's rule kept: ɽ's stem edge made upright w
                                # hook's node 31, 1.41x); ﬆ-like s_p's counter straight at 78 (596 > 593) let
                                # hair.even_more re-even its bowl, handles moving 17 (an owner item, fixlist 6.19)
 EXT_LC_MAX = 92
+# 0.86 (pass B, fixlist 2.16, 2.17): Ɋ's stem read 87.0 to 87.5 (its edge beside the bowl leans 671 > 673 over 117) and
+# Ƙ's 86.5 to 87.9 (the edge over the arm leans 236 > 234): `ext_capitals` takes a stem only 6 or more over 86. They
+# take this rule's stem reading (a lean of STEM_LEAN made upright, any stem 1 or more off) at the capital stem, as Ʋ
+# (Vhook) already does; their feet stay ext_capitals' (this rule's foot is the lowercase's). Ɥ (Hturned, listed 87.2)
+# reads 86 on both stems: its 87.2 is the ray at the node where its bowl leaves the stem, not a stem.
+EXT_CAP_STEMS = ("Qhooktail", "Khook")
 EXT_LC_FOOT = 74
 
 
@@ -4770,7 +4921,7 @@ def ext_lowercase(font):
     stem = st[0][1] - st[0][0]
     foot = _foot_reach(n, st[0][0], -1)[0]
     done = []
-    for name in EXT_LOWER:
+    for name in EXT_LOWER + EXT_CAP_STEMS:
         if name not in font or not font[name].contours:
             continue
         g = font[name]
