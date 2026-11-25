@@ -1786,6 +1786,11 @@ def maths(font, m, adv):
                 dx = round(bx - (boxes[k][0] + boxes[k][1]) / 2)
                 for q in c.points:
                     q.x += dx
+                # 0.86 (pass D, fixlist 4.18): each dot the period's (124), where it stood (its centre). The dots
+                # are three families (hair.dots): the letters' (i's, 116), the capital marks' (94) and the
+                # punctuation's (the period's, 124), which the maths dots carry already (· ∙, "signs on the axis");
+                # round_dots had made ÷'s a circle of its own width, 118
+                _place_dot(font, c, "period", "centre")
     # 0.83 (symbols 1): the tilde, the almost-equal sign and infinity are one stroke each along a smooth centreline
     # (signs.tilde, signs.infinity), the signs' damped upright stress (level 47, upright 57: the plain stroke's 52 on
     # average; the letters' stress, much damped). ~ was 349 wide (0.67 of the + box's 424) with a 25-unit thinnest
@@ -1851,9 +1856,16 @@ def maths(font, m, adv):
     lw, lh = 0.66 * adv, CAP_HEIGHT + 20
     # owner round 8 (0.82): one stroke all round, the minus's (signs.frame); its inner outline was set by hand, the
     # sides running 43 to 57 across
+    # 0.86 (pass D, fixlist 4.17): its points' ink on O's lines (FIG_ROUND, -9 / 721; it stood -6 / 718). The soft
+    # corner (signs.soften: r along each edge, handles k of the way on) stands short of its vertex by its middle,
+    # r cos(half the vertex's angle) (2 + 6 (1 - k)) / 8, so each point vertex stands that much past the line
+    import signs as SG_
+    half = math.atan2(lw / 2, lh / 2)
+    drop = SG_.SOFT * math.cos(half) * (2 + 6 * (1 - 0.55)) / 8
+    lo_, hi_ = FIG_ROUND[0] - drop, FIG_ROUND[1] + drop
     put_built(font, "lozenge", dict(build="frame", params=dict(t=w, stress=list(SIGN_A), soft=True,
-                                                               outer=[[lw / 2, -10], [lw, lh / 2 - 10],
-                                                                      [lw / 2, lh - 10], [0, lh / 2 - 10]])),
+                                                               outer=[[lw / 2, lo_], [lw, (lo_ + hi_) / 2],
+                                                                      [lw / 2, hi_], [0, (lo_ + hi_) / 2]])),
               0, [0x25CA], lsb=30, rsb=30)
     # pi: two stems under a bar at the x-height, the right one ending in a short turn
     s = m.stem
@@ -2120,7 +2132,8 @@ def currencies(font, m):
     put(font, "uni20B9", p, 0, [0x20B9], lsb=36, rsb=36)
     # sheqel: two interlocking hooks, an arch from the left stem over to a leg that stops short of the baseline,
     # and a cup from a short inner stem round to the right stem
-    sw = 0.80 * m.stem
+    sw = LD.SIGN        # 0.86 (pass D, fixlist 4.10): the sign stroke (ladder.SIGN, 58), as every currency's plain
+    #                     stroke; it was 0.80 of the stem (62). The ink box stays: the outer edges are placed from it
     h = 0.70 * CAP_HEIGHT
     wd = 600
     xs = [0, 0.30 * wd, 0.70 * wd - sw, wd - sw]
@@ -2360,12 +2373,13 @@ def ogonek_letters(font):
             anc = g.anchors[-1]
         u = list(font[name].unicodes)
         compose(font, name, [(base, 0, 0), ("ogonek", round(anc.x - og.x), round(anc.y - og.y))], g.width, u)
-    # l with a middle dot: the dot keeps its distance from the stem (90 units) and its height
-    l = gp(font, "l")
-    st = _stem_x(l, 300)
-    pc = bounds(gp(font, "periodcentered"))
-    dx = st[1] + 90 - pc[0]
-    compose(font, "ldot", [("l", 0, 0), ("periodcentered", round(dx), 0)], round(font["l"].width + 61), [0x0140])
+    # l with a middle dot. 0.86 (pass D, fixlist 4.1 / 5.7): the precomposed letter is what the text shapes it to
+    # (ccmp: ŀ > l + periodcentered.loclCAT), the l and the Catalan dot at the l's advance, so ŀ unshaped and shaped
+    # are one; it was l with ·'s dot 90 from the stem in l's advance + 61, its dot 48 past the advance and 12 into a
+    # following l's ink
+    if "periodcentered.loclCAT" in font:
+        compose(font, "ldot", [("l", 0, 0), ("periodcentered.loclCAT", font["l"].width, 0)],
+                font["l"].width + font["periodcentered.loclCAT"].width, [0x0140])
 
 
 def letters_extra(font):
@@ -2787,8 +2801,22 @@ def plain_strokes(font, m):
             done.append("notequal")
     lo, hi = _level_cut(font["fraction"].contours[0])    # the fraction bar keeps its own lighter weight, one
     bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2    # width (FRACTION_BAR) here and in every ready-made fraction
-    put(font, "fraction", shape([(bc - FRACTION_BAR / 2, lo[2]), (bc + FRACTION_BAR / 2, lo[2]),
-                                 (tc + FRACTION_BAR / 2, hi[2]), (tc - FRACTION_BAR / 2, hi[2])]), font["fraction"].width)
+    # 0.86 (pass D, fixlist 4.9): each cut's left corner rounded and the right one FRACTION_BAR from it, as the
+    # fractions' bars below are placed (put's rounding of the two half-unit corners, 35.5 either side of a whole
+    # centre, gave the slash 70 level, 57.0 across, beside the fractions' 71, 57.8)
+    bl, tl = round(bc - FRACTION_BAR / 2), round(tc - FRACTION_BAR / 2)
+    put(font, "fraction", shape([(bl, lo[2]), (bl + FRACTION_BAR, lo[2]),
+                                 (tl + FRACTION_BAR, hi[2]), (tl, hi[2])]), font["fraction"].width)
+    if "divisionslash" in font:                          # 0.86 (pass D, fixlist 4.8): ∕ is the slash family's plain
+        g = font["divisionslash"]                        # stroke too (it was the drawing's, 39 to 43 across, its top
+        cut = _level_cut(g.contours[0])                  # end the narrower): the sign stroke across itself on the
+        if cut:                                          # drawing's own centreline and slope, its advance kept (it
+            lo, hi = cut                                 # reaches into its neighbours as drawn); whole-unit corners,
+            bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2   # each cut's right one the level width from its left
+            wh = round(w * math.hypot(tc - bc, hi[2] - lo[2]) / (hi[2] - lo[2]))
+            bl, tl = round(bc - wh / 2), round(tc - wh / 2)
+            put(font, "divisionslash", shape([(bl, lo[2]), (bl + wh, lo[2]), (tl + wh, hi[2]), (tl, hi[2])]), g.width)
+            done.append(f"divisionslash {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {wh} level")
     bars_in = ["percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
                                             and any(c.baseGlyph.endswith("inferior") for c in g.components)]
     for name in bars_in:                                 # their bar is a contour beside the small figures
@@ -2831,7 +2859,102 @@ def numbersign(font, w):
     dy = (w - bar_w) / 2
     CLEAN.lighten(font, ["numbersign"], -dx)
     lighten_upright(font, ["numbersign"], -dy)
-    return f"numbersign: bars {bar_w:.1f} > {w:.0f}, leaning strokes {lean_w:.1f} > {w:.0f} (lean {math.degrees(lean):.1f})"
+    lines = _numbersign_lines(font["numbersign"], w)
+    return f"numbersign: bars {bar_w:.1f} > {w:.0f}, leaning strokes {lean_w:.1f} > {w:.0f} (lean {math.degrees(lean):.1f}); {lines}"
+
+
+def _numbersign_lines(g, w):
+    """0.86 (pass D, fixlist 4.14): after the two moves every node of # is put where its two edges' lines meet, each
+    line as the construction means it: the leaning strokes' cut ends on the cap height and the baseline (the upright
+    move had carried them out with the bars, 715 / -3); each leaning stroke the sign stroke across itself about its
+    own centreline (the mean of its two edges' lines as moved: their nodes, one each side at every bar, ran 56.5 to
+    58.1 across); each bar's edge one level line (the median of its nodes: the upper bar's left end stood a unit off
+    it, 433 against 432); the bars' end cuts as they stand. Whole units last."""
+    if len(g.contours) != 2 or any(p.type != "line" for c in g.contours for p in c.points):
+        return "lines: not the drawn structure"
+    pts = [[(p.x, p.y) for p in c.points] for c in g.contours]
+    ys = [y for c in pts for _x, y in c]
+    top, bot = max(ys), min(ys)
+
+    def edges():
+        for ci, c in enumerate(pts):
+            n = len(c)
+            for i in range(n):
+                yield ci, i, (i + 1) % n, c[i], c[(i + 1) % n]
+    lean_e, level_e = [], []
+    for ci, i, j, a, b in edges():
+        dx_, dy_ = b[0] - a[0], b[1] - a[1]
+        if abs(dy_) <= 2 and abs(dx_) > 20:
+            level_e.append((ci, i, j))
+        elif abs(dy_) >= 100:                          # a leaning stroke's edge (the bars' end cuts are under 60)
+            lean_e.append((ci, i, j))
+    # the leaning edges' lines, x = x0 + k y, grouped by where they stand at mid height (four: two strokes, two sides)
+    def line_of(a, b):
+        k = (b[0] - a[0]) / (b[1] - a[1])
+        return a[0] - k * a[1], k
+    mid = (top + bot) / 2
+    sides = {}
+    for ci, i, j in lean_e:
+        a, b = pts[ci][i], pts[ci][j]
+        x0, k = line_of(a, b)
+        sides.setdefault(round((x0 + k * mid) / 40), []).append((ci, i, j, x0, k))
+    if len(sides) != 4:
+        return f"lines: {len(sides)} leaning edges read"
+    order = sorted(sides, key=lambda key: sum(e[3] + e[4] * mid for e in sides[key]) / len(sides[key]))
+    fitted = {}
+    for key in order:                                  # one line through every node of the edge (least squares)
+        P_ = {(e[0], e[1]) for e in sides[key]} | {(e[0], e[2]) for e in sides[key]}
+        xy = [pts[ci][i] for ci, i in P_]
+        my = sum(y for _x, y in xy) / len(xy)
+        mx = sum(x for x, _y in xy) / len(xy)
+        k = sum((y - my) * (x - mx) for x, y in xy) / sum((y - my) ** 2 for _x, y in xy)
+        fitted[key] = (mx - k * my, k)
+    lines = {}
+    for left, right in ((order[0], order[1]), (order[2], order[3])):
+        (a0, ka), (b0, kb) = fitted[left], fitted[right]
+        c0, kc = (a0 + b0) / 2, (ka + kb) / 2         # the stroke's centreline
+        half = w / 2 * math.hypot(1, kc)               # half the sign stroke, level
+        lines[left], lines[right] = (c0 - half, kc), (c0 + half, kc)
+    # level lines: each bar's edge the median of its nodes; the strokes' cut ends on the cap height and the baseline
+    level_y = {}
+    for ci, i, j in level_e:
+        y = (pts[ci][i][1] + pts[ci][j][1]) / 2
+        level_y.setdefault(round(y / 20), []).append((ci, i, j, y))
+    yline = {}
+    for key, es in level_y.items():
+        vals = sorted([pts[ci][i][1] for ci, i, j, _y in es] + [pts[ci][j][1] for ci, i, j, _y in es])
+        y = vals[len(vals) // 2]
+        if y >= top - 1:
+            y = CAP_HEIGHT
+        elif y <= bot + 1:
+            y = 0
+        for ci, i, j, _y in es:
+            yline[(ci, i, j)] = y
+    lean_of = {(e[0], e[1], e[2]): lines[key] for key in sides for e in sides[key]}
+    out = [list(c) for c in pts]
+    moved_ = 0.0
+    for ci, c in enumerate(pts):
+        n = len(c)
+        for i in range(n):
+            e_in, e_out = (ci, (i - 1) % n, i), (ci, i, (i + 1) % n)
+            ln = [lean_of.get(e) for e in (e_in, e_out) if e in lean_of]
+            lv = [yline.get(e) for e in (e_in, e_out) if e in yline]
+            if ln and lv:                              # a stroke's edge meets a level line
+                y = lv[0]
+                x = ln[0][0] + ln[0][1] * y
+            elif lv:                                   # a bar's end cut (as it stands) meets the bar's edge
+                y = lv[0]
+                e = e_in if e_out in yline else e_out
+                a, b = c[e[1]], c[e[2]]
+                x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) if b[1] != a[1] else c[i][0]
+            else:
+                continue
+            out[ci][i] = (round(x), round(y))
+            moved_ = max(moved_, math.hypot(out[ci][i][0] - c[i][0], out[ci][i][1] - c[i][1]))
+    for c, o in zip(g.contours, out):
+        for p, (x, y) in zip(c.points, o):
+            p.x, p.y = x, y
+    return f"lines: ends on {CAP_HEIGHT} / 0, strokes {w:.0f} across, largest node move {moved_:.1f}"
 
 
 # 0.79 (owner, 2026-11-14, on the three options drawn in 0.78: option 1, soft corners). A plain stroke is two
@@ -3132,6 +3255,55 @@ def mirrors(font):
     return done
 
 
+# 0.86 (pass D, fixlist 5.3): a ring is one stroke of upright stress, the same on both sides and at top and bottom
+# (as o: sides one width, top and bottom one hairline). Libre Baskerville's counter stood 2 left of and 2 under the
+# outer (sides 34 / 38, top 48 over bottom 44: an oblique stress, the outline 4.0 off its own mirror). The counter is
+# centred on the outer, each axis's mean stroke kept (36 sides, 46 top and bottom); where the two strokes of an axis
+# sum to an odd number (the capital ring below, sides 33 / 36) the counter takes the larger whole stroke on both
+# sides, its points scaled across it (35 / 35, the lowercase ring's 36 the nearer). The capital ring and its
+# combining form are the lowercase ring (case_marks, after this). Drawn as one ring: ring, ringcomb, ringbelowcomb and
+# its case form; ring_acutecomb (the ring merged with its acute, a smaller ring of its own, top 33 against bottom 44)
+# is not this construction and keeps its drawing
+RINGS = ("ring", "ringcomb", "ringbelowcomb", "ringbelowcomb.case")
+
+
+def concentric_rings(font, names=RINGS):
+    done = []
+    for name in names:
+        if name not in font:
+            continue
+        cs = font[name].contours
+        if len(cs) != 2 or any(any(p.type == "line" for p in c.points) for c in cs):
+            continue
+        box = lambda c: bounds(_contour_path(c))       # noqa: E731  (the ink's extremes: here the counter's top is
+        #                                                 still one curve over its extreme, clean.add_nodes cuts it later)
+        outer, inner = sorted(cs, key=lambda c: -(box(c)[2] - box(c)[0]))
+        ob, ib = box(outer), box(inner)
+        if not (ob[0] < ib[0] and ib[2] < ob[2] and ob[1] < ib[1] and ib[3] < ob[3]):
+            continue
+        was = (ib[0] - ob[0], ob[2] - ib[2], ib[1] - ob[1], ob[3] - ib[3])
+        new = []
+        for ax in (0, 1):
+            lo, hi = ob[ax], ob[ax + 2]
+            s_ = ((ib[ax] - lo) + (hi - ib[ax + 2])) / 2       # the axis's mean stroke
+            s_ = round(s_ + 1e-9)                              # whole units (the larger, where it is a half)
+            new.append((lo + s_, hi - s_))
+        for p in inner.points:
+            for ax, (a, b) in enumerate(new):
+                v0, v1 = ib[ax], ib[ax + 2]
+                v = p.x if ax == 0 else p.y
+                v = round(a + (v - v0) * (b - a) / (v1 - v0))
+                if ax == 0:
+                    p.x = v
+                else:
+                    p.y = v
+        ib = box(inner)
+        r1 = lambda v: f"{v:g}" if v == int(v) else f"{v:.1f}"   # noqa: E731
+        done.append(f"{name} sides {r1(was[0])}/{r1(was[1])} > {r1(ib[0] - ob[0])}/{r1(ob[2] - ib[2])}, bottom/top "
+                    f"{r1(was[2])}/{r1(was[3])} > {r1(ib[1] - ob[1])}/{r1(ob[3] - ib[3])}")
+    return done
+
+
 # The ring over a capital. Capital accents are flatter than lowercase ones so that they fit the line, but a ring
 # cannot be flattened: Libre Baskerville scaled it instead, to 0.73 (120 units across, its stroke 35, its counter
 # 50: under 0.7 px at 13 px). Every other face measured keeps one ring for both cases (ring height in x-heights,
@@ -3215,6 +3387,62 @@ MARK_BAND = 1           # 0.84 (placement): every letter's marks on MARK_X (6 le
 MARK_ALIAS = {"Oslash": "O", "oslash": "o"}     # a struck letter takes its letter's move (its ink includes the stroke)
 CAP_MARK_Y = 763        # one height for the marks over every capital, as both references (O's sat 11 lower, B H K
                         # M P V X 4, D G S T 2: Libre Baskerville's own offsets)
+
+
+# 0.86 (pass D, fixlist 5.6): a symmetric mark (two dots, one dot, a tilde, a ring, a macron, a circumflex, a caron,
+# a breve) attaches by its ink's middle. centre_marks puts each base's anchor on MARK_X within MARK_BAND (half a unit
+# by rounding), but the marks' own anchors stood off their ink (the dieresis 1.5 left of its two dots' middle, the dot
+# accent and the tilde 1 right, their capital forms 1 left), so on ü ÿ ẅ ö ä ñ ṅ ë ẽ ė and 15 capitals the ink stood
+# 1.4 to 2.0 off MARK_X. Each such mark's attaching anchor goes onto its ink's middle (whole units: a half stays, as
+# the ring's), and every letter carrying it keeps its anchors and moves the mark (and the marks stacked over it) by
+# as much the other way, so the mark's ink comes onto the letter's anchor (within MARK_BAND with the base's half)
+SYMMETRIC_MARKS = ("dieresis", "dieresiscomb", "dotaccent", "dotaccentcomb", "tilde", "tildecomb", "ring", "ringcomb",
+                   "macron", "macroncomb", "circumflex", "circumflexcomb", "caron", "caroncomb", "breve", "brevecomb",
+                   "breveinvertedcomb")
+
+
+def mark_ink_anchors(font):
+    done, moved = [], {}
+    for root in SYMMETRIC_MARKS:
+        for name in (root, root + ".case"):
+            if name not in font or not font[name].contours:
+                continue
+            a = next((q for q in font[name].anchors if q.name == "_top"), None)
+            if a is None:
+                continue
+            b = bounds(gp(font, name))
+            d = round((b[0] + b[2]) / 2) - a.x
+            if abs((b[0] + b[2]) / 2 - a.x) < 1 or d == 0:
+                continue
+            a.x += d
+            moved[name] = d
+            done.append(f"{name} _top {a.x - d}>{a.x}")
+    n = 0
+
+    def ink_cx(comp):
+        b = bounds(gp(font, comp.baseGlyph))
+        return (b[0] + b[2]) / 2 + comp.transformation[4]
+    for g in font:
+        if len(g.components) < 2:
+            continue
+        tops = [c for k, c in enumerate(g.components) if k > 0 and _anchor(font[c.baseGlyph], "_top")]
+        if not tops or not any(c.baseGlyph in moved for c in tops):
+            continue
+        first, cx0 = tops[0], ink_cx(tops[0])
+        shift = {id(first): -moved.get(first.baseGlyph, 0)}
+        for c in tops[1:]:                               # a mark stacked over it moves with it (ü's macron over its
+            sym = c.baseGlyph.replace(".case", "") in SYMMETRIC_MARKS     # dieresis, ǘ's acute), but a symmetric
+            if sym and abs(ink_cx(c) - cx0) > MARK_BAND:  # one not centred on it stands on the letter's own line
+                shift[id(c)] = -moved.get(c.baseGlyph, 0)   # (ȭ's macron, ṏ's dieresis): it moves as a first mark
+            else:
+                shift[id(c)] = shift[id(first)]
+        for c in tops:
+            if shift[id(c)]:
+                t = c.transformation
+                c.transformation = (t[0], t[1], t[2], t[3], t[4] + shift[id(c)], t[5])
+        n += 1
+    done.append(f"{n} letters follow")
+    return done
 
 
 def centre_marks(font):
@@ -4387,7 +4615,7 @@ def _place_dot(font, target_contour, src, hold):
     c, scx, sy0, scy = _dot_of(font, src)
     xs, ys = [p.x for p in target_contour.points], [p.y for p in target_contour.points]
     dx = round((min(xs) + max(xs)) / 2 - scx)
-    dy = round(min(ys) - sy0) if hold == "bottom" else round((min(ys) + max(ys)) / 2 - scy)
+    dy = round(min(ys) - sy0) if hold == "bottom" else 0 if hold == "line" else round((min(ys) + max(ys)) / 2 - scy)
     target_contour.points[:] = [Point(p.x + dx, p.y + dy, p.type, smooth=p.smooth) for p in c.points]
 
 
@@ -4575,10 +4803,20 @@ def one_drawing(font):
             _place_dot(font, c, "period", h)
         done.append(name)
     # 0.83 (Regular pass, consistency 1): one dot in the punctuation, the period's (124): ! and ? carried the i's (116)
+    # 0.86 (pass D, fixlist 4.15): on the period's own line ("line": its height, -10 to 114; holding the drawn dot's
+    # bottom stood them a unit up, -9 to 115), and the !'s dot on its stroke's axis (the stroke's box middle, 151;
+    # the drawn dot stood at 152); ¡ ¿ are these turned
     for name in ("exclam", "question"):
         dots = [c for c in font[name].contours if _is_dot(c)]
         if dots:
-            _place_dot(font, min(dots, key=lambda c: min(p.y for p in c.points)), "period", "bottom")
+            dot = min(dots, key=lambda c: min(p.y for p in c.points))
+            _place_dot(font, dot, "period", "line")
+            rest = [c for c in font[name].contours if c is not dot]
+            if name == "exclam" and len(rest) == 1:
+                sx = [p.x for p in rest[0].points]
+                dx = round((min(sx) + max(sx)) / 2 - (min(p.x for p in dot.points) + max(p.x for p in dot.points)) / 2)
+                for p in dot.points:
+                    p.x += dx
     done.append(question_ball(font))
     low_quote(font)
     for src, dst in (("exclam", "exclamdown"), ("question", "questiondown"), ("quoteright", "quoteleft")):
@@ -4752,10 +4990,12 @@ def run(font, lightened):
                        ("Thorn", "I", "P")):
         kern_like(font, name, l, r)
     followed = follow_rebuilt(font, before)
+    print("charset: rings concentric", concentric_rings(font))         # 0.86 (pass D, fixlist 5.3)
     stacked = case_forms(font)                                         # 0.84 (placement)
     anchored = align_anchors(font)
     print("charset: capital marks", case_marks(font))                  # 0.71
     print(f"charset: capitals carry the capital marks, {len(stacked)} stacks", restack(font, stacked))   # 0.84
+    print("charset: symmetric marks' anchors on their ink", mark_ink_anchors(font))   # 0.86 (pass D, fixlist 5.6)
     centred, n_centred = centre_marks(font)                            # 0.71
     print(f"charset: marks centred on {len(centred)} anchors, {n_centred} letters follow", centred)
     print(f"charset: lowercase accents {MARK_DROP} closer on", drop_marks(font), "letters")   # 0.71

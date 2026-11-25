@@ -1318,7 +1318,7 @@ def normalize(font):
     print("symbols: section", SYMBOLS.section_joins(font))   # 0.84 (pass 3, owner item 2): § joins, no points
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
-    print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font))   # 0.84 (placement)
+    print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))
     order = font.lib.get("public.glyphOrder", [])

@@ -183,6 +183,7 @@ def space(font):
             g.width = font[bases[0]].width if len(bases) == 1 else old_width[g.name] + adv
             for a in g.anchors:
                 a.x += base_dx or 0
+    nested_advances(font, old_width)
     for name in ("space", "uni00A0", "nbspace"):
         if name in font:
             font[name].width = WORD_SPACE
@@ -973,12 +974,39 @@ def _symmetric(font, g):
     return max(d) <= SYMMETRY_TOL
 
 
-def symmetric_sides(font):
+# 0.86 (pass D, fixlist 4.1): the Catalan dot (periodcentered.loclCAT) stands between two l's and is spaced by them:
+# once hair.dots has set it (the white either side of it in l·l equal: l's own sides are 36 / 35), the second pass
+# (before finish) leaves it; the first pass, on the drawn oval, gives it its advance (226 > 227) as before
+SIDES_FROM_NEIGHBOURS = ("periodcentered.loclCAT",)
+
+
+# 0.86 (pass D, fixlist 5.1): a composite built on a composite (Ǿ ǿ: Ø ø, then the acute) takes its base's advance,
+# as an accented letter takes its letter's. Spacing carried one level only: Ø ø took O o's (770 / 596) and Ǿ ǿ kept
+# the derived 875 / 640 (and 595 beside ø's 596 after the equal sides). Only the advance: its marks keep the places
+# the mark rules give them (carrying the base's shift to Ǿ's acute as well put it 12 further left; it already stands
+# 18 left of Ó's, a fault of its own, held: follow_rebuilt moves Ø's marks with Ø's ink, which its rebuilt slash moves)
+def nested_advances(font, old_width):
+    def _depth(name, seen=()):
+        g = font[name]
+        if not g.components or name in seen:
+            return 0
+        return 1 + max(_depth(c.baseGlyph, seen + (name,)) for c in g.components if c.baseGlyph in font)
+    for g in sorted(font, key=lambda g: _depth(g.name)):
+        if not g.components or g.contours:
+            continue
+        b = g.components[0].baseGlyph
+        if b in font and font[b].components and g.components[0].transformation[4] == 0 \
+                and all(any(a.name.startswith("_") for a in font[c.baseGlyph].anchors) for c in g.components[1:]) \
+                and old_width.get(g.name) == old_width.get(b) and g.width != font[b].width:
+            g.width = font[b].width
+
+
+def symmetric_sides(font, skip=()):
     import math
     import charset as C
     moved = {}
     for g in font:
-        if g.components or not g.contours or g.width <= 0 or not _symmetric(font, g):
+        if g.components or not g.contours or g.width <= 0 or g.name in skip or not _symmetric(font, g):
             continue
         b = C.bounds(C.gp(font, g.name))
         lsb, rsb = b[0], g.width - b[2]
@@ -995,6 +1023,7 @@ def symmetric_sides(font):
             a.x += dl
         g.width += dl + dr
         moved[g.name] = (dl, dl + dr, f"{lsb:g}/{rsb:g}>{lsb + dl:g}/{rsb + dr:g}")
+    old_width = {g.name: g.width for g in font}
     for g in font:
         if not g.components:
             continue
@@ -1017,4 +1046,5 @@ def symmetric_sides(font):
             for a in g.anchors:
                 a.x += dl
             g.width += dw
+    nested_advances(font, old_width)
     return [f"{n} {v[2]}" for n, v in sorted(moved.items())]

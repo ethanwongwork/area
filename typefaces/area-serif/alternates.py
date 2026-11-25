@@ -368,6 +368,10 @@ def l_family(font):
     for g in list(font):
         if g.components and g.components[0].baseGlyph == "l" and g.unicodes and len(g.components) <= 3:
             parts = [("l.ss04", 0, 0)] + [(c.baseGlyph, c.transformation[4], c.transformation[5]) for c in g.components[1:]]
+            # 0.86 (pass D, fixlist 4.1): ŀ's Catalan dot follows the l (it stands at the l's advance, as the text
+            # shapes it): on the tailed l it stands at the tailed l's advance
+            parts = [(b_, font["l.ss04"].width if b_ == "periodcentered.loclCAT" and x_ == font["l"].width else x_, y_)
+                     for b_, x_, y_ in parts]
             C.compose(font, g.name + ".ss04", parts, font["l.ss04"].width + (g.width - font["l"].width))
             font[g.name + ".ss04"].unicodes = []
             out.append(g.name)

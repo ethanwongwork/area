@@ -1012,6 +1012,11 @@ LC_MARK_DOTS = ("j", "dieresiscomb", "dieresis", "dotaccentcomb", "dotaccent", "
 CASE_DOT_SRC = "dotaccentcomb.case"
 CASE_MARK_DOTS = ("dieresiscomb.case", "dieresis.case", "dotaccent.case")
 PUNCT_DOT = 124
+# 0.86 (pass D, fixlist 4.1, the owner on ŀ: "the middle dot is large and crowds the next l"): the Catalan dot between
+# two l's (periodcentered.loclCAT, Libre Baskerville's upright oval, 123 x 130) is the text dot, a true circle the
+# i's size (116) about its centre (its height, 336, kept): a dot standing between letters takes the letters' dot,
+# not the punctuation's; its advance kept, the white either side of it in l·l then 91 / 91 (it was 87 / 88)
+FOLLOW_DOTS = ("periodcentered.loclCAT",)
 
 
 def _dots_of(g):
@@ -1037,6 +1042,7 @@ def dots(font, which="all"):
         groups.append((("j",), d_text))
     if which in ("all", "marks"):
         groups += [(tuple(n for n in LC_MARK_DOTS if n != "j"), d_text), (CASE_MARK_DOTS, d_case)]
+        groups.append((FOLLOW_DOTS, d_text))
     for names, d in groups:
         if d is None:
             continue
@@ -1058,7 +1064,11 @@ def dots(font, which="all"):
                 cy = min(ys) + r if "below" in name else round((min(ys) + max(ys)) / 2)   # the dot below holds its
                 if name == "j":                       # 0.86 (pass A, fixlist 1.10): j's dot stood 1 under i's (631 to
                     cy = i_cy                         # 747 against 632 to 748): it takes i's height as well as its size
-                CH._circle_into(c, round((min(xs) + max(xs)) / 2), cy, r)                  # depth (charset.BELOW)
+                cx = round((min(xs) + max(xs)) / 2)
+                if name in FOLLOW_DOTS and "l" in font:   # 0.86 (pass D): where the white either side of it in l·l
+                    lb = CH.bounds(CH.gp(font, "l"))     # is equal: l's right side and the dot's left, the dot's
+                    cx = round((g.width + lb[0] - (font["l"].width - lb[2])) / 2)   # right side and l's left
+                CH._circle_into(c, cx, cy, r)                                               # depth (charset.BELOW)
             if ds:
                 log.append(f"{name} {'/'.join(sorted(set(was)))}>{2 * r}")
     return log

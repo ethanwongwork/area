@@ -683,6 +683,99 @@ def audit_081(font, bad, notes, bold=None, light=None):
             bad.append(f"feature {tag}: no name")
 
 
+def audit_086d(font, bad, notes):
+    """0.86 (pass D): punctuation, signs, accents and composed letters by their rules."""
+    import hair as HAIR
+    import ladder as LD
+    import stray as ST
+    from fontTools.pens.boundsPen import BoundsPen
+
+    def ink(name):
+        pen = BoundsPen(font)
+        font[name].draw(pen)
+        return pen.bounds
+
+    def box(c):
+        return (min(p.x for p in c.points), min(p.y for p in c.points), max(p.x for p in c.points), max(p.y for p in c.points))
+    # a composite built on a composite keeps its base's advance (Ǿ ǿ)
+    for g in font:
+        if len(g.components) > 1 and not g.contours and font[g.components[0].baseGlyph].components \
+                and all(any(a.name.startswith("_") for a in font[c.baseGlyph].anchors) for c in g.components[1:]) \
+                and g.width != font[g.components[0].baseGlyph].width:
+            bad.append(f"{g.name}: advance {g.width}, its base {g.components[0].baseGlyph}'s {font[g.components[0].baseGlyph].width}")
+    # the fraction slash family across itself: ⁄ FRACTION_BAR level, ∕ the sign stroke
+    for name in ("fraction", "divisionslash"):
+        if name not in font:
+            continue
+        P = [(p.x, p.y) for p in font[name].contours[0].points if p.type]
+        if len(P) != 4:
+            bad.append(f"{name}: not a plain stroke of four corners ({len(P)} nodes)")
+            continue
+        lo = sorted(x for x, y in P if y == min(q[1] for q in P))
+        hi = sorted(x for x, y in P if y == max(q[1] for q in P))
+        run, rise = (hi[0] + hi[-1] - lo[0] - lo[-1]) / 2, max(q[1] for q in P) - min(q[1] for q in P)
+        across = [(v[-1] - v[0]) * rise / math.hypot(run, rise) for v in (lo, hi)]
+        notes.append(f"{name}: {across[0]:.1f} / {across[1]:.1f} across (level {lo[-1] - lo[0]} / {hi[-1] - hi[0]})")
+        if name == "fraction" and (lo[-1] - lo[0], hi[-1] - hi[0]) != (C.FRACTION_BAR, C.FRACTION_BAR):
+            bad.append(f"fraction: level {lo[-1] - lo[0]} / {hi[-1] - hi[0]}, not FRACTION_BAR {C.FRACTION_BAR}")
+        if name == "divisionslash" and any(abs(a - LD.SIGN) > 1 for a in across):
+            bad.append(f"divisionslash: {across[0]:.1f} / {across[1]:.1f} across, not the sign stroke {LD.SIGN}")
+    # ₪ and #: their strokes the sign stroke; # on the cap height and the baseline
+    if "uni20AA" in font:
+        spans = C.scan_h(C.gp(font, "uni20AA"), 200) + C.scan_v(C.gp(font, "uni20AA"), 320)
+        if any(abs((s_[1] - s_[0]) - LD.SIGN) > 0.5 for s_ in spans):
+            bad.append(f"sheqel: strokes {[round(s_[1] - s_[0], 1) for s_ in spans]}, not {LD.SIGN}")
+    if "numbersign" in font:
+        b = ink("numbersign")
+        if (round(b[1]), round(b[3])) != (0, C.CAP_HEIGHT):
+            bad.append(f"numbersign: ink {b[1]:.0f} to {b[3]:.0f}, not 0 to {C.CAP_HEIGHT}")
+    # ◊ on O's lines
+    if "lozenge" in font:
+        b = ink("lozenge")
+        if abs(b[1] - C.FIG_ROUND[0]) > 0.6 or abs(b[3] - C.FIG_ROUND[1]) > 0.6:
+            bad.append(f"lozenge: ink {b[1]:.1f} to {b[3]:.1f}, not O's {C.FIG_ROUND}")
+    # ! ? dots on the period's line, the ! dot on its stroke's axis; ÷'s dots the period's
+    pd = box(font["period"].contours[0])
+    for name in ("exclam", "question"):
+        dots = [c for c in font[name].contours if C._is_dot(c)]
+        d = box(min(dots, key=lambda c: min(p.y for p in c.points)))
+        if (d[1], d[3], d[2] - d[0]) != (pd[1], pd[3], pd[2] - pd[0]):
+            bad.append(f"{name}: dot {d[1]} to {d[3]}, {d[2] - d[0]} wide; the period's {pd[1]} to {pd[3]}, {pd[2] - pd[0]}")
+        if name == "exclam":
+            st = box(next(c for c in font[name].contours if not C._is_dot(c)))
+            if abs((d[0] + d[2]) / 2 - (st[0] + st[2]) / 2) > 0.5:
+                bad.append(f"exclam: dot centre {(d[0] + d[2]) / 2} off its stroke's axis {(st[0] + st[2]) / 2}")
+    for c in font["divide"].contours:
+        if C._is_dot(c) and box(c)[2] - box(c)[0] != pd[2] - pd[0]:
+            bad.append(f"divide: a dot {box(c)[2] - box(c)[0]} wide, not the period's {pd[2] - pd[0]}")
+    # ŀ: the Catalan dot the text dot, round; the precomposed letter is l and that dot at the l's advance, inside its own
+    if "periodcentered.loclCAT" in font:
+        d = box(font["periodcentered.loclCAT"].contours[0])
+        dt = HAIR._dot_d(font[HAIR.TEXT_DOT_SRC])
+        if (d[2] - d[0], d[3] - d[1]) != (dt, dt):
+            bad.append(f"periodcentered.loclCAT: {d[2] - d[0]} x {d[3] - d[1]}, not the text dot {dt} round")
+        lb = box(font["l"].contours[0])
+        w1, w2 = font["l"].width - lb[2] + d[0], font["periodcentered.loclCAT"].width - d[2] + lb[0]
+        notes.append(f"l·l: white {w1} / {w2} either side of the dot")
+        if abs(w1 - w2) > 1:
+            bad.append(f"l·l: the white either side of the dot {w1} / {w2}")
+        g = font["ldot"]
+        if [(c.baseGlyph, c.transformation[4]) for c in g.components] != [("l", 0), ("periodcentered.loclCAT", font["l"].width)] \
+                or ink("ldot")[2] > g.width:
+            bad.append("ldot: not l and the Catalan dot at the l's advance, inside its own")
+    # rings concentric: each axis's two strokes within a unit
+    for name in C.RINGS:
+        if name not in font or len(font[name].contours) != 2:
+            continue
+        o, i = sorted(font[name].contours, key=lambda c: -(box(c)[2] - box(c)[0]))
+        ob, ib = box(o), box(i)
+        if abs((ib[0] - ob[0]) - (ob[2] - ib[2])) > 1 or abs((ib[1] - ob[1]) - (ob[3] - ib[3])) > 1:
+            bad.append(f"{name}: sides {ib[0] - ob[0]} / {ob[2] - ib[2]}, bottom / top {ib[1] - ob[1]} / {ob[3] - ib[3]}")
+    # ™ on the superiors' flat top
+    if "trademark" in font and round(ink("trademark")[3]) != ST._sup_flat():
+        bad.append(f"trademark: top {ink('trademark')[3]:.0f}, not the superiors' flat top {ST._sup_flat()}")
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "build", "AreaSerif-Regular.ufo")
     font = ufoLib2.Font.open(path)
@@ -692,6 +785,7 @@ def main():
     audit_079(font, bad, notes, bold)
     lpath = os.path.join(os.path.dirname(path), "AreaSerif-Light.ufo")
     audit_081(font, bad, notes, bold, ufoLib2.Font.open(lpath) if os.path.exists(lpath) else None)
+    audit_086d(font, bad, notes)
     for n in notes:
         print("  ", n)
     for b in bad:

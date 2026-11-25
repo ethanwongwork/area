@@ -405,6 +405,12 @@ THIN_READ = 18                                   # thinner than this across is a
 # 700) and lost the hairline's share at 300 (the asterisk's arms 23 > 15).
 SIGN_K = 0.77
 SMALL_SIGNS = ("asterisk", "dagger", "daggerdbl", "trademark", "servicemark")
+# 0.86 (pass D, fixlist 3.8): ™ ℠ are capitals at the superiors' size standing over the x-height: the letters' zone
+# heights inside them are none of their lines, so a node of theirs on one is not held there (only their own top or
+# bottom near a zone, as an overshoot, is). Once ™ stood on the superiors' flat top its T met its bar's underside at
+# 712 exactly: held at the cap height while the bar grew down past it, the Bold turned a piece over and fell back to
+# the Regular (pass C)
+FREE_OF_ZONES = ("trademark", "servicemark")
 
 
 def sign_ratio(v):
@@ -2444,7 +2450,7 @@ def bold(contours, width, v, name="", hints=None):
     def edge(y):                                               # the glyph's own top or bottom (or a node a unit
         return min(abs(y - yk[0]), abs(y - yk[-1])) <= 1       # inside it)
     near_zone = lambda y: any(abs(y - z) <= 15 for z in ZONES)  # noqa: E731
-    pins = {y: y for y in yk if y in ZONES or (edge(y) and near_zone(y))}   # zones, and a top or bottom that is one
+    pins = {y: y for y in yk if (y in ZONES and name not in FREE_OF_ZONES) or (edge(y) and near_zone(y))}   # zones, and a top or bottom that is one
     if mark_like:                                              # (an overshoot). A mark's foot holds (0.99 in both
         base = yk[-1] if yk[-1] < 100 else yk[0]               # references); under the letter, its top does
         pins.update({y: y for y in yk if abs(y - base) <= 1})
