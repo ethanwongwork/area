@@ -3102,3 +3102,147 @@ curvecheck and its hooks, audit_charset and parts.check on the Regular) against 
 
 What moved against snap085a: the small figures and the composites built of them (the fractions, % ‰), in every
 master; the ampersand in every master and the mid layer. Nothing else was touched.
+
+## Regular round 10 (0.86), ampersand E and the fine-tune passes (24 to 25 November 2026)
+
+The owner: "build E ... work on further refinements and consistency, cohesiveness, and visual quality, smooth /
+mathematically equal thicks and thins across all glyphs. refine, and fine tune, dont make drastic design changes
+unless necessary. make the bezier curves smoother, the points more precise in placement, the heights, widths, length,
+etc all exactly as intended. then evaluate and test the glyphs in context." Run by a conductor with one worker per
+pass, one engine writer at a time; each pass ended in a full build (0 glyphs on a fallback in either master), the
+standing audits diffed against the pass before (no new error, warning or fault in any), and renders looked at.
+Figures and tools under `build/owner18/` (`amp/`, `passA/` .. `passF/`, `context/`, `audit-pass*`), snapshots
+`build/snap086amp`, `snap086A` .. `snap086E`. No reference face was used for any change.
+
+### The measurement (`build/study086/`)
+
+Before any change the whole 0.85 Regular (1,102 glyphs: 479 drawn, 623 composites) was measured against intent:
+every straight stroke by a ray along its normal, every round and hairline at its extreme with the thinnest and widest
+nearby, the ladder step each reading should sit on, the width profile every 2 units round every contour, heights,
+sides, mirror symmetry, curvature either side of every smooth node, pathlint and curvecheck (`run_all.sh [UFO]`,
+`fixlist.md`: 94 rows, 59 fine-tunes, 32 owner decisions, 3 both). Clean and left alone: every lowercase stem 78.0
+and capital stem 86.0, every serif tip 30, o 82 / 43, O 92 / 47, 0 87 / 47, b d p q bowls identical, n h m arches
+identical, every maths sign and dash 58 on the axis 313 at 612, tabular figures 612, every zone height, no off-grid
+point, no segment under 2 units.
+
+### Item 1: the ampersand, trial E, in every master
+
+`amp81.wide_loop` (a step of `construct` after `crossings`; constants the owner's pick): the loop `LOOP_WIDEN` 40
+wider, 20 each side of its own vertical (tops 337 / 337), the sides' widest point `LOOP_DROP` 10 lower, the lower
+handles `LOOP_FOOT` 0.15 longer; then `upper_crossings` (the upper crossing's four corners alone, within 8). The
+Regular is `build/owner17/trials.json`'s E point for point (worst difference 0.0); advance 814. Masters: grown from
+the wide loop (`_before_crossings`), the loop's curves evened by handle length only (`even_loop`), the crossings
+solved at the least far-end pull that holds (`master_crossings`). Worst edge through the crossings (`xmasters.py`):
+
+| | 0.85b | 0.86 |
+|---|---|---|
+| Regular | 0.80 u, 0.34 deg | 0.52 u, 0.34 deg |
+| Light | 0.49 u, 0.74 deg | 0.53 u, 0.90 deg |
+| mid | 0.80 u, 0.40 deg | 0.88 u, 0.58 deg |
+| Bold | 3.08 u, 1.13 deg | 2.65 u, 0.95 deg (the bowl's inside into the arm, its hidden part 158 long; the loop's left inner edge 1.18 u; every edge now inside the degree) |
+
+Loop tops Light 325 / 325, Regular 337 / 337, mid 356 / 356, Bold 380 / 380; the loop 40 wider in Light and Regular,
+33 in the Bold; advances 801 / 814 / 828 / 846 as before. curvecheck on the glyph: Regular 0, Light 0, mid 4 (as
+0.85b), Bold 7 (0.85b 12). Only the ampersand changed in any master; nine Light and three Bold ampersand pairs
+re-fit by 1. Ink 2.80 > 2.85 (at most 3.0). Renders `build/owner18/amp/`.
+
+### Pass A: lowercase
+
+| Row | Change | Before > after |
+|---|---|---|
+| c e (and æ œ ¢ ...) | `hair.round_pairs`: each pair of extremes toward o's arrangement, a node at most 5 | e top thinnest 41.2 > 43.1; e side widest 84.0 > 83.5; c top 42.5 > 43.0 at the extreme; c side 82.8 > 82.1 |
+| b d p q þ g.ss02 | `parts.DXO_T = DXC_T = 157` (both extremes at one x; `JOIN_T` 161 keeps the crotch) | bowl thinnest 42.3, 23 to 46 off the extreme > 43.0 at the extreme (the "b q bowl-join dips" closed) |
+| o | `hair.o_mirror` | top and bottom 295 > 298 on the middle 298; sides 46 / 46; advance 595 > 596 |
+| a.ss03 | `alternates._narrow_bowl` | bowl top 41.2 > 43.0 |
+| w | on `hair.DIAG_HALVES` | thick 72.5 / 73.5 > 73.6 to 74.5; thin 38 > 39.1 to 40.0 |
+| z family | `hair.parallel_diagonal` | 74.3 to 77.2 (0.44 deg) > 73.5 to 74.1, parallel |
+| j | `hair.dots` | the dot at i's height (1 up) |
+| ß | in `EXT_LOWER` (`FOOT_KEEP`) | stem 77 > 78 |
+| ɓ ɗ ɠ ʠ ƥ ɦ ƙ ɾ ɩ ʋ ɥ ɖ ɲ ʈ | `charset.ext_lowercase` reads leaning and shorter stems | stems 79 to 82 > 78.0 |
+| ɦ ɾ ƙ | the same rule's feet | reach 77 to 95 > 66.7 (n's): points move 14 / 15 / 27, by the existing rule |
+
+Held: e's pairs are still 9 (top) and 20 (side) apart (the side's counter edge is the corner under the bar); ƒ's
+slanted stem 80.9 to 82.5 (its edges are not parallel); ɽ and s_p on the 0.83 reading. In the Bold ƥ and ɖ now grow
+as p and d (advance 753 > 720, 774 > 740). pathlint 132 > 131 warnings.
+
+### Pass B: capitals
+
+| Row | Change | Before > after |
+|---|---|---|
+| T | `hair.stem_mirror` | stem centre 321.0 on bar middle 319.5 > both 321.0; sides 13 / 13; advance 641 > 642 |
+| Z | `parallel_diagonal` at 86 | 84.7 to 86.8 > 85.75, parallel |
+| K's leg | `parallel_diagonal(slide=True)` | 85.5 to 87.2 > 85.6 to 86.3 |
+| J, ? | `charset.j_ball`; `question_ball` reads the drawn ball | J's ball 98.5 > 96.5 |
+| Ɋ Ƙ | `EXT_CAP_STEMS` | stems 87 to 87.9 > 86 |
+| Ɓ Ɗ Ƒ Ɦ Ƥ Ɽ | `charset.hooked_thins` | bars and closings 49 to 53 > 46 to 49, their core letter's |
+| ẞ | `hair.STROKES`, `DIAG_HALVES` | hairlines 52 > 47; diagonal 90.2 > 86.7 |
+| Ω | `charset.maths`: scaled from O's top line, no lift | ink 0 to 776 > 0 to 721; top 43 > 47 (a rule fault, 59 units) |
+
+Held: U's lower-right pinch 41.4 (needs the bowl's outer start about 39 lower); K's arm 45.9 to 51.3 (edges 1.9 deg
+apart; a 7-unit move); J's bottom (its extreme pair 29 apart by `normalize.j_end`); Œ's O hairlines and jumps (the
+seam); Q's bottom (not O's bowl); the ? ball reads 97.3 (on whole units 96.4 or 97.3); the glottal stops (a finer
+reading added hook faults: withdrawn).
+
+### Pass C: figures and small figures
+
+| Row | Change | Before > after |
+|---|---|---|
+| 2 | `hair.STROKES["two"]`, "pair" mode | top pair 48 > 47 |
+| 4 | `hair.parallel_inner`, `FOUR_DIAG` 43 | thin 42.7 to 45.1 (0.5 deg) > 42.7 to 43.2 (0.1 deg) |
+| 1 4 | `figs.fig_feet` | feet 120 / 122 > 122 / 122 |
+| 5 | `figs.even_flips` | jump 2.23 > 1.17 |
+| 1's flag | `figs.one_flag` | jump 2.14 > 1.07; tangent 1.88 deg > 0 |
+| ¹ ₁ | `charset.small_straights`, `small_zero_handles` | stem 69 to 71.2 > 72 parallel; the zero-length handle gone |
+| ² ₂ | `small_straights` | base 48 / 52 > 52; top pair 39 |
+| ⁸ ⁵ | `charset.small_hairlines` | 37.5 > 39.4; 37.0 > 38.9 |
+| ² ³ ⁵ ⁸ | `charset.small_even` (handles, at most 2) | every jump of ³ under 1.5; ⅓ unchanged to the eye |
+| ® ℗ © | `circled._stem_sides`, `_top_pair` | letter stem 69 > 72; © top 35.8 > 39.1 |
+
+Held: ¹'s flag end 32.1 (the 1's own is 0.77 of its hairline); ⁴'s thin 36.4 to 41.0; ℗'s thin 38.3. ™ withdrawn
+here (the masters' M lost its notch), done in pass D. pathlint infos 39 > 35.
+
+### Pass D: punctuation, signs, accents
+
+| Row | Change | Before > after |
+|---|---|---|
+| Ǿ ǿ | `spacing.nested_advances` | advance 875 / 640 > 770 / 596 (their base's) |
+| ∕ | `charset.plain_strokes` | 37.5 to 44.9 > 57.8 (the slash's; points up to 20: a rule miss) |
+| ⁄ | the same, corners | 57.0 > 57.8 (level 71, as the fractions' bars) |
+| ₪ | `sw = LD.SIGN` | 62 > 58 |
+| # | `charset._numbersign_lines` | extent -3 / 715 > 0 / 712; strokes 57.4 to 58.4 |
+| ◊ | vertices out by their soft corner | -6.2 / 718.2 > -9 / 721 |
+| ! ? ¿ ¡ | `_place_dot` "line" | dot -9..115 > -10..114; the ! dot on its axis |
+| ÷ | the period's dot | 118 > 124 |
+| ŀ, the Catalan dot | `hair.FOLLOW_DOTS`, `charset.ogonek_letters` | 123 x 130 oval > 116 circle; whites in l·l 87 / 88 > 91 / 91; ldot's overhang +48 > -55 (advance 350 > 516) |
+| rings | `charset.concentric_rings` | sides 34 / 38 > 36 / 36; top / bottom 44 / 48 > 46 / 46 |
+| ü ÿ ẅ ö ä ñ ṅ ë ẽ ė, capitals | `charset.mark_ink_anchors` | 41 composites off `MARK_X` > 1 (Ǖ's stack, -1.5) |
+| ™ | `stray.small_caps_signs`, `bold.FREE_OF_ZONES` | 386 / 381..770 > 381 / 376..765 (ℳ's line), growing in both masters |
+
+`audit_charset.audit_086d` checks each rule (17 failures on the baseline, 0 after). Held: Ǿ's acute stands 18 left
+of Ó's (`follow_rebuilt`); lj.ss04's j inside the tailed l's advance; ǻ's small ring. In the Bold ₪ takes the sign
+law (strokes 82 to 86 > 79, advance 766 > 709).
+
+### Pass E: curves and point placement
+
+þ's counter is p's point for point (the ascender cut on b's stem edge: a smooth node bending 3.33 deg gone); ¶ and *
+smooth nodes trued (5.19 / 3.7 deg > 0); K (1.2 > under 0.6); ® ℗ level sides and trued nodes (10 bending nodes > 1);
+the head-flag tips of b d h i j k l m n p r u declared corners (13 infos gone, outline 0); r's arm and crotch
+handles on their lines (2.70 deg > 0); `clean.inside_triangle`: handles past their meeting point 90 > 55. pathlint
+0 / 131 / 35 > 0 / 81 / 19; curvecheck Regular unchanged (pass). Largest outline displacement in the Regular 1.00
+(® ℗), in the Light 1.87, in the Bold 2.00. Held: the nodes of 2 € A œ (whole-unit limit, 0.02 to 0.19 off the line);
+✕ (the arrows' construction); G S s t z's corners are meant; the missing extremes of ′ ″ (the fix moved the masters
+54 to 108: withdrawn), R, the glottal stops; R's and g's curvature (even.py's stray limit; g feeds the masters'
+ear); a æ ꞌ Ɲ's handles (the masters amplified the change: withdrawn).
+
+### In context (`build/owner18/context/`)
+
+The Regular of snap086E against snap085b, shaped by HarfBuzz with kerning, at 12 / 16 / 24 / 48 px at 1x and 2x:
+paragraphs in English, French, German, Spanish, Portuguese, Czech, Polish, Turkish, Vietnamese, Catalan, Icelandic,
+Romanian, Hungarian; capitals; tabular and proportional figures, fractions, superiors, currency; maths; punctuation;
+the ampersand lines; arrows and keys; contact sheets by class at 90 px; a before / after / overlay sheet of the 171
+changed glyphs; the same core lines at 300, 600, 800. Each of the round's changes was confirmed in context by a
+measurement (Ω at O's top and width; the wider ampersand, the white before it 21 less, no collision; T symmetric;
+o's extra unit invisible; the re-fit pairs within 2). Two faults of the round were found and fixed in pass F: ∕
+overlapped the letter before it (its ink -29 to 551 on a 516 advance), and the capital Catalan dot was still the
+period's size. Carried, not changed: ¶ dark (ink per advance 312; B 252), $ dark (267; figures 189 to 225), tight
+pairs T¹ (white 21), T½ (32), yp ft íl (19 to 24). Light and Bold: no regression but ∕ (fixed in F).
