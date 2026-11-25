@@ -837,6 +837,228 @@ def lighten_upright(font, names, amount):
                 p.x, p.y = p.y, p.x
 
 
+# 0.86 (pass C, fixlist 3.1, 3.2): an edge the figure draws upright or level stays so in its small form. The level
+# move (clean.lighten) moves a corner between two edges whose sideways normals face each other (the 1's stem top, its
+# flag leaving down to the left) by the sum of the two (1 - 0.22 of the move at the 1's top), the upright move the
+# same turned (the 2's base top meeting its diagonal): the 1's stem right edge leaned 0.85 degrees (stem 72 at the
+# foot, 67 at the top), the 2's base 52 at its right end and 48 at the diagonal. The rule (`small_straights`): on every
+# straight edge of 60 or more within 0.06 of upright or level, the end at such a facing corner takes the other end's
+# x (upright) or y (level); its handles stay, so the curve leaving it turns back towards the figure's own direction
+# (the 1's flag top 17 > 12.5 degrees, the 1's 12.7; the 2's diagonal 39.4 > 37.6, the 2's 36.1).
+SMALL_STRAIGHT = 60         # units: a stem side or a bar, not a cut end (small_cut_ends: under 40)
+SMALL_STRAIGHT_LEAN = 0.06  # over 3.4 degrees off is a drawn slope, not a moved one
+
+
+def _facing(P, i, axis):
+    """True when the node i's two edges run opposite ways along `axis` (0: x, the upright edge's level normals face;
+    1: y), read from its neighbours (handles or nodes)."""
+    n = len(P)
+    a, b = P[(i - 1) % n], P[(i + 1) % n]
+    k = 1 - axis                                      # along the edge: an upright edge's travel is in y
+    return (P[i][k] - a[k]) * (b[k] - P[i][k]) < 0
+
+
+def small_straights(g):
+    log = []
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        Q = [(p.x, p.y) for p in P]
+        for i in range(n):
+            j = (i + 1) % n
+            if not (P[i].type and P[j].type == "line"):
+                continue
+            dx, dy = Q[j][0] - Q[i][0], Q[j][1] - Q[i][1]
+            for axis, along, across in ((0, dy, dx), (1, dx, dy)):
+                if abs(along) < SMALL_STRAIGHT or not 0 < abs(across) <= SMALL_STRAIGHT_LEAN * abs(along):
+                    continue
+                fi, fj = _facing(Q, i, axis), _facing(Q, j, axis)
+                if fi == fj:
+                    continue
+                mv, keep = (i, j) if fi else (j, i)
+                if axis == 0:
+                    P[mv].x = P[keep].x
+                else:
+                    P[mv].y = P[keep].y
+                log.append(f"{g.name} {'upright' if axis == 0 else 'level'} edge {Q[mv]} > ({P[mv].x},{P[mv].y})")
+    return log
+
+
+# 0.86 (pass C, fixlist 6.20): the small figures' bowls jump in curvature where their figures do not (³ 1.92, 1.57,
+# 1.66; ² 1.64, 2.12; ⁵ 1.91, 3.09; ⁸ 2.17, 1.64, 1.47 against the figures' 1.0 to 1.5): the level and upright moves
+# carry each handle with its node, so a quarter's two handles change by different amounts. loops.even_nodes (the
+# figures' own evening) would move the small 2's handles up to 37 units and the 3's 10 (its bowls the owner approved in
+# 0.85 pass 9). The rule (`small_even`): each smooth node between two curves over SMALL_EVEN, a ball's neck (an
+# inflection on the node) left as the figures leave theirs, its two handles only, along their own line, each at most
+# SMALL_EVEN_MOVE whole units longer or shorter, solved for the least ratio with no neighbour worse than it was or
+# than 1.25 (curvecheck's ratio); nodes never move.
+SMALL_EVEN = 1.5            # the 0.86 study's reading (curves.py: a jump over 1.5)
+SMALL_EVEN_MOVE = 2         # "a unit or two" (the owner's approved 3)
+SMALL_EVEN_SPAN = 30 * 0.54   # curvecheck's MIN_SPAN (30) at the small figures' scale
+
+
+def _inside_triangle(a, b, c, d, share=0.95):
+    """Both handles of the cubic a b c d short of the point where its end tangents meet (when they meet ahead)."""
+    ux, uy = b[0] - a[0], b[1] - a[1]
+    vx, vy = c[0] - d[0], c[1] - d[1]
+    den = ux * vy - uy * vx
+    if abs(den) < 1e-9:
+        return True
+    s = ((d[0] - a[0]) * vy - (d[1] - a[1]) * vx) / den     # a + s u = d + t v
+    t = ((d[0] - a[0]) * uy - (d[1] - a[1]) * ux) / den
+    if s <= 0 or t <= 0:
+        return True
+    return 1 <= share * s and 1 <= share * t           # each handle (s = t = 1 along it) inside 0.95 of the way
+
+
+def small_even(g):
+    import itertools
+    import figs as F_
+    log = []
+    for c in g.contours:
+        P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+        n = len(P)
+        for _round in range(1):
+            for i in range(n):
+                if not (P[i][2] == "curve" and P[i][3] and P[(i - 1) % n][2] is None and P[(i + 1) % n][2] is None
+                        and P[(i - 2) % n][2] is None and P[(i + 2) % n][2] is None):
+                    continue
+                A = [P[(i + k) % n][:2] for k in (-3, -2, -1, 0)]
+                B = [P[(i + k) % n][:2] for k in (0, 1, 2, 3)]
+                if min(math.dist(A[0], A[3]), math.dist(B[0], B[3])) < SMALL_EVEN_SPAN:
+                    continue                          # a soft corner: pathlint's, not this rule's
+                ka, kb = F_._k_end(*A, True), F_._k_end(*B, False)
+                if ka * kb <= 0:
+                    continue                          # an inflection on the node: a neck, left
+                r0 = max(abs(ka), abs(kb)) / max(min(abs(ka), abs(kb)), 1e-12)
+                if r0 <= SMALL_EVEN:
+                    continue
+                hs = [(i - 1) % n, (i + 1) % n]
+                cands = []
+                for h in hs:
+                    L = math.dist(P[h][:2], P[i][:2])
+                    cands.append(F_._whole_on_line(P[i], P[h], max(0.0, (L - SMALL_EVEN_MOVE) / L), (L + SMALL_EVEN_MOVE) / L, 0.5))
+                def ratios(Q):
+                    out = {}
+                    for j in ((i - 3) % n, i, (i + 3) % n):
+                        if not (Q[j][2] == "curve" and Q[j][3]) or any(Q[(j + k) % n][2] is not None for k in (-2, -1, 1, 2)) \
+                                or Q[(j - 3) % n][2] is None or Q[(j + 3) % n][2] != "curve":
+                            continue
+                        a = F_._k_end(*[Q[(j + k) % n][:2] for k in (-3, -2, -1, 0)], True)
+                        b = F_._k_end(*[Q[(j + k) % n][:2] for k in (0, 1, 2, 3)], False)
+                        out[j] = (max(abs(a), abs(b)) / max(min(abs(a), abs(b)), 1e-12), a * b)
+                    return out
+                base = ratios(P)
+                best = None
+                for combo in itertools.product(*cands):
+                    Q = list(P)
+                    for h, xy in zip(hs, combo):
+                        Q[h] = xy + P[h][2:]
+                    a, b = Q[hs[0]], Q[hs[1]]           # the two handles on one line through the node
+                    cr = (a[0] - P[i][0]) * (b[1] - P[i][1]) - (a[1] - P[i][1]) * (b[0] - P[i][0])
+                    if abs(cr) / (math.dist(a[:2], P[i][:2]) * math.dist(b[:2], P[i][:2])) > math.sin(math.radians(0.5)):
+                        continue
+                    if not all(_inside_triangle(*[Q[(i + k) % n][:2] for k in ks]) for ks in ((-3, -2, -1, 0), (0, 1, 2, 3))):
+                        continue                          # a handle past its curve's meeting point (pathlint)
+                    r = ratios(Q)
+                    if r[i][1] <= 0 or any(r[j][0] > max(base[j][0], 1.25) + 1e-6 for j in r if j != i and j in base):
+                        continue
+                    key = (round(r[i][0], 3), sum(math.dist(Q[h][:2], P[h][:2]) for h in hs))
+                    if best is None or key < best[0]:
+                        best = (key, Q)
+                if best is not None and best[0][0] < r0 - 0.05:
+                    log.append(f"{g.name} {P[i][:2]} {r0:.2f}>{best[0][0]:.2f}")
+                    P = best[1]
+        for p, q in zip(c.points, P):
+            p.x, p.y = q[0], q[1]
+    return log
+
+
+# 0.86 (pass C, fixlist 3.1): the small 1's flag top ran into its inflection node with a handle of no length (pathlint
+# info; the two moves carry that handle with the stem's top corner and the node with the flag, and they met). 0.85
+# pass 9 tried one repair and withdrew it: the handle then stood past its curve's meeting point, the flag top being
+# nearly straight there. The rule (`small_zero_handles`), after small_straights has turned the flag top back towards
+# its figure's direction (which opens that triangle: the meeting point 12.6 from the node, was 0.6): a handle on its
+# node takes the node's other handle's line, at the curve's other handle's tension (its length over its own distance
+# to the meeting point: one tension per curve, the construction's Bezier rule), at most 0.9 of the way; whole units
+# within a degree of the line.
+def small_zero_handles(g):
+    log = []
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            node = P[i]
+            if not node.type:
+                continue
+            for side in (-1, 1):
+                h, far_h, far = P[(i + side) % n], P[(i + 2 * side) % n], P[(i + 3 * side) % n]
+                o = P[(i - side) % n]
+                if h.type is not None or far_h.type is not None or not far.type or o.type is not None:
+                    continue
+                if math.hypot(h.x - node.x, h.y - node.y) >= 0.5:
+                    continue
+                ux, uy = node.x - o.x, node.y - o.y            # the tangent into the curve, opposite the other handle
+                L = math.hypot(ux, uy)
+                if L < 1:
+                    continue
+                ux, uy = ux / L, uy / L
+                vx, vy = far_h.x - far.x, far_h.y - far.y      # the far handle's line
+                Lf = math.hypot(vx, vy)
+                if Lf < 1:
+                    continue
+                den = ux * vy - uy * vx
+                if abs(den) < 1e-9:
+                    continue
+                t = ((far.x - node.x) * vy - (far.y - node.y) * vx) / den      # node + t u = far + s v
+                s = ((far.x - node.x) * uy - (far.y - node.y) * ux) / den
+                if t <= 0 or s <= 0:
+                    continue
+                want = min(Lf / s, 0.9) * t
+                best = None
+                for X in range(math.floor(node.x + ux * 2) - 3, math.ceil(node.x + ux * 0.9 * t) + 4):
+                    for Y in range(math.floor(min(node.y, node.y + uy * 0.9 * t)) - 3, math.ceil(max(node.y, node.y + uy * 0.9 * t)) + 4):
+                        dx, dy = X - node.x, Y - node.y
+                        ln = math.hypot(dx, dy)
+                        if ln < 2 or ln > 0.9 * t:
+                            continue
+                        bend = abs(math.degrees(math.atan2(dx * uy - dy * ux, dx * ux + dy * uy)))
+                        if bend > 1.0:
+                            continue
+                        key = (abs(ln - want), bend)
+                        if best is None or key < best[0]:
+                            best = (key, X, Y)
+                if best is None:
+                    log.append(f"{g.name} ({node.x},{node.y}): no whole-unit handle, left")
+                    continue
+                h.x, h.y = best[1], best[2]
+                log.append(f"{g.name} ({node.x},{node.y}): handle of no length > ({h.x},{h.y}) (tension {want / t:.2f})")
+    return log
+
+
+# 0.86 (pass C, fixlist 3.2, 3.4, 3.5): the small figures' hairlines read 34.9 (² top), 36.8 to 37.8 (⁸ top and
+# bottom), 37 (⁵ bowl) where SMALL_HAIR is 39: the upright move thickens a level stroke by its full amount only where
+# the stroke runs level; off the extremes, where the thinnest place stands, it adds less. The figures' own rule
+# (hair.hairlines, the same strokes as STROKES: the 2's top pair, the 5's bowl, the 8's top and bottom) on the small
+# forms at the small figures' hairline, reading the thinnest place within the figures' REACH at the small figures'
+# scale, the bowl under the figure's x-height share of the small figure's height (500 / 712).
+SMALL_STROKES = {"two": ("pair",), "five": ("bowl",), "eight": ("top", "bottom")}
+SMALL_KEEP = ("six", "nine")   # the owner's 0.80 6 and 9 and their small forms: never touched
+SMALL_LOG = []
+
+
+def small_hairlines(font, names):
+    import hair as HAIR
+    log = []
+    for n_ in names:
+        fig = n_.replace("superior", "").replace("inferior", "")
+        if fig not in SMALL_STROKES:
+            continue
+        ys = [p.y for c in font[n_].contours for p in c.points]
+        y0, y1 = min(ys), max(ys)
+        log += HAIR.hairlines(font, [n_], strokes={n_: SMALL_STROKES[fig]}, target=LD.SMALL_HAIR,
+                              reach=HAIR.REACH * SUP_SCALE, bowl_below=y0 + 500 / 712 * (y1 - y0))
+    return log
+
+
 def small_figures(font):
     one_top = bounds(gp(font, "one"))[3]
     for i, fig in enumerate(FIGS):
@@ -885,6 +1107,14 @@ def small_figures(font):
             for p in c.points:
                 p.x = round(p.x - sx0)
         g.width = round(g.width - 2 * sx0)
+    # 0.86 (pass C): straight edges upright and level as the figure's, a handle of no length given one, the
+    # hairlines on the ladder (rules above); never the 6 and 9 (0.80's, the owner's)
+    SMALL_LOG.clear()
+    kept = [n_ for n_ in names if not n_.startswith(SMALL_KEEP)]
+    for n_ in kept:
+        SMALL_LOG.extend(small_straights(font[n_]))
+        SMALL_LOG.extend(small_zero_handles(font[n_]))
+    SMALL_LOG.extend(small_hairlines(font, kept))
     import figs as F_                                 # the two moves leave a handle past its curve's corner or a smooth
     for n_ in names:                                  # node a degree or two off its line: put back (whole units)
         for c in font[n_].contours:
@@ -892,6 +1122,8 @@ def small_figures(font):
             P = F_.collinear([tuple(q) for q in F_._in_triangle(P)])
             for p, q in zip(c.points, P):
                 p.x, p.y = round(q[0]), round(q[1])
+    for n_ in kept:                                   # 0.86 (pass C, fixlist 6.20): the bowls' smooth nodes evened
+        SMALL_LOG.extend(small_even(font[n_]))
     # 0.85 (pass 9): each inferior is its superior moved (whole units), so the two are one outline: narrowed about
     # their own middles, their rounding had parted (a handle past its meeting point in ₈ and ₅ only)
     for fig in FIGS:
@@ -4479,6 +4711,7 @@ def run(font, lightened):
     long_s(font)
     ligatures(font)
     small_figures(font)
+    print("charset: small figures (0.86 pass C)", SMALL_LOG)
     dashes(font, m)
     bullet(font, m)
     adv = tabular(font)

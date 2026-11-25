@@ -31,8 +31,14 @@ STROKES = {
     "eight": ("top", "bottom"), "c": ("bottom",), "e": ("bottom",),
     # 0.86 (pass B, fixlist 2.14): ẞ's top and bottom read 52.0 / 52.8 (Libre Baskerville's), the capitals' hairline 47
     "Germandbls": ("top", "bottom"),
+    # 0.86 (pass C, fixlist 3.3): the 2's top read 48.7 across its outer level extreme and 47.5 across its counter's
+    # (the pair 17 apart level, 721 / 673), its thinnest 44.4 within REACH (the stroke runs on thinning into its ball:
+    # the 2's own stress, thinnest at 43 by the neck). The 0 and the 3 stand their top pair one hairline apart (721 /
+    # 674, 47 across both nodes). "pair": the pair's own distance is the class's hairline (the counter's node moves
+    # upright with its handles); the thinnest place is left where the stroke runs into the ball
+    "two": ("pair",),
 }
-CAPS = set("JGC") | {"five", "six", "nine", "eight"}
+CAPS = set("JGC") | {"five", "six", "nine", "eight", "two"}
 
 
 def _flat(P):
@@ -140,12 +146,12 @@ def _move(P, i, dy):
     return P
 
 
-def thinnest(cs, a, b):
-    w = balls(cs, [(a[2], a[3]), (b[2], b[3])])
+def thinnest(cs, a, b, reach=REACH):
+    w = balls(cs, [(a[2], a[3]), (b[2], b[3])], reach)
     return min(w, key=lambda t: t[0]) if w else (None, None)
 
 
-def solve(cs, outer, inner, side, target):
+def solve(cs, outer, inner, side, target, reach=REACH):
     """The least whole-unit upright move of the inner node bringing the thinnest place to target."""
     ci, i = inner[0], inner[1]
     sgn = 1 if side == "bottom" else -1     # bottom stroke: the inner node is above; moving it up thickens
@@ -153,7 +159,7 @@ def solve(cs, outer, inner, side, target):
         c2 = [list(P) for P in cs]
         c2[ci] = _move(cs[ci], i, sgn * dy)
         inn = (ci, i, inner[2], inner[3] + sgn * dy)
-        return thinnest(c2, outer, inn)[0], c2
+        return thinnest(c2, outer, inn, reach)[0], c2
     w0, _ = at(0)
     best = (abs(w0 - target), 0)
     for dy in range(-14, 15):
@@ -163,18 +169,31 @@ def solve(cs, outer, inner, side, target):
     return best[1] * sgn, w0, at(best[1])[0]
 
 
-def hairlines(font, names=None, strokes=None):
+def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_below=500):
     log = []
     for name, sides in (strokes or STROKES).items():   # strokes: a glyph built later (charset's Ω, 0.86 pass B)
         if names and name not in names or name not in font:
             continue
         g = font[name]
         cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
-        target = HAIR_CAP if (name in CAPS or name[0].isupper()) else HAIR_LC
+        # target: a class of its own (0.86 pass C: the small figures' hairline, ladder.SMALL_HAIR)
+        tgt = target or (HAIR_CAP if (name in CAPS or name[0].isupper()) else HAIR_LC)
         prs = pairs(cs)
         for side in sides:
+            if side == "pair":                        # the top pair one hairline apart (0.86 pass C, the 2)
+                cand = [p for p in prs if p[2] == "top"]
+                if not cand:
+                    log.append(f"{name} {side}: no pair")
+                    continue
+                outer, inner, _k = max(cand, key=lambda p: p[0][3])
+                dy = round((outer[3] - tgt) - inner[3])
+                if dy:
+                    cs[inner[0]] = _move(cs[inner[0]], inner[1], dy)
+                log.append(f"{name} top pair {outer[3] - inner[3]:g}>{outer[3] - inner[3] - dy:g} ({dy:+d} at "
+                           f"{inner[2]:g},{inner[3]:g})")
+                continue
             if side == "bowl":
-                cand = [p for p in prs if p[2] == "top" and p[0][3] < 500]
+                cand = [p for p in prs if p[2] == "top" and p[0][3] < bowl_below]
                 cand = [max(cand, key=lambda p: p[0][3])] if cand else []
             elif side == "top":
                 cand = [p for p in prs if p[2] == "top"]
@@ -186,7 +205,7 @@ def hairlines(font, names=None, strokes=None):
                 log.append(f"{name} {side}: no pair")
                 continue
             outer, inner, kind = cand[0]
-            dy, w0, w1 = solve(cs, outer, inner, kind, target)
+            dy, w0, w1 = solve(cs, outer, inner, kind, tgt, reach)
             if dy:
                 cs[inner[0]] = _move(cs[inner[0]], inner[1], dy)
             log.append(f"{name} {side} {w0:.1f}>{w1:.1f} ({dy:+d} at {inner[2]:g},{inner[3]:g})")
@@ -716,7 +735,87 @@ def diagonals(font):
     # 51.3, its edges 1.9 degrees apart) is not here: parallel at 48 it moves its ends 5 to 7 units (held, the report)
     log.append(parallel_diagonal(font, "Z", 1, CAP_THICK_DIAG))
     log.append(parallel_diagonal(font, "K", -1, CAP_THICK_DIAG, slide=True))
+    log.append(parallel_inner(font, "four", 1, FOUR_DIAG))
     return log
+
+
+# 0.86 (pass C, fixlist 3.6): the 4's thin diagonal read 42.7 to 45.1 along its length (its edges 0.5 degrees apart,
+# 41.5 at the counter's foot, 46.3 at the crotch on the stem). The step the code gives it: balance.DIAGS sets the 4's
+# diagonal at 43, half the figures' stem (86 / 2, as the lowercase thin diagonal 39 is half n's 78): the ladder's 43
+# (HAIR). The capitals' thin diagonal (48) would add 4 to 5 units across the stroke: a change of weight, not of
+# evenness (held for the owner). Unlike z's, Z's and K's strokes, the 4's two edges are not both on its outline: the
+# outer edge (the bar's left end to the apex) is the figure's silhouette, the inner one the counter's side. The rule
+# (`parallel_inner`): the outer edge stays whole, the counter's edge is set parallel to it, `target` across, its two
+# ends sliding along the straights they meet (the bar's top level, the stem's side upright), as hairlines moves only
+# a stroke's inner node. Tried first: parallel_diagonal (both edges turned about one end each), which moved the apex
+# 4 units along the cap line and narrowed the 4's flat top from 82 to 78.
+FOUR_DIAG = LD.HAIR
+
+
+def parallel_inner(font, name, sign, target, min_len=150):
+    import itertools
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    area = lambda c: sum(c.points[i].x * c.points[(i + 1) % len(c.points)].y - c.points[(i + 1) % len(c.points)].x
+                         * c.points[i].y for i in range(len(c.points))) / 2
+    outer_ci = max(range(len(g.contours)), key=lambda k: abs(area(g.contours[k])))
+    edges = []
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            a_, b_ = P[(i - 1) % n], P[i]
+            if b_.type != "line" or a_.type is None:
+                continue
+            dx, dy = b_.x - a_.x, b_.y - a_.y
+            if abs(dx) < min_len or abs(dy) < min_len or (dx / dy > 0) != (sign > 0):
+                continue
+            edges.append((ci, (i - 1) % n, i))
+    out = [e for e in edges if e[0] == outer_ci]
+    inn = [e for e in edges if e[0] != outer_ci]
+    if len(out) != 1 or len(inn) != 1:
+        return f"{name}: {len(out)} outer / {len(inn)} inner diagonal edges, left"
+    (oc, o1, o2), (ic, i1, i2) = out[0], inn[0]
+    O = g.contours[oc].points
+    A, B = O[o1], O[o2]
+    th = math.atan2(B.y - A.y, B.x - A.x)
+    ux, uy = math.cos(th), math.sin(th)
+    nx, ny = -uy, ux                                   # the outer line's normal
+    I = g.contours[ic].points
+    n = len(I)
+    side = 1 if ((I[i1].x - A.x) * nx + (I[i1].y - A.y) * ny) > 0 else -1
+    dist = lambda p: ((p.x - A.x) * nx + (p.y - A.y) * ny) * side
+    before = (dist(I[i1]), dist(I[i2]))
+    moves = []
+    for k, other in ((i1, (i1 - 1) % n), (i2, (i2 + 1) % n)):
+        p, q = I[k], I[other]
+        seg_end = I[k] if k == i1 else I[other]        # a segment is a line when the point that ends it is one
+        if q.type is None or seg_end.type != "line":
+            return f"{name}: an end of the counter's edge does not meet a straight, left"
+        vx, vy = q.x - p.x, q.y - p.y                 # slide along the straight the end meets
+        den = vx * nx + vy * ny
+        if abs(den) < 1e-9:
+            return f"{name}: an end's straight runs along the diagonal, left"
+        s = (target - dist(p)) * side / den
+        moves.append((p, s * vx, s * vy))
+    cands = []
+    for p, dx, dy in moves:
+        xs = [p.x] if abs(dx) < 1e-9 else [math.floor(p.x + dx), math.ceil(p.x + dx)]
+        ys = [p.y] if abs(dy) < 1e-9 else [math.floor(p.y + dy), math.ceil(p.y + dy)]
+        cands.append([(x, y) for x in xs for y in ys])
+    x0 = [(p.x, p.y) for p, _dx, _dy in moves]
+    best = None
+    for fl in itertools.product(*cands):
+        for (p, _dx, _dy), (x, y) in zip(moves, fl):
+            p.x, p.y = x, y
+        d = (dist(I[i1]), dist(I[i2]))
+        key = (abs((d[0] + d[1]) / 2 - target), abs(d[0] - d[1]))
+        if best is None or key < best[0]:
+            best = (key, list(fl), d)
+    for (p, _dx, _dy), (x, y) in zip(moves, best[1]):
+        p.x, p.y = x, y
+    return (f"{name}: counter's edge {before[0]:.1f}..{before[1]:.1f} > {best[2][0]:.1f}..{best[2][1]:.1f} from the "
+            f"outer edge; ends {', '.join(f'({a:g},{b:g})>({c:g},{d:g})' for (a, b), (c, d) in zip(x0, best[1]))}")
 
 
 def z_arms(font, name="Z", target=46, cap=712):

@@ -1305,3 +1305,251 @@ def figure_family(font):
         out.append(f"{name}: {'; '.join(blog)} quarters {sh}; side {side}; worst {w0:.2f} > {w1:.2f}, faults "
                    f"{len(bad0)} > {len(bad1)}")
     return "; ".join(out)
+
+
+# ------------------------------------------------------------------ 0.86 pass C: the figures' feet, inflections, the 1's flag
+# Fixlist 3.7: the 1's and the 4's foot serif reached 116.7 left and 118.7 right of the stem (read at y 1; at the cut
+# 120 / 122: the 1's foot 53..381 under its stem 173..259, the 4's the same foot, four_foot, under 364..450), the foot
+# one unit right of the stem's middle (figure_stems moved the right half with the stem's right edge). Every upright
+# stem's foot reaches one value either side (the letters' 70, the capitals' 77). The rule (`fig_feet`): the shorter
+# side's cut end (its nodes and soft corners) moves out level until it reaches as far as the longer side's (122). Not
+# the two ends to their mean (121): the 4's right foot end is the widest figure's ink edge, which sets the tabular
+# advance and with it every operator's (charset.tabular, 612; tried, it made them 611).
+FIG_FEET = ("one", "four")
+
+
+def _foot(g):
+    """(stem left x, stem right x, foot's left end nodes, right end nodes) for a figure standing on a slab foot."""
+    P = g.contours[0].points
+    n = len(P)
+    ups = []
+    for i in range(n):
+        a, b = P[i - 1], P[i]
+        if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= 100 and 60 <= min(a.y, b.y) <= 120:
+            ups.append(a.x)
+    slab = [p for p in P if p.type and p.y <= 30]
+    if len(set(ups)) < 2 or not slab:
+        return None
+    lo, hi = min(p.x for p in slab), max(p.x for p in slab)
+    left = [p for p in P if p.y <= 31 and p.x <= lo + 8]
+    right = [p for p in P if p.y <= 31 and p.x >= hi - 8]
+    return min(ups), max(ups), lo, hi, left, right
+
+
+def fig_feet(font, names=FIG_FEET):
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        r = _foot(font[name])
+        if r is None:
+            log.append(f"{name}: foot not read")
+            continue
+        sl, sr, lo, hi, left, right = r
+        rl, rr = sl - lo, hi - sr
+        if rl == rr:
+            log.append(f"{name}: foot reach {rl:g} / {rr:g}")
+            continue
+        for p in (left if rl < rr else right):
+            p.x += -(rr - rl) if rl < rr else (rl - rr)
+        log.append(f"{name}: foot reach {rl:g} / {rr:g} > {max(rl, rr):g} / {max(rl, rr):g}")
+    return "; ".join(log)
+
+
+# Fixlist 6.10, 6.11: a smooth node where the curve changes direction (an inflection on the node, curvecheck's "flip")
+# is not evened by loops.even_nodes or figure_family (they leave a ball's neck as it is drawn). Two of the figures' are
+# not necks: the 5's heel running up into its bowl's top (146, 318), 2.23 times the curvature across it (radius 283 to
+# 629), and the 1's flag top at its inflection (175, 689), 2.14 (945 to 2018). The rule (`even_flip`): the node keeps
+# its place and its tangent; the far handles of its two curves (along their own lines, whole units within 0.6 of them,
+# inside their triangles) and, when they alone cannot, its own two handles too, solved in whole units for one size of
+# curvature either side with the inflection kept on the node (the Bezier rule: under 1.8; aimed at curvecheck's 1.25),
+# no neighbouring smooth node worse than it was or than 1.25, no new curvecheck fault, least move.
+FLIP_MAX = 1.8          # the construction skill's Bezier rule (a smooth node's two curvatures under 1.8 times)
+FLIPS = ("five",)      # the 1's is evened in one_flag, after its tip
+
+
+def _whole_on_line(o, h, lo=0.5, hi=1.6, tol=0.6):
+    """Whole-unit points within tol of the line from node o through handle h, at lo..hi of the handle's length."""
+    L = math.dist(o[:2], h[:2])
+    ux, uy = (h[0] - o[0]) / L, (h[1] - o[1]) / L
+    out = set()
+    for k in range(int(lo * L), int(hi * L) + 2):
+        x, y = o[0] + ux * k, o[1] + uy * k
+        for X in (math.floor(x), math.ceil(x)):
+            for Y in (math.floor(y), math.ceil(y)):
+                if abs((X - o[0]) * uy - (Y - o[1]) * ux) <= tol and lo * L <= math.dist((X, Y), o[:2]) <= hi * L:
+                    out.add((X, Y))
+    return sorted(out)
+
+
+def _k_end(a, b, c, d, at_end):
+    """Signed curvature of the cubic a b c d at its start (at_end False) or its end."""
+    if at_end:
+        a, b, c, d = d, c, b, a
+        s = -1
+    else:
+        s = 1
+    v1 = (b[0] - a[0], b[1] - a[1])
+    v2 = (c[0] - b[0], c[1] - b[1])
+    L = math.hypot(*v1)
+    if L < 1e-9:
+        return 0.0
+    return s * 2 / 3 * (v1[0] * v2[1] - v1[1] * v2[0]) / L ** 3
+
+
+def even_flip(P, i, want_flip=True, near=None):
+    """P a closed contour [(x, y, type, smooth)], i the inflection node. Returns (new P, note); P unchanged with the
+    reason when no whole-unit handles do it."""
+    import itertools
+    import curvecheck as K
+    P = [tuple(q) for q in P]
+    n = len(P)
+    yr = (-1000, 2000)
+    idx = lambda k: (i + k) % n                       # noqa: E731
+    if not (P[i][2] == "curve" and P[idx(-1)][2] is None and P[idx(-2)][2] is None and P[idx(1)][2] is None
+            and P[idx(2)][2] is None and P[idx(3)][2] == "curve"):
+        return P, "not a node between two curves"
+
+    def ks(Q):
+        """(curvature at i on the incoming curve, on the outgoing), and each neighbour's two sides"""
+        A = [Q[idx(k)][:2] for k in (-3, -2, -1, 0)]
+        B = [Q[idx(k)][:2] for k in (0, 1, 2, 3)]
+        out = {"i": (_k_end(*A, True), _k_end(*B, False))}
+        for k, curve, at_start in ((-3, A, True), (3, B, False)):
+            j = idx(k)
+            if not Q[j][3]:
+                continue
+            m = -1 if k < 0 else 1
+            other = [Q[(j + m * t) % n] for t in range(4)]
+            if other[1][2] is not None or other[2][2] is not None or other[3][2] is None:
+                continue
+            o = [q[:2] for q in other]
+            k_other = _k_end(*o, False) if m > 0 else _k_end(*o[::-1], True)
+            k_this = _k_end(*curve, False) if at_start else _k_end(*curve, True)
+            out[j] = (k_other, k_this)
+        return out
+
+    def ratio(v):
+        a, b = abs(v[0]), abs(v[1])
+        return max(a, b) / max(min(a, b), 1e-12)
+    k0 = ks(P)
+    faults0 = len(K.report("", [P], yr)[0])
+    best = None
+    for use_near in ((False, True) if near is None else (near,)):
+        hs = [idx(-2), idx(2)] + ([idx(-1), idx(1)] if use_near else [])
+        own = {idx(-2): idx(-3), idx(2): idx(3), idx(-1): i, idx(1): i}
+        cands = [_whole_on_line(P[own[h]], P[h]) for h in hs]
+        for combo in itertools.product(*cands):
+            Q = list(P)
+            for h, xy in zip(hs, combo):
+                Q[h] = xy + P[h][2:]
+            if use_near:                              # the node's two handles on one line
+                a, b = Q[idx(-1)], Q[idx(1)]
+                cr = (a[0] - P[i][0]) * (b[1] - P[i][1]) - (a[1] - P[i][1]) * (b[0] - P[i][0])
+                if abs(cr) / (math.dist(a[:2], P[i][:2]) * math.dist(b[:2], P[i][:2])) > math.sin(math.radians(0.2)):
+                    continue
+            k = ks(Q)
+            v = k["i"]
+            if want_flip and v[0] * v[1] >= 0:
+                continue
+            ri = ratio(v)
+            if ri >= FLIP_MAX:
+                continue
+            if any(ratio(k[j]) > max(ratio(k0[j]), 1.25) + 1e-6 for j in k if j != "i" and j in k0):
+                continue
+            move = sum(math.dist(Q[h][:2], P[h][:2]) for h in hs)
+            key = (round(max(ri, 1.25), 3), move)
+            if best is None or key < best[0]:
+                best = (key, Q, ri)
+        if best is not None:
+            break
+    if best is None:
+        return P, f"{ratio(k0['i']):.2f}: no whole-unit handles bring it under {FLIP_MAX}, left"
+    if len(K.report("", [best[1]], yr)[0]) > faults0:
+        return P, f"{ratio(k0['i']):.2f}: a new curvecheck fault, left"
+    moved = [(P[h][:2], best[1][h][:2]) for h in range(n) if best[1][h][:2] != P[h][:2]]
+    return best[1], f"{ratio(k0['i']):.2f} > {best[2]:.2f}, handles {moved}"
+
+
+def even_flips(font, names=FLIPS):
+    """Every inflection node over FLIP_MAX in the named figures (a ball's neck reads under it: the 5's 1.27)."""
+    import curvecheck as K
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        for c in font[name].contours:
+            P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+            for j, xy, g1, ka, kb, r, fl, kd in K.nodes(P, (-1000, 2000)):
+                if kd != "CC" or not fl or r is None or r < FLIP_MAX:
+                    continue
+                Q, note = even_flip(P, j)
+                for p, q in zip(c.points, Q):
+                    p.x, p.y = q[0], q[1]
+                P = Q
+                log.append(f"{name} {xy}: {note}")
+    return "; ".join(log) or "none over the rule"
+
+
+# Fixlist 6.11: the 1's flag (Libre Baskerville's drawing, no rule): its top left the tip's soft corner 1.88 degrees
+# off level ((35, 649), the handle at (96, 651)), its underside 1.1 degrees off (a curve-to-curve corner at (35, 613),
+# the handle at (87, 614)), and the tip's top soft corner ran 8 up and 7 across (the bottom's 7 and 7). Every other cut
+# end (the foot's, the serifs') leaves its soft corners level. The rule (`one_flag`): the tip's top soft corner the
+# bottom's mirrored about the end's middle (the two edges' heights, 649 and 613, kept: the corner 7 and 7, its upright
+# end one unit up); both edges leave the tip level (each first handle onto its corner's height, x kept; the corners then
+# smooth, one curve with the soft corner, as the foot's); then the top's inflection evened (`even_flip`, far handles
+# first).
+def one_flag(font, name="one"):
+    if name not in font:
+        return f"{name}: none"
+    c = font[name].contours[0]
+    P = c.points
+    n = len(P)
+    on = [i for i in range(n) if P[i].type]
+    lx = min(P[i].x for i in on)
+    tip = [i for i in on if P[i].x == lx]                     # the tip's upright cut: two corners on one x
+    if len(tip) != 2 or P[(tip[0] + 1) % n].type != "line" and P[(tip[1] + 1) % n].type != "line":
+        return f"{name}: the flag's tip not read"
+    lo_i, hi_i = sorted(tip, key=lambda i: P[i].y)
+    # the soft corners: hi_i's curve up to the top edge's first node, lo_i's down to the underside's
+    def corner(i, step):
+        j = (i + 3 * step) % n
+        return j if P[j].type == "curve" and P[(i + step) % n].type is None else None
+    tc, bc = corner(hi_i, -1), corner(lo_i, 1)
+    if tc is None or bc is None:
+        # the contour may run the other way round the tip
+        tc, bc = corner(hi_i, 1), corner(lo_i, -1)
+        step_t, step_b = 1, -1
+    else:
+        step_t, step_b = -1, 1
+    if tc is None or bc is None:
+        return f"{name}: the tip's soft corners not read"
+    notes = []
+    mid = (P[tc].y + P[bc].y) / 2                      # the flag's end between its two edges (36 at the Regular)
+    # the top corner the bottom's mirrored about the end's middle (bottom: lo_i, its handles, bc); the edges' heights kept
+    bh1, bh2 = P[(lo_i + step_b) % n], P[(lo_i + 2 * step_b) % n]
+    th1, th2 = P[(hi_i + step_t) % n], P[(hi_i + 2 * step_t) % n]
+    was = [(P[k].x, P[k].y) for k in (hi_i, (hi_i + step_t) % n, (hi_i + 2 * step_t) % n, tc)]
+    for src, dst in ((P[lo_i], P[hi_i]), (bh1, th1), (bh2, th2), (P[bc], P[tc])):
+        dst.x, dst.y = src.x, round(2 * mid - src.y)
+    now = [(P[k].x, P[k].y) for k in (hi_i, (hi_i + step_t) % n, (hi_i + 2 * step_t) % n, tc)]
+    if was != now:
+        notes.append(f"tip's top corner {was} > {now}")
+    # each edge leaves its soft corner level: the first handle onto the corner's height (its x kept)
+    for k, step, nm in ((tc, step_t, "top"), (bc, step_b, "underside")):
+        h = P[(k + step) % n]
+        if h.type is None and h.y != P[k].y:
+            notes.append(f"{nm} handle ({h.x},{h.y}) > ({h.x},{P[k].y})")
+            h.y = P[k].y
+        P[k].smooth = True
+    # the top's inflection: the node between the tip and the stem's top, a smooth node between two curves
+    Pl = [(p.x, p.y, p.type, p.smooth) for p in P]
+    import curvecheck as K
+    flips = [j for j, xy, g1, ka, kb, r, fl, kd in K.nodes(Pl, (-1000, 2000)) if kd == "CC" and Pl[j][1] > P[tc].y + 20
+             and Pl[j][0] > lx + 60]
+    if flips:
+        Q, note = even_flip(Pl, flips[0])
+        for p, q in zip(P, Q):
+            p.x, p.y = q[0], q[1]
+        notes.append(f"top's inflection at {Pl[flips[0]][:2]}: {note}")
+    return f"{name}: " + "; ".join(notes)
