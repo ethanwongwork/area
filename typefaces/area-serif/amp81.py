@@ -27,6 +27,12 @@ crossings' corners and their own handles only, until every edge reads as one str
 the diagonal straight on, elsewhere one curve whose curvature runs evenly through the hidden part. None of 0.84's
 `amp.py` shape decisions (the even bowl taper, `THROUGH`, the arm curving into the crossing) applies.
 
+The wider loop (0.86; the owner's pick of nine, 23 November, trial E of `build/owner17/trials.py`): `wide_loop`, in
+`construct` after the crossings, widens the loop 40 about its own vertical (20 each side, both tops stay at x 337),
+lowers its side extremes 10 and lengthens their lower handles 15% (the counter's foot less of a teardrop), evens the
+curves below the side extremes and the tops by handle lengths; then `upper_crossings` cleans the upper crossing again,
+its corners alone sliding (within 8). Bowl, arm, serif, tail and lower crossing are 0.85's; advance 814.
+
 In a master (`master`, called from `bold.bold_font` where `amp.master` was): the Regular's outline with every node moved
 along its normal by half its stroke's growth, the growth the Regular's thickness there times the master's own law for
 that thickness (o's hairline at the hairline, v's thin at the thin diagonal, n's stem at the stem, interpolated between;
@@ -377,6 +383,9 @@ X_SLIDE, X_SLIDE_MASTER = 8.0, 16.0  # how far a corner may slide on the diagona
 X_TOL = (1.0, 1.0)
 X_ARM = (((0, 22), (0, 23)), ((0, 47), (0, 46), (0, 45), (0, 44)))   # the arm's straight and its inner curve
 KEEP_PULL = 1.0                     # how hard a far end is held at its own curvature (inside its band)
+KEEP_PULL_MASTER = (1.0, 0.5, 0.2, 0.1, 0.05)   # 0.86: in a master, tried in turn until every edge is within X_TOL
+                                    # (else the one least over it): the wider loop's Bold held its far ends too hard
+                                    # at 1.0 (6.6 u on the counter's right into the bowl)
 KEEP_K = 20000.0                    # a curve's far end keeps its curvature (curvecheck's 1.25 across its smooth node)                  # units, degrees (the owner's brief)
 
 
@@ -501,7 +510,7 @@ def _dip_soft(s, n=32):
     return max(max(0.0, min(left[j], right[j]) - ks[j]) for j in range(1, n)) / top
 
 
-def crossings(cs, keep=0.05, ref=None):
+def crossings(cs, keep=0.05, ref=None, only=None, pull=None):
     """The crossings made clean: every edge of X_EDGES within X_TOL both ways (edge_reading). Nothing moves but the
     eight corners and the handles beside them (and the arm's bracket handle, turned onto its straight): every corner
     slides on the diagonal's edge it lies on (both crossings are read against the diagonal; its edges stay); a curve
@@ -510,7 +519,8 @@ def crossings(cs, keep=0.05, ref=None):
     curvature band its smooth node allows (1.18 across it), no flat place, no new inflection. Then whole units: the
     moved points rounded and tried a unit or three about (a corner with its handle together) on the same readings.
     In a master ref is the Regular's contours (edge_reading reads a curved edge against the Regular's). Returns
-    (contours, notes: moves, the solve's cost, the readings before rounding)."""
+    (contours, notes: moves, the solve's cost, the readings before rounding). only: the corners that slide (default
+    all of X_CORNERS; 0.86's wider loop slides the upper crossing's alone, `upper_crossings`)."""
     import numpy as np
     from scipy.optimize import least_squares
     cs = [list(P) for P in cs]
@@ -519,6 +529,8 @@ def crossings(cs, keep=0.05, ref=None):
     D = X_UPPER + X_LOWER
     line = {}
     for k, Lk in X_CORNERS.items():
+        if only is not None and k not in only:
+            continue
         a, b = _piece(cs, Lk)
         line[k] = (a, _unit((b[0] - a[0], b[1] - a[1])))
     s0 = {k: (cs[k[0]][k[1]][0] - o[0]) * u[0] + (cs[k[0]][k[1]][1] - o[1]) * u[1] for k, (o, u) in line.items()}
@@ -569,6 +581,7 @@ def crossings(cs, keep=0.05, ref=None):
         rm = 1.18 if r0 < 1.27 else r0                    # (a node a little past it is brought back)
         band[keys] = (ko / rm, ko * rm)
     n_x = len(corners) + len(al) + 2 * len(fr)
+    pull = KEEP_PULL if pull is None else pull
 
     def place(x):
         Q = [list(P) for P in cs]
@@ -624,7 +637,7 @@ def crossings(cs, keep=0.05, ref=None):
         for keys, k0 in far_k.items():                   # the far ends' curvature: in its band, near what it was
             s_ = _piece(Q, keys)
             kk = _k(s_, 0.0 if keys[-1] in line else 1.0)
-            r.append(KEEP_PULL * KEEP_K * (kk - k0))
+            r.append(pull * KEEP_K * (kk - k0))
             if keys in band:
                 lo, hi = band[keys]
                 r.append(10 * KEEP_K * (max(0.0, abs(kk) - hi) + max(0.0, lo - abs(kk))))
@@ -670,7 +683,7 @@ def crossings(cs, keep=0.05, ref=None):
         for keys, k0 in far_k.items():
             s_ = _piece(Q_, keys)
             kk = _k(s_, 0.0 if keys[-1] in line else 1.0)
-            r.append(KEEP_PULL * KEEP_K * (kk - k0))
+            r.append(pull * KEEP_K * (kk - k0))
             if keys in band:
                 lo, hi = band[keys]
                 r.append(1e3 * KEEP_K * (max(0.0, abs(kk) - hi) + max(0.0, lo - abs(kk))))
@@ -718,9 +731,113 @@ def crossings(cs, keep=0.05, ref=None):
     return Q, dict(moved=moved, cost=float(sol.cost), solved=pre)
 
 
+# --- the wider loop (0.86; owner's pick, 23 November, trial E of build/owner17/trials.py): the loop widened about its
+# own vertical, its widest place lower and its counter's foot fuller; then the upper crossing cleaned again.
+# Points in the 66 / 10 / 12 numbering: the outer loop's left, right extremes and top (contour 0), the counter's (2)
+W_OUT, W_CNT = (0, 57, 51, 54), (2, 3, 9, 6)        # (contour, left, right, top)
+LOOP_WIDEN = 40.0                   # owner's pick (trial E): the loop 40 wider, 20 each side of its own vertical (tops stay
+                                    # at x 337; loop / width 0.391 > 0.443, references 0.45 to 0.54)
+LOOP_DROP = 10.0                    # owner's pick (trial E): the side extremes (with their handles) 10 lower, the widest
+                                    # place nearer the foot
+LOOP_FOOT = 0.15                    # owner's pick (trial E): the side extremes' lower handles 15% longer and the counter
+                                    # foot's two handles half that shorter, so the counter's foot is less of a teardrop
+LOOP_LOW = {(0, 57): (58, 59, 60), (0, 51): (50, 49, 48), (2, 3): (2, 1, 0), (2, 9): (10, 11, 0)}
+                                    # each side extreme: its lower handle, the corner's handle, the corner on the diagonal
+LOW_RATIO = 1.15                    # the curve below a side extreme evened to 1.15 across it (under RATIO_MAX 1.20 and
+                                    # curvecheck's 1.25: the trial's value)
+X_UPPER_ONLY = ((0, 48), (2, 0), (1, 6), (0, 60))   # the upper crossing's corners: the only ones the loop reaches
+X_UPPER_HANDLES = ((0, 49), (0, 59), (0, 61), (1, 5), (2, 1), (2, 11))   # and the handles beside them
+
+
+def _even_low(P, e, lh, ch, c, lim=LOW_RATIO):
+    """The curve from side extreme e down to corner c: the extreme's handle lh scaled 0.80..1.60 and the corner's ch
+    0.50..1.50 (directions kept), least change, until the curvature across e is within lim, with no flat place and no
+    inflection in the curve. Returns the factors, or None (left as it was)."""
+    base = list(P)
+    best = None
+    for a in range(41):
+        fa = 0.80 + 0.02 * a
+        for b in range(51):
+            fb = 0.50 + 0.02 * b
+            Q = list(base)
+            _scale_handle(Q, e, lh, fa)
+            _scale_handle(Q, c, ch, fb)
+            r = _node_ratio(Q, e)
+            if r is None or r > lim:
+                continue
+            s = (Q[e][:2], Q[lh][:2], Q[ch][:2], Q[c][:2])
+            if _dip(s) > 0 or _inflections(s):
+                continue
+            cost = abs(fa - 1) + abs(fb - 1)
+            if best is None or cost < best[0]:
+                best = (cost, Q, fa, fb)
+    if best:
+        P[:] = best[1]
+        return best[2:]
+    return None
+
+
+def wide_loop(cs, d=LOOP_WIDEN, foot=LOOP_FOOT, drop=LOOP_DROP):
+    """The loop d wider about its own vertical: its left side (the outer and the counter's left extremes, each with
+    both handles) d/2 left, its right side d/2 right; the tops' level handles stretched in proportion to their distance
+    from the top (the tops stay, so both stay on one vertical); the side strokes and the top keep their thickness; the
+    corners on the diagonal stay. Then the side extremes' lower handles `foot` longer and the counter foot's handles
+    foot/2 shorter; the side extremes lowered by `drop`; the curve below each side extreme evened by its two handle
+    lengths (`_even_low`), the tops by `even_node`. Returns the factors each curve took."""
+    h = d / 2
+    for ci, L, R, T in (W_OUT, W_CNT):
+        P = cs[ci]
+        n = len(P)
+        xt, xl, xr = P[T][0], P[L][0], P[R][0]
+        for j in ((T - 1) % n, (T + 1) % n):
+            x = P[j][0]
+            side = xl if x < xt else xr
+            _move(cs, ci, j, ((-h if x < xt else h) * (x - xt) / (side - xt), 0.0))
+        for e, s in ((L, -h), (R, h)):
+            for j in ((e - 1) % n, e, (e + 1) % n):
+                _move(cs, ci, j, (s, 0.0))
+    for ci, L, R, _T in (W_OUT, W_CNT):
+        P = cs[ci]
+        n = len(P)
+        for e in (L, R):
+            for j in ((e - 1) % n, (e + 1) % n):          # the handle below the side extreme
+                if P[j][1] < P[e][1]:
+                    _scale_handle(P, e, j, 1 + foot)
+    tip = cs[TIP[0]]
+    _scale_handle(tip, TIP[1], 1, 1 - foot / 2)
+    _scale_handle(tip, TIP[1], 11, 1 - foot / 2)
+    for ci, L, R, _T in (W_OUT, W_CNT):
+        n = len(cs[ci])
+        for e in (L, R):
+            for j in ((e - 1) % n, e, (e + 1) % n):
+                _move(cs, ci, j, (0.0, -drop))
+    out = {}
+    for (ci, e), (lh, ch, c) in LOOP_LOW.items():
+        out[(ci, e)] = _even_low(cs[ci], e, lh, ch, c)
+    for ci, _L, _R, T in (W_OUT, W_CNT):
+        even_node(cs[ci], T)
+    return out
+
+
+def upper_crossings(cs):
+    """The crossings cleaned again after the loop widened, only the upper crossing's corners sliding (`crossings`
+    with `only`; every edge of both crossings still read, so the lower ones hold the upper corners on the diagonal);
+    then every point outside the upper crossing (its corners and the handles beside them) put back, so the lower
+    crossing is as it was."""
+    Q, notes = crossings(cs, only=X_UPPER_ONLY)
+    mine = set(X_UPPER_ONLY) | set(X_UPPER_HANDLES)
+    R = _round(cs)
+    for ci, P in enumerate(Q):
+        for i in range(len(P)):
+            if (ci, i) not in mine:
+                P[i] = R[ci][i]
+    notes["moved"] = {k: v for k, v in notes["moved"].items() if k in mine}
+    return Q, notes
+
+
 def construct(lean=None, steps=None):
     """The Regular's contours (unrounded) and notes. steps: which rules to apply (default all)."""
-    steps = steps or ("upright", "top", "diagonal", "tail", "smooth", "crossings")
+    steps = steps or ("upright", "top", "diagonal", "tail", "smooth", "crossings", "wide")
     cs = [list(P) for P in BASE]
     notes = {}
     if "upright" in steps:
@@ -740,6 +857,12 @@ def construct(lean=None, steps=None):
     if "crossings" in steps:                            # 0.85 (Regular pass 9): the crossings clean
         cs, xn = crossings(cs)
         notes["crossings"] = xn
+    if "wide" in steps:                                 # 0.86 (owner's pick, trial E): the loop wider, then its crossing
+        cs = [list(P) for P in cs]
+        notes["wide"] = wide_loop(cs)
+        if "crossings" in steps:
+            cs, xn = upper_crossings(cs)
+            notes["upper crossings"] = xn
     return cs, notes
 
 
@@ -1060,9 +1183,10 @@ def no_new_turns(cs, cs0):
 
 
 def _before_crossings(cs0):
-    """The Regular as it stands before its crossings are cleaned, in cs0's place; cs0 itself where cs0 is not this
-    construction's (a point off it outside the crossings by more than the bracket handle's unit)."""
-    pre = _round(construct(steps=("upright", "top", "diagonal", "tail", "smooth"))[0])
+    """The Regular as it stands before its crossings are cleaned, with the wider loop (0.86) and its upper crossing as
+    the Regular's cleaned after the widening, in cs0's place; cs0 itself where cs0 is not this construction's (a point
+    off it outside the crossings by more than the bracket handle's unit)."""
+    pre = _round(construct(steps=("upright", "top", "diagonal", "tail", "smooth", "wide"))[0])   # 0.86: the wider loop
     if [len(P) for P in pre] != [len(P) for P in cs0]:
         return cs0
     dx = min(q[0] for P in cs0 for q in P) - min(q[0] for P in pre for q in P)
@@ -1070,13 +1194,103 @@ def _before_crossings(cs0):
     near = set(X_CORNERS) | {k for k1, k2 in X_EDGES.values() for k in (k1[-2], k1[1], k2[1], k2[-2])}
     off = max(math.dist(pre[ci][i][:2], cs0[ci][i][:2]) for ci in range(len(pre)) for i in range(len(pre[ci]))
               if (ci, i) not in near)
-    return pre if off <= 1.5 else cs0
+    if off > 1.5:
+        return cs0
+    # 0.86: the upper crossing (its corners and the handles beside them) the Regular's as cleaned after the loop widened:
+    # the uncleaned upper crossing's handles were drawn for the narrower loop (grown from them, the Bold counter's left
+    # extreme read 18x across, its crossing 19 u)
+    for ci, i in set(X_UPPER_ONLY) | set(X_UPPER_HANDLES):
+        pre[ci][i] = cs0[ci][i]
+    return pre
+
+
+LOOP_CURVES = (0, range(48, 61))     # the loop's outer curves (contour 0, between its corners 48 and 60); all of contour 2
+
+
+def even_loop(cs, cs0, lim=1.22, span=(0.5, 0.025, 45)):
+    """A master's loop (0.86): each of its curves with a flat place has its two handle lengths scaled (directions kept,
+    so the crossings' readings, which are directions, do not move), least change, until it has none, no more
+    inflections than its Regular curve, and each smooth end node within lim across (or no worse than it was).
+    Returns the curves evened."""
+    fixed = 0
+    for ci, P in enumerate(cs):
+        n = len(P)
+        for idx, kind in _segs(P):
+            if kind != "C":
+                continue
+            if ci == 1 or (ci == 0 and not (idx[0] in LOOP_CURVES[1] and idx[-1] in LOOP_CURVES[1])):
+                continue
+            s = _seg_pts(P, idx)
+            if _dip(s) == 0:
+                continue
+            i0, i3 = idx[0], idx[3]
+            ends = [i for i in (i0, i3) if P[i][3]]
+            r0 = {i: (_node_ratio(P, i) or 1.0) for i in ends}
+            infl = _inflections(_seg_pts(cs0[ci], idx)) if len(cs0[ci]) == n else _inflections(s)
+            base = list(P)
+            best = None
+            f0, df, nf = span
+            for a in range(nf):
+                for b in range(nf):
+                    fa, fb = f0 + df * a, f0 + df * b
+                    Q = list(base)
+                    _scale_handle(Q, i0, idx[1], fa)
+                    _scale_handle(Q, i3, idx[2], fb)
+                    t = _seg_pts(Q, idx)
+                    if _dip(t) > 0 or _inflections(t) > infl:
+                        continue
+                    if any((_node_ratio(Q, i) or 1.0) > max(lim, r0[i]) for i in ends):
+                        continue
+                    cost = abs(fa - 1) + abs(fb - 1)
+                    if best is None or cost < best[0]:
+                        best = (cost, Q)
+            if best:
+                P[:] = best[1]
+                fixed += 1
+    return fixed
+
+
+def crossing_worst(cs, ref=None):
+    """The worst edge of both crossings (units, degrees), both ways."""
+    wo = wa = 0.0
+    for r in crossing_edges(cs, ref).values():
+        for o, a in (r["fwd"], r["back"]):
+            wo, wa = max(wo, o), max(wa, abs(a))
+    return wo, wa
+
+
+def crossing_excess(cs, ref=None):
+    """How far the crossings are over X_TOL: every edge's offset and angle past their tolerance (as shares of it),
+    both ways, summed; 0 when every edge is within."""
+    out = 0.0
+    for r in crossing_edges(cs, ref).values():
+        o = max(r["fwd"][0], r["back"][0])
+        a = max(abs(r["fwd"][1]), abs(r["back"][1]))
+        out += max(0.0, o / X_TOL[0] - 1) + max(0.0, a / X_TOL[1] - 1)
+    return out
+
+
+def master_crossings(cs, cs0):
+    """A master's crossings (`crossings` against the Regular's), the far ends held at KEEP_PULL_MASTER's first pull,
+    then the next while an edge is over X_TOL; the one least over it kept (`crossing_excess`)."""
+    best = None
+    for pull in KEEP_PULL_MASTER:
+        Q, _xn = crossings(cs, ref=cs0, pull=pull)
+        x = crossing_excess(Q, cs0)
+        if best is None or x < best[0] - 1e-9:
+            best = (x, Q)
+        if x == 0.0:
+            break
+    return best[1]
 
 
 def master_contours(R0, R, cs0=None):
     """A master's contours (see the module's note). 0.85 (Regular pass 9): grown from the Regular before its
     crossings were cleaned, then the crossings cleaned in the master against the Regular's (so nothing outside the
-    crossings moves for the Regular's cleaning: the growth refits whole curves and evens their nodes)."""
+    crossings moves for the Regular's cleaning: the growth refits whole curves and evens their nodes). 0.86: the base
+    has the wider loop and the Regular's upper crossing (`_before_crossings`); the loop's flat places evened by handle
+    lengths before and after the crossings (`even_loop`); the crossings' far-end pull relaxed in turn while an edge is
+    over (`master_crossings`)."""
     cs0 = cs0 or regular_contours()[0]
     base = _before_crossings(cs0)
     cs = grow([list(P) for P in base], R0, R)
@@ -1101,7 +1315,9 @@ def master_contours(R0, R, cs0=None):
             if q[2] and q[3]:
                 even_node(P, i, 1.22, (0.5, 0.025, 45))   # a master's growth bends more: a wider search
     no_new_turns(cs, base)
-    cs, _xn = crossings(cs, ref=cs0)                    # 0.85 (Regular pass 9): the crossings clean in every master
+    even_loop(cs, base)                                 # 0.86: the wider loop's flat places, before the crossings
+    cs = master_crossings(cs, cs0)                      # 0.85 (Regular pass 9): the crossings clean in every master
+    even_loop(cs, base)                                 # and after them (handle lengths: the readings are directions)
     return _round(cs), e
 
 
