@@ -35,6 +35,39 @@ INWARD = dict(straight=0.34, round=0.53)   # of the ink gained, the share the co
 BEARING = 0.80                             # side bearings (n: Georgia Pro 0.71, Serrif 0.90)
 DOT = 1.51                                 # i's dot; its centre holds
 DOT_ALONE = dict(mark=1.38, point=1.47)     # a dieresis's dots (Georgia Pro 1.34, Serrif 1.42); the period (1.43, 1.52)
+# 0.87 (W2): a punctuation dot stands on its line and grows from it, as the references' do (the period's bottom: Crimson
+# Pro -10 at 300 to 800, Noto Serif JP -14 to -17; Area's grew about its centre, +1 / -10 / -39 at 300 / 400 / 800,
+# where o's overshoot stays -10). OVERSHOOT is o's ymin, the same in every master (Light, Regular, Bold: -10). A dot
+# whose bottom is there holds it (. : … ! ?); a punctuation dot that is its glyph's top holds its top (¡ ¿, the
+# upright ones turned within their box, whose stroke's top, 721, holds; the colon's upper dot, 310 to 434: the Regular's
+# colon is its own mirror about 212, the lower dot turned over, which `symmetric` keeps in every master: holding the
+# upper dot's centre broke it, and the mirror moved both dots a unit and pressed the Light's lower dot 102 x 101;
+# Crimson Pro's upper dot likewise keeps its top, 437 to 453 with its x-height; the semicolon's dot is the colon's);
+# every other dot keeps its centre (i and j: the 0.76 decision, bold-master-plan.md, Georgia Pro's centre -12,
+# Serrif's +7, and Crimson Pro's held at 608 from 300 to 800). One punctuation dot (hair.PUNCT_DOT, the Regular's 0.83 rule: . : ; ! ? and the comma's head are the
+# period's 124): in every master each is the period's, DOT_ALONE["point"] (the ! ? ; dots took the i's DOT, 188 at
+# the Bold beside the period's 182).
+OVERSHOOT = -10
+# 0.87 (W2): the comma in the masters (comma_master). Its head is the period's dot: the Regular's head (2 x (top
+# node - left node) = 124, the period's; its top 120, the period's 114 + 6, its foot 0) scales by the period's ratio
+# about the point that keeps the top at the period's top + 6 (y = -4: -4 + 124 s = -10 + 124 s + 6 at every s), its
+# x the head's centre (the top node's). The tip's cut takes the serif tip's law (v["tip"]); the cut's middle lies
+# off the head's anchor by the Regular's offset times s ** COMMA_TAIL. COMMA_TAIL = 0.30: the tail's length (head
+# foot to tip) against the head's size, Regular to heaviest, in the references (Crimson Pro 166 > 212 as its head
+# 122 > 205: 0.47; Noto Serif JP 158 > 165 as 123 > 174: 0.12; mean 0.30; their tail over head falls 1.36 > 1.03
+# and 1.28 > 0.95). The tail between head and tip is carried by the engine's rule (carry, keep_tangents): its
+# thickness runs from the head's ratio at the crotch to the tip's at the cut.
+COMMA_ANCHOR_Y = -4
+COMMA_TAIL = 0.30
+# 0.87 (W2): with the dot on its line, the white between it and the stroke over it (! ?; under it, ¡ ¿) is set by its
+# own law, not left to the dot's growth (the dot grown upward from -10 took the !'s white 75 > 17 at the Bold). The
+# references raise the stroke's end as the dot grows (Crimson Pro ! and ? 182 > 240, Noto Serif JP 217 > 254 and
+# 213 > 242), the white Regular to heaviest x 0.643, 0.643 (Crimson Pro ! ?), 0.832, 0.752 (Noto ! ?): mean 0.718;
+# Regular to 300 x 1.086, 1.086, 1.027, 1.046: mean 1.061. The white is the Regular's times the master's ratio, the
+# stroke's end (its nodes within DOT_WHITE_END of its extreme, the cut and its corners, their handles with them)
+# moved to it; the white law's counters do not cover it (white.Law.narrow: 75 and 102 are over twice the floor).
+DOT_WHITE = dict(bold=0.718, light=1.061)
+DOT_WHITE_END = 8
 # owner round 8 (0.82): parts whose shape is the owner's pick over curvecheck; the masters' curvature evening
 # (loops.even_part) leaves them as built (g.ss02: 0.80's tail, charset form E)
 G_OWNER_SHAPE = {"g.ss02"}
@@ -2348,7 +2381,9 @@ def bold(contours, width, v, name="", hints=None):
             d = 2 * round((x1 - x0) * r / 2)
             col = cols.index(round((x0 + x1) / 2))
             cx = round((x0 + x1) / 2 + (col - (len(cols) - 1) / 2) * (d - (x1 - x0)))
-            cy = round((y0 + y1) / 2)
+            cy = y0 + d // 2 if y0 == OVERSHOOT else round((y0 + y1) / 2)   # 0.87 (W2): on its line, or its centre
+            if y0 != OVERSHOOT and y1 == max(b[3] for b in boxes) and any(b[2] == OVERSHOOT for b in boxes):
+                cy = y1 - d // 2                               # the colon's upper dot: the lower one mirrored, its top
             mx = {x: cx - d // 2 if x == x0 else cx + d // 2 if x == x1 else cx for x in {q[0] for q in P}}
             my = {y: cy - d // 2 if y == y0 else cy + d // 2 if y == y1 else cy for y in {q[1] for q in P}}
             out[i] = carry(P, [(mx[q[0]], my[q[1]]) if q[2] is not None else None for q in P])
@@ -2595,11 +2630,16 @@ def bold(contours, width, v, name="", hints=None):
     for P in contours:
         if is_dot(P):
             px, py = [q[0] for q in P], [q[1] for q in P]
-            d = 2 * round((max(px) - min(px)) * v["dot"] / 2)
+            ratio = 1 + (DOT_ALONE["point"] - 1) * v["f"] if v.get("punct") else v["dot"]   # 0.87 (W2): one punctuation dot
+            d = 2 * round((max(px) - min(px)) * ratio / 2)
             c0 = (min(px) + max(px)) / 2
             near = min((k for k in xs if 64 <= k[1] - k[0] <= 130), key=lambda k: abs((k[0] + k[1]) / 2 - c0), default=None)
             cx = round((X[near[0]] + X[near[1]]) / 2 + c0 - (near[0] + near[1]) / 2) if near else round(_interp(X, c0))
             cy = round((min(py) + max(py)) / 2)                # a dot keeps its place over its stem and its height
+            if min(py) == OVERSHOOT:                           # 0.87 (W2): ! ? on the period's line, from its bottom
+                cy = min(py) + d // 2
+            elif v.get("punct") and max(py) == max(q[1] for Q in contours for q in Q):
+                cy = max(py) - d // 2                          # ¡ ¿ (! ? turned in their box), ;: from the dot's top
             mx = {x: cx - d // 2 if x == min(px) else cx + d // 2 if x == max(px) else cx for x in px}
             my = {y: cy - d // 2 if y == min(py) else cy + d // 2 if y == max(py) else cy for y in py}
             out.append(carry(P, [(mx[q[0]], my[q[1]]) if q[2] is not None else None for q in P]))
@@ -3245,13 +3285,137 @@ def is_mark(g):
                                       "hungarumlaut", "ogonek", "dieresis", "dotaccent")
 
 
-def glyph_bold(g, v):
-    """A glyph's own outline in the Bold: (contours, width, report)."""
+def dot_white(R, N, v):
+    """0.87 (W2): a punctuation glyph of one stroke and one dot on its line (DOT_WHITE above): the stroke's end facing
+    the dot moved so the white between them is the Regular's times the law. R: the Regular's contours, N: the
+    master's (same structure). Returns (contours, dy) or (N, 0)."""
+    dots = [i for i, P in enumerate(R) if is_dot(P)]
+    if len(R) != 2 or len(dots) != 1:
+        return N, 0
+    di, bi = dots[0], 1 - dots[0]
+    ally = [q[1] for P in R for q in P if q[2] is not None]
+    dy0, dy1 = min(q[1] for q in R[di]), max(q[1] for q in R[di])
+    if dy0 == OVERSHOOT:
+        up = True                                              # ! ?: the stroke above the dot
+    elif dy1 == max(ally) and min(ally) == OVERSHOOT:
+        up = False                                             # ¡ ¿: the stroke below it
+    else:
+        return N, 0
+    f = v["f"]
+    ratio = 1 + (DOT_WHITE["bold"] - 1) * f if f >= 0 else \
+        1 + (DOT_WHITE["light"] - 1) * f / vector(LIGHT_STEM)["f"]
+    near = (lambda P: min(q[1] for q in P if q[2] is not None)) if up else (lambda P: max(q[1] for q in P if q[2] is not None))
+    w0 = near(R[bi]) - dy1 if up else dy0 - near(R[bi])
+    dN0, dN1 = min(q[1] for q in N[di]), max(q[1] for q in N[di])
+    want = w0 * ratio
+    d = round(dN1 + want - near(N[bi])) if up else round(dN0 - want - near(N[bi]))
+    if not d:
+        return N, 0
+    e, eN = near(R[bi]), near(N[bi])
+    P, Q = R[bi], list(N[bi])
+    n = len(P)
+    group = {i for i, q in enumerate(P) if q[2] is not None and abs(q[1] - e) <= DOT_WHITE_END}
+
+    def stop(i):                                               # a corner, or a smooth node on its own extreme
+        if i in group:
+            return False
+        if not P[i][3]:
+            return True
+        hs = [P[k % n] for k in (i - 1, i + 1) if P[k % n][2] is None]
+        return any(h[0] == P[i][0] or h[1] == P[i][1] for h in hs)
+    # each side of the stroke from its end to its first stop is drawn shorter evenly along the axis: one affine map
+    # of y (no curve gains a turn; a smooth node's two handles move with it); the stop and beyond stay
+    moved = {}
+    for step in (1, -1):
+        for g0 in group:
+            chain, k = [], g0
+            while True:
+                k = (k + step) % n
+                if P[k][2] is not None and stop(k):
+                    break
+                if k in group or len(chain) > n:
+                    chain = None
+                    break
+                chain.append(k)
+            if chain is None:
+                continue
+            ys_ = Q[k][1]
+            for i in chain + [g0]:
+                y = Q[i][1]
+                moved[i] = round(y + d * (ys_ - y) / (ys_ - eN)) if ys_ != eN else y + d
+    for i in group:                                            # the end's own handles (its rounded corners) with it
+        moved.setdefault(i, Q[i][1] + d)
+        for k in (i - 1, (i + 1) % n):
+            if P[k % n][2] is None and (k % n) not in moved:
+                moved[k % n] = Q[k % n][1] + d
+    Q = [(x, moved[i], t, s_) if i in moved else (x, y, t, s_) for i, (x, y, t, s_) in enumerate(Q)]
+    out = list(N)
+    out[bi] = Q
+    return out, d
+
+
+def comma_master(contours, width, v):
+    """0.87 (W2): the comma at a master (COMMA_ANCHOR_Y, COMMA_TAIL above). Its head is the period's dot: the head's
+    nodes (the right extreme, top, left, foot and the crotch) scale by the period's ratio about (the top node's x,
+    COMMA_ANCHOR_Y); the tip's cut, the serif tip's law about its middle, which lies off that anchor by the Regular's
+    offset times s ** COMMA_TAIL. The handles are carried by their curves, smooth nodes keep the Regular's tangent.
+    None when the outline is not the comma's one contour of 19 points with one cut."""
+    if len(contours) != 1:
+        return None
+    P = contours[0]
+    on = [i for i, q in enumerate(P) if q[2] is not None]
+    cut = [i for i in on if P[i][2] == "line"]
+    if len(P) != 19 or len(on) != 7 or len(cut) != 1:
+        return None
+    a = cut[0]                                                 # the cut runs from the node before it to this one
+    b = max((i for i in on if i < a), default=on[-1])
+    if P[a][1] > P[b][1]:
+        a, b = b, a
+    top = max(on, key=lambda i: P[i][1])
+    d = 2 * round(PUNCT_DOT * (1 + (DOT_ALONE["point"] - 1) * v["f"]) / 2)   # the period's diameter in this master
+    s = d / PUNCT_DOT
+    ax, ay = P[top][0], COMMA_ANCHOR_Y
+    tip = v["tip"]
+    mx, my = (P[a][0] + P[b][0]) / 2, (P[a][1] + P[b][1]) / 2
+    k = s ** COMMA_TAIL
+    nx, ny = ax + (mx - ax) * k, ay + (my - ay) * k
+    new = {}
+    for i in on:
+        if i in (a, b):
+            new[i] = (round(nx + (P[i][0] - mx) * tip), round(ny + (P[i][1] - my) * tip))
+        else:
+            new[i] = (round(ax + (P[i][0] - ax) * s), round(ay + (P[i][1] - ay) * s))
+    N = keep_tangents(P, carry(P, [new.get(i) for i in range(len(P))]))
+    xs, ys = [q[0] for q in P], [q[1] for q in P]
+    nxs, nys = [q[0] for q in N], [q[1] for q in N]
+    rep = {"x": [(min(xs), max(xs), max(xs) - min(xs), None, max(nxs) - min(nxs), "comma")],
+           "y": [(min(ys), max(ys), max(ys) - min(ys), None, max(nys) - min(nys), "comma")], "necks": [], "where": {},
+           "X": {min(xs): min(nxs), max(xs): max(nxs)}, "Y": {min(ys): min(nys), max(ys): max(nys)},
+           "comma": f"head x {s:.3f} (the period's {d}), tip x {tip:.3f}, tail x {k:.3f}"}
+    return [N], width, rep
+
+
+PUNCT_DOT = 124                                                # hair.PUNCT_DOT: the period's diameter in the Regular
+
+
+def _ud_cat(u):
+    import unicodedata
+    return unicodedata.category(chr(u))[:1]
+
+
+def glyph_bold(g, v, own=True):
+    """A glyph's own outline in the Bold: (contours, width, report). own: a glyph with a construction of its own in
+    the masters takes it (0.87: the comma); False, the engine's reading."""
     c = glyph_contours(g)
     mark = is_mark(g)
     hints = dict(HINTS.get(g.name, {}), mark=True) if mark else None
     import unicodedata
     cat = unicodedata.category(chr(g.unicodes[0])) if g.unicodes else ("L" if g.name.split(".")[0].split("_")[0] in ("f", "c", "s", "t") or g.name[:1].isalpha() and len(g.name.split(".")[0]) == 1 else "")
+    v = dict(v, punct=cat[:1] == "P")                         # 0.87 (W2): a punctuation dot is the period's
+    if g.name == "comma" and own:                              # 0.87 (W2): the comma's head is the period's dot
+        cm = comma_master(c, g.width, v)
+        if cm is not None and not sound(c, cm[0]):
+            return cm
     if not mark and cat[:1] in ("P", "S") and g.name not in HINTS:
         hints = {"sub": "small sign" if g.name in SMALL_SIGNS else "sign"}   # punctuation and symbols: a sign's strokes
     out, w, rep = bold(c, g.width, v, g.name, hints)
@@ -3668,13 +3832,18 @@ def kin_parts(reg, g, out, rep, v):
     for kname, (tol, turns_) in KIN.items():
         if kname not in reg:
             continue
-        key = (kname, v["stem"])
+        # 0.87 (W2): a mark drawn from the comma (the comma accent, the turned comma above) keeps the engine's reading
+        # of the comma, as before this pass: the comma's own construction would take the accent below to -320 and the
+        # one above to 870 at the Bold (the font's deepest ink, -263, sets the line box); the marks' law is pass W3's
+        own = kname != "comma" or not is_mark(g)
+        key = (kname, v["stem"], own)
         if key not in _KIN:
             base = glyph_contours(reg[kname])[0]
-            bo = glyph_bold(reg[kname], v)[0][0]
+            bo = glyph_bold(reg[kname], v, own)[0][0]
             _KIN[key] = (base, bo)
         base, bo = _KIN[key]
         mv = np.array([q[:2] for q in bo], float) - np.array([q[:2] for q in base], float)
+        mv_whole = mv.copy()
         mv -= mv.mean(0)                                       # the part's change of shape, not its place
         for ci, P0 in enumerate(glyph_contours(g)):
             if len(P0) != len(base):
@@ -3704,6 +3873,24 @@ def kin_parts(reg, g, out, rep, v):
             cx = (min(q[0] for q in out[ci]) + max(q[0] for q in out[ci])) / 2   # where the engine put it, across
             nx = (min(q[0] for q in N) + max(q[0] for q in N)) / 2
             N = [(x + round(cx - nx), y, t, s_) for x, y, t, s_ in N]
+            if kname == "comma" and own:
+                # 0.87 (W2): up and down, the edge the drawing is placed by holds. A comma drawn at the comma's size and
+                # place (the semicolon's tail, the low quotes) moves as the comma does, place and all; the high quotes
+                # keep their top (hair.quote_head: ’ is the comma scaled, its top kept; ‘ is ’ turned, its top on ’'s:
+                # charset._turn_pair; Crimson Pro's ’ ‘ top 698 from 300 to 800); a mark keeps the edge that faces
+                # its letter (below a letter its top, above it its bottom: Area holds the mark's gap)
+                turned = abs(Rm[0, 0] + 1) < 0.2
+                ny0 = [q[1] for q in P if q[2] is not None]
+                at_comma = (not turned and abs(sc - 1) < 0.02
+                            and abs(min(ny0) - min(q[1] for q in base if q[2] is not None)) <= tol)
+                if at_comma:
+                    N = [(x, round(q[1] + sc * mv_whole[k_][1]), t, s_) for k_, ((x, y, t, s_), q) in enumerate(zip(N, P))]
+                else:
+                    hold_top = not is_mark(g) or max(ny0) < 100
+                    e0 = max(ny0) if hold_top else min(ny0)
+                    ny1 = [q[1] for q in N if q[2] is not None]
+                    dy = e0 - (max(ny1) if hold_top else min(ny1))
+                    N = [(x, y + dy, t, s_) for x, y, t, s_ in N]
             N = N[len(N) - k0:] + N[:len(N) - k0] if k0 else N        # back to the glyph's own start point
             out[ci] = N
             done.append(f"contour {ci}: {kname}'s move x {sc:.2f}{' turned' if abs(Rm[0, 0] + 1) < 0.2 else ''} (drawn {res:.0f} from it)")
@@ -4118,6 +4305,10 @@ def bold_font(reg, stem=STEM, **over):
                          max(q[0] for P_ in R_ for q in P_): max(q[0] for P_ in out for q in P_)}, "Y": {}}
             notes.append(f"{g.name}: arms at f {f_:.3f} (the sign law {sign_ratio(v):.3f}), reach {reach_:.3f}")
         out, rep = symmetric(g, out, rep)                      # 0.81: a symmetric sign stays symmetric
+        if g.unicodes and _ud_cat(g.unicodes[0]) == "P":         # 0.87 (W2): the white between a dot and its stroke
+            out, dw_ = dot_white(glyph_contours(g), out, v)
+            if dw_:
+                notes.append(f"{g.name}: the stroke's end {dw_:+d} (the white over the dot by its law)")
         if g.width:                                            # side bearings: the Regular's plus the measured change
             rc = glyph_contours(g)
             r0, r1 = _zone_edges(rc, g.name)
