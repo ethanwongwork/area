@@ -2818,8 +2818,15 @@ def plain_strokes(font, m):
             bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2   # each cut's right one the level width from its left
             wh = round(w * math.hypot(tc - bc, hi[2] - lo[2]) / (hi[2] - lo[2]))
             bl, tl = round(bc - wh / 2), round(tc - wh / 2)
-            put(font, "divisionslash", shape([(bl, lo[2]), (bl + wh, lo[2]), (tl + wh, hi[2]), (tl, hi[2])]), g.width)
-            done.append(f"divisionslash {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {wh} level")
+            was_w = g.width
+            # 0.86 (pass F, in context): fitted as the slash, its sides `side` (the slash's own, from its drawing: the
+            # lower cut's left corner and the upper cut's right corner off the advance). ∕ sets between full-size
+            # figures and letters (1∕2, a∕b), not between small figures as ⁄ does; the drawing's advance (516, ink
+            # -29 to 551) ran its foot into a 1's or an x's foot serif before it (white 1∕ -7, x∕ -15)
+            put(font, "divisionslash", shape([(bl, lo[2]), (bl + wh, lo[2]), (tl + wh, hi[2]), (tl, hi[2])]), 0,
+                lsb=round(side[0]), rsb=round(side[1]))      # whole units: a half-unit shift rounds the corners apart
+            done.append(f"divisionslash {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {wh} level, sides {side[0]:g} / "
+                        f"{side[1]:g} (the slash's), advance {was_w} > {font['divisionslash'].width}")
     bars_in = ["percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
                                             and any(c.baseGlyph.endswith("inferior") for c in g.components)]
     for name in bars_in:                                 # their bar is a contour beside the small figures

@@ -313,7 +313,8 @@ def run(font):
 #    which looked at letters, figures and 18 punctuation marks, looks at all of them (an accent under f's hood, j's
 #    tail under a bracket, a caron beside a tall letter).
 FAMILY_EDGE = 5
-NO_COLLISION = {0x2044, 0x2215}       # the fraction slashes reach into their neighbours on purpose
+NO_COLLISION = {0x2044}       # the fraction slash reaches into its small-figure neighbours on purpose (0.86 pass F: ∕
+#                                is fitted as the slash now, and is kept clear of its neighbours as the slash is)
 CORE = set(LOWER + UPPER)
 
 

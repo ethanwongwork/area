@@ -1073,7 +1073,48 @@ def dots(font, which="all"):
                 CH._circle_into(c, cx, cy, r)                                               # depth (charset.BELOW)
             if ds:
                 log.append(f"{name} {'/'.join(sorted(set(was)))}>{2 * r}")
+    if which in ("all", "marks"):
+        log.append(case_follow(font))
     return log
+
+
+# 0.86 (pass F, in context): the capital Catalan dot (periodcentered.loclCAT.case, the · of L·L, by locl, and of Ŀ, by
+# ccmp) was the period raised (124 x 124, centre 444) beside the text form's 116. It is the text form raised: a
+# component of periodcentered.loclCAT, so in every master the two dots are one size (the Light's were 96 / 102, the
+# Bold's 170 / 182); its centre's height kept (444, the form's own); its advance kept. Equal whites in L·L: the white
+# level across the dot's height between the dot and each L's stem (the L before it: its stem's right edge, the arm
+# runs under the dot; the L after it: its stem's left edge), with the kerning the text sets (L to the dot); the box
+# sides cannot be equal, the first L's arm reaching under the dot. Ŀ (Ldot, unshaped) is what ccmp shapes it to,
+# as ŀ is (pass D): L and this dot where the kerning puts it, advance L's + the kerning + the dot's.
+CASE_FOLLOW = ("periodcentered.loclCAT.case", "periodcentered.loclCAT", "L", "Ldot")
+
+
+def case_follow(font):
+    import charset as CH
+    name, src, base, pre = CASE_FOLLOW
+    if not all(n in font for n in (name, src, base)):
+        return "case dot: missing"
+    g = font[name]
+    was = CH.bounds(CH.gp(font, name))
+    sb = CH.bounds(CH.gp(font, src))
+    dy = round((was[1] + was[3]) / 2 - (sb[1] + sb[3]) / 2)     # the form's centre height kept
+    cy = (was[1] + was[3]) / 2
+    spans = CH.scan_h(CH.gp(font, base), cy)
+    l_left, l_right = spans[0][0], spans[-1][1]                   # L's stem edges at the dot's height
+    k1, k2 = CH._kern(font, base, name), CH._kern(font, name, base)
+    # white before: L.width + k1 + (cx - r) - l_right; white after: g.width + k2 + l_left - (cx + r); equal when
+    cx = round((g.width + k2 + l_left - font[base].width - k1 + l_right) / 2)
+    dx = cx - round((sb[0] + sb[2]) / 2)
+    CH.compose(font, name, [(src, dx, dy)], g.width)
+    r = (sb[2] - sb[0]) / 2
+    w1, w2 = font[base].width + k1 + cx - r - l_right, g.width + k2 + l_left - cx - r
+    out = (f"{name} {was[2] - was[0]:.0f}x{was[3] - was[1]:.0f} > {src} {sb[2] - sb[0]:.0f} at ({dx}, {dy}); whites in "
+           f"{base}·{base} at the dot's height {w1:.0f} / {w2:.0f} (kern {k1})")
+    if pre in font:
+        o = font[base].width + k1
+        CH.compose(font, pre, [(base, 0, 0), (name, o, 0)], o + g.width, list(font[pre].unicodes))
+        out += f"; {pre} {base} + the dot at {o}, advance {o + g.width}"
+    return out
 
 
 def quote_head(font):

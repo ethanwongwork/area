@@ -3246,3 +3246,62 @@ o's extra unit invisible; the re-fit pairs within 2). Two faults of the round we
 overlapped the letter before it (its ink -29 to 551 on a 516 advance), and the capital Catalan dot was still the
 period's size. Carried, not changed: ¶ dark (ink per advance 312; B 252), $ dark (267; figures 189 to 225), tight
 pairs T¹ (white 21), T½ (32), yp ft íl (19 to 24). Light and Bold: no regression but ∕ (fixed in F).
+
+### Pass F: the two faults found in context
+
+∕ fitted as the slash (`charset.plain_strokes`: the slash's own sides; `spacing.NO_COLLISION` and `audit_kern.NO` no
+longer list U+2215): advance 516 > 634, sides -29 / -35 > 27 / 27 (Light 29 / 29, Bold 22 / 22); whites 1∕2 -7 / 117
+> 49 / 179, x∕y -15 / 104 > 41 / 166. The capital Catalan dot follows the lowercase one (`hair.case_follow`,
+`CASE_FOLLOW`: a component of periodcentered.loclCAT raised so its centre stays at 444): 124 > 116 (Light 102 > 96,
+Bold 182 > 170); Ldot is L + that dot at L's advance with the L-to-dot kerning (advance 632 > 638); the level white
+at the dot's height to each L's stem 227 / 201 > 218 / 218 (Light 222 / 226, Bold 203 / 196). Only Ldot,
+divisionslash and periodcentered.loclCAT.case changed in any master. Held: in the masters the unshaped Ŀ's dot
+stands 16 (Light) and 33 (Bold) from where the shaped L + dot puts it (`bold.py` places a second component by L's
+node map); shaped text is unaffected.
+
+### Full build, the audits, `build/snap086a`
+
+`caffeinate -i build.py` (`full-086a.log`, 0 glyphs on a fallback in either master). Audits in
+`build/owner18/audit-086a` against `build/owner16/audit-085b`:
+
+| Audit | snap085b | snap086a |
+|---|---|---|
+| fallbacks | none | none |
+| audit_axis Bold / Light, audit_bold Bold / Light, interpolation, curvecheck Light, hooks on both masters | | identical files |
+| curvecheck Bold | g.ss02 node 11 1.60x (known) | 1.65x, still the 2 known faults (q's bowl, pass A) |
+| audit_kern | 0 fail | 0 fail; under the floor 110 > 102 (350), 1879 > 1831 (400), 732 > 725 (600), 1705 > 1710 (800, least 7.3 > 8.0) |
+| audit_rays | ok | ok (26894 > 27033 places; periodcentered.loclCAT, now a circle, no longer read) |
+| Regular: curvecheck, hooks | pass | identical files |
+| Regular: parts.check | 0 errors | 0 errors (necks 31.8 > 32.1, 54.1 > 54.4; w's vertex 33 > 34) |
+| Regular: audit_charset | 0 errors, & ink 2.80 | 0 errors, & ink 2.85; marks worst 2 > 1; notes for ⁄ ∕ (57.8 across) and l·l (91 / 91) |
+| Regular: pathlint | 0 / 132 / 39 | 0 / 81 / 19: 52 warnings and 20 infos removed, none new (®'s "no node at y-extreme" at its new place) |
+
+The review page: `build/pages082/area-serif-evaluation.html` (`page_082.py --after-label 0.86`, local only; its
+`--weightscale`, `--owner8` and `--base` inputs read from the 0.85 worktree's `build/`).
+
+### The round's open items (for the owner)
+
+| Item | Where it stands |
+|---|---|
+| ‹ › against « » | measured identical in weight (74.0 / 39.3), height (42 to 499) and centre (270.5): no measured cause; any change is a new rule |
+| ¶ dark | ink per advance 312 against B 252, H 195: needs a lighter drawing (the bowl is solid, 277 wide) |
+| $ dark | 1.35 of the figures' median ink |
+| ‰ at 16 px | the lower zeros 34 apart against 66 slash to zero |
+| ⌥ light | ink per box 0.191 against ⇧ 0.288; its slant is the heavier stroke by rule |
+| † ‡ | arm balls 76 against a neck of 39 and a waist of 35 |
+| Ŋ's hook | to -238 (the capitals' tail line); J sits on -9 |
+| struck bars | đ ħ ŧ ₫ Đ Ħ Ŧ 49, every other struck bar 58 |
+| lowercase marks' heights | ink centres spread 52 by kind; ring.case the full-size ring |
+| ₵ 40, ₤ 64, [ ] { } 73 / 50, z's arms 46 | off the ladder, each by its own earlier decision or no rule |
+| small figures | rounds 73 to 76 against 77; flats 0.70 of the stem (figures 0.85); ⁵'s upright 0.64 |
+| one.ss01 | stem 79.5 against 86 |
+| e | its pairs of extremes still 9 and 20 apart (5 of the move taken) |
+| U | the lower-right pinch 41.4 (needs the bowl's outer start about 39 lower) |
+| K's arm, J's bottom, G's bottom, Q's bottom, Œ's seam | each needs more than 6 units |
+| ß, Ə ə, ð, a / æ bowl bottom, ƒ, the hooked letters' hairlines 46 to 51, Ɛ Ɔ | curvature or hairlines needing a redraw |
+| y's tail, ﬆ s_p, §, Ɲ, ɽ | carried from pass 8 |
+| Ǿ's acute | 18 left of Ó's |
+| lj.ss04 | the j inside the tailed l's advance |
+| tight pairs | T¹ (white 21), T½ (32), yp ft íl yű y³ (18 to 24) |
+| the Bold ampersand | one edge 2.65 units off its line through the lower crossing (under a degree) |
+| the unshaped Ŀ in Light and Bold | its dot 16 / 33 from the shaped place |
