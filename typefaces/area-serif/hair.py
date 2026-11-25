@@ -194,6 +194,161 @@ def hairlines(font, names=None):
     return log
 
 
+# ------------------------------------------------------------------------------- an open round letter's pairs (0.86)
+# The 0.86 study (build/study086/fixlist.md rows 1.1, 1.2, 1.4) read the stroke of c and e from the top down to the
+# left side against o's, the round control: o's top pair (outer and counter level extremes) stands on one upright
+# (295 / 295) and its side pair on one level (264 / 263), so its stroke is thinnest at the top extreme (43) and widest
+# at the side extreme (82), each running monotonically between. c's top pair stood 7 apart (outer 307, counter 300:
+# thinnest 42.5, 28 to 34 left of the extreme) and its side pair 14 apart (outer 256, counter 270: widest 82.8, 35 to
+# 38 below the extreme); e's top pair 19 apart (309 / 290: thinnest 41.2, 46 to 75 left) and its side's outer extreme
+# 25 under the counter's leftmost place, the corner under the bar (254 / 279: widest 84.0 below). The rule
+# (`round_pairs`): each pair moves towards o's arrangement, its two nodes towards each other along their own tangent,
+# each half the offset (the outer the odd unit less), at most PAIR_MAX; a corner never moves (the other node takes the
+# move, up to PAIR_MAX). The outer node slides between its two handles (they stay: the outline's tangent and both
+# handle points are kept, so neither quarter's far curvature changes); the counter's node moves with its handles
+# (rigidly: its own curvature is kept). Tried and left: the outer node rigid put a 1.33 jump on e's right side (node
+# 13, 501, 313); the counter's node sliding alone a 1.33 to 1.64 jump at its own place. Handle lengths alone (e's
+# quarters on o's shares, a grid over the four handles) moved neither the thinnest nor the widest to its extreme.
+PAIR_MAX = 5          # the owner's fine-tune limit (0.86 round, "points move a few units", about 6), one less: at 6
+                      # the Bold engine's taper rule (white.keep_taper, a cut end grown along itself) put a spike on
+                      # the Bold e's terminal (its cut 12 > 27 long, the corner's handle folded back); 5 leaves it as
+                      # it was (bold.glyph_bold + keep_taper read on c and e at 1 to 6: 2 and 6 trip it, 5 does not).
+                      # e keeps 9 (top) and 20 (side) of its offsets, c 4 (side): held for the owner
+ROUND_PAIRS = ("c", "e")
+
+
+def _extremes(P, axis):
+    """[(index, x, y, corner)] of a contour's on-curve nodes whose two handles lie level (axis 1) or upright (axis 0)
+    with them, plus its corners (a node that is not smooth) for the corner case."""
+    n = len(P)
+    out = []
+    for i, q in enumerate(P):
+        if not q[2]:
+            continue
+        a, b = P[(i - 1) % n], P[(i + 1) % n]
+        if q[3] and a[2] is None and b[2] is None and abs(a[axis] - q[axis]) <= 0.6 and abs(b[axis] - q[axis]) <= 0.6:
+            out.append((i, q[0], q[1], False))
+        elif not q[3]:
+            out.append((i, q[0], q[1], True))
+    return out
+
+
+def round_pairs(font, names=ROUND_PAIRS):
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        g = font[name]
+        cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
+        # the outer contour: the one reaching the x-height overshoot and the left side
+        oc = max(range(len(cs)), key=lambda k: max(q[1] for q in cs[k]) - min(q[0] for q in cs[k]))
+        O = cs[oc]
+        top = [e for e in _extremes(O, 1) if not e[3]]
+        top_o = max(top, key=lambda e: e[2])
+        side = [e for e in _extremes(O, 0) if not e[3]]
+        side_o = min(side, key=lambda e: e[1])
+        moves = []
+        # the counter's node facing the top extreme across the ink: the highest level extreme of any contour lying
+        # 15 to 90 under it (hair.pairs' reach); the side's: the leftmost node within 130 right of the side extreme,
+        # between the side extreme and the top, an upright extreme or a corner
+        cand_t, cand_s = [], []
+        for ci, P in enumerate(cs):
+            for e in _extremes(P, 1):
+                if not e[3] and (ci, e[0]) != (oc, top_o[0]) and 15 < top_o[2] - e[2] < 90 and abs(e[1] - top_o[1]) < 80:
+                    cand_t.append((ci, e))
+            for e in _extremes(P, 0):
+                if (ci, e[0]) != (oc, side_o[0]) and 40 < e[1] - side_o[1] < 130 and side_o[2] - 30 <= e[2] < top_o[2] - 90:
+                    cand_s.append((ci, e))
+        if cand_t:
+            ci, e = max(cand_t, key=lambda t: t[1][2])
+            moves.append(("top", 0, (oc, top_o), (ci, e)))
+        if cand_s:
+            ci, e = min(cand_s, key=lambda t: (t[1][1], abs(t[1][2] - side_o[2])))
+            moves.append(("side", 1, (oc, side_o), (ci, e)))
+        for kind, axis, (co, eo), (cc, ec) in moves:
+            off = ec[1 + axis] - eo[1 + axis]                # counter's place minus the outer's, along the tangent
+            if not off:
+                continue
+            sg = 1 if off > 0 else -1
+            if ec[3]:                                        # a corner never moves: the outer takes the move
+                mo, mc = sg * min(abs(off), PAIR_MAX), 0
+            else:
+                mc = -sg * min((abs(off) + 1) // 2, PAIR_MAX)   # the counter's node the odd unit more
+                mo = sg * min(abs(off) // 2, PAIR_MAX)
+            po = g.contours[co].points[eo[0]]                # the outer node slides between its handles
+            if axis == 0:
+                po.x += mo
+            else:
+                po.y += mo
+            if mc:
+                Pc = g.contours[cc].points
+                n = len(Pc)
+                for j in ((ec[0] - 1) % n, ec[0], (ec[0] + 1) % n):   # the counter's node with its handles
+                    if axis == 0:
+                        Pc[j].x += mc
+                    else:
+                        Pc[j].y += mc
+            left = abs(off) - abs(mo) - abs(mc)
+            log.append(f"{name} {kind} pair {abs(off)} apart: outer {mo:+d}, counter {mc:+d}"
+                       + (f" ({left} left, held)" if left else ""))
+    return log
+
+
+# --------------------------------------------------------------------------------- o, its own mirror (0.86, pass A)
+# The 0.86 study (fixlist 1.5, 6.21) read o 1.7 units off its own mirror image: the top and bottom extremes at x 295
+# where the sides' middle is 297 (outer 45 / 549, counter 127 / 467), the left half 250 wide and the right 254, the
+# quarter-arc handle shares 0.562 to 0.579 (left top 0.568 / 0.579, right top 0.563 / 0.579). o is the control for the
+# round strokes (construction skill, hard rule 4); it is upright and symmetric. The rule (`o_mirror`): each contour's
+# middle is its two side extremes' middle; every point and its mirror counterpart (the point the reflection lands
+# nearest, of the same kind) take the mean of the two halves: x the mean distance from the middle either side, y the
+# mean height; points on the middle stay on it. A half unit goes outward (the fuller handle of the two), so each
+# mirrored pair of quarters carries one tension. Composites and every glyph built later from o follow.
+MIRRORS = ("o",)
+
+
+def o_mirror(font, names=MIRRORS):
+    import math as _m
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        g = font[name]
+        was = []
+        for c in g.contours:
+            P = c.points
+            n = len(P)
+            on = [p for p in P if p.type]
+            cx2 = min(p.x for p in on) + max(p.x for p in on)        # twice the middle (whole units)
+            pts = [(p.x, p.y, p.type is not None) for p in P]
+            new = list(pts)
+            used = set()
+            for i, (x, y, oncurve) in enumerate(pts):
+                if i in used:
+                    continue
+                rx = cx2 - x                                         # the reflection, doubled middle minus x
+                j = min((k for k in range(n) if pts[k][2] == oncurve),
+                        key=lambda k: (pts[k][0] - rx) ** 2 + (pts[k][1] - y) ** 2)
+                if j == i:                                           # on the middle
+                    new[i] = (cx2 / 2, y, oncurve)
+                    used.add(i)
+                    continue
+                d = (abs(2 * x - cx2) + abs(2 * pts[j][0] - cx2)) / 4   # the mean distance from the middle
+                d = _m.ceil(d) if (cx2 % 2 == 0) else d                 # a half unit goes outward
+                ym = (y + pts[j][1]) / 2
+                s = 1 if 2 * x > cx2 else -1
+                new[i] = (cx2 / 2 + s * d, ym, oncurve)
+                new[j] = (cx2 / 2 - s * d, ym, oncurve)
+                used |= {i, j}
+            mv = 0.0
+            for p, q in zip(P, new):
+                nx, ny = round(q[0]), round(q[1])
+                mv = max(mv, _m.hypot(nx - p.x, ny - p.y))
+                p.x, p.y = nx, ny
+            was.append(f"{mv:.1f}")
+        log.append(f"{name}: one with its mirror (largest move {'/'.join(was)})")
+    return log
+
+
 # ------------------------------------------------------------------------------------------------- spines (item 3)
 # The stroke audit read S's spine 99.4 > 95.0 > 101.5 along its length (thick at both ends, thin at the middle) and
 # s's 81 > 84 > 89 > 84 > 81; the census S 16% dark with its density +28%. A spine is a round stroke: one swell, its
@@ -425,6 +580,13 @@ DIAG_HALVES = [   # glyph, direction, target, (band low, band high): only edges 
     ("A", -1, CAP_THICK_DIAG, (0, 712)), ("V", -1, CAP_THICK_DIAG, (0, 712)), ("W", -1, CAP_THICK_DIAG, (0, 712)),
     ("M", -1, CAP_THICK_DIAG, (0, 712)), ("N", -1, CAP_THICK_DIAG, (0, 712)), ("K", -1, CAP_THICK_DIAG, (0, 712)),
     ("Y", -1, CAP_THICK_DIAG, (356, 712)), ("Z", 1, CAP_THICK_DIAG, (0, 712)),
+    # 0.86 (pass A, fixlist 1.7): w's thick strokes read 72.5 and 73.5 and its thin 38.0 once the vertices, serifs and
+    # joins had moved them (balance.DIAGS set 73 / 39 early); v's read 74.0 / 39.4. Both w's pairs again here, on the
+    # ladder: the thick diagonal 74 (v's), the thin 39
+    # (the thin read to 0.25: at 0.6 it stopped at 38.6 with its first reading. The thick at 0.6, as the capitals:
+    # read to 0.25 it reached 74.0 and the Bold's w then grew its upright stroke at 704..744 to 54, over audit_bold's
+    # 52.8 target; at 0.6 it stops at 73.6 and the Bold reads 53, as before)
+    ("w", -1, LD.THICK_DIAG, (0, 520), 0.6), ("w", 1, LD.THIN_DIAG, (0, 520), 0.25),
     # ("Nhookleft", -1, CAP_THICK_DIAG, (0, 712)): 0.84 pass 6, item 4, withdrawn: Ɲ's diagonal at 86 (it reads 99.8)
     # put a new curvature fault in the Bold's hook (node 53, 1.44x; curvecheck --hooks 16 > 17)
 ]
@@ -435,7 +597,8 @@ def diagonals(font):
     import normalize as NORM
     log = []
     orig = BAL._diag_edges
-    for name, sign, target, (lo, hi) in DIAG_HALVES:
+    for name, sign, target, (lo, hi), *tol in DIAG_HALVES:
+        tol = tol[0] if tol else 0.6
         if name not in font:
             continue
         def edges(g, min_len=60, lo=lo, hi=hi):
@@ -454,7 +617,7 @@ def diagonals(font):
             aim = target
             for _ in range(6):           # diag reads at one height; the stroke is read across its parallel edges
                 now = across(font[name], sign, lo, hi)
-                if now is None or abs(now - target) < 0.6:
+                if now is None or abs(now - target) < tol:
                     break
                 aim += target - now
                 BAL.diag(font[name], sign, aim, (lo + hi) / 2)
@@ -463,6 +626,14 @@ def diagonals(font):
             BAL._diag_edges = orig
         log.append(f"{name}{'+' if sign > 0 else '-'}[{lo},{hi}] {r[0]}>{r[1]}" if r else f"{name}{sign:+d}[{lo},{hi}]: none")
     log.append(z_arms(font))
+    import parts as PARTS                 # 0.86 (pass A): w's strokes moved again, its vertices' flats with them (the
+    keep = PARTS.VERTICES                 # bottom right read 35 against 33 in parts.check): w's vertices once more
+    try:
+        PARTS.VERTICES = {"w": keep["w"]}
+        log.append(PARTS.vertices(font))
+    finally:
+        PARTS.VERTICES = keep
+    log.append(parallel_diagonal(font, "z", 1, LD.THICK_DIAG))
     return log
 
 
@@ -505,6 +676,89 @@ def z_arms(font, name="Z", target=46, cap=712):
             done.append(f"{name} arm at {edge_y} {abs(edge_y - zone)}>{target}")
     return done
 
+
+# 0.86 (pass A, fixlist 1.8): z's diagonal read 74.3 to 77.2 along its length (77.5 at its foot, 73.3 at its head
+# across its edge lines: the two edges 0.44 degrees apart), where v's thick reads 74.0 and a straight stroke is one
+# width. The rule (`parallel_diagonal`): the stroke's two outer corners stay (the foot of its left edge, the head of
+# its right edge, for a stroke leaning right: they are the letter's outline at the arms' ends, so its ink box and sides
+# keep), and the two edges turn about them, one direction, until they stand the ladder's thick diagonal apart (the
+# direction solved, within 0.2 degrees of the edges' mean); the other two ends slide level along the arms they meet
+# (the arms keep their thickness). Tried first: the edges about the stroke's middle line, which moved the foot's outer
+# corner 2 units and with it the left side. Z (row 2.9) is left for its own pass.
+def parallel_diagonal(font, name, sign, target, min_len=150):
+    import math
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    edges = []
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            a_, b_ = P[(i - 1) % n], P[i]
+            if b_.type != "line" or a_.type is None:
+                continue
+            dx, dy = b_.x - a_.x, b_.y - a_.y
+            if abs(dx) < min_len or abs(dy) < min_len or (dx / dy > 0) != (sign > 0):
+                continue
+            lo, hi = ((i - 1) % n, i) if a_.y < b_.y else (i, (i - 1) % n)
+            edges.append((ci, lo, hi))
+    if len(edges) != 2:
+        return f"{name}: {len(edges)} diagonal edges, left"
+    pt = lambda e, k: g.contours[e[0]].points[k]
+    mx = lambda e: (pt(e, e[1]).x + pt(e, e[2]).x) / 2
+    left, right = sorted(edges, key=mx)
+    A, B = pt(left, left[1]), pt(right, right[2])        # the fixed outer corners (sign +1)
+    if sign < 0:
+        A, B = pt(left, left[2]), pt(right, right[1])
+    def dirn(e):
+        a_, b_ = pt(e, e[1]), pt(e, e[2])
+        return math.atan2(b_.y - a_.y, b_.x - a_.x)
+    def width_at(e, other_line):
+        (ox, oy), th = other_line
+        return [abs((pt(e, k).x - ox) * math.sin(th) - (pt(e, k).y - oy) * math.cos(th)) for k in (e[1], e[2])]
+    before = width_at(left, ((pt(right, right[1]).x, pt(right, right[1]).y), dirn(right))) + \
+        width_at(right, ((pt(left, left[1]).x, pt(left, left[1]).y), dirn(left)))
+    th0 = (dirn(left) + dirn(right)) / 2
+    f_ = lambda th: abs((B.x - A.x) * math.sin(th) - (B.y - A.y) * math.cos(th)) - target
+    lo_, hi_ = th0 - math.radians(3), th0 + math.radians(3)
+    if f_(lo_) * f_(hi_) > 0:
+        return f"{name}: no direction within 3 degrees gives {target}, left"
+    for _ in range(60):
+        md = (lo_ + hi_) / 2
+        if f_(lo_) * f_(md) <= 0:
+            hi_ = md
+        else:
+            lo_ = md
+    th = (lo_ + hi_) / 2
+    if abs(math.degrees(th - th0)) > 0.5:
+        return f"{name}: the direction would turn {math.degrees(th - th0):.2f} degrees off the edges' mean, left"
+    moves = []
+    for e, (fx, fy), k in ((left, (A.x, A.y), left[2] if sign > 0 else left[1]),
+                           (right, (B.x, B.y), right[1] if sign > 0 else right[2])):
+        P, n = g.contours[e[0]].points, len(g.contours[e[0]].points)
+        p = P[k]
+        nb = [P[(k - 1) % n], P[(k + 1) % n]]
+        q = next(q for q in nb if q is not pt(e, e[1]) and q is not pt(e, e[2]))
+        if abs(q.y - p.y) > 0.5:
+            return f"{name}: an end does not meet a level arm, left"
+        x_new = fx + (p.y - fy) / math.tan(th)           # on the turned edge, at the end's own height
+        moves.append((p, x_new - p.x))
+    import itertools
+    x0 = [p.x for p, _d in moves]
+    best = None
+    for fl in itertools.product((math.floor, math.ceil), repeat=len(moves)):   # whole units: the pair nearest the
+        for (p, dx), r, x in zip(moves, fl, x0):                                # target across, then parallel
+            p.x = r(x + dx)
+        a = across(g, sign, 0, 2000, min_len)
+        par = abs(math.atan2(pt(left, left[2]).y - pt(left, left[1]).y, pt(left, left[2]).x - pt(left, left[1]).x)
+                  - math.atan2(pt(right, right[2]).y - pt(right, right[1]).y, pt(right, right[2]).x - pt(right, right[1]).x))
+        key = (abs((a or 0) - target), par)
+        if best is None or key < best[0]:
+            best = (key, [p.x for p, _d in moves])
+    for (p, _d), x in zip(moves, best[1]):
+        p.x = x
+    return (f"{name}: diagonal {min(before):.1f}..{max(before):.1f} > {across(g, sign, 0, 2000, min_len)} parallel "
+            f"(turned {math.degrees(th - th0):+.2f} from the mean), inner ends {', '.join(f'{d:+.1f}' for _p, d in moves)}")
 
 def across(g, sign, lo, hi, min_len=60):
     """A diagonal stroke's width as the stroke audit reads it: the two longest parallel straight edges leaning one way
@@ -577,6 +831,8 @@ def dots(font, which="all"):
     import charset as CH
     log = []
     d_text = _dot_d(font[TEXT_DOT_SRC])
+    i_dot = max(_dots_of(font[TEXT_DOT_SRC]), key=lambda c: min(p.y for p in c.points))
+    i_cy = round((min(p.y for p in i_dot.points) + max(p.y for p in i_dot.points)) / 2)   # i's dot's centre
     d_case = _dot_d(font[CASE_DOT_SRC]) if CASE_DOT_SRC in font else None
     groups = []
     if which in ("all", "letters"):
@@ -602,6 +858,8 @@ def dots(font, which="all"):
                 xs, ys = [p.x for p in c.points], [p.y for p in c.points]
                 was.append(f"{max(xs) - min(xs)}x{max(ys) - min(ys)}")
                 cy = min(ys) + r if "below" in name else round((min(ys) + max(ys)) / 2)   # the dot below holds its
+                if name == "j":                       # 0.86 (pass A, fixlist 1.10): j's dot stood 1 under i's (631 to
+                    cy = i_cy                         # 747 against 632 to 748): it takes i's height as well as its size
                 CH._circle_into(c, round((min(xs) + max(xs)) / 2), cy, r)                  # depth (charset.BELOW)
             if ds:
                 log.append(f"{name} {'/'.join(sorted(set(was)))}>{2 * r}")

@@ -4674,28 +4674,52 @@ def _even_ball(font, name):
 # stem, both edges moving in by half the difference, every point on an edge's line (within the stem's height and its
 # serifs') moving with it; a foot slab reaching from EXT_LC_FOOT up to EXT_SERIF_MAX from its stem's edge takes n's
 # foot, its end moving in level. Flags are left (their angle and length: listed open).
+# 0.86 (pass A, fixlist 1.13, 1.17, 1.19): the study read the stems of ɓ ɗ ʠ ƥ ɠ ɦ ƙ ɲ ɾ ʈ ƭ ɩ ɥ ʋ 78.7 to 82.0 and the
+# feet of ɦ ɾ ƙ 77 to 95 after this rule had run. Why it had not taken them: (1) an edge had to be exactly upright
+# (a.x == b.x), and the first drawings lean 1 or 2 units over a run (ɾ 208 > 210, ɩ 212 > 214 and 134 > 133, ʋ 186 >
+# 187, ɥ 554 > 555): such a stem was not found; (2) a stem had to be 2 or more over n's (a 79 was left); (3) a stem's
+# two edges had to overlap by STEM_RUN, so a short run (ɓ's stem above the bowl, 89; ʠ ƥ's counter-side straights)
+# was not read; (4) ɓ ʠ were not listed; (5) a foot was left when any ink stood within 200 units further out on the
+# baseline, which on a two-stem letter is the next stem's foot (ɦ's inner feet, ƙ's right foot). Now: an edge leaning
+# at most STEM_LEAN is a stem edge and is made upright; any stem 1 or more off n's (under too: ß's 77) takes n's; the
+# two edges overlap by STEM_OVERLAP; where one edge is under half the other's length (a counter's straight, a run
+# above a bowl) it alone moves and the long edge (the letter's side) keeps its place, otherwise each moves half; a
+# foot is left only when its slab runs on within FOOT_RUN of its tip. ß takes its stem only (its foot, 80, is the
+# owner's: FOOT_KEEP).
 EXT_LOWER = ("dhook", "dtail", "ghook", "hhook", "hturned", "iota-latin", "phook", "rfishhook", "rtail", "s_p", "s_t",
              "thook", "tretroflexhook", "vhook", "c_t", "glottalstop", "glottalstopreversed", "khook", "nhookleft",
-             "Vhook")
+             "Vhook", "bhook", "qhooktail", "germandbls")
 STEM_RUN = 100
+STEM_LEAN = 2         # the first drawings' leans over a stem's run (1 to 2 units); a stroke leaning more is a diagonal
+STEM_OVERLAP = 60     # the shortest stem run read: ʠ's straight under its bowl, 67 (ɓ above the bowl 89, ƥ's counter straight 78; n's stems overlap 232 and 252)
+FOOT_RUN = 30         # a slab that runs on within this of its tip is a bar, not a foot (n's feet stand 143 apart)
+FOOT_KEEP = ("germandbls",)
+STEM_KEEP = ("rtail", "s_p")   # 0.83's rule kept: ɽ's stem edge made upright was withdrawn in 0.84 pass 7 (the Bold
+                               # hook's node 31, 1.41x); ﬆ-like s_p's counter straight at 78 (596 > 593) let
+                               # hair.even_more re-even its bowl, handles moving 17 (an owner item, fixlist 6.19)
 EXT_LC_MAX = 92
 EXT_LC_FOOT = 74
 
 
-def _upright_stems(g, lo, hi):
-    """[(left x, right x, y0, y1)]: pairs of upright line segments lo..hi apart facing each other."""
+def _upright_stems(g, lo, hi, lean=0, overlap=STEM_RUN):
+    """[(left x, right x, y0, y1)]: pairs of upright line segments lo..hi apart facing each other. With lean, a segment
+    whose ends differ by at most lean in x counts (read at its mean x, rounded), and the list also gives each edge's
+    segment: (left x, right x, y0, y1, left seg, right seg), seg = (x at its two ends, y0, y1, length)."""
     segs = []
     for c in g.contours:
         P, n = c.points, len(c.points)
         for i in range(n):
             a, b = P[i - 1], P[i]
-            if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= STEM_RUN:
-                segs.append((a.x, min(a.y, b.y), max(a.y, b.y), 1 if b.y > a.y else -1))
+            if b.type == "line" and a.type and abs(a.x - b.x) <= lean and abs(b.y - a.y) >= (STEM_RUN if not lean
+                                                                                              else overlap):
+                xm = round((a.x + b.x) / 2) if lean else a.x
+                segs.append((xm, min(a.y, b.y), max(a.y, b.y), 1 if b.y > a.y else -1,
+                             (a.x, b.x, a.y, b.y, abs(b.y - a.y))))
     out = []
-    for x1, a0, a1, d1 in segs:
-        for x2, b0, b1, d2 in segs:
-            if lo <= x2 - x1 <= hi and d1 != d2 and min(a1, b1) - max(a0, b0) >= STEM_RUN:
-                out.append((x1, x2, max(a0, b0), min(a1, b1)))
+    for x1, a0, a1, d1, s1 in segs:
+        for x2, b0, b1, d2, s2 in segs:
+            if lo <= x2 - x1 <= hi and d1 != d2 and min(a1, b1) - max(a0, b0) >= overlap:
+                out.append((x1, x2, max(a0, b0), min(a1, b1)) + ((s1, s2) if lean else ()))
     return out
 
 
@@ -4705,6 +4729,39 @@ def _foot_reach(g, edge, sg):
     if len([p for p in tip if p.type]) < 3:
         return None, tip, pts
     return max((p.x - edge) * sg for p in tip), tip, pts
+
+
+def _on_seg(p, seg, reach):
+    """p lies on the segment's line (within 1 unit) between its ends' heights widened by reach."""
+    xa, xb, ya, yb, _l = seg
+    lo, hi = min(ya, yb), max(ya, yb)
+    if not lo - reach <= p.y <= hi + reach:
+        return False
+    t = min(1.0, max(0.0, (p.y - ya) / (yb - ya))) if yb != ya else 0.0
+    return abs(p.x - (xa + t * (xb - xa))) <= 1
+
+
+def _ext_stems_083(g, target, notes):
+    """0.83's stem rule (exactly upright edges, 2 to 20 over, both edges in by half), kept for STEM_KEEP."""
+    moves = {}
+    pairs = sorted(_upright_stems(g, target + 2, target + 20), key=lambda s_: s_[2] - s_[3])
+    for x1, x2, y0, y1 in pairs:
+        if x1 in moves and x2 in moves:
+            continue
+        if x1 in moves:
+            moves[x2] = (x1 + moves[x1][0] + target - x2, y0, y1)
+        elif x2 in moves:
+            moves[x1] = (x2 + moves[x2][0] - target - x1, y0, y1)
+        else:
+            d = (x2 - x1 - target) / 2
+            moves[x1], moves[x2] = (d, y0, y1), (-d, y0, y1)
+        notes.append(f"stem {x2 - x1}>{target}")
+    for c in g.contours:
+        for p in c.points:
+            for edge, (d, y0, y1) in moves.items():
+                if abs(p.x - edge) <= 1 and y0 - 60 <= p.y <= y1 + 60:
+                    p.x = round(p.x + d)
+                    break
 
 
 def ext_lowercase(font):
@@ -4719,26 +4776,41 @@ def ext_lowercase(font):
         g = font[name]
         target = CAP_STEM_W if name[0].isupper() else stem
         notes = []
-        moves = {}                                     # an edge shared by two runs (a stem under an arch and the
-        pairs = sorted(_upright_stems(g, target + 2, target + 20), key=lambda s_: s_[2] - s_[3])   # ascender) moves once
-        for x1, x2, y0, y1 in pairs:
-            if x1 in moves and x2 in moves:
+        found = _upright_stems(g, target - 2, target + 20, STEM_LEAN, STEM_OVERLAP)
+        if all(s_[1] - s_[0] == target and s_[4][0] == s_[4][1] and s_[5][0] == s_[5][1] for s_ in found):
+            found = []                                 # every stem already n's and upright
+        if name in STEM_KEEP:                          # 0.83's rule, as it was
+            _ext_stems_083(g, target, notes)
+            found = []
+        pairs = sorted(found, key=lambda s_: s_[2] - s_[3])          # the longest overlap first
+        new_x = {}                                    # (contour-free) segment -> its upright x; an edge in two runs
+        for x1, x2, y0, y1, s1, s2 in pairs:          # (a stem under an arch and the ascender) moves once
+            k1, k2 = s1, s2
+            if k1 in new_x and k2 in new_x:
                 continue
-            if x1 in moves:
-                moves[x2] = (x1 + moves[x1][0] + target - x2, y0, y1)
-            elif x2 in moves:
-                moves[x1] = (x2 + moves[x2][0] - target - x1, y0, y1)
+            if k1 in new_x:
+                new_x[k2] = new_x[k1] + target
+            elif k2 in new_x:
+                new_x[k1] = new_x[k2] - target
+            elif s1[4] * 2 <= s2[4]:                  # the shorter edge alone moves
+                new_x[k2] = x2
+                new_x[k1] = x2 - target
+            elif s2[4] * 2 <= s1[4]:
+                new_x[k1] = x1
+                new_x[k2] = x1 + target
             else:
                 d = (x2 - x1 - target) / 2
-                moves[x1], moves[x2] = (d, y0, y1), (-d, y0, y1)
-            notes.append(f"stem {x2 - x1}>{target}")
+                new_x[k1] = round(x1 + d)
+                new_x[k2] = new_x[k1] + target
+            if x2 - x1 != target or s1[0] != s1[1] or s2[0] != s2[1]:
+                notes.append(f"stem {x2 - x1}>{target}")
         for c in g.contours:
             for p in c.points:
-                for edge, (d, y0, y1) in moves.items():
-                    if abs(p.x - edge) <= 1 and y0 - 60 <= p.y <= y1 + 60:
-                        p.x = round(p.x + d)
+                for seg, x in new_x.items():
+                    if _on_seg(p, seg, 60):
+                        p.x = x
                         break
-        if not name[0].isupper():
+        if not name[0].isupper() and name not in FOOT_KEEP:
             for x1, x2, y0, y1 in _upright_stems(g, target - 1, target + 1):
                 if y0 > 130:
                     continue
@@ -4746,7 +4818,7 @@ def ext_lowercase(font):
                     proj, tip, pts = _foot_reach(g, edge, sg)
                     if proj is None or not EXT_LC_FOOT <= proj <= EXT_SERIF_MAX:
                         continue
-                    if any(proj + 2 < (p.x - edge) * sg <= proj + 200 for p in pts if abs(p.y) <= 30):
+                    if any(proj + 2 < (p.x - edge) * sg <= proj + FOOT_RUN for p in pts if abs(p.y) <= 30):
                         continue
                     far = edge + sg * proj
                     dd = round(foot - proj)

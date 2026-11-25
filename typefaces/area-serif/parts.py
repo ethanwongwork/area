@@ -37,7 +37,13 @@ from ufoLib2.objects import Point
 
 S = 78
 X = 520
-DXO_T, DXO_S, DXC_T, DXC_S = 161, 414, 153, 332
+DXO_T, DXO_S, DXC_T, DXC_S = 157, 414, 157, 332
+# 0.86 (pass A, fixlist 1.3): the top and bottom pairs on one upright, as o's (295 / 295): the outer extremes stood 161
+# out and the counter's 153, so the hairline's thinnest (42.3 to 42.4) lay 23 to 46 units off the extreme toward the
+# spur or the run-in (the record's "b q bowl-join dips", pass 7 item 8, where a handle change was tried and left).
+# Both now at their mean, 157 (each 4 units); the joins keep their handles (JOIN_T)
+JOIN_T = 161                          # the branch's and run-in's crotch handle shares were measured on 161 (LEAVE (53, 64)
+                                      # is 0.33 x 161); they stay where they were when the extremes move to 157
 Y_TOP, Y_BOT, Y_MID = 530, -10, 260
 YC_TOP, YC_BOT = 487, 33
 YS_HI, YS_LO = 300, 220
@@ -181,7 +187,7 @@ def bowl(font, name, s, top, bottom):
         P, n = out.points, len(out.points)
         K.x, K.y = xe, Y(yk)
         h1.x, h1.y = round(xe + s * DXO_T * (1 - shares[0])), E.y
-        h2.x, h2.y = round(xe + s * shares[1] * DXO_T), round(Y(yk + shares[2] * (Y_TOP - yk)))
+        h2.x, h2.y = round(xe + s * shares[1] * JOIN_T), round(Y(yk + shares[2] * (Y_TOP - yk)))
         if BOWL_EXTREME_ONE:
             # 0.83 (letters 5): the extreme meets its two curves at one curvature. The far quarter's curvature at the
             # extreme is (2/3) far * rise / far^3; the branch's (or run-in's) curve has its far handle `rise_b` off the
@@ -190,6 +196,12 @@ def bowl(font, name, s, top, bottom):
             k_far = (2 / 3) * (Y_TOP - Y_MID - dy) / far ** 2
             L = math.sqrt((2 / 3) * abs(h2.y - E.y) / k_far)
             h1.x = round(E.x - s * L)
+            # 0.86 (pass A): never past the handles' meeting point (the Bezier rule): with the extreme 4 nearer the
+            # stem (157) the solved handle reached 1 to 3 units past where the crotch's handle line meets the
+            # extreme's level on the branches; it stops there (the extreme's curvature then within a few percent)
+            x_meet = K.x + (E.y - K.y) * (h2.x - K.x) / (h2.y - K.y)
+            if s * (h1.x - x_meet) < 0:
+                h1.x = math.ceil(x_meet) if s > 0 else math.floor(x_meet)
         K.smooth = False
         # the stem's edge beyond the crotch: straight, on xe
         i = P.index(K)

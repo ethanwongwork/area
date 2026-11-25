@@ -1213,6 +1213,8 @@ def normalize(font):
     print("figs: f", FIGS.f_foot(font))               # 0.83 (letters 7): f's right foot n's
     import hair as HAIR                               # 0.84 (pass 2, strokes): a round stroke's thin place on the
     print("hair: thin places", HAIR.hairlines(font))  # ladder's hairline (J f 5 G 6 9 8 C c e), the inner node moves
+    print("hair: round pairs", HAIR.round_pairs(font))   # 0.86 (pass A): c e's top and side pairs towards o's
+    print("hair: o", HAIR.o_mirror(font))            # 0.86 (pass A): o, the round control, its own mirror
     import figs as FIGS_                              # 0.84 (Regular pass 5, item 1): the owner's 0.80 9 and 6, brought
     print("figs: 9 and 6 of 0.80", FIGS_.nine_080(font))   # up to date (hairline, crotch, one curvature); after every rule
     print("figs: family", FIGS_.figure_family(font))       # 0.84 (pass 5, item 3): 2 3 5 bowl quarters even, one ball

@@ -913,7 +913,8 @@ def swells(font, names=None):
 #   glyph: [(a point on the edge to move, the x it takes as an offset from the kept edge's x, kept edge x)]
 STEM_EDGES = {
     # ɽ (rtail, 125 > 127) withdrawn: the Bold's hook took a curvature fault at node 31 (1.41) in the full build
-    "hhook": [((111, 540), +1, 191)], "phook": [((118, 540), +1, 198)],
+    # ɦ ƥ (0.86, pass A): their leaning edges are made upright by charset.ext_lowercase now (STEM_LEAN), so this
+    # second move would take the stem to 76: left out
     "dhook": [((461, 303), +1, 542)], "ghook": [((461, 303), +1, 542)],
 }
 
