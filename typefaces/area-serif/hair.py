@@ -169,7 +169,125 @@ def solve(cs, outer, inner, side, target, reach=REACH):
     return best[1] * sgn, w0, at(best[1])[0]
 
 
-def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_below=500):
+# ------------------------------------------------------------------------- a figure's hairline along its turn (0.88)
+# 0.88 (pass T3, item 1 and 2): the thickness study (build/thick088) read the 2's top stroke 41.9 / 42.3 where it
+# turns down into its ball (the pair at the extremes 47, the counter's node 17 left of the outer one, so the stroke is
+# 46 already beside the extreme), ² ₂ 34.3 against the small figures' 39, ⁸ ₈ 36.6 / 37.2 at their bowls' lower turn
+# (the full 8 holds 47.4 there: the small figures' level and upright moves leave the counter's handles long, its
+# quarter at 0.74 of its reach against the 8's 0.60, so the counter runs close to the outside off the extreme). 0.86's
+# pass C left the 2's turn as its stress; the 0.88 brief sets it at the hairline. The rule (`turn`), after a stroke's
+# extremes are placed: the stroke nowhere under the class's hairline from its extreme along both counter curves that
+# leave the inner extreme node (the least edge-to-edge distance from the counter curve to the two outer curves at the
+# outer extreme node). Where it is, the inner node moves away from the outer by the least whole unit that, with that
+# curve's two handles shortened together (directions and nodes kept, by one share s, solved), brings the least to the
+# hairline; a handle no shorter than the outer curves' own least share of reach (so the counter's quarter is never
+# flatter than the outside's). Then whole units. Only the figures named in TURNS (and the small forms, charset).
+# The 2 is not among them (tried in T3's first build, withdrawn): its turn reaches 47 only with the counter's
+# top-left quarter at 0.42 of its reach (and the node 1 down, the pair 48), where `figs.figure_family` (0.84, the
+# owner's "curves ... mathematically precise / even") holds every figure's inside quarter at 0.60 and put it back
+# (42.65 at the turn after the build, the node's unit for nothing); the small 2 follows its 2. Held for the owner.
+# The small 8's quarters, shortened from 0.74, move towards that same 0.60 (the full 8 stands 47.3 / 46.7: kept).
+TURNS = {"eight": ("top", "bottom")}
+TURN_DY = 3                  # at most this many units off the pair (a larger need is held and reported)
+TURN_TOL = 0.5
+
+
+def _cubic(a, b, c, d, n=240):
+    t = np.linspace(0, 1, n)[:, None]
+    a, b, c, d = (np.asarray(v, float) for v in (a, b, c, d))
+    return (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
+
+
+def _seg(P, i, fwd):
+    """The segment of closed list P leaving on-curve node i forward (fwd) or backward: (indices of its 4 points) or
+    None when it is not a curve."""
+    n = len(P)
+    s = 1 if fwd else -1
+    idx = [(i + s * k) % n for k in range(4)]
+    if P[idx[1]][2] is not None or P[idx[2]][2] is not None or P[idx[3]][2] is None:
+        return None
+    return idx
+
+
+def _share(P, idx):
+    """Each handle's length over its curve's reach along the handle's direction (the 0.82 circled ring's tension)."""
+    a, h1, h2, b = (np.asarray(P[k][:2], float) for k in idx)
+    out = []
+    for p0, h in ((a, h1), (b, h2)):
+        u = h - p0
+        L = np.hypot(*u)
+        if L < 1e-9:
+            out.append(0.0)
+            continue
+        reach = abs(b[0] - a[0]) if abs(u[0]) > abs(u[1]) else abs(b[1] - a[1])
+        out.append(L / max(reach, 1e-9))
+    return out
+
+
+def turn(cs, outer, inner, target, side):
+    """The stroke from (outer, inner) extremes nowhere under target along the counter's two curves at the inner node.
+    Returns (new cs, log text)."""
+    oc, oi = outer[0], outer[1]
+    ic, ii = inner[0], inner[1]
+    Po = cs[oc]
+    Os = [s for s in (_seg(Po, oi, True), _seg(Po, oi, False)) if s]
+    if not Os:
+        return cs, "no outer curve"
+    O = np.vstack([_cubic(*(Po[k][:2] for k in s), n=400) for s in Os])
+    floor = min(min(_share(Po, s)) for s in Os)
+    away = -1 if side == "top" else 1                 # a top stroke's counter node moves down, a bottom one's up
+
+    def curves(P):
+        return [s for s in (_seg(P, ii, False), _seg(P, ii, True)) if s]
+
+    def least(P, s_idx=None):
+        segs = [s_idx] if s_idx else curves(P)
+        if not segs:
+            return None
+        I = np.vstack([_cubic(*(P[k][:2] for k in s)) for s in segs])
+        return float(np.sqrt(((I[:, None, :] - O[None, :, :]) ** 2).sum(-1)).min())
+
+    def scaled(P, s_idx, s):
+        P = list(P)
+        a, b = s_idx[0], s_idx[3]
+        for h, e in ((s_idx[1], a), (s_idx[2], b)):
+            x, y, t, sm = P[h]
+            P[h] = (P[e][0] + (x - P[e][0]) * s, P[e][1] + (y - P[e][1]) * s, t, sm)
+        return P
+
+    P0 = cs[ic]
+    w0 = least(P0)
+    if w0 is None or w0 >= target - TURN_TOL:
+        return cs, f"{w0:.1f} kept" if w0 is not None else "no counter curve"
+    for dy in range(0, TURN_DY + 1):
+        P = _move(P0, ii, away * dy) if dy else list(P0)
+        ok = True
+        for s_idx in curves(P):
+            if least(P, s_idx) >= target - TURN_TOL:
+                continue
+            sh = _share(P, s_idx)
+            s_min = max(floor / max(sh), 0.0) if max(sh) > 0 else 1.0
+            if least(scaled(P, s_idx, s_min), s_idx) < target - TURN_TOL:
+                ok = False
+                break
+            lo, hi = s_min, 1.0                     # least rises as s falls: the s that brings it to target
+            for _ in range(30):
+                mid = (lo + hi) / 2
+                if least(scaled(P, s_idx, mid), s_idx) >= target:
+                    lo = mid
+                else:
+                    hi = mid
+            P = scaled(P, s_idx, lo)
+        if not ok:
+            continue
+        P = [(round(q[0]), round(q[1]), q[2], q[3]) for q in P]
+        cs = list(cs)
+        cs[ic] = P
+        return cs, f"{w0:.1f}>{least(P):.1f} (node {away * dy:+d}, handles shortened)"
+    return cs, f"{w0:.1f} held (needs more than {TURN_DY} units off the pair)"
+
+
+def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_below=500, turns=None):
     log = []
     for name, sides in (strokes or STROKES).items():   # strokes: a glyph built later (charset's Ω, 0.86 pass B)
         if names and name not in names or name not in font:
@@ -191,6 +309,9 @@ def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_bel
                     cs[inner[0]] = _move(cs[inner[0]], inner[1], dy)
                 log.append(f"{name} top pair {outer[3] - inner[3]:g}>{outer[3] - inner[3] - dy:g} ({dy:+d} at "
                            f"{inner[2]:g},{inner[3]:g})")
+                if side in (TURNS.get(name, ()) if turns is None else turns):     # 0.88 T3: along its turn
+                    cs, t_log = turn(cs, outer, inner, tgt, "top")
+                    log.append(f"{name} top turn {t_log}")
                 continue
             if side == "bowl":
                 cand = [p for p in prs if p[2] == "top" and p[0][3] < bowl_below]
@@ -209,6 +330,9 @@ def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_bel
             if dy:
                 cs[inner[0]] = _move(cs[inner[0]], inner[1], dy)
             log.append(f"{name} {side} {w0:.1f}>{w1:.1f} ({dy:+d} at {inner[2]:g},{inner[3]:g})")
+            if side in (TURNS.get(name, ()) if turns is None else turns):         # 0.88 T3: along its turn
+                cs, t_log = turn(cs, outer, inner, tgt, "bottom" if side == "bottom" else "top")
+                log.append(f"{name} {side} turn {t_log}")
         for c, P in zip(g.contours, cs):
             for p, q in zip(c.points, P):
                 p.x, p.y = q[0], q[1]

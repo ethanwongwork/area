@@ -861,6 +861,50 @@ def _facing(P, i, axis):
     return (P[i][k] - a[k]) * (b[k] - P[i][k]) < 0
 
 
+# 0.88 (pass T3, item 2): ⁴ ₄'s bar read 37.5 / 38.0 (110 to 148) where the 4's is the figures' hairline (47, 211 to
+# 258) and its small form the small figures' (39: SMALL_HAIR); the two moves add the hairline's share only to a
+# level stroke both of whose edges run free, and the bar's top is the counter's corner (the triangle's acute foot),
+# which the upright move carries on its mitre (148 against the 149 the share asks), and small_straights then levels
+# its far end onto it. The rule (`small_bars`): a small figure's level bar, two level straight edges facing across
+# the ink, each at least SMALL_STRAIGHT / 2 long (the bar's two arms either side of the stem), whose figure draws it
+# at the figures' hairline, stands the small figures' hairline across, its underside moved down (whole units; the
+# top, the counter's floor, stays). Only the 4 has such a bar (the 2's base and the 7's top are flats, 0.70 of the
+# stem, the small figures' open item).
+SMALL_BARS = {"four": round(LD.SMALL_HAIR)}
+
+
+def small_bars(g):
+    fig = g.name.replace("superior", "").replace("inferior", "")
+    if fig not in SMALL_BARS:
+        return []
+    want = SMALL_BARS[fig]
+    levels = {}                                       # y -> [(contour, i, j, length)] of level straight edges
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            j = (i + 1) % n
+            if P[i].type and P[j].type == "line" and P[i].y == P[j].y and abs(P[j].x - P[i].x) >= SMALL_STRAIGHT / 2:
+                levels.setdefault(P[i].y, []).append((ci, i, j))
+    ys = sorted(levels)
+    # the bar: the lowest pair of levels 30 to 50 apart (a hairline, not a flat or a counter) with edges on both
+    pair = next(((a, b) for a in ys for b in ys if 30 <= b - a <= 50 and len(levels[a]) >= 2), None)
+    if not pair:
+        return [f"{g.name}: no bar"]
+    lo, hi = pair
+    d = want - (hi - lo)
+    if d <= 0 or d > 3:
+        return [f"{g.name}: bar {hi - lo}, left"]
+    moved = set()
+    for ci, i, j in levels[lo]:
+        P, n = g.contours[ci].points, len(g.contours[ci].points)
+        for k in (i, j):
+            for m in ((k - 1) % n, k, (k + 1) % n):   # a node with its handles at the same height
+                if (ci, m) not in moved and (m == k or (P[m].type is None and P[m].y == lo)):
+                    P[m].y -= d
+                    moved.add((ci, m))
+    return [f"{g.name} bar {hi - lo}>{want} (underside {lo}>{lo - d})"]
+
+
 def small_straights(g):
     log = []
     for c in g.contours:
@@ -1057,8 +1101,10 @@ def small_hairlines(font, names):
             continue
         ys = [p.y for c in font[n_].contours for p in c.points]
         y0, y1 = min(ys), max(ys)
+        # 0.88 (pass T3): the figures' turn rule (hair.turn) on the small forms at the small figures' hairline
         log += HAIR.hairlines(font, [n_], strokes={n_: SMALL_STROKES[fig]}, target=LD.SMALL_HAIR,
-                              reach=HAIR.REACH * SUP_SCALE, bowl_below=y0 + 500 / 712 * (y1 - y0))
+                              reach=HAIR.REACH * SUP_SCALE, bowl_below=y0 + 500 / 712 * (y1 - y0),
+                              turns=HAIR.TURNS.get(fig, ()))
     return log
 
 
@@ -1117,6 +1163,7 @@ def small_figures(font):
     for n_ in kept:
         SMALL_LOG.extend(small_straights(font[n_]))
         SMALL_LOG.extend(small_zero_handles(font[n_]))
+        SMALL_LOG.extend(small_bars(font[n_]))
     SMALL_LOG.extend(small_hairlines(font, kept))
     import figs as F_                                 # the two moves leave a handle past its curve's corner or a smooth
     for n_ in names:                                  # node a degree or two off its line: put back (whole units)
@@ -4962,6 +5009,13 @@ def run(font, lightened):
     print("charset: no steps", no_steps(font))                         # 0.83
     print("charset: extended capitals", ext_capitals(font))            # 0.83 (letters 3)
     print("charset: hooked capitals' thin strokes", hooked_thins(font))   # 0.86 (pass B, fixlist 2.13)
+    print("charset: flared middle arms", flared_arms(font))            # 0.88 (pass T3)
+    # 0.88 (pass T3, item 6): Ɓ's lower counter bottom stood 45 over its outside's 0 (both methods 44.5 / 45.0) where
+    # B's is the capitals' hairline (47 at its extreme, balance's B rules): a level extreme of a curve, which
+    # hooked_thins (straight edges) does not read; the round capitals' rule (hair.solve: the counter's level extreme
+    # moves upright, with its handles, until the thinnest place within REACH is the hairline) against the outside's
+    # straight bottom below it (B's own outside is a straight there too)
+    print("charset: hooked B's bottom", hooked_bottom(font))
     print("charset: hooked lowercase", ext_lowercase(font))            # 0.83 (letters 4)
     print("charset: turned V", turned_v(font))                         # 0.83 (letters 7)
     print("charset: glottal stops", glottal_balls(font))               # 0.83 (letters 3)
@@ -5076,6 +5130,91 @@ FOOT_ONLY = {"Y": (0.12, 0.28), "Yhook": (0.12, 0.28)}
 HOOKED = {"Bhook": "B", "Dhook": "D", "Fhook": "F", "Hhook": "H", "Phook": "P", "Rtail": "R"}
 HOOK_MATCH = 30          # a stroke's middle within this of the core's (the letters share their heights; widths differ)
 HOOK_MAX = 6
+
+
+# 0.88 (pass T3, item 6): Ƒ's and Ǝ's middle arms read 43.0 (333 to 376, 351 to 394; both methods) where E's and
+# F's are CAP_ARM (46, `balance.cap_thins`): their arms are drawn as E's, a level stroke ending in an upright flare,
+# but their edges leave the stem as curves (Libre Baskerville's first drawing), so `hooked_thins` (two straight
+# level edges) does not read them, and Ǝ is E turned over (its flare on the left). The rule (`flared_arms`): E's and
+# F's middle-arm rule, the flare on either side: the arm's two level edges (on-curve nodes within 40 of the flare's
+# middle, on the arm's side of it) stand CAP_ARM apart about the flare's middle; each node's handles at its height
+# (within a unit: Ƒ's underside handle stands 1 below its node) move with it. At most 6 (cap_thins' own limit).
+FLARED = ("Fhook", "Eturned")
+
+
+def flared_arms(font, cap=CAP_HEIGHT):
+    import balance as BALANCE
+    done = []
+    for name in FLARED:
+        if name not in font:
+            continue
+        g = font[name]
+        P = [p for c in g.contours for p in c.points]
+        out = []
+        for c in g.contours:
+            Q, n = c.points, len(c.points)
+            for i in range(n):
+                a, b = Q[i], Q[(i + 1) % n]
+                if a.type and b.type == "line" and a.x == b.x and abs(a.y - b.y) > 150 and \
+                        all(0.25 * cap < q.y < 0.75 * cap for q in (a, b)):
+                    out.append((a, b))
+        if len(out) != 1:
+            done.append(f"{name}: no flare found")
+            continue
+        a, b = out[0]
+        mid = (a.y + b.y) / 2
+        right = sum(1 for p in P if abs(p.y - mid) < 40 and p.type and p.x < a.x - 25) >= 2
+        side = (lambda p: p.x < a.x - 25) if right else (lambda p: p.x > a.x + 25)
+        nodes = [p for p in P if p.type and abs(p.y - mid) < 40 and side(p)]
+        ys = sorted({p.y for p in nodes})
+        if len(ys) != 2 or not 0 < BALANCE.CAP_ARM - (ys[1] - ys[0]) <= 6:
+            done.append(f"{name}: arm {ys}, left")
+            continue
+        lo = round(mid - BALANCE.CAP_ARM / 2)
+        to = {ys[0]: lo, ys[1]: lo + BALANCE.CAP_ARM}
+        for c in g.contours:
+            Q, n = c.points, len(c.points)
+            moves = {}
+            for i, p in enumerate(Q):
+                if p.type and side(p) and p.y in to:
+                    d = to[p.y] - p.y
+                    moves[i] = d
+                    for j in ((i - 1) % n, (i + 1) % n):
+                        if Q[j].type is None and abs(Q[j].y - p.y) <= 1:
+                            moves[j] = d
+            for i, d in moves.items():
+                Q[i].y += d
+        done.append(f"{name} middle arm {ys[1] - ys[0]}>{BALANCE.CAP_ARM} ({lo}-{lo + BALANCE.CAP_ARM})")
+    return done
+
+
+def hooked_bottom(font, name="Bhook"):
+    import hair as HAIR_
+    if name not in font:
+        return "no " + name
+    g = font[name]
+    cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
+    low = None                                         # the lowest counter node that is a level extreme
+    for ci, P in enumerate(cs[1:], 1):
+        n = len(P)
+        for i, q in enumerate(P):
+            if q[2] and P[i - 1][2] is None and P[(i + 1) % n][2] is None and P[i - 1][1] == q[1] == P[(i + 1) % n][1]:
+                if low is None or q[1] < low[3]:
+                    low = (ci, i, q[0], q[1])
+    if low is None:
+        return f"{name}: no counter extreme"
+    base = [(0, i, q[0], q[1]) for i, q in enumerate(cs[0]) if q[2] == "line" and q[1] == 0 and abs(q[0] - low[2]) < 80]
+    if not base:
+        return f"{name}: no straight bottom under the counter"
+    outer = min(base, key=lambda b: abs(b[2] - low[2]))
+    dy, w0, w1 = HAIR_.solve(cs, outer, low, "bottom", HAIR_.HAIR_CAP)
+    if dy and abs(dy) <= 3:
+        cs[low[0]] = HAIR_._move(cs[low[0]], low[1], dy)
+        for c, P in zip(g.contours, cs):
+            for p, q in zip(c.points, P):
+                p.x, p.y = q[0], q[1]
+        return f"{name} bottom {w0:.1f}>{w1:.1f} ({dy:+d} at {low[2]:g},{low[3]:g})"
+    return f"{name} bottom {w0:.1f} left ({dy:+d})"
 
 
 def _level_strokes(g):
