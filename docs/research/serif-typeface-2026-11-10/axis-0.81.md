@@ -3311,13 +3311,15 @@ The review page: `build/pages082/area-serif-evaluation.html` (`page_082.py --aft
 The owner: "some of the glyph thicks and thins dont look consistent or cohesive, maybe some parts of certain glyphs
 are too thin, can you do mathematical analysis of the thicks and thins and evaluate everything for cohesiveness,
 optical ink balance, etc. ... i want this to be the focus of the regular 400 weight for now, dont worry about the
-variable weights." Run by a conductor: one study, then three engine passes (T1 joins, T2 tails and hooks, T3 small
-figures and extended capitals), one writer at a time, each on the Regular-only build with the Regular's audits
-diffed against 0.86a. Every change is at its constructing rule; no outline was post-processed; no reference outline
-was used. Light and Bold were not tuned in this round. Folders: `build/thick088/` (the study on 0.86a), `T1/` `T2/`
-`T3/` (each `audit/final/`, `renders/`, `snap/`, `study/`), `final/` (the study on 0.88, `before-after.txt`,
-`sheets/before-after-*.png`), `audit-088/`, `audit-088-full/`; snapshots `build/snap088` (Regular) and
-`build/snap088full` (masters and the variable font).
+variable weights." Run by a conductor: one study, then four engine passes (T1 joins, T2 tails and hooks, T3 small
+figures and extended capitals, T4 a's bowl side and the full build's repair), one writer at a time, each on the
+Regular-only build with the Regular's audits diffed against 0.86a, and an ink comparison against six reference
+serifs. Every change is at its constructing rule; no outline was post-processed; no reference outline was used. Light
+and Bold were not tuned in this round. Folders: `build/thick088/` (the study on 0.86a), `T1/` to `T4/` (each
+`audit/final/`, `renders/`, `snap/`, `study/`; T4 also `audit-full/`, the masters' audits), `final/` (the study on
+0.88 before T4, `before-after.txt` with an "after T4" section, `sheets/before-after-*.png`), `ink/` (the reference
+comparison), `audit-088/`; snapshots `build/snap088` (Regular, after T4) and `build/snap088full` (masters, static and
+variable fonts).
 
 ### The study (`build/thick088/`, tools in `tools/`)
 
@@ -3369,10 +3371,27 @@ families' thin flags. Ink: area per cell and a 32 px blurred reading, per class.
 flag given a verdict (below). Held: the 2's top turn 42 (47 breaks the figures' even-curve rule, 0.60, and a 0.86
 decision), ®'s R closing stroke 37 against 39, § top 41.7, z's arms 46, π's legs 72, ɗ's foot 64, Ω's legs.
 
+### Pass T4: a's bowl side, the repair guard, the masters' y
+
+| Row | Rule | Before > after |
+|---|---|---|
+| a's bowl side | `even.SIDE`, `side_widest`, `side`: after the evening, the counter's quarter facing the side has both handles lengthened along their lines by one share (here x1.10), the share whose widest is nearest the round 82 within `even`'s limits | 83.7 / 84.4 > 81.5 / 82.2 (m1 / m2); the lower join still a true 32 (32.19) |
+| a local repair | `latin.THIN_GIVE` 0.5, `_least_near`: a repair whose least stroke width beside its node falls by more than 0.5 is left | ª's neck 18.7 (without the guard the new a took it 17.5 > 14.4) |
+| the masters' tail | `loops.round_tail(master=True)`: the inside's lowest point stays on the stroke's side of the neck | the Bold y builds (see the full build below) |
+
+4 glyphs moved (a æ ⱥ ª); largest point move 6, largest outline move 2.94. The Regular's audits identical to
+`audit-088`. The study on T4 (`T4/study/`): totals unchanged (1,106 places, 347 glyphs); the reliable thin flags the
+same 209 places; ⱥ's lower join now reads as a join (a true 32) and its slash end as a ball. Held with numbers (renders
+in `T4/renders/`): 0's sides 87 (`zero-trial.png`: 87, 89, 92); G (the 95 to 99.8 reading is the corner bend, the round
+itself never over 90.5; the jaw 96 is the bar's bracket, G's alone; the C G S top terminal 42 is one rule,
+`joins.END_BARB_W`); Q's tail 52.7 (5.7 units to reach 47, on the owner's chosen tail); j's ball (the tail rule's); $
+(S point for point plus the bar); the quotes (`quotes-trial.png`: head 82 > 86, +4.9% ink).
+
 ### Before and after (`build/thick088/final/before-after.txt`)
 
-The round moved 54 drawn glyphs (composites follow); no advance, side bearing or kerning pair changed. The study run
-again on `build/snap088` with the same tools:
+The round moved 54 drawn glyphs (composites follow; T4's four are among T1's); no advance, side bearing or kerning
+pair changed. The study run again on 0.88 with the same tools (before T4 in `final/`; after T4 in `T4/study/`, every
+number below the same except a and æ's bowl side and ⱥ's two reclassified places, section 8 of `before-after.txt`):
 
 | | 0.86a | 0.88 |
 |---|---|---|
@@ -3417,17 +3436,85 @@ not by a pass (Ɇ ⱥ Ɥ Į ɲ 8 ²₂): listed as such in `before-after.txt`.
 | audit_charset | 0 errors | 0 errors | 0 errors (identical to 0.86a) |
 | parts.check | 0 errors | 0 errors | 0 errors; a "true neck" column (31.72 to 32.24) and one HELD line (ɽ 26.6); the crotch-point necks read 33.3 to 35.2; a's upper run-in handle (123, 40) > (151, 49), the same direction |
 
-No new error or warning against either.
+No new error or warning against either. After T4 (`T4/audit/final/`): every file identical to `audit-088`, so the
+same counts against 0.85b and 0.86a (charset 0 errors, curvecheck and `--hooks` pass, parts 0 errors, pathlint
+0 / 81 / 19).
 
-### The full build (`build/full-088.log`)
+### The full build (`build/full-088.log`, then `build/full-088-T4.log`)
 
-`caffeinate -i build.py` stopped after the Regular, in the Bold master: `bold.bold_font` > `loops.even_part` >
-`even_nodes` divides by zero on y's tail (region -300 to -40). The Bold y's node (125, -143) has its incoming handle at
-(145, -143), past the node, and its outgoing one at (133, -143): the two handles point opposite ways (a cusp), so the
-node's direction is zero (named by `build/thick088/final/fullfail/which.py`, a wrapper that only reports and
-re-raises). The masters' laws met T2's new y (`y_thin`) without being tuned for it. No master, variable font, master
-audit or `build/snap088full` exists for 0.88; the Regular written by the full build equals `build/snap088` glyph for
-glyph. The review page was not regenerated (it needs the 0.88 variable font).
+The first `caffeinate -i build.py` stopped after the Regular, in the Bold master: `bold.bold_font` >
+`loops.even_part` > `even_nodes` divided by zero on y's tail. The Bold y's node (125, -143) had its incoming handle at
+(145, -143), past the node, and its outgoing one at (133, -143): a cusp, so the node had no direction (named by
+`build/thick088/final/fullfail/which.py`, a wrapper that only reports and re-raises). Cause: after T2's `y_thin`,
+`round_tail(master=True)` chose an inside candidate whose lowest point lay past the neck. T4's change: the inside's
+lowest point stays on the stroke's side of the neck, as the Regular's (127 against the neck's 112) and every master's
+before 0.88. The second build completes, 0 glyphs on a fallback in either master; its Regular equals `build/snap088`
+glyph for glyph (the Regular-only TTF differs from the full build's only in the head dates and usWinAscent / Descent
+1023 / 260 against the family's 1090 / 263).
+
+Master audits (`T4/audit-full/`) against the masters' last audited state (`build/axis087/W2/audit/`):
+
+| Audit | 0.87 W2 | 0.88 |
+|---|---|---|
+| curvecheck Light | pass | **FAIL, 3 faults, new**: the Light g, node 3 (494, -74) curvature 1.27x, node 1 (352, 0) handles 6.3 degrees off a line, node 6 (369, 61) leaves the straight at 0.53 (limit 0.45). Cause: T2 moved the Regular g's notch node (175, 21 > 176, 20); not fixed (the loop's law at the notch is weights-stage work) |
+| audit_axis Bold / Light | drift ok | one new drift warning: y (and ɏ), contour 0 node 25 leaves its line by 3.22 half way (masters 0.45) |
+| curvecheck Bold | pass | pass (j's tail valley 9% > 23%, worst ratio 1.23 > 1.07) |
+| curvecheck --hooks Bold | 16 faults (known) | 16; s_p node 77 1.62x > 1.66x |
+| audit_bold Bold / Light | 432 / 433 of 433 on target | 433 / 434 of 434 (y's slanted stroke now read) |
+| audit_kern | 0 fail | 0 fail; under the floor 91 > 90 (300), 727 > 660 (600), 1704 > 1701 (800) |
+| audit_rays | ok | ok (27013 > 27027 places) |
+| interpolation, charset, curvecheck and hooks Regular, hooks Light, pathlint | | identical |
+
+The Light y's stroke below the crotch reads a little heavier than the thin diagonal above it (the Regular's parallel 39
+carried unchanged; `T4/renders/light-y.png`). Snapshots: `build/snap088full/` (three master UFOs, static Regular,
+variable font), `build/snap088/` (the Regular, after T4). The review page, regenerated:
+`build/pages082/area-serif-evaluation.html` ("Area Serif 0.88 review", 3.15 MB; `page_082.py --after
+build/snap088full --after-label 0.88`, `--base`, `--weightscale`, `--owner8` read from the `area-serif-081` worktree's
+`build/`; the embedded font Version 0.880; loads in headless Edge with no script error; local only). The 0.86 page is
+kept as `area-serif-evaluation-086.html`.
+
+### Ink balance against the references (`build/thick088/ink/`)
+
+Method: Area and six reference serifs (Crimson Pro, Crimson Text, Libertinus, Noto Serif JP, Radley, Hedvig) scaled to
+one x-height (520), 89 common glyphs. Three readings per glyph against its own font's class mean: area density, a blur
+over the ink box, and a blur of the cell set between n n / H H / 0 0 (sigma 0.6 of n's stem-to-stem period, 216.6
+units). An outlier lies outside every reference's range by more than 3 points on at least two readings; confirmed
+when it also lies outside against the control letter (`frame_control.tsv`).
+
+Two family-wide causes. The straight letters sit in loose cells: the lowercase mean over n 0.923 against 0.824 to
+0.884; n's left bearing 41 against 23 to 36, right 34 against 15 to 34; i l j narrower than every reference (i's width
+ratio 0.439 against 0.476 to 0.519). And the bowl letters share o's counter: b d p q have exactly o's 0.461 xh² where
+the references' are 0.87 to 0.97 of o's.
+
+15 of 89 glyphs are outliers; 7 confirmed:
+
+| Glyph | Reads | Cause | Smallest change | Status |
+|---|---|---|---|---|
+| % | dark | narrow: width ratio 1.089 against 1.175 to 1.477 | widen % | held (width) |
+| $ | dark | the 47 bar through S | none inside the construction ("$ the real S", owner) | held (decision) |
+| j | dark | the hook's reach: left bearing -150 against -92 to +15 | a shorter reach or a wider bearing | held (spacing, the tail rule) |
+| G | dark | right bearing 7 against 12 to 44 | open the right bearing | held (spacing) |
+| a | dark | stroke ratio 0.996 against 0.882 to 0.957 | a lighter bowl or exit | held (T4 already took the side to 82) |
+| Q | dark | tail 52; left bearing 45 | the tail to 47 (5.7 units) | held (the owner's tail) |
+| C | dark | right bearing 19 against 27 to 55 | open the right bearing | held (spacing) |
+
+Class-frame only (outside against the class mean, not against the control): 0 light (sides 87 by the 0.70 decision
+`balance.ZERO_SIDE`, against 92 on 2 3 5; -12.9% in text against -6.1 to -1.7); " and ' light (head 0.953 stems
+against a median 1.008); ! light (an artefact of the class mean); q and b light (the shared counter); H and m light
+(the loose cells). The letters' nature (one reading out, or inside the references' range): g, z, n, y, t, v, L, V, U,
+J, T, M, K, 7, 8.
+
+Evenness, the coefficient of variation of the blurred column profile inside words (`evenness2.tsv`; the darkest spots
+are g and the gaps beside it, `spots2.tsv`):
+
+| String | Area | References |
+|---|---|---|
+| paragraph | 9.85 | 7.68 to 9.61 |
+| minimum | 3.47 | 2.43 to 4.32 |
+| nanny | 7.15 | 3.53 to 6.06 |
+| hamburgefonstiv | 8.28 | 5.85 to 7.69 |
+| Hillbilly | 9.95 | 6.79 to 10.76 |
+| figures | 8.59 | 9.51 to 11.43 (Radley's old-style left out) |
 
 ### Held for the owner
 
@@ -3440,12 +3527,20 @@ glyph. The review page was not regenerated (it needs the 0.88 variable font).
 | K's arm (K Ꝁ) | 43.4 against 47 | 11 units |
 | ƒ, ʔ, ∫, ƴ, ẞ, Ⱳ | 34.9, 37.6, 41.6, 32.9 to 34.2, 41.8, 42.8 | redraws, each its own |
 | ª º | 19.7 to 23.5 | a small-scale neck rule (the trial pinched ª's join to 16.5) |
-| the 2's top turn (and ² ₂) | 42 (small 34.3) against 47 (39) | the owner: 47 breaks the figures' 0.60 inside quarters |
+| the 2's top turn (and ² ₂) | 42 (small 34.3) against 47 (39) | the owner: 47 breaks the figures' even-curve rule (0.60 inside quarters) and a 0.86 decision |
+| 0's sides | 87 (`balance.ZERO_SIDE`, the 0.70 decision) against 92 on 2 3 5; -12.9% in text against -6.1 to -1.7 | the owner's pick: 87 / 89 / 92 in `T4/renders/zero-trial.png` |
+| the quotes' head (" ') | 0.953 stems against the references' median 1.008 | head 82 > 86 (+4.9% ink), `T4/renders/quotes-trial.png` |
+| fit: n m H loose | lowercase mean / n 0.923 against 0.824 to 0.884; n's bearings 41 / 34 against 23 to 36 / 15 to 34 | a spacing pass (the straight letters' bearings) |
+| fit: i l j narrow | i's width ratio 0.439 against 0.476 to 0.519; j's left bearing -150 against -92 to +15 | widths and bearings |
+| b d p q counters | exactly o's 0.461 xh² (references 0.87 to 0.97 of o's) | a smaller counter for the bowl letters |
+| % | width ratio 1.089 against 1.175 to 1.477 (dark) | a wider % |
+| C's and G's right bearings | C 19 against 27 to 55; G 7 against 12 to 44 | spacing |
+| G | the 95 to 99.8 reading is the corner bend (the round never over 90.5); the jaw 96 the bar's bracket; the top terminal 42 (`joins.END_BARB_W`, one rule for C G S) | as is unless the owner asks |
+| Q's tail, j's ball, $ | Q 52.7 (5.7 units to 47); j's ball by the tail rule; $ = S plus the bar | the owner's choices |
 | ®'s R closing stroke | 37 against 39 | |
 | § top | 41.7 | |
 | z's arms | 46 against the bar 52 | a visible change |
 | π's legs, ɗ's foot, Ω's legs | 72; 64; stems 75, sides 78.9 | each a redraw |
-| a's bowl side | 83.7 against 82 (was 79.65) | a thickness target in `even.run` |
 | Ɥ's join | 37.7 against 46.5 | not addressed |
 | carried from 0.86 | s_p 19.2, Œ seam 43.7, Ɛ 44, { } 74.3, đ ħ ŧ ₫ struck bars 49, small figures' rounds and flats | as recorded |
 
@@ -3456,10 +3551,16 @@ glyph. The review page was not regenerated (it needs the 0.88 variable font).
 - `slide_necks`, `y_thin`, `hook_floor`, `hair.turn`, `small_bars`, `flared_arms`, `hooked_bottom` run in the Regular
   only; `round_tail`'s master path keeps the old floor; `g_loop_master` reads the neck the old way.
 - æ's new cut (a's own branch) to be checked in the masters.
-- The Bold's y: `y_thin` (or `round_tail`'s master path) leaves a reversed handle at the tail's node (125, -143) and
-  `loops.even_nodes` has no guard for it: the full build fails until the masters' y is solved. Then the standing
-  master audits (`build/owner11/tools/audits.sh`) against `build/axis087/W2/audit/`.
+- The Bold's y: solved in T4 (`round_tail(master=True)` keeps the inside's lowest point on the stroke's side of the
+  neck); `loops.even_nodes` still has no guard for a cusp.
+- The Light g's notch: T2 moved the Regular g's notch node (175, 21 > 176, 20) and the Light g now fails curvecheck
+  with 3 faults (node 3 1.27x, node 1 6.3 degrees off a line, node 6 leaves the straight at 0.53): the loop's law at
+  the notch.
+- y's drift: `audit_axis` Bold and Light, y and ɏ contour 0 node 25 leave their line by 3.22 half way (masters 0.45).
+- The Light y's stroke below the crotch reads heavier than the thin diagonal above it: the Regular's parallel 39
+  carried unchanged; the masters need their own thin for it.
+- Whether the masters carry a's bowl-side target (`even.SIDE` runs in the Regular's normalize; the masters move its
+  points by their own laws; not measured in the masters this round).
 
-Ink balance against the references: (conductor to append)
-
-Light and Bold were not tuned in this round; the full build stopped on the Bold's y (above).
+Light and Bold were not tuned in this round; the full build completes (above) with the new Light g fault and the y
+drift warning left for the weights stage.
