@@ -1073,12 +1073,18 @@ def _wave(ak):
     return best / max(max(ak), 1e-12)
 
 
+R_NECK_TOL = 0.3      # 0.88 (T1): the branch family's band, 32 +/- 0.3 (was 0.5 under n's reading)
+
+
 def r_branch(font, names=("r", "rstroke")):
     import curvecheck as K
     out = []
+    import parts as PARTS
     nP = _pts(font["n"])[0]
     nc, no, ns = _branch(nP, 189)
-    want = _neck(nP, nc, ns)
+    # 0.88 (thick088 pass T1): the family's neck, not n's reading: n's crotch is on a whole unit, so n reads 31.7
+    # against parts.NECK_BRANCH 32, and r took 0.5 under n's (31.5). r now reads within R_NECK_TOL of NECK_BRANCH
+    want = max(_neck(nP, nc, ns), PARTS.NECK_BRANCH)
     for name in names:
         if name not in font:
             continue
@@ -1120,7 +1126,7 @@ def r_branch(font, names=("r", "rstroke")):
                     Q[ho] = (P[ho][0], P[ho][1] + dy, None, False)
                     Q[h1] = (round(P[c][0] + u1[0] * a), round(P[c][1] + u1[1] * a), None, False)
                     Q[h2] = along(P[top], u2, b) + (None, False)
-                    if _neck(Q, c, s) < want - 0.5 or top_ratio(Q) > r_top + 1e-6:
+                    if _neck(Q, c, s) < want - R_NECK_TOL or top_ratio(Q) > r_top + 1e-6:
                         continue
                     seg = ("C", tuple(Q[(c + d) % n][:2] for d in range(4)))
                     if _wave([abs(K.curvature(seg, 0.02 + 0.96 * t / 60)) for t in range(61)]) > 0.15:

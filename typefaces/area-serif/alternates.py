@@ -79,7 +79,7 @@ def _narrow_bowl(font, delta):
         # read 41.5 to 41.8 at the extremes; both now at the mean of the two scaled places
         PARTS.DXO_T = PARTS.DXC_T = round((saved["DXO_T"] * k_o + saved["DXC_T"] * k_c) / 2)
         PARTS.JOIN_T = round(saved["JOIN_T"] * k_o)      # the joins' handles narrowed with the outside, as before
-        PARTS.Y_BRANCH = PARTS.solve(PARTS._near_quarter_top(), PARTS.NECK_BRANCH, 0, PARTS.YS_HI + 20, PARTS.X)
+        PARTS.Y_BRANCH = PARTS.branch_y()                 # 0.88 (T1): the true neck, as parts.Y_BRANCH
         PARTS.Y_RUN = PARTS.solve(PARTS._near_quarter_top(), PARTS.NECK_RUN, 0, PARTS.YS_HI + 20, PARTS.X)
         PARTS.bowl(font, tmp, -1, "spur", "branch")
     finally:

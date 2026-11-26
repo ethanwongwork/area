@@ -2325,8 +2325,16 @@ def diphthongs(font, m):
     a_st = [s for s in scan_h(a, 260)][-1]                  # a's stem
     e_x0 = bounds(e)[0]
     dx = a_st[0] - e_x0 + 4
-    a_cut = op(a, union(rect(a_st[0] + 30, -100, 2000, 2000), rect(a_st[0] - 6, -100, 2000, 140)),
-               pathops.PathOp.DIFFERENCE)
+    # 0.88 (thick088 pass T1): under the bowl the a was cut 6 left of its stem (x a_st - 6) up to 140, a level step
+    # whose corner stood 9 units from the counter: the a's lower stroke met the rest through a 9-unit sliver. The cut
+    # now leaves the a's own branch (parts.a_join, neck NECK_BRANCH at its true narrowest) whole: everything right of
+    # the crotch under the line on which the outer curve leaves it (parts.LEAVE, its tangent), so the outer edge runs
+    # on straight from the crotch into the e's bowl and the thinnest place across the join is a's
+    import parts as PARTS
+    cx, cy = next((x, y) for x, y, _d, lv, _f in PARTS.joins_of(font["a"]) if y < 200 and lv == PARTS.LEAVE)
+    tangent = shape([(cx, -100), (cx, cy), (cx + PARTS.LEAVE[0], cy + PARTS.LEAVE[1]),
+                     (2000, cy + PARTS.LEAVE[1]), (2000, -100)])
+    a_cut = op(a, union(rect(a_st[0] + 30, -100, 2000, 2000), tangent), pathops.PathOp.DIFFERENCE)
     put(font, "ae", union(a_cut, moved(e, dx)), dx + font["e"].width)
     o_r = scan_h(o, 260)[-1]
     dx = o_r[0] - e_x0

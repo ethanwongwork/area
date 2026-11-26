@@ -1314,6 +1314,8 @@ def normalize(font):
     print("latin: hooked stems", LATIN.stem_edges(font))
     # LATIN.n_hook_diagonal (pass 7, item 11): withdrawn, the Bold's hook took node 53's fault again (16 > 17)
     print("latin: r's branch", LATIN.r_branch(font))
+    import parts as PARTS                             # 0.88 (thick088 T1): the hooked lowercase's branches at the
+    print("parts: necks", PARTS.slide_necks(font, CHARSET.EXT_LOWER))   # true neck, their crotches slid on the stem
     import symbols as SYMBOLS                         # 0.82 (owner round 8, item 18): the hook above's curves meet at
     for n_ in SYMBOLS.HOOKS:                          # one curvature (handle lengths only; its ~30 composites follow)
         print("hook above:", SYMBOLS.even_curves(font, n_))
