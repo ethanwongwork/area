@@ -646,7 +646,14 @@ def round_tail(font, name, kind=None, master=False):
     lo = min(Bix, Bix + (Bx - P[iB].x))
     floor = TAIL_FLOOR.get(kind or name)
     step = 4 if floor is None or master else 1     # 0.88 (T2): by whole units, so the floor is met with the least move
+    # 0.88 (T4, the full build): the inside's lowest point stays on the stroke's side of the neck, as the Regular's
+    # (127 against the neck's 112) and every master's before 0.88 (the Bold's 152 against 138): the inside turns one
+    # way, from its straight round its lowest point into the ball. After pass T2's y_thin the Bold's candidates at and
+    # past the neck scored smoothest (128 against 138: the inside ran back right into the neck, its lowest node's two
+    # handles on one side, and even_nodes divided by zero there); they are not candidates. Bix is always one.
     for x_try in sorted({Bix, *range(int(lo), int(Bix) + 1, step)}, reverse=True):
+        if x_try != Bix and (x_try - N[0]) * (Bix - N[0]) <= 0:
+            continue
         (c1, c2), v_ = _solve_tail(xy(iDi), d_in, 0.0, s_rng, (x_try, in_y), N, e_in, None)
         th = _thinnest([c1, c2], [o2[::-1], o1[::-1]])
         if floor is None or master:      # a master keeps its own reading (bold.py's laws carry the Regular's)

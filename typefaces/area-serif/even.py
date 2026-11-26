@@ -253,7 +253,77 @@ def run(font):
         w0 = worst(font[name])
         for ci, before, after in even(font[name]):
             out.append(f"{ch} {w0[0]:.1f}>{worst(font[name])[0]:.1f}")
+    for name, target in SIDE.items():
+        out.append(side(font[name], target))
     return out
+
+
+# ---------------------------------------------------------------- the bowl's thick side on the ladder (0.88, T4)
+# `even` keeps a stroke's mean thickness, not its widest. After pass T1 solved a's lower join at its true narrowest
+# place, the counter was evened again and the bowl's thick side read 83.7 to 84.4 (the thick088 study's two readings)
+# against the lowercase round, `ladder.ROUND` 82 (o's side at its widest; it read 79.65 to 80.3 at 0.86a). After the
+# evening, the counter's quarter facing that side (from its lowest node to its left extreme) has both handles moved
+# along their own lines by one share (one tension, as a quarter's two handles carry, Bezier rules), the share in whole
+# units whose widest is nearest the target: the widest is the greatest least distance from the counter's left half to
+# the outside (the study's second reading). Nodes and handle directions stay; the stroke must keep `even`'s limits.
+import ladder as _LADDER  # noqa: E402
+
+SIDE = {"a": _LADDER.ROUND}
+SIDE_SHARES = (0.75, 1.3)         # REACH: a handle ends between these shares of its own length, no further
+
+
+def side_widest(g):
+    """(widest, (x, y) on the counter) of the bowl's left side: the bowl's counter is the inner contour lowest down."""
+    from scipy.spatial import cKDTree
+    pts = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
+    polys = [np.array([q[:2] for q in flatten(c, 0.5)]) for c in pts]
+    inner = counters([flatten(c) for c in pts])
+    if not inner:
+        return None, None, None
+    ci = min(inner, key=lambda i: polys[i][:, 1].max())
+    outer = max(range(len(polys)), key=lambda i: np.ptp(polys[i][:, 0]) * np.ptp(polys[i][:, 1]))
+    inn = polys[ci]
+    left = inn[inn[:, 0] < (inn[:, 0].min() + inn[:, 0].max()) / 2]
+    d, _ = cKDTree(polys[outer]).query(left)
+    k = int(np.argmax(d))
+    return float(d[k]), (float(left[k][0]), float(left[k][1])), ci
+
+
+def side(g, target):
+    found = side_widest(g)
+    if found[0] is None:
+        return f"{g.name} side: no counter"
+    w0, _at, ci = found
+    P, n = g.contours[ci].points, len(g.contours[ci].points)
+    on = [i for i, p in enumerate(P) if p.type]
+    low = min(on, key=lambda i: (P[i].y, P[i].x))
+    lx = min(on, key=lambda i: (P[i].x, P[i].y))
+    if on[(on.index(low) + 1) % len(on)] == lx:              # the quarter runs forward from the lowest node
+        a, h1, h2, b = low, (low + 1) % n, (low + 2) % n, lx
+    elif on[(on.index(lx) + 1) % len(on)] == low:
+        a, h1, h2, b = lx, (lx + 1) % n, (lx + 2) % n, low
+    else:
+        return f"{g.name} side: no quarter from the lowest node to the left extreme"
+    if P[h1].type or P[h2].type:
+        return f"{g.name} side: the quarter is not a curve"
+    A, B = P[a], P[b]
+    H1, H2 = (P[h1].x, P[h1].y), (P[h2].x, P[h2].y)
+    sh0 = worst(g)
+    best = (abs(w0 - target), 1.0, w0)
+    k = SIDE_SHARES[0]
+    while k <= SIDE_SHARES[1] + 1e-9:
+        P[h1].x, P[h1].y = round(A.x + k * (H1[0] - A.x)), round(A.y + k * (H1[1] - A.y))
+        P[h2].x, P[h2].y = round(B.x + k * (H2[0] - B.x)), round(B.y + k * (H2[1] - B.y))
+        w = side_widest(g)[0]
+        sh = worst(g)
+        if sh[0] <= max(SHELF_LIMIT, sh0[0]) and sh[1] <= max(LIMIT, sh0[1]) and abs(w - target) < best[0] - 0.05:
+            best = (abs(w - target), k, w)
+        k = round(k + 0.01, 2)
+    k = best[1]
+    P[h1].x, P[h1].y = round(A.x + k * (H1[0] - A.x)), round(A.y + k * (H1[1] - A.y))
+    P[h2].x, P[h2].y = round(B.x + k * (H2[0] - B.x)), round(B.y + k * (H2[1] - B.y))
+    return (f"{g.name} side {w0:.2f}>{best[2]:.2f} (target {target}; the quarter's handles x{k:.2f}: "
+            f"{H1}>{(P[h1].x, P[h1].y)}, {H2}>{(P[h2].x, P[h2].y)})")
 
 
 def audit(font):

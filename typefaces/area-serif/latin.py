@@ -669,6 +669,24 @@ JUMPS = {
 }
 
 
+# 0.88 (T4): a repair never at the stroke's cost. The span's rebuild may square a counter's corner: on ª (a scaled and
+# lightened, its bowl-to-stem neck already held at 17.5 in pass T2) the a's bowl-side rule (even.SIDE) changed the
+# drawing the repair starts from, the repair then cleared a jump and took the neck to 14.4. A repair whose least
+# stroke width along the curves either side of its node (latin.width_along) falls by more than THIN_GIVE is left.
+THIN_GIVE = 0.5          # units: the whole-unit rounding of a node and its handles
+
+
+def _least_near(cs, ci, xy):
+    P = cs[ci]
+    i = find_node(P, xy, snap=40)
+    if i is None:
+        return float("inf")
+    on = _on(P)
+    k = on.index(i)
+    ws = width_along(cs, ci, on[k - 1], on[(k + 1) % len(on)])
+    return min((w for _x, _y, w in ws), default=float("inf"))
+
+
 def jumps(font, names=None):
     out = []
     for name, places in JUMPS.items():
@@ -692,7 +710,10 @@ def jumps(font, names=None):
             i = find_node(W, xy, snap=40)
             import curvecheck as K
             r = next((q[5] for q in K.nodes(W, (-3000, 3000)) if q[0] == i), None)
-            if j1 < j0 and c1 <= c0:
+            thin0, thin1 = _least_near(cs, ci, xy), _least_near(trial, ci, xy)
+            if j1 < j0 and c1 <= c0 and thin1 < thin0 - THIN_GIVE:
+                out.append(f"{name} {xy}: left (jumps {j0} > {j1}, but the stroke beside it {thin0:.1f} > {thin1:.1f})")
+            elif j1 < j0 and c1 <= c0:
                 cs = trial
                 out.append(f"{name} {xy}: jumps {j0} > {j1}, {dev:.1f} units")
             else:
