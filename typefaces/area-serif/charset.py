@@ -1144,6 +1144,11 @@ def small_figures(font):
         x0, y0, x1, y1 = bounds(p)
         p = moved(p, 0, SUP_TOP - one_top * SUP_SCALE)               # the superior figures' baseline
         put(font, name, p, 0, list(font[name].unicodes), lsb=SUP_SIDE + 6, rsb=SUP_SIDE + 6)
+    # 0.88 (pass T2, item 7, held): ª º by the small figures' law (stem 78 x 72 / 86 = 65.3, hairline 43 x 72 / 86 =
+    # 36.0, narrowed about the middle then the level and upright moves, SUP_BOLD's box kept) was built: º reads 35.2 /
+    # 35.9 and 67 (its flat place cleared by clean.even_tension), but ª's slanted thins and its lower crotch take
+    # neither move (bowl top 28.4, the bowl-to-stem neck 16.5 against the law's 26.8, from 17.5) and its ball and bowl
+    # took three flat places: a pinch, not the law. Held with the pair (build/thick088/T2 report, trial render)
     CLEAN.lighten(font, ["ordfeminine", "ordmasculine"], -SUP_BOLD)
 
 

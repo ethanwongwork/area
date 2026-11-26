@@ -1203,7 +1203,9 @@ def normalize(font):
     if os.environ.get("AREA_081_TAILS", "1") != "0":     # 0: the comparison build without them
         # LOOPS.tail_law (0.84, pass 2, strokes 2): withdrawn. j's and y's balls at 88 built in the Regular (y evened
         # at its top), but the Bold's y took a 35% flat place in its tail (curvecheck on the Bold failed)
+        print("loops:", LOOPS.y_thin(font))         # 0.88 (T2): y's thin stroke one width, crotch to tail; before its tail
         print("loops:", LOOPS.round_tail(font, "j"), LOOPS.round_tail(font, "y"), LOOPS.a_exit(font))
+        print("loops: hooks", LOOPS.hook_floor(font))   # 0.88 (T2): the hooked lowercase's top turns at the hairline
     import figs as FIGS                               # 0.83 (Regular pass, item D): the 3's bowls: the upper ball's
     print("figs:", FIGS.regular(font))                # neck one curve, extremes at the references' shares, one
     print("g's ear:", FIGS.g_regular(font))           # 0.83 (Regular pass, item E): the ear's roots on the bowl's oval

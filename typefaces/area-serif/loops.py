@@ -321,6 +321,25 @@ def lists(S, P, A):
     return out, inner[:-1]
 
 
+def _drawn_neck(out, inner, V, R=70):
+    """The least distance from the outer contour's outline within R of the notch to the counter's (whole units)."""
+    def samples(L_):
+        n, pts = len(L_), []
+        on = [i for i in range(n) if L_[i][2]]
+        for i in on:
+            j = (i + 1) % n
+            if L_[j][2] is None:
+                c = [L_[i][:2], L_[j][:2], L_[(j + 1) % n][:2], L_[(j + 2) % n][:2]]
+                pts += [K.pt(("C", c), t / 80) for t in range(80)]
+            else:
+                pts += [(L_[i][0] + t / 80 * (L_[j][0] - L_[i][0]), L_[i][1] + t / 80 * (L_[j][1] - L_[i][1])) for t in range(80)]
+        return np.array(pts, float)
+    A_, B_ = samples(out), samples(inner)
+    A_ = A_[np.hypot(A_[:, 0] - V[0], A_[:, 1] - V[1]) < R]
+    B_ = B_[np.hypot(B_[:, 0] - V[0], B_[:, 1] - V[1]) < R]
+    return float(min(np.min(np.hypot(B_[:, 0] - a[0], B_[:, 1] - a[1])) for a in A_))
+
+
 def is_old_loop(P):
     """0.80's g: the loop is drawn inside the one outer contour (the hook overlaps the link)."""
     return sum(1 for p in P if p[2] and p[1] < 0) >= 6
@@ -338,9 +357,29 @@ def g_loop(font, name="g"):
     x, v = solve(A)
     x, A = ease_corner(A, x)
     S = build(A, x)
+    out, inner = lists(S, P, A)
+    # 0.88 (pass T2): the neck read on the drawn, whole-unit outline (the notch to the counter's curve and the link's
+    # lower edge, both on their own lines): the solve's reading (the lower edge taken level from the crotch) put it at
+    # 32.0 where the drawn letter is 31.2 (the study 30.7 / 31.6). As parts.slide_necks does at a stem, the crotch
+    # alone slides along the lower edge (its straight, by half units, the least slide) until the drawn neck is NECK
+    # to a tenth; the notch, the extremes and every handle stay as solved.
+    drawn0 = drawn = _drawn_neck(out, inner, S["V"])
+    slid = 0.0
+    if drawn < NECK - 0.1:
+        for k in range(1, 61):
+            for d in (0.5 * k, -0.5 * k):
+                y_ = list(x)
+                y_[5] = x[5] + d
+                S_ = build(A, y_)
+                o_, i_ = lists(S_, P, A)
+                dn = _drawn_neck(o_, i_, S_["V"])
+                if dn >= NECK - 0.1:
+                    x, S, out, inner, drawn, slid = y_, S_, o_, i_, dn, d
+                    break
+            if slid:
+                break
     terms = {}
     cost(A, x, terms)
-    out, inner = lists(S, P, A)
     idx = g.contours.index(oc)
     new = Contour()
     new.points = [Point(px, py, t, smooth=s) for px, py, t, s in out]
@@ -348,8 +387,86 @@ def g_loop(font, name="g"):
     hole = Contour()
     hole.points = [Point(px, py, t, smooth=s) for px, py, t, s in inner]
     g.contours.append(hole)
-    return (f"{name}: loop rebuilt (residual {v:.3f}; neck {neck(S):.1f}; curvature ratio at the solved nodes "
+    return (f"{name}: loop rebuilt (residual {v:.3f}; neck {neck(S):.1f}, drawn {drawn0:.2f} > {drawn:.2f}, crotch slid {slid:+.1f}; curvature ratio at the solved nodes "
             + ", ".join(f"{k} {math.exp(abs(terms[k])):.2f}" for k in ("OL", "OR", "IR", "IL")) + ")")
+
+
+# 0.88 (pass T2): a hook drawn on its own turns as j's does, so its thinnest is the lowercase hairline (TAIL_FLOOR's
+# j): the hooked lowercase's top hooks (ɓ ɗ ɦ ƙ ƥ ƭ ɠ, the study 41.4 to 43.3). The lever is round_tail's: the inside's
+# extreme slides level, with its two handles (a rigid move: its own curvature kept), toward the ball, by whole units,
+# at most HOOK_SLIDE, the least slide that brings the turn to HAIR (to a quarter unit); a slide that raises a node's
+# curvature ratio over curvecheck's limit (or over what it was) is not taken. esh (and ∫, built from it) read 41.9 at
+# the bottom turn: the slide that reaches 43 (3) puts a 3.1x curvature jump at its ball's neck (node -35, -141): held.
+HOOK_SLIDE = 3           # units: the round's "3 units or fewer"
+HOOKS = {n_: ("top",) for n_ in ("bhook", "dhook", "hhook", "khook", "phook", "thook", "ghook")}
+
+
+def _bz(c, n=150):
+    t = np.linspace(0.0, 1.0, n)[:, None]
+    c = np.array(c, float)
+    return (1 - t) ** 3 * c[0] + 3 * (1 - t) ** 2 * t * c[1] + 3 * (1 - t) * t * t * c[2] + t ** 3 * c[3]
+
+
+def _seg_pts(Q, i0):
+    """Dense samples of the segment starting at on-curve i0 of a closed point list Q [(x, y, type, smooth)]."""
+    n = len(Q)
+    j = (i0 + 1) % n
+    if Q[j][2] is None:
+        return _bz([Q[(i0 + k) % n][:2] for k in range(4)])
+    a, b = np.array(Q[i0][:2], float), np.array(Q[j][:2], float)
+    return a + np.linspace(0.0, 1.0, 150)[:, None] * (b - a)
+
+
+def hook_floor(font, names=HOOKS, target=None):
+    target = target or _LD.HAIR
+    log = []
+    for name in names:
+        g = font[name]
+        c = max(g.contours, key=lambda c_: len(c_.points))
+        P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+        n = len(P)
+        on = [i for i in range(n) if P[i][2]]
+        level = [i for i in on if P[i][3] and P[(i - 1) % n][2] is None and P[(i + 1) % n][2] is None
+                 and abs(P[(i - 1) % n][1] - P[i][1]) < 0.5 and abs(P[(i + 1) % n][1] - P[i][1]) < 0.5]
+        segs = lambda Q, idx: [_seg_pts(Q, i) for i in idx]   # noqa: E731
+        prev_on = lambda i: max((k for k in on if k < i), default=on[-1])   # noqa: E731
+        next_on = lambda i: min((k for k in on if k > i), default=on[0])    # noqa: E731
+        ys = sorted(level, key=lambda i: P[i][1])
+        sides = names[name] if isinstance(names, dict) else ("bottom", "top")
+        for which, inner, outer in (("bottom", ys[1], ys[0]), ("top", ys[-2], ys[-1])):
+            if which not in sides:
+                continue
+            ball = [i for i in level if i not in (inner, outer)]
+            ball = min(ball, key=lambda i: abs(P[i][1] - P[inner][1]))
+            sign = 1 if P[ball][0] > P[inner][0] else -1
+
+            def thin(Q):
+                A_ = np.vstack(segs(Q, (prev_on(inner), inner)))
+                B_ = np.vstack(segs(Q, (prev_on(outer), outer)))
+                return float(np.hypot(A_[:, None, 0] - B_[None, :, 0], A_[:, None, 1] - B_[None, :, 1]).min())
+
+            def ratios(Q):
+                return {i: r for i, _xy, _g1, _ka, _kb, r, _f, kinds in K.nodes(Q, (-1000, 2000)) if r and kinds == "CC"}
+            r0, t0 = ratios(P), thin(P)
+            best = 0
+            for d in range(1, HOOK_SLIDE + 1):
+                if t0 >= target - 0.25:
+                    break
+                Q = list(P)
+                for i in ((inner - 1) % n, inner, (inner + 1) % n):
+                    Q[i] = (Q[i][0] + sign * d, *Q[i][1:])
+                r1 = ratios(Q)
+                if any(r1.get(i, 0) > max(K.RATIO, r0.get(i, 0)) + 0.01 for i in r1):
+                    break
+                best = d
+                if thin(Q) >= target - 0.25:
+                    break
+            if best:
+                for i in ((inner - 1) % n, inner, (inner + 1) % n):
+                    P[i] = (P[i][0] + sign * best, *P[i][1:])
+                    c.points[i].x = P[i][0]
+            log.append(f"{name} {which}: {t0:.1f} > {thin(P):.1f} (inside slid {sign * best:+d})")
+    return log
 
 
 # ------------------------------------------------------------------------------------------- j's and y's tails
@@ -364,6 +481,14 @@ def g_loop(font, name="g"):
 # nearest edge of their range to 0.80's (j 0.589, y 0.714); the inside's lowest point stays where 0.80 had it.
 TAIL_LOW = {"j": 0.673, "y": 0.681}
 TAIL_THIN = 0.87        # the stroke's thinnest, in hairlines, no less than the references' least (Source Serif 4's j 0.870)
+# 0.88 (pass T2, thicks and thins): the floor above let the smoothest inside win at 38 on j (the drawing's 44) and 34 on
+# y (40): the thinnest place of the turn stood under the stroke it turns from. Each tail's thinnest is now its own
+# ladder step: j's hook turns as a round stroke does, so its thinnest is the lowercase hairline (o's top, HAIR 43); y's
+# tail is the thin diagonal running on below the baseline, so it keeps THIN_DIAG (39) until it swells into the ball.
+# The inside's lowest point and its handles are chosen from the candidates that hold it (the smoothest of them); when
+# none does, the one nearest it. ŋ ȷ ɟ f_j f_f_j and the accented forms carry j's tail by construction.
+import ladder as _LD  # noqa: E402
+TAIL_FLOOR = {"j": _LD.HAIR, "y": _LD.THIN_DIAG}
 
 
 def _ray_y(P0, d, y):
@@ -418,6 +543,64 @@ def _thinnest(inner, outer):
     return min(min(math.dist(p, q) for q in pout) for p in pin)
 
 
+def y_thin(font, name="y", target=None):
+    """0.88 (pass T2): y's thin stroke one width from its crotch to its tail. The study read it 43 at the bracket, 38 at
+    260 (balance.DIAGS sets 39 at one height only), 32.6 at the crotch and 31 in the tail just under the baseline (its
+    inner edge 1.7 degrees off the outer above the thick stroke, 3.5 below it): a waist where the stroke should run on.
+    The outer edge (the tail's straight, round_tail's) stays whole; the inner edge is set to it: above the thick stroke
+    the crotch slides along the thick stroke's inner edge to where the stroke is `target` across (THIN_DIAG, v's thin),
+    the bracket's end and its curve stay (the stroke eases from the bracket's 43 to 39 and never narrows); below it the
+    vertex slides along the thick stroke's outer edge and the tail's inner straight runs parallel to the outer edge
+    at `target`, its end at its own height (round_tail then solves the turn from there). Before round_tail."""
+    target = target or _LD.THIN_DIAG
+    g = font[name]
+    oc = max(g.contours, key=lambda c: len(c.points))
+    P, n = oc.points, len(oc.points)
+    on = [i for i, p in enumerate(P) if p.type]
+    iB = min(on, key=lambda i: (P[i].y, P[i].x))
+    iD, iDi = (iB + 3) % n, (iB - 15) % n
+    corners = [i for i in on if P[i].type == "line" and P[(i - 1) % n].type and P[(i + 1) % n].type == "line"]
+    if len(corners) != 2 or P[iDi].type != "line" or P[(iD + 1) % n].type != "line":
+        return f"{name}: the thin stroke is not drawn as expected, left"
+    iV, iC = sorted(corners, key=lambda i: P[i].y)
+    if iV != (iDi - 1) % n:
+        return f"{name}: the vertex is not the tail's inner straight's start, left"
+    iT = (iC - 1) % n
+    xy = lambda i: (P[i].x, P[i].y)                       # noqa: E731
+    o0, o1 = xy(iD), xy((iD + 1) % n)
+    L_ = math.dist(o0, o1)
+    u = ((o1[0] - o0[0]) / L_, (o1[1] - o0[1]) / L_)
+    nrm = (-u[1], u[0])
+    side = 1 if (P[iT].x - o0[0]) * nrm[0] + (P[iT].y - o0[1]) * nrm[1] > 0 else -1
+    dist = lambda p: side * ((p[0] - o0[0]) * nrm[0] + (p[1] - o0[1]) * nrm[1])   # noqa: E731
+
+    def on_edge(a, b):        # the point of line a-b at `target` from the outer edge
+        da, db = dist(a), dist(b)
+        t = (target - da) / (db - da)
+        return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+    before = (dist(xy(iT)), dist(xy(iC)), dist(xy(iV)), dist(xy(iDi)))
+    C2 = on_edge(xy(iC), xy((iC + 1) % n))
+    V2 = on_edge(xy((iV - 1) % n), xy(iV))
+    yD = P[iDi].y                                        # the tail's inner straight ends at its own height
+    D2 = (o0[0] + side * target * nrm[0] + (yD - (o0[1] + side * target * nrm[1])) * u[0] / u[1], yD)
+    moves = []
+    for i, q in ((iC, C2), (iV, V2), (iDi, D2)):
+        # whole units: of the four whole points round it, the nearest that keeps the stroke `target` across (to 0.25)
+        cand = [(fx(q[0]), fy(q[1])) for fx in (math.floor, math.ceil) for fy in (math.floor, math.ceil)]
+        r = min(cand, key=lambda c: (dist(c) < target - 0.25, math.dist(c, q)))
+        moves.append(math.dist(xy(i), r))
+        P[i].x, P[i].y = r
+    h = (iT - 1) % n                                     # the bracket's handle on the inner straight's new line
+    ln = math.dist(xy(h), xy(iT))
+    e = math.dist(xy(iT), xy(iC))
+    P[h].x = round(P[iT].x + ln * (P[iT].x - P[iC].x) / e)
+    P[h].y = round(P[iT].y + ln * (P[iT].y - P[iC].y) / e)
+    after = (dist(xy(iT)), dist(xy(iC)), dist(xy(iV)), dist(xy(iDi)))
+    return (f"{name}: thin stroke across at bracket / crotch / vertex / tail straight "
+            + " / ".join(f"{a:.1f}" for a in before) + " > " + " / ".join(f"{a:.1f}" for a in after)
+            + f" (moved {max(moves):.1f})")
+
+
 def round_tail(font, name, kind=None, master=False):
     """j's or y's tail by the rule above; the ball (neck, top, left side) is the letter's own and does not move.
     kind: whose reach share the tail takes ("j" or "y"; by default the glyph's name). master: a weight master's
@@ -461,11 +644,18 @@ def round_tail(font, name, kind=None, master=False):
     # (least residual) of those that keep the stroke's thinnest at 0.80's or at the references' least, whichever is less
     cands = []
     lo = min(Bix, Bix + (Bx - P[iB].x))
-    for x_try in sorted({Bix, *range(int(lo), int(Bix) + 1, 4)}, reverse=True):
+    floor = TAIL_FLOOR.get(kind or name)
+    step = 4 if floor is None or master else 1     # 0.88 (T2): by whole units, so the floor is met with the least move
+    for x_try in sorted({Bix, *range(int(lo), int(Bix) + 1, step)}, reverse=True):
         (c1, c2), v_ = _solve_tail(xy(iDi), d_in, 0.0, s_rng, (x_try, in_y), N, e_in, None)
         th = _thinnest([c1, c2], [o2[::-1], o1[::-1]])
-        cands.append((th < min(thin0 - 1, TAIL_THIN * 43), v_, x_try, c1, c2))
-    _bad, vi, _x, i1, i2 = min(cands, key=lambda c: (c[0], c[1]))       # the smoothest that keeps the stroke
+        if floor is None or master:      # a master keeps its own reading (bold.py's laws carry the Regular's)
+            bad = th < min(thin0 - 1, TAIL_THIN * 43)
+            cands.append((bad, v_, v_, x_try, c1, c2))
+        else:                            # 0.88 (T2): the ladder's floor (above), else the nearest to it
+            bad = th < floor
+            cands.append((bad, floor - th if bad else v_, v_, x_try, c1, c2))
+    _bad, _key, vi, _x, i1, i2 = min(cands, key=lambda c: (c[0], c[1]))    # the smoothest that keeps the stroke
     R = lambda p: (int(round(p[0])), int(round(p[1])))     # noqa: E731
     want = {iDi: i1[0], (iDi + 1) % n: i1[1], (iDi + 2) % n: i1[2], iBi: i1[3], (iBi + 1) % n: i2[1],
             (iBi + 2) % n: i2[2],
