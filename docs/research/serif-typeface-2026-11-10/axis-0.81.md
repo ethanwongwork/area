@@ -3305,3 +3305,161 @@ The review page: `build/pages082/area-serif-evaluation.html` (`page_082.py --aft
 | tight pairs | T¹ (white 21), T½ (32), yp ft íl yű y³ (18 to 24) |
 | the Bold ampersand | one edge 2.65 units off its line through the lower crossing (under a degree) |
 | the unshaped Ŀ in Light and Bold | its dot 16 / 33 from the shaped place |
+
+## Regular round 11 (0.88): thicks, thins and ink (25 November 2026)
+
+The owner: "some of the glyph thicks and thins dont look consistent or cohesive, maybe some parts of certain glyphs
+are too thin, can you do mathematical analysis of the thicks and thins and evaluate everything for cohesiveness,
+optical ink balance, etc. ... i want this to be the focus of the regular 400 weight for now, dont worry about the
+variable weights." Run by a conductor: one study, then three engine passes (T1 joins, T2 tails and hooks, T3 small
+figures and extended capitals), one writer at a time, each on the Regular-only build with the Regular's audits
+diffed against 0.86a. Every change is at its constructing rule; no outline was post-processed; no reference outline
+was used. Light and Bold were not tuned in this round. Folders: `build/thick088/` (the study on 0.86a), `T1/` `T2/`
+`T3/` (each `audit/final/`, `renders/`, `snap/`, `study/`), `final/` (the study on 0.88, `before-after.txt`,
+`sheets/before-after-*.png`), `audit-088/`, `audit-088-full/`; snapshots `build/snap088` (Regular) and
+`build/snap088full` (masters and the variable font).
+
+### The study (`build/thick088/`, tools in `tools/`)
+
+Every stroke of every Regular glyph read along its skeleton by two methods: the medial axis (m1) and rays across the
+exact outline (m2), plus a third reading for single places (`second.py`, the least edge-to-edge distance). 4,310
+places, 3,277 of them drawn (the rest a component's, counted as uses). The two methods agree to a median 0.38 units
+(90th percentile 0.66) over 2,929 places. Each place is set against its family (kind and class: stem, round side, bowl
+side, hairline, bar, thick / thin diagonal, join, tail or hook, ...) and its ladder step; a flag is more than
+max(2 units, 5%) off. 1,133 flags at 0.86a (540 thin, 593 thick); about half are noise from mixed families (a
+currency's 47 strokes read against the capital stem, rings read as bowls), so the passes worked on the reliable
+families' thin flags. Ink: area per cell and a 32 px blurred reading, per class.
+
+### Pass T1: joins
+
+| Row | Rule | Before > after |
+|---|---|---|
+| every lowercase branch neck (b d p q n h m r u, a's lower join) | `parts.true_neck`, `solve_true`, `branch_y`: the crotch solved for 32 at the **true narrowest place** (the solver read 32 at the crotch point; the narrowest lies 25 to 40 units past it); the bowls' leave handle now the leave vector (53, 64); r's tolerance `latin.R_NECK_TOL` 0.3 | true neck 28.8 to 30.4 > 31.7 to 32.2; the crotch point now reads 33.3 to 35.2 |
+| a's lower join | the same | 28.4 > 32.2; a's bowl side 79.65 > 83.7 against 82 (the counter's re-evening; kept: `even.run` has no thickness target) |
+| æ | the 9-unit sliver cut away; a's own branch | 9.0 > 32.2 |
+| hooked lowercase (ɖ ƥ ʠ) | `parts.slide_necks`: the crotch slides along the stem's edge, at most 6, thickened only | 30.1 to 31.1 > 32; ɽ held (26.6; 29.6 at the 6-unit limit) |
+| the check | `parts.check` reads the true neck, 32 +/- 0.6 (`NECK_TOL`) | 0 errors |
+
+35 glyphs moved; largest point move 37.1 (æ, the sliver), largest outline displacement 22.3 (æ), else 6.1 (a),
+4 or less. Join flags 28 > 5. Necks of 34 and 36 were rendered for the owner (`T1/renders/`); the build stays at 32:
+0.74 of the hairline, the references 0.73 and 0.68.
+
+### Pass T2: tails and hooks
+
+| Row | Rule | Before > after |
+|---|---|---|
+| y's thin stroke and tail | `loops.y_thin`: one width, `ladder.THIN_DIAG` 39, from the crotch to the tail (outer edge whole) | crotch 32.3 > 39.0, tail 30.4 > 38.7 (the study's 43 step is the wrong family for it) |
+| j's hook (ȷ ɉ ŋ f_j f_f_j) | `loops.TAIL_FLOOR`: a tail's thinnest is its case's hairline, 43 | 38.2 > 43 |
+| g's link | `loops._drawn_neck`: a true 32 on the drawn outline | 32 |
+| ɓ ɦ ƙ ƥ tops | `loops.hook_floor`: within 1 of 43 | on the hairline |
+
+14 glyphs moved; largest point move 35 (j's family: a node slid along the hook), largest outline displacement 8.9
+(y), 5.6 (j). Held: see below. ª º were tried and withdrawn (ª's join pinched to 16.5).
+
+### Pass T3: small figures, extended capitals
+
+| Row | Rule | Before > after |
+|---|---|---|
+| ⁸ ₈ turns | `hair.turn`, `hair.TURNS`: on the small hairline 39 | 39 |
+| ⁴ ₄ bar | `charset.small_bars` | 39 (small hairline) |
+| Ƒ Ǝ middle arms | `charset.flared_arms`: E's 46 | 46 |
+| Ɓ bottom | `charset.hooked_bottom`: the capital hairline | 47 |
+
+7 glyphs moved; largest point move 5 (⁸ ₈), largest outline displacement 3.0 (Ƒ Ǝ). Every remaining reliable thin
+flag given a verdict (below). Held: the 2's top turn 42 (47 breaks the figures' even-curve rule, 0.60, and a 0.86
+decision), ®'s R closing stroke 37 against 39, § top 41.7, z's arms 46, π's legs 72, ɗ's foot 64, Ω's legs.
+
+### Before and after (`build/thick088/final/before-after.txt`)
+
+The round moved 54 drawn glyphs (composites follow); no advance, side bearing or kerning pair changed. The study run
+again on `build/snap088` with the same tools:
+
+| | 0.86a | 0.88 |
+|---|---|---|
+| flagged places | 1,133 (thin 540, thick 593) | 1,106 (thin 522, thick 584) |
+| new / known / deliberate | 858 / 220 / 55 | 833 / 218 / 55 |
+| reliable thin flags: joins | 28 | 5 |
+| tails and hooks | 17 | 14 |
+| bars | 46 | 43 |
+| hairlines | 46 | 44 |
+| thin diagonals | 4 | 3 |
+| stems, rounds, bowls, thick diagonals | 46, 24, 8, 22 | unchanged |
+| method agreement, median / 90th | 0.38 / 0.66 | 0.38 / 0.66 |
+
+| Family (thin minimums) | 0.86a: n, median, sd, min | 0.88 |
+|---|---|---|
+| join, lowercase | 46, 30.02, 7.62, 8.95 | 51, 31.68, 5.73, 31.06 |
+| join, sign | 10, 37.00, 2.49, 28.82 | 10, 37.00, 1.75, 31.33 |
+| tail / hook, lowercase | 32, 41.43, 8.01, 30.37 | 35, 42.25, 7.03, 32.89 |
+| thin diagonal, lowercase | 9, 38.86, 4.41, 32.27 | 9, 39.01, 3.50, 38.53 |
+| bar, capital | 80, 46.00, 1.25, 43.00 | 80, 46.00, 1.11, 44.00 |
+| bar, small figure | 4, 44.75, 7.25, 37.50 | 4, 45.25, 6.75, 38.50 |
+| stems, rounds, bowls, hairlines, thick diagonals | | unchanged (within 0.06) |
+
+Ink per class (sd of each glyph's % from its class mean, area / blur): every class within 0.1 of 0.86a (lowercase
+17.67 / 17.04 > 17.66 / 17.01; small figures 6.72 / 7.80 > 6.75 / 7.88): the round evened strokes without moving
+the classes' ink. Ten more thin taper-end and six more thin curved-diagonal flags appear on glyphs that did not move
+(t k u µ ß ...): those families' medians rose (33.25 > 36.35, 38.18 > 41.96) as the branch-neck places left them.
+
+Reliable thin flags left at 0.88: 209 places in 120 glyph / kind rows (identical to T3's study): artefact 108 (the
+place is on its rule, read against the wrong family: currency strokes, © ® ℗ ™ on the small hairline, the key
+signs, ∑ ∏ ∆, ¶ # ° ≠ ○, $, @), decision 50 (the owner's: 6 9 ∂ & arrows g.ss02; recorded: e's bar 41, y's 39,
+the 2's turn, small figures' rounds and flats), held 51 (the table below). Nine verdicts were assigned at the close,
+not by a pass (Ɇ ⱥ Ɥ Į ɲ 8 ²₂): listed as such in `before-after.txt`.
+
+### The audits (Regular), `build/thick088/audit-088/`
+
+| File | 0.85b | 0.86a | 0.88 |
+|---|---|---|---|
+| pathlint | 0 / 132 / 39 | 0 / 81 / 19 | 0 / 81 / 19 (identical to 0.86a) |
+| curvecheck | pass, 0 faults | pass | pass (identical) |
+| curvecheck --hooks | pass, 0 faults | pass | pass (identical) |
+| audit_charset | 0 errors | 0 errors | 0 errors (identical to 0.86a) |
+| parts.check | 0 errors | 0 errors | 0 errors; a "true neck" column (31.72 to 32.24) and one HELD line (ɽ 26.6); the crotch-point necks read 33.3 to 35.2; a's upper run-in handle (123, 40) > (151, 49), the same direction |
+
+No new error or warning against either.
+
+### The full build (`build/full-088.log`)
+
+`caffeinate -i build.py` stopped after the Regular, in the Bold master: `bold.bold_font` > `loops.even_part` >
+`even_nodes` divides by zero on y's tail (region -300 to -40). The Bold y's node (125, -143) has its incoming handle at
+(145, -143), past the node, and its outgoing one at (133, -143): the two handles point opposite ways (a cusp), so the
+node's direction is zero (named by `build/thick088/final/fullfail/which.py`, a wrapper that only reports and
+re-raises). The masters' laws met T2's new y (`y_thin`) without being tuned for it. No master, variable font, master
+audit or `build/snap088full` exists for 0.88; the Regular written by the full build equals `build/snap088` glyph for
+glyph. The review page was not regenerated (it needs the 0.88 variable font).
+
+### Held for the owner
+
+| Item | Numbers | What it would take |
+|---|---|---|
+| neck 32 or more | 32 (0.74 hairlines; refs 0.73, 0.68); 34 and 36 rendered | the owner's pick |
+| ɽ's neck | 26.6 (29.6 at the 6-unit slide limit) | a redrawn crotch |
+| g's curl and loop side | 36 against 43; side 72.5 against 82 | about 7 units: a redraw |
+| hooked capitals' curl (Ƥ Ƴ Ɠ) | about 31 (Ƥ 28.3, Ƴ's join 38.2, Ɠ 41.5) | a new curl, about 16 units |
+| K's arm (K Ꝁ) | 43.4 against 47 | 11 units |
+| ƒ, ʔ, ∫, ƴ, ẞ, Ⱳ | 34.9, 37.6, 41.6, 32.9 to 34.2, 41.8, 42.8 | redraws, each its own |
+| ª º | 19.7 to 23.5 | a small-scale neck rule (the trial pinched ª's join to 16.5) |
+| the 2's top turn (and ² ₂) | 42 (small 34.3) against 47 (39) | the owner: 47 breaks the figures' 0.60 inside quarters |
+| ®'s R closing stroke | 37 against 39 | |
+| § top | 41.7 | |
+| z's arms | 46 against the bar 52 | a visible change |
+| π's legs, ɗ's foot, Ω's legs | 72; 64; stems 75, sides 78.9 | each a redraw |
+| a's bowl side | 83.7 against 82 (was 79.65) | a thickness target in `even.run` |
+| Ɥ's join | 37.7 against 46.5 | not addressed |
+| carried from 0.86 | s_p 19.2, Œ seam 43.7, Ɛ 44, { } 74.3, đ ħ ŧ ₫ struck bars 49, small figures' rounds and flats | as recorded |
+
+### Follow-ups for the weights stage
+
+- `bold.set_necks` and `audit_bold` read the crotch-point neck (now 33.3 to 35.2 in the Regular): read the true neck.
+- The bowls' leave handle is now the leave vector (53, 64): the masters' laws must carry it.
+- `slide_necks`, `y_thin`, `hook_floor`, `hair.turn`, `small_bars`, `flared_arms`, `hooked_bottom` run in the Regular
+  only; `round_tail`'s master path keeps the old floor; `g_loop_master` reads the neck the old way.
+- æ's new cut (a's own branch) to be checked in the masters.
+- The Bold's y: `y_thin` (or `round_tail`'s master path) leaves a reversed handle at the tail's node (125, -143) and
+  `loops.even_nodes` has no guard for it: the full build fails until the masters' y is solved. Then the standing
+  master audits (`build/owner11/tools/audits.sh`) against `build/axis087/W2/audit/`.
+
+Ink balance against the references: (conductor to append)
+
+Light and Bold were not tuned in this round; the full build stopped on the Bold's y (above).
