@@ -2604,6 +2604,12 @@ HINTS = {
 # bold_font), which replaces what the engine makes of it; the engine reads it with no hint (the 0.82 hints named the
 # old drawing's knots, 0 / 46 and 666 / 712, which the operator's bars no longer have)
 HINTS["summation"] = {}
+# 0.89 (W78, census 7): A's bar keeps its upper edge, as e's does (its closed counter is above it), and thickens
+# downward into the open one. The Y map carried the bar up with the inner apex's knot (575 > 602, the apex itself then
+# set by the diagonals' geometry at 519): bar 256 / 305 > 267 / 332 at the Bold, the counter 0.52 of the Regular's
+# against the capitals' 0.77. The references' bar top drops towards the Bold (Crimson Pro 185 > 165 from 400 to 800,
+# Crimson Text 297 > 273 Regular to Bold); held, the counter is 0.68 (the rest is the apex: the diagonals' own laws)
+HINTS["A"] = {"ypin": [305]}
 
 
 def open_tail_knots(reg):
@@ -4032,6 +4038,10 @@ def glyph_bold(g, v, own=True):
         cm = comma_master(c, g.width, v)
         if cm is not None and not sound(c, cm[0]):
             return cm
+    if mark and own and not all(is_dot(P) for P in c) and dotlike(c):   # 0.89 (W78): dots drawn not quite round
+        da = dots_apart(c, g.width, v)
+        if not sound(c, da[0]):
+            return da
     # (ring_acutecomb, Ǻ's ring and acute drawn as one outline joined by short fillets, stays on the engine's reading:
     # the law's moves at its joins gave the instances at 385 and 488 an inflection the masters have not)
     law_kind = mark_kind(g.name) if mark and g.name.startswith(MARK_LAW_KINDS) and not g.name.startswith("caroncomb.alt") \
@@ -4190,8 +4200,10 @@ def side_change(name, v, r0, r1, b0, b1, width):
         # references' own Light and Bold, light_bearings.json / bold_bearings.json) can open more than its ink loses:
         # 2 at the Light, +4.9 / +7.9 against ink -12, came out 584 against the Regular's 583. There both sides
         # take that share of their change which leaves the Regular's advance (the measured proportion between them kept)
-        ch = name if len(name) == 1 else _CHARS.get(name)
-        if ch and ch.isdigit() and dl + dr and ((v["f"] > 0 and gain + dl + dr < 0) or (v["f"] < 0 and gain + dl + dr > 0)):
+        # 0.89 (W78): every measured glyph, not only the figures. N at the Light (thicker thin uprights from W56,
+        # its measured sides opening more than its ink lost) came out 816 against the Regular's 813: the same share
+        # rule holds it
+        if dl + dr and ((v["f"] > 0 and gain + dl + dr < 0) or (v["f"] < 0 and gain + dl + dr > 0)):
             k = -gain / (dl + dr)
             return dl * k, dr * k, None
         return dl, dr, None
@@ -4943,6 +4955,54 @@ def construction_signs(reg, font, v, law, resided=None, reports=None):
             reports[g.name].pop("fallback", None)              # its fallback no longer stands
     return done
 
+def dotlike(cs):
+    """0.89 (W78): a mark of two or more dots, each a closed round (no line, 60 to 262 across, width and height within
+    20) and no two overlapping: is_dot's dots and the case dieresis below's (its Regular dots 113 x 112, on 9 points,
+    and 96 x 112), which is_dot does not read."""
+    if len(cs) < 2:
+        return False
+    boxes = []
+    for P in cs:
+        xs, ys = [q[0] for q in P], [q[1] for q in P]
+        w, h = max(xs) - min(xs), max(ys) - min(ys)
+        if not (60 <= w < 262 and abs(w - h) <= 20) or any(q[2] == "line" for q in P):
+            return False
+        boxes.append((min(xs), min(ys), max(xs), max(ys)))
+    return not any(a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+                   for i, a in enumerate(boxes) for b in boxes[i + 1:])
+
+
+def dots_apart(cs, width, v):
+    """0.89 (W78, held by W3): the case dieresis below (Ṳ). is_dot did not read its dots, so the engine took the right
+    one for an upright stroke (96 > 160 across at the Bold, 112 high as before) and left the left one as drawn: an oval
+    beside a small dot. Each dot now grows about its own centre on i's dot law (DOT, 1 + 0.51 f: the lowercase
+    dieresis below's dots 116 > 176 / 94); the white between neighbours is the Regular's times the dots' white law
+    (dot_white_ratio, W2: 46 > 33 at the Bold, 49 at the Light), the pair centred where the Regular's white was."""
+    s = 1 + (DOT - 1) * v["f"]
+    order = sorted(range(len(cs)), key=lambda i: min(q[0] for q in cs[i]))
+    box = {i: (min(q[0] for q in cs[i]), max(q[0] for q in cs[i]), min(q[1] for q in cs[i]), max(q[1] for q in cs[i])) for i in order}
+    whites = [box[b][0] - box[a][1] for a, b in zip(order, order[1:])]
+    k = dot_white_ratio(v)
+    widths = [(box[i][1] - box[i][0]) * s for i in order]
+    total_r = box[order[-1]][1] - box[order[0]][0]
+    total_m = sum(widths) + sum(w_ * k for w_ in whites)
+    mid = (box[order[0]][0] + box[order[-1]][1]) / 2
+    x = mid - total_m / 2
+    out = {}
+    for n, i in enumerate(order):
+        cx, cy = (box[i][0] + box[i][1]) / 2, (box[i][2] + box[i][3]) / 2
+        ncx = x + widths[n] / 2
+        out[i] = [(round(ncx + (q[0] - cx) * s), round(cy + (q[1] - cy) * s)) + tuple(q[2:]) for q in cs[i]]
+        x += widths[n] + (whites[n] * k if n < len(whites) else 0)
+    new = [out[i] for i in range(len(cs))]
+    xs, ys = [q[0] for P in cs for q in P], [q[1] for P in cs for q in P]
+    nxs, nys = [q[0] for P in new for q in P], [q[1] for P in new for q in P]
+    rep = {"x": [], "y": [], "necks": [], "where": {}, "X": {min(xs): min(nxs), max(xs): max(nxs)},
+           "Y": {min(ys): min(nys), max(ys): max(nys)},
+           "dots": f"x {s:.3f} about each centre, whites {whites} x {k:.3f}, span {total_r} > {round(total_m)}"}
+    return new, width, rep
+
+
 def dot_white_ratio(v):
     """The white between a dot and the stroke it stands by, this master over the Regular (DOT_WHITE: W2's law)."""
     f = v["f"]
@@ -4958,7 +5018,7 @@ def dots_below(g, ng, v):
     JP 93 > 82, x0.88, mean 0.73): the anchor _bottom moves so the dot's top lands there (99 > 71 at the Bold, its
     bottom -247; 105 at the Light)."""
     cs = glyph_contours(g)
-    if not cs or not all(is_dot(P) for P in cs) or max(q[1] for P in cs for q in P) >= 0:
+    if not cs or not (all(is_dot(P) for P in cs) or dotlike(cs)) or max(q[1] for P in cs for q in P) >= 0:
         return
     a = next((x for x in g.anchors if x.name == "_bottom"), None)
     na = next((x for x in ng.anchors if x.name == "_bottom"), None)
@@ -5320,6 +5380,25 @@ def bold_font(reg, stem=STEM, **over):
                 else:
                     ng.width = round(font[base].width + (g.width - reg[base].width) * v["bearing"])
                     notes.append(f"{name}: advance {g.width} is not its base's ({reg[base].width}); {ng.width}")
+            elif len(g.components) == 1 and tuple(g.components[0].transformation) == (1, 0, 0, 1, 0, 0) \
+                    and g.width == reg[g.components[0].baseGlyph].width and g.unicodes \
+                    and _ud_cat(g.unicodes[0])[:1] == "L" and maps.get(g.components[0].baseGlyph, ({},))[0]:
+                # 0.89 (W78, census 14): a letter drawn as its base letter and a mark of its own outline (ḃ ḋ Ḩ ḩ: the
+                # dot or the cedilla as contours) kept the Regular's advance in every master (ḃ 636 against b's 613 /
+                # 693) and its mark stood where its own sides put it. It takes its base's advance, as a composite
+                # does, and its mark rides the base's node map at the mark's middle (as a mark with no anchor does)
+                base = g.components[0].baseGlyph
+                bx = maps[base][0]
+                rc = glyph_contours(g)
+                xs_r = [q[0] for P in rc for q in P if q[2] is not None]
+                xs_m = [q.x for c in ng.contours for q in c.points if q.type is not None]
+                if xs_r and xs_m:
+                    dx_ = round(_interp(bx, (min(xs_r) + max(xs_r)) / 2) - (min(xs_m) + max(xs_m)) / 2)
+                    for c in ng.contours:
+                        for q in c.points:
+                            q.x += dx_
+                    notes.append(f"{name}: its own mark rides {base}'s node map ({dx_:+d}); advance {base}'s")
+                ng.width = font[base].width
             for a, na in zip(g.anchors, ng.anchors):           # its own anchors: with the component that carries them
                 best = None
                 for pg, pro, pbo in placed:
