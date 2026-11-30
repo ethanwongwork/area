@@ -422,6 +422,28 @@ masters match point for point and every weight between them is sound. Read `bold
   trial); one.ss01 (its thin place is across the flag, not at the crotch; keep_necks towards the Bold reaches only < >);
   ₵ (the owner's choice); the hooks' curvature faults even_part cannot clear (Light 6, Bold 15) and the Regular's own 41
   (first drawings; comb sheets 24-hook-combs-*).
+- **The weight axis (0.89; `build/axis087/`, record "The weight axis (0.89)").** The Regular never moves in an axis pass;
+  each pass ends with a full build, the audits diffed, the census re-run (`census/c*_*.py`) and the sheets looked at.
+  - Fixed widths: `.tf` figures, figure space and the maths signs are the Regular's 612 in every master; fixed spaces
+    by definition (em 1000, en 500). No advance runs backwards: `side_change`'s monotone share (k = −ink gain / (dl + dr),
+    measured proportion kept) for every measured glyph.
+  - Dots: the bottom stays on the round overshoot (−10) and the dot grows upward (`DOT_ALONE["point"]`); a comma's head is
+    the period's dot in every master, its tail × `s ** COMMA_TAIL` (0.30) (`comma_master`); a dot's white to its stroke
+    and to its letter on `DOT_WHITE` 0.718 / 1.061.
+  - Necks: masters read and set a branch at its true neck (`branch_neck`, `nearest_best`), target the Regular's true neck
+    × the neck law (Light 27.5, Bold 39).
+  - Marks: thickest place `(stem/78)^MARK_E` (0.567), thinnest the hairline law, between in proportion (`mark_law`);
+    dots, and marks of round dots (`dotlike`, `dots_apart`), on i's `DOT` 1.51; caroncomb.alt and ģ's turned comma on the
+    comma's law; anchors on the base's ink middle in every master (`marks_on_ink`); dot below's white on `DOT_WHITE`.
+  - Small figures, ª º: one factor on the base's moves, `SMALL_E` 0.786 (`small_gain`). Daggers, fences, ! on `SIGN_K`
+    0.77 (fences pinned top and bottom); guillemets' thick arm on the hyphen's sign law; glottal stops' stem by their
+    case's stem, the hook's root a branch neck (`NECK` 1.22); a middle tilde on the mark law (`middle_tilde`).
+  - Figures: a thick diagonal and a spine of 64 or more keep their share of the capital stem (cap_stem / 86); the
+    slashed zero is built on each master's own zero.
+  - A's bar keeps its upper edge (`HINTS["A"]` ypin 305), as e's. A letter drawn as base + own contours (ḃ ḋ Ḩ ḩ) takes
+    the base's master advance.
+  - Kerning: a key whose Light and Bold sit on one side of the Regular with the smaller step under `KERN_TURN` (8) takes
+    the Regular's value in the nearer master (`spacing.monotone`, after `kern_master`).
 
 ## What is still outside the system
 
@@ -478,6 +500,10 @@ Say this in every report until it is closed:
 - **A Light is the Bold's engine run backwards, with one difference.** `bold.vector(55)` gives f under 0. Thick parts
   use f; thin parts use `v["ft"]` (f times `LIGHT_THIN`), because contrast holds towards the Light and rises towards
   the Bold. A new rule in `bold.py` that scales a thin part must use `ft`, a thick part `f`.
+- **The Light's thins on the hairline's exponent (0.89, W6).** Serif tips, straight bars, arms, thin uprights, a letter's
+  thin diagonal and end caps thin by `(stem/78)^LIGHT_THIN_K` (0.43, the o hairline's own exponent at 55): `letter_thin`,
+  `thin_part`, `tip_of`. Not for signs, small signs, marks or the hooked glyphs (they keep the 0.80 law); the Bold side
+  is unchanged.
 - **Check serifs as a census, not letter by letter.** `tools/serif_axis.py` measures every foot and flag at five
   weights and fails on any serif off its kind's median. It found n's and k's two-curve flag bracket, which no
   per-letter audit had. Run it after any change to serifs, flags or the engine.

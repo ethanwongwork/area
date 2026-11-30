@@ -85,7 +85,16 @@ def args():
     a.add_argument("--out", default=os.path.join(BUILD, "pages082", "area-serif-evaluation.html"))
     a.add_argument("--weightscale", default=os.path.join(BUILD, "weightscale"))
     a.add_argument("--owner8", default=os.path.join(BUILD, "owner8"))
+    a.add_argument("--intro", default=None,
+                   help="an HTML fragment (a <section>) set at the top of the page, under the nav; its first <h2> names "
+                        "its nav link. It may set text in the embedded families \"Area Serif now\" and \"Area Serif before\"")
+    a.add_argument("--lede", default=LEDE, help="the header's paragraph")
     return a.parse_args()
+
+
+LEDE = ("The Regular pass. You asked for more consistency, cohesion, clarity, smoothness and evenness across the whole set, "
+        "with the Regular settled first. So the work below was designed and judged at 400; the other weights follow by the "
+        "existing rules and will be tuned after. The 0.82 round stays below it.")
 
 
 class Outlines:
@@ -206,9 +215,10 @@ def axis_setup(now, others):
 
 
 # ---------- weight scale ----------
-def weight_scale(folder, AX, now, after_label):
+def weight_scale(folder, AX, now, after_label, before=None, before_label=None):
     """The weight-scale section: what happened to the axis (axis-0.81.md, "Owner round 8, axis"), the references chart,
-    the scale table, and the font's own named weights live."""
+    the scale table, and the font's own named weights live. A `before` build on the same axis as `now` gets its own
+    measured row in the table and its own column of n stems."""
     S = json.load(open(os.path.join(folder, "scale.json")))
     M = S["measures"]
     ratio = lambda fam, w: M[fam][w]["stem_n"] / M[fam][w]["xh"]
@@ -223,7 +233,10 @@ def weight_scale(folder, AX, now, after_label):
         ow = own(w)
         measured[w] = None if ow is None else n_stem(now, ow)
     cur = [[w, round(measured[w] / xh, 4)] for w, _ in inst if measured.get(w)]
-    reg = next(s for w, _, s, _ in WEIGHTS if w == 400)
+    same_axis = before is not None and getattr(before, "kind", None) == AX["kind"]
+    bmeas = {w: n_stem(before, before.own(w)) for w, _ in inst if before.own(w) is not None} if same_axis else {}
+    bcur = [[w, round(bmeas[w] / xh, 4)] for w, _ in inst if bmeas.get(w)]
+    reg =next(s for w, _, s, _ in WEIGHTS if w == 400)
     sg = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
     cols = list(range(100, 1000, 100))
     head = "<thead><tr><th>Stem over x-height</th>" + "".join(f"<th>{c}</th>" for c in cols) + "</tr></thead><tbody>"
@@ -232,7 +245,9 @@ def weight_scale(folder, AX, now, after_label):
         d = dict((p[0], p[1]) for p in pts)
         cl = ' class="own"' if own_cls else ""
         return f"<tr><td{cl}>{esc(label)}</td>" + "".join(f"<td{cl}>{d[c]:.3f}</td>" if c in d else f"<td{cl}></td>" for c in cols) + "</tr>"
-    table = (head + row(f"Area {after_label} (300 to 800)", cur, True) + row("Area 0.81 (old axis, 300 to 700)", old, True)
+    table = (head + row(f"Area {after_label} (300 to 800)", cur, True)
+             + (row(f"Area {before_label}, the build before (300 to 800)", bcur, True) if bcur else "")
+             + row("Area 0.81 (old axis, 300 to 700)", old, True)
              + "".join(row(f, p) for f, p in refs) + "</tbody>")
     r74 = S["proposals"]["ref_700_400"]
     placed = {o: p for o, p in PLACED}
@@ -249,11 +264,14 @@ def weight_scale(folder, AX, now, after_label):
                   f"400 {s7 / reg:.2f}.</td></tr>")
     table = table.replace("</tbody>", table_note + "</tbody>")
     stems = ("<thead><tr><th>Weight</th><th style='text-align:left'>Name</th><th>Stem (n)</th><th>Stem / x-height</th>"
-             "<th>Over 400</th><th>The 0.81 axis's weight with this stem</th><th>n stem measured in this build</th></tr></thead><tbody>")
+             "<th>Over 400</th><th>The 0.81 axis's weight with this stem</th><th>n stem measured in this build</th>"
+             + (f"<th>n stem in {esc(before_label)}</th>" if bcur else "") + "</tr></thead><tbody>")
     for w, name, s, o in WEIGHTS:
         m = measured.get(w)
+        bm = bmeas.get(w)
         stems += (f"<tr><td class='own'>{w}</td><td style='text-align:left'>{name}</td><td>{sg(s)}</td><td>{s / xh:.3f}</td>"
-                  f"<td>{s / reg:.3f}</td><td>{o}</td><td>{'' if m is None else sg(float(m))}</td></tr>")
+                  f"<td>{s / reg:.3f}</td><td>{o}</td><td>{'' if m is None else sg(float(m))}</td>"
+                  + (f"<td>{'' if bm is None else sg(float(bm))}</td>" if bcur else "") + "</tr>")
     stems += "</tbody>"
     pairs = ", ".join(f"{o} → {w}" for w, _, _, o in WEIGHTS)
     lede = (f"<b>The axis is now {NEW_AXIS[0]} to {NEW_AXIS[1]}, and it stays there.</b> The family reads less bold and steps "
@@ -647,7 +665,7 @@ def main():
         "afterSnap": after_snap, "refSnap": ref_label,
         "pool": OL.pool, "O": OL.O, "dev": OL.dev, "ch": ch_used, "uni": uni_used,
         "cards": cards, "groups": GROUPS, "set": entries, "samples": samples,
-        "ws": weight_scale(a.weightscale, AX, now, a.after_label),
+        "ws": weight_scale(a.weightscale, AX, now, a.after_label, snaps["before"], a.before_label),
         "bal": balance(a.weightscale, a.owner8, bal_changed, now.cmap, [card_w(300), card_w(800)],
                        (lambda w: w) if AX["kind"] == "old" else (lambda w: card_w(old_to_new(w)))),
     }
@@ -655,7 +673,7 @@ def main():
     print(f"data: {len(blob) // 1024} KB")
 
     fonts = []
-    for k, fam in (("now", "Area Serif now"), ("r82", "Area Serif 082"), ("before", "Area Serif 081"),
+    for k, fam in (("now", "Area Serif now"), ("r82", "Area Serif 082"), ("before", "Area Serif before"),
                    ("v080", "Area Serif 080")):
         if k not in snaps:
             continue
@@ -669,6 +687,16 @@ def main():
     ui = ui.replace("/*__FONTS82__*/", "\n".join(fonts)).replace("__AFTER__", esc(a.after_label)).replace("__BEFORE__", esc(a.before_label))
     ui = ui.replace("__AFTERSNAP__", esc(after_snap)).replace("__R82__", esc(a.r82_label))
     ui = ui.replace("__DATA82__", blob)
+    ui = ui.replace("__LEDE__", a.lede)
+    intro, nav = "", ""
+    if a.intro:
+        intro = open(a.intro, encoding="utf-8").read()
+        sid = re.search(r"<section[^>]*\bid=['\"]([^'\"]+)", intro)
+        h2 = re.search(r"<h2[^>]*>(.*?)</h2>", intro, flags=re.S)
+        if sid and h2:
+            nav = f'<a href="#{sid.group(1)}">{re.sub(r"<[^>]+>", "", h2.group(1)).strip()}</a>'
+        print(f"intro: {a.intro} ({len(intro) // 1024} KB)")
+    ui = ui.replace("<!--__INTRO__-->", intro).replace("__INTRONAV__", nav)
     ui = to_ascii(ui)
 
     base = open(a.base, encoding="utf-8").read()

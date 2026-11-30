@@ -3564,3 +3564,178 @@ are g and the gaps beside it, `spots2.tsv`):
 
 Light and Bold were not tuned in this round; the full build completes (above) with the new Light g fault and the y
 drift warning left for the weights stage.
+
+## The weight axis (0.89): one law per part from 300 to 800 (25 to 30 November 2026)
+
+The census of the variable font (`build/axis087/census/report.md`: every glyph at eleven weights, 40 ranked outliers)
+and the research checklist (`build/axis087/research/checklist.md`, 20 items, bands from Crimson Pro, Noto Serif JP and
+Crimson Text measured with one instrument) set the round; `build/axis087/PLAN.md` holds the plan and the conductor's log.
+Run by a conductor, one engine writer at a time, each pass one theme, each ending with a full build, the standing audits
+diffed against the pass before, the census re-run and the sheets looked at. W1 and W2 ran on 0.87 and were paused for the
+Regular round 11; the round resumed as 0.89 on top of 0.88, so the masters carry the 0.88 Regular (W0). W5 + W6 and
+W7 + W8 were run as one worker each to save full builds (the owner: "try to wrap this up"). **The Regular did not change**:
+after every pass its UFO is identical to `build/snap088` glyph for glyph (outlines, components, anchors, advances,
+kerning, groups, features; only `versionMinor` 880 > 890). Every change is at its constructing rule in `bold.py` (and
+`signs.py`, `symbols.py`, `loops.py`, `spacing.py`, `build.py` where named); no outline was post-processed; no reference
+outline was used (numbers only, from copies in `~/Library/Fonts`). Folders: `build/axis087/W0` to `W78` (each
+`report.txt`, `table.txt`, `master-diff.txt`, `audit/`, `audit-diff.txt`, `renders/`, `snap/`), `W9/` (the re-test:
+`before-after.txt`, `checklist.txt`, `darkness.txt`, `items.txt`, `refs-area.tsv`, `start/` and `now/` (the census on
+0.88 and on 0.89), `sheets/`, `report.txt`). Final build: `build/axis087/W78/snap/` (three master UFOs, the static Regular,
+the variable font; log `full-089-W78a.log`).
+
+### Pass W1: the fixed-width system
+
+| Row | Rule | Before > after |
+|---|---|---|
+| tabular figures, figure space, + − = × ÷ ± ≠ < > ≤ ≥ ≈ ~ ¬ ↑ ↓ ↕ ‒ | one advance in every master, the Regular's 612; the glyph centred in it | `.tf` 584 to 618 (Light), 622 to 724 (Bold), maths signs 602 to 624 > 612 at every weight |
+| em, en and the other fixed spaces | by their definition (1000, 500, 333 ...) in every master | em space 1007 / 1000 / 980 > 1000 |
+| advances along the axis | no advance runs backwards | 71 backwards (spaces, dashes, arrows, shapes, 7, 2, macron, @, daggers, lj.ss04) > 2 (2 and 7, closed in W5) |
+
+### Pass W2: dots and commas
+
+| Row | Rule | Before > after |
+|---|---|---|
+| . : … · ! ? ; dots | the dot's bottom stays on the round overshoot (−10) at every weight and the dot grows upward (`DOT_ALONE["point"]` 1.47, one punctuation dot) | period bottom +1 / −10 / −39 > −10 / −10 / −10 at 300 / 400 / 800; ! dot −42 > −10 |
+| i j dots | grow from their bottom | top 737 / 748 / 778 |
+| , ' ’ ‚ „ ; tail | `comma_master`: the head is the period's dot in every master; the tail's length by `s ** COMMA_TAIL` (0.30) | comma ink ×1.37 > ×1.95 at 800 (period ×2.16); quotes ×1.36 > ×1.96 |
+| the white between a stroke and its dot (! ? ¡ ¿) | `dot_white`: `DOT_WHITE` 0.718 (Bold) / 1.061 (Light), the references' dot-below whites (Crimson ×0.58, Noto ×0.88) | |
+
+### Pass W0: the masters carry the 0.88 Regular
+
+| Row | Rule | Before > after |
+|---|---|---|
+| branch necks (n m h u b d p q r, a's join) | `set_necks`, `mid_master`, `audit_bold` read a branch at its **true** neck (`branch_neck`, `nearest_best`, `BRANCH_TOL`), target the Regular's true neck × the neck law | Light 25.2 to 26.7 > 26.96 to 28.40 (law 27.5); Bold 39.9 to 41.6 > 38.51 to 39.24 (law 39.0) |
+| y's thin stroke | `loops.y_thin` after the tail in every master (`THIN_DIAG` law: 32.3 / 49.5) | crotch, vertex, straight one width at 300 to 800; the y drift warning (3.22) gone |
+| the Light g's loop | `g_loop_master`, `LOOP_TAPER`: `white.keep_taper` on the centreline construction, before `even_part` | 3 curvecheck faults > 0 (the Light curvecheck passes again) |
+
+Withdrawn: an arm hint for Ƒ Ǝ (did not take), a slide of æ's join (reached 31 at its 40 limit, later stages reset it),
+a `round_tail` master floor (moved the Light ŋ 23 units for 0.2).
+
+### Pass W3: marks
+
+| Row | Rule | Before > after (300 / 800 over 400) |
+|---|---|---|
+| every mark kind (acute, grave, circumflex, caron, tilde, macron, breve, ring, double acute, .case) | `mark_law`: the thickest place grows `(stem/78)^MARK_E`, `MARK_E` 0.567 (mean of the references' mark-thick exponents: Crimson Pro 0.446 / 0.570, Noto Serif JP 0.584 / 0.668); the thinnest by the hairline law; between, in proportion to the Regular's thickness; a one-stroke mark (macron) all at the thick law; built per node, calibrated so the largest circle grows by the law | before: acute to breve at 300 ×0.86 to ×0.95 (law 0.82), ring at 800 ×1.24 (law 1.39); after: every kind within ±6 % by skeleton and by largest circle |
+| dots (¨ ˙ dot below) | i's dot law (`DOT` 1.51; Crimson's dot accent ×1.568 against its i ×1.552) | ×0.86 / ×1.38 > ×0.81 / ×1.52 |
+| caroncomb.alt (ď ľ ť Ľ) | `apostrophe_caron`: the comma's law (head × the period ratio, tail × `s ** COMMA_TAIL`), top and the edge facing the letter held | ink ×1.000 / ×1.000 > ×0.711 / ×1.922 (comma ×0.709 / ×1.948) |
+| case breve (Ğ Ă Ŭ) | the mark law | cup bottom 129 (×1.89) > 95 (×1.40, lowercase ×1.40) at 800; white inside the cup 0.03 > 0.68 of the Regular's |
+| commaturnedabovecomb (ģ) | the comma's own construction | ink ×1.33 > ×1.79 at 800 |
+| symmetric marks on their letters | `marks_on_ink`: anchors on the base's ink middle in every master | over 3 units off centre at 800: 248 > 1 of 425; at 300: 161 > 2 |
+| dot below | `dots_below`: the white to the letter on `DOT_WHITE` | Ạ bottom at 800 −259 > −247 (white 99 > 71); deepest dot-below ink −263 > −250 |
+
+Withdrawn: the law on ring_acutecomb (an inflection half way, `audit_axis` at 385 and 488): it keeps the engine's
+reading. usWin 1090 / 263 > 1063 / 261 (follows the ink; accepted by the conductor).
+
+### Pass W4: small figures, fractions, signs
+
+| Row | Rule | Before > after (300 / 800 over 400) |
+|---|---|---|
+| superiors, inferiors, fractions, ª º | `SMALL_E` 0.786 (mean of the references' superior-one stem exponents against their one: Crimson Pro 0.802 / 0.877, Noto 0.695 / 0.768), one factor on the base's moves, `small_gain` | ¹ stem ×0.806 / ×1.458 > ×0.764 / ×1.528 (law 0.763 / 1.532); ª at 800 ×1.65 > ×1.56 |
+| † ‡ | the sign law `SIGN_K` 0.77; the counters' white cap only on a narrow white or a star | ×1.26 > ×1.57 at 800 (ink ×1.26 > ×1.56) |
+| ( ) [ ] { } | upright strokes on `SIGN_K`; top and bottom pinned (`FENCES`) | ×1.77 > ×1.57; [ box −185..768 > −164..767 at 800 |
+| « » ‹ › | `signs.guillemet`: thick arm and vertex flat × (1 + 0.37 ft), the hyphen's and minus's law | thick arm ×1.80 > ×1.37 at 800 |
+| ʔ ʕ ɂ Ɂ | stem and bowl side in proportion to their case's stem; the hook's root a branch neck (`NECK` 1.22), `GLOTTALS`, `glottal_hook`, `symbols.glottal_small(v)` | ʔ stem ×1.38 > ×1.84 at 800; root ×0.87 (it thinned) > ×1.28 |
+| Ɫ ɫ middle tilde | `middle_tilde`: the tilde mark's law | ×1.00 > ×1.35 to ×1.40 at 800 |
+
+Withdrawn: the glottal root in the stem's proportion (×1.82: a wedge down the stem). W4a's three audit findings (ɂ's
+inflection, ɂ thin at 300, the small 9's crotch at the Bold) fixed at their rules in W4b.
+
+### Pass W5 + W6: figures at the ends, the Light's thins
+
+| Row | Rule | Before > after |
+|---|---|---|
+| the Light's thin classes | `LIGHT_THIN_K` 0.43 (the o hairline's own exponent at the Light, ln(37/43) / ln(55/78)): serif tips, straight bars, arms, thin uprights, a letter's thin diagonal, end caps by `(stem/78)^0.43` (`letter_thin`, `thin_part`, `tip_of`); the Bold side unchanged | at 300: serif tip 23 > 26 (k 0.76 > 0.41), H bar 39 > 42 (0.65 > 0.44), E arms 36 > 40 (0.70 > 0.40), t f bars 41.4 > 45.3 (0.65 > 0.40), A thin 39.5 > 42.4 (0.61 > 0.42) |
+| 7's diagonal | a figure's thick diagonal keeps its share of the capital stem (0.79 of 86, the owner's) | 300 45.9 > 47.7, 800 127.6 > 117.1 (law 48.1 / 117.4) |
+| 8's spine | `eight_spine`, `spine()`: a spine of 64 or more gains across × (cap_stem / 86 − 1) | 300 / 800: 92.1 / 64.5 > 58.7 / 137.2 (law 52.3 / 127.7; it thinned towards the Bold) |
+| 2 and 7 advances | `side_change`: measured sides take the share that leaves the Regular's advance | 7 566 / 562 / 579 > 562 / 562 / 579; 2 584 / 583 > 583 / 583 |
+| slashed zero | `alternates.slashed_zero` run on each master's own zero | ink width at 800 625 > 564 (advance 737 > 677) |
+| Light figures' darkness | | sd 0.173 > 0.117 at 300 (0.069 without the 7) |
+
+Withdrawn: the taper ladder and g's loop ladder on `tip_of` (retuned the handles of 6 and 9's terminals, 8 to 14 units:
+shapes the owner holds); `thin_part` on the hooked glyphs' diagonals (hooks-light master faults 4 > 6). The hooked
+glyphs keep the 0.80 Light thins.
+
+### Pass W7 + W8: single glyphs and fit
+
+| Row | Rule | Before > after |
+|---|---|---|
+| every measured glyph's advance | `side_change`'s monotone share for every measured glyph | N family at 300 816 > 813 (Regular 813); every advance monotone, 0 exceptions of 1,102 |
+| ḃ ḋ Ḩ ḩ | a letter drawn as one base plus contours of its own takes the base's master advance; its contours ride the base's node map | at 300 636 / 613 > 613 / 613, at 800 636 / 693 > 693 / 693 |
+| A | `HINTS["A"]` `ypin` 305: the bar keeps its upper edge (e's rule) and thickens down into the open counter | counter at 800 0.520 > 0.679 of the Regular's (capitals 0.77) |
+| dots of a mark not read as dots (Ṳ) | `dotlike`, `dots_apart`: each dot about its centre on i's dot law, the white between on `DOT_WHITE` | at 800 98 × 112 + 160 × 112 > 148 × 170 + 145 × 170, white 61 > 56 |
+| kerning along the axis | `spacing.monotone` (`KERN_TURN` = `KERN_MIN` 8, fit.py's own step), after `kern_master`, before `equalize`: a key whose Light and Bold stand on one side of the Regular with the smaller step under 8 takes the Regular's value in the nearer master; the collision passes run again | turning keys (resolved method) 1,972 > 358 of 11,366; under 8: 1,707 > 93; 8 or more 265 kept (measured: quoteleft t −28 / 0 / −24, g X −9 / −27 / −9) |
+
+### Before and after (`build/axis087/W9/before-after.txt`)
+
+The census run again on 0.88 (`W9/start/`) and 0.89 (`W9/now/`) with the same scripts (copies in `W9/tools/`, output
+paths only changed), and the research instrument (`refs/measure.py`) on both variable fonts (`W9/refs-area.tsv`). Of the
+40 ranked outliers: **fixed 16** (1 2 3 4 5 6 9 11 12 14 22 23 25 26 27 29; 4 and 5 by W2, before 0.88), **improved 6**
+(7 A's counter 0.52 > 0.68; 10 daggers fixed, asterisk held; 15 lj.ss04 monotone; 24 the 7 ×1.65 > ×1.58 at 800; 38;
+39 kerning turns 764 > 398 by the census's reading), **held 18** (8 13 16 17 18 19 20 21 28 30 31 32 33 34 35 36 37 40).
+
+| | 0.88 | 0.89 |
+|---|---|---|
+| strokes off their law (census `a_strokes`) | 1,493 places on 226 glyphs | 812 on 148 |
+| strokes with a kink along the axis | 1,194 on 195 glyphs | 449 on 100 |
+| advances running backwards | 2 (2, 7) | 0 of 1,102 |
+| fixed widths | 19 glyphs at 612 | 19 at 612 |
+| Light thin classes, k at 300 | 0.61 to 0.76 (hairline 0.43) | 0.40 to 0.44 |
+| contrast of o, 300 to 800 | 1.57 to 2.75, monotone | the same |
+| nodes bending > 0.5° beyond both masters at a pair's midpoint | 4 glyphs (@ y ɏ ƴ) | 2 (@ ƴ) |
+| kerning keys turning (census reading) | 764 of 10,730 | 398 of 11,367 |
+| darkness exponent: glyphs outside ±0.12 of their group at 300 or 800 | 195 of 855 | 202 of 855 |
+| darkness sd at 300: lowercase, capitals, figures | 0.107, 0.081, 0.166 | 0.092, 0.069, 0.112 |
+| text grey, ln-step 300 > 400 against the others | 0.234 against 0.095 (2.48) | 0.223 against 0.095 (2.37) |
+
+The checklist (`W9/checklist.txt`): pass 11 (3 stems, 4 zones, 6 fixed widths, 7 monotone advances, 8 thin-class
+exponent, 9 contrast, 10 counters, 11 rhythm, 12 serifs, 13 dot / stem, 17 exact tests), pass with a held exception 2
+(14 the asterisk, 18 the comma accent below), fail 5 (1 darkness: 202 glyphs outside, most by the dot and sign laws; 2 the
+Light's step, owner decision; 5 the comma head's top 6 over the period's at every weight; 16 @ and ƴ; 19 615 keys whose
+masters straddle 0, never a target of this round), not measured 1 (15 dense glyphs at the midpoints), pending 1 (20 the
+owner's eye). Why the darkness count did not fall: the core groups tightened (sd at 300 lowercase 0.107 > 0.092,
+figures 0.166 > 0.112), but the dots and the glyphs built of them (. : ; … · ¨ ˙ and the dieresis / dot-below
+composites) grow by i's dot law at k 0.9 to 1.07 against the punctuation median 0.58, the maths signs sit on the sign law
+(k 0.79 to 0.86 at the Light), and the accented lowercase rose 51 > 63 outside because the marks now gain weight (×1.39
+thick, ×1.51 dots at 800) where most were frozen or slow.
+
+Sheets (`W9/sheets/`, 0.89 at 300 350 400 500 600 700 800, 16 / 24 / 48 px; 0.88 beside at 48 px), looked at: text,
+figures, marks and signs read evenly at every weight and at the pair midpoints; no jump between 300 and 350. What reads
+wrong: the maths signs (+ − = × ÷ ±) light against the 800 text (the sign law); £ § ¶ heavy at 800 (held); the dots of
+. : … and the dieresis visibly large at 700 to 800 (i's dot law); the asterisk light at 800 (held); ɇ ȼ ¢ clot at the
+crossing at 800 (held).
+
+### Held, with numbers
+
+| Item | Numbers | What it would take |
+|---|---|---|
+| OO at 800 | white between 90 > 65 (−28 %; oo −9 %) | O's measured Bold sides (owner decision 3) |
+| A's counter | 0.679 of the Regular's at 800 against the capitals' 0.77 | the diagonals' laws or the width |
+| struck letters | ɇ 63 > 12, ȼ 40 > 3.5, ¢ 70 > 9.5, ₵ 76 > 15, ƀ 32 > 12, Ⱥ 12 > 5 at 800 | a white rule on overlapping contours, or `overlap.move_stroke` placing the slash |
+| comma accent below (ķ ļ ņ, .case) | frozen −260..−55, ink ×0.80 / ×1.34; the comma's law needs about 263 units, 223.5 available at the Bold | a shorter tail or a deeper line box (owner) |
+| asterisk | at the law its petals' white falls 66 > 20; held at f 1.194 (ink ×1.34 at 800) | a redesign |
+| the 7 at the Light | darkness exponent +0.33 over the figures' median (it pales faster towards 300); bar on `fig_flat` 0.85 of the capital stem, diagonal the owner's 0.79 | about 11 % more ink at 300 (bar 51 > about 60, diagonal 48 > about 55): the owner's two laws |
+| ɂ towards the Light; Ɂ | stem ×0.788 (law 0.705); Ɂ's Regular drawing fault now also read in the Light | its stem reads as a curve; a redraw |
+| g's link at 300 | 77 (law 57.6) | the owner-shaped loop |
+| lj.ss04, ƴ's Light node (17.7°), k's junction (67 at 800), s_t s_p c_t links (+31 to +45 at 800), ɛ Ɛ middle (105 against 118), Ɽ stem (112 against 146) | not attempted | single-glyph passes |
+| ® @ £ § ™ | R counter 0.539; @ ×1.32; £ ×1.45; § ×1.66; ™ drift 5.3 at 300 | not attempted |
+| hooks at 700 to 800 | master-made curvature faults 11 / 16 (census curvecheck) | `even_part` cannot clear them without thinning |
+| ring_acutecomb, ṡ́'s dot (+13.5 at 800), the Light tilde (−6.0 %, one method), Ƒ Ǝ arms (+12 / −9 %), a's Bold bowl side (−6 %), æ's join (+13 / +14 %), ⁴ bar (−5.3 %), the hooked glyphs' Light thins (0.80 law) | each below its band by the numbers given | each its own rule |
+| the 0.88 held list ("Regular round 11 (0.88)", "Held for the owner") | unchanged | stays as recorded |
+
+### Open owner decisions
+
+1. **The Light's stem.** 55 (the owner's pick): 300 > 400 darkens text 2.4 times as much as each step above (ln-step 0.223
+   against 0.095). Recommend: keep 55. Alternative: the Light near 67, or 300 remapped on the avar.
+2. **The word space along the axis.** Constant (recommended), or ×0.98 to follow the Bold's widening.
+3. **The 7 at the Light** (lighter than the other figures at 300; above), **OO and A at the Bold** (decision 3, the open Bold), **the comma accent below**.
+4. The 0.88 held list stays as it is.
+
+The review page: `build/pages082/area-serif-evaluation.html` ("Area Serif 0.89 review", 2.93 MB; `page_082.py --after
+build/axis087/W78/snap --after-label 0.89 --before build/snap088full --before-label 0.88 --intro
+build/axis087/W9/page/intro-089.html --lede ...`, with `--base` (`pages081/area-serif-evaluation.html`), `--weightscale`
+and `--owner8` read from the `area-serif-081` worktree's `build/`; log `build/pages082/page-089.log`). New in the script:
+`--intro` (an HTML section set under the nav, with its own nav link) and `--lede`; the build before is embedded as
+"Area Serif before" and the weight-scale table measures it in its own row and column. The top section "0.89: the weight
+axis" says what each pass changed and what is held, and sets any of five texts in 0.89 and 0.88 at every weight from 300
+to 800. The embedded "now" font is Version 0.890 (N at 300 813, « at 800 620; 0.88: 812, 695). The 0.88 page is kept as
+`area-serif-evaluation-088.html`. Local only.
