@@ -185,6 +185,13 @@ def audit(reg, name, v, t=1.0):
     import parts as PARTS
     bj = PARTS.joins_of(B._Glyph(bc))
     for x, y, d, leave, flat in B.necks_of(rc, pins):          # the Bold's crotch on the same stem edge, nearest in height
+        if B.is_branch(leave):                                 # 0.89 (W0): a branch at its true neck, as set_necks aims
+            ci, i = next((ci, i) for ci, P in enumerate(rc) for i, q in enumerate(P) if q[:2] == (x, y) and q[2] and not q[3])
+            h = B.branch_handle(rc[ci], i, leave)
+            if h is not None:
+                tr = B.branch_neck(rc, ci, i, h)
+                row("neck", round(tr, 1), tr * v["neck"], B.branch_neck(bc, ci, i, h), TOL["neck"])
+                continue
         wx, wy = where[(x, y)]
         near = min((r for r in bj if abs(r[0] - wx) < 0.75), key=lambda r: abs(r[1] - wy), default=None)
         row("neck", d, d * v["neck"], near[2] if near else None, TOL["neck"])

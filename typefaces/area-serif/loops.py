@@ -1001,6 +1001,15 @@ def even_part(contours, yr, rounds=6):
 # lies on that straight, the part is solved with its other edge (even_part), and the two handles of the curve into
 # the link take the least change that clears curvecheck without a place falling short of its law.
 
+# 0.89 (pass W0): the construction moves only the extremes, each by its own place's law, and the quarters between
+# carry the Regular's handles; along the counter's lower-right quarter the law changes fast (the side's 0.737 to the
+# bottom's 0.847) and the quarter fell 3.6 to 4.1% short of it at two stations (44.6 / 46.5 and 39.6 / 41.1 at the
+# Light, after the 0.88 Regular), so the loop was refused and the engine's kept with its three curvecheck faults. The
+# quarters now hold the same taper law before the part is evened: white.keep_taper on the construction against the
+# Regular with the extremes' own laws, handle lengths only (nodes and tangents stay; no curve gains a turn).
+LOOP_TAPER = True
+
+
 def g_loop_master(R, N, laws, yr, rounds=6):
     """R, N: g's contours in the Regular and a master. Returns (contours, faults before, faults after) or None."""
     import white as WHITE
@@ -1070,6 +1079,8 @@ def g_loop_master(R, N, laws, yr, rounds=6):
             u = (b - a) / np.linalg.norm(b - a)
             L = math.dist(H[(i + 1) % m][:2], q[:2])
             H[(i + 1) % m] = (round(b[0] + u[0] * L), round(b[1] + u[1] * L)) + tuple(H[(i + 1) % m][2:])
+    if LOOP_TAPER:
+        M, _log = WHITE.keep_taper(R, M, laws, nodes=False)
     M, nb, thin = even_part(M, yr, rounds)
     t0, e0, _w = WHITE.taper_readings(R)
     want = t0 * WHITE.taper_law(t0, laws)

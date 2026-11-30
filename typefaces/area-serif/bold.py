@@ -71,6 +71,7 @@ DOT_WHITE_END = 8
 # owner round 8 (0.82): parts whose shape is the owner's pick over curvecheck; the masters' curvature evening
 # (loops.even_part) leaves them as built (g.ss02: 0.80's tail, charset form E)
 G_OWNER_SHAPE = {"g.ss02"}
+Y_THIN = ("y",)                 # 0.89 (W0): loops.y_thin in every master (bold_font, the tails), as in the Regular
 BALL = 1.40                                # a ball terminal's width (a 1.43, c 1.49, f 1.34, r 1.29: the two's mean)
 SPINE = 58                                 # the spine of s and S across itself (84 > 142, 95 > 154: 1.70 and 1.61)
 # A round stroke thinner than a stem gains a multiple of what the o's round stroke gains (bold_diag.py, level cut at
@@ -2194,10 +2195,63 @@ def necks_of(contours, pinned=()):
     return [r for r in PARTS.joins_of(_Glyph(contours)) if 25 <= r[2] <= PARTS.NECK_RUN + 2 and r[1] not in pinned]
 
 
+# 0.89 (pass W0): a branch's neck is read at its TRUE narrowest place in every master, as the Regular holds it since
+# 0.88 (parts.true_neck_at, pass T1: the crotch solved for 32 at the narrowest place, 25 to 40 units past the crotch
+# point, which now reads 33.3 to 35.2). The masters aimed the crotch-point reading at its Regular value times the
+# neck law, so their true necks were whatever the crotch point left. A branch is a crotch whose curve leaves the stem
+# by parts.LEAVE in the Regular (n h m r u b d p q, a's lower join); a run-in and a hooked letter's first drawing keep
+# the crotch-point reading. The target is the Regular's true neck times the same law (v["neck"], unchanged).
+def is_branch(leave):
+    import parts as PARTS
+    return tuple(leave) == tuple(PARTS.LEAVE)
+
+
+def _branch_curve(P, i, h):
+    """The curve leaving crotch i through its handle h, crotch first: its four point indices."""
+    n = len(P)
+    s = 1 if h == (i + 1) % n else -1
+    return [(i + s * k) % n for k in range(4)]
+
+
+def neck_others(contours, ci, idx):
+    """Dense points of every segment, curve or line, sharing no node with the branch curve idx (contour ci)."""
+    import parts as PARTS
+    ends = {(ci, idx[0]), (ci, idx[3])}
+    pts = []
+    for cj, Q in enumerate(contours):
+        m = len(Q)
+        on = [k for k in range(m) if Q[k][2] is not None]
+        for a, b in zip(on, on[1:] + on[:1]):
+            if (cj, a) in ends or (cj, b) in ends:
+                continue
+            ctrl = [Q[(a + k) % m][:2] for k in range((b - a) % m + 1)]
+            if len(ctrl) == 4:
+                pts.append(PARTS._bez_np(ctrl, 480)[0])
+            else:
+                (x0, y0), (x1, y1) = ctrl[0], ctrl[-1]
+                u = np.linspace(0, 1, max(2, int(math.hypot(x1 - x0, y1 - y0) * 2)) + 1)[:, None]
+                pts.append(np.hstack([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]))
+    return np.vstack(pts)
+
+
+def true_neck_of(ctrl, others):
+    """parts.true_neck_at on a master's points: from the branch curve's first TRUE_T to the other segments."""
+    import parts as PARTS
+    o, t = PARTS._bez_np(ctrl)
+    o = o[t <= PARTS.TRUE_T]
+    return float(np.hypot(o[:, None, 0] - others[None, :, 0], o[:, None, 1] - others[None, :, 1]).min())
+
+
+def branch_neck(contours, ci, i, h):
+    """The true neck at crotch i (its leaving handle h) of contour ci."""
+    idx = _branch_curve(contours[ci], i, h)
+    return true_neck_of([contours[ci][k][:2] for k in idx], neck_others(contours, ci, idx))
+
+
 def set_necks(reg, new, v, pinned=()):
     """A crotch (where a curve leaves a stem's edge) climbs or drops along its stem until the neck, the least
     distance from the crotch to the curve facing it, is the Regular's times the hairline's growth. The curve's
-    last handle moves with the crotch."""
+    last handle moves with the crotch. 0.89 (W0): a branch's neck is its true narrowest place (above)."""
     import parts as PARTS
     done = []
     for x, y, d, leave, flat in necks_of(reg, pinned):
@@ -2205,6 +2259,11 @@ def set_necks(reg, new, v, pinned=()):
         P, N = reg[ci], new[ci]
         n = len(P)
         h = (i - 1) % n if P[i - 1][2] is None else (i + 1) % n
+        if is_branch(leave):
+            r_ = _set_branch(reg, new, v, ci, i, leave)
+            if r_:
+                done.append(r_)
+            continue
         want = d * v["neck"]
         segs = []
         for cj, Q in enumerate(new):
@@ -2236,6 +2295,67 @@ def set_necks(reg, new, v, pinned=()):
         N[h] = (N[h][0], N[h][1] + dy, None, False)
         done.append((x, y, d, round(want, 1), round(min(PARTS.neck((nx, best), sg) for sg in segs), 1), dy))
     return done
+
+
+def branch_handle(P, i, leave):
+    """The handle by which a branch's curve leaves crotch i (the neighbour off-curve point at the leave vector)."""
+    n = len(P)
+    for h in ((i - 1) % n, (i + 1) % n):
+        if P[h][2] is None and (abs(P[h][0] - P[i][0]), abs(P[h][1] - P[i][1])) == tuple(leave):
+            return h
+    return None
+
+
+def _set_branch(reg, new, v, ci, i, leave):
+    """set_necks for a branch (0.89, W0): the crotch climbs or drops along its stem, its leaving handle with it, to
+    where the master's TRUE neck is the Regular's true neck times v["neck"]; towards the Light, the worse of the two
+    misses at the master and half way is least (set_necks' rule). Returns (x, y, Regular true neck, want, got, dy)."""
+    P, N = reg[ci], new[ci]
+    h = branch_handle(P, i, leave)
+    if h is None:
+        return None
+    rng = neck_range(P, N, i, h)
+    if rng is None:
+        return None
+    tr = branch_neck(reg, ci, i, h)
+    want = tr * v["neck"]
+    idx = _branch_curve(N, i, h)
+    oth = neck_others(new, ci, idx)
+    base = [N[k][:2] for k in idx]
+    nx, ny = base[0]
+
+    def ctrl(B_, yy, dy):
+        c_ = list(B_)
+        c_[0], c_[1] = (c_[0][0], yy), (c_[1][0], c_[1][1] + dy)
+        return c_
+    score = lambda yy: abs(true_neck_of(ctrl(base, yy, yy - ny), oth) - want)   # noqa: E731
+    if v["f"] < 0:
+        half = [[((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) + p[2:] for p, q in zip(Pr, Qn)] for Pr, Qn in zip(reg, new)]
+        oth_h = neck_others(half, ci, idx)
+        base_h = [half[ci][k][:2] for k in idx]
+        want_h = tr * (1 + (v["neck"] - 1) / 2)
+        score = lambda yy: max(abs(true_neck_of(ctrl(base, yy, yy - ny), oth) - want),   # noqa: E731
+                               abs(true_neck_of(ctrl(base_h, base_h[0][1] + (yy - ny) / 2, (yy - ny) / 2), oth_h) - want_h))
+    best = nearest_best(range(max(ny - 60, rng[0]), min(ny + 60, rng[1]) + 1), score, ny)
+    dy = best - ny
+    N[i] = (nx, best) + N[i][2:]
+    N[h] = (N[h][0], N[h][1] + dy, None, False)
+    return (P[i][0], P[i][1], round(tr, 2), round(want, 1), round(true_neck_of(ctrl(base, best, dy), oth), 2), dy)
+
+
+BRANCH_TOL = 0.5          # parts.NECK_TOL's whole-unit step (a unit of crotch height moves the true neck 0.4 to 0.7)
+
+
+def nearest_best(cands, score, at):
+    """Of the places whose miss is within BRANCH_TOL of the least, the nearest to where the engine put the crotch: the
+    true neck is not monotone along a stem (m's first crotch read the target 39 at +5 and again at +42, past the
+    other arch's shoulder), so the least miss alone can jump to a far solution."""
+    cands = list(cands)
+    if not cands:
+        return at
+    sc = {c: score(c) for c in cands}
+    least = min(sc.values())
+    return min((c for c in cands if sc[c] <= least + BRANCH_TOL), key=lambda c: abs(c - at))
 
 
 def neck_range(P, N, i, h):
@@ -2286,6 +2406,29 @@ def mid_master(reg, new, v, pinned=None):
         ci, i = next((ci, i) for ci, P in enumerate(reg) for i, q in enumerate(P) if q[:2] == (x, y) and q[2] and not q[3])
         n = len(reg[ci])
         h = (i - 1) % n if reg[ci][i - 1][2] is None else (i + 1) % n
+        if is_branch(leave):                                   # 0.89 (W0): a branch at its true neck, as set_necks
+            hb = branch_handle(reg[ci], i, leave)
+            if hb is None:
+                continue
+            tr = branch_neck(reg, ci, i, hb)
+            want = tr * (1 + (v["neck"] - 1) * tm)
+            idx = _branch_curve(M[ci], i, hb)
+            oth = neck_others(M, ci, idx)
+            base = [M[ci][k][:2] for k in idx]
+            cx, cy = base[0]
+
+            def tn_at(yy, base=base, oth=oth, cy=cy):
+                c_ = list(base)
+                c_[0], c_[1] = (c_[0][0], yy), (c_[1][0], c_[1][1] + yy - cy)
+                return true_neck_of(c_, oth)
+            if abs(tn_at(cy) - want) <= MID_MISS:
+                continue
+            best = nearest_best(range(round(cy) - 25, round(cy) + 26), lambda yy: abs(tn_at(yy) - want), cy)
+            dy = best - cy
+            M[ci][i] = (cx, best) + M[ci][i][2:]
+            M[ci][hb] = (M[ci][hb][0], M[ci][hb][1] + dy, None, False)
+            changed = True
+            continue
         segs = []
         for cj, Q in enumerate(M):
             for a, mid, b in segments([_Pt(q) for q in Q]):
@@ -4590,14 +4733,24 @@ def bold_font(reg, stem=STEM, **over):
             kind_ = _LOOPS.tail_kind(reg, R_)
             if not kind_ or max(range(len(cs)), key=lambda k: len(cs[k])) != ci:   # round_tail reads the longest
                 continue
-            if v["f"] < 0 and not _CC0.report(kind_, [cs[ci]], tuple(_CC0.REGIONS[kind_][1]))[0]:
-                continue
-            if g.name == "j":                     # owner round 8: g.ss02 takes its ball from j as the engine read it
-                j_engine = cs[ci]
-            M_ = _LOOPS.master_ball(R_, cs[ci], 1 + (BALL - 1) * v["f"])
-            font[g.name].contours[ci].points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in M_]
-            tails_.append(_LOOPS.round_tail(font, g.name, kind_, master=True).replace(": tail rebuilt", f" ({kind_}'s tail)"))
-            resided.add(g.name)
+            if not (v["f"] < 0 and not _CC0.report(kind_, [cs[ci]], tuple(_CC0.REGIONS[kind_][1]))[0]):
+                if g.name == "j":                 # owner round 8: g.ss02 takes its ball from j as the engine read it
+                    j_engine = cs[ci]
+                M_ = _LOOPS.master_ball(R_, cs[ci], 1 + (BALL - 1) * v["f"])
+                font[g.name].contours[ci].points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in M_]
+                tails_.append(_LOOPS.round_tail(font, g.name, kind_, master=True).replace(": tail rebuilt", f" ({kind_}'s tail)"))
+                resided.add(g.name)
+            if g.name in Y_THIN:
+                # 0.89 (W0): y's thin stroke one width from its crotch to its tail in this master too (loops.y_thin,
+                # the Regular's rule since 0.88 T2), at this master's thin diagonal (diag_target of ladder.THIN_DIAG:
+                # 32.3 at the Light, 49.5 at the Bold). The engine grew the crotch to it but carried the vertex and
+                # the tail's straight by its maps: the Bold's inner straight ran 1.3 off the outer edge's direction
+                # (48.3 at the vertex, 48.2 at its end), so the crotch, the vertex and the straight's end, on one
+                # line in each master, left it half way (audit_axis drift 3.22 at 628.8). After the tail (here, not
+                # before it as in the Regular: solved again on the moved straight the Bold's neck curve fell 37%,
+                # a flat place, from a one-unit change of its 6-unit handle); the straight's end moves at most 2.
+                tails_.append(_LOOPS.y_thin(font, g.name, target=diag_target(LD.THIN_DIAG, v)))
+                resided.add(g.name)
     notes.append(f"tails into a ball: {len(tails_)} ({'; '.join(tails_)})")
     # owner round 5: an S's top bowl keeps its width's share of the bottom bowl's (S_SHAPES). At the Bold the top
     # terminal stayed while the bowls grew: S's top bowl went 0.904 > 0.869 of the bottom's, s's 0.923 > 0.868
