@@ -173,7 +173,7 @@ def audit(reg, name, v, t=1.0):
         on = [q[:2] for P in bbody for q in P if q[2] is not None]
         nodes = [where[q] for e in st["L"] + st["R"] for q in e]
         was, taper = B.slant_measure(st, lambda q: q)
-        want = was + (B.diag_target(st["t"], v) - st["t"])
+        want = was + (B.diag_target(st["t"], vv) - st["t"])     # 0.89 (W56): as bold.bold (a figure's thick diagonal)
         if not all(any(abs(q[0] - o[0]) < 0.75 and abs(q[1] - o[1]) < 0.75 for o in on) for q in nodes):
             row("slanted stroke", round(was, 1), want, None, TOL["diagonal"])
             continue

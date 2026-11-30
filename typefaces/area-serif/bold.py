@@ -153,6 +153,53 @@ def thin_law(v, law):
     return law(v["ftL"]) * (v["stem"] / LIGHT_STEM) ** K_THIN
 
 
+# 0.89 (W56): the Light's thin parts that are not hairlines thin with the hairline, not faster. Run backwards as
+# 1 + (r - 1) ft (ft = 1.72 f), each thin class's Bold ratio r gave it its own exponent towards the Light (k = ln(part
+# ratio) / ln(55 / 78), refs/measure.py on 0.89 W4): serif tip 0.76, H's bar 0.65, E's arms 0.70, t f bars 0.65 to
+# 0.68, A's thin diagonal 0.61, N's thin upright 0.65, where the o's hairline thins at 0.43 (37.0 / 43 at 300). The
+# references' Light side (300 against 400, same instrument, refs/refs.tsv): serif tip Crimson Pro 0.39 / 0.46 (n / H),
+# Noto Serif JP 0.10 / 0.13; H's bar 0.45 / 0.14; E's arms 0.30 to 0.35 / 0.07 to 0.13; t f bars 0.41 / 0.10; A's thin
+# 0.42 / 0.15. Towards the Light a letter's thin part (the serif tip and any end read as one, the bars, arms and level
+# strokes, the thin uprights, the thin diagonals) is the Regular's times (stem / 78) ** LIGHT_THIN_K, the o
+# hairline's own exponent at the Light (0.43: 43 > 37.0 at stem 55): tip 30 > 25.8, H's bar 49 > 42.2, E's arms 46 >
+# 39.6, t f bars 52 > 44.7, A's thin 49 > 42.1. The hairlines themselves (HAIR, HAIR_RATIO) keep the policy, and the
+# Bold side keeps its laws: the change runs only where f < 0. Signs (SIGN, SIGN_K), marks and the comma keep theirs.
+LIGHT_THIN_K = 0.43
+
+
+def letter_thin(v):
+    """True when this glyph's thin parts take the letters' Light law (thin_part): not a sign, a small sign or a mark."""
+    return v.get("sub") not in ("sign", "small sign") and not v.get("mark") and not v.get("hooked")
+
+
+def thin_part(v, r):
+    """A letter's thin part as a ratio of the Regular's, its Bold ratio r: towards the Bold 1 + (r - 1) ft; towards the
+    Light (stem / 78) ** LIGHT_THIN_K; under the Light's stem as thin_law."""
+    return thin_law(v, lambda ft: 1 + (r - 1) * ft if ft >= 0
+                    else (1 + (STEM_REF - REG_STEM) * ft / (LIGHT_THIN * REG_STEM)) ** LIGHT_THIN_K)
+
+
+# 0.89 (W56): a letter whose slanted stroke runs into a tilted ball (Khook Nhookleft Rtail Whook Yhook florin whook yhook:
+# a straight diagonal and a tilted ball in one glyph, a hook curvecheck.hook_regions reads; y's tail is a REGION) keeps the 0.80 Light thins (letter_thin False). On the
+# Light thin law its hook came out of the engine with more curvature faults (Khook 2 > 3, Whook 3 > 5, yhook 1 > 2)
+# and the hooks' evening (loops.even_part) left 1 to 2 of them (hooks-light, W56a); with the diagonals and tips on
+# the old law the evening clears them as before (build/axis087/W56/tools/hooktest.py). Held for W7: the hook's
+# solve on the thicker Light diagonal.
+def hooked_diagonal(contours):
+    body = [P for P in contours if not is_dot(P)]
+    if not body or not any(q[2] is not None for P in body for q in P):
+        return False
+    try:
+        return bool(tilted_balls(body)) and bool(diagonals(body, polys(body)))
+    except Exception:                                          # noqa: BLE001  a reading that fails is no hook
+        return False
+
+
+def tip_of(v):
+    """The serif tip's ratio in this master: the letters' Light law towards the Light (thin_part), v["tip"] otherwise."""
+    return thin_part(v, TIP) if v["f"] < 0 and letter_thin(v) else v["tip"]
+
+
 # ---------------------------------------------------------------- reading the Regular
 
 def _bez(p, t):
@@ -427,9 +474,11 @@ def x_target(t, straight, v):
     if t >= 56 and not straight:
         return t + SUB_ROUND[v.get("sub", "loop")] * THICK["round"] * v["f"]
     if t >= 35:
+        if v["f"] < 0 and letter_thin(v):        # 0.89 (W56): the letters' Light thins (thin_part)
+            return t * thin_part(v, THIN_UPRIGHT)
         return thin_law(v, lambda ft: t * (1 + (THIN_UPRIGHT - 1) * ft))
     if t >= THIN_READ:                           # 0.81: an upright stroke thinner than a hairline (the asterisk's
-        return t * v["tip"]                      # arms, a small figure's hairline) follows the serif tip, as a level
+        return t * tip_of(v)                     # arms, a small figure's hairline) follows the serif tip, as a level
     return None                                  # one under 36 always has (y_target); 0.80 left it to the slack
 
 
@@ -506,6 +555,27 @@ def cap_stem(v):
     return CAP_STEM + THICK["straight"] * v["f"] if v["f"] >= 0 else CAP_STEM * v["stem"] / REG_STEM
 
 
+def eight_spine(contours):
+    """0.89 (W56): 8's spine, the stroke between its two counters, has a straight edge on each (the lower counter's top,
+    the upper's bottom, near parallel, 74 across in the Regular). The engine read it as a thick level thing that is
+    no stroke and left it to the counters' knots, so it thinned as the weight rose: 84 / 74 / 57 at 300 / 400 / 800,
+    where the references' grows with the stem (k 0.93 / 0.95 at 300, 0.83 / 0.99 at 800: Crimson Pro, Noto Serif JP,
+    the middle run at the centre; build/axis087/W56/tools/figrefs.py). Returns the spine hints [(upper node, lower
+    node)], each edge's two ends paired by side, or []: spine() moves each pair apart along the stroke's normal by
+    the figures' law (its share of the capital stem, as fig_flat)."""
+    edges = []
+    for P in contours[1:]:
+        n = len(P)
+        for i, q in enumerate(P):
+            j = (i + 1) % n
+            if q[2] is not None and P[j][2] == "line" and abs(P[j][0] - q[0]) >= 30 and abs(P[j][1] - q[1]) < abs(P[j][0] - q[0]):
+                edges.append(tuple(sorted((q[:2], P[j][:2]))))
+    if len(edges) != 2:
+        return []
+    lo, up = sorted(edges, key=lambda e: e[0][1] + e[1][1])
+    return [(up[0], lo[0]), (up[1], lo[1])]
+
+
 def fig_flat(t, v):
     """Owner round 8 (0.82), item 12: a figure's flat stroke (2's base, 5's and 7's top bars, 73 in the Regular, 0.85
     of the capital stem: balance.fig_flats) keeps that share of the master's capital stem: 51.5 / 73 / 95 / 125.6 at
@@ -561,7 +631,7 @@ def y_target(t, straight, v):
     if v.get("fig") and straight and 64 <= t <= 130:
         return fig_flat(t, v)
     if t <= 36:
-        return t * (sign_ratio(v) if v.get("sub") == "small sign" and t >= THIN_READ else v["tip"])
+        return t * (sign_ratio(v) if v.get("sub") == "small sign" and t >= THIN_READ else tip_of(v))
     if t >= 64:                                  # a thick level stroke: only a curved one (the top of g's loop,
         return None if straight or t > 130 else t * (v["stem"] / REG_STEM if v["f"] < 0 else 1 + (LEVEL_THICK - 1) * v["f"])   # Q's tail); bold() lets through
         #                                          only those between two facing extremes
@@ -570,6 +640,8 @@ def y_target(t, straight, v):
     if v.get("sub") == "small sign" and THIN_READ <= t <= 130:
         return t * sign_ratio(v)
     table = BAR if straight else HAIR
+    if straight and v["f"] < 0 and letter_thin(v):   # 0.89 (W56): a letter's bar, arm or level stroke towards the
+        return t * thin_part(v, table[t] / t if t in table else LEVEL)   # Light: thin_part (the hairlines keep theirs)
     if t in table:
         return thin_law(v, lambda ft: t + (table[t] - t) * ft)
     return thin_law(v, lambda ft: t * (1 + ((LEVEL if straight else HAIR_RATIO) - 1) * ft))
@@ -613,8 +685,15 @@ def diag_target(t, v):
         # (✓'s 66-unit stroke was read as a letter's thick diagonal, which loses a fixed 22 units: 0.666 of 400 at
         # 300; ⌦ and ⌫ 0.606, against the stem's 0.705)
         return t * (1 + (SIGN - 1) * f)
+    if t >= 64 and v.get("fig"):
+        # 0.89 (W56): a figure's thick diagonal (7's: 68, 0.79 of the capital stem, the owner's) keeps that share of
+        # the master's capital stem, as its flat strokes do (fig_flat): 48.0 / 68 / 117.2 at 300 / 400 / 800. As a
+        # capital's diagonal it gained 60 a unit of f (127.6 at 800, 0.86 of the stem) and lost 22 at 300 (45.9)
+        return t * cap_stem(v) / CAP_STEM
     if t >= 64:
         return t + (DIAG["thick_lc"] if t < 80 else DIAG["thick_cap"]) * f
+    if f < 0 and letter_thin(v):                 # 0.89 (W56): a letter's thin diagonal towards the Light (thin_part)
+        return t * thin_part(v, DIAG["thin_lc"] if t < 44 else DIAG["thin_cap"])
     return thin_law(v, lambda ft: t * (1 + ((DIAG["thin_lc"] if t < 44 else DIAG["thin_cap"]) - 1) * ft))
 
 
@@ -1947,7 +2026,7 @@ def spine(contours, up, low, v, t=None):
     if d[0] * nrm[0] + d[1] * nrm[1] < 0:
         nrm = (-nrm[0], -nrm[1])
     across = d[0] * nrm[0] + d[1] * nrm[1]
-    gain = SPINE * v["f"] if across >= 64 else (across * (DIAG["thin_lc"] - 1) * v["ft"] if v["stem"] >= LIGHT_STEM else
+    gain = across * (cap_stem(v) / CAP_STEM - 1) if across >= 64 and v.get("fig") else SPINE * v["f"] if across >= 64 else (across * (DIAG["thin_lc"] - 1) * v["ft"] if v["stem"] >= LIGHT_STEM else
                                                  thin_law(v, lambda ft: across * (1 + (DIAG["thin_lc"] - 1) * ft)) - across)
     if v.get("sub") == "small sign":                           # 0.81: SIGN_K, as every other part of such a sign
         gain = abs(across) * (sign_ratio(v) - 1)
@@ -2515,8 +2594,8 @@ HINTS = {
     # s: its barbs (34 at the cut, the inside edge slanting, so the scan reads no stroke there) grow as C's, S's and
     # G's barbs do, by the thin upright rule (owner round 4: they grew 1.05 and 1.21 where the references' grow 1.27
     # to 1.53; with the turns on the round strokes' ratio the s's top-right quarter holds its share within 0.02)
-    "s": {"sub": "turn", "x": [(370, 404, lambda v: thin_law(v, lambda ft: 34 * (1 + (THIN_UPRIGHT - 1) * ft)), "barb"),
-                               (47, 81, lambda v: thin_law(v, lambda ft: 34 * (1 + (THIN_UPRIGHT - 1) * ft)), "barb")]},
+    "s": {"sub": "turn", "x": [(370, 404, lambda v: 34 * thin_part(v, THIN_UPRIGHT), "barb"),     # 0.89 (W56): the
+                               (47, 81, lambda v: 34 * thin_part(v, THIN_UPRIGHT), "barb")]},    # Light's thin law
 }
 # owner round 8 (0.82): the summation is a capital (Esh's drawing), not a sign of plain strokes: its diagonals take the
 # capitals' laws (Z, A) and its two bars E's arms' (LEVEL, read as straight: their inner edges are curves into the
@@ -2554,7 +2633,8 @@ _UNUSED = {}                        # glyph: {"x": [(a, b, target or None, kind)
 def bold(contours, width, v, name="", hints=None):
     """One glyph. contours: [[(x, y, type, smooth)]]. Returns (contours, width, report)."""
     hints = hints or HINTS.get(name, {})
-    v = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in FIGURES, fence=bool(hints.get("fence")),
+    v = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in FIGURES, fence=bool(hints.get("fence")), mark=bool(hints.get("mark")),
+             hooked=bool(hints.get("hooked")),
              stemlike=(cap_stem(v) / CAP_STEM if name[:1].isupper() else v["stem"] / REG_STEM) if hints.get("stemlike") else None)
     body = [P for P in contours if not is_dot(P)]
     nodes = [q for P in body for q in P if q[2] is not None]
@@ -2639,7 +2719,7 @@ def bold(contours, width, v, name="", hints=None):
     for o, lo, hi in caps:
         t = hi - lo
         if o == 1 and (lo, hi) not in ys and t <= 36:
-            extra_y.append((lo, hi, t * v["tip"], "end"))
+            extra_y.append((lo, hi, t * tip_of(v), "end"))
     mark = mark_like = bool(hints.get("mark"))                 # a mark is too small for the ball and facing readers
     bl = [] if mark else balls(body, tilted=v.get("sub") not in ("sign", "small sign"))   # axis round: a letter's ball
     ball_knots = {k for ax, lo, hi, o, lo2, hi2 in bl for k in ((lo, hi) if ax == 1 else (lo2, hi2))}
@@ -3973,6 +4053,13 @@ def glyph_bold(g, v, own=True):
         if g.name in FENCES:                                   # 0.89 (W4): the fences' strokes on the sign law, their
             ys_ = [q[1] for P in c for q in P]                 # top and bottom held
             hints = dict(hints, fence=True, ypin=[min(ys_), max(ys_)])
+    import curvecheck as _CCg                                  # 0.89 (W56): a hook curvecheck.hook_regions reads (its
+    if v["f"] < 0 and not mark and g.name not in _CCg.REGIONS and hooked_diagonal(c):   # tails, REGIONS, are not hooks)
+        hints = dict(hints if hints is not None else HINTS.get(g.name, {}), hooked=True)
+    if g.name == "eight":                                      # 0.89 (W56): 8's spine on the figures' law
+        sp_ = eight_spine(c)
+        if sp_:
+            hints = dict(HINTS.get(g.name, {}), spine=sp_)
     if g.name in GLOTTALS:                                     # 0.89 (W4): the glottal stops' strokes with the letters
         hints = dict(HINTS.get(g.name, {}), stemlike=True)
         hk = glottal_hook(c)
@@ -4095,9 +4182,19 @@ def side_change(name, v, r0, r1, b0, b1, width):
     """(left change, right change, advance or None) for a glyph whose Regular zone edges are r0, r1 (advance `width`)
     and whose master zone edges are b0, b1. The advance is given only where the rule above holds it at the Regular's."""
     dl, dr = bearing_change(name, v)
-    if v["f"] == 0 or _measured(name, v):
+    if v["f"] == 0:
         return dl, dr, None
     gain = (b1 - b0) - (r1 - r0)
+    if _measured(name, v):
+        # 0.89 (W56): a proportional figure's advance never runs against the axis either. Its measured sides (the
+        # references' own Light and Bold, light_bearings.json / bold_bearings.json) can open more than its ink loses:
+        # 2 at the Light, +4.9 / +7.9 against ink -12, came out 584 against the Regular's 583. There both sides
+        # take that share of their change which leaves the Regular's advance (the measured proportion between them kept)
+        ch = name if len(name) == 1 else _CHARS.get(name)
+        if ch and ch.isdigit() and dl + dr and ((v["f"] > 0 and gain + dl + dr < 0) or (v["f"] < 0 and gain + dl + dr > 0)):
+            k = -gain / (dl + dr)
+            return dl * k, dr * k, None
+        return dl, dr, None
     if (v["f"] > 0 and gain + dl + dr < 0) or (v["f"] < 0 and gain + dl + dr > 0):
         return -gain / 2, -gain / 2, width
     return dl, dr, None
@@ -4222,7 +4319,7 @@ def check_light_bearings(reg, light, stem=LIGHT_STEM):
             continue
         r0, r1 = _zone_edges(glyph_contours(g), g.name)
         b0, b1 = _zone_edges(glyph_contours(light[g.name]), g.name)
-        dl, dr = bearing_change(g.name, v)
+        dl, dr, _held = side_change(g.name, v, r0, r1, b0, b1, g.width)   # 0.89 (W56): as the engine sets them
         for side, want, got in (("left", r0 + dl, b0), ("right", g.width - r1 + dr, light[g.name].width - b1)):
             if abs(want - got) > 0.5 + 1e-6:
                 bad.append((g.name, side, round(want, 1), round(got, 1)))
@@ -4754,7 +4851,11 @@ def overlap_masters(reg, font, maps, v, reports, notes):
         my = lambda y: _interp(Y, y - oy) + oy if Y else y     # noqa: E731
         strokes = [[(q.x, q.y, q.type, q.smooth) for q in c.points] for c in og.contours[nl:]]
         lt_ = [[(x + ox, y + oy, t, s_) for x, y, t, s_ in P] for P in bl]
-        mover = (lambda P_: middle_tilde(P_, mx, my, v)) if name.endswith("middletilde") else (lambda P_: OVERLAP.move_stroke(P_, mx, my, v))
+        import unicodedata as _ud1                             # 0.89 (W56): a struck sign's or mark's strokes keep
+        un_ = next((reg[n_].unicodes for n_ in (name, name.split(".")[0]) if n_ in reg and reg[n_].unicodes), None)
+        cat_ = _ud1.category(chr(un_[0]))[:1] if un_ else "L"   # the
+        vs_ = v if cat_ in ("L", "N") else dict(v, sub="sign")    # old laws (letter_thin); a letter's bars thin_part
+        mover = (lambda P_: middle_tilde(P_, mx, my, v)) if name.endswith("middletilde") else (lambda P_: OVERLAP.move_stroke(P_, mx, my, vs_))
         st_, inset_ = OVERLAP.inset_ends(lt_, [mover(P) for P in strokes])   # 0.81: no side on
         if inset_:                                                                                    # the letter's edge
             notes.append(f"{name}: stroke end drawn back off the letter's edge {inset_}")
@@ -5532,6 +5633,9 @@ def bold_font(reg, stem=STEM, **over):
         big = cat in ("Lu", "Lt", "Nd") or g.name[:1].isupper()
         st_, hr_ = (CAP_STEM, CAP_HAIR) if big else (REG_STEM, LC_HAIR)
         laws = [(st_, stem / REG_STEM), (hr_, thin_law(v, lambda ft: 1 + (HAIR_RATIO - 1) * ft)), (30, v["tip"])]
+        # (0.89, W56: the ladder keeps the serif tip's own law as a floor. Its tip on tip_of (x0.861 at the Light)
+        # retuned the handles of 6's and 9's terminals (8, 14 units), g.ss02's tail (26), S, q, ghook: shapes, not
+        # thin parts; a floor under the engine's thicker thins holds them as before)
         # 0.81 (close): the places move (white._taper_places) towards the Light only; towards the Bold they moved the
         # quotes' nodes on the Bold master alone, and between it and the quotes' mid master the tail dipped
         # (quotedblleft 40.8 > 35.3 at 675)
@@ -5567,10 +5671,10 @@ def bold_font(reg, stem=STEM, **over):
     notes.append(f"slanted stems: {len(slanted)} glyphs ({'; '.join(slanted)})")
     # 0.81 (integration): a glyph whose outline a later rule changed (arm crotches, necks, tapers) takes its sides
     # again, as the engine set them: the Regular's plus the measured change (S's left side was 1.1 off in the Light)
-    for name in sorted(resided):
+    def _reside(name):
         g = reg[name]
         if not g.width or g.components:
-            continue
+            return
         r0, r1 = _zone_edges(glyph_contours(g), name)
         cs = glyph_contours(font[name])
         b0, b1 = _zone_edges(cs, name)
@@ -5583,6 +5687,8 @@ def bold_font(reg, stem=STEM, **over):
             for an in font[name].anchors:
                 an.x += shift
         font[name].width = held or round(b1 + shift + (g.width - r1) + dr)
+    for name in sorted(resided):
+        _reside(name)
     ink_moved = {}
     for g in reg:                                              # owner round 8: a composite on a Z whose bar ends
         if g.components and not g.contours and g.name in font:  # moved takes its letter's advance again, as the
@@ -6144,6 +6250,13 @@ def bold_font(reg, stem=STEM, **over):
         sv_ = _SYM.seven_end(reg, font, nm_)                   # 0.84 (pass 4, item 5): the 7's bar end in the masters
         if sv_:
             notes.append(sv_)
+        if sv_ and " > " in sv_ and _measured(nm_, v):
+            # 0.89 (W56): the end cut back after the sides were set (the Light's corner at 536 > 522): a glyph whose
+            # sides are measured (7: light_bearings.json) takes them again on the cut outline, as every outline a
+            # later rule changes does (_reside). The Light 7 was 566 against the Regular's 562 (right side 44 for 27 + 11.6)
+            w0_ = font[nm_].width
+            _reside(nm_)
+            notes.append(f"{nm_}: sides again after its end, advance {w0_} > {font[nm_].width}")
     # owner round 8 (0.82, item 16): (C) (R) (P) take one ring (circled.py): the Regular's outer outline, the counter
     # at this master's side and top (the references' upright stress, side their share of the stem, top 0.87 of it),
     # and this master's C, R or P scaled and weighted as the references' letter in a ring. Their ring had the opposite
@@ -6162,6 +6275,29 @@ def bold_font(reg, stem=STEM, **over):
     # the bar missed each other by up to 24 units at 300 and 41 at 800
     import dollar as _DOL                       # 0.84 (Regular pass 5, item 2): $ is this master's S with round ends
     notes += _DOL.master(reg, font, layer if v["f"] > 0 else None, tm_a)   # and the bar (the mid layer at tm_a)
+    # 0.89 (W56): the slashed zero is the Regular's construction (alternates.slashed_zero: the zero and a stroke of its
+    # own top hairline from corner to corner of the counter, cut at the oval's outside) run again on this master's zero.
+    # The engine read the drawn zero.zero as a slanted stroke between two half counters and pushed its right side out:
+    # at 800 its ink 625 wide against the zero's 564 (advance 737 against 677), wider than the tabular 612 it stands in
+    # (zero.tf.zero), and the slash (61) against a counter 60 wider than the zero's. Kept only on the Regular's point
+    # structure (types point for point); otherwise the engine's reading stays and the note says so
+    if "zero.zero" in font and "zero" in font and "zero.zero" in reg:
+        import alternates as _ALT
+        types_ = [[p.type for p in c.points] for c in reg["zero.zero"].contours]
+        was_ = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in font["zero.zero"].contours]
+        w_was = font["zero.zero"].width
+        msg_ = _ALT.slashed_zero(font)
+        if [[p.type for p in c.points] for c in font["zero.zero"].contours] != types_:
+            g_ = font["zero.zero"]
+            g_.clearContours()
+            for P in was_:
+                c_ = Contour()
+                c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in P]
+                g_.contours.append(c_)
+            g_.width = w_was
+            notes.append(f"zero.zero: the construction's points are not the Regular's; the engine's reading kept")
+        else:
+            notes.append(f"zero.zero: the slashed zero on this master's zero ({msg_}), advance {w_was} > {font['zero.zero'].width}")
     # 0.79: an f ligature's sides are its letters' (0.78: every one 4 wider on the left than f, ff 22 on the right)
     def _sides(f_, n):
         xs = [q.x for c in f_[n].contours for q in c.points]
