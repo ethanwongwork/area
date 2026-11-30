@@ -108,7 +108,7 @@ def _question_law(reg, font):
     return b1 / b0, t1 / t0
 
 
-def glottal_small(reg, font, name="glottalstopsmall"):
+def glottal_small(reg, font, name="glottalstopsmall", v=None):
     """ɂ: its hook's lower stroke (into the stem) keeps the Regular's thickness times ?'s law for the same stroke (? is the same drawing at another size: its strokes grow 1.04 and 1.07 at the Bold,
     0.96 and 0.98 at the Light). Read upright where the counter's floor (a level line on the stem's right edge) and its
     ceiling (the level node under the top) are; the outer edges stay the engine's, the counter's floor and ceiling
@@ -116,6 +116,11 @@ def glottal_small(reg, font, name="glottalstopsmall"):
     if name not in reg or name not in font or "question" not in font:
         return None
     lb, lt = _question_law(reg, font)
+    if v is not None and v["f"] > 0:                    # 0.89 (W4): with the letters, as the other glottal stops'
+        lb = v["neck"]                                  # roots (bold.GLOTTALS): a branch's neck (bold.NECK), not ?'s.
+    else:                                               # Towards the Light ?'s law stays (0.97): the neck law's 0.86
+        v = None                                        # drew the floor down and the bowl's side read 0.59 of the
+        #                                                 Regular's across itself at 300 (audit_rays, W4a): held
 
     def read(g):
         P = g.contours[0].points
@@ -153,8 +158,22 @@ def glottal_small(reg, font, name="glottalstopsmall"):
             return round(dc * (1 - (yc - q.y) / 20))
         return 0
     _rigid(P, delta)
-    return (f"{name}: lower stroke {tb1:.0f} > {tb0 * lb:.0f}, upper {tt1:.0f} kept (law {tt0 * lt:.0f}) "
-            f"(Regular {tb0:.0f}, {tt0:.0f}; ?'s law {lb:.3f}, {lt:.3f})")
+    if v is not None:                                   # 0.89 (W4): the floor's curve from the bowl's side keeps its
+        RP = reg[name].contours[0].points               # far handle at the Regular's share of its height over the
+        n_ = len(P)                                     # floor (the neck law's larger move left it under the floor at
+        for i, q in enumerate(P):                       # the Bold: an inflection in the instances near 800)
+            if not q.type or q.type == "line" or abs(q.y - (yf + db)) > 1 or P[i - 1].type:
+                continue
+            h_, a_ = (i - 2) % n_, (i - 3) % n_          # the curve's first handle and its start node
+            if P[h_].type or not P[a_].type or RP[a_].y == RP[i].y:
+                continue
+            share = (RP[h_].y - RP[i].y) / (RP[a_].y - RP[i].y)
+            P[h_].y = round(q.y + share * (P[a_].y - q.y))
+    # (0.89, W4: the floor's handles fade, so the stroke at the reading's place gains less than the floor, 111 for the
+    # neck law's 122 at the Bold; a second pass on what it still lacks turned the curve from (307, 323) back: one pass)
+    l2 = read(font[name])[0]
+    return (f"{name}: lower stroke {tb1:.0f} > {l2[1] - l2[0]:.0f} (law {tb0 * lb:.0f}), upper {tt1:.0f} kept (law {tt0 * lt:.0f}) "
+            f"(Regular {tb0:.0f}, {tt0:.0f}; {'the neck law' if v is not None else '?' + chr(39) + 's law'} {lb:.3f}, ?'s {lt:.3f})")
 
 
 def oe_joined(reg, font, v, name="oe"):

@@ -397,6 +397,12 @@ def thick_gain(t, straight, v):
 def x_target(t, straight, v):
     if t > 130:
         return None
+    if v.get("fence") and THIN_READ <= t < 130:  # 0.89 (W4): FENCES' upright strokes, the signs' law (SIGN_K)
+        return t * sign_ratio(v)
+    if v.get("stemlike") and 35 <= t < 64 and (straight or v["f"] >= 0):   # 0.89 (W4): GLOTTALS' stem and bowl,
+        return t * v["stemlike"]                 # in proportion to the stem (towards the Light the bowl's side keeps
+        #                                          the thin law: in proportion its tilted side thinned to 0.55 of the
+        #                                          Regular's across itself at (321, 373) on ɂ, audit_rays' light rule)
     if v.get("sub") == "small sign" and THIN_READ <= t < 130:   # 0.81: SIGN_K
         return t * sign_ratio(v)
     if v.get("sub") == "sign":
@@ -449,6 +455,46 @@ FREE_OF_ZONES = ("trademark", "servicemark")
 
 def sign_ratio(v):
     return (v["stem"] / REG_STEM) ** SIGN_K
+
+
+# 0.89 (W4): the fences ( ) [ ] { }: their upright strokes (73, the parentheses' 83) took the letters' rules (the
+# upright signs' 1.77, the parentheses' stem gain 62: x1.75): k 0.92 to 0.97 against n's stem, where the references'
+# fences run k 0.69 to 0.89 (build/axis087/W4/refs-strokes.txt: brackets Crimson Pro 0.83 / 0.88, Noto Serif JP 0.85 /
+# 0.89; parentheses 0.82 / 0.87, 0.72 / 0.78; level scan at the middle, 300 / 800) and [ ] read 7.6 % darker than the
+# lowercase at 800. They take the signs' law (SIGN_K 0.77, as ! and the daggers): x1.569 at the Bold, x0.764 at the
+# Light. The brackets' arms stay on the minus's law (SIGN), and each fence keeps its top and bottom (the brackets'
+# bottom ran 21 under the parentheses' at the Bold, 12 over at the Light)
+FENCES = ("parenleft", "parenright", "bracketleft", "bracketright", "braceleft", "braceright")
+# 0.89 (W4): the glottal stops ʔ ʕ ɂ Ɂ are ? drawn as a letter (charset.GLOTTALS): their stem and the hook's side, 45 to
+# 50 across, read as thin uprights (1.32 at the Bold, 0.80 at the Light) while their letter neighbours' stems grow
+# 1.795 / 0.705: ink x1.23 to x1.34 against the lowercase's x1.46 colour. Their stem and side grow as the stem of
+# their case does (in proportion: stem / 78, the capital's cap_stem / 86); the ball and the foot serif keep the
+# letters' ball and tip laws; the hook's root (where its curve leaves the stem) a branch's neck, NECK, as n's arch
+# (tried in the stem's proportion: x1.82 at the Bold dropped the crotch into a wedge down the stem; withdrawn)
+GLOTTALS = ("glottalstop", "glottalstopreversed", "Glottalstopsmall", "glottalstopsmall")
+
+
+def glottal_hook(contours):
+    """A glottal stop's hook root, (crotch y, floor y): the top of the stem's straight edge on the hook's side (an
+    upright line over 100 long whose top is under the floor) and the counter's floor (a level line 5 to 60 long on
+    the stem's other edge). The engine read no stroke between them (its two edges are a node each), so the root
+    thinned towards the Bold (100 > 89 at the middle) and thickened towards the Light (> 105)."""
+    P = contours[0]
+    n = len(P)
+    on = [i for i in range(n) if P[i][2] is not None]
+    floor = next((P[i][1] for k, i in enumerate(on) if P[i][2] == "line" and P[on[k - 1]][1] == P[i][1]
+                  and 5 < abs(P[on[k - 1]][0] - P[i][0]) < 60 and P[i][1] > 100), None)
+    if floor is None:
+        return None
+    tops = []
+    for k, i in enumerate(on):
+        j = on[(k + 1) % len(on)]
+        a, b = P[i], P[j]
+        if P[j][2] == "line" and a[0] == b[0] and abs(a[1] - b[1]) > 100:
+            top = max(a[1], b[1])
+            if 100 < top < floor:
+                tops.append(top)
+    return (max(tops), floor) if tops else None
 
 
 FIGURES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
@@ -2508,7 +2554,8 @@ _UNUSED = {}                        # glyph: {"x": [(a, b, target or None, kind)
 def bold(contours, width, v, name="", hints=None):
     """One glyph. contours: [[(x, y, type, smooth)]]. Returns (contours, width, report)."""
     hints = hints or HINTS.get(name, {})
-    v = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in FIGURES)
+    v = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in FIGURES, fence=bool(hints.get("fence")),
+             stemlike=(cap_stem(v) / CAP_STEM if name[:1].isupper() else v["stem"] / REG_STEM) if hints.get("stemlike") else None)
     body = [P for P in contours if not is_dot(P)]
     nodes = [q for P in body for q in P if q[2] is not None]
     if not nodes:                                              # dots only (period, colon, dieresis): each grows about
@@ -3584,7 +3631,7 @@ def _max_circle(contours):
     return 2 * float(ndimage.distance_transform_edt(ink).max()) / 4
 
 
-def mark_law(contours, width, kind, v, below=False):
+def mark_law(contours, width, kind, v, below=False, box=None):
     """mark_master, its thick law solved on the outline: the places are set at nodes, the thickest place of a wedge or
     a mitred arm lies between them (the acute's head 1.31 for 1.39, the circumflex's apex 1.30), so the law's thick
     ratio given to the nodes is raised (or lowered) until the largest circle inside the mark grows by the law
@@ -3594,7 +3641,7 @@ def mark_law(contours, width, kind, v, below=False):
     eff = rT
     best = None
     for _ in range(4):
-        got = mark_master(contours, width, kind, v, below, eff)
+        got = mark_master(contours, width, kind, v, below, eff, box)
         r = _max_circle(got[0]) / m0
         if best is None or abs(r - rT) < abs(best[1] - rT):
             best = (got, r)
@@ -3606,7 +3653,7 @@ def mark_law(contours, width, kind, v, below=False):
     return got
 
 
-def mark_master(contours, width, kind, v, below=False, rT_over=None):
+def mark_master(contours, width, kind, v, below=False, rT_over=None, box=None):
     """0.89 (W3): a mark of MARK_LAW_KINDS in this master (the law above). Its kind's measured box (MARK), from its foot
     (its top when it hangs below), about its middle; each node moved along its normal by half of what its place
     across the stroke must gain (the Regular's thickness there times the law, less what the box's stretch gave it);
@@ -3630,6 +3677,8 @@ def mark_master(contours, width, kind, v, below=False, rT_over=None):
     cx, base = (x0 + x1) / 2, (y1 if below else y0)
     bar = (y1 - y0) <= 1.25 * hi                               # its height is its stroke (the macron): no height box
     W_, H_ = (x1 - x0) * rw, (y1 - y0) * rh
+    if box:                                                    # 0.89 (W4): a box given (Ɫ ɫ's middle tilde: its ends
+        W_ = box[0]                                            # ride its letter's map)
     pl0 = polys(contours, 2)
     left = _ink_left(contours, pl0)
     foot = [(ci, [i for i, q in enumerate(P) if q[2] is not None and q[1] == base]) for ci, P in enumerate(contours)]
@@ -3921,6 +3970,14 @@ def glyph_bold(g, v, own=True):
             return ac
     if not mark and cat[:1] in ("P", "S") and g.name not in HINTS:
         hints = {"sub": "small sign" if g.name in SMALL_SIGNS else "sign"}   # punctuation and symbols: a sign's strokes
+        if g.name in FENCES:                                   # 0.89 (W4): the fences' strokes on the sign law, their
+            ys_ = [q[1] for P in c for q in P]                 # top and bottom held
+            hints = dict(hints, fence=True, ypin=[min(ys_), max(ys_)])
+    if g.name in GLOTTALS:                                     # 0.89 (W4): the glottal stops' strokes with the letters
+        hints = dict(HINTS.get(g.name, {}), stemlike=True)
+        hk = glottal_hook(c)
+        if hk:                                                 # the hook's lower stroke where it leaves the stem
+            hints["y"] = list(hints.get("y", [])) + [(hk[0], hk[1], lambda v_, t_=hk[1] - hk[0]: t_ * v_["neck"], "hook's root")]   # a branch's neck (NECK), as n's
     out, w, rep = bold(c, g.width, v, g.name, hints)
     folded = lambda r: any(row[5] == "turned over" for row in r.get("x", []) + r.get("y", []))   # noqa: E731
     if folded(rep) and mark and mark_kind(g.name):
@@ -4210,6 +4267,29 @@ def _similar(base, P, tol, any_turn=False):
 SMALL = {f + s_: f for f in ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
          for s_ in ("superior", "inferior")}
 SMALL.update(ordfeminine="a", ordmasculine="o")
+# 0.89 (W4): a small glyph's strokes grow on one exponent of its base's: part(w) / part(400) = (base part(w) / base
+# part(400)) ** SMALL_E. SMALL_E: the references' superior one's stem against their figure one's at 300 and 800 (level
+# runs at 0.45 of the height; build/axis087/W4/refsmall.txt): Crimson Pro 0.802 / 0.877, Noto Serif JP 0.695 / 0.768,
+# mean 0.786 (Crimson Pro's superior zero's hairline against its zero's, 0.730 / 0.807, within it). Until W4 every
+# point moved by its base's move x SUP_SCALE: the stem took 0.54 of the figure's gain on a stem already 1.55 of the
+# scaled figure's (charset.SUP_STEM_FIG 72 = 0.54 x 86 + 25.6): exponent 0.62 / 0.65, a weight light at 700 to 800.
+SMALL_E = 0.786
+
+
+def small_gain(base_name, v):
+    """The factor on SUP_SCALE x the base's moves that puts a small glyph's stem on SMALL_E: A (r ** SMALL_E - 1) /
+    (r - 1), r the base's stem ratio in this master (cap_stem for a figure, the stem for ª º's a and o), A the small
+    stem over the scaled base stem, the weight it carries for its size (72 / (0.54 x 86) for the figures, (0.54 x 78 +
+    2 SUP_BOLD) / (0.54 x 78) for ª º). The hairline carries the same share (charset.small_box_moves: FIG_HAIR /
+    FIG_STEM of the stem), so one factor puts it within 1 % of its own law."""
+    import charset as CS
+    if base_name in FIGURES:
+        A, r = CS.SUP_STEM_FIG / (CS.SUP_SCALE * CS.FIG_STEM), cap_stem(v) / CAP_STEM
+    else:
+        A, r = (CS.SUP_SCALE * REG_STEM + 2 * CS.SUP_BOLD) / (CS.SUP_SCALE * REG_STEM), v["stem"] / REG_STEM
+    if abs(r - 1) < 1e-9:
+        return A * SMALL_E
+    return A * (r ** SMALL_E - 1) / (r - 1)
 
 
 def _match(B_, P, scale, far=20.0, skip=20.0, narrow=(1.0, 1.0)):
@@ -4320,7 +4400,8 @@ def kin_parts(reg, g, out, rep, v):
                     idx = rot
             if idx is None or len(BR) != len(BB):
                 return out, rep
-            mv = [None if j is None else ((BB[j][0] - BR[j][0]) * CHARSET.SUP_SCALE, (BB[j][1] - BR[j][1]) * CHARSET.SUP_SCALE)
+            k_ = CHARSET.SUP_SCALE * small_gain(base_name, v)  # 0.89 (W4): on SMALL_E
+            mv = [None if j is None else ((BB[j][0] - BR[j][0]) * k_, (BB[j][1] - BR[j][1]) * k_)
                   for j in idx]
             for i in range(len(mv)):                           # a point the figure has not: its neighbours' move
                 if mv[i] is None:
@@ -4328,7 +4409,7 @@ def kin_parts(reg, g, out, rep, v):
                     b_ = next(mv[(i + d) % len(mv)] for d in range(1, len(mv)) if mv[(i + d) % len(mv)] is not None)
                     mv[i] = ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2)
             new.append([(round(q[0] + dx), round(q[1] + dy), q[2], q[3]) for q, (dx, dy) in zip(P, mv)])
-        rep = dict(rep, kin=[f"{base_name}'s move x {CHARSET.SUP_SCALE}"])
+        rep = dict(rep, kin=[f"{base_name}'s move x {CHARSET.SUP_SCALE} x {small_gain(base_name, v):.3f} (SMALL_E)"])
         rep.pop("fallback", None)
         return new, rep
     if not g.contours or g.name in KIN:
@@ -4623,6 +4704,25 @@ def settle_turns(R, N, group, integral):
     return N
 
 
+def middle_tilde(P, mx, my, v):
+    """0.89 (W4): Ɫ ɫ's middle tilde in this master. It is the tilde mark's construction (two cut ends, a wave between;
+    tildecomb 322 x 110, ɫ's 311 x 112), so it grows by the marks' law (mark_law: its thickest place (stem / 78) **
+    MARK_E, its thinnest the hairline law, the tilde's measured height MARK["tilde"]); its two ends ride the letter's
+    node map as a struck stroke's do (overlap.move_stroke), and its middle sits where the map puts the Regular's. It
+    went through move_stroke, which reads a stroke's weight across its long straight sides: the wave has none, its
+    box height (73 to 116) was read as a stroke over 64 and kept: the tilde stayed the Regular's at every weight."""
+    xs = [q[0] for q in P if q[2] is not None]
+    ys = [q[1] for q in P if q[2] is not None]
+    x0, x1, cy = min(xs), max(xs), (min(ys) + max(ys)) / 2
+    W_ = mx(x1) - mx(x0)
+    got = mark_law([P], 0, "tilde", v, box=(W_, None))[0][0]
+    gx = [q[0] for q in got if q[2] is not None]
+    gy = [q[1] for q in got if q[2] is not None]
+    dx = round((mx(x0) + mx(x1)) / 2 - (min(gx) + max(gx)) / 2)
+    dy = round(my(cy) - (min(gy) + max(gy)) / 2)
+    return [(x + dx, y + dy, t, s_) for x, y, t, s_ in got]
+
+
 def overlap_masters(reg, font, maps, v, reports, notes):
     """0.81: every struck glyph (overlap.py) in this master: the master's own letter, point for point, at the
     Regular's offset, and each stroke moved by overlap.move_stroke on the letter's node map. Writes the default
@@ -4654,7 +4754,8 @@ def overlap_masters(reg, font, maps, v, reports, notes):
         my = lambda y: _interp(Y, y - oy) + oy if Y else y     # noqa: E731
         strokes = [[(q.x, q.y, q.type, q.smooth) for q in c.points] for c in og.contours[nl:]]
         lt_ = [[(x + ox, y + oy, t, s_) for x, y, t, s_ in P] for P in bl]
-        st_, inset_ = OVERLAP.inset_ends(lt_, [OVERLAP.move_stroke(P, mx, my, v) for P in strokes])   # 0.81: no side on
+        mover = (lambda P_: middle_tilde(P_, mx, my, v)) if name.endswith("middletilde") else (lambda P_: OVERLAP.move_stroke(P_, mx, my, v))
+        st_, inset_ = OVERLAP.inset_ends(lt_, [mover(P) for P in strokes])   # 0.81: no side on
         if inset_:                                                                                    # the letter's edge
             notes.append(f"{name}: stroke end drawn back off the letter's edge {inset_}")
         new = lt_ + st_
@@ -4911,8 +5012,16 @@ def bold_font(reg, stem=STEM, **over):
             import axis_exact as _X                            # as far as no curve gains a turn the Regular's
             eng_ = out                                         # reach would not give it (halved back towards 1)
 
+            # 0.89 (W4): a white between arms is held by the counters' law only where it is a counter: narrower than
+            # twice the letters' least (white.Law.narrow), or between a star's arms (arms.REACH: the asterisk's
+            # petals, 66 apart, meet at one junction). A wider white is the sign's layout (the daggers' 116 between
+            # ball and crossing): it keeps no less than the letters' least white (law.floor), so the arms take the
+            # sign law (the daggers' f 1.26 > 1.569 at the Bold, their white 116 > 84 against a floor of 31)
+            def _white(w0, name_=g.name):
+                return law.least(w0) if law.narrow(w0) or name_ in ARMS.REACH else min(w0, law.floor)
+
             def _arms(rc_):
-                f0 = ARMS.capped(R_, sign_ratio(v), law.least, reach=rc_)
+                f0 = ARMS.capped(R_, sign_ratio(v), _white, reach=rc_)
                 mp_ = ARMS.master(R_, f0, engine=eng_, reach=rc_)
                 o_ = [[(x, y) + q[2:] for (x, y), q in zip(M_, P_)] for M_, P_ in zip(mp_, R_)]
                 o_, _r = symmetric(g, o_, {})
@@ -5411,6 +5520,11 @@ def bold_font(reg, stem=STEM, **over):
     for g in reg:
         if not g.contours or g.components or g.name in struck or g.name in signs or g.name not in font:
             continue
+        if g.name in SMALL and v["f"] > 0:                    # 0.89 (W4): towards the Bold a small glyph is its base's
+            continue                                          # move on SMALL_E (kin_parts), not the letters' ladder (78 /
+        #                                                       43 is not its 72 / 39): the step moved ⁹ ₉'s crotch node
+        #                                                       at the Bold alone, and the instance at 666 read 35.0
+        #                                                       where the Bold reads 32.8 (audit_rays, W4a)
         cs = glyph_contours(font[g.name])
         if [len(P) for P in cs] != [len(c.points) for c in g.contours]:
             continue
@@ -5846,7 +5960,7 @@ def bold_font(reg, stem=STEM, **over):
     # (its lower stroke 110 / 99 / 80), œ towards the Light o and e joined as in the Regular (its upper join 70 > 58);
     # ɽ's curves meet at one curvature at every node towards the Bold (in the mid master too)
     import symbols as _SYM
-    rs_ = [_SYM.schwa_bar(reg, font), _SYM.glottal_small(reg, font), _SYM.oe_joined(reg, font, v)]
+    rs_ = [_SYM.schwa_bar(reg, font), _SYM.glottal_small(reg, font, v=v), _SYM.oe_joined(reg, font, v)]
     # owner round 8 (0.82, item 17): ð's upper stroke (the ascender's curve past the crossing to its cut end) takes the
     # hairline's law (51.7 at 300 against 48.4 at 400 at its middle)
     rs_.append(_SYM.eth_bar(reg, font))
