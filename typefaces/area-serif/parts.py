@@ -51,6 +51,10 @@ YC_TOP, YC_BOT = Y_TOP - LD.HAIR, Y_BOT + LD.HAIR   # 0.90 (C5): the bowl's top 
 YS_HI, YS_LO = 300, 220
 T_OUT, T_IN = 0.57, 0.61              # clean.TENSION_OUT, TENSION_IN
 C_NEAR = (0.60, 0.62)                 # the counter's quarter beside the stem: up the stem, along the top
+# 0.90 (C5b): the upright handle keeps 0.89's length (0.60 x 187 = 112), not its share: C5's hairline lowered the
+# counter's top 10 (487 > 477) and the quarter, at 0.60 of the shorter run, left the stem's straight at 0.49 of its
+# tightest (curvecheck's ease, limit 0.45; 0.435 at 0.89) on b d p q both ends; at 112 it is 0.418
+C_NEAR = (round(C_NEAR[0] * (Y_TOP - LD.OLD["HAIR"] - YS_HI) / (YC_TOP - YS_HI), 3), C_NEAR[1])
 NECK_BRANCH = LD.NECK                 # 0.90 (C5): ladder.NECK, 39 (32 until 0.89); 0.41 stems, 0.74 of the 43-unit hairline (Georgia Pro 0.73, Serrif 0.68,
                                       # Computer Modern's thin_join 0.78 of its hairline)
 NECK_RUN = round(LD.NECK * 54 / 32)   # 0.90 (C5): its share of the branch neck kept (54 / 32), 66; 0.89: 0.69 stems, 1.25 hairlines
@@ -383,6 +387,8 @@ def a_join(font):
     a = next(i for i, p in enumerate(Q) if p.type and p.x == r and Q[(i + 1) % m].type is None and Q[(i + 1) % m].y < p.y)
     b = min((i for i, p in enumerate(Q) if p.type), key=lambda i: Q[i].y)      # the counter's lowest point
     low = [Q[b - 1], Q[b], Q[(b + 1) % m]]
+    before = [(p.x, p.y) for p in Q]                  # 0.90 (C5b): the quarters either side carry their tension
+    import hair as HAIR_
     P = out.points
     K = next(p for p in P if p.type == "curve" and r - 16 <= p.x <= r + 3 and 40 < p.y < 150
              and P[P.index(p) - 1].type is None)
@@ -397,6 +403,8 @@ def a_join(font):
             break
         for q in low:
             q.y += d
+        HAIR_.carry_points(inn, before)               # (hair.carry: a's counter bottom +11 at C5 left its lower left
+        before = [(p.x, p.y) for p in Q]              # flat), before the crotch is solved again on this counter
     i = P.index(K)
     for q in (P[i - 1], P[(i + 1) % len(P)]):         # below the crotch the stem's edge leaves straight down
         if q.type is None and 0 < abs(q.x - r) <= 3 and q.y < K.y - 40:

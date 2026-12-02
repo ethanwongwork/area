@@ -880,6 +880,7 @@ def e_bar_join(font):
 
 E_FILLET = 8
 AFTER_HAIR_EVEN = ("f", "J", "d", "u", "w", "a")   # 0.90 (C5): see normalize's 'figs: curves after the hairlines'
+LATE_EVEN = ("A", "R", "e", "eight", "w", "v")   # 0.90 (C5b): see 'figs: last curves'
 
 
 OWNER_EDITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json")
@@ -1231,6 +1232,7 @@ def normalize(font):
     # 0.90 (C5): the ladder's move took the inner nodes up to 25 units (J's bottom, f's top), rigidly with their handles;
     # those letters (and the ones whose feet the tip 37 reshaped) take figs' evening again, guarded as before
     print("figs: curves after the hairlines", "; ".join(FIGS.even_glyph(font, n_) for n_ in AFTER_HAIR_EVEN if n_ in font))
+    print("figs: r's ear", FIGS.r_ear(font))         # 0.90 (C5b): r's ear into its arch at one curvature, neck slid
     print("hair: round pairs", HAIR.round_pairs(font))   # 0.86 (pass A): c e's top and side pairs towards o's
     print("hair: o", HAIR.o_mirror(font))            # 0.86 (pass A): o, the round control, its own mirror
     print("hair: T", HAIR.stem_mirror(font))         # 0.86 (pass B, fixlist 2.7): T one with its mirror
@@ -1255,6 +1257,9 @@ def normalize(font):
     print("hair: dots", HAIR.dots(font, "letters"), HAIR.quote_head(font))   # 0.84 (pass 2, item 6): j's dot i's; ’
     import stray as STRAY                             # 0.84 (pass 6, item 4): 4's crossbar, Ə ə bars on the ladder
     print("stray: letters", STRAY.run_letters(font))
+    # 0.90 (C5b): the letters whose curvature C5's ladder moved after their evenings (hair.diagonals, the capitals'
+    # thins, the 8's turns): every smooth node at one curvature once more, by the same guarded rule (figs.even_glyph)
+    print("figs: last curves", "; ".join(FIGS.even_glyph(font, n_) for n_ in LATE_EVEN if n_ in font))
     #                                                   curvature; before spacing and the charset, so ³ ₃ ¾ follow
     delta, moved, opened = SPACING.run(font)          # last: it reads the finished outlines
     CLEAN.owner_final(font, json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json"))))

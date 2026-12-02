@@ -91,9 +91,17 @@ def bars(font):
     d = under(E) - under(F)
     if d:
         uf = under(F)
-        for p in _pts(F):
-            if uf - 12 <= p.y <= uf and p.x < 520:
-                p.y += d
+        moving = [p for p in _pts(F) if uf - 12 <= p.y <= uf and p.x < 520]
+        for c in F.contours:                 # 0.90 (C5b): a moved node's level handle goes with it (the flare's handle
+            P_, n_ = c.points, len(c.points)  # stood at x 520 at C5, was left, and the flare node bent 5.2 degrees)
+            for i, p in enumerate(P_):
+                if p.type and any(p is q for q in moving):
+                    for j in ((i - 1) % n_, (i + 1) % n_):
+                        h = P_[j]
+                        if h.type is None and h.y == p.y and not any(h is q for q in moving):
+                            moving.append(h)
+        for p in moving:
+            p.y += d
         done.append(f"F top arm underside +{d}")
     # z and Z: the lower arm as thick as the upper one; its end on the diagonal slides along the diagonal's edge
     for name, top_line in (("z", X), ("Z", CAP)):
@@ -768,9 +776,11 @@ ARMS = (("E", "top"), ("E", "bottom"), ("F", "top"), ("T", "top"))
 # 0.90 (C5): the capitals' thin uprights (M's left, N's two, U's right) stood 52 / 53 across at half the cap height
 # (0.89's 48 lightened), by no rule: the capital hairline, the counter-side edge moving (its nodes and the handles on its
 # line, from the foot's bracket to the head's), the outside and the serifs kept.
-# U's right upright (48) is left: moved, its head bracket's node went with the edge and Ubar's flag (charset) read a
-# two-curve underside (audit_charset error); held at 48 for a U-and-flag construction
-UPRIGHTS = {"M": (0,), "N": (0, -1)}
+# U's right upright (48) was left at C5: moved, its head bracket's node went with the edge and the bracket's other
+# handle stayed, past the new meeting point (Ubar's flag, charset, read a two-curve underside: audit_charset error).
+# 0.90 (C5b): every moved edge's curves carry their tension (hair.carry: each handle keeps its share of the way to the
+# handles' meeting point), so U's right upright takes the step with M's and N's.
+UPRIGHTS = {"M": (0,), "N": (0, -1), "U": (-1,)}
 
 
 def cap_uprights(font, cap=CAP):
@@ -787,9 +797,12 @@ def cap_uprights(font, cap=CAP):
             first = k == 0                       # the left stroke's counter is on its right; the last one's on its left
             edge = b if first else a
             d = (CAP_ARM - w) * (1 if first else -1)
+            import hair as HAIR_
+            before = HAIR_.xy(g)
             for p in _pts(g):
                 if abs(p.x - edge) <= 0.5 and 40 < p.y < cap - 40:
                     p.x += d
+            HAIR_.carry_glyph(g, before)         # 0.90 (C5b): the brackets off the edge keep their tension
             done.append(f"{name} upright {w}>{CAP_ARM}")
     return done
 

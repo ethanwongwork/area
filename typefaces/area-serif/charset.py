@@ -908,6 +908,55 @@ def small_bars(g):
     return [f"{g.name} bar {hi - lo}>{want} (underside {lo}>{lo - d})"]
 
 
+# 0.90 (C5b; C5's open question 3): the small 2's base, 5's flag and 7's top read 44 across: the scaled figures' flats
+# (73 x 0.54 = 39) took only the hairline's upright move. The full figures' flats are FIG_FLAT (73, balance.fig_flats)
+# of the figure stem (86): 0.849. The rule (`small_flats`): a small figure's flat, the level straight edge on its zone
+# (the 2's bottom, the 5's and 7's top) and the level straight edge facing it 30 to 60 inside, overlapping by 30 or
+# more, stands SMALL_FLAT across (the same share of the small stem, 66 x 73 / 86 = 56): the inner edge moves (its nodes
+# and the handles at its height), the curves off it keeping their tension (hair.carry); the zone line stays.
+SMALL_FLAT = round(LD.SMALL_STEM * 73 / FIG_STEM)     # 73: balance.FIG_FLAT (balance imports charset)
+SMALL_FLATS = {"two": "bottom", "five": "top", "seven": "top"}
+
+
+def small_flats(g):
+    import hair as HAIR_
+    fig = g.name.replace("superior", "").replace("inferior", "")
+    if fig not in SMALL_FLATS:
+        return []
+    levels = {}
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            j = (i + 1) % n
+            if P[i].type and P[j].type == "line" and P[i].y == P[j].y and abs(P[j].x - P[i].x) >= 20:
+                levels.setdefault(P[i].y, []).append((ci, i, j, min(P[i].x, P[j].x), max(P[i].x, P[j].x)))
+    ys = [p.y for c in g.contours for p in c.points]
+    zone = min(ys) if SMALL_FLATS[fig] == "bottom" else max(ys)
+    sg = 1 if SMALL_FLATS[fig] == "bottom" else -1
+    if zone not in levels:
+        return [f"{g.name}: no flat on its zone"]
+    span = (min(e[3] for e in levels[zone]), max(e[4] for e in levels[zone]))
+    inner = [y for y in levels if 30 <= (y - zone) * sg <= 60
+             and any(min(e[4], span[1]) - max(e[3], span[0]) >= 30 for e in levels[y])]
+    if not inner:
+        return [f"{g.name}: no inner edge"]
+    y = min(inner, key=lambda y_: abs(y_ - zone))
+    d = (zone + sg * SMALL_FLAT) - y
+    if not d:
+        return []
+    for ci in sorted({e[0] for e in levels[y]}):
+        c = g.contours[ci]
+        P, n = c.points, len(c.points)
+        before = [(p.x, p.y) for p in P]
+        nodes = {k for e in levels[y] if e[0] == ci for k in (e[1], e[2])}
+        for k in nodes:
+            for m in ((k - 1) % n, k, (k + 1) % n):
+                if m == k or (P[m].type is None and before[m][1] == y):
+                    P[m].y = before[m][1] + d
+        HAIR_.carry_points(c, before)
+    return [f"{g.name} flat {abs(y - zone)}>{SMALL_FLAT}"]
+
+
 def small_straights(g):
     log = []
     for c in g.contours:
@@ -1168,6 +1217,7 @@ def small_figures(font):
         SMALL_LOG.extend(small_straights(font[n_]))
         SMALL_LOG.extend(small_zero_handles(font[n_]))
         SMALL_LOG.extend(small_bars(font[n_]))
+        SMALL_LOG.extend(small_flats(font[n_]))        # 0.90 (C5b): 2 5 7's flats at the figures' share
     SMALL_LOG.extend(small_hairlines(font, kept))
     import figs as F_                                 # the two moves leave a handle past its curve's corner or a smooth
     for n_ in names:                                  # node a degree or two off its line: put back (whole units)
@@ -5210,8 +5260,10 @@ def flared_arms(font, cap=CAP_HEIGHT):
             continue
         lo = round(mid - BALANCE.CAP_ARM / 2)
         to = {ys[0]: lo, ys[1]: lo + BALANCE.CAP_ARM}
+        import hair as HAIR_
         for c in g.contours:
             Q, n = c.points, len(c.points)
+            before = [(p.x, p.y) for p in Q]
             moves = {}
             for i, p in enumerate(Q):
                 if p.type and side(p) and p.y in to:
@@ -5222,6 +5274,7 @@ def flared_arms(font, cap=CAP_HEIGHT):
                             moves[j] = d
             for i, d in moves.items():
                 Q[i].y += d
+            HAIR_.carry_points(c, before)              # 0.90 (C5b): the curves off the arm keep their tension
         done.append(f"{name} middle arm {ys[1] - ys[0]}>{BALANCE.CAP_ARM} ({lo}-{lo + BALANCE.CAP_ARM})")
     return done
 
@@ -5285,6 +5338,7 @@ def _level_strokes(g):
 
 
 def hooked_thins(font):
+    import hair as HAIR_
     done = []
     for name, core in HOOKED.items():
         if name not in font or core not in font:
@@ -5311,9 +5365,11 @@ def hooked_thins(font):
             else:
                 move_hi = abs(hi - r[1]) > abs(lo - r[0])
             ci, y, dy = (chi, hi, -d) if move_hi else (clo, lo, d)
+            before = [(p.x, p.y) for p in g.contours[ci].points]
             for p in g.contours[ci].points:
                 if p.y == y:
                     p.y += dy
+            HAIR_.carry_points(g.contours[ci], before)  # 0.90 (C5b): the curves off the edge keep their tension
             notes.append(f"{lo}-{hi} {hi - lo}>{want} ({'top' if move_hi else 'bottom'} edge {dy:+d})")
         if notes:
             done.append(f"{name} ({core}): " + ", ".join(notes))

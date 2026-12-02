@@ -75,8 +75,11 @@ CUT = 1.0                           # 0.90 (C4): the tail's cut across the strok
 # 0.84 (Regular pass 6, item 1c): the tail's outer end on the ring's own oval, TAIL_ANGLE degrees round from its
 # centre (0 right, counter-clockwise), at TAIL_R of the radius, leaving along the oval's tangent turned TAIL_TURN
 # degrees outward. 0.90 (C4): 289 (was 305), solved at the Regular: the white from the tail's end to the a's foot (149.5)
-# the mean white between the a and the ring (149.9; 288 gives 153.9 and 290 145.2); 305 left 81 against 174
-TAIL_ANGLE, TAIL_R, TAIL_TURN = 289.0, 1.02, 3.0
+# the mean white between the a and the ring (149.9; 288 gives 153.9 and 290 145.2); 305 left 81 against 174.
+# 0.90 (C5b): 288, solved again at C5's ladder (ring 66 / 64 / 53): tail white 139.8 against the mean 139.9 (289 left
+# 135.7 against 139.7; 287.5 141.9 / 139.9; 288.5 137.8 / 139.8). The mean itself fell 149.9 > 139.9: the ring and the
+# a's strokes are heavier at the new steps, so the white between them is narrower all round.
+TAIL_ANGLE, TAIL_R, TAIL_TURN = 288.0, 1.02, 3.0
 LIFT = 0.0                          # 0.90 (C4): the a centred on the ring (was 0.011 of its height over it; A3: references
                                     # -1.5 to +4.0 off the ring's centre, Crimson Pro +31)
 # 0.84 (Regular pass 2): the ring's dive into the a's foot was a spiral (`DIVE`, `_dive`, `_spiral`) in two G2 cubics;

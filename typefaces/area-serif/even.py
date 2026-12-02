@@ -195,6 +195,27 @@ def _mean_thickness(g, ci):
 REACH = (0.75, 1.3)               # a handle may end between these shares of its own length, no further
 
 
+# 0.90 (C5b): evening the thickness never breaks a node's curvature. At C5 a's counter bottom rose 11 (parts.ARCH 62)
+# and the evening, keeping the mean thickness round the counter, drew the lower-left quarter's upright handle down
+# to 5 above its node (62 over 57): the quarter went flat at its lower left (7.44 times the curvature across the
+# counter's lowest node). A trial is kept only where every smooth node of the counter stays within curvecheck's ratio
+# (1.25) or what it read before the evening, whichever is larger.
+def _ratios(c):
+    import curvecheck as K
+    P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+    return {i: r for i, xy, g1, ka, kb, r, fl, kinds in K.nodes(P, (-1000, 2000)) if kinds == "CC" and r is not None and not fl}
+
+
+HELD = {"six", "nine"}     # the 6 and 9 are held (0.80's, the owner's; C5b brief): their evening as before
+
+
+def _curves_kept(c, r0):
+    import curvecheck as K
+    if r0 is None:
+        return True
+    return all(r <= max(K.RATIO, r0.get(i, 0.0)) + 1e-6 for i, r in _ratios(c).items())
+
+
 def even(g, tries=(0.85, 0.93, 1.07, 1.15)):
     """Each counter with a run over SHELF_AIM: its curves' handles are lengthened or shortened, one at a time,
     keeping every node and every handle's direction, for as long as shelf plus rate jump falls and the stroke's
@@ -209,6 +230,7 @@ def even(g, tries=(0.85, 0.93, 1.07, 1.15)):
         P = g.contours[ci].points
         n = len(P)
         start = {i: (p.x, p.y) for i, p in enumerate(P) if p.type is None}
+        r0 = None if g.name in HELD else _ratios(g.contours[ci])
         best = before
         for _ in range(4):
             improved = False
@@ -226,7 +248,8 @@ def even(g, tries=(0.85, 0.93, 1.07, 1.15)):
                         continue
                     p.x, p.y = round(nx), round(ny)
                     now = _objective(g, ci)
-                    if now < best - 0.05 and abs(_mean_thickness(g, ci) - mean_before) <= 1.0:   # the weight stays
+                    if now < best - 0.05 and abs(_mean_thickness(g, ci) - mean_before) <= 1.0 \
+                            and _curves_kept(g.contours[ci], r0):   # the weight stays, and the curves (C5b)
                         best, x0, y0, improved = now, p.x, p.y, True
                 p.x, p.y = x0, y0
             if not improved:
@@ -270,6 +293,8 @@ import ladder as _LADDER  # noqa: E402
 
 SIDE = {"a": _LADDER.ROUND}
 SIDE_SHARES = (0.75, 1.3)         # REACH: a handle ends between these shares of its own length, no further
+SIDE_TOL = 1.0                    # 0.90 (C5b, build 4): the side within a unit of its step
+SIDE_SHELF = 4.6                  # the references' largest stray on a (Libre Baskerville 4.6)
 
 
 def side_widest(g):
@@ -309,6 +334,7 @@ def side(g, target):
     A, B = P[a], P[b]
     H1, H2 = (P[h1].x, P[h1].y), (P[h2].x, P[h2].y)
     sh0 = worst(g)
+    r0 = _ratios(g.contours[ci])
     best = (abs(w0 - target), 1.0, w0)
     k = SIDE_SHARES[0]
     while k <= SIDE_SHARES[1] + 1e-9:
@@ -316,14 +342,59 @@ def side(g, target):
         P[h2].x, P[h2].y = round(B.x + k * (H2[0] - B.x)), round(B.y + k * (H2[1] - B.y))
         w = side_widest(g)[0]
         sh = worst(g)
-        if sh[0] <= max(SHELF_LIMIT, sh0[0]) and sh[1] <= max(LIMIT, sh0[1]) and abs(w - target) < best[0] - 0.05:
+        if sh[0] <= max(SHELF_LIMIT, sh0[0]) and sh[1] <= max(LIMIT, sh0[1]) and abs(w - target) < best[0] - 0.05 \
+                and _curves_kept(g.contours[ci], r0):
             best = (abs(w - target), k, w)
         k = round(k + 0.01, 2)
     k = best[1]
     P[h1].x, P[h1].y = round(A.x + k * (H1[0] - A.x)), round(A.y + k * (H1[1] - A.y))
     P[h2].x, P[h2].y = round(B.x + k * (H2[0] - B.x)), round(B.y + k * (H2[1] - B.y))
-    return (f"{g.name} side {w0:.2f}>{best[2]:.2f} (target {target}; the quarter's handles x{k:.2f}: "
+    note = (f"{g.name} side {w0:.2f}>{best[2]:.2f} (target {target}; the quarter's handles x{k:.2f}: "
             f"{H1}>{(P[h1].x, P[h1].y)}, {H2}>{(P[h2].x, P[h2].y)})")
+    if best[0] <= 1.0:
+        return note
+    # 0.90 (C5b, build 4): where the handles cannot bring the side to its step without breaking a curve (a: the
+    # counter's lower left round again, the side 86.7 against 82), the counter's left extreme moves level with its
+    # handles (the curves either side carrying their tension, hair.carry), and the three handles that meet the moved
+    # quarter (the lowest node's toward it, the extreme's two) take lengths only (directions kept) so every smooth node
+    # of the counter stays within curvecheck's 1.25. Chosen: the side within SIDE_TOL of the step, then the most even
+    # stroke. The evenness limit here is the references' own largest stray on a (Libre Baskerville 4.6, Georgia Pro
+    # 4.1; Area's SHELF_LIMIT 2.75 cannot hold with the lowest point at ARCH 62 and the side at 82: measured, C5b)
+    import itertools
+    import curvecheck as K_
+    import hair as HAIR_
+    c = g.contours[ci]
+    base = [(p.x, p.y) for p in c.points]
+    li = b if P[b].x <= P[a].x else a                     # the counter's left extreme
+    lo = a if li == b else b                              # the lowest node
+    h_lo = (lo + 1) % n if (lo + 3) % n == li else (lo - 1) % n      # the lowest node's handle toward the extreme
+    h_in = (li - 1) % n if (lo + 3) % n == li else (li + 1) % n     # the extreme's handle toward the lowest node
+    h_out = (li + 1) % n if h_in == (li - 1) % n else (li - 1) % n
+    found = []
+    for dx in range(-12, 13):
+        for k1, k2, k3 in itertools.product((0.8, 0.85, 0.9, 0.95, 1.0, 1.05, 1.1), (0.9, 1.0, 1.1), (0.9, 1.0, 1.1)):
+            for j, p in enumerate(c.points):
+                p.x, p.y = base[j]
+            for j in (h_in, li, h_out):
+                c.points[j].x = base[j][0] + dx
+            HAIR_.carry_points(c, base)
+            for h, o, k_ in ((h_lo, lo, k1), (h_in, li, k2), (h_out, li, k3)):
+                q, O = c.points[h], c.points[o]
+                q.x, q.y = round(O.x + (q.x - O.x) * k_), round(O.y + (q.y - O.y) * k_)
+            if not all(r <= K_.RATIO + 1e-6 for r in _ratios(c).values()):
+                continue
+            w = side_widest(g)[0]
+            if abs(w - target) <= SIDE_TOL:
+                found.append((worst(g)[0], abs(w - target), [(p.x, p.y) for p in c.points], dx, w))
+    for j, p in enumerate(c.points):
+        p.x, p.y = base[j]
+    found = [f_ for f_ in found if f_[0] <= SIDE_SHELF]
+    if found:
+        sh, _d, pts, dx, w = min(found, key=lambda f_: (f_[0], f_[1]))
+        for p, (x, y) in zip(c.points, pts):
+            p.x, p.y = x, y
+        note += f"; the left extreme {dx:+d} level, three handles' lengths solved (side {w:.2f}, stray {sh:.2f})"
+    return note
 
 
 def audit(font):

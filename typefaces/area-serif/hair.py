@@ -140,13 +140,103 @@ def pairs(P_all):
     return out
 
 
+RIGID = [False]     # 0.90 (C5b, build 4): set while a held shape is built (figs' 9 / 6 / ∂): rigid moves as at C5
+
+
 def _move(P, i, dy):
     n = len(P)
+    P0 = P
     P = list(P)
     for j in ((i - 1) % n, i, (i + 1) % n):
         x, y, t, s = P[j]
         P[j] = (x, y + dy, t, s)
-    return P
+    return P if RIGID[0] else carry(P0, P)
+
+
+# 0.90 (C5b): a node a rule moves carries its curves' tension. Until C5 the moved node took its two handles rigidly
+# and the curves either side kept their handle lengths: right for the 0.84 moves of 2 to 6 units, wrong for the ladder's
+# 10 to 25 (a's counter bottom +11 left the quarter beside it with a handle 0.93 of the way to the handles' meeting
+# point (0.75 before): its lower left went flat; the hooked capitals' handles ran past their meeting point; d's foot
+# bracket and U's head bracket the same). The rule: on every curve with one end moved (with its handle, rigidly) and the
+# other end where it was, each handle keeps its tension, its length over its own distance to the meeting point of the
+# two handle lines (the Bezier rule the bowls are built by: SKILL, Bowl); the handles' directions stay, so every smooth
+# node stays smooth. A curve whose handle lines do not meet ahead of both ends (an S, a straight) is left as moved.
+CARRY_PARALLEL = 0.12      # |sin| of the angle between the handle lines under which they are taken as parallel
+
+
+def _meet(p0, d0, p3, d3):
+    """s, u with p0 + s d0 = p3 + u d3 (d0, d3 unit), or None."""
+    den = d0[0] * d3[1] - d0[1] * d3[0]
+    if abs(den) < CARRY_PARALLEL:
+        return None
+    rx, ry = p3[0] - p0[0], p3[1] - p0[1]
+    s = (rx * d3[1] - ry * d3[0]) / den
+    u = (rx * d0[1] - ry * d0[0]) / den
+    return s, u
+
+
+def carry(before, after, whole=None):
+    """`after` (a contour as (x, y, type, smooth) tuples, a rule's moves applied to `before`) with every curve whose
+    one end moved rigidly with its handle and whose other end stayed put given back its two tensions. Whole units
+    where the handles were whole (whole=None), or as told."""
+    n = len(after)
+    if n != len(before):
+        return after
+    out = list(after)
+    on = [k for k, q in enumerate(after) if q[2]]
+    for a_, i in enumerate(on):
+        j = on[(a_ + 1) % len(on)]
+        h1, h2 = (i + 1) % n, (i + 2) % n
+        if (i + 3) % n != j or after[j][2] != "curve" or after[h1][2] or after[h2][2]:
+            continue
+        b0, b1, b2, b3 = (before[k][:2] for k in (i, h1, h2, j))
+        a0, a1, a2, a3 = (after[k][:2] for k in (i, h1, h2, j))
+        if (b0, b1, b2, b3) == (a0, a1, a2, a3):
+            continue
+        v0 = (a0[0] - b0[0], a0[1] - b0[1])
+        v3 = (a3[0] - b3[0], a3[1] - b3[1])
+        if v0 == v3:
+            continue                                   # the whole curve moved: nothing to carry
+        rigid0 = (a1[0] - a0[0], a1[1] - a0[1]) == (b1[0] - b0[0], b1[1] - b0[1])
+        rigid3 = (a2[0] - a3[0], a2[1] - a3[1]) == (b2[0] - b3[0], b2[1] - b3[1])
+        if not (rigid0 and rigid3):
+            continue
+        L0, L3 = math.dist(b0, b1), math.dist(b2, b3)
+        if L0 < 1 or L3 < 1:
+            continue
+        d0 = ((b1[0] - b0[0]) / L0, (b1[1] - b0[1]) / L0)
+        d3 = ((b2[0] - b3[0]) / L3, (b2[1] - b3[1]) / L3)
+        mb, ma = _meet(b0, d0, b3, d3), _meet(a0, d0, a3, d3)
+        if not mb or not ma or min(mb + ma) <= 1:
+            continue
+        t0, t3 = L0 / mb[0], L3 / mb[1]
+        n1 = (a0[0] + d0[0] * t0 * ma[0], a0[1] + d0[1] * t0 * ma[0])
+        n2 = (a3[0] + d3[0] * t3 * ma[1], a3[1] + d3[1] * t3 * ma[1])
+        if whole or (whole is None and all(float(v).is_integer() for v in a1 + a2)):
+            n1, n2 = (round(n1[0]), round(n1[1])), (round(n2[0]), round(n2[1]))
+        out[h1] = (n1[0], n1[1]) + tuple(after[h1][2:])
+        out[h2] = (n2[0], n2[1]) + tuple(after[h2][2:])
+    return out
+
+
+def carry_points(contour, before_xy, whole=None):
+    """carry() on a ufoLib2 contour in place; before_xy the [(x, y)] its points had before the rule moved them."""
+    P = contour.points
+    b = [(x, y, p.type, p.smooth) for (x, y), p in zip(before_xy, P)]
+    a = [(p.x, p.y, p.type, p.smooth) for p in P]
+    for p, q in zip(P, carry(b, a, whole)):
+        p.x, p.y = q[0], q[1]
+
+
+def carry_glyph(g, before):
+    """carry_points on every contour of g; before = [[(x, y)] per contour] taken before the rule."""
+    for c, b in zip(g.contours, before):
+        if len(b) == len(c.points):
+            carry_points(c, b)
+
+
+def xy(g):
+    return [[(p.x, p.y) for p in c.points] for c in g.contours]
 
 
 def thinnest(cs, a, b, reach=REACH):
@@ -823,6 +913,12 @@ DIAG_HALVES = [   # glyph, direction, target, (band low, band high): only edges 
     # foot's, and the moved edges left a kink at both (build/r090/C5 renders); held for a k construction
     ("K", 1, LD.CAP_HAIR, (420, 712)),
     ("M", 1, LD.CAP_HAIR, (0, 712)),     # 0.90 (C5): M's thin diagonal (read 48, by no rule) the capital hairline
+    # 0.90 (C5b): the hooked Latin's thin diagonals on their core letters' steps (they read 40 to 50, Libre
+    # Baskerville's first drawings, by no rule): Ⱳ W's thin, ⱳ w's thin, Ƙ K's arm. Tried and withdrawn: Ƴ's thin arm
+    # (39.5 > 58.4, a 19-unit move: two handles past their meeting points, pathlint) and ƴ's (37.0 > 48.1: its tail's
+    # start left the straight at 0.50 of its tightest, a new curvecheck fault; ƴ has no round_tail as y has)
+    ("Whook", 1, LD.CAP_HAIR, (0, 712)), ("whook", 1, LD.THIN_DIAG, (0, 520), 0.25),
+    ("Khook", 1, LD.CAP_HAIR, (420, 712)),
     # ("Nhookleft", -1, CAP_THICK_DIAG, (0, 712)): 0.84 pass 6, item 4, withdrawn: Ɲ's diagonal at 86 (it reads 99.8)
     # put a new curvature fault in the Bold's hook (node 53, 1.44x; curvecheck --hooks 16 > 17)
 ]
@@ -868,7 +964,8 @@ def diagonals(font):
     import parts as PARTS                 # 0.86 (pass A): w's strokes moved again, its vertices' flats with them (the
     keep = PARTS.VERTICES                 # bottom right read 35 against 33 in parts.check): w's vertices once more
     try:
-        PARTS.VERTICES = {"w": keep["w"]}
+        PARTS.VERTICES = {k_: keep[k_] for k_ in ("w", "M")}   # 0.90 (C5b): M's thin diagonal moved here at C5 (48 > 58)
+        #                                                and widened its bottom vertex's flat 36 > 44 (parts.check error)
         log.append(PARTS.vertices(font))
     finally:
         PARTS.VERTICES = keep

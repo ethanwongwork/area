@@ -517,9 +517,36 @@ def nine_even(font):
 # level top into the wave, the top's place and the handles solved for one curvature at the top (aim Q_RATIO) and no
 # curvecheck fault, nearest the drawn wave. The bowl, the wave beyond the first node down and the tip are not moved.
 Q_RATIO = 1.12
+# 0.90 (C5b): the end read the drawing's node, and the drawing's node moves with every rule before (clean.thin_floor
+# raised it 29 at C5): the end stood 54 across at 0.89 (C4's build) and 42 at C5, a smaller round. The end is now its
+# 0.89 share of the capital hairline: 54 / 47 (0.89's CAP_HAIR) of ladder.CAP_HAIR.
+import ladder as LD_
+Q_END_SHARE = 54 / LD_.OLD["CAP_HAIR"]
+Q_END = round(Q_END_SHARE * LD_.CAP_HAIR)
 
 
 def q_tail(font):
+    """0.90 (C5b): the end at Q_END; where the tail cannot take it (a curve off the straight edge too tight, the
+    neck under 0.9 of the end), the largest end under it that builds, in steps of 2, never under 0.89's 54."""
+    global Q_END
+    if "Q" not in font:
+        return "no Q"
+    keep, cs = Q_END, _pts(font["Q"])
+    w = Q_END
+    try:
+        while w >= 54:
+            Q_END = w
+            msg = _q_tail(font)
+            if not msg.startswith("Q left"):
+                return msg + ("" if w == keep else f" (the share's {keep} left: largest that builds)")
+            _put(font["Q"], cs)
+            w -= 2
+        return msg
+    finally:
+        Q_END = keep
+
+
+def _q_tail(font):
     import numpy as np
     import curvecheck as K
     from scipy.optimize import minimize
@@ -546,7 +573,9 @@ def q_tail(font):
     if nrm[1] > 0:
         nrm = -nrm
     v = np.array(P0[i16][:2], float) - A
-    w = abs(v[0] * d[1] - v[1] * d[0])                 # the stroke across at the end
+    w = abs(v[0] * d[1] - v[1] * d[0])                 # the stroke across at the end (as drawn)
+    if Q_END:                                          # 0.90 (C5b): the end's own share of the capital hairline
+        w = Q_END
     r = w / 2
     left = min(P0[i][0] for i in range(L, i16))
     off = A + nrm * r
@@ -785,21 +814,151 @@ def even_glyph(font, name):
                 Q[(i + 1) % n], Q[(i + 2) % n] = P[(i + 1) % n], P[(i + 2) % n]
         return Q
 
+    # 0.90 (C5b): evening trades curvature ratios only: a fault of another kind (a flat place or an inflection inside a
+    # curve, a curve leaving a straight too tight, handles off one line) that the drawing did not have is refused, even
+    # where the count falls (a's counter at C5b: four ratios gone and a flat place in its lower left quarter made)
+    def kinds(bad):
+        out = set()
+        for b_ in bad:
+            if "x across it" in b_:
+                continue
+            where = b_.split(":")[0]
+            out.add((where, next((k_ for k_ in ("flat place", "inflection", "leaves the straight", "off one line")
+                                  if k_ in b_), b_)))
+        return out
+    k0 = kinds(b0)
+
+    # 0.90 (C5b): an evening that thins a branch's neck (r: the arch's handle at the ear sets it) is followed by the
+    # branch's slide along its stem's edge to the neck (parts.slide_necks, as a first drawing's crotch is); the result
+    # is judged as evened and slid. None where the slide breaks the curves' faults.
+    def slide(new_):
+        if name not in PARTS.EXPECT or joins_bad() <= j0:
+            return new_, *K.report(name, new_, yr)[:2]
+        PARTS.slide_necks(font, [name])
+        Q_ = _pts(g)
+        bq, wq = K.report(name, Q_, yr)[:2]
+        if len(bq) > len(b0) or wq >= w0 - 0.01 or not kinds(bq) <= k0:
+            return None
+        return Q_, bq, wq
     tries = [(t, False) for t in EVEN_TARGETS] + [(t, True) for t in EVEN_TARGETS]
     for t, frozen in tries:
         new = [[(round(q[0]), round(q[1]), q[2], q[3]) for q in LOOPS.even_nodes(P, yr, target=t)[0]] for P in cs]
         if frozen:
             new = [keep_corners(P, Q) for P, Q in zip(cs, new)]
         b1, w1 = K.report(name, new, yr)[:2]
-        if len(b1) > len(b0) or w1 >= w0 - 0.01:
+        if len(b1) > len(b0) or w1 >= w0 - 0.01 or not kinds(b1) <= k0:
             continue
         _put(g, new)
+        slid = slide(new)
+        if slid is None:
+            _put(g, cs)
+            continue
+        new, b1, w1 = slid
         e1 = EVEN.worst(g)
         if e1[0] <= lim[0] + 1e-6 and e1[1] <= lim[1] + 1e-6 and (name not in PARTS.EXPECT or joins_bad() <= j0):
-            return (f"{name} worst ratio {w0:.2f} > {w1:.2f} (aim {t}{', curves on corners kept' if frozen else ''}), faults {len(b0)} > {len(b1)}, "
-                    f"thickness {e0[0]:.1f}/{e0[1]:.1f} > {e1[0]:.1f}/{e1[1]:.1f}")
+            whole = ((len(b1), w1), [list(P) for P in _pts(g)],
+                     f"{name} worst ratio {w0:.2f} > {w1:.2f} (aim {t}{', curves on corners kept' if frozen else ''}), faults {len(b0)} > {len(b1)}, "
+                     f"thickness {e0[0]:.1f}/{e0[1]:.1f} > {e1[0]:.1f}/{e1[1]:.1f}")
+            _put(g, cs)
+            break
         _put(g, cs)
+    else:
+        whole = None
+    # 0.90 (C5b): the whole letter's first evening and the contour-by-contour one (below) are both made; the one with
+    # fewer faults, then the lower worst ratio, is kept (e: whole 1.62 with 2 faults, by contour 1.46 with 1)
+    # 0.90 (C5b): one contour at a time. d's bowl-side foot bracket (3.92 at C5, the tip 37 lengthened it) evens on its
+    # own, but evening the whole letter also moved the counter's handles at the stem, and with them the branch neck
+    # (37.9 against NECK 39): refused whole. Each contour is evened alone, the others as drawn, under the same guards.
+    if len(cs) > 1:
+        cur = [list(P) for P in cs]
+        notes = []
+        for ci in range(len(cs)):
+            b_c, w_c = K.report(name, cur, yr)[:2]
+            for t, frozen in tries:
+                Q = [(round(q[0]), round(q[1]), q[2], q[3]) for q in LOOPS.even_nodes(cur[ci], yr, target=t)[0]]
+                if frozen:
+                    Q = keep_corners(cur[ci], Q)
+                trial = [list(P) for P in cur]
+                trial[ci] = Q
+                b1, w1 = K.report(name, trial, yr)[:2]
+                if len(b1) > len(b_c) or (w1 >= w_c - 0.01 and len(b1) == len(b_c)) or not kinds(b1) <= k0:
+                    continue
+                _put(g, trial)
+                slid = slide(trial)
+                if slid is None:
+                    _put(g, cur)
+                    continue
+                trial = slid[0]
+                e1 = EVEN.worst(g)
+                if e1[0] <= lim[0] + 1e-6 and e1[1] <= lim[1] + 1e-6 and (name not in PARTS.EXPECT or joins_bad() <= j0):
+                    cur = trial
+                    notes.append(f"contour {ci} (aim {t})")
+                    break
+                _put(g, cur)
+        if notes:
+            b1, w1 = K.report(name, cur, yr)[:2]
+            if whole is None or (len(b1), w1) < whole[0]:
+                _put(g, cur)
+                return f"{name} worst ratio {w0:.2f} > {w1:.2f}, faults {len(b0)} > {len(b1)}, by contour: {', '.join(notes)}"
+        _put(g, cs)
+    if whole is not None:
+        _put(g, whole[1])
+        return whole[2]
     return f"{name} left ({w0:.2f}, faults {len(b0)})"
+
+
+# ------------------------------------------------------------------ 0.90 (C5b): r's ear into its arch
+# At C5 the branch neck rose 32 > 39 (ladder.NECK) and parts.arches solved r's crotch for it; the arch's level handle
+# at the ear's top (the outer curve from the ear's top node towards the crotch) kept its length, and the ear's top
+# node read 3.97 times the curvature across it (C4 2.64: radius 87 into 344). even_glyph cannot reach it: that handle
+# is what holds the neck. The rule (`r_ear`): the arch's handle at the ear's top shortens along its own line, the
+# least that brings the curvature across the node to R_EAR (curvecheck's 1.25) or, failing that, its least, with no
+# new curvecheck fault; after each trial the crotch slides along the stem's edge to the neck (parts.slide_necks); kept
+# only where parts.check reads r's branch on its step.
+R_EAR = 1.25
+
+
+def r_ear(font):
+    import curvecheck as K
+    import parts as PARTS
+    if "r" not in font:
+        return "no r"
+    g = font["r"]
+    yr = (-1000, 2000)
+    cs = _pts(g)
+    P = cs[0]
+    b0, w0 = K.report("r", cs, yr)[:2]
+    # the ear's top: the highest smooth curve node right of the stem's crotch whose arch-side handle is level
+    top = max((i for i, q in enumerate(P) if q[2] == "curve" and q[3]), key=lambda i: (P[i][1], -P[i][0]))
+    n = len(P)
+    h = next((k for k in ((top + 1) % n, (top - 1) % n) if P[k][2] is None and P[k][1] == P[top][1] and P[k][0] < P[top][0]), None)
+    if h is None:
+        return "r: no level arch handle at the ear's top"
+    L0 = P[top][0] - P[h][0]
+
+    def ratio_at(Q):
+        r_ = [r for i, xy, g1, ka, kb, r, fl, kinds in K.nodes(Q[0], yr) if i == top and r is not None]
+        return r_[0] if r_ else 1.0
+    best = None
+    for L in range(int(L0), int(0.3 * L0), -1):
+        Q = [list(P)]
+        Q[0][h] = (P[top][0] - L, P[h][1]) + tuple(P[h][2:])
+        _put(g, Q)
+        PARTS.slide_necks(font, ["r"])
+        Q = _pts(g)
+        b1, w1 = K.report("r", Q, yr)[:2]
+        bad = [b_ for b_ in PARTS.check(font)[1] if b_.startswith("r ") or b_.startswith("r:")]
+        ok = len(b1) <= len(b0) and not bad
+        rr = ratio_at(Q)
+        if ok and (best is None or rr < best[0] - 1e-6):
+            best = (rr, L, Q, w1, len(b1))
+        _put(g, cs)
+        if ok and rr <= R_EAR:
+            break
+    if best is None:
+        return f"r: ear left ({w0:.2f})"
+    _put(g, best[2])
+    return f"r ear's top: arch handle {L0:g} > {best[1]}, curvature across it {ratio_at(cs):.2f} > {best[0]:.2f}, worst {w0:.2f} > {best[3]:.2f}, faults {len(b0)} > {best[4]}"
 
 
 # ------------------------------------------------------------------ 0.83 Regular pass, letters 6: curves
@@ -1064,9 +1223,13 @@ def nine_construct(join=None, hair=None):
     import hair as HAIR
     cs = [[tuple(q) for q in outer], [tuple(q) for q in counter]]
     bottom = min([p for p in HAIR.pairs(cs) if p[2] == "bottom"], key=lambda p: p[0][3])
-    dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], hair or NINE_TAIL_HAIR)
-    if dy:
-        cs[bottom[1][0]] = HAIR._move(cs[bottom[1][0]], bottom[1][1], dy)
+    HAIR.RIGID[0] = True                               # 0.90 (C5b, build 4): the 6 9 ∂ are held: C5's rigid move
+    try:
+        dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], hair or NINE_TAIL_HAIR)
+        if dy:
+            cs[bottom[1][0]] = HAIR._move(cs[bottom[1][0]], bottom[1][1], dy)
+    finally:
+        HAIR.RIGID[0] = False
     outer, counter = [list(q) for q in cs[0]], [list(q) for q in cs[1]]
     log.append(f"tail bottom {w0:.1f} > {w1:.1f} ({dy:+d})")
     # (4) one curvature at the counter's smooth nodes, handle lengths only
