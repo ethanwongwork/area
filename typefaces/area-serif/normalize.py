@@ -1260,6 +1260,14 @@ def normalize(font):
     # 0.90 (C5b): the letters whose curvature C5's ladder moved after their evenings (hair.diagonals, the capitals'
     # thins, the 8's turns): every smooth node at one curvature once more, by the same guarded rule (figs.even_glyph)
     print("figs: last curves", "; ".join(FIGS.even_glyph(font, n_) for n_ in LATE_EVEN if n_ in font))
+    # 0.90 (C2): strokes through their joins (K k's arm and leg two straight strokes, f's bar one line through the
+    # stem), a's bowl side on the round step once a's evenings have settled (even.side's fallback reads the finished
+    # counter), and the curvature spots the ladder left on w v m 8; before spacing, so the derived glyphs follow
+    import throughs as THROUGHS
+    print("throughs:", THROUGHS.regular(font))
+    print("throughs: bars", THROUGHS.bars(font))         # ð's bar: the thin diagonal, one line each side
+    print("even: a's side, after the last evenings", EVEN.side(font["a"], EVEN.SIDE["a"]))
+    print("throughs: curvature spots", THROUGHS.spots(font))
     #                                                   curvature; before spacing and the charset, so ³ ₃ ¾ follow
     delta, moved, opened = SPACING.run(font)          # last: it reads the finished outlines
     CLEAN.owner_final(font, json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json"))))
@@ -1280,6 +1288,9 @@ def normalize(font):
     print("balance: descender feet", BALANCE.desc_feet(font))
     print("balance: edges on their line", BALANCE.zone_lines(font))     # 0.84 (placement)
     print("clean: uncrossed", CLEAN.uncross(font))        # 0.65: every glyph, last of all
+    # 0.90 (C2): B's and 3's waists, each bowl's outer edge on into the other bowl's counter edge; here, on the merged
+    # waist corner (until uncross the waist is two nodes crossing). B's and 3's derived forms keep their own waists
+    print("throughs: waists", THROUGHS.waists(font))
     # a base drawing whose path laps over itself, and (0.70) every letter with a stroke or bar drawn across it: merged
     # here, in the source. Left to the TrueType build's overlap removal, a stroke that meets the letter within a unit
     # of a node left a crossing (Astroke, 0.69) or a 19-unit scrap (Estroke, 0.70) whenever the letter changed.
@@ -1348,6 +1359,8 @@ def normalize(font):
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
     print("clean: handles inside their triangle", CLEAN.inside_triangle(font, [g.name for g in font if g.contours]))   # 0.86 (pass E, fixlist 6.16)
+    print("throughs: flags", THROUGHS.flags(font))       # 0.90 (C2): ɖ's flag curve d's
+    print("throughs: hooked thins", THROUGHS.hooked_thins(font))   # 0.90 (C2): ƴ's thin stroke y's thin diagonal
     import accents as ACCENTS                         # 0.90 (pass C3): the drawn marks' free ends on the corner rule,
     print("accents: cut ends", ACCENTS.soft_cuts(font))   # their smooth nodes at one curvature; then no later rule
     print("accents: one curvature", ACCENTS.even_marks(font))   # changed a constructed mark within

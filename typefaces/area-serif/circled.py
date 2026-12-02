@@ -248,10 +248,21 @@ def _true_nodes(S):
     return [[(p.x, p.y, p.type, p.smooth) + tuple(q[4:]) for p, q in zip(c.points, P)] for c, P in zip(g.contours, S)]
 
 
+# 0.90 (C2): at the Regular the ring's sides on the ladder: they read 43 (the references' 0.557 of the stem, on no
+# step) with top and bottom the small figures' hairline 36 (a step). The step at or above 43 nearest it is the thin
+# diagonal 48 (0.62 of the stem, between the references' 400 and 300 shares, 0.557 and 0.714); top / side 0.75 against
+# the references' 0.79 to 0.95. Tried: the lowercase hairline 53 with the top at 48 (0.906, inside the references'
+# stress): the ring 10 to 12 heavier and the letter's thick 1.25 of the ring's side against the references' 1.47,
+# the ring outweighing its letter: withdrawn (build/r090/C2/report.txt). The masters keep the references' shares
+REGULAR_RING = (LD.THIN_DIAG, LD.SMALL_HAIR)
+
+
 def construct(R, kind, R0=None):
     stem = R["stem"]
     side = _interp(SIDE, stem) * stem
     top = TOP_SIDE * side
+    if R0 is None and REGULAR_RING and abs(stem - LD.STEM) < 0.5:
+        side, top = REGULAR_RING
     outer = R["ring"]
     inner = inner_ring(outer, side, top)
     cx0, cy0, cx1, cy1 = _box([inner])
