@@ -38,48 +38,56 @@ stem, up the stem; the a's counter its own.
 In a master the same construction at that master's letters (o's top, the stem, the master's a.ss03) and at the
 references' shares for its weight (interpolated on the stem's logarithm between their 300, 400 and 700, which stand at
 Area's 55, 78 and 140). The mid master (600) is the construction at the readings that far along.
+
+0.90 (pass C4; the owner: "the @ is not very good"; build/r090/A3/report.md, C): the a rebuilt from Area's own parts.
+The a.ss03 scaled and made heavier gives the bowl and its counter only; everything the a joins by is constructed here:
+its stem's top a level free end the stem wide, corners on the letters' 7 (it was q's spur scaled down, a 20-unit chip
+over a slanted notch); as d's bowl (a.ss03's own) and the two-storey a, its bowl's top a run-in, the crotch a corner
+on the stem's edge solved by `parts.solve` for the run-in's share of the stem, its handles `parts.RUN_IN`; its bowl's
+bottom a branch, the crotch solved by `parts.solve_true` for the branch neck's share, the curve leaving by
+`parts.LEAVE` (no fillets: they were curvature jumps of 2.2 to 8.2). Each join's handle at the bowl's extreme is solved
+for the bowl's own curvature there (`parts.bowl`'s `BOWL_EXTREME_ONE`). The a 0.95 of the x-height, centred on the
+ring. Under the bottom crotch the stem turns into the ring's foot as two quarters on one centre (no spiral, no hook),
+from the stem's width to the ring's right side at the lowest point; the ring from the foot to its right extreme one
+quarter (the dive's middle node gone: nodes at extremes only).
+The ring's sides on the ladder (left `SMALL_STEM`, right `SIGN`, top and bottom `HAIR`); the tail's cut across the
+stroke at the hairline, its end placed where the white to the a's foot is the mean white between the a and the ring.
 """
 import math
 
 import amp as A
 import ladder as LD
+import parts as PARTS
 
 LIB = "area.at"
 CAP = 712.0
 TOP = round(0.985 * CAP)            # 701: the references' ring top over the cap height
 BOTTOM = round(-0.231 * CAP)        # -164
 REG_STEM, REG_H = float(LD.STEM), float(LD.HAIR)
-LEFT = 0.86 * REG_STEM / REG_H      # ring's left side over the hairline (67.1 at the Regular's 43)
-RIGHT = 0.883 * LEFT                # ring's right side (59.2); 0.84 pass 6: RIGHT_REG below
-# 0.84 (Regular pass 6, item 1, the owner: "the @ still needs work"). The right extreme 60 at the Regular, a share of
-# its hairline carried into each master as the left's is (RIGHT_REG / 43: the masters' right side moves from 59.2 by
-# the same 1.3%); the ring from the a's foot to it swells monotonically from the a's bottom stroke (43) to 60
-RIGHT = 60.0 / REG_H
-CUT = 36.7 / 43.0                   # the tail's cut over the hairline (the drawn tail)
-TAIL = (0.0865, 0.1293)             # the tail's outer end: in from the ring's right, up from its bottom (drawn), shares
-TAIL_DIR = (107.0, 74.0)            # the tail's direction at its cut (drawn)
+# 0.84 (Regular pass 6, item 1): the left 0.86 stems (67), the right 60, each a share of the hairline carried into each
+# master by the hairline's law. 0.90 (C4): the ring's sides on the stroke ladder by name: the left the small-figure stem
+# (72; 67 stood between steps; references 48.5 to 86), the right the sign stroke (58; it was 60), top and bottom the
+# hairline (43). Still shares of the hairline, so the masters carry them as before
+LEFT = LD.SMALL_STEM / REG_H
+RIGHT = LD.SIGN / REG_H
+CUT = 1.0                           # 0.90 (C4): the tail's cut across the stroke at the ring's thin, the hairline (was the
+                                    # drawn 36.7 / 43)
 # 0.84 (Regular pass 6, item 1c): the tail's outer end on the ring's own oval, TAIL_ANGLE degrees round from its
-# centre (0 right, counter-clockwise; the drawn end stood at 318 and 1.11 of the radius, a spiral out of the ring), at
-# TAIL_R of the radius, leaving along the oval's tangent turned TAIL_TURN degrees outward; None keeps the drawn end
-TAIL_ANGLE, TAIL_R, TAIL_TURN = 305.0, 1.02, 3.0
-WHITE_RL = 1.24                     # white right of the a's stem over white left of its bowl
-LIFT = 0.011                        # the a's centre over the ring's, of the ring's height
-# 0.84 (Regular pass 2, second pass): the ring's dive into the a's foot (construct). The right extreme 0.02 of the
-# height over the centre (RISE; it was 0.107); the outer edge from there down a spiral whose radius falls steadily from
-# "re" of the ring's half width at the extreme (400 at the Regular, the right quarter's own) to the foot, which stands "dx"
-# of the ring's width left of the extreme (200 at the Regular). Tried at the Regular: re 400 / 450, dx 200 / 205 / 220;
-# 450 and 220 dropped the a's foot 30 under its bowl with a tight inner hook, 205 broke the foot's curve. The inner
-# edge's foot stands "in" of the a's own offset right of the outer's (0 left a boxy hook, 1 a near-straight inner run
-# and a 1.9 jump; 0.3 to 0.6 clean)
-DIVE = {"re": 400.0 / 408.0, "dx": 200.0 / 816.0, "in": 0.5}
-EVEN_WHITE = True                   # 0.84: the white between the a and the ring one width all round (construct)
+# centre (0 right, counter-clockwise), at TAIL_R of the radius, leaving along the oval's tangent turned TAIL_TURN
+# degrees outward. 0.90 (C4): 289 (was 305), solved at the Regular: the white from the tail's end to the a's foot (149.5)
+# the mean white between the a and the ring (149.9; 288 gives 153.9 and 290 145.2); 305 left 81 against 174
+TAIL_ANGLE, TAIL_R, TAIL_TURN = 289.0, 1.02, 3.0
+LIFT = 0.0                          # 0.90 (C4): the a centred on the ring (was 0.011 of its height over it; A3: references
+                                    # -1.5 to +4.0 off the ring's centre, Crimson Pro +31)
+# 0.84 (Regular pass 2): the ring's dive into the a's foot was a spiral (`DIVE`, `_dive`, `_spiral`) in two G2 cubics;
+# 0.90 (C4): one quarter from the foot to the right extreme (the middle node was redundant: merge error 2 to 5 units).
+# 0.84: the white between the a and the ring one width over and under the a (`EVEN_WHITE`), kept in `construct`
 # 0.84 (Regular pass 3, the owner's visual notes, item 5: "the @ looks weird still"; before, "the a can be more centred
 # horizontally and the line around it can be a bit more circular overall"). With the white one width all round the
 # ring's width followed from the a: 0.943 of its height at the Regular, an upright oval. The ring is now a circle (its
 # width ROUND of its height, every master: the references' ring runs 0.941 to 1.012); the a stays centred across the
 # counter (the white left of its bowl the white right of its stem), the side whites taking the extra width
 ROUND = 1.0
-INSIDE_LEFT = True                  # 0.84 pass 4: the inside's left quarters at the outside's shares (construct)
 RISE = 0.02                         # the ring's right extremes over its centre, of its height (0.84 pass 2; it was the
                                     # drawn 0.107, 90 over 843: the owner read the right side as protruding)
 # the references' medians at their 300 / 400 / 700, placed at Area's stems 55 / 78 / 140
@@ -96,11 +104,22 @@ SHARES = {55.0: {"ah": 0.545, "athin": 1.18, "astem": 0.984, "wh": 0.941},
 # The Light's thin takes the same share (1.0: the Light's a 37 against the references' 43.7), so the a's thin does
 # not stand heavier in the Light than in the Regular (audit_rays)
 A_OWN = {55.0: {"athin": 1.0}, 78.0: {"athin": LD.HAIR / REG_H, "astem": LD.THICK_DIAG / REG_STEM}}
-# 0.84 pass 6, item 1a: the ring leaves the a's foot at the a's thin (44 at the Regular; it was the a's exit stroke, 65,
-# heavier than the ring's right extreme, 59: a lump at 325 to 345 degrees), and swells from there to the right extreme
-FOOT = 44.0 / LD.HAIR
-INNER_MONO = True
-MONO_W = 250
+# 0.90 (C4): the a's height 0.95 of the x-height at the Regular (A3's reading of the references 0.94 to 1.04; Area's
+# was 0.90 with the foot's dive counted, the bowl alone 0.835): as a share of the ring's counter (779)
+AH_X, X_HEIGHT = 0.95, 520.0
+A_OWN[78.0]["ah"] = AH_X * X_HEIGHT / (TOP - BOTTOM - 2 * REG_H)
+# 0.84 pass 6, item 1a: the ring left the a's foot at the a's thin (44: the a's exit stroke, 65, was heavier than the
+# ring's right extreme, 59: a lump at 325 to 345 degrees), and swelled from there to the right extreme.
+# 0.90 (C4): the stem turns into the ring at its own width and is the ring's right side at the foot's lowest point (the
+# a.ss03's own foot thins 78 > 60 there, 0.77 of its stem: 57 on the @'s 74, the sign stroke), so from the foot to the
+# right extreme the ring is one weight, no lump and no pinch
+FOOT = LD.SIGN / LD.HAIR
+# 0.90 (C4): the a's joins on the letters' shares of the stem, as d's bowl (whose a.ss03 this is) and the two-storey a:
+# the bowl's top a run-in (`parts.NECK_RUN` 54 / 78, the crotch point's neck), its bottom a branch
+# (`parts.NECK_BRANCH` 32 / 78, its true neck). The other way round (A3's proposal) the run-in's crotch stood 48 over
+# the foot, under the stem's width, and left no room for the stem to turn into the ring (trial t1)
+NECK_TOP = PARTS.NECK_RUN / PARTS.S
+NECK_BOT = PARTS.NECK_BRANCH / PARTS.S
 
 
 def shares(stem):
@@ -332,54 +351,10 @@ class Ring(A.Chain):
         return self.cost
 
 
-def SG_g2(p0, T0, k0, p3, T1, k1):
-    import signs as SG
-    c = SG._g2_cubic(p0, T0, k0, p3, T1, k1, balanced=True)
-    if c is None:
-        raise ValueError("at: no G2 cubic for the dive")
-    return c
-
-
-def _spiral(p_end, k_end, k_start, s, n=2000):
-    """A spiral run backwards from p_end (travelling up, upright there) for arc length s, curvature linear in arc
-    length from k_start (at the start, the foot) to k_end (at p_end); the curve turns left (counter-clockwise) as it
-    runs forward. Returns the points from the start to p_end with their tangent angles and curvatures."""
-    pts = [(p_end[0], p_end[1], math.pi / 2, k_end)]
-    x, y, th = p_end[0], p_end[1], math.pi / 2
-    ds = s / n
-    for i in range(n):
-        u = 1 - (i + 0.5) / n
-        k = k_start + (k_end - k_start) * u
-        th_mid = th - k * ds / 2
-        x, y = x - math.cos(th_mid) * ds, y - math.sin(th_mid) * ds
-        th -= k * ds
-        pts.append((x, y, th, k_start + (k_end - k_start) * (1 - (i + 1) / n)))
-    return pts[::-1]
-
-
-def _dive(p_ext, re, dx):
-    """The spiral from a level foot to the upright right extreme p_ext, curvature 1/re at the extreme, its foot dx to
-    the left: (foot, mid point, mid tangent, k mid, k foot, k extreme)."""
-    ke = 1.0 / re
-    def run(kf):
-        s = (math.pi / 2) / ((kf + ke) / 2)                  # a quarter turn
-        return _spiral(p_ext, ke, kf, s)
-    lo_, hi_ = ke, 0.2
-    for _ in range(60):
-        kf = (lo_ + hi_) / 2
-        pts = run(kf)
-        if p_ext[0] - pts[0][0] > dx:                      # too wide: the foot tighter
-            lo_ = kf
-        else:
-            hi_ = kf
-    pts = run(kf)
-    m = pts[len(pts) // 2]
-    return (pts[0][0], pts[0][1]), (m[0], m[1]), (math.cos(m[2]), math.sin(m[2])), m[3], kf, ke
-
-
 # ------------------------------------------------------------------ the construction
 def construct(R):
-    """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info)."""
+    """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info).
+    0.90 (C4): the a's joins, top and foot constructed from Area's parts (module docstring, last paragraph)."""
     sh = shares(R["stem"])
     h = R["h"]
     H = TOP - BOTTOM
@@ -387,145 +362,123 @@ def construct(R):
     # the a: height the references' share of the ring's counter, strokes their weights
     ah = sh["ah"] * (H - tt - tb)
     athin = sh["athin"] * h
+    astem = sh["astem"] * R["stem"]
     k = (ah - athin) / (R["height"] - R["hair"])
     dy = athin - k * R["hair"]
-    dx = sh["astem"] * R["stem"] - k * R["stem"]
+    dx = astem - k * R["stem"]
     a = [[(q[0] * k, q[1] * k) + tuple(q[2:]) for q in P] for P in R["a"]]
     a = embolden(a, dx, dy)
     c0 = a[0]
     a_w = c0[0][0] - c0[8][0]                    # bowl's left extreme to the stem's right edge
-    if EVEN_WHITE:
-        # 0.84 (Regular pass 2, item 3; the owner: the right side "comes out too much ... it can be flatter"): the white
-        # between the a and the ring the same all round: each side's white the white over and under the a (the ring's
-        # counter less the a's height, halved), so the ring's width follows from the a's (it was the references' 0.968
-        # of the height, with the white right of the stem 1.24 of the left: the right stood 245 per mille of the
-        # height off the a at 20 to 30 degrees, the top 189)
-        white = ((H - tt - tb) - ah) / 2
-        Wd = tl + white + a_w + white + tr
-        if ROUND:
-            Wd = max(Wd, ROUND * H)
-            white = (Wd - tl - tr - a_w) / 2
-        right_white = white
-    else:
-        Wd = sh["wh"] * H
-        white = (Wd - tr - tl - a_w) / (1 + WHITE_RL)
-        right_white = white * WHITE_RL
+    # 0.84: the white between the a and the ring one width over and under the a; the ring a circle (ROUND), the a
+    # centred across it, the side whites taking the extra width
+    white = ((H - tt - tb) - ah) / 2
+    Wd = max(tl + white + a_w + white + tr, ROUND * H)
+    white = (Wd - tl - tr - a_w) / 2
     cx, cy = Wd / 2, (TOP + BOTTOM) / 2
-    left_in = tl
-    ox = left_in + white - c0[8][0]
+    ox = tl + white - c0[8][0]
     oy = cy + LIFT * H - (c0[5][1] + c0[11][1]) / 2
     a = [[(q[0] + ox, q[1] + oy) + tuple(q[2:]) for q in P] for P in a]
     c0, c1 = a
     pt = lambda i: (c0[i][0], c0[i][1])                                    # noqa: E731
+    qt = lambda i: (c1[i][0], c1[i][1])                                    # noqa: E731
     D, U, L, Rt = (0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)
-    # the ring's places
+    # ---- the a's stem: its right edge the a.ss03's (its straight's lower node, 27), its left the counter's straight
+    xr, xl = c0[27][0], c1[10][0]
+    yt = c0[0][1]                                 # the stem's top: a.ss03's (the x-height, under the bowl's overshoot)
+    Et, Eb = pt(5), pt(11)                        # the bowl's top and bottom extremes
+    bowl_l = ((pt(5), pt(6), pt(7), pt(8)), (pt(8), pt(9), pt(10), pt(11)))
+    lv = (PARTS.LEAVE[0] * k, PARTS.LEAVE[1] * k)  # the branch's leave vector, on the bowl's scale
+
+    def extreme_handle(E, h2, kE, K):
+        """A join's handle at the bowl's extreme E (level): its length gives the bowl's own curvature kE there
+        (`parts.bowl`, BOWL_EXTREME_ONE), never past the handles' meeting point (toward the stem, +x)."""
+        L_ = math.sqrt((2 / 3) * abs(h2[1] - E[1]) / kE)
+        x_meet = K[0] + (E[1] - K[1]) * (h2[0] - K[0]) / (h2[1] - K[1])
+        return (min(E[0] + L_, x_meet), E[1])
+
+    # ---- the top crotch: a run-in (d's top, the a's own bowl top), a corner on the stem's edge where the crotch's
+    # neck to the counter is NECK_TOP x the stem; handles `parts.RUN_IN` on the bowl's scale
+    near_top = (qt(9), qt(8), qt(7), qt(6))       # the counter's quarter beside the stem, top
+    y_kt = PARTS.solve(near_top, NECK_TOP * astem, xl, qt(9)[1] + 20, yt - 2 * A.SOFT)
+    Kt = (xl, y_kt)
+    h2t = (xl - PARTS.RUN_IN[1] * PARTS.JOIN_T * k, y_kt + PARTS.RUN_IN[2] * (Et[1] - y_kt))
+    k_top = abs(A.curvature(bowl_l[0], 0.0))
+    seg_top = (Kt, h2t, extreme_handle(Et, h2t, k_top, Kt), Et)
+    # ---- the bottom crotch: a branch (d's bottom, the a's own), a corner on the stem's edge at the true neck
+    # NECK_BOT x the stem, the curve leaving by `parts.LEAVE` (`parts._join`)
+    near_bot = (qt(10), qt(11), qt(12), qt(0))    # the counter's quarter beside the stem, bottom
+    k_bot = abs(A.curvature(bowl_l[1], 1.0))
+
+    def branch(y):
+        K = (xl, y)
+        h2 = (xl - lv[0], y - lv[1])
+        return [K, h2, extreme_handle(Eb, h2, k_bot, K), Eb]
+    y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * astem, Eb[1] + 20, qt(10)[1] - 20)
+    Kb = (xl, y_kb)
+    sb_ = branch(y_kb)
+    seg_bot = (sb_[3], sb_[2], sb_[1], sb_[0])
+    # ---- the foot: under the bottom crotch the stem turns into the ring. Its lowest point outside is level with the
+    # bowl's bottom (a.ss03's foot and bowl share their lowest line), FOOT under the inner lowest point, the two one
+    # above the other (as the bowls' extremes). The inner edge leaves the stem's right edge as a round quarter whose
+    # radius is what the crotch's height over the foot leaves past FOOT; the outer edge leaves the stem's left edge
+    # under the crotch and meets the foot that much further out: both quarters on one centre, so the stroke thins
+    # steadily from the stem's width to FOOT through the turn
+    wf_ = FOOT * h
+    r_in = (y_kb - Eb[1]) - wf_
+    foot = (xr + r_in, Eb[1])
+    fi = (foot[0], foot[1] + wf_)
+    ys = fi[1] + r_in
+    # ---- the ring
     ry = cy + RISE * H
     Po = {"r": (Wd, ry), "t": (cx, TOP), "l": (0.0, cy), "b": (cx, BOTTOM)}
     Pi = {"r": (Wd - tr, ry), "t": (cx, TOP - tt), "l": (tl, cy), "b": (cx, BOTTOM + tb)}
-    if TAIL_ANGLE is None:
-        td = A.unit(TAIL_DIR)
-        T1 = (Wd * (1 - TAIL[0]), BOTTOM + TAIL[1] * H)
-    else:
-        th_ = math.radians(TAIL_ANGLE)
-        rx_, ry_ = Wd / 2, H / 2
-        T1 = (cx + TAIL_R * rx_ * math.cos(th_), cy + TAIL_R * ry_ * math.sin(th_))
-        tg = A.unit((-rx_ * math.sin(th_), ry_ * math.cos(th_)))          # the oval's tangent, counter-clockwise
-        tt_ = math.radians(-TAIL_TURN)                                     # turned outward (clockwise)
-        td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
+    th_ = math.radians(TAIL_ANGLE)
+    rx_, ry_ = Wd / 2, H / 2
+    T1 = (cx + TAIL_R * rx_ * math.cos(th_), cy + TAIL_R * ry_ * math.sin(th_))
+    tg = A.unit((-rx_ * math.sin(th_), ry_ * math.cos(th_)))              # the oval's tangent, counter-clockwise
+    tt_ = math.radians(-TAIL_TURN)                                         # turned outward (clockwise)
+    td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
     nt = (-td[1], td[0])
     T2 = (T1[0] + nt[0] * CUT * h, T1[1] + nt[1] * CUT * h)
-    d14 = A.unit((c0[15][0] - c0[14][0], c0[15][1] - c0[14][1]))
-    # the a's foot (crotch to the foot's lowest point, the stem's edge to the exit's lowest point) keeps the a's own
-    # curves (kind "F"); the ring is solved on from them
-    if DIVE:
-        # 0.84 (Regular pass 2, second pass; the owner: "the right side appears to protrude more, it should be flatter
-        # and/or the tail can move slightly to make the arc appear not as steep/dramatic of a turn"): the ring's outer
-        # edge from the right extreme down into the a's foot is one spiral, its curvature rising steadily (linear in
-        # arc length) from the right quarter's (DIVE["re"]) to the foot's, turning a quarter; it ends where it is level,
-        # DIVE["dx"] left of the extreme: the ring leaves the a there (lower than the a's own foot, so the turn is wider).
-        # Two cubics (a node half way along), each G2 at both ends; the a's foot curve re-solved into it
-        foot, mid, tm_, km, kf, ke = _dive((Wd, ry), DIVE["re"] * Wd / 2, DIVE["dx"] * Wd)
-        if FOOT is None:
-            wf_ = DIVE.get("w", 1.0) * (pt(24)[1] - pt(17)[1])    # the stroke out of the foot: the a's own exit
-        else:
-            wf_ = FOOT * athin                                      # 0.84 pass 6: the a's thin (FOOT)
-        nm = (-tm_[1], tm_[0])                                      # the mid node's inward normal (left of travel)
-        wm = (wf_ + tr) / 2
-        midi = (mid[0] + nm[0] * wm, mid[1] + nm[1] * wm)
-        f24 = (foot[0] + DIVE.get("in", 0.5) * (pt(24)[0] - pt(17)[0]), foot[1] + wf_)   # the inner foot: half way between the parallel and the a's own
-        P = Ring([(pt(14), d14), (foot, Rt), (mid, tm_), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
-                 ["C", "F", "F"] + ["C"] * 4, [False, True, True, True, True, True, True, False], OUT_T)
-        cd1 = SG_g2(foot, Rt, kf, mid, tm_, km)
-        cd2 = SG_g2(mid, tm_, km, Po["r"], U, ke)
-        P.lens[1] = [math.dist(cd1[0], cd1[1]), math.dist(cd1[3], cd1[2])]
-        P.lens[2] = [math.dist(cd2[0], cd2[1]), math.dist(cd2[3], cd2[2])]
-        P.mono = {0: -1, 3: -1}                # the a's foot curve and extreme to top: the curvature only falls
-        P.tight = {3: 1.03, 1: 1.1}            # one curvature at the extreme (and nearly at the foot)
-        Q = Ring([(pt(0), D), (pt(27), D), (f24, Rt), (midi, tm_), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
-                 ["L"] + ["C"] * 7, [False, True, True, True, True, True, True, True, False], IN_T)
-        Q.tight = {3: 1.1, 4: 1.1, 7: 1.05}    # the inner edge's middle node, side and bottom at one curvature
-        if INNER_MONO:
-            Q.mono = {2: -1, 3: -1}            # 0.84 pass 6: the inner edge from the foot up only loosens, as the outer
-            Q.mono_w = MONO_W
-    else:
-        P = Ring([(pt(14), d14), (pt(17), Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
-                 ["F"] + ["C"] * 5, [False, True, True, True, True, True, False], OUT_T)
-        Q = Ring([(pt(0), D), (pt(27), D), (pt(24), Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
-                 ["L", "F"] + ["C"] * 5, [False, True, True, True, True, True, True, False], IN_T)
-        P.lens[0] = [math.dist(pt(14), pt(15)), math.dist(pt(17), pt(16))]
-        Q.lens[1] = [math.dist(pt(27), pt(26)), math.dist(pt(24), pt(25))]
+    P = Ring([(Kb, D), (foot, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
+             ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
+    P.tight = {2: 1.05}                            # one curvature at the right extreme
+    Q = Ring([((xr, yt), D), ((xr, ys), D), (fi, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
+             ["L"] + ["C"] * 6, [False, True, True, True, True, True, True, False], IN_T)
+    Q.tight = {3: 1.1, 6: 1.05}
     P.solve()
-    if DIVE:
-        # 0.84 pass 2: the ring's upper right quarter inside takes the outside's shares of its reach (with the right
-        # extreme lower, the inside solved alone went boxier than the outside and thinned the Bold's ring 25 to 40
-        # degrees off the top to 43 against 53 at the top); the ring then thins steadily from the side to the top
-        ra, rb = P._reach(3)
-        qa, qb = Q._reach(4)
-        Q.kinds[4] = "F"
-        Q.lens[4] = [P.lens[3][0] / ra * qa, P.lens[3][1] / rb * qb]
-        if INSIDE_LEFT:
-            # 0.84 (Regular pass 4, item A2): the left quarters inside take the outside's shares too. Solved alone,
-            # the inside's left quarters came out fuller than the outside's in the mid master and the Bold (0.64
-            # against 0.58 of their reach; the Regular 0.62 and 0.62), so the ring's lower left, 45 degrees off the
-            # bottom, was thinner in the mid master than in the Regular (50.6 against 55.2) and the variable font read
-            # it thinning on the way (56.1 > 51.5 at 532.9)
-            for qi, pi in ((5, 4), (6, 5)):
-                ra, rb = P._reach(pi)
-                qa, qb = Q._reach(qi)
-                Q.kinds[qi] = "F"
-                Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
+    # 0.84 pass 2 / pass 4: the inside's upper right and both left quarters take the outside's shares of their reach
+    for qi, pi in ((3, 2), (4, 3), (5, 4)):
+        ra, rb = P._reach(pi)
+        qa, qb = Q._reach(qi)
+        Q.kinds[qi] = "F"
+        Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
     Q.solve()
     sP, sQ = P.segs(), Q.segs()
-    outer = []
-    # the a: stem's top, the spur, the bowl, round to the crotch under it (its own points)
-    i = 0
-    while i < 14:
-        if c0[i + 1][2] is None:
-            outer.append(("C", (pt(i), pt(i + 1), pt(i + 2), pt(i + 3))))
-            i += 3
-        else:
-            outer.append(("L", (pt(i), pt(i), pt(i + 1), pt(i + 1))))
-            i += 1
+    # ---- one contour: the branch up to the bowl's top, round the bowl, the run-in to the bottom crotch, the ring's
+    # outer edge to the tail's cut, its inner edge back to the stem, up the stem, the level top, down to the top crotch
+    outer = [("C", seg_top), ("C", bowl_l[0]), ("C", bowl_l[1]), ("C", seg_bot)]
     outer += [("C", s) for s in sP]
     k_cut = len(outer)
     outer.append(("L", (T1, T1, T2, T2)))
     for kind, s in reversed(list(zip(Q.kinds, sQ))):
         outer.append(("L" if kind == "L" else "C", (s[3], s[2], s[1], s[0])))
-    # 0.84 (Regular pass 2, second pass; the corner rule, item 5): the tail's cut is a free end, both its corners on the
-    # letters' serif-tip radius (it was left sharp)
+    tl_ = (xl, yt)
+    outer.append(("L", ((xr, yt), (xr, yt), tl_, tl_)))
+    outer.append(("L", (tl_, tl_, seg_top[0], seg_top[0])))
+    # free ends, both corners on the letters' serif-tip radius (the corner rule): the stem's top, then the tail's cut
+    outer = A.soft_cut(outer, len(outer) - 2, A.SOFT)
     outer = A.soft_cut(outer, k_cut, A.SOFT)
-    # the a's two crotches (the spur's into the bowl's top, the bowl's bottom into the foot) rounded: each a fillet of
-    # FILLET the a's stem (owner, 17 November: "the a in the @ looks much sharper / not as smooth at thicker weights";
-    # at 800 the made-heavier a's crotches read as a notch and a pinch). Bottom first, so the top's index holds
-    r_f = FILLET * sh["astem"] * R["stem"]
-    outer = fillet(outer, 5, r_f)
-    outer = fillet(outer, 1, r_f)
-    info = {"k": k, "dx": dx, "dy": dy, "width": Wd, "ring": (tl, tr, tt, tb), "a_stem": sh["astem"] * R["stem"],
-            "a_thin": athin, "a_h": ah, "white": (white, right_white), "shares": sh}
+    info = {"k": k, "dx": dx, "dy": dy, "width": Wd, "ring": (tl, tr, tt, tb), "a_stem": astem,
+            "a_thin": athin, "a_h": ah, "white": (white, white), "shares": sh,
+            "crotches": (y_kt, y_kb), "foot": foot, "stem": (xl, xr, yt)}
     return outer, c1, info
 
 
-FILLET = 0.30          # a crotch's fillet in the @'s a, of the a's stem (looked at at 800: 0.20 left a notch; 0.45 ran the bottom one into a wave, curvecheck 2.03)
+# 0.82 to 0.89: the a's two crotches were filleted (`FILLET` 0.30 of its stem, one cubic at 0.55 of the chord): the
+# fillets made curvature jumps of 8.2, 3.8 and 2.2 (A3). 0.90 (C4): each crotch a corner on the stem's edge, solved
+# (construct); `_cut` stays for symbols.py
 
 
 def _cut(seg, r, at_end):
@@ -547,22 +500,6 @@ def _cut(seg, r, at_end):
     e = 1e-4
     p0, p1 = A.bez(seg, max(0.0, t - e)), A.bez(seg, min(1.0, t + e))
     return kept, A.bez(seg, t), A.unit((p1[0] - p0[0], p1[1] - p0[1]))
-
-
-def fillet(outer, k, r):
-    """The corner between outer[k] and outer[k + 1] rounded: both cut back by r along themselves and joined by one
-    cubic along their tangents, each handle 0.55 of the chord (a quarter's tension where the two tangents turn by
-    about 90 degrees; less turn, the same share of a shorter chord)."""
-    (ka, sa), (kb, sb) = outer[k], outer[k + 1]
-    a_kept, pa, ta = _cut(sa, r, True)
-    b_kept, pb, tb = _cut(sb, r, False)
-    ch = math.dist(pa, pb)
-    f = (pa, (pa[0] + ta[0] * 0.55 * ch, pa[1] + ta[1] * 0.55 * ch), (pb[0] - tb[0] * 0.55 * ch, pb[1] - tb[1] * 0.55 * ch), pb)
-    if ka == "L":
-        a_kept = (sa[0], sa[0], pa, pa)
-    if kb == "L":
-        b_kept = (pb, pb, sb[3], sb[3])
-    return outer[:k] + [(ka, a_kept), ("C", f), (kb, b_kept)] + outer[k + 2:]
 
 
 def outline(R):
