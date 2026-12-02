@@ -1224,6 +1224,8 @@ def normalize(font):
     print("figs: inflections", FIGS_.even_flips(font))     # 0.86 (pass C, fixlist 6.10): the 5's heel into its bowl
     print("figs: 1's flag", FIGS_.one_flag(font))         # 0.86 (pass C, fixlist 6.11): level from the tip, one curvature
     print("figs: feet", FIGS_.fig_feet(font))             # 0.86 (pass C, fixlist 3.7): the 1's and 4's foot on the stem
+    print("figs: 8's waist", FIGS_.eight_through(font))   # 0.90 (C1): each waist edge one curve through the crossing
+    print("figs: 5's join", FIGS_.five_join(font))        # 0.90 (C1): the bowl a branch off the upright, the heel one corner
     # hair.spines (0.84, pass 2, strokes 3): withdrawn. Handle lengths and node moves alone gave S one swell at 93.4
     # but broke the curvature at the bowls' counter extremes (14.9 at (457, 159), 4.1 at (147, 570)); holding those,
     # the spine cannot reach one swell (S 94.4 to 96.3, s widest off the middle). It needs a spine construction:

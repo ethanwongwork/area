@@ -1088,7 +1088,8 @@ def small_zero_handles(g):
 # forms at the small figures' hairline, reading the thinnest place within the figures' REACH at the small figures'
 # scale, the bowl under the figure's x-height share of the small figure's height (500 / 712).
 SMALL_STROKES = {"two": ("pair",), "five": ("bowl",), "eight": ("top", "bottom")}
-SMALL_KEEP = ("six", "nine")   # the owner's 0.80 6 and 9 and their small forms: never touched
+SMALL_KEEP = ()   # 0.90 (C1): the 6 and 9 rebuilt at their join; their small forms follow by the small figures' rules
+#                   (were ("six", "nine"), the owner's 0.80 drawings kept untouched)
 SMALL_LOG = []
 
 
@@ -1906,6 +1907,17 @@ def maths(font, m, adv):
     put(font, "integral", gp(font, "esh"), 0, [0x222B], lsb=20, rsb=20)
     # partial: Area's 6 turned to face left, its bowl on the baseline
     six = gp(font, "six")
+    import figs as F_                                 # 0.90 (C1): ∂ keeps 0.89's 6 (the 6's join was rebuilt, ∂ is not)
+    if F_.SIX_PARTIAL:
+        from fontTools.pens.pointPen import PointToSegmentPen
+        six = pathops.Path()
+        pen = six.getPen()
+        for P in F_.SIX_PARTIAL:
+            pp = PointToSegmentPen(pen)
+            pp.beginPath()
+            for x, y, t, sm in P:
+                pp.addPoint((x, y), t, sm)
+            pp.endPath()
     put(font, "partialdiff", moved(six, 0, 0, -1, 1), 0, [0x2202], lsb=50, rsb=50)
     # lozenge
     lw, lh = 0.66 * adv, CAP_HEIGHT + 20
