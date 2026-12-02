@@ -1327,6 +1327,11 @@ def normalize(font):
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
     print("clean: handles inside their triangle", CLEAN.inside_triangle(font, [g.name for g in font if g.contours]))   # 0.86 (pass E, fixlist 6.16)
+    import accents as ACCENTS                         # 0.90 (pass C3): the drawn marks' free ends on the corner rule,
+    print("accents: cut ends", ACCENTS.soft_cuts(font))   # their smooth nodes at one curvature; then no later rule
+    print("accents: one curvature", ACCENTS.even_marks(font))   # changed a constructed mark within
+    ACCENTS.settle(font, [m for m in ACCENTS.SOFT_MARKS + ACCENTS.EVEN if m in font])
+    print("accents: changed after their construction", ACCENTS.check(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

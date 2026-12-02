@@ -1134,7 +1134,14 @@ def across(g, sign, lo, hi, min_len=60):
 # Each dot keeps its centre; a dot below keeps its bottom (charset.BELOW, -215).
 TEXT_DOT_SRC = "i"
 LC_MARK_DOTS = ("j", "dieresiscomb", "dieresis", "dotaccentcomb", "dotaccent", "dotbelowcomb", "dotbelow",
-                "dieresisbelowcomb", "uni1E03", "uni1E0B", "dotbelowcomb.case")
+                "dieresisbelowcomb", "uni1E03", "uni1E0B", "dotbelowcomb.case", "dieresisbelowcomb.case")
+# 0.90 (pass C3): the dieresis below's case form joins the dot below's rule (one dot under both cases, the text dot):
+# it was two ovals of its own, 98 x 112 (a three-node dot) and 96 x 112, beside the case dots' 94.
+# The two dots of a dieresis stand a share of the dot apart (the white between them): DIERESIS_GAP of the dot's
+# width, the lowest of the references measured (Crimson Pro 0.57, Hedvig 0.76, Crimson Text 0.88; A3 report B), so
+# it is a fine-tune: the lowercase's 41 (0.35, the same 41 at every weight while the dots grew) > 66, the case's
+# 68 (0.72) > 54. Each pair keeps its middle (on whole units).
+DIERESIS_GAP = 0.57
 CASE_DOT_SRC = "dotaccentcomb.case"
 CASE_MARK_DOTS = ("dieresiscomb.case", "dieresis.case", "dotaccent.case")
 PUNCT_DOT = 124
@@ -1195,6 +1202,24 @@ def dots(font, which="all"):
                     lb = CH.bounds(CH.gp(font, "l"))     # is equal: l's right side and the dot's left, the dot's
                     cx = round((g.width + lb[0] - (font["l"].width - lb[2])) / 2)   # right side and l's left
                 CH._circle_into(c, cx, cy, r)                                               # depth (charset.BELOW)
+            if len(ds) == 2 and name != "j":
+                (a, b) = sorted(ds, key=lambda c: min(p.x for p in c.points))
+                ya = sum(p.y for p in a.points) / len(a.points)
+                yb = sum(p.y for p in b.points) / len(b.points)
+                if abs(ya - yb) < 2:
+                    gap = round(DIERESIS_GAP * 2 * r)
+                    w0 = max(p.x for p in b.points) - min(p.x for p in a.points)
+                    if (4 * r + gap - w0) % 2:               # the pair's ink keeps its parity (a spacing form's
+                        gap += 1                             # advance: symmetric_sides gives an odd total a unit)
+                    ca = (min(p.x for p in a.points) + max(p.x for p in a.points)) / 2
+                    cb = (min(p.x for p in b.points) + max(p.x for p in b.points)) / 2
+                    mid = round((ca + cb) / 2)
+                    half = (2 * r + gap) / 2
+                    for c, cx in ((a, mid - half), (b, mid + half)):
+                        dx = round(cx - (min(p.x for p in c.points) + max(p.x for p in c.points)) / 2)
+                        for p in c.points:
+                            p.x += dx
+                    was.append(f"gap {round(cb - ca) - 2 * r}>{gap}")
             if ds:
                 log.append(f"{name} {'/'.join(sorted(set(was)))}>{2 * r}")
     if which in ("all", "marks"):

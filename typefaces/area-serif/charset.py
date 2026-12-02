@@ -2550,8 +2550,23 @@ def _horn(S, C, T, w0, w1, rb):
         side.append((a, (a[0] + 2 / 3 * (c[0] - a[0]), a[1] + 2 / 3 * (c[1] - a[1])),
                      (b[0] + 2 / 3 * (c[0] - b[0]), b[1] + 2 / 3 * (c[1] - b[1])), b))
     (a0, h1, h2, b0), (a1, k1, k2, b1) = side
-    body = shape([a0, ("c", h1, h2, b0), b1, ("c", k2, k1, a1)])
-    return union(body, ellipse(T[0], T[1], rb, rb))
+    if abs(w1 / 2 - rb) > 0.5:                                  # an end wider than the stroke: the ball unioned
+        body = shape([a0, ("c", h1, h2, b0), b1, ("c", k2, k1, a1)])
+        return union(body, ellipse(T[0], T[1], rb, rb))
+    # 0.90 (pass C3): the end is the stroke's own half circle (rb is half the end's width on every horn), drawn on: the
+    # ball unioned over the stroke's end left a 4-unit curve and a node bent 7.9 degrees where the two met (horncomb
+    # (599, 595), uhorn (616, 593))
+    th = math.atan2(n1[1], n1[0])
+    cuts = [th] + [m * math.pi / 2 for m in range(-8, 8) if th - math.pi + 1e-3 < m * math.pi / 2 < th - 1e-3][::-1] \
+        + [th - math.pi]                                      # a node at each level and upright extreme of the end
+    cap = []
+    for s_, e_ in zip(cuts, cuts[1:]):
+        p0 = (T[0] + rb * math.cos(s_), T[1] + rb * math.sin(s_))
+        p3 = (T[0] + rb * math.cos(e_), T[1] + rb * math.sin(e_))
+        k = 4 / 3 * math.tan((s_ - e_) / 4) * rb
+        cap.append(("c", (p0[0] + k * math.sin(s_), p0[1] - k * math.cos(s_)),
+                    (p3[0] - k * math.sin(e_), p3[1] + k * math.cos(e_)), p3))
+    return shape([a0, ("c", h1, h2, b0)] + cap + [("c", k2, k1, a1)])
 
 
 # Horn geometry per letter, in units from the letter's own points: S where it leaves the letter (inside the stroke),
@@ -3643,7 +3658,8 @@ def centre_marks(font):
 # the stem) and its capital form 76 (0.89): Georgia Pro 0.84 and 0.73, Serrif 0.68 and 0.61; each goes to the nearer
 # reference, 66 and 63. The sharp s keeps Libre Baskerville's form, which is the references' form, at the letters'
 # weight: no round stroke over 83 (it was 105 at its heaviest), the capital's over 95.
-SIGN_STROKE_NAMES = {"tilde": 66, "tildecomb": 66, "tilde.case": 63, "tildecomb.case": 63, "germandbls": 83, "Germandbls": 95}
+# 0.90 (pass C3): the tildes' stroke is their construction's (accents.TILDE_STROKE, 66 for both cases), not trimmed here
+SIGN_STROKE_NAMES = {"germandbls": 83, "Germandbls": 95}
 SIGN_STROKE = {0x2020: 100, 0x2021: 100,                # daggers: their round ends no larger than a ball terminal
                0x00F0: 83}                              # eth: the lowercase rounds' thickest (o 82, e and s 83; 0.71 wrote 86, the value before lightening)
 SIGN_BAR = {0x20AC: None, 0x00A3: None}                 # their level bars: H's crossbar (they were 60 to 64)
@@ -4645,6 +4661,8 @@ DOT_GLYPHS = {  # glyph: which edge of each dot holds its place ("bottom" for do
     "dieresis": "centre", "dieresiscomb": "centre", "dieresis.case": "centre", "dieresiscomb.case": "centre",
     "dotaccent": "centre", "dotaccentcomb": "centre", "dotaccent.case": "centre", "dotaccentcomb.case": "centre",
     "dotbelow": "centre", "dotbelowcomb": "centre", "dotbelowcomb.case": "centre", "bulletoperator": "centre",
+    # 0.90 (pass C3): the dieresis below, both cases (its case form's left dot was a three-node oval)
+    "dieresisbelowcomb": "centre", "dieresisbelowcomb.case": "centre",
 }
 
 
@@ -4931,7 +4949,7 @@ def macron_weight(font):
         return ys[0], ys[-1]
     ref = thick("macroncomb.case")
     t = ref[1] - ref[0]
-    for name in ("macron", "macroncomb", "macronbelowcomb", "uni0331"):
+    for name in ("macron", "macroncomb", "macronbelowcomb", "uni0331", "macronbelowcomb.case"):   # 0.90 (C3): its case form too (57)
         if name not in font or not font[name].contours:
             continue
         lo, hi = thick(name)
@@ -5079,7 +5097,10 @@ def run(font, lightened):
                        ("Thorn", "I", "P")):
         kern_like(font, name, l, r)
     followed = follow_rebuilt(font, before)
-    print("charset: rings concentric", concentric_rings(font))         # 0.86 (pass D, fixlist 5.3)
+    # 0.90 (pass C3): the marks, one construction per family (accents.py: wedges, circumflex and caron, tilde, ring),
+    # before they are placed; concentric_rings (0.86) is replaced by accents.rings (the stress turned upright)
+    import accents as ACCENTS
+    print("charset: marks constructed", ACCENTS.regular(font))
     stacked = case_forms(font)                                         # 0.84 (placement)
     anchored = align_anchors(font)
     print("charset: capital marks", case_marks(font))                  # 0.71
