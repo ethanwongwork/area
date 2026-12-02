@@ -98,6 +98,12 @@ def args():
                    help="a pass for 'What changed': its key (W3, W4, W56, W78) and the snapshot folders before and after it")
     a.add_argument("--tester-note", action="append", default=None, metavar="LABEL=TEXT",
                    help="a short note shown in the tester when that version is chosen")
+    a.add_argument("--tester-trial", action="append", default=None, metavar="LABEL=FONT.ttf",
+                   help="a static Regular-only trial font for the tester's second group (repeat; default: the 0.90 "
+                        "trials C1 C2 C3 S1 S2 in build/r090/A2/trial-*/AreaSerif<label>-Regular.ttf)")
+    a.add_argument("--trial-report", default=os.path.join(BUILD, "r090", "A2", "report.txt"),
+                   help="the trials' report, whose stroke table the 'Pick a contrast level' block reads")
+    a.add_argument("--no-trials", action="store_true", help="leave the trials out")
     a.add_argument("--no-tester", action="store_true", help="leave the type tester out")
     return a.parse_args()
 
@@ -109,6 +115,8 @@ TESTER_PASSES = [("W3", os.path.join(BUILD, "snap088full"), os.path.join(AX87, "
                  ("W4", os.path.join(AX87, "W3", "snap"), os.path.join(AX87, "W4", "snap")),
                  ("W56", os.path.join(AX87, "W4", "snap"), os.path.join(AX87, "W56", "snap")),
                  ("W78", os.path.join(AX87, "W56", "snap"), os.path.join(AX87, "W78", "snap"))]
+R090 = os.path.join(BUILD, "r090", "A2")
+TESTER_TRIALS = [(t, os.path.join(R090, f"trial-{t}", f"AreaSerif{t}-Regular.ttf")) for t in ("C1", "C2", "C3", "S1", "S2")]
 TESTER_NOTES = {"0.86": "0.86 is snapshot snap086a, the build the 0.88 round started from.",
                 "0.82": "0.82 is snapshot snap082i, the build 0.82 shipped; its name table still reads Version 0.810."}
 
@@ -139,10 +147,19 @@ def tester(a):
         else:
             fam, embed = "Area Serif t" + re.sub(r"\W", "", label), True
         versions.append(("v" + re.sub(r"\W", "", label), label, folder, fam, embed, notes.get(label, "")))
+    trials = [] if a.no_trials else ([tuple(v.split("=", 1)) for v in a.tester_trial] if a.tester_trial
+                                     else TESTER_TRIALS)
+    for label, path in trials:
+        if not os.path.exists(path):
+            print(f"tester: no trial font {path}; {label} left out")
+            continue
+        versions.append(("t" + re.sub(r"\W", "", label), label, path, "Area Serif t" + re.sub(r"\W", "", label), True,
+                         notes.get(label, "")))
     passes = [tuple([p.split("=", 1)[0]] + p.split("=", 1)[1].split(">", 1)) for p in a.tester_pass] \
         if a.tester_pass else TESTER_PASSES
     passes = [p for p in passes if all(os.path.exists(os.path.join(f, "AreaSerif[wght].ttf")) for f in p[1:])]
-    css, data, rep = PT.build(versions, passes, versions[0][1])
+    css, data, rep = PT.build(versions, passes, versions[0][1],
+                              trial_report=a.trial_report if trials and os.path.exists(a.trial_report) else None)
     print(f"tester: {rep['cells']} cells + {rep['notshown']} not shown = {rep['cells'] + rep['notshown']} "
           f"of {rep['total']} glyphs")
     nav = (f'<a href="#tester">Type tester</a><a href="#changed-089">{esc(versions[0][1])} changes, visually</a>')

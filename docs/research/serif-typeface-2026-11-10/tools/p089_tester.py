@@ -428,10 +428,34 @@ def pick(movedmap, R, ch_of, n=24):
 
 
 # ---------- the whole build ----------
-def build(versions, passes, now_label, log=print):
-    """versions: [(key, label, folder, family, embed: bool, note)], the first is the font the cells are read from.
-    passes: [(key, from folder, to folder)]. Returns (css, data dict, report dict)."""
-    S0 = Shaper(os.path.join(versions[0][2], "AreaSerif[wght].ttf"))
+def fpath(folder):
+    """A snapshot folder's variable font, or a font file given directly (a static trial)."""
+    return folder if folder.lower().endswith((".ttf", ".otf")) else os.path.join(folder, "AreaSerif[wght].ttf")
+
+
+def trial_table(report):
+    """The trials' stroke table from the worker's report (the block that starts with "  step"): {column: {row: value}}."""
+    rows, cols = {}, None
+    for line in open(report, encoding="utf-8"):
+        if line.startswith("  step "):
+            cols = [c.split(" (")[0] for c in __import__("re").split(r"\s{2,}", line.strip())[1:]]
+            continue
+        if cols is not None:
+            if not line.startswith("  ") or not line.strip():
+                break
+            parts = __import__("re").split(r"\s{2,}", line.strip())
+            if len(parts) >= 2:
+                rows[parts[0]] = dict(zip(cols, parts[1:]))
+    if not rows:
+        raise SystemExit(f"no stroke table in {report}")
+    return {c: {r: v[c] for r, v in rows.items() if c in v} for c in cols}
+
+
+def build(versions, passes, now_label, log=print, trial_report=None):
+    """versions: [(key, label, folder or font file, family, embed: bool, note)], the first is the font the cells are
+    read from; a static font (no fvar) is a Regular-only trial. passes: [(key, from folder, to folder)].
+    Returns (css, data dict, report dict)."""
+    S0 = Shaper(fpath(versions[0][2]))
     R = reach(S0)
     rev = {}
     cps = {}
@@ -470,16 +494,21 @@ def build(versions, passes, now_label, log=print):
     vdata = []
     adv0 = None
     for key, label, folder, fam, embed, note in versions:
-        path = os.path.join(folder, "AreaSerif[wght].ttf")
+        path = fpath(folder)
         S = S0 if folder == versions[0][2] else Shaper(path)
-        ax = next(a for a in S.tt["fvar"].axes if a.axisTag == "wght")
+        trial = "fvar" not in S.tt
+        if trial:
+            class ax:                                   # a static Regular: the axis is the one weight, 400
+                minValue = maxValue = 400.0
+        else:
+            ax = next(a for a in S.tt["fvar"].axes if a.axisTag == "wght")
         miss = [i for i, c in enumerate(cells) if c["g"] not in S.tt.getGlyphOrder()
                 or not S.gives(c["g"], c["t"], c["f"], c["l"])]
         adv = {}
-        for w in ADV_W:
+        for w in ([400] if trial else ADV_W):
             if not (ax.minValue <= w <= ax.maxValue):
                 continue
-            gs = S.tt.getGlyphSet(location={"wght": w})
+            gs = S.tt.getGlyphSet() if trial else S.tt.getGlyphSet(location={"wght": w})
             for c in cells:
                 if c["g"] in gs:
                     adv.setdefault(c["g"], []).append(round(gs[c["g"]].width))
@@ -487,10 +516,11 @@ def build(versions, passes, now_label, log=print):
             adv0 = adv
             advd = adv
         else:
-            advd = {g: v for g, v in adv.items() if adv0.get(g) != v}
+            advd = adv if trial else {g: v for g, v in adv.items() if adv0.get(g) != v}
         ver = S.tt["name"].getDebugName(5)
         vdata.append({"k": key, "label": label, "fam": fam, "axis": [ax.minValue, ax.maxValue], "miss": miss,
-                      "adv": advd, "name": ver, "note": note, "folder": folder})
+                      "adv": advd, "name": ver, "note": note, "folder": folder, "trial": trial,
+                      "fname": S.tt["name"].getDebugName(1)})
         log(f"tester version {label}: {fam}, name table '{ver}', axis {ax.minValue:g}-{ax.maxValue:g}, "
             f"{len(miss)} cells missing, {len(advd)} advance rows")
 
@@ -523,11 +553,21 @@ def build(versions, passes, now_label, log=print):
             "sections": SECTIONS, "advW": ADV_W, "versions": [{k: v for k, v in d.items() if k != "folder"} for d in vdata],
             "notshown": notshown, "total": total, "passes": pdata,
             "rec": {g: [r["t"], " ".join(r["f"]), r["l"] or ""] for g, r in rec.items()}}
+    if trial_report:
+        data["table"] = trial_table(trial_report)
+        log(f"tester: trial stroke table from {os.path.relpath(trial_report)}: columns {', '.join(data['table'])}")
     css = []
     for key, label, folder, fam, embed, note in versions:
+        vd = next(v for v in vdata if v["k"] == key)
+        if embed and vd["trial"]:                       # the trials are embedded as they are (TTF, nothing subset)
+            b64 = base64.b64encode(open(fpath(folder), "rb").read()).decode()
+            css.append(f'@font-face{{font-family:"{fam}";src:url(data:font/ttf;base64,{b64}) format("truetype");'
+                       f'font-weight:400;font-display:block}}')
+            log(f"tester font {fam} (trial, TTF): {len(b64) // 1024} KB")
+            continue
         if embed:
-            b64 = woff2_b64(os.path.join(folder, "AreaSerif[wght].ttf"))
-            ax = next(v["axis"] for v in vdata if v["k"] == key)
+            b64 = woff2_b64(fpath(folder))
+            ax = vd["axis"]
             css.append(f'@font-face{{font-family:"{fam}";src:url(data:font/woff2;base64,{b64}) format("woff2");'
                        f'font-weight:{ax[0]:g} {ax[1]:g};font-display:block}}')
             log(f"tester font {fam}: {len(b64) // 1024} KB")
