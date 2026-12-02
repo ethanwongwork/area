@@ -45,7 +45,8 @@ LOOP_K = (0.57, 0.61)           # outside, inside: parts.py's bowl tensions
 LEFT_SHARE, RIGHT_SHARE = 0.495, 0.57
 EASE = 0.35                     # a curve leaving a straight: its curvature there / its tightest
 TENSION = (0.45, 0.92)          # a solved handle's share of its side
-NECK = 32                       # parts.NECK_BRANCH
+import ladder as _LDN
+NECK = _LDN.NECK                # parts.NECK_BRANCH (0.90, C5: by name)
 
 
 def _unit(v):
@@ -657,7 +658,7 @@ def round_tail(font, name, kind=None, master=False):
         (c1, c2), v_ = _solve_tail(xy(iDi), d_in, 0.0, s_rng, (x_try, in_y), N, e_in, None)
         th = _thinnest([c1, c2], [o2[::-1], o1[::-1]])
         if floor is None or master:      # a master keeps its own reading (bold.py's laws carry the Regular's)
-            bad = th < min(thin0 - 1, TAIL_THIN * 43)
+            bad = th < min(thin0 - 1, TAIL_THIN * _LD.HAIR)
             cands.append((bad, v_, v_, x_try, c1, c2))
         else:                            # 0.88 (T2): the ladder's floor (above), else the nearest to it
             bad = th < floor

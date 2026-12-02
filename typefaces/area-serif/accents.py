@@ -50,7 +50,7 @@ TILDE_STROKE = 66           # charset.SIGN_STROKE_NAMES (0.75): the nearer refer
 # the ring: 0.89's strokes, the same ink, the stress turned upright (charset.concentric_rings read sides 36, top and
 # bottom 46; o is 82 at the sides and 43 at the top)
 RING_SIDE = 46
-RING_TOP = 36
+RING_TOP = LD.SMALL_HAIR   # 0.90 (C5): 36, the small hairline by name (the marks are drawn small)
 
 BUILT = {}                  # glyph: its contours as written (for `check`, after the rules that run later)
 

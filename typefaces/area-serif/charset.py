@@ -767,7 +767,10 @@ SUP_BOLD_FIG = 8.0      # (0.84 pass 3; replaced in pass 5 by SUP_STEM_FIG below
 # (and the superiors' and inferiors' lines) stays. Tried 70, 72, 73 (build/owner12/item4): 72 is the heaviest at
 # which ⁸ ⁶ ⁹ ⁴ and ‰'s zeros keep their counters open at 16 px
 SUP_STEM_FIG = LD.SMALL_STEM
-FIG_STEM, FIG_HAIR = 86, 47
+FIG_STEM, FIG_HAIR = LD.CAP_STEM, LD.CAP_HAIR   # 0.90 (C5): by name
+# 0.90 (C5, the owner's S1): the small figures' hairline is its own step, ladder.SMALL_HAIR (36 on the stem 66), no
+# longer the figures' share of the stem (58 / 86 would give 44)
+SMALL_HAIR_SHARE = LD.SMALL_HAIR / LD.SMALL_STEM
 SUP_SIDE = 14           # each side bearing, after scaling
 FIGS = "zero one two three four five six seven eight nine".split()
 
@@ -777,7 +780,7 @@ def small_weights(stem=None):
     SUP_STEM_FIG and their hairline to the same share of it as the figures' (FIG_HAIR / FIG_STEM)."""
     stem = stem or SUP_STEM_FIG
     sx = (stem - SUP_SCALE * FIG_STEM) / 2
-    sy = (stem * FIG_HAIR / FIG_STEM - SUP_SCALE * FIG_HAIR) / 2
+    sy = (stem * SMALL_HAIR_SHARE - SUP_SCALE * FIG_HAIR) / 2
     return sx, sy
 
 
@@ -787,7 +790,7 @@ def small_box_moves(w, h, stem=None):
     hairline FIG_HAIR / FIG_STEM of it: a x k + 2 s = target with k = 1 - 2 s / w, s = (target - a) / 2 (1 - a / w)."""
     stem = stem or SUP_STEM_FIG
     a, b = SUP_SCALE * FIG_STEM, SUP_SCALE * FIG_HAIR
-    return (stem - a) / (2 * (1 - a / w)), (stem * FIG_HAIR / FIG_STEM - b) / (2 * (1 - b / h))
+    return (stem - a) / (2 * (1 - a / w)), (stem * SMALL_HAIR_SHARE - b) / (2 * (1 - b / h))
 
 
 def small_cut_ends(g, longest=40, soft=12, level=0.15):
@@ -892,7 +895,7 @@ def small_bars(g):
         return [f"{g.name}: no bar"]
     lo, hi = pair
     d = want - (hi - lo)
-    if d <= 0 or d > 3:
+    if d == 0 or abs(d) > 3:                          # 0.90 (C5): either way (the step is 36: 37 comes down)
         return [f"{g.name}: bar {hi - lo}, left"]
     moved = set()
     for ci, i, j in levels[lo]:
@@ -3305,7 +3308,7 @@ def _name(font, key):
 # drawing's stood at 0.50); the outer edges' run over the height GUIL_RUN (the drawing's 0.55, a little narrowed so
 # the heavier strokes keep its ink width's share of the height); « the two chevrons GUIL_GAP of the height apart (the
 # drawing's 155 over 299). Sides the drawing's (46 before the point, 82 after). › » are these turned over (MIRRORS).
-GUIL_THICK, GUIL_THIN = 74, 39       # v's diagonals as read on the Regular (74.0, 39.4)
+GUIL_THICK, GUIL_THIN = LD.THICK_DIAG, LD.THIN_DIAG   # 0.90 (C5): by name; v's diagonals as read on the Regular (74.0, 39.4)
 GUIL_TOP, GUIL_BOTTOM = 0.96, 0.08
 GUIL_RUN = 0.38
 GUIL_GAP = 0.40
@@ -3880,8 +3883,10 @@ def sterling(font):
 # figures: its outer diameter the 0's ink width (504); the ring's weights (sides 42, top and bottom 48) and the four
 # arms (48 across, reaching 88 past the ring, at 45 degrees, ends cut square) as drawn. The ink then stands 0.80 of
 # the cap height at its top, where the references' stand 0.79 to 0.83.
-CURRENCY_RING = (42, 48)
-CURRENCY_ARM = (48, 88)
+# 0.90 (C5): on the ladder by name: the ring's sides the hairline, its top and bottom and the arms the capital hairline
+# (42 / 48 / 48 as drawn until 0.89, each within 1 of 0.89's 43 / 47)
+CURRENCY_RING = (LD.HAIR, LD.CAP_HAIR)
+CURRENCY_ARM = (LD.CAP_HAIR, 88)
 
 
 def currency_sign(font, m):
@@ -4434,7 +4439,7 @@ def letter_currencies(font, m):
 
 
 DAGGER = dict(w0=22, d=78)          # the asterisk's arm where it leaves its centre, and its round end (as read)
-DAGGER_W0 = 32                      # 0.83 (consistency 0e): the daggers' arms leave their crossings at the ladder's least
+DAGGER_W0 = LD.NECK                 # 0.90 (C5): ladder.NECK; 0.83 (consistency 0e): the daggers' arms leave their crossings at the ladder's least
                                     # stroke (the branch neck, 32), not the asterisk's 22: a long arm at 22 read light
 
 
@@ -5162,7 +5167,7 @@ FOOT_ONLY = {"Y": (0.12, 0.28), "Yhook": (0.12, 0.28)}
 # fine-tune limit), else left.
 HOOKED = {"Bhook": "B", "Dhook": "D", "Fhook": "F", "Hhook": "H", "Phook": "P", "Rtail": "R"}
 HOOK_MATCH = 30          # a stroke's middle within this of the core's (the letters share their heights; widths differ)
-HOOK_MAX = 6
+HOOK_MAX = 16            # 0.90 (C5): balance.CAP_REACH, the window the capitals' own strokes are set in (was 6)
 
 
 # 0.88 (pass T3, item 6): Ƒ's and Ǝ's middle arms read 43.0 (333 to 376, 351 to 394; both methods) where E's and
@@ -5200,7 +5205,7 @@ def flared_arms(font, cap=CAP_HEIGHT):
         side = (lambda p: p.x < a.x - 25) if right else (lambda p: p.x > a.x + 25)
         nodes = [p for p in P if p.type and abs(p.y - mid) < 40 and side(p)]
         ys = sorted({p.y for p in nodes})
-        if len(ys) != 2 or not 0 < BALANCE.CAP_ARM - (ys[1] - ys[0]) <= 6:
+        if len(ys) != 2 or not 0 < abs(BALANCE.CAP_ARM - (ys[1] - ys[0])) <= BALANCE.CAP_REACH:   # 0.90 (C5)
             done.append(f"{name}: arm {ys}, left")
             continue
         lo = round(mid - BALANCE.CAP_ARM / 2)
@@ -5241,7 +5246,7 @@ def hooked_bottom(font, name="Bhook"):
         return f"{name}: no straight bottom under the counter"
     outer = min(base, key=lambda b: abs(b[2] - low[2]))
     dy, w0, w1 = HAIR_.solve(cs, outer, low, "bottom", HAIR_.HAIR_CAP)
-    if dy and abs(dy) <= 3:
+    if dy and abs(dy) <= HOOK_MAX:                     # 0.90 (C5): HOOK_MAX (was 3)
         cs[low[0]] = HAIR_._move(cs[low[0]], low[1], dy)
         for c, P in zip(g.contours, cs):
             for p, q in zip(c.points, P):
@@ -5265,7 +5270,7 @@ def _level_strokes(g):
     out = []
     for y1, a1, b1, c1 in segs:
         for y2, a2, b2, c2 in segs:
-            if not 40 <= y2 - y1 <= 60:
+            if not 40 <= y2 - y1 <= 72:              # 0.90 (C5): the capital strokes 58 / 59 and their hooked copies
                 continue
             lo, hi = max(a1, a2), min(b1, b2)
             if hi - lo < 15:
@@ -5353,13 +5358,13 @@ def ext_capitals(font):
                 if not any(abs(a - a2) <= 1.5 and abs(b - b2) <= 1.5 for a2, b2 in spans_at(fl, y_other)):
                     continue
                 for edge, sg in ((a, -1), (b, 1)):
-                    tip = [p for p in pts if abs(p.y - line) <= 30 and EXT_SERIF_MIN - 20 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
+                    tip = [p for p in pts if abs(p.y - line) <= LD.TIP and EXT_SERIF_MIN - 20 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
                     if len([p for p in tip if p.type]) < 3:
                         continue
                     proj = max((p.x - edge) * sg for p in tip)
                     if not EXT_SERIF_MIN <= proj <= EXT_SERIF_MAX:
                         continue
-                    if any(proj + 2 < (p.x - edge) * sg <= proj + 40 for p in pts if abs(p.y - line) <= 30):
+                    if any(proj + 2 < (p.x - edge) * sg <= proj + 40 for p in pts if abs(p.y - line) <= LD.TIP):   # 0.90 (C5): the tip by name (was 30)
                         continue                         # not a slab's end: an arm or a bowl runs on past it
                     slab = [sp for sp in spans_at(fl, 8 if line == 0 else line - 8) if sp[0] <= a + 1 and sp[1] >= b - 1]
                     if not slab or abs((slab[0][1] - b if sg > 0 else a - slab[0][0]) - proj) > 3:
@@ -5544,7 +5549,7 @@ def _upright_stems(g, lo, hi, lean=0, overlap=STEM_RUN):
 
 def _foot_reach(g, edge, sg):
     pts = [p for c in g.contours for p in c.points]
-    tip = [p for p in pts if abs(p.y) <= 30 and 40 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
+    tip = [p for p in pts if abs(p.y) <= LD.TIP and 40 <= (p.x - edge) * sg <= EXT_SERIF_MAX]   # 0.90 (C5): the tip by name
     if len([p for p in tip if p.type]) < 3:
         return None, tip, pts
     return max((p.x - edge) * sg for p in tip), tip, pts
@@ -5637,7 +5642,7 @@ def ext_lowercase(font):
                     proj, tip, pts = _foot_reach(g, edge, sg)
                     if proj is None or not EXT_LC_FOOT <= proj <= EXT_SERIF_MAX:
                         continue
-                    if any(proj + 2 < (p.x - edge) * sg <= proj + FOOT_RUN for p in pts if abs(p.y) <= 30):
+                    if any(proj + 2 < (p.x - edge) * sg <= proj + FOOT_RUN for p in pts if abs(p.y) <= LD.TIP):
                         continue
                     far = edge + sg * proj
                     dd = round(foot - proj)

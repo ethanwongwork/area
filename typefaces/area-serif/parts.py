@@ -35,6 +35,8 @@ import math
 
 from ufoLib2.objects import Point
 
+import ladder as LD
+
 S = 78
 X = 520
 DXO_T, DXO_S, DXC_T, DXC_S = 157, 414, 157, 332
@@ -45,16 +47,16 @@ DXO_T, DXO_S, DXC_T, DXC_S = 157, 414, 157, 332
 JOIN_T = 161                          # the branch's and run-in's crotch handle shares were measured on 161 (LEAVE (53, 64)
                                       # is 0.33 x 161); they stay where they were when the extremes move to 157
 Y_TOP, Y_BOT, Y_MID = 530, -10, 260
-YC_TOP, YC_BOT = 487, 33
+YC_TOP, YC_BOT = Y_TOP - LD.HAIR, Y_BOT + LD.HAIR   # 0.90 (C5): the bowl's top and bottom the hairline (530 - 43 = 487 in 0.89)
 YS_HI, YS_LO = 300, 220
 T_OUT, T_IN = 0.57, 0.61              # clean.TENSION_OUT, TENSION_IN
 C_NEAR = (0.60, 0.62)                 # the counter's quarter beside the stem: up the stem, along the top
-NECK_BRANCH = 32                      # 0.41 stems, 0.74 of the 43-unit hairline (Georgia Pro 0.73, Serrif 0.68,
+NECK_BRANCH = LD.NECK                 # 0.90 (C5): ladder.NECK, 39 (32 until 0.89); 0.41 stems, 0.74 of the 43-unit hairline (Georgia Pro 0.73, Serrif 0.68,
                                       # Computer Modern's thin_join 0.78 of its hairline)
-NECK_RUN = 54                         # 0.69 stems, 1.25 hairlines
+NECK_RUN = round(LD.NECK * 54 / 32)   # 0.90 (C5): its share of the branch neck kept (54 / 32), 66; 0.89: 0.69 stems, 1.25 hairlines
 BRANCH = (0.40, 0.33, 0.65)           # outer curve into a branch: share at the extreme; the crotch handle's x as a
 RUN_IN = (0.37, 0.28, 0.62)           # share of 161 and its y as a share of the way up from the crotch
-ARCH = 50                             # an arch's stroke at its top: n's 530 - 480
+ARCH = round(50 * LD.HAIR / LD.OLD["HAIR"])   # an arch's stroke at its top: n's 530 - 480 in 0.89; 0.90 (C5): with the hairline, 62
 LEAVE = (53, 64)                      # the outer curve's handle at a branch's crotch (the same vector as BRANCH's on
                                       # the bowls: 0.33 x 161 and 0.65 x 98): it leaves the stem at 40 degrees
 SPUR_TIP, SPUR_BASE = (-23, 66), (-65, 0)     # from the stem's bowl-side edge; negative is into the stem
@@ -729,7 +731,7 @@ def true_neck_at(g, x, y, leave=LEAVE):
 # crotch (its flat's two nodes and the handle that leaves it) slides along the stem's edge, whole units, to where the
 # true neck is nearest NECK_BRANCH. Only a neck under NECK_BRANCH - NECK_TOL moves (thickened, never thinned); one
 # slide is at most SLIDE_MAX (more is a redrawing of the crotch, held).
-SLIDE_MAX = 6
+SLIDE_MAX = 6 + (LD.NECK - LD.OLD["NECK"])   # 0.90 (C5): 6 past the ladder's move of the neck (32 > 39): 13
 
 
 def _flat_neck(g, ci, i, h, e):

@@ -116,7 +116,10 @@ def normalize_flags(font, sw):
             cs = flatten(g)
             st = spans_at(cs, D.X_HEIGHT * 0.6 if ch in ASC_FLAG_GLYPHS else top * 0.6)
             stem = st[-1] if ch == "d" else st[0]
-            tip = with_handles(g, lambda p: top * 0.85 < p.y < top + 45 and p.x < stem[0] - 1)   # not i's or j's dot
+            # 0.90 (C5): the band reaches down by the tip's growth (30 > 37): the flag's lower corner stood at 0.85 of
+            # the x-height exactly and was left behind (r's flag turned back on itself)
+            lo_ = top * 0.85 - (D.TARGET_TIP - _LD.OLD["TIP"]) - 1
+            tip = with_handles(g, lambda p: lo_ < p.y < top + 45 and p.x < stem[0] - 1)   # not i's or j's dot
             if not tip:
                 continue
             now = stem[0] - min(p.x for p in tip if p.type)
@@ -876,6 +879,7 @@ def e_bar_join(font):
 
 
 E_FILLET = 8
+AFTER_HAIR_EVEN = ("f", "J", "d", "u", "w", "a")   # 0.90 (C5): see normalize's 'figs: curves after the hairlines'
 
 
 OWNER_EDITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json")
@@ -936,7 +940,16 @@ def owner_edits(font, late=False, final=False):
             for ci, pi, dx, dy in e.get("moves", []):
                 p = g.contours[ci].points[pi]
                 if saved:
-                    p.x, p.y = saved[ci][pi][0] + ox, saved[ci][pi][1] + oy
+                    nx, ny = saved[ci][pi][0] + ox, saved[ci][pi][1] + oy
+                    # 0.90 (C5): a level move (|dy| <= 1, the owner lengthening a serif) keeps the height the rules
+                    # give the point now, an upright one its x, where the rules moved it since the save by more than
+                    # the move itself (the serif tip 30 > 37 put r's lengthened foot back on 0.89's tip: a kink)
+                    # (the r only: the one glyph whose saved points the tip move reaches, OWNER_ANCHOR_BODY)
+                    if name in OWNER_ANCHOR_BODY and abs(dy) <= 1 and abs(ny - p.y) > abs(dy) + 2:
+                        ny = p.y
+                    if name in OWNER_ANCHOR_BODY and abs(dx) <= 1 and abs(nx - p.x) > abs(dx) + 2:
+                        nx = p.x
+                    p.x, p.y = nx, ny
                 else:
                     p.x, p.y = p.x + dx, p.y + dy
                 OWNER_MOVED.setdefault(name, set()).add((ci, pi))
@@ -1215,6 +1228,9 @@ def normalize(font):
     print("figs: f", FIGS.f_foot(font))               # 0.83 (letters 7): f's right foot n's
     import hair as HAIR                               # 0.84 (pass 2, strokes): a round stroke's thin place on the
     print("hair: thin places", HAIR.hairlines(font))  # ladder's hairline (J f 5 G 6 9 8 C c e), the inner node moves
+    # 0.90 (C5): the ladder's move took the inner nodes up to 25 units (J's bottom, f's top), rigidly with their handles;
+    # those letters (and the ones whose feet the tip 37 reshaped) take figs' evening again, guarded as before
+    print("figs: curves after the hairlines", "; ".join(FIGS.even_glyph(font, n_) for n_ in AFTER_HAIR_EVEN if n_ in font))
     print("hair: round pairs", HAIR.round_pairs(font))   # 0.86 (pass A): c e's top and side pairs towards o's
     print("hair: o", HAIR.o_mirror(font))            # 0.86 (pass A): o, the round control, its own mirror
     print("hair: T", HAIR.stem_mirror(font))         # 0.86 (pass B, fixlist 2.7): T one with its mirror
@@ -3096,7 +3112,8 @@ def harmonize(font, names=None):
 # hairlines in a face whose contrast is 1.6 against Serrif's 2.9: the bar was the one hairline left at Libre
 # Baskerville's contrast, and the first part to break up at 12-13 px. It comes to E_BAR; its lower edge moves down
 # (the eye keeps its size; the aperture goes from 0.37 to 0.35 of the x-height, Serrif 0.36).
-E_BAR = 0.52                # 0.55 until 0.38: the bar is one of the thins, and they share one value
+import ladder as _LD
+E_BAR = 0.52 * _LD.HAIR / _LD.OLD["HAIR"]   # 0.90 (C5): carried to the hairline; 0.55 until 0.38: the bar is one of the thins, and they share one value
 
 
 def e_bar_weight(font, sw):
@@ -3441,7 +3458,7 @@ def soften_ends(font):
 # points sit at 0.28 and 0.77; the bar is B_BAR at the stem; the upper bowl's stroke comes from 1.03 to 1.09 H stems.
 B_LOWER, B_UPPER = 0.690, 0.622
 B_COUNTER_K = 0.62
-B_BAR = 46
+B_BAR = _LD.CAP_HAIR   # 0.90 (C5): a closing stroke, the capital hairline (46 until 0.89)
 B_WIDEST = (0.28, 0.77)
 B_STROKE = (102, 98)         # lower and upper bowl at their widest: 1.13 and 1.09 H stems (Georgia Pro 1.16, 1.12)
 

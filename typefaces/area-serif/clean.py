@@ -16,6 +16,8 @@ Called from normalize.normalize, before bracket_handles, harmonize and soften_en
 import math
 import os
 
+import ladder as LD
+
 X_HEIGHT = 520
 
 # ---------------------------------------------------------------------------------------------------- helpers
@@ -179,8 +181,8 @@ def shoulders(font):
 # 0.38 (owner: "part of the approach seems to be making the thinner parts ... thicker, but id actually prefer to make
 # the thicker parts thinner"): the one value is the arches' own, and the bowls come down to it. 0.36 and 0.37 had
 # raised the arches to the bowls' 0.65.
-THIN_ARCH = 0.52              # n was 0.50, h 0.54, m 0.55 before 0.36; the closed bowls were 0.65
-THIN_CAP = 0.525              # 0.58 audit: 47 units after lightening, 0.55 of H's stem, the lowercase's own share of n's
+THIN_ARCH = 0.52 * LD.HAIR / LD.OLD["HAIR"]   # 0.90 (C5): the share that lands on the hairline after lighten (0.52 > 43), carried to it; n was 0.50, h 0.54, m 0.55 before 0.36; the closed bowls were 0.65
+THIN_CAP = 0.525 * LD.CAP_HAIR / LD.OLD["CAP_HAIR"]   # 0.90 (C5): as THIN_ARCH, on the capital hairline; 0.58 audit: 47 units after lightening, 0.55 of H's stem, the lowercase's own share of n's
                               # (0.57, 51 units, until then: the round capitals carried 5-10% more ink than the straight
                               # ones against both references, whose thin arcs and serif tips are one weight). D's and P's; O was 0.63
 BOWL_R, BOWL_L = (42, 80), (20, 58)
@@ -188,7 +190,7 @@ THIN_FLOOR = [                # (glyph, side, target, scan range in % of the ink
     ("n", "top", THIN_ARCH, (48, 78)), ("h", "top", THIN_ARCH, (50, 80)),      # the arch past its branch
     ("m", "top", THIN_ARCH, (30, 46)), ("m", "top", THIN_ARCH, (66, 86)),
     ("u", "bottom", THIN_ARCH, (25, 75)),
-    ("c", "top", THIN_ARCH, (25, 75)), ("e", "top", THIN_ARCH, (25, 75)), ("e", "bottom", 0.62, (35, 65)),   # 0.59: c's own lower arc (51 units); 0.70 until then
+    ("c", "top", THIN_ARCH, (25, 75)), ("e", "top", THIN_ARCH, (25, 75)), ("e", "bottom", 0.62 * LD.HAIR / LD.OLD["HAIR"], (35, 65)),   # 0.59: c's own lower arc (51 units); 0.70 until then
     ("g", "top", THIN_ARCH, (25, 75)), ("a", "top", THIN_ARCH, (25, 75)),
     ("s", "top", THIN_ARCH, (25, 75)), ("s", "bottom", THIN_ARCH, (25, 75)),
     ("o", "top", THIN_ARCH, (25, 75)), ("o", "bottom", THIN_ARCH, (25, 75)),

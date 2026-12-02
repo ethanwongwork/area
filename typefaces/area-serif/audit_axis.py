@@ -22,6 +22,8 @@ import os as _os
 ROWS = int(_os.environ.get("AREA_AXIS_ROWS", 6))      # rows printed per check (0.82)
 
 import numpy as np
+
+import ladder as _LD   # 0.90 (C5): the Regular's tip by name (was a literal 30)
 import ufoLib2
 
 import bold as B
@@ -318,7 +320,7 @@ def points_of(contours, max_deg=60):
     return out
 
 
-FLAT_POINT = 30           # a flat this short between two converging straights is a point (the serif tip's length)
+FLAT_POINT = _LD.TIP      # a flat this short between two converging straights is a point (the serif tip's length)
 
 
 def sweep(reg, master, mids, ts, tm, tip_at, fails, lighter=False, w_of=None):
@@ -412,7 +414,7 @@ def sweep(reg, master, mids, ts, tm, tip_at, fails, lighter=False, w_of=None):
             here = place_reading(rp, place[0]) if place else None
             ref = base_thin if here is None or base_thin is None else here
             # (0.81 close: a glyph with no span a facing cut crosses has no thinnest stroke: nothing to compare)
-            floor = None if ref is None else min(ref, tip) if not lighter else min(ref, 30) * tip / 30
+            floor = None if ref is None else min(ref, tip) if not lighter else min(ref, _LD.TIP) * tip / _LD.TIP
             if ref is not None and th is not None and th < floor - 1.0:
                 fails["thin"].append(f"{name} at {w} ({ref:.0f} > {th:.0f}, tip {tip:.0f})")
             a, length = area_len(ip)
@@ -503,7 +505,7 @@ def main():
     w_bold = lambda t: W.short(round(W.weight(B.REG_STEM + t * (stem - B.REG_STEM), stem), 1))   # noqa: E731
     w_light = lambda t: W.short(round(W.weight(B.REG_STEM - t * (B.REG_STEM - B.LIGHT_STEM)), 1))   # noqa: E731
     fails = {k: [] for k in keys}
-    n_out, n_comp = sweep(reg, bold, mids, ts, tm, lambda t: 30 * (1 + (v["tip"] - 1) * t), fails, w_of=w_bold)
+    n_out, n_comp = sweep(reg, bold, mids, ts, tm, lambda t: _LD.TIP * (1 + (v["tip"] - 1) * t), fails, w_of=w_bold)
     mirror(reg, bold, fails)
     reg_ufo = ufoLib2.Font.open(f"{d}/AreaSerif-Regular.ufo")
     seams(reg_ufo, reg, fails)
@@ -518,7 +520,7 @@ def main():
         lfails = {k: [] for k in keys}
         mirror(reg, light, lfails)
         seams(reg_ufo, light, lfails)
-        sweep(reg, light, {}, lts, 1, lambda t: 30 * (1 + (lv["tip"] - 1) * t), lfails, lighter=True, w_of=w_light)
+        sweep(reg, light, {}, lts, 1, lambda t: _LD.TIP * (1 + (lv["tip"] - 1) * t), lfails, lighter=True, w_of=w_light)
         bad += report(f"weight axis, Light stem {B.LIGHT_STEM}: {len(LIGHT_STOPS)} stops ({LIGHT_STOPS[0]} down to {LIGHT_STOPS[-1]})",
                       lfails, f"{out}/audit-axis-light.txt")
     if os.path.exists(f"{d}/AreaSerif-{W.LOW_NAME}.ufo") and os.path.exists(f"{d}/AreaSerif-Light.ufo"):   # 0.82 (axis B)
@@ -532,7 +534,7 @@ def main():
         tfails = {k: [] for k in keys}
         mirror(reg, thin, tfails)
         seams(reg_ufo, thin, tfails)
-        sweep(light, thin, {}, tts, 1, lambda t: 30 * (lv["tip"] + (tv["tip"] - lv["tip"]) * t), tfails, lighter=True, w_of=w_thin)
+        sweep(light, thin, {}, tts, 1, lambda t: _LD.TIP * (lv["tip"] + (tv["tip"] - lv["tip"]) * t), tfails, lighter=True, w_of=w_thin)
         bad += report(f"weight axis, {W.LOW_NAME} stem {W.THIN_STEM} against the Light: {len(stops)} stops ({stops[0]} down to {stops[-1]})",
                       tfails, f"{out}/audit-axis-thin.txt")
     sys.exit(1 if bad else 0)

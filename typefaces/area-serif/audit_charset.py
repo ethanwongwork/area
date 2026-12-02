@@ -97,9 +97,12 @@ def audit_074(font, bad, notes):
             for s in C.scan_v(p, x):
                 if 40 <= s[1] - s[0] <= 70 and 0.3 * (b[3] - b[1]) < (s[0] + s[1]) / 2 - b[1] < 0.75 * (b[3] - b[1]):
                     seen.add(round(s[1] - s[0]))
-        level = {t for t in seen if abs(t - m.cap_bar) > 1.5 and t >= 55}
+        # 0.90 (C5): the euro's bar is CURRENCY_BAR (as the check below); readings from 3 under the bar up (was a
+        # literal 55, which on the 0.89 ladder left the euro's 47 bar out of this check)
+        want = C.CURRENCY_BAR if g.name == "euro" else m.cap_bar
+        level = {t for t in seen if abs(t - want) > 1.5 and t >= want - 3}
         if level:
-            bad.append(f"{g.name}: its bar is {sorted(level)} thick in places, {m.cap_bar:.0f} elsewhere")
+            bad.append(f"{g.name}: its bar is {sorted(level)} thick in places, {want:.0f} elsewhere")
     # dots are circles; glyphs made of one dot carry it
     def dots(name):
         return [c for c in font[name].contours if C._is_dot(c)]

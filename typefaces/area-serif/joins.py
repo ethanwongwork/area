@@ -18,7 +18,8 @@ FLARE_LEN = 1.50                # an arm's flare, in the glyph's own stems, meas
 FLARE_K = (0.60, 0.25)          # handle shares along the arm and along the beak's face: 0.65 / 0.55 until 0.46
 CORNER = 0.50                   # the fillet where a lower arm leaves its stem, in stems each way
 CORNER_K = 0.56
-END_MIN = 30                    # no flat-cut end thinner than the serif tip
+import ladder as _LD
+END_MIN = _LD.TIP               # 0.90 (C5): ladder.TIP; no flat-cut end thinner than the serif tip
 
 
 def segs(c):
@@ -176,7 +177,7 @@ def barb_tops(font, names="CGS", cap=712):
     return done
 
 
-TIP = 30                        # a serif tip's thickness (derive.TARGET_TIP)
+TIP = _LD.TIP                   # 0.90 (C5): ladder.TIP; a serif tip's thickness (derive.TARGET_TIP)
 
 
 def brackets_rest(font, names):

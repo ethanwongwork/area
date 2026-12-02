@@ -838,7 +838,7 @@ def f_foot(font):
         return f"f left ({proj} against {want})"
     pts = [p for c in font["f"].contours for p in c.points]
     for p in pts:
-        if abs(p.y) <= 30 and p.x > b + proj - 8:
+        if abs(p.y) <= _LD.TIP and p.x > b + proj - 8:          # 0.90 (C5): the tip by name (was 30)
             p.x -= round(proj - want)
     return f"f's right foot {proj:.0f} > {want:.0f}"
 
@@ -1011,7 +1011,12 @@ NINE_080 = [
      (212, 674, None, False), (304, 674, 'curve', True), (398, 674, None, False), (467, 575, None, False),
      (467, 450, 'curve', False)],
 ]
-NINE_HAIR = 47          # the figures' hairline (hair.HAIR_CAP)
+import ladder as _LD
+# 0.90 (C5): the tail's bottom (the 6's top) stays on 0.89's capital hairline, 47: the 0.80 hook (the owner's) cannot
+# take more: its inner node rises with the stroke and at 52 and over the hook's inner edge runs into the outside (at 58
+# the stroke pinched to 8 at the 6's shoulder; build/r090/C5/scratch/nine-test.png). Held, 11 under the step
+NINE_TAIL_HAIR = _LD.OLD["CAP_HAIR"]
+NINE_HAIR = _LD.CAP_HAIR   # 0.90 (C5): by name; the figures' hairline (hair.HAIR_CAP)
 
 
 def _fold_crotch(P):
@@ -1031,7 +1036,7 @@ def _fold_crotch(P):
     return P, None
 
 
-def nine_construct(join=None):
+def nine_construct(join=None, hair=None):
     """0.80's 9 brought up to date (see NINE_080); returns (contours, log). With the join (0.90 C1, `nine_join`, on by
     NINE_JOIN) the bowl's join is rebuilt last; without it, 0.89's 9 (∂ keeps that drawing)."""
     import loops as LOOPS
@@ -1059,7 +1064,7 @@ def nine_construct(join=None):
     import hair as HAIR
     cs = [[tuple(q) for q in outer], [tuple(q) for q in counter]]
     bottom = min([p for p in HAIR.pairs(cs) if p[2] == "bottom"], key=lambda p: p[0][3])
-    dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], NINE_HAIR)
+    dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], hair or NINE_TAIL_HAIR)
     if dy:
         cs[bottom[1][0]] = HAIR._move(cs[bottom[1][0]], bottom[1][1], dy)
     outer, counter = [list(q) for q in cs[0]], [list(q) for q in cs[1]]
@@ -1089,7 +1094,7 @@ def nine_080(font):
     """Put the 9 (and the 6, the 9 turned half round) of NINE_080 in the font, before spacing."""
     from ufoLib2.objects import Contour, Point
     cs, log = nine_construct()
-    old, _ = nine_construct(join=False)
+    old, _ = nine_construct(join=False, hair=_LD.OLD["CAP_HAIR"])   # 0.90 (C5): ∂ held: its 0.89 drawing (hairline 47)
     if "six" in font:
         sx = font["six"].width + 1
         SIX_PARTIAL[:] = [[(sx - q[0], 712 - q[1], q[2], q[3]) for q in P] for P in old]
@@ -1339,12 +1344,12 @@ def _foot(g):
         a, b = P[i - 1], P[i]
         if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= 100 and 60 <= min(a.y, b.y) <= 120:
             ups.append(a.x)
-    slab = [p for p in P if p.type and p.y <= 30]
+    slab = [p for p in P if p.type and p.y <= _LD.TIP]          # 0.90 (C5): the tip by name (was 30)
     if len(set(ups)) < 2 or not slab:
         return None
     lo, hi = min(p.x for p in slab), max(p.x for p in slab)
-    left = [p for p in P if p.y <= 31 and p.x <= lo + 8]
-    right = [p for p in P if p.y <= 31 and p.x >= hi - 8]
+    left = [p for p in P if p.y <= _LD.TIP + 1 and p.x <= lo + 8]
+    right = [p for p in P if p.y <= _LD.TIP + 1 and p.x >= hi - 8]
     return min(ups), max(ups), lo, hi, left, right
 
 
@@ -1740,9 +1745,15 @@ def nine_join(outer, counter, hair=None):
         return ((X, yk), (X, yk - si * (yk - Cb[1])), (Cb[0] + si * (X - Cb[0]), Cb[1]), Cb), si
     lo_, hi_ = Cb[1] + 10, side_top - 10
     f = lambda yk: _nine_neck(piece, tail(L), quarter(yk)[0], side_top) - hair   # noqa: E731
-    if f(lo_) > 0 or f(hi_) < 0:
+    if f(lo_) > 0:
         return outer, counter, log + [f"nine_join: the neck {hair} is out of reach ({f(lo_) + hair:.1f} to {f(hi_) + hair:.1f})"]
-    for _ in range(60):
+    if f(hi_) < 0:
+        # 0.90 (C5): the 0.80 bowl (its outside kept, owner) holds the neck under the capital hairline 58: the corner
+        # goes as high up the side as the construction allows (side_top - 10), the most the outline gives, held and
+        # logged (returning the outline unbuilt left the 0.80 corner's 26)
+        log.append(f"nine_join: the neck {hair} is out of reach ({f(lo_) + hair:.1f} to {f(hi_) + hair:.1f}); held at the most")
+        lo_ = hi_
+    for _ in range(60 if lo_ < hi_ else 0):
         mid = (lo_ + hi_) / 2
         if f(mid) < 0:
             lo_ = mid

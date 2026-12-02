@@ -20,9 +20,10 @@ import ladder as LD
 
 import numpy as np
 
+SOLVE_REACH = 25    # 0.90 (C5): the inner node's largest upright move in `solve`
 REACH = 40          # edge places read within this of either extreme node
 STEP = 1.0
-HAIR_LC, HAIR_CAP = 43, 47
+HAIR_LC, HAIR_CAP = LD.HAIR, LD.CAP_HAIR   # 0.90 (C5): the ladder's hairlines by name
 
 # glyph -> strokes ("top": the highest pair of level extremes, "bottom": the lowest, "bowl": the highest pair under
 # the x-height in a figure, the 5's bowl under its flat stroke)
@@ -37,6 +38,8 @@ STROKES = {
     # 674, 47 across both nodes). "pair": the pair's own distance is the class's hairline (the counter's node moves
     # upright with its handles); the thinnest place is left where the stroke runs into the ball
     "two": ("pair",),
+    "U": ("bottom",),
+    "g": ("counter_bottom",),  # 0.90 (C5): g's upper bowl's bottom read 41 against the hairline 53 (by no rule since 0.81)     # 0.90 (C5): U's bottom read 62 against the capital hairline 58 (64 in 0.89, by no rule)
 }
 CAPS = set("JGC") | {"five", "six", "nine", "eight", "two"}
 
@@ -162,7 +165,7 @@ def solve(cs, outer, inner, side, target, reach=REACH):
         return thinnest(c2, outer, inn, reach)[0], c2
     w0, _ = at(0)
     best = (abs(w0 - target), 0)
-    for dy in range(-14, 15):
+    for dy in range(-SOLVE_REACH, SOLVE_REACH + 1):   # 0.90 (C5): was 14 (J's bottom needed 23 to the new step)
         w, _ = at(dy)
         if w is not None and abs(w - target) < best[0] - 1e-6:
             best = (abs(w - target), dy)
@@ -316,6 +319,17 @@ def hairlines(font, names=None, strokes=None, target=None, reach=REACH, bowl_bel
             if side == "bowl":
                 cand = [p for p in prs if p[2] == "top" and p[0][3] < bowl_below]
                 cand = [max(cand, key=lambda p: p[0][3])] if cand else []
+            elif side == "counter_bottom":
+                # 0.90 (C5): g's upper bowl, whose outside runs into the link with no level extreme under its counter:
+                # the counter's lowest level extreme (over the baseline, under 300) is the inner node; the stroke is read
+                # from it down to the outside (`thinnest` reads balls round both places)
+                lows = [(ci, i, q[0], q[1]) for ci, P in enumerate(cs) if ci for i, q in enumerate(P)
+                        if q[2] and q[3] and P[i - 1][2] is None and P[(i + 1) % len(P)][2] is None
+                        and abs(P[i - 1][1] - q[1]) < 0.6 and abs(P[(i + 1) % len(P)][1] - q[1]) < 0.6 and 100 < q[1] < 300]
+                cand = []
+                if lows:
+                    inn = min(lows, key=lambda q: q[3])
+                    cand = [((0, -1, inn[2], inn[3] - 40), inn, "bottom")]
             elif side == "top":
                 cand = [p for p in prs if p[2] == "top"]
                 cand = [max(cand, key=lambda p: p[0][3])] if cand else []
@@ -804,6 +818,11 @@ DIAG_HALVES = [   # glyph, direction, target, (band low, band high): only edges 
     # 0.86 (pass B, fixlist 2.14): ẞ's diagonal read 90.3 (Libre Baskerville's), a capital thick diagonal: 86. Its
     # whole-unit nodes read 85.0 or 86.7 only (the loop at 0.6 alternates and stops on 85.0): read to 0.75
     ("Germandbls", 1, CAP_THICK_DIAG, (300, 712), 0.75),
+    # 0.90 (C5): K's arm (read 44, by no rule; 0.86 held it at 48 for its ends' moves) the capital hairline. k's arm (44)
+    # and leg: tried at 48 / 74, withdrawn: the arm's straight runs into its serif's curve and the leg's into its
+    # foot's, and the moved edges left a kink at both (build/r090/C5 renders); held for a k construction
+    ("K", 1, LD.CAP_HAIR, (420, 712)),
+    ("M", 1, LD.CAP_HAIR, (0, 712)),     # 0.90 (C5): M's thin diagonal (read 48, by no rule) the capital hairline
     # ("Nhookleft", -1, CAP_THICK_DIAG, (0, 712)): 0.84 pass 6, item 4, withdrawn: Ɲ's diagonal at 86 (it reads 99.8)
     # put a new curvature fault in the Bold's hook (node 53, 1.44x; curvecheck --hooks 16 > 17)
 ]
@@ -843,6 +862,7 @@ def diagonals(font):
             BAL._diag_edges = orig
         log.append(f"{name}{'+' if sign > 0 else '-'}[{lo},{hi}] {r[0]}>{r[1]}" if r else f"{name}{sign:+d}[{lo},{hi}]: none")
     log.append(z_arms(font))
+    log.append(z_arms(font, "z", LD.BAR, 520))   # 0.90 (C5): z's arms the lowercase bar
     import clean as CLEAN                 # 0.86 (pass E, fixlist 6.15): a moved diagonal's brackets back on its line
     log.append(CLEAN.true_joins(font, sorted({d[0] for d in DIAG_HALVES if d[0] in font}), least_bend=True))   # (K's leg 1.2 degrees)
     import parts as PARTS                 # 0.86 (pass A): w's strokes moved again, its vertices' flats with them (the
@@ -876,6 +896,7 @@ def diagonals(font):
 # a stroke's inner node. Tried first: parallel_diagonal (both edges turned about one end each), which moved the apex
 # 4 units along the cap line and narrowed the 4's flat top from 82 to 78.
 FOUR_DIAG = LD.HAIR
+ARM_REACH = 16      # 0.90 (C5): z_arms' window (was 6; the ladder moved the arms 12 to 13)
 
 
 def parallel_inner(font, name, sign, target, min_len=150):
@@ -944,7 +965,10 @@ def parallel_inner(font, name, sign, target, min_len=150):
             f"outer edge; ends {', '.join(f'({a:g},{b:g})>({c:g},{d:g})' for (a, b), (c, d) in zip(x0, best[1]))}")
 
 
-def z_arms(font, name="Z", target=46, cap=712):
+def z_arms(font, name="Z", target=None, cap=712):
+    # 0.90 (C5): the capitals' arm is the capital hairline (balance.CAP_ARM); z's arms the lowercase bar. The
+    # window (an arm within ARM_REACH of its target) is wide enough for the ladder's move (46 > 58: 12)
+    target = target or LD.CAP_HAIR
     g = font[name]
     P = g.contours[0].points
     n = len(P)
@@ -957,7 +981,7 @@ def z_arms(font, name="Z", target=46, cap=712):
         if abs(q.y - p.y) < 300:
             continue
         for edge_y, zone, sgn in ((p.y, 0, 1), (p.y, cap, -1)):
-            if abs(abs(edge_y - zone) - target) > 6 or abs(edge_y - zone) == target:
+            if abs(abs(edge_y - zone) - target) > ARM_REACH or abs(edge_y - zone) == target:
                 continue
             d = (zone + sgn * target) - edge_y
             row = [k for k, r in enumerate(P) if r.y == edge_y and k != i]
@@ -971,7 +995,7 @@ def z_arms(font, name="Z", target=46, cap=712):
         if not (p.type == "line" and q.type and abs(q.y - p.y) >= 300):
             continue
         for zone, sgn in ((0, 1), (cap, -1)):
-            if abs(abs(p.y - zone) - target) > 6 or abs(p.y - zone) == target:
+            if abs(abs(p.y - zone) - target) > ARM_REACH or abs(p.y - zone) == target:
                 continue
             edge_y = p.y
             d = (zone + sgn * target) - edge_y

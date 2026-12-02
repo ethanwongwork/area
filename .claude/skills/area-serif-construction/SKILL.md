@@ -58,7 +58,7 @@ stem (86), except where the table says otherwise.
 Along any one stroke the thickness moves through this ladder in one direction, with no step back: `swell.py` reports
 the fastest change (under 0.5 units of thickness per unit travelled on a branch, under 0.2 on o and c) and any bump.
 
-## The stroke ladder (0.84, Regular pass 6)
+## The stroke ladder (0.84, Regular pass 6; values 0.90 C5)
 
 Owner, 21 November: "The thickness of strokes should be defined to be a range of values and set as a specific number
 of values." Every named straight stroke and hairline of the Regular takes one of these steps, from `ladder.py` (never
@@ -66,14 +66,16 @@ a loose literal; a value between two steps is a taper or a junction). Masters ca
 
 | Step | `ladder` | Units | Where |
 |---|---|---|---|
-| Tip | `TIP` | 30 | every serif's end, the ampersand's tail cut |
-| Small-figure hairline | `SMALL_HAIR` | 39 | ⁰..⁹ ₀..₉ and the fractions' level strokes (72 x 47 / 86); % ‰ zeros, © ® ℗ (ring top and letters), ™ ℠ |
-| Thin diagonal | `THIN_DIAG` | 39 | v w x y; the small figures' thin diagonals |
-| Lowercase hairline | `HAIR` | 43 | o's top; the @'s ring top and bottom, its a's thins |
-| Capital / figure hairline | `CAP_HAIR` | 47 | O's top, the figures' (zero's top), Ə's bar, 4's crossbar, currency bars, the arrows' taper at its join, the key signs' levels, °'s top |
-| Lowercase bar | `BAR` | 52 | t f's bar |
-| Sign stroke | `SIGN` | 58 | maths operators (the minus), dashes, slashes and bars, # , the arrows' free ends and ↔ ↕ shafts, the key signs' uprights, ¶'s stems, °'s sides, every struck letter's bar and slash, the fraction slash family across itself (60 tried: heavy at 48 px) |
-| Small-figure stem | `SMALL_STEM` | 72 | small figures' stems; % ‰ zeros' sides; the letters in © ® ℗; ™ ℠ |
+| Tip | `TIP` | 37 | every serif's end, the ampersand's tail cut |
+| Small-figure hairline | `SMALL_HAIR` | 36 | ⁰..⁹ ₀..₉ and the fractions' level strokes (its own step, 0.55 of 66); % ‰ zeros, © ® ℗ (ring top and letters), ™ ℠ |
+| Thin diagonal | `THIN_DIAG` | 48 | v w x y, k's arm; the small figures' thin diagonals |
+| Lowercase hairline | `HAIR` | 53 | o's top; the @'s ring top and bottom, its a's thins |
+| Capital / figure hairline | `CAP_HAIR` | 58 | O's top, the capitals' arms and thin diagonals, B P R's closing strokes, the figures' (zero's top), Ə's bar, 4's crossbar, currency bars, the arrows' taper at its join, the key signs' levels, °'s top |
+| Lowercase bar | `BAR` | 59 | t f's bar, H's and A's crossbars, z's arms |
+| Branch neck | `NECK` | 39 | a branch's true neck (`parts.NECK_BRANCH`); the run-in 66 (its 54 / 32 share) |
+| Sign stroke | `SIGN` | 64 | maths operators (the minus), dashes, slashes and bars, # , the arrows' free ends and ↔ ↕ shafts, the key signs' uprights, ¶'s stems, °'s sides, every struck letter's bar and slash, the fraction slash family across itself (60 tried: heavy at 48 px) |
+| Small-figure stem | `SMALL_STEM` | 66 | small figures' stems; % ‰ zeros' sides; the letters in © ® ℗; ™ ℠ |
+| Small-figure round | `SMALL_ROUND` | 71 | the small figures' round sides (66 x 92 / 86; a family's step, read by the census) |
 | Thick diagonal / figure flat | `THICK_DIAG` | 74 | v w x y's thick; the @'s a's stem (figures' flats 73) |
 | Lowercase stem | `STEM` | 78 | n |
 | Lowercase round | `ROUND` | 82 | o's side |
@@ -86,8 +88,8 @@ a loose literal; a value between two steps is a taper or a junction). Masters ca
 |---|---|---|---|---|
 | Stem | 78 wide (capitals 86), edges upright, **straight through every join**: up to the head serif's corner, down to the baseline | all | `balance.even_stems`, `stems`; `parts` for edges at joins | `audit_parts`, `check.py` |
 | Bowl | One bowl, measured from the stem's bowl-side edge: outer extremes and the counter's both 157 out at top and bottom (0.86, pass A: one above the other, the mean of 0.85's 161 and 153, so the bowl is the hairline 43 at its extreme and no thinner beside it; the crotch handle stays on 161, `JOIN_T`), 414 out at mid-height 260; counter 332; counter top 487, bottom 33; counter straight on the stem from 220 to 300; tension 0.57 outside, 0.61 inside | b d p q (d q mirrored; q is b and p is d turned half round) | `parts.bowl`, `_counter` | `parts.check`: counters identical, turned pairs identical |
-| Branch | The stroke leaves the stem at a **point on the stem's edge** (never a flat cut); the crotch's height is solved for a 32 neck **at the true narrowest place** (0.88, T1: the least distance from the outer curve to the counter, which lies 25 to 40 units past the crotch point; the crotch point itself now reads 33.3 to 35.2); the bowls' outer curve leaves by the leave vector (53, 64), 40 degrees off the stem, and its handle at the extreme is 0.40 of the run. A first drawing's crotch (the hooked lowercase) slides along the stem's edge to it, at most `SLIDE_MAX` 6, thickened only; out of reach it is held (ɽ 26.6) | b p top; d q bottom; n h m r; u; a's lower stroke (and æ's, a's own); ɖ ƥ ʠ | `parts.bowl`, `parts._join`, `parts.true_neck`, `solve_true`, `branch_y`, `slide_necks` | `parts.check`: true neck 32 +/- 0.6 (`NECK_TOL`), leave (53, 64), no flat |
-| Run-in | A point on the stem's edge, solved for a 54 neck; handles 0.37 / 0.28 / 0.62 | d top, p bottom | `parts.bowl` | `parts.check` |
+| Branch | The stroke leaves the stem at a **point on the stem's edge** (never a flat cut); the crotch's height is solved for the ladder's `NECK` (39; 32 until 0.89) **at the true narrowest place** (0.88, T1: the least distance from the outer curve to the counter, which lies 25 to 40 units past the crotch point; the crotch point itself now reads 33.3 to 35.2); the bowls' outer curve leaves by the leave vector (53, 64), 40 degrees off the stem, and its handle at the extreme is 0.40 of the run. A first drawing's crotch (the hooked lowercase) slides along the stem's edge to it, at most `SLIDE_MAX` 6, thickened only; out of reach it is held (ɽ 26.6) | b p top; d q bottom; n h m r; u; a's lower stroke (and æ's, a's own); ɖ ƥ ʠ | `parts.bowl`, `parts._join`, `parts.true_neck`, `solve_true`, `branch_y`, `slide_necks` | `parts.check`: true neck `NECK_BRANCH` +/- 0.6 (`NECK_TOL`), leave (53, 64), no flat |
+| Run-in | A point on the stem's edge, solved for a 66 neck (the branch neck's 54 / 32 share); handles 0.37 / 0.28 / 0.62 | d top, p bottom | `parts.bowl` | `parts.check` |
 | Spur | Tip 23 into the stem and 66 up, base 65 in on the baseline | b foot; q head, turned half round | `parts.bowl` | `parts.check` (turned pair) |
 | Arch | n's, point for point on h; scaled across the counter on m (0.97); turned half round on u (0.968) | n h m u | `balance.same_arches`, `parts.u_from_n` | `audit_parts`, `parts.check` |
 | a's lower stroke | A branch at the stem; 50 thick over the outer edge at the counter's lowest point | a | `parts.a_join` (after `balance.a_option`) | `parts.check` |
@@ -98,7 +100,7 @@ a loose literal; a value between two steps is a taper or a junction). Masters ca
 | Diagonal | Thick and thin per the ladder; serifs lean 70 closed, 45 open | v w x y z k, A K M N V W X Y Z, 4 7 | `balance.diagonals`, `lean_serifs` | `audit_thin` |
 | Vertex | Outside: a flat 0.42 of the class stem (33 lowercase, 36 capitals), centred where the vertex was; inside: a point where the two inner edges meet; strokes solved to keep their thickness; M's and N's stem notches are points | v w y A M N V W | `parts.vertices` (after `balance.diagonals`) | `parts.check`; `tools/joins/apexes.py` on all three faces |
 | Diagonal join | One fillet, handles 0.62 / 0.60; vertices never cross | v w x y, A M N V W | `joins.diagonal_joins`, `even_fillets`, `clean.uncross` | `pathlint` crossings |
-| Bars | f and t one bar; e's bar 41 | e f t | `balance.bars`, `e_g` | `audit_parts` |
+| Bars | f and t one bar (`BAR`); e's bar 51 (the owner's 41 against the 43 hairline, kept as its share of 53) | e f t | `balance.bars`, `e_g` | `audit_parts` |
 | Capital thin strokes | Arms 46, closing strokes of P R 47, crossbars of A H 49 (each a measured share of the 47 hairline) | A B E F H L P R T Z | `balance.cap_thins` | `audit_parts` cap thins |
 | Capital rounds | 92 at the extreme, at most 95 across the stroke | O C G Q D P R, both bowls of B | `derive.thin_rounds`, `balance.B_lower` | `audit_parts` cap rounds (5%) |
 | Figures' flat strokes | 73 (0.85 capital stems); in every master the same share of the master's capital stem (0.82, owner round 8: 51.5 / 73 / 95 / 125.6 at 300 / 400 / 550 / 700; they were read as "a thick level thing" and left at 73). A cut end's corner on a zone line holds its height (the Light 7's bar end) | 2 5 7 (seven.ss06, .tf, the superiors, inferiors and fractions follow) | `balance.fig_flats`; `bold.fig_flat`, `cap_stem`; `white.ZONE_Y` | evaluation suite, `measures.py` BAR.2 / 5 / 7; `build/owner8/item12/bars.py` |
