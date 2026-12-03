@@ -80,6 +80,8 @@ def args():
                    help="snapshot folder: the build before items 12 to 14 (drawn only where a card asks for it)")
     a.add_argument("--prev-label", default="082e")
     a.add_argument("--after-label", default="0.83")
+    a.add_argument("--cards-label", default=None,
+                   help="the round the finding cards were written for (their nav link and heading); default --after-label")
     a.add_argument("--before-label", default="0.81")
     a.add_argument("--base", default=os.path.join(BUILD, "pages081", "area-serif-evaluation.html"))
     a.add_argument("--out", default=os.path.join(BUILD, "pages082", "area-serif-evaluation.html"))
@@ -95,7 +97,8 @@ def args():
                         "--after-label=--after, --before-label=--before, 0.86=build/snap086a, 0.82=the 081 worktree's "
                         "build/snap082i, read only)")
     a.add_argument("--tester-pass", action="append", default=None, metavar="KEY=FROM>TO",
-                   help="a pass for 'What changed': its key (W3, W4, W56, W78) and the snapshot folders before and after it")
+                   help="a pass for 'What changed': its key (W3, W4, W56, W78) and the snapshot folders before and after it; "
+                        "'none' leaves the tester's own 'What changed' out (0.90: the --intro section says it)")
     a.add_argument("--tester-note", action="append", default=None, metavar="LABEL=TEXT",
                    help="a short note shown in the tester when that version is chosen")
     a.add_argument("--tester-trial", action="append", default=None, metavar="LABEL=FONT.ttf",
@@ -155,14 +158,18 @@ def tester(a):
             continue
         versions.append(("t" + re.sub(r"\W", "", label), label, path, "Area Serif t" + re.sub(r"\W", "", label), True,
                          notes.get(label, "")))
-    passes = [tuple([p.split("=", 1)[0]] + p.split("=", 1)[1].split(">", 1)) for p in a.tester_pass] \
-        if a.tester_pass else TESTER_PASSES
+    if a.tester_pass == ["none"]:
+        passes = []
+    else:
+        passes = [tuple([p.split("=", 1)[0]] + p.split("=", 1)[1].split(">", 1)) for p in a.tester_pass] \
+            if a.tester_pass else TESTER_PASSES
     passes = [p for p in passes if all(os.path.exists(os.path.join(f, "AreaSerif[wght].ttf")) for f in p[1:])]
     css, data, rep = PT.build(versions, passes, versions[0][1],
                               trial_report=a.trial_report if trials and os.path.exists(a.trial_report) else None)
     print(f"tester: {rep['cells']} cells + {rep['notshown']} not shown = {rep['cells'] + rep['notshown']} "
           f"of {rep['total']} glyphs")
-    nav = (f'<a href="#tester">Type tester</a><a href="#changed-089">{esc(versions[0][1])} changes, visually</a>')
+    nav = '<a href="#tester">Type tester</a>' + (f'<a href="#changed-089">{esc(versions[0][1])} changes, visually</a>'
+                                                 if passes else "")
     return PT.fragment(HERE, css, data), nav
 
 
@@ -736,7 +743,7 @@ def main():
         "own": {k: [s.axis[0], s.axis[2]] for k, s in snaps.items()},
         "balW": [card_w(300), card_w(800)], "emphW": [400, 700], "nchanged": len(changed), "wnote": wnote,
         "k82": k82, "r82": a.r82_label, "nchanged82": len(changed82) if "r82" in snaps else None,
-        "afterSnap": after_snap, "refSnap": ref_label,
+        "afterSnap": after_snap, "refSnap": ref_label, "cardsLabel": a.cards_label or a.after_label,
         "pool": OL.pool, "O": OL.O, "dev": OL.dev, "ch": ch_used, "uni": uni_used,
         "cards": cards, "groups": GROUPS, "set": entries, "samples": samples,
         "ws": weight_scale(a.weightscale, AX, now, a.after_label, snaps["before"], a.before_label),
@@ -758,6 +765,10 @@ def main():
         print(f"font {fam}: {len(b64) // 1024} KB")
 
     ui = open(os.path.join(HERE, "p082_ui.html"), encoding="utf-8").read()
+    ui = ui.replace('<a href="#c-sec-83">What changed in __AFTER__</a>',
+                    f'<a href="#c-sec-83">What changed in {esc(a.cards_label or a.after_label)}</a>')
+    ui = ui.replace("The __AFTER__ work first", f"The {esc(a.cards_label or a.after_label)} work first")
+    ui = ui.replace("0.82 for the __AFTER__ cards", f"0.82 for the {esc(a.cards_label or a.after_label)} cards")
     ui = ui.replace("/*__FONTS82__*/", "\n".join(fonts)).replace("__AFTER__", esc(a.after_label)).replace("__BEFORE__", esc(a.before_label))
     ui = ui.replace("__AFTERSNAP__", esc(after_snap)).replace("__R82__", esc(a.r82_label))
     ui = ui.replace("__DATA82__", blob)

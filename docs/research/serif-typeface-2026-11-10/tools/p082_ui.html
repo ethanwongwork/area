@@ -290,7 +290,7 @@ function glyphLabel(g){ const c=P.ch[g]; return (c&&c!==g&&c.length<=2)?c+'  '+g
 /* ---------- 0.82 cards ---------- */
 const SEV={high:'Largest',medium:'Visible at display sizes',low:'Minor'};
 const STL=(c)=>{ const v=c.ver||P.after; return {fixed:'Fixed in '+v,part:'Partly fixed in '+v,open:'Still open'}[c.status]; };
-const SECS={'83':['c-sec-83','What changed in '+P.after+': the Regular first','The Regular (400) is being settled first; the weights come after. Every number below was measured on the Regular unless a card says otherwise, on '+P.refSnap+'. The drawings: this build ('+P.afterSnap+') filled grey, 0.82 as a red line, at 400; where a card shows 300 and 800, those are the Light and ExtraBold as the existing rules build them, not tuned.'],
+const SECS={'83':['c-sec-83','What changed in '+(P.cardsLabel||P.after)+': the Regular first','The Regular (400) is being settled first; the weights come after. Every number below was measured on the Regular unless a card says otherwise, on '+P.refSnap+'. The drawings: this build ('+P.afterSnap+') filled grey, 0.82 as a red line, at 400; where a card shows 300 and 800, those are the Light and ExtraBold as the existing rules build them, not tuned.'],
   '82':['c-sec-82','0.82: owner round 8, item by item','As written for 0.82. The drawings here are 0.82 over '+P.before+', so they show what that round did, not the '+P.after+' changes above.'],
   '82open':['c-sec-82o','Left open after 0.82, as written then','Some of these have since moved in '+P.after+' (the cards above say which).']};
 let cFilter=LS.get('cf')||'all';

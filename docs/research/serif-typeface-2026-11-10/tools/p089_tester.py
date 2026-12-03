@@ -580,5 +580,9 @@ def build(versions, passes, now_label, log=print, trial_report=None):
 
 def fragment(here, css, data):
     ui = open(os.path.join(here, "p089_tester.html"), encoding="utf-8").read()
+    if not data["passes"]:                    # no passes: the tester's own "What changed" is left out (0.90 has its own)
+        import re
+        ui = re.sub(r'<section id="changed-089".*?</section>\n?', "", ui, count=1, flags=re.S)
+        ui = ui.replace(' <a href="#changed-089">What changed in __NOW__</a> follows the glyphs.', "")
     blob = json.dumps(data, separators=(",", ":"), ensure_ascii=True).replace("</", "<\\/")
     return ui.replace("/*__TFONTS__*/", css).replace("__TDATA__", blob).replace("__NOW__", data["now"])
