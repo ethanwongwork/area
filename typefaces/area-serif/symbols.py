@@ -438,6 +438,16 @@ def _joins(cs, parts, name="section", evening=True):
     if evening and (len(b1), w1) < (len(b0), w0):
         new = ev
         log.append(f"evened ({len(b0)} > {len(b1)} faults, worst {w0:.2f} > {w1:.2f})")
+    # 0.90 (D2): the fillets' ends on whole units left their handles up to 1.7 degrees off one line (short handles,
+    # 16 to 17): each smooth node's handle onto the line of what is across it (bold.straighten, then fine_line: the
+    # whole-unit point nearest that line)
+    import bold as _BL
+    # (a node at the fillet's x-extreme, which pathlint asks for, was tried: with it every form fell back at the Bold;
+    # the extreme is left, one pathlint warning)
+    lined = [_BL.fine_line(_BL.straighten(P), None) for P in new]
+    if lined != new:
+        new = lined
+        log.append("handles on one line")
     return new, log
 
 
@@ -484,9 +494,10 @@ SECTION_NECK = 1.0
 
 
 def section_necks(reg, font, v, name="section"):
+    import ladder as _LDS
     import white as WHITE
     from ufoLib2.objects import Point
-    if name not in reg or name not in font or v["f"] <= 0:
+    if name not in reg or name not in font or v["f"] == 0:
         return None
     R = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in reg[name].contours]
     N = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in font[name].contours]
@@ -519,10 +530,29 @@ def section_necks(reg, font, v, name="section"):
     n = len(P)
     on = [i for i, q in enumerate(P) if q[2]]
     log = []
+    # 0.90 (D2): each crotch fillet (the outer curve the neck lands on, in the Regular) keeps its drawing: its handles
+    # the Regular's offsets from their nodes, carried with the nodes (the engine's map pulled the lower fillet's far
+    # handle 15 units further than its node, to a unit from it: the crotch filled and the node kinked 3.6 degrees)
+    Ro = R[oi]
+    for k in corners(R[ci]):
+        s0_ = neck(R, k)[1][2]
+        s1_ = on[(on.index(s0_) + 1) % len(on)]
+        if (s1_ - s0_) % n == 3 and Ro[(s0_ + 1) % n][2] is None:
+            for m_, o_ in (((s0_ + 1) % n, s0_), ((s1_ - 1) % n, s1_)):
+                P[m_][0] = P[o_][0] + Ro[m_][0] - Ro[o_][0]
+                P[m_][1] = P[o_][1] + Ro[m_][1] - Ro[o_][1]
+            log.append(f"fillet at {Ro[s0_][:2]} carried whole")
+    N[oi] = [tuple(q) for q in P]
     for k in corners(R[ci]):
         n0, b0 = neck(R, k)
         n1, b1 = neck(N, k)
-        want = n0 * share
+        # 0.90 (D2): towards the Light the neck is held to the serif tip's share at that weight (audit_axis's floor
+        # there, the Regular's neck or the tip, whichever is less, times the tip's law), not the Regular's: the Light's
+        # neck read 23 at 300 against 28
+        # (both ways, D2): the neck is held to the least audit_axis allows there, the Regular's or the serif tip's at
+        # that weight, whichever is less, and a unit: holding the Regular's whole 63.9 at the Bold slid the lower
+        # fillet 42 units, filled the crotch and left its neighbour's handle a unit long (a 3.6-degree kink at 600)
+        want = min(n0 * share, _LDS.TIP * v["tip"]) + 1.0 if v["f"] > 0 else min(n0, _LDS.TIP) * v["tip"] + 1.0
         if n1 >= want - 0.5:
             log.append(f"neck {n0:.1f} > {n1:.1f} (law {want:.1f}) kept")
             continue

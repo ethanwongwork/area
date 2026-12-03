@@ -1224,3 +1224,58 @@ def tail_law(font, names=("j", "y")):
             P[i].x, P[i].y = round(cx + r * (P[i].x - cx)), round(cy + r * (P[i].y - cy))
         log.append(f"{name}: depth {dy:+.0f}, ball {D:.1f} > {TAIL_BALL:.0f} (x{r:.3f})")
     return log
+
+
+# ------------------------------------------------------------------------------------------- a flat place in a curve
+# 0.90 (D2): even_part evens the nodes; a flat place inside one curve (curvecheck: |k| falls by more than WAVE of its
+# largest and rises again) is a matter of that curve's own handle lengths. The Bold a.ss03's exit (curve 21-24, from
+# the cut's inner corner to the lowest point of the inside) kept its two short handles while the engine moved its ends
+# apart, so its middle ran flat. Here each such curve takes, of the handle lengths along their own lines (nodes and
+# tangents stay; FLAT_STEPS of the length from 0.4 to 3 times it, on whole units), the one that leaves the part the
+# fewest curvecheck faults with no place across the stroke thinner than the engine's by more than even_part's
+# allowance (the weight JND's half), the least change first; kept only where the part's faults fall.
+FLAT_STEPS = [round(0.4 + 0.1 * k, 1) for k in range(27)]
+
+
+def flat_curves(contours, yr, name=""):
+    import white as WHITE
+    cur = [list(P) for P in contours]
+    nb0 = len(K.report(name, cur, yr)[0])
+    t0, e0, _w = WHITE.taper_readings(contours)
+
+    def short_of(cs):
+        t, e, _w2 = WHITE.taper_readings(cs)
+        ok = ~np.isnan(t0) & ~np.isnan(t) & (e0 == e)
+        return bool((t[ok] < t0[ok] * 0.985 - 0.5).any())
+    for ci in range(len(cur)):
+        P = cur[ci]
+        n = len(P)
+        for i0, i3, L, waves, infl, flat in K.curves(P, yr):
+            if not waves:
+                continue
+            i1, i2 = (i0 + 1) % n, (i0 + 2) % n
+            if P[i1][2] is not None or P[i2][2] is not None:
+                continue
+            p0, p3 = P[i0][:2], P[i3][:2]
+            h1 = (P[i1][0] - p0[0], P[i1][1] - p0[1])
+            h2 = (P[i2][0] - p3[0], P[i2][1] - p3[1])
+            l1, l2 = math.hypot(*h1), math.hypot(*h2)
+            if l1 < 1 or l2 < 1:
+                continue
+            best = None
+            for a in FLAT_STEPS:
+                for b in FLAT_STEPS:
+                    Q = list(P)
+                    Q[i1] = (round(p0[0] + h1[0] * a), round(p0[1] + h1[1] * a), None, False)
+                    Q[i2] = (round(p3[0] + h2[0] * b), round(p3[1] + h2[1] * b), None, False)
+                    cs = cur[:ci] + [Q] + cur[ci + 1:]
+                    nb = len(K.report(name, cs, yr)[0])
+                    if best is not None and nb > best[0][0]:
+                        continue
+                    key = (nb, short_of(cs), abs(a - 1) + abs(b - 1))
+                    if best is None or key < best[0]:
+                        best = (key, Q)
+            if best is not None and not best[0][1]:
+                cur[ci] = best[1]
+    nb1 = len(K.report(name, cur, yr)[0])
+    return cur, nb0, nb1, short_of(cur)

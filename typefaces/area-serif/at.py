@@ -433,7 +433,11 @@ def construct(R):
     # under the crotch and meets the foot that much further out: both quarters on one centre, so the stroke thins
     # steadily from the stem's width to FOOT through the turn
     wf_ = FOOT * h
-    r_in = (y_kb - Eb[1]) - wf_
+    # 0.90 (D2): the inner quarter's radius is never under the letters' corner radius (A.SOFT, 7): towards the Bold the
+    # crotch falls and FOOT grows, and what is left past FOOT reached 0 near 608 and -11 at the Bold (the quarter
+    # turned inside out, a 5-unit loop at the tail's foot, audit_axis crossings). The Regular's 11 and the Light's are
+    # over it and unchanged; under it the turn is the corner rule's soft corner, its centre over the crotch
+    r_in = max((y_kb - Eb[1]) - wf_, A.SOFT)
     foot = (xr + r_in, Eb[1])
     fi = (foot[0], foot[1] + wf_)
     ys = fi[1] + r_in

@@ -1377,6 +1377,10 @@ def normalize(font):
     for k_ in ("hooked", "corners", "merged", "extremes", "extremes_back", "snapped", "even", "lined", "kinks"):
         print(f"economy: {k_}", eco[k_])
     print("economy: moved", [(n_, round(m_, 2)) for m_, n_ in eco["moved"]])
+    # 0.90 (D2): the § joins again on the finished drawing. At the call above (before the C6 economy) every form fell
+    # back at the Bold and the § kept its pointed crotches (the Bold on its upright parts); on economy's § the
+    # crotches' fillets (evened) carry soundly in both masters. Only where the call above left it; § only
+    print("symbols: section after economy", SYMBOLS.section_joins(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

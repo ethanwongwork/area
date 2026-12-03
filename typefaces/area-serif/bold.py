@@ -2636,6 +2636,80 @@ HINTS["summation"] = {}
 HINTS["A"] = {"ypin": [305]}
 
 
+# 0.90 (D2): ₹. The 0.90 top bar is the capital hairline (58, 654 to 712), so the Regular's white between it and the
+# bowl's turned-up end over the second bar is 15 (0.89: 26). Towards the Bold the second bar grew up (570 > 587)
+# carrying that end with it, the end's cut grew (58 > 73) and the top bar grew down: the end ran 36 into the top bar
+# (audit_axis: parts meet from 629). As A's bar: the second bar keeps its upper edge and thickens downward into the
+# bowl's counter; the end standing on it keeps the Regular's drawing (its knots held, its cut no stroke of its own),
+# and the white over it is the white law's (keep_white gives the top bar's gain back where it must)
+HINTS["uni20B9"] = {"sub": "sign", "ypin": [570, 581, 639], "not y": [(581, 639)]}
+
+
+# 0.90 (D2): a struck glyph's strokes cross its letter's counters, and the whites they close off (₩'s bars over W's
+# middle peak: a triangle 47 across under the peak's inner point) are counters. Towards the Bold the peak's inner
+# point came down 61 onto the upper bar (the strokes ride the letter's map; the 0.90 bars are 58, 0.89's 47): the white
+# closed at 733 (audit_axis: parts meet). Where a master has fewer whites than the Regular, the stroke nearest the
+# lost white moves rigidly along its own normal, away from it, the least whole units (at most STRUCK_SHIFT) that give
+# the white back (white.holes: the largest circle it holds) at the white law's least of the Regular's, or at the least
+# share the glyph's other whites keep, if that is less (₩'s triangles under the bars keep 0.35 of theirs at the Bold:
+# the white law cannot hold in this sign, and none of its whites is to close further than the others); the letter and
+# the stroke's weight stay.
+STRUCK_SHIFT = 60
+
+
+def struck_whites(reg, font, struck):
+    import overlap as _OVL
+    import white as _WH
+    from ufoLib2.objects import Point as _P
+    if _OVL.LAYER not in reg.layers:
+        return "struck whites: none"
+    law = _WH.Law(reg, font)
+    done = []
+    for name in sorted(struck):
+        if name not in reg.layers[_OVL.LAYER] or name not in font:
+            continue
+        og = reg.layers[_OVL.LAYER][name]
+        nl = og.lib.get("area.overlap", {}).get("letter_contours")
+        R = glyph_contours(og)
+        N = glyph_contours(font[name])
+        if nl is None or len(R) != len(N) or len(N) <= nl:
+            continue
+        hR, hN = _WH.holes(R), _WH.holes(N)
+        if len(hN) >= len(hR):
+            continue
+
+        near = lambda h0, h: math.dist(h0[2], h[2]) < h0[0] + 25   # noqa: E731
+        lost = [h for h in hR if not any(near(h, h_) for h_ in hN)]
+        kept = [min(h_[0] for h_ in hN if near(h0, h_)) / h0[0] for h0 in hR if h0 not in lost]
+        share = min([law.least(1.0)] + kept)                   # no white closed further than the glyph's others
+
+        def found(h0, hs):
+            return any(near(h0, h) and h[0] >= share * h0[0] - 0.5 for h in hs)
+        best = None
+        for k in range(nl, len(N)):
+            (cx, cy), u, nrm, s_, d_ = _OVL._frame(N[k])
+            for h in lost:
+                side = (h[2][0] - cx) * nrm[0] + (h[2][1] - cy) * nrm[1]
+                sg = -1 if side > 0 else 1                     # away from the lost white
+                for t in range(1, STRUCK_SHIFT + 1):
+                    dx, dy = round(sg * nrm[0] * t), round(sg * nrm[1] * t)
+                    M = list(N)
+                    M[k] = [(x + dx, y + dy) + tuple(q[2:]) for (x, y, *_r), q in zip(N[k], N[k])]
+                    hM = _WH.holes(M)
+                    if len(hM) == len(hR) and all(found(h0, hM) for h0 in hR):
+                        if best is None or t < best[0]:
+                            best = (t, k, M)
+                        break
+        if best is None:
+            done.append(f"{name} left ({len(hR)} > {len(hN)} whites)")
+            continue
+        t, k, M = best
+        for c, P in zip(font[name].contours, M):
+            c.points = [_P(x, y, ty, smooth=sm) for x, y, ty, sm in P]
+        done.append(f"{name} stroke {k} {t} back")
+    return f"struck whites: {len(done)} glyphs ({', '.join(done)})"
+
+
 def open_tail_knots(reg):
     """0.84 (pass 2, strokes 1): hair.hairlines moves c's and e's counter bottom (their lower stroke to the hairline),
     so the open-tail hints name the Regular's own knots: the outside's bottom and the counter's, read on the Regular
@@ -3373,6 +3447,80 @@ def straighten(P, reg=None):
     return out
 
 
+# 0.90 (D2): straighten leaves a smooth node whose handle is under 0.8 units off the line (whole units cannot put
+# it closer by rounding the handle's own point): a 27-unit handle 0.57 off is 1.2 degrees, and the variable font's
+# quadratic curves carry it to a 1.9-degree kink (y at 800). fine_line takes, among the whole-unit points within
+# FINE_REACH units of the handle's length along its line, the one nearest the line (the turn at the node least), where
+# the Regular's two sides are on one line and the turn there is over FINE_MIN degrees; the node and the other handle stay.
+FINE_REACH = 3
+FINE_MIN = 0.2
+
+
+def fine_line(P, reg):
+    out = list(P)
+    n = len(P)
+    for i, q in enumerate(P):
+        a, b = out[i - 1], out[(i + 1) % n]
+        if q[2] is None or not q[3] or (a[2] is not None and b[2] is not None):
+            continue
+        if reg is not None:                                    # (reg None: the drawing's own smooth nodes)
+            ra, rb = _dir(reg[i - 1][:2], reg[i][:2]), _dir(reg[i][:2], reg[(i + 1) % n][:2])
+            if not (ra and rb) or abs(ra[0] * rb[1] - ra[1] * rb[0]) > 0.05:
+                continue
+        da, db = _dir(a[:2], q[:2]), _dir(q[:2], b[:2])
+        if not (da and db):
+            continue
+        la, lb = math.dist(a[:2], q[:2]), math.dist(b[:2], q[:2])
+        if min(la, lb) < 5:
+            continue
+        turn = math.degrees(math.asin(min(1.0, abs(da[0] * db[1] - da[1] * db[0]))))
+        if turn <= FINE_MIN:
+            continue
+        if a[2] is not None:
+            fixed, hi, k = a, (i + 1) % n, lb
+        elif b[2] is not None:
+            fixed, hi, k = b, i - 1, la
+        else:
+            fixed, hi, k = (a, (i + 1) % n, lb) if la >= lb else (b, i - 1, la)
+        L = math.dist(fixed[:2], q[:2])
+        u = ((q[0] - fixed[0]) / L, (q[1] - fixed[1]) / L)
+        best = None
+        for dk in range(-FINE_REACH, FINE_REACH + 1):
+            for ex in (-1, 0, 1):
+                for ey in (-1, 0, 1):
+                    c = (round(q[0] + u[0] * (k + dk)) + ex, round(q[1] + u[1] * (k + dk)) + ey)
+                    w = (c[0] - q[0], c[1] - q[1])
+                    lw = math.hypot(*w)
+                    if lw < 5 or w[0] * u[0] + w[1] * u[1] <= 0:
+                        continue
+                    off = abs(u[0] * w[1] - u[1] * w[0]) / lw
+                    key = (round(off, 6), abs(lw - k))
+                    if best is None or key < best[0]:
+                        best = (key, c)
+        if best is not None and math.degrees(math.asin(min(1.0, best[0][0]))) < turn - 1e-6:
+            out[hi] = (best[1][0], best[1][1], None, False)
+    return out
+
+
+def sym_error(rc, bc):
+    """audit_axis's symmetry reading on a master's contours: the largest difference between a point's move and its
+    image's (0 for a drawing with no symmetry)."""
+    import numpy as _np
+    worst = 0.0
+    syms = symmetries(rc)
+    if not syms:
+        return 0.0
+    A0 = _np.array([q[:2] for P in rc for q in P], float)
+    mv = _np.array([q[:2] for P in bc for q in P], float) - A0
+    paired = _np.all([j_ >= 0 for _, _, j_, _ in syms], axis=0)
+    mv -= mv[paired].mean(axis=0) if paired.any() else mv.mean(axis=0)
+    for M, c_, jj, _n in syms:
+        ok = jj >= 0
+        if ok.any():
+            worst = max(worst, float(_np.abs(mv[jj[ok]] @ M - mv[ok]).max()))
+    return worst
+
+
 # The same marks' mean stroke (2 x area / outline length), Bold over Regular: what the stretch alone does not reach.
 MARK_STROKE = {"acute": 1.35, "grave": 1.35,                   # 1.28, 1.41; 1.28, 1.42
                "circumflex": 1.37, "caron": 1.37,              # 1.32, 1.41
@@ -3764,7 +3912,7 @@ def _max_circle(contours):
     return 2 * float(ndimage.distance_transform_edt(ink).max()) / 4
 
 
-def keep_fillets(R, N, small=12):
+def keep_fillets(R, N, small=12, over=None):
     """0.90 (D, C3's marks): a cut's soft corner (a curve under `small` units across in the Regular, derive.SOFT's 7 and
     its 0.55 handles) is built again in the master as the Regular built it: about the corner where the master's two
     edges meet, the Regular's distances from its own corner and its handle shares. The mark law's swell moved each end
@@ -3790,6 +3938,8 @@ def keep_fillets(R, N, small=12):
             continue
         if max(abs(R[j][0] - R[i][0]), abs(R[j][1] - R[i][1])) >= small:
             continue
+        if over is not None and max(abs(N[j][0] - N[i][0]), abs(N[j][1] - N[i][1])) <= over:
+            continue                                           # (D2: with `over`, only a fillet grown past it)
         geo = []
         for P in (R, N):
             ui, uo = unit(P[(i - 1) % n][:2], P[i][:2]), unit(P[j][:2], P[(j + 1) % n][:2])
@@ -3941,6 +4091,10 @@ def mark_master(contours, width, kind, v, below=False, rT_over=None, box=None, f
         Wi, Hi = max(10.0, Wi + ew), max(10.0, Hi + eh)
         cur = place(Wi, Hi)
     out = [straighten(no_turn_back(R, [(round(x), round(y), t, s_) for x, y, t, s_ in P]), R) for P, R in zip(cur, contours)]
+    # 0.90 (D2): a curve that bends one way in the Regular bends one way here (no_inflection, as the engine's: the case
+    # acute's and grave's upper end, where the law's swell moved the lower edge's line and its handle stayed, was an
+    # S at the Bold and turned from 465)
+    out = [no_inflection(R, P) for P, R in zip(out, contours)]
     if fillets and v["f"] > 0:                                 # 0.90 (D): the cut marks' soft corners, the Regular's
         #                                                          (towards the Bold only: at the Light the fillets held, and
         #                                                          rebuilt there the case circumflex crossed itself at 317)
@@ -4129,6 +4283,52 @@ def _ud_cat(u):
     return unicodedata.category(chr(u))[:1]
 
 
+# 0.90 (D2): a straight keeps its direction. Where a diagonal's edge meets an upright or level straight, the engine
+# places the corner where the diagonal's moved line crosses that straight's line; a heavier diagonal can carry the
+# corner past the straight's other end (Eng: the diagonal's lower edge met the hook's inner edge at y 1, 29 above the
+# tail's start; at the Bold at -36, 9 under it: the outline doubled back, audit_axis crossings at 724). Where a
+# Regular straight of STRAIGHT_MIN or more comes out turned back (its direction reversed), its end
+# that leaves into a curve slides along the Regular's line until the straight has its Regular length; the curve's
+# near handle stays where the engine put it (carried with the node, Eng's hook thinned 46 > 44 at 800), so the tangent
+# and the curve's other end stay; not where the handle would fall short of the node. A corner at both ends is left.
+STRAIGHT_MIN = 10.0
+FILLET_GROWN = 20       # audit_axis.FILLET_MAX: a soft corner may grow with the stroke, not past this
+
+
+def keep_straights(reg, new):
+    out = [list(P) for P in new]
+    for R, N in zip(reg, out):
+        n = len(R)
+        for i in range(n):
+            j = (i + 1) % n
+            if R[i][2] is None or R[j][2] != "line":
+                continue
+            d = (R[j][0] - R[i][0], R[j][1] - R[i][1])
+            L0 = math.hypot(*d)
+            if L0 < STRAIGHT_MIN:
+                continue
+            u = (d[0] / L0, d[1] / L0)
+            e = (N[j][0] - N[i][0], N[j][1] - N[i][1])
+            if e[0] * u[0] + e[1] * u[1] > 0:
+                continue
+            # the end that leaves into a curve: j if the point after it is a handle, i if the point before it is
+            if R[(j + 1) % n][2] is None and R[j][3]:
+                k, h, sgn = j, (j + 1) % n, 1
+            elif R[(i - 1) % n][2] is None and R[i][3]:
+                k, h, sgn = i, (i - 1) % n, -1
+            else:
+                continue
+            a = N[i] if k == j else N[j]
+            want = (a[0] + sgn * u[0] * L0, a[1] + sgn * u[1] * L0)
+            mv = (round(want[0] - N[k][0]), round(want[1] - N[k][1]))
+            nk = (N[k][0] + mv[0], N[k][1] + mv[1])
+            hd = (N[h][0] - nk[0], N[h][1] - nk[1])            # the handle stays where the engine put it, while it
+            if hd[0] * sgn * u[0] + hd[1] * sgn * u[1] < 5:     # still lies past the node along the straight
+                continue
+            N[k] = nk + tuple(N[k][2:])
+    return out
+
+
 def glyph_bold(g, v, own=True):
     """A glyph's own outline in the Bold: (contours, width, report). own: a glyph with a construction of its own in
     the masters takes it (0.87: the comma); False, the engine's reading."""
@@ -4182,6 +4382,13 @@ def glyph_bold(g, v, own=True):
         if hk:                                                 # the hook's lower stroke where it leaves the stem
             hints["y"] = list(hints.get("y", [])) + [(hk[0], hk[1], lambda v_, t_=hk[1] - hk[0]: t_ * v_["neck"], "hook's root")]   # a branch's neck (NECK), as n's
     out, w, rep = bold(c, g.width, v, g.name, hints)
+    ks_ = keep_straights(c, out)                               # 0.90 (D2): no straight turned back on itself, where
+    if ks_ != out and len(sound(c, ks_)) <= len(sound(c, out)):   # the master stays as sound
+        out = ks_
+    if v["f"] > 0:                                             # 0.90 (D2): a soft corner the engine grew past
+        kf_ = [keep_fillets(R_, P_, over=FILLET_GROWN) for R_, P_ in zip(c, out)]   # audit_axis's 20 is the Regular's
+        if kf_ != out and len(sound(c, kf_)) <= len(sound(c, out)):          # again about the master's corner
+            out = kf_                                          # (keep_fillets; ^ ŀ's tilde, the l middle tildes)
     folded = lambda r: any(row[5] == "turned over" for row in r.get("x", []) + r.get("y", []))   # noqa: E731
     if folded(rep) and mark and mark_kind(g.name):
         return stretch(c, g.width, mark_kind(g.name), v, below=max(q[1] for P in c for q in P) < 100)
@@ -4204,6 +4411,10 @@ def glyph_bold(g, v, own=True):
     if kind and (wedge or (not rep.get("x") and not rep.get("y"))) and any(q[2] is not None for P in c for q in P if not is_dot(P)):
         ys = [q[1] for P in c for q in P]
         so, sw, srep = stretch(c, g.width, kind, v, below=max(ys) < 100)
+        if v["f"] > 0 and not sound(c, so):                    # 0.90 (D2): a stretched wedge's soft corners grown
+            kf_ = [keep_fillets(R_, P_, over=FILLET_GROWN) for R_, P_ in zip(c, so)]   # past 20 (^): the Regular's
+            if not sound(c, kf_):                              # about the master's corner, as the marks' law has them
+                so = kf_
         if not sound(c, so):
             return so, sw, srep
         rep["fallback"] = "the engine's reading, not its kind's measured box (" + sound(c, so)[0] + ")"
@@ -4974,6 +5185,9 @@ def overlap_masters(reg, font, maps, v, reports, notes):
         cat_ = _ud1.category(chr(un_[0]))[:1] if un_ else "L"   # the
         vs_ = v if cat_ in ("L", "N") else dict(v, sub="sign")    # old laws (letter_thin); a letter's bars thin_part
         mover = (lambda P_: middle_tilde(P_, mx, my, v)) if name.endswith("middletilde") else (lambda P_: OVERLAP.move_stroke(P_, mx, my, vs_))
+        if name.endswith("middletilde") and v["f"] > 0:       # 0.90 (D2): the tilde's soft corners grown past 20
+            mover = (lambda P_, m_=mover: keep_fillets(P_, m_(P_), over=FILLET_GROWN))   # (audit_axis turns at 730 to
+            #                                                     751): the Regular's again about the master's corner
         st_, inset_ = OVERLAP.inset_ends(lt_, [mover(P) for P in strokes])   # 0.81: no side on
         if inset_:                                                                                    # the letter's edge
             notes.append(f"{name}: stroke end drawn back off the letter's edge {inset_}")
@@ -5449,6 +5663,7 @@ def bold_font(reg, stem=STEM, **over):
         dots_below(g, ng, v)                                   # 0.89 (W3): the dot below's white to its letter
 
     struck = overlap_masters(reg, font, maps, v, reports, notes)   # 0.81: letter and strokes, overlapping
+    notes.append(struck_whites(reg, font, struck))             # 0.90 (D2): a white a stroke closes off, kept
     # 0.81 (last round): the hook above as a curl and a stem, overlapping (overlap.curl_master: the eye and the slot
     # are whites under the law; the capital form's slot closed at 552 and the outline crossed itself)
     import overlap as _OV
@@ -6002,6 +6217,15 @@ def bold_font(reg, stem=STEM, **over):
         mc = mid_master(glyph_contours(g), glyph_contours(font[g.name]), v)
         if mc is None:
             continue
+        if g.name in mc_names:                                 # 0.90 (D2): constructed in this master
+            import audit_axis as _AA
+            rc_m, bc_m = glyph_contours(g), glyph_contours(font[g.name])
+            lin_ = [[((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + tuple(a[2:]) for a, b in zip(P, Q)] for P, Q in zip(rc_m, bc_m)]
+            th_l = _AA.thinnest(_AA.flat(lin_), points=_AA.points_of(lin_))
+            th_m = _AA.thinnest(_AA.flat(mc), points=_AA.points_of(mc))
+            if th_l is not None and th_m is not None and th_l >= th_m:
+                notes.append(f"{g.name}: no master at weight {MID_WEIGHT} (constructed; the blend {th_l:.1f} >= {th_m:.1f})")
+                continue
         mg = layer.newGlyph(g.name)
         tm = (dict(axis_map(stem))[MID_WEIGHT] - REG_STEM) / (stem - REG_STEM)
         mg.width = round(g.width + (font[g.name].width - g.width) * tm)
@@ -6466,6 +6690,26 @@ def bold_font(reg, stem=STEM, **over):
                 c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in P]
             evened.append(f"{name}{' (mid)' if f_ is layer else ''} {nb0} > {nb1} faults")
     notes.append(f"curvature at nodes: {len(evened)} contours ({'; '.join(evened)})")
+    # 0.90 (D2): then a flat place left inside one curve of those parts, by that curve's handle lengths
+    # (loops.flat_curves; the Bold a.ss03's exit)
+    flats_ = []
+    for name, yr_ in regions_.items():
+        if name in G_OWNER_SHAPE:
+            continue
+        for f_ in (font, layer):
+            if name not in f_ or name not in reg or name in struck:
+                continue
+            all0 = [[(q.x, q.y, q.type, q.smooth) for q in c_.points] for c_ in f_[name].contours]
+            if not any("flat place inside" in b_ for b_ in _CC.report(name, all0, yr_)[0]):
+                continue
+            new_, nb0_, nb1_, thin_ = _LOOPS.flat_curves(all0, yr_, name)
+            if thin_ or nb1_ >= nb0_:
+                flats_.append(f"{name}{' (mid)' if f_ is layer else ''} kept")
+                continue
+            for c_, P in zip(f_[name].contours, new_):
+                c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in P]
+            flats_.append(f"{name}{' (mid)' if f_ is layer else ''} {nb0_} > {nb1_} faults")
+    notes.append(f"flat places in a curve: {len(flats_)} contours ({'; '.join(flats_)})")
     # axis round 2: the hooks and tails ending in a tilted ball (curvecheck.hook_regions: the ball and its neck, in
     # this master's own coordinates) by the same rule, kept only where their faults fall and no place thins
     hooked = []
@@ -6485,6 +6729,30 @@ def bold_font(reg, stem=STEM, **over):
             c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in P]
         hooked.append(f"{key} {nb0} > {nb1} faults")
     notes.append(f"hooks with a ball, curvature at nodes: {len(hooked)} parts ({'; '.join(hooked)})")
+    # 0.90 (D2): a flat place left inside one curve of those hooks, by that curve's handle lengths (loops.flat_curves:
+    # Eopen, germandbls, s_p, yhook at the Bold)
+    hflat = []
+    for key, yr_ in _CC.hook_regions(reg, font).items():
+        name = key.split("#")[0]
+        if name in struck:
+            continue
+        all0 = [[(q.x, q.y, q.type, q.smooth) for q in c_.points] for c_ in font[name].contours]
+        if not any("flat place inside" in b_ for b_ in _CC.report(name, all0, yr_)[0]):
+            continue
+        new_, nb0_, nb1_, thin_ = _LOOPS.flat_curves(all0, yr_, name)
+        if thin_ or nb1_ >= nb0_:
+            hflat.append(f"{key} kept")
+            continue
+        if name in layer:                                      # no new turn between the mid master and this one
+            import axis_exact as _AXh                          # (s_p turned at 625)
+            rc_h, mc_h = glyph_contours(reg[name]), glyph_contours(layer[name])
+            if len(_AXh.turns(rc_h, mc_h, new_)) > len(_AXh.turns(rc_h, mc_h, all0)):
+                hflat.append(f"{key} kept (a turn from the mid master)")
+                continue
+        for c_, P in zip(font[name].contours, new_):
+            c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in P]
+        hflat.append(f"{key} {nb0_} > {nb1_} faults")
+    notes.append(f"hooks, flat places in a curve: {len(hflat)} parts ({'; '.join(hflat)})")
     # owner round 5: g's loop in a master whose loop curvecheck faults (the Light's): built from its centreline
     # (loops.g_loop_master); kept only when its faults fall and no place falls short of its law that the engine's did
     # not
@@ -6613,14 +6881,40 @@ def bold_font(reg, stem=STEM, **over):
         for g in reg:
             if g.name not in lay or not g.contours or g.components or len(lay[g.name].contours) != len(g.contours):
                 continue
-            if g.name in signs or g.name in turned_ or g.name.startswith("uni219") or g.name.startswith("arrow"):
+            if g.name in turned_ or g.name.startswith("uni219") or g.name.startswith("arrow"):
                 continue
             rc_ = glyph_contours(g)
             old_ = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in lay[g.name].contours]
             if [len(P_) for P_ in old_] != [len(R_) for R_ in rc_]:
                 continue
-            new_ = [straighten(P_, R_) for P_, R_ in zip(old_, rc_)]
-            if new_ == old_ or len(_AXX.turns(rc_, rc_, new_)) > len(_AXX.turns(rc_, rc_, old_)):
+            import curvecheck as _CCf
+            mc_f = glyph_contours(layer[g.name]) if lay is not layer and g.name in layer else None
+
+            def _ok(cand):
+                """0.90 (D2): the guards a candidate passes: no new turn against the Regular, nor between the mid
+                master and this one (s_p turned at 625); no new curvecheck fault on the glyph; its symmetry no
+                worse (audit_axis's reading; the breve's mirror, build 1)."""
+                if cand == old_ or len(_AXX.turns(rc_, rc_, cand)) > len(_AXX.turns(rc_, rc_, old_)):
+                    return False
+                if mc_f is not None and len(_AXX.turns(rc_, mc_f, cand)) > len(_AXX.turns(rc_, mc_f, old_)):
+                    return False
+                if len(_CCf.report(g.name, cand, (-3000, 3000))[0]) > len(_CCf.report(g.name, old_, (-3000, 3000))[0]):
+                    return False
+                return sym_error(rc_, cand) <= sym_error(rc_, old_) + 1e-6
+            st_ = [straighten(P_, R_) for P_, R_ in zip(old_, rc_)]
+            cands = []
+            if lay is not layer:                               # (D2: fine_line not on the mid master, whose handles
+                fl_ = [fine_line(P_, R_) for P_, R_ in zip(st_, rc_)]   # pair with the Bold's)
+                ni_ = [no_inflection(R_, P_) for P_, R_ in zip(fl_, rc_)]   # (and one way, as the Regular bends,
+                if len(_AXX.turns(rc_, rc_, ni_)) < len(_AXX.turns(rc_, rc_, fl_)):   # where it takes a turn away:
+                    cands.append(ni_)                          # yhook's and oneinferior's S)
+                cands.append(fl_)
+            ni_ = [no_inflection(R_, P_) for P_, R_ in zip(st_, rc_)]
+            if len(_AXX.turns(rc_, rc_, ni_)) < len(_AXX.turns(rc_, rc_, st_)):
+                cands.append(ni_)
+            cands.append(st_)                                  # the first that passes; straighten alone last (g:
+            new_ = next((c_ for c_ in cands if _ok(c_)), None)  # fine_line's other node cost it a fault)
+            if new_ is None:
                 continue
             for c, N_ in zip(lay[g.name].contours, new_):
                 c.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in N_]
