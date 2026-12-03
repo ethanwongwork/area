@@ -106,11 +106,16 @@ SHARES = {55.0: {"ah": 0.545, "athin": 1.18, "astem": 0.984, "wh": 0.941},
 # reads them on the stem's logarithm as before
 # The Light's thin takes the same share (1.0: the Light's a 37 against the references' 43.7), so the a's thin does
 # not stand heavier in the Light than in the Regular (audit_rays)
-A_OWN = {55.0: {"athin": 1.0}, 78.0: {"athin": LD.HAIR / REG_H, "astem": LD.THICK_DIAG / REG_STEM}}
+A_OWN = {55.0: {"athin": 1.0}, 140.0: {}, 78.0: {"athin": LD.HAIR / REG_H, "astem": LD.THICK_DIAG / REG_STEM}}
 # 0.90 (C4): the a's height 0.95 of the x-height at the Regular (A3's reading of the references 0.94 to 1.04; Area's
 # was 0.90 with the foot's dive counted, the bowl alone 0.835): as a share of the ring's counter (779)
 AH_X, X_HEIGHT = 0.95, 520.0
 A_OWN[78.0]["ah"] = AH_X * X_HEIGHT / (TOP - BOTTOM - 2 * REG_H)
+# 0.90 (D): the Light and the Bold keep the references' growth of the a's height from the Regular (C4 set only the
+# Regular's, so the a stood 0.636 / 0.651 / 0.697 of the counter against the references' 0.545 / 0.558 / 0.597, and
+# jumped in size between the masters): each master's share is the Regular's times its reference share over theirs
+for _s in (55.0, 140.0):
+    A_OWN[_s]["ah"] = A_OWN[78.0]["ah"] * SHARES[_s]["ah"] / SHARES[78.0]["ah"]
 # 0.84 pass 6, item 1a: the ring left the a's foot at the a's thin (44: the a's exit stroke, 65, was heavier than the
 # ring's right extreme, 59: a lump at 325 to 345 degrees), and swelled from there to the right extreme.
 # 0.90 (C4): the stem turns into the ring at its own width and is the ring's right side at the foot's lowest point (the

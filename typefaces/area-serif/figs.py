@@ -1895,7 +1895,10 @@ def nine_join(outer, counter, hair=None):
     def err(L):
         p = _cubic_pts(tail(L), 300)
         return float(np.mean(np.min(np.hypot(old_pts[:, None, 0] - p[None, :, 0], old_pts[:, None, 1] - p[None, :, 1]), axis=1) ** 2))
-    L = next(v for v in range(60, int(C[1] - E[1]) - 5) if 1 / max(abs(_k_at(tail(v), 0)), 1e-9) >= NINE_EDGE_R)
+    L = next((v for v in range(60, int(C[1] - E[1]) - 5) if 1 / max(abs(_k_at(tail(v), 0)), 1e-9) >= NINE_EDGE_R), None)
+    if L is None:                       # 0.90 (D): a master's hook (the Bold's) reaches no handle that flat: the flattest
+        L = max(range(60, max(61, int(C[1] - E[1]) - 5)), key=lambda v: 1 / max(abs(_k_at(tail(v), 0)), 1e-9))
+        log.append(f"hook edge: no handle gives radius {NINE_EDGE_R} at C; the flattest, {L}")
     log.append(f"hook edge handles {math.dist(old_tail[0], old_tail[1]):.0f} / {math.dist(old_tail[2], old_tail[3]):.0f} > "
                f"{L} / {math.dist(tail(L)[2], E):.0f} (rms {math.sqrt(err(L)):.1f} off the 0.89 edge)")
     # (3) the counter's lower right quarter K > Cb: one share, one curvature at Cb, narrowest place = hair
@@ -1956,6 +1959,7 @@ def nine_join(outer, counter, hair=None):
 #   Every piece: no inflection or flat place inside it, handles short of where its end tangents meet.
 # The counters' straights go (one node fewer each); the corners stay corners.
 EIGHT_THROUGH = True
+EIGHT_PAD = [False]       # 0.90 (D): set while bold.master_constructions runs eight_through on a master
 
 
 def _sub_ext(s, t0, t1):
@@ -2143,6 +2147,10 @@ def eight_through(font, name="eight"):
             uu = ((s[3][0] - s[0][0]) * d1[1] - (s[3][1] - s[0][1]) * d1[0]) / den
             if tt > 0 and uu > 0:
                 out.append(50.0 * (max(0.0, 1.0 - 0.98 * tt) + max(0.0, 1.0 - 0.98 * uu)))
+            elif EIGHT_PAD[0]:
+                out.append(0.0)
+        elif EIGHT_PAD[0]:                                     # 0.90 (D): in a master the residual keeps one length
+            out.append(0.0)                                    # (least_squares refuses a residual that changes size)
         xs = [q[0] for q in d["drawn"]]
         ys = [q[1] for q in d["drawn"]]
         for h in (s[1], s[2]):                                 # handles within the drawn piece's box (30 units round)

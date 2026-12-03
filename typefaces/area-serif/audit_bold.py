@@ -108,7 +108,13 @@ def audit(reg, name, v, t=1.0):
             m[k] = max(set(vals), key=vals.count)
     ball_knots = {k for ax, lo, hi, o, lo2, hi2 in B.balls(body) for k in ((lo, hi) if ax == 1 else (lo2, hi2))}
     hints = B.HINTS.get(name, {})
-    vv = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in B.FIGURES)   # as bold.bold
+    vv = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in B.FIGURES,   # as bold.bold
+              thin_level=bool(hints.get("thin_level")), arch=False)
+    try:                                                       # 0.90 (D): a glyph with a branch has an arch, as bold.bold
+        import parts as _PARTS
+        vv["arch"] = any(B.is_branch(r[3]) for r in _PARTS.joins_of(B._Glyph(body)))
+    except Exception:                                          # noqa: BLE001
+        pass
     named = {"x": {}, "y": {(a, b): want(vv) if callable(want) else want for a, b, want, kind in hints.get("y", [])}}
     bl = B.balls(body)
     ball = {"x": set(), "y": set()}
@@ -135,11 +141,11 @@ def audit(reg, name, v, t=1.0):
                 want, kind = t * (1 + (B.BALL - 1) * v["f"]), "ball"
             elif (a, b) in named[key]:
                 want, kind = named[key][(a, b)], "bar"
-            elif key == "y" and t >= 64 and (not s.get("pair") or {a, b} & ball_knots):
+            elif key == "y" and t >= B.DIAG_THICK and (not s.get("pair") or {a, b} & ball_knots):   # 0.90 (D): bold.bold's
                 continue
             else:
                 want = target(t, all(s["straight"]), vv)
-                kind = ("serif tip" if t <= 36 else "level stroke") if key == "y" else "upright stroke"
+                kind = ("serif tip" if t <= B.TIP_READ else "level stroke") if key == "y" else "upright stroke"   # 0.90 (D)
             if want is None:
                 continue
             if s.get("at") and all(s["straight"]) and kind != "ball":   # a straight stroke: a cut across it
