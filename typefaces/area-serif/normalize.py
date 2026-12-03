@@ -1297,6 +1297,8 @@ def normalize(font):
     import re
     import overlap as OVERLAP                         # 0.81: each struck glyph's letter and strokes, before the merge
     print("stray: struck strokes", STRAY.struck_strokes(font))   # 0.84 (pass 6, item 4): one stroke, before the merge
+    import accents as ACCENTS                         # 0.90 (C6): Ɫ ɫ's struck tilde the tilde mark's wave, before the
+    print("accents: middle tildes", ACCENTS.middle_tildes(font))   # merge and the overlap layer read it
     struck_parts = OVERLAP.source_struck(font)
     struck = [g.name for g in font if g.components and g.contours and re.search(r"(stroke|bar|middletilde)$", g.name)]
     for name in ["Eopen"] + sorted(struck):
@@ -1366,6 +1368,15 @@ def normalize(font):
     print("accents: one curvature", ACCENTS.even_marks(font))   # changed a constructed mark within
     ACCENTS.settle(font, [m for m in ACCENTS.SOFT_MARKS + ACCENTS.EVEN if m in font])
     print("accents: changed after their construction", ACCENTS.check(font))
+    # 0.90 (C6): curve economy on every glyph, last of the outline rules (economy.py): ƙ's arm and leg k's, soft corners
+    # run past their corner, every node one curve can do without, extremes without a node, nodes just off their
+    # extreme, curvature jumps at smooth nodes, handles off one line; the held shapes untouched; the pairs again
+    import economy as ECONOMY
+    eco = ECONOMY.regular(font)
+    print("economy: nodes", eco["nodes"])
+    for k_ in ("hooked", "corners", "merged", "extremes", "extremes_back", "snapped", "even", "lined", "kinks"):
+        print(f"economy: {k_}", eco[k_])
+    print("economy: moved", [(n_, round(m_, 2)) for m_, n_ in eco["moved"]])
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

@@ -505,6 +505,7 @@ def tildes(font, log):
     k = _root(lambda k: size((half, slope), k)[0] - (w_uc[2] - w_uc[0]), 0.8, 1.05)
     lc = whole(tilde_wave(half=half, slope=slope))
     uc = whole(tilde_wave(k=k, half=half, slope=slope))
+    WAVE.update(half=half, slope=slope)
     log.append(f"tilde: half-length {half:.1f}, slope at the cut {slope:.1f} degrees; case form the wave x {k:.3f}")
     for name in ("tildecomb", "tilde", "tildecomb.case", "tilde.case", "tildebelowcomb", "tildebelowcomb.case"):
         if name not in font or not font[name].contours:
@@ -582,6 +583,134 @@ def settle(font, names):
         BUILT[n] = [[(p.x, p.y, p.type) for p in c.points] for c in font[n].contours]
 
 
+WAVE = {}                   # the tilde's solved half-length and end slope (tildes), for the middle tilde
+
+
+def _smooth_flags(g):
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        for i, p in enumerate(P):
+            if not p.type:
+                continue
+            a, b = P[i - 1], P[(i + 1) % n]
+            if (a.x, a.y) == (p.x, p.y) or (b.x, b.y) == (p.x, p.y) or (p.type == "line" and a.type and b.type):
+                p.smooth = False
+                continue
+            u, v = unit((a.x, a.y), (p.x, p.y)), unit((p.x, p.y), (b.x, b.y))
+            p.smooth = u[0] * v[0] + u[1] * v[1] > math.cos(math.radians(2.5))
+
+
+def _path(font, contours):
+    import charset as CH
+    tmp = font.newGlyph("_c6_tmp") if "_c6_tmp" not in font else font["_c6_tmp"]
+    write(tmp, contours)
+    BUILT.pop("_c6_tmp", None)
+    path = CH.glyph_path(font, "_c6_tmp")
+    del font["_c6_tmp"]
+    return path
+
+
+def _union_write(font, name, contours, holes=()):
+    """The contours (steps) united into glyph name through charset.put (overlaps resolved, whole units), less the
+    holes (counter-clockwise steps cut out after the union), its advance kept; smooth where the tangents run on."""
+    import charset as CH
+    path = _path(font, contours)
+    CH.put(font, name, path, font[name].width)
+    if holes:                                         # each hole whole (its own four extremes, no cut nodes):
+        from ufoLib2.objects import Contour, Point    # it lies inside the united ink, wound the other way
+        for steps in holes:
+            pts = []
+            for st in steps:                          # an ellipse(..., outer=False): clockwise
+                pts += [Point(round(st[1][0]), round(st[1][1])), Point(round(st[2][0]), round(st[2][1])),
+                        Point(round(st[3][0]), round(st[3][1]), "curve", True)]
+            font[name].appendContour(Contour(points=pts))
+    _smooth_flags(font[name])
+    BUILT[name] = [[(p.x, p.y, p.type) for p in c.points] for c in font[name].contours]
+
+
+RING_ACUTES = ("ring_acutecomb", "ring_acutecomb.case")
+
+
+def ring_acutes(font, log):
+    """0.90 (C6): the ring with its acute (ǻ Ǻ) from the marks' own parts, as the two marks are: the ring the
+    lowercase ring's (rings: one ring for both cases), its middle and foot where the drawn ring's stood; the acute
+    the wedge (wedge, the lowercase angle: the drawn mark leans 36 degrees in both cases, as the lowercase acute's
+    34.4 does, not the capital's 21.6) laid through the ring's centre, its thin end on the drawn foot's line and its
+    head's centre the drawn head's distance from the ring's centre along the stroke; the two united, the ring's
+    counter cut out after (the stroke passes behind the ring, as drawn)."""
+    ring = ink(font, "ringcomb")
+    rw, rh = round(ring[2] - ring[0]), round(ring[3] - ring[1])
+    for name in RING_ACUTES:
+        if name not in font or len(font[name].contours) != 2:
+            continue
+        g = font[name]
+        cs = sorted(g.contours, key=lambda c: len(c.points))
+        inner, outer = cs[0], cs[1]
+        ib = (min(p.x for p in inner.points), min(p.y for p in inner.points), max(p.x for p in inner.points),
+              max(p.y for p in inner.points))
+        cx, cy = (ib[0] + ib[2]) / 2, (ib[1] + ib[3]) / 2        # the drawn ring's centre (its counter's)
+        lines = [p for p in outer.points if p.type == "line"]
+        foot_y = min(p.y for p in lines)
+        foot = [p for p in lines if p.y == foot_y]
+        fx = sum(p.x for p in foot) / len(foot)
+        head = max(outer.points, key=lambda p: p.x + p.y)        # the head's far side (up and right)
+        a = math.radians(ACUTE_ANGLE)
+        u = (math.cos(a), math.sin(a))
+        # the head's centre: the drawn head's reach past the ring's centre along the stroke, less the head's radius
+        reach = (head.x - cx) * u[0] + (head.y - cy) * u[1] - D_HEAD / 2
+        F = (cx - (cy - foot_y) / math.tan(a), foot_y)           # the thin end's middle on the foot's line
+        L = math.dist(F, (cx, cy)) + reach
+        w = moved(wedge(ACUTE_ANGLE, L=L), round(F[0]), round(F[1]))
+        x0 = round(cx - rw / 2)
+        y0 = round(cy - rh / 2)
+        o = ellipse(x0, y0, x0 + rw, y0 + rh)
+        i_ = ellipse(x0 + RING_SIDE, y0 + RING_TOP, x0 + rw - RING_SIDE, y0 + rh - RING_TOP, outer=False)
+        was = ink(font, name)
+        _union_write(font, name, [o, whole(w)], holes=[i_])     # the stroke runs behind the ring: the counter open
+        now = ink(font, name)
+        log.append(f"{name}: ring {rw} x {rh} at ({cx:.0f}, {cy:.0f}) (drawn {ib[2] - ib[0]:.0f} x {ib[3] - ib[1]:.0f} "
+                   f"counter), wedge {ACUTE_ANGLE} degrees, {L:.0f} long from ({F[0]:.0f}, {F[1]:.0f}); ink "
+                   f"{was[2] - was[0]:.0f} x {was[3] - was[1]:.0f} > {now[2] - now[0]:.0f} x {now[3] - now[1]:.0f}")
+
+
+MIDDLE_TILDES = {"lmiddletilde": None, "Lmiddletilde": None}
+
+
+def middle_tildes(font):
+    """0.90 (C6): ɫ Ɫ's struck tilde (the contour beside the letter's component, before normalize's struck merge)
+    is the tilde mark's wave (tilde_wave at the lowercase's solved half-length and slope; its stroke and cut ends the
+    mark's), its centreline scaled so its ink is the drawn stroke's width (ɫ 1.0 of the mark's, Ɫ wider), placed on
+    the drawn stroke's ink centre."""
+    out = []
+    if not WAVE:
+        return ["tilde not solved: left"]
+    lc = tilde_wave(half=WAVE["half"], slope=WAVE["slope"])
+    for name in MIDDLE_TILDES:
+        if name not in font or not font[name].components or len(font[name].contours) != 1:
+            out.append(f"{name}: not a letter and one stroke, left")
+            continue
+        c = font[name].contours[0]
+        xs, ys = [p.x for p in c.points], [p.y for p in c.points]
+        W0 = max(xs) - min(xs)
+        cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+
+        def width(k):
+            b = box([tilde_wave(k=k, half=WAVE["half"], slope=WAVE["slope"])])
+            return b[2] - b[0]
+        k = _root(lambda k_: width(k_) - W0, 0.6, 1.6)
+        s = whole(tilde_wave(k=k, half=WAVE["half"], slope=WAVE["slope"]))
+        b = box([s])
+        s = moved(s, round(cx - (b[0] + b[2]) / 2), round(cy - (b[1] + b[3]) / 2))
+        comps = list(font[name].components)
+        write(font[name], [s])
+        BUILT.pop(name, None)
+        import clean as CLEAN                          # the cut ends' soft corners trued, as settle trues the mark's
+        CLEAN.true_curves(font, [name], max_deg=9)
+        CLEAN.true_curves(font, [name], max_deg=9, short=True)
+        out.append(f"{name}: the tilde's wave x {k:.3f} ({W0:.0f} wide), centre ({cx:.0f}, {cy:.0f})")
+    return out
+
+
 def regular(font):
     """Every family, in the charset's run before the marks are placed (case_marks, centre_marks, drop_marks read
     these outlines)."""
@@ -591,6 +720,7 @@ def regular(font):
     circumflexes(font, log)
     tildes(font, log)
     rings(font, log)
+    ring_acutes(font, log)                          # 0.90 (C6): ǻ Ǻ's mark from the ring and the wedge
     settle(font, list(BUILT))
     return log
 
