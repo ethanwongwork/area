@@ -24,7 +24,7 @@
  *
  * Location: #system/<system>/illustrations/<section>/<illustration>.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Count, PanelSection, Select } from "@area/react";
 import { figureMarkup } from "../../../../.claude/skills/area-illustration/engine/markup.js";
@@ -107,7 +107,7 @@ const STYLES: ReadonlyArray<{ id: string; name: string; about: string; fidelity?
   { id: "blocks", name: "Blocks", about: "Only the containers, as grey blocks, no lines.", axes: { stroke: "none", fill: "tonal", text: "none", detail: "blocks", pic: "tone" } },
   { id: "bars", name: "Bars (October)", about: "The earlier figures: real paint, words as coloured bars.", fidelity: "bars" },
 ];
-const lookOf = (id: string): Look => {
+export const lookOf = (id: string): Look => {
   const style = STYLES.find(entry => entry.id === id) ?? STYLES[0]!;
   return { fidelity: style.fidelity ?? "line", axes: { ...BASE, ...style.axes } };
 };
@@ -137,7 +137,7 @@ function specimens(slug: string, all = false): ReactNode[] {
   const page = FAMILY.get(slug);
   if (!page) return [];
   const pick = SHOW[slug];
-  if (pick?.node && !all) return [pick.node()];
+  if (pick?.node && !all) return [<Fragment key="node">{pick.node()}</Fragment>];
   const list = (componentSpecimens(page, (name: string) => name in DEMOS) as Array<{ id: string; demo: string }>).filter(sp => DEMOS[sp.demo]);
   const chosen = pick?.ids && !all ? pick.ids.map(id => list.find(sp => sp.id === id)).filter(Boolean) as typeof list : list.slice(0, 1);
   return chosen.map(sp => {
@@ -183,7 +183,7 @@ const sheet = (parts: string[]) => (
 const SAMPLER = ["music", "form", "menu"] as const;
 const sampler = () => <div className="ill-sampler">{SAMPLER.map(id => { const Screen = ISOLATED[id]![1]; return <Screen key={id} />; })}</div>;
 
-const SECTIONS: Section[] = [
+export const SECTIONS: Section[] = [
   { id: "styles", name: "Styles", group: "library", lede: "One sampler in every style, straight on: strokes, fills, shadows, from detailed to abstract.",
     items: STYLES.map(entry => ({ id: entry.id, name: entry.name, frame: "styles", from: entry.about, look: lookOf(entry.id), markup: once("styles", sampler) })) },
   { id: "sheets", name: "Sheets", group: "library", lede: "Components of one kind on one baseline, each named, at their measured size.",
@@ -295,7 +295,7 @@ function annotate(stage: HTMLElement) {
 const axesOn = (stage: HTMLElement, axes: Axes) => { for (const [axis, value] of Object.entries(axes)) stage.setAttribute(`data-af-${axis}`, value); };
 
 /** One illustration, drawn into its card by the engine once it nears the view, and again when its card or the theme changes. */
-function Figure({ item, look: pageLook, theme }: { item: Illustration; look: Look; theme: string }) {
+export function Figure({ item, look: pageLook, theme }: { item: Illustration; look: Look; theme: string }) {
   const host = useRef<HTMLDivElement>(null);
   const look = item.look ?? pageLook;
   const drawing = look.fidelity;

@@ -1,0 +1,38 @@
+/*
+ * The Library's Sidebar (src/library/sidebar.tsx; library-plan.md decision 3): the permanent nav, the rule, the tree. It is
+ * the app Sidebar's held-nav-then-scroll split (app.css .studio-sidebar__split).
+ */
+.lib-sidebar { min-inline-size: 0; }
+/* The tree has no list head above it in its scroll, so its open branches pin at the scroll's top (app.css sets room for a
+   page list's head on every workspace list). */
+.lib-sidebar .studio-sidebar__workspace { --area-tree-view-sticky-top: 0px; }
+
+/*
+ * Kind icons (src/library/kind-icons.tsx): one hue a kind group, in the hue's ink (`hue-<hue>-text`, Tag's words). The
+ * hue's icon role (`hue-<hue>-icon`, 3:1 on a page) fell under 3:1 on the current row's plate in light for orange (2.98),
+ * brown (2.87) and yellow (2.99); the ink holds 4.4:1 or more on the Sidebar's ground, a hovered row and the current row,
+ * light and dark (measured 2026-11-25). Neutral (files, plain folders, context) is the
+ * row icons' own muted ink. Everywhere a kind icon is drawn: tree, tabs, breadcrumbs, list rows.
+ */
+.lib-kind[data-tone="pink"] { color: var(--area-hue-pink-text); }
+.lib-kind[data-tone="orange"] { color: var(--area-hue-orange-text); }
+.lib-kind[data-tone="brown"] { color: var(--area-hue-brown-text); }
+.lib-kind[data-tone="red"] { color: var(--area-hue-red-text); }
+.lib-kind[data-tone="green"] { color: var(--area-hue-green-text); }
+.lib-kind[data-tone="purple"] { color: var(--area-hue-purple-text); }
+.lib-kind[data-tone="yellow"] { color: var(--area-hue-yellow-text); }
+.lib-kind[data-tone="blue"] { color: var(--area-hue-blue-text); }
+.lib-kind[data-tone="neutral"] { color: var(--area-hue-neutral-icon); }
+@media (forced-colors: active) { .lib-kind { color: CanvasText; } }
+
+/* A color element's own swatch (kind-icons.tsx): 12 in the 16 icon box, the glyphs' optical size, on its corner role, with
+   the decorative edge inside so a pale step or a near-black one still has a shape on the Sidebar's ground. */
+.lib-swatch {
+  display: block;
+  inline-size: var(--area-icon-xs);
+  block-size: var(--area-icon-xs);
+  border-radius: var(--area-radius-small);
+  background-color: var(--_swatch);
+  box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-dividers);
+  forced-color-adjust: none; /* the paint is the content */
+}

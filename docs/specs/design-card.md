@@ -51,8 +51,9 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 | | `icon` | An icon at whole multiples, 1× to 4×, so its pixels stay whole |
 | | `color` | A colour painting the card, with the swatch ring |
 | `aspect` | `square` (default), `wide` (16:9) | A screen is wide unless set. Asset card's `wide` is 2:1 and its 16:9 is `screen`; `screen` can't be an aspect here (it is a layout, one class), so the two meet when Asset card retires (system gaps C8, 2026-11-07) |
-| `focus` (prop) | `center` (default), `top`, `start` | Where a held part is kept when the card crops it |
+| `focus` (prop) | `center` (default), `top`, `start`, `whole` | Where a held part is kept when the card crops it; `whole` never holds and crops it: the part shrinks to fit, as a screen does (an element's variants, Library, 2026-11-25) |
 | `interactive` | boolean | The card is a control: hover lifts, focus rings, a press drops |
+| `bare` | boolean | No container: no edge, fill or lift; the design alone and always whole (a part or a phone placed by the screen rule). A gallery's Plain view (Library, 2026-11-25). A colour keeps its paint |
 
 ## Anatomy
 
@@ -161,3 +162,40 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 ## Selection paint (plan B7.6), 2026-11-14
 
 - The selected edge reads the shared recipe (`--_selected-edge`, selection.css); same paint.
+
+
+### 2026-11-25 · Bare and the ratio hook (Library gallery)
+
+- `bare`: the Library's Plain view shows each design with no frame (owner, 2026-11-25: "offset containers or centered/no containers"). With no frame there is nothing to crop at, so a part or a phone is placed whole by the screen rule.
+- `--area-design-card-ratio`: the ground's ratio in place of the aspect's, so the Flow view shows each design at its own shape. Both hooks (and Asset card's corner) are reset on the design box, so a host's hook reaches its own card and never a card drawn inside it.
+
+### 2026-11-25 · The whole focus (Library element page)
+
+- `focus="whole"`: a part is never held at 50% and cropped; it shrinks to fit the card whole, in the part's own tenth margin. The Library's element page shows each variant this way (final pass, 2026-11-25: "a variant must be seen whole"), so a wide part (a toolbar, a filter bar) is never cut sideways to a blank stretch of itself beside its siblings. The gallery's Grid keeps the held-and-cropped rule.
+
+- 2026-12-01: **Frame look and fill** (owner: "a feed of every single component in a frame … a dropdown menu in the top
+  left and potentially the right, the name … on the bottom left, and a badge/information/control/button on the bottom
+  right … considering updating the design to this for all the design items and just calling them frames"). `look`
+  ("card" | "frame"): a frame is a flat well (`bg-well`, marked `data-area-ground="well"` so its controls step from it),
+  no edge and no lift, its corner the one drawn round controls at the mat (`--_fr-around`). New slots `controls` and
+  `controlsEnd` sit along its top at the mat; the name (muted) and `actions` sit along its bottom, inside. The design is
+  placed between the two rows. New boolean `fill`: the design fills the room between the rows instead of being placed
+  (a swatch, a picture, a mark drawn to its room). Used by Labs › Frames and the Library's Show › Frames. No gallery
+  demo tile yet; not owner-reviewed.
+- 2026-12-01: **Small frame** (`size="sm"`; owner: "the smaller frame … specifically for icons, glyphs, small
+  illustrations"): a frame for a mark in a dense grid; the mat a step in (6), the corner a small control's plus the mat, the
+  name in the small text style. The Library draws its icons, glyphs and symbols in it under Show › Frames (72, 104 or 136
+  wide at Small, Medium and Large), the name inside from Medium up.
+- 2026-12-01: **File grid frames** (owner: "frames all in 1:1 … centered like finder, the caption will be outside/below
+  left aligned and controls will just be on hover"; "images should be full frame, use the collage and add a subtle dark
+  gradient … on hover for the text"; "color should also be full screen"). New variant `caption` ("below" | "inside"; a
+  frame's default is inside), new booleans `reveal` (controls and overlay show on hover and focus only, hidden only where
+  there is hover) and `scrim` (a half-black fade under the overlay, white words, for media), and a new `overlay` slot (a
+  frame's bottom row over the design). A colour in a frame paints the whole frame. The Library's Grid in Frames is all
+  square; per-kind controls are in apps/desktop/src/library/gallery.tsx `Framed`.
+- 2026-12-03: **Name inside, a faint edge** (owner: "increase the corner radius rounding and add a subtle stroke to each
+  frame … shouldnt the text always be inside the frame?"). A frame draws the faint border (`border-faint`) at its edge. The
+  Library's frames keep their name and fact inside along the foot: over a picture, a collage or a colour's steps the
+  caption spans the foot over a scrim in white; over a colour, in the colour's own ink. A name inside always keeps its
+  room under a placed design, even when the controls are revealed on hover. The Library's corners grew to the container
+  corner at Small, 1.25× at Medium and 1.5× at Large (16, 20, 24 at the default Corner).

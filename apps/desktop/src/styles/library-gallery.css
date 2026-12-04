@@ -1,0 +1,174 @@
+/*
+ * A folder's views (src/library/gallery.tsx; library-plan.md decision 6): Waterfall, Grid, Row, Sheet and List, three
+ * sizes, in containers or standalone, rounded or square (owner, 2026-11-29, the containers page). The
+ * card itself is the element kit's (elements.css) on Area's Design card and Asset card, reached through their public
+ * hooks only (`--area-design-card-corner`, `--area-asset-card-corner`, `--area-design-card-ratio`).
+ */
+
+.lib-gallery {
+  container-type: inline-size;
+  --_gap: var(--area-space-12); /* PRODUCT_UI: cards 12 apart */
+  /* A card's caption under its frame (Design card): its control-sm row, 8 from the frame to the name's line less the
+     row's own room above the line, so (control-sm + ui-leading) / 2 + 8: 28 at type 13, measured. */
+  --_caption: calc((var(--area-control-sm) + var(--area-ui-leading)) / 2 + var(--area-space-8));
+  /* The corner grows with the frame (owner, 2026-11-29 made it less round; 2026-12-03 rounder again, below). */
+  --_corner: var(--area-radius-container);
+  --area-design-card-corner: var(--_corner);
+  --area-asset-card-corner: var(--_corner);
+}
+/* Rounder (owner, 2026-12-03: "increase the corner radius rounding"): the container corner at Small, 1.25× at Medium,
+   1.5× at Large (16, 20, 24 at the default Corner), still the system's Corner setting (0 at Sharp). */
+.lib-gallery[data-size="m"] { --_corner: calc(var(--area-radius-container) * 1.25); }
+.lib-gallery[data-size="l"] { --_corner: calc(var(--area-radius-container) * 1.5); }
+/* A small frame is half a frame's width: half its corner and a little. */
+.lib-small-frame { --area-design-card-corner: calc(var(--_corner) * 0.6); }
+.lib-gallery[data-corner="square"] { --_corner: 0px; }
+
+/*
+ * What a size change reaches (responsiveness pass, 2026-11-25). The columns and the corner are set on the gallery and
+ * inherited, so every element under it was restyled on a size change (2,960 at Area's root, 1.7 s). What a card draws
+ * never reads them: they stop at each drawing, at a group's head, so a size change restyles
+ * the frames and their chrome, not what is drawn in them. Nothing here changes a value anything reads.
+ */
+.lib-group__head, .lib-in-view { --_cols: initial; --_col: initial; }
+.lib-group__head { --_corner: initial; }
+.lib-group__head { --area-design-card-corner: initial; --area-asset-card-corner: initial; }
+.lib-in-view :is(.area-design-card__design, .area-asset-card__thumb > *, .lib-alone__shape > *, .lib-stack__thumb > *) { --_corner: initial; --_frame-corner: initial; --area-design-card-corner: initial; --area-asset-card-corner: initial; --area-design-card-ratio: initial; }
+
+/* A group's cards, then its wide cards, then its cells: the gap between them. */
+.el-group { display: grid; gap: var(--_gap); }
+.lib-group__head { display: flex; align-items: center; justify-content: space-between; gap: var(--area-space-12); }
+.lib-group__head > .studio-section-heading { flex: 1 1 auto; min-inline-size: 0; }
+
+/* Grid and Plain: even columns, counted from the gallery's width (gallery.tsx `useMeasure`). */
+.lib-grid { display: grid; grid-template-columns: repeat(var(--_cols, 4), minmax(0, 1fr)); gap: var(--_gap); align-items: start; }
+
+/*
+ * A card's box, sized before anything in it draws: its frame at its shape (`--_r`, the content box) and its caption under
+ * it (the bottom padding), so a card mounting, or skipped by content-visibility, never moves its neighbours. The 12 of
+ * padding round it, taken back by the margin, is room for the lift and the focus ring, which paint containment would
+ * otherwise clip.
+ */
+.lib-card {
+  position: relative;
+  box-sizing: content-box;
+  aspect-ratio: var(--_r, 1);
+  min-block-size: 0;
+  padding: 12px 12px calc(12px + var(--_caption)); /* pick: the lift's reach */
+  margin: -12px;
+  content-visibility: auto;
+}
+.lib-card__hit { display: grid; }
+
+/* Flow: each card at its own shape, placed in its column from the shapes above it (gallery.tsx FlowLayout). */
+.lib-flow-box { container-type: inline-size; inline-size: 100%; }
+.lib-flow { position: relative; --_col: calc((100cqi - (var(--_cols) - 1) * var(--_gap)) / var(--_cols)); }
+.lib-card--flow {
+  position: absolute;
+  inset-block-start: calc(var(--_y) * var(--_col) + var(--_k) * (var(--_caption) + var(--_gap)));
+  inset-inline-start: calc(var(--_c) * (var(--_col) + var(--_gap)));
+  inline-size: var(--_col);
+}
+
+.lib-card .gallery-tile__caption :is(.area-asset-card__name, .area-design-card__name) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Standalone: Area's Asset card, containerless, with no inset: the thing alone where the frame is, at its own shape, as
+   large as the frame allows (contained, centred); a mark, a glyph or a swatch at a set share of it, near its true size. */
+.lib-alone { --area-asset-card-inset: 0px; }
+.lib-alone__slot { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+.lib-alone__shape { position: relative; display: grid; min-block-size: 0; aspect-ratio: var(--_shape, 1); inline-size: min(100cqi, 100cqb * var(--_shape, 1)); }
+.lib-alone__shape > * { min-inline-size: 0; min-block-size: 0; }
+.lib-alone__shape[data-type="image"] { border-radius: var(--_corner); overflow: clip; }
+.lib-alone__shape[data-type="paint"] { inline-size: min(72cqi, 72cqb); aspect-ratio: 1; } /* pick: a swatch reads as a colour, not a frame */
+.lib-alone__shape[data-type="paint"] > .el-figure--paint { border-radius: var(--_corner); }
+.lib-alone__shape[data-type="cell"] { inline-size: min(48px, 40cqi); } /* pick: a mark near its true size, 48 */
+
+/* A folder as Area's folder figure, centred in its card at half its side. */
+.lib-folder-art { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; --area-folder-size: 52cqmin; } /* pick */
+/* A folder as a stack: three of its things fanned, each a small frame at the gallery's corner, the first on top. */
+.lib-stack { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+.lib-stack__card {
+  grid-area: 1 / 1;
+  position: relative;
+  inline-size: 42cqmin; /* pick: three cards fanned inside the frame with room round them */
+  aspect-ratio: 3 / 4;
+  overflow: clip;
+  border-radius: var(--_corner);
+  background-color: var(--area-bg-frame);
+  box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-media), var(--area-shadow-edge);
+}
+.lib-stack__card:nth-child(1) { z-index: 3; transform: rotate(-2deg); }
+.lib-stack__card:nth-child(2) { z-index: 2; transform: translateX(-34%) rotate(-9deg); }
+.lib-stack__card:nth-child(3) { z-index: 1; transform: translateX(34%) rotate(9deg); }
+/* Each laid out twice its size and shown at half, as the Asset card's mosaic thumbnails. */
+.lib-stack__thumb { position: absolute; inset-block-start: 0; inset-inline-start: 0; display: grid; inline-size: 200%; block-size: 200%; transform: scale(0.5); transform-origin: 0 0; pointer-events: none; }
+.lib-stack__thumb > :is(img, .el-mosaic-image) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* The sheet of cells: its cells keep their cards (glyphs.css). */
+.lib-cells { min-inline-size: 0; }
+
+/* List: rows whose height is the size, a picture at its start. */
+.el-row { cursor: default; }
+/* The row's height is its picture's and the table's cell padding: Small 20, Medium 28, Large 44 (pick). */
+.lib-gallery[data-mode="list"] { --_thumb: 24px; }
+.lib-gallery[data-mode="list"][data-size="m"] { --_thumb: 32px; }
+.lib-gallery[data-mode="list"][data-size="l"] { --_thumb: 48px; }
+.el-row > td { vertical-align: middle; }
+.el-row__name { display: inline-flex; align-items: center; gap: var(--area-space-12); max-inline-size: 100%; }
+.el-row__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; border-radius: var(--area-radius-small); }
+.el-row__text:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap, 2px); }
+.lib-thumb { position: relative; display: grid; place-items: center; flex: none; inline-size: var(--_thumb); block-size: var(--_thumb); container-type: size; --area-folder-size: 100cqi; --area-design-card-ratio: 1; }
+.lib-thumb__figure { display: grid; inline-size: 100%; block-size: 100%; }
+/* The picture on a small plate, the small frame's well, so a row's mark reads as the thing it names (2026-12-01). */
+.lib-gallery[data-mode="list"] .lib-thumb:not([data-type="folder"]) { box-sizing: border-box; padding: 3px; border-radius: var(--area-radius-control-sm); background: var(--area-bg-well); } /* pick: 3, a mark's breathing room at 24 */
+.el-row__kind { display: inline-flex; align-items: center; gap: var(--area-space-6); min-inline-size: 0; }
+.el-row__kind > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-row__chips { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--area-space-4); min-inline-size: 0; overflow: hidden; }
+.el-row__detail { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lib-gallery[data-mode="list"] .el-col--name { inline-size: 30%; }
+.lib-gallery[data-mode="list"] .el-col--kind { inline-size: 16%; }
+.lib-gallery[data-mode="list"] .el-col--file { inline-size: 20%; }
+.lib-gallery[data-mode="list"] .el-col--variants { inline-size: 22%; }
+.lib-thumb[data-type="cell"] .el-figure--mark { inline-size: 70%; }
+.lib-thumb[data-type="paint"] .el-figure--paint { inline-size: 80%; }
+
+.lib-empty { padding-block: var(--area-space-64); }
+
+/* A document stands as a page where it has its own shape (Waterfall, Row, Standalone): a sheet at a page's proportion, not its first lines. */
+.lib-card .el-page { min-block-size: 427px; } /* pick: 320 × 427, the 3:4 page, in every view */
+/* At Small a card's fact gives way to its name (owner's brief: the fact may drop where it cannot fit). */
+.lib-gallery[data-size="s"] .el-fact { display: none; }
+
+/* The folder's view and the element's page take focus when what opened them is gone (gallery.tsx, element-view.tsx): a
+   resting place for Tab to start from, never drawn with a ring of its own. */
+.lib-gallery:focus, .el-detail:focus { outline: none; }
+
+/* Frames (owner, 2026-12-01): Design card's frame look in the file grid (gallery.tsx Framed): square, the name and one fact
+   under it, the controls over it on hover. A picture covers the whole frame and a set is a collage of three, one large,
+   edge to edge (Asset card's collage, at the frame's corner); a colour paints it. */
+/* A ramp's or a palette's steps fill the frame, edge to edge (a colour is full frame). */
+.lib-framed--bleed .el-steps { inline-size: 100%; block-size: 100%; border-radius: 0; }
+.lib-framed__image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.lib-framed__collage { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 2fr) minmax(0, 1fr); gap: 2px; inline-size: 100%; block-size: 100%; } /* pick: 2, a hairline of the frame between the pictures */
+.lib-framed__collage > :first-child { grid-row: span 2; }
+.lib-framed__collage > img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.lib-framed__collage-cell { display: grid; place-items: center; overflow: clip; background: var(--area-bg-well); }
+.lib-framed__collage:has(> .lib-framed__collage-cell) { background: var(--area-bg-page); } /* the 2 between drawn cells reads as a hairline */
+.lib-framed__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lib-framed__art { position: absolute; inset: 0; display: block; }
+
+/* Small frames (gallery.tsx SmallFrames, owner 2026-12-01): a quarter of a frame's room, the name or code point on hover. */
+.lib-small-frames { display: grid; grid-template-columns: repeat(var(--_small-cols, 8), minmax(0, 1fr)); gap: var(--_gap); } /* twice the frames' columns at their gap: four small frames take one frame's room */
+.lib-small-frame__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--area-fg-muted); }
+.lib-small-frames__item { display: grid; min-inline-size: 0; }
+.lib-thumb--icon { color: var(--area-fg-muted); }
+
+/* A folder in the file grid (Frames): its cover, square or 16:9, or Area's folder, centred in a square cell as a file
+   manager centres a thumbnail, the name and count under it at the start. */
+.lib-cover-cell { position: relative; display: grid; place-items: center; inline-size: 100%; aspect-ratio: 1; container-type: size; }
+.lib-cover { display: block; overflow: clip; inline-size: 100%; border-radius: var(--_corner); background: var(--area-bg-well); }
+.lib-cover[data-ratio="square"] { aspect-ratio: 1; }
+.lib-cover[data-ratio="wide"] { aspect-ratio: 16 / 9; }
+.lib-cover > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.lib-cover > .lib-framed__art { position: relative; display: block; inline-size: 100%; block-size: 100%; }
+.lib-cover-cell > .lib-folder-art { --area-folder-size: 62cqmin; } /* pick: a folder at about the frame's picture size */

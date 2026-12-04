@@ -39,7 +39,9 @@ export interface AssetCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
    * four leave cells empty. Set, it replaces `media` and `color`.
    */
   group?: Array<ReactNode | string>;
-  /** A group's layout. grid (the default): the first four 2 × 2. strip: a row of up to eight at their own ratios, the
+  /** A group's layout. grid (the default): the first four 2 × 2. collage: the first three apart, one large at the start
+   *  and two stacked beside it, each its own rounded picture (with `container="containerless"`, nothing round them).
+   *  strip: a row of up to eight at their own ratios, the
    *  frame's height, running on past the card's end. Both as far apart as from the card's edge. */
   mosaic?: VariantProps<typeof MANIFESTS.assetCard>["mosaic"];
   /** Selected: the card's edge in the selection colour. In an AssetGrid the grid sets it. */
@@ -105,7 +107,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
     fit = "natural", mediaRatio, children, frameProps, headProps, captionProps, className, style, ...rest }, ref,
 ) {
   const layout = group ? "group" : color !== undefined && children === undefined ? "color" : typeof media === "string" && children === undefined ? "image" : "asset";
-  const cells = group ? (mosaic === "strip" ? group.slice(0, STRIP) : [0, 1, 2, 3].map(index => group[index])) : [];
+  const cells = group ? (mosaic === "strip" ? group.slice(0, STRIP) : (mosaic === "collage" ? [0, 1, 2] : [0, 1, 2, 3]).map(index => group[index])) : [];
   const ratio = layout === "image" && fit === "contain" && mediaRatio ? { "--_media-ratio": mediaRatio } : undefined;
   const { className: frameClass, ...frameRest } = frameProps ?? {};
   const { className: headClass, ...headRest } = headProps ?? captionProps ?? {};

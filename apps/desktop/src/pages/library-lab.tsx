@@ -1,0 +1,90 @@
+/**
+ * Labs › Library (owner, 2026-11-23, then 2026-11-25; docs/research/companion-layer-2026-11-22/library-plan.md): a file
+ * explorer for everything visual. The page only composes; each region is its own module under src/library/, and all
+ * state is the store's (library/store.ts, "Store API" in the plan).
+ *
+ *   Sidebar    library/sidebar.tsx: Home, Discover, then the file tree
+ *   Canvas     library/header.tsx (the path, the view's controls), library/tabs.tsx (the open tabs), then Home, Discover,
+ *              a folder (library/gallery.tsx) or an element (library/element-view.tsx)
+ *   Inspector  library/panel.tsx: shown only when needed (Design, Files, Chat)
+ *   Full view  an element alone: the Sidebar, the Inspector and the tab bar step away (Escape, or View › Full view)
+ *
+ * Location: #labs/library/<home | discover | id> (library/route.ts).
+ */
+import { useEffect, useMemo } from "react";
+import { Workspace } from "../studio.tsx";
+import { nameOfLocation } from "../library/catalog.ts";
+import { LibraryDiscover } from "../library/discover.tsx";
+import { DrawProvider } from "../library/draw.tsx";
+import { LibraryElementView } from "../library/element-view.tsx";
+import { LibraryGallery } from "../library/gallery.tsx";
+import { LibraryHeader } from "../library/header.tsx";
+import { LibraryHome } from "../library/home.tsx";
+import { useLibraryPanel } from "../library/panel.tsx";
+import { useLibraryRoute } from "../library/route.ts";
+import { LibrarySidebar } from "../library/sidebar.tsx";
+import { setElementView, useCatalogVersion, useLibrary, useLocation, type LibraryState } from "../library/store.ts";
+import { LibraryTabs } from "../library/tabs.tsx";
+import { ShownLocation, useAfterPaint } from "../library/shown.tsx";
+
+/** Full view (an element's View menu): the Sidebar, the right panel and the tab bar step away; Escape brings them back. */
+const selectFull = (s: LibraryState) => s.elementView.full && s.tabs.find(tab => tab.id === s.current)?.at.place === "element";
+
+export function LibraryLabPage() {
+  return <DrawProvider><LibraryLab /></DrawProvider>;
+}
+
+function LibraryLab() {
+  useLibraryRoute();
+  useCatalogVersion();
+  // The Canvas, its header and the right panel follow a move a frame after the tabs and the Sidebar: those paint first
+  // (the tab's plate starts its glide, the row lights), then the Canvas draws what is open, which can take a few hundred
+  // ms; the old page stays until then (library/shown.tsx `useAfterPaint`).
+  const live = useLocation();
+  // The right panel is decided with the page it belongs to: one value, so the location and the panel arrive in the same
+  // render and the header's controls never move under the pointer (the panel came ~1.9 s after the header before,
+  // pushing View 296 px left onto Hide inspector). While nothing moves, the panel's own toggle shows it at once.
+  const panel = useLibraryPanel();
+  const target = useMemo(() => ({ at: live, panel }), [live, panel]);
+  const later = useAfterPaint(target);
+  const at = later.at;
+  const inspector = at === live ? panel : later.panel;
+  const shown = useMemo(() => ({ at, panel: Boolean(inspector) }), [at, inspector]);
+  const full = useLibrary(selectFull);
+  useEffect(() => {
+    if (!full) return;
+    // Escape leaves Full view unless it was meant for something open over the page or in it: a menu, a dialog, a
+    // popover, a list or a field. That is read as the key goes down (capture), before the menu's own handler closes it
+    // and takes it out of the page; a handler that used the key (defaultPrevented) keeps it too.
+    let meant = false;
+    // In something that takes Escape (focus in a menu, a dialog, a list or a field), or with a popup open from its trigger.
+    const TAKES = '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+    const look = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      meant = Boolean((event.target instanceof Element && event.target.closest(TAKES)) || document.querySelector('[aria-haspopup][aria-expanded="true"]'));
+    };
+    const leave = (event: KeyboardEvent) => { if (event.key === "Escape" && !meant && !event.defaultPrevented) setElementView({ full: false }); };
+    addEventListener("keydown", look, true);
+    addEventListener("keydown", leave);
+    return () => { removeEventListener("keydown", look, true); removeEventListener("keydown", leave); };
+  }, [full]);
+  const canvas = at.place === "home" ? <LibraryHome />
+    : at.place === "discover" ? <LibraryDiscover />
+    : at.place === "folder" ? <LibraryGallery key={at.id} id={at.id} />
+    : <LibraryElementView key={at.id} id={at.id} />;
+  return (
+    <ShownLocation.Provider value={shown}>
+    <Workspace
+      canvasTitle={`Library: ${nameOfLocation(at)}`}
+      nav={<LibrarySidebar />}
+      navList
+      canvasHead={<LibraryHeader />}
+      canvasLead={full ? undefined : <LibraryTabs />}
+      canvasBar={!full}
+      canvas={canvas}
+      inspector={inspector}
+      panels={!full}
+    />
+    </ShownLocation.Provider>
+  );
+}

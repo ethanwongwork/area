@@ -21,7 +21,7 @@ import { createReadStream, existsSync, readFileSync, statSync, watch } from "nod
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { extname, join, normalize } from "node:path";
-import { copyStatic, dist, options, packagesBuilt, repo, root } from "./renderer.mjs";
+import { BUILT_MARKER, copyStatic, dist, markBuilt, options, packagesBuilt, repo, root } from "./renderer.mjs";
 import { apiRowsPlugin } from "./api-rows.mjs";
 
 const browser = process.argv.includes("--browser");
@@ -34,7 +34,13 @@ const run = (command, args, cwd) => new Promise((resolveRun, reject) => {
 if (!packagesBuilt()) await run("npm", ["run", "build"], repo);
 // The API tab's rows, generated from the manifest and the React props (scripts/api-rows.mjs).
 const config = options({ production: false });
-const renderer = await context({ ...config, plugins: [...config.plugins, apiRowsPlugin(repo)] });
+// The bundle's reload waits for esbuild to finish writing it (end callbacks run once the output is on disk): a reload on
+// the first change event under dist/ fetched a half-written app.js (60 MB with its source map), which the page reported
+// as "Uncaught SyntaxError: Invalid or unexpected token" (2026-11-25).
+const built = new Set();
+// The marker (renderer.mjs, markBuilt) is written last, after the static plugin's copy: the Electron window reloads on it.
+const reloadPlugin = { name: "reload", setup(build) { build.onEnd(result => { if (result.errors.length) return; markBuilt(); for (const listener of built) listener(); }); } };
+const renderer = await context({ ...config, plugins: [...config.plugins, apiRowsPlugin(repo), reloadPlugin] });
 await renderer.rebuild().catch(() => {});
 await renderer.watch();
 
@@ -66,7 +72,7 @@ for (const [index, name] of PACKAGES.entries()) {
   });
 }
 // The page, stylesheet and theme script are copied, not bundled.
-watch(join(root, "src"), { recursive: true }, (_, file) => { if (file && /\.(html|css)$|^theme\.js$/.test(file)) copyStatic(); });
+watch(join(root, "src"), { recursive: true }, (_, file) => { if (file && /\.(html|css)$|^theme\.js$/.test(file)) { copyStatic(); markBuilt(); } });
 
 if (browser) {
   const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp" };
@@ -74,7 +80,10 @@ if (browser) {
   // Live reload: the page listens on /__reload and reloads when dist/ changes.
   const listeners = new Set();
   let reloadTimer;
-  watch(dist, () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => { for (const response of listeners) response.write("data: reload\n\n"); }, 120); });
+  const reload = () => { clearTimeout(reloadTimer); reloadTimer = setTimeout(() => { for (const response of listeners) response.write("data: reload\n\n"); }, 120); };
+  // The copied files (pages, stylesheets, fonts) reload on their change; the bundle once it is whole (reloadPlugin).
+  watch(dist, (_, file) => { if (!file || !(/^app\.js(\.map)?$/.test(file) || file === BUILT_MARKER)) reload(); });
+  built.add(reload);
   // A same-origin script, not an inline one: the page's CSP allows only script-src 'self'.
   const RELOAD = `<script src="/__reload.js"></script>`;
   createServer((request, response) => {
@@ -101,7 +110,13 @@ if (browser) {
       return;
     }
     let file = join(dist, path);
-    if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) file = join(dist, "index.html");
+    // A missing file that names one (a script, a stylesheet, a picture) is a 404, never the page: a script answered
+    // with index.html failed as "Failed to load module script: … MIME type text/html" (2026-11-25). Any other path is
+    // the app's page.
+    if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) {
+      if (extname(path) && extname(path) !== ".html") { response.writeHead(404, { "cache-control": "no-store" }); response.end(); return; }
+      file = join(dist, "index.html");
+    }
     response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
     if (file.endsWith("index.html")) response.end(readFileSync(file, "utf8").replace("</body>", `${RELOAD}</body>`));
     else createReadStream(file).pipe(response);

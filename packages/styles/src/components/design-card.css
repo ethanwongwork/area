@@ -19,7 +19,10 @@
  * Geometry (the gallery card, owner 2026-11-01): the ground takes the frame recipe's block corner (16 at the default,
  * plans A2.3, B1.1), the tile tone with the card edge, its lift on hover; the caption sits under it, the item name's line
  * 8 below the ground and on its edge (plan B1.2), the true size muted at its end, the controls ending on the ground's edge.
- * Public hooks: `--area-design-card-corner` (the ground's corner).
+ * Frame (look="frame", owner 2026-12-01): a flat well, controls inside along the top, the name and actions inside along the
+ * bottom, the design placed between them.
+ * Public hooks: `--area-design-card-corner` (the ground's corner), `--area-design-card-ratio` (the ground's width over its
+ * height, in place of the aspect's: a gallery that shows each design at its own shape).
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-design-card {
@@ -29,7 +32,7 @@
        rounder than a Popover or Menu over it). It was the container plus 8, 24. */
     --_corner: var(--area-design-card-corner, var(--_fr-block)); /* the frame recipe's block corner (surface.css) */
     --_lift: 0 0 0 0 transparent, 0 0 0 0 transparent;
-    --_ratio: 1;
+    --_ratio: var(--area-design-card-ratio, 1);
     --_paint: var(--area-bg-tile);
     display: flex;
     flex-direction: column;
@@ -45,8 +48,12 @@
   .area-design-card--part {}
   .area-design-card--screen {}
   .area-design-card--icon {}
+  .area-design-card--bare {}
   .area-design-card--square {}
-  .area-design-card--wide { --_ratio: 16 / 9; } /* spec: a 1920 × 1080 window whole (owner, 2026-11-01) */
+  .area-design-card--wide { --_ratio: var(--area-design-card-ratio, 16 / 9); } /* spec: a 1920 × 1080 window whole (owner, 2026-11-01) */
+  /* Bare: the design alone on the page, no edge, fill or lift (a gallery's view without frames, Library 2026-11-25). With
+     no frame to crop at, every design is placed whole (DesignCard.tsx). A colour keeps its paint. */
+  .area-design-card--bare:not(.area-design-card--color) > .area-design-card__ground { overflow: visible; border-color: transparent; background-color: transparent; box-shadow: none; }
   .area-design-card--interactive { cursor: default; outline: none; }
 
   /* The ground: the container. It clips what runs past it (a cropped part, a standing phone). */
@@ -73,6 +80,10 @@
   /* The design at its true size, from the ground's top start inside the edge; React writes its place. Until it is
      measured it is laid out but not shown, so nothing jumps. */
   .area-design-card__design {
+    /* A host's hooks reach its own card, never a card drawn inside the design. */
+    --area-design-card-ratio: initial;
+    --area-design-card-corner: initial;
+    --area-asset-card-corner: initial;
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
@@ -100,6 +111,97 @@
   .area-design-card__detail { flex: none; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .area-design-card__actions { display: flex; flex: none; align-items: center; gap: var(--area-space-2); }
 
+  /* Frame (owner, 2026-12-01: a brand guide's logo frames, "calling them frames"): a flat well, no edge and no lift, the
+     controls along the top and the name and actions along the bottom, all inside, each row at the mat from the edge (8 at
+     the default). The corner is the one drawn round controls at that mat (surface.css --_fr-around), so a control in a
+     corner is concentric with it. The design is placed between the rows (DesignCard.tsx). The ground is marked as a well
+     (data-area-ground, layers.css), so the controls' fills step from it. */
+  .area-design-card--card {}
+  .area-design-card--frame {
+    --_corner: var(--area-design-card-corner, var(--_fr-around));
+    --_paint: var(--area-bg-well);
+    --_row: var(--_fr-mat);
+  }
+  /* A colour in a frame paints the whole frame, as in a card (the well is only what is under a design). */
+  .area-design-card--frame.area-design-card--color { --_paint: var(--_design-color, var(--area-bg-well)); }
+  /* A frame's edge (owner, 2026-12-03: "add a subtle stroke to each frame"): the faint border, so a frame reads as one on
+     the page and a picture or a colour that fills it keeps a hairline at its edge. */
+  .area-design-card--frame > .area-design-card__ground { border-color: var(--area-border-faint); box-shadow: var(--_sel-ring, inset 0 0 0 0 transparent); }
+  .area-design-card--frame.area-design-card--color > .area-design-card__ground { outline: none; }
+  /* Fill: the design takes the room between the rows (React writes the rows' edges as its block insets), the mat in from
+     the sides in a frame. */
+  .area-design-card--fill > .area-design-card__ground > .area-design-card__design { inset-block-end: 0; inset-inline: 0; inline-size: auto; display: block; }
+  .area-design-card--frame.area-design-card--fill > .area-design-card__ground > .area-design-card__design { inset-inline: var(--_row); }
+  /* Revealed rows lie over the design, so a filled design takes the whole frame, edge to edge (a picture, a collage). */
+  .area-design-card--frame.area-design-card--reveal.area-design-card--fill > .area-design-card__ground > .area-design-card__design { inset: 0; }
+  /* Small: a frame for a mark in a dense grid (an icon, a glyph, a small illustration): the mat a step in, the corner
+     the frame recipe's held corner plus it, the name in the small text style. */
+  .area-design-card--md {}
+  .area-design-card--sm { --_row: var(--area-space-6); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); }
+  .area-design-card--sm.area-design-card--frame { --_corner: var(--area-design-card-corner, calc(var(--area-radius-control-sm) + var(--area-space-6) * var(--area-radius-concentric))); }
+  .area-design-card--sm .area-design-card__caption { block-size: auto; padding-inline-start: var(--area-space-2); }
+  /* Caption below: a frame's name under it, as a card's. Reveal: its controls and overlay show on hover and keyboard focus
+     only, over the design. Scrim: a dark fade under the overlay, for words over a picture (dark in both themes: it sits on
+     media, as Video player's glass does). */
+  .area-design-card--below {}
+  .area-design-card--inside {}
+  .area-design-card__overlay {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--area-ui-cluster);
+    min-inline-size: 0;
+    padding: var(--_row);
+  }
+  .area-design-card--scrim .area-design-card__overlay {
+    padding-block-start: calc(var(--_row) * 4);
+    background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.5)); /* spec: a media scrim, half black at the foot */
+    color: oklch(1 0 0); /* spec: words over media read white in every theme */
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+  .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
+  /* Hidden only where there is hover (plan B7.11): a touch screen always shows them. */
+  @media (hover: hover) { .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 0; } }
+  .area-design-card--reveal:is(:hover, :focus-within) :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
+  .area-design-card--frame.area-design-card--below .area-design-card__name { color: inherit; }
+  .area-design-card__controls {
+    position: absolute;
+    inset-block-start: var(--_row);
+    inset-inline: var(--_row);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--area-ui-cluster);
+    min-inline-size: 0;
+  }
+  .area-design-card__controls > * { display: flex; align-items: center; gap: var(--area-space-2); min-inline-size: 0; }
+  .area-design-card--frame.area-design-card--inside .area-design-card__caption {
+    position: absolute;
+    inset-block-end: var(--_row);
+    inset-inline: var(--_row);
+    /* The name starts where a small control's label does, so it lines up under the top row's first word. */
+    padding-inline-start: var(--area-control-sm-padding-x, var(--area-space-8));
+  }
+  .area-design-card--frame .area-design-card__name { color: var(--area-fg-muted); }
+  /* A name over a picture: the caption spans the frame's foot over the scrim, its words white. Over a colour: in the
+     colour's own ink, which the host sets on the caption. */
+  .area-design-card--frame.area-design-card--inside.area-design-card--scrim .area-design-card__caption {
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: auto;
+    padding: calc(var(--_row) * 4) var(--_row) var(--_row) calc(var(--_row) + var(--area-control-sm-padding-x, var(--area-space-8)));
+    background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.45)); /* spec: a media scrim, under half black at the foot */
+    color: oklch(1 0 0); /* spec: words over media read white in every theme */
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* pick: the fact a step under the name in the same ink */
+
   /* States: selected, the edge in the selection colour with the Selected stroke and tint; interactive, focus rings the
      ground and hover lifts it (or, at Hover lift 0, the edge one step darker). */
   .area-design-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]) > .area-design-card__ground {
@@ -110,7 +212,7 @@
   }
   .area-design-card--interactive:focus-visible > .area-design-card__ground { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   @media (hover: hover) {
-    .area-design-card--interactive:hover > .area-design-card__ground {
+    .area-design-card--interactive:not(.area-design-card--frame):hover > .area-design-card__ground {
       --_lift: var(--area-shadow-lift);
       transition-duration: var(--area-duration-fast);
       transition-timing-function: var(--area-ease-effects);

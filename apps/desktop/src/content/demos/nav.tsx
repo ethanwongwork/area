@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Nav, NavGroup, NavItem, NavSeparator } from "@area/react";
-import { AddIcon, CheckIcon, InfoIcon, SearchIcon } from "@area/icons";
+import { AddIcon, CheckIcon, DismissIcon, DocumentIcon, InfoIcon, SearchIcon } from "@area/icons";
 
 /* A vertical nav renders at its own sidebar width (240, nav.css); no demo framing. */
 
@@ -89,6 +89,19 @@ export const NavHorizontal = () => (
     <NavItem href="#">Item four</NavItem>
   </Nav>
 );
+
+/* Trough (2026-11-25): open documents under a header, sharing one trough; the current one is a gliding plate. */
+export const NavTrough = () => {
+  const [current, setCurrent] = useState("Item one");
+  return (
+    <Nav orientation="horizontal" selection="trough" aria-label="Label" style={{ inlineSize: "100%" }}>
+      {["Item one", "Item two", "Item three"].map(page => (
+        <NavItem key={page} href="#" current={page === current} icon={<DocumentIcon />} onClick={event => { event.preventDefault(); setCurrent(page); }} revealActions
+          actions={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<DismissIcon />} aria-label={`Close ${page}`} tabIndex={-1} />}>{page}</NavItem>
+      ))}
+    </Nav>
+  );
+};
 
 export const NavSeparated = () => <Nav orientation="horizontal" aria-label="Label"><NavItem href="#" current>Item one</NavItem><NavSeparator /><NavItem href="#">Item two</NavItem></Nav>;
 

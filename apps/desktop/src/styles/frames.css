@@ -1,0 +1,11 @@
+/* Labs › Frames (pages/frames-lab.tsx): every component family in a Design card, look="frame". The frame itself is the
+   component's (design-card.css); this places the frames on the feed's grid and sets the small facts a frame shows. */
+.frames-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_min, 320px)), 1fr));
+  gap: var(--area-space-8); /* pick: the reference's tight 8 between frames, half the feed's card gap */
+}
+.frames-item { min-inline-size: 0; }
+/* A fact in a frame's row: the caption's own size, muted (a variant count, a lone variant's name). */
+.frames-fact { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.frames-fact--control { padding-inline: var(--area-space-8); }

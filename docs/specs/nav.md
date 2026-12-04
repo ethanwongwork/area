@@ -51,6 +51,7 @@ and pin belong on Nav horizontal's items, never on Tabs (COMPONENTS.md, Boundari
 |---|---|---|---|
 | orientation | vertical (default), horizontal | Sidebar; top-level routes | ChatGPT, Notion and Figma sidebars; prior decision |
 | selection | plate (default), marker | Quiet current-location rail for outlines | Prior decision |
+| selection | trough (horizontal) | Open documents under a header: a trough, hairlines between tabs at rest, the current tab a gliding plate in the page's color | The owner's reference 11 (a file browser's tab bar), 2026-11-25; Labs › Library |
 | composition | groups, icons, counts, row actions, expandable | Sidebar content | ChatGPT recents (hover actions), Notion sidebar (icon rows, group labels), Figma sidebar (24px trailing action at opacity 0) |
 | composition | folding group (`open`, `onOpenChange`), heading actions | A long sidebar gives its sections' room back; New stays reachable while folded | Claude desktop's sidebar sections ("Fold sessions", group headings); ChatGPT's Projects and Chats headings; Cursor's Agents groups (each folds); the desktop app's Projects and Systems (2026-11-01) |
 | state | disabled | Unavailable destination | Untitled 50% |
@@ -488,3 +489,48 @@ document tabs (audit V12: close, dirty, pinned) are options on Nav horizontal wh
 ## State paint (plan B7.1, B7.11), 2026-11-14
 
 - Row actions keep their pressed ink while their menu is open (owner's ink-only actions; no plate). The heading chevron hides only inside `@media (hover: hover)`; the `(hover: none)` rule is gone.
+
+## Trough (selection="trough"), 2026-11-25
+
+Need: open documents in a bar under a header (Labs › Library) read as one strip, not labels floating on the page (owner,
+2026-11-25: "does the design of the tabs need to be changed so the unselected tabs arent just floating there?"). Intake:
+a value on the existing selection axis (rung 5): Nav horizontal already holds a document tab's close (Boundary with
+Tabs); only how the current item is marked and how the strip is grounded change. Segmented picks a value and has no
+close; Tabs switches views of one page.
+
+- **Trough:** the control fill (`bg-component`), Segmented's 2 inset and edge, corner = the row's control-sm corner + 2.
+  Rows are `ui-row − 4` (24 at the app's 13 Compact, the trough 28); the close is a 20 square, 2 in.
+- **Widths:** each item `flex: 1 1 0` between 5 and 8 rows (140 and 224 at 13 Compact): "Components" and its close show
+  whole at the minimum; past the trough's room it scrolls (`scrollbar-width: none`).
+- **Hairlines:** `edge-dividers`, 1 × (row − 12), on each item's start after the first; hidden beside the current item and
+  the one under the pointer.
+- **Plate:** one `::before` in `bg-page` with Segmented's thumb edge and control shadow, measured by Nav (`data-plate`,
+  `--_plate-x`, `--_plate-w`; a MutationObserver on `aria-current` and a ResizeObserver on the items, no per-render
+  layout reads; a change inside the trough is measured at the next animation frame, never inside the event that made it) and glided on `base` `ease-in-out` (`translate`, `inline-size`), Segmented's clock. Before it has
+  measured, the current row paints the plate itself.
+- **Hover:** a standalone control's (MOTION.md "Hover plate / colour"): `bg-hover` on `hover-in`, out on `quick`. The
+  close's opacity and the name's fade under it (a mask slid by `mask-position`) run on that one clock, so no close hangs
+  over a whole name. A list's instant highlight (A5.3) stays for vertical rows.
+- **Keyboard:** Left and Right arrows (mirrored in right-to-left), Home and End move focus between items; Tab still stops on
+  each.
+- Not combined with `vertical`: a vertical Nav keeps its plate.
+
+
+## The rows' foot, 2026-11-25
+
+- **What changed:** a vertical Nav row (an item, or a row with actions) reaches over the 1 to the next row with an empty
+  `::after` (`inset-block-start: 100%`, `block-size: ui-row-gap`), so the pointer moving down the Library's Home and
+  Discover (or any vertical nav) is always over a row and the hover plate never drops out between two. It paints nothing
+  and takes no room: every plate, inset, gap and pitch is as before. The last row of a run has no gap below and gets no
+  foot (no overflow in a scroller). Tree view holds the same foot inside its rows (tree-view.md, 2026-11-25).
+- **Test:** `packages/react/tests/nav.test.mjs`, "a vertical Nav row reaches over the 1 to the next row".
+
+## A lone row action's target, 2026-11-25
+
+- **What changed:** a row's only action takes the 24 across that DESIGN_SYSTEM.md ("Targets") gives a lone one when a
+  Tooltip or Menu wraps it. The rule matched `:only-child`, and a wrapper's surface sits beside the action in the DOM, so
+  the app's tab close (a 22 Button named by a Tooltip) kept the split-gap width, 22 across (an accessibility check at
+  Compact). It now counts actions, not elements (`inset.css`, `.area-nav__actions:not(:has(> .area-button ~ .area-button))`).
+  Nothing visible changes; two actions still split their 2.
+- **Test:** `tests/behaviour/fixtures/hit.jsx` has a Tooltip-wrapped lone action; `npm run test:behaviour -- hit`.
+- 2026-11-25 · final pass → a trough's mutation is measured at the next animation frame: measured at once it forced the whole page's layout inside the click (114 ms on the Library's card open, dev build) → `Nav.tsx`.

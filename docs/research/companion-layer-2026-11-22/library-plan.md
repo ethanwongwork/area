@@ -155,6 +155,48 @@ re-reading the file first).
 - Your report, as your final message: what you built (files), what you verified and how, what is not done, and any
   decision you need. Under 400 words.
 
+## Result (2026-11-25)
+
+Built in Labs › Library (`#labs/library`), uncommitted. Frames from the real window are in `library-app-2/`.
+
+**What is there**
+- **Sidebar:** Home and Discover, a rule, then the tree. Kind icons in a color a group; icons and colors show their own
+  picture. Plain counts. Variants as layers under an element. Right-click: Open in new tab, Move to.
+- **Header:** the path, the view switch (Grid, Flow, Plain, List for a folder; Isolated, In context, Code for an element),
+  a View menu (size, grouping; zoom, Full view), Add (New folder, Add file), the panel toggle.
+- **Tab bar:** a trough with a plate that glides, as the Segmented control's. It is `selection="trough"` on the real Nav.
+- **Gallery:** four views, three sizes, corners 16 / 24 / 32. A card's menu: Open in new tab, Add a copy to, Move to,
+  Duplicate, Remove (with Undo).
+- **Element page:** a live stage, In context with instances marked, Code, a Keep bar, status and Add to system,
+  sub-elements, files that open in a reader.
+- **Home** (in progress, recent, folders) and **Discover** (51 pieces by teams, Add to a folder). ⌘K finds every folder
+  and element.
+- **All of Area:** 2,067 elements in 93 folders, read from the app's sources (`library/area-build.ts`).
+- **Count:** a count of things is plain; a plate only for a count that asks for attention.
+
+**Decisions made along the way**
+- Icon rows are leaves (no Outline / Filled children). Add is hidden where there is nothing to add to.
+- The app's own top tabs (`AppTabs`) are unchanged. The owner decides whether they take the trough.
+- The Sidebar is 288 wide in this place (the list rule in `docs/PRODUCT_UI.md`).
+
+**Performance, measured**
+- Feedback after a click: 80–140 ms (it was 300–4,000). A click on a tree row at Area's root: 140–250 ms. The target of
+  50 ms was not reached.
+- Cause: every element inherits about 3,000 custom properties, and style cost follows that count. Styling 1,000 elements
+  that each declare one custom property takes 26.9 ms with the root's token block as it is and 3.4 ms with a tenth of it.
+  Registering a property as non-inherited does not help.
+- Fixed safely on the way: the universal `::selection` rule, the `@scope` ground rules, the modal scroll lock's
+  `html:has()`, Field's class-substring `:has()`, layout effects in Segmented, ListBox, Nav and the command palette.
+
+**Not done**
+- The token follow-up above (fewer inherited tokens), Design card measuring layout for each card (Discover opens in one
+  1.8 s frame), and the Sidebar's `:has()` rules (a tree row's change restyles the whole Sidebar).
+- Asset card's mosaic is 2×2 only, so a folder with two or three members and no variants leaves empty cells.
+- Area Serif is not in Type (its built fonts are not in the repository).
+- The full sweep of every kind × view × size × theme was not finished; about 40 page and view combinations were looked at.
+- Data and link files in the reader were not checked. Chat names the open element but does not act on the Library.
+- The Library's data is the catalog plus the owner's changes in local storage; nothing is written to files.
+
 ## Store API
 
 Written by the Structure worker (2026-11-25). Everything is in `apps/desktop/src/library/`. Actions are plain module
@@ -216,6 +258,12 @@ functions, stable for ever: pass them to memoised rows as they are. Never subscr
   id (`<parentId>.folder-<stamp>`). Kept in `LibraryState.made` (folder id → `{ name, parent }`, in the order made) and
   stored in `libraryChanges.made`; `catalog.ts` `setOverlay(moved, added, made?)` lays made folders first, so an element
   can be added or moved into one. `catalogVersion` bumps when `made` changes.
+
+- `remove(id)`, `restore(id)` (Shell, 2026-11-25, for the card menu's Remove and its Undo) — takes an element, or a folder
+  in `made` with all it holds, out of the tree; `LibraryState.removed: readonly string[]` (stored in
+  `libraryChanges.removed`); `setOverlay(moved, added, made, removed)`; `catalogVersion` bumps; tabs at a removed id go
+  Home, their history and `recent` drop it. `restore` puts it back. Writes are also flushed on `pagehide`, so a reload
+  inside the 250 ms wait keeps the last change.
 
 ### The tree (`catalog.ts`)
 

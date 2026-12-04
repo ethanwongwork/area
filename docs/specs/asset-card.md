@@ -72,7 +72,7 @@ actions (Card), a framed preview of a page at its own size (Preview frame).
 | layout | image: the image covers the frame, cropped | `media` as a URL | Image container |
 | layout | color: the colour paints the frame, the swatch ring over its edge | `color` | (extension, owner 2026-10-19) |
 | layout | group: a 2×2 mosaic of the first four assets, 4 apart, no frame | `group` | Group container |
-| mosaic | grid (default): the 2×2 above · strip: up to eight assets in one row at their own ratios (an element square), the frame's height, as far apart as from the card's edge, running on past the card's end, where the card's own corner cuts the last one; images square until they load | Owner 2026-11-01: "update the designs of the group cards" with two "Group container" designs (a strip and a 2×2, gaps equal to padding, every image rounded) | The owner's designs |
+| mosaic | grid (default): the 2×2 above · collage (owner 2026-11-29, "a separated look for the collage"): the first three apart, one large two rows tall at the start and two stacked beside it at a third of the width, each at the card's corner; containerless, the three pictures alone on the page with the card's tone and edge each, 8 apart (`--area-asset-card-collage-gap`) · strip: up to eight assets in one row at their own ratios (an element square), the frame's height, as far apart as from the card's edge, running on past the card's end, where the card's own corner cuts the last one; images square until they load | Owner 2026-11-01: "update the designs of the group cards" with two "Group container" designs (a strip and a 2×2, gaps equal to padding, every image rounded) | The owner's designs |
 | fit | natural (default): an image's frame takes its own ratio · cover: the frame takes `aspect` and the image is cropped to it · contain: the frame takes `aspect` and is a size container; the whole image sits centred at `mediaRatio` (as `--_media-ratio`), the group inset round it (less the card's own inset), on the side the head takes the head's room; the image draws its own corner (frame corner − that inset, at least `radius-min`) and the media edge; the frame paints nothing, so the card's fill is the footprint | Owner 2026-11-01: "i like how in are.na images keep their aspect ratio no matter what bc there is an underlying grid that keeps AR and keeps each things footprint the same" | Are.na's channel grid (square cells, images whole) |
 | interactive | off · on: the card is a control outside an asset grid | `interactive` | the app's gallery tiles |
 | state | hover (lift), pressed, selected (edge), focus (ring on the card) | — | gallery tile |
@@ -554,3 +554,14 @@ recipe's corners and inset already (surface.css).
 ## State paint (plan B7.11), 2026-11-14
 
 - The overlay head and the below caption's actions hide only inside `@media (hover: hover)`; the `(hover: none)` rule is gone.
+
+## 2026-11-29: collage mosaic
+
+- **What changed:** `mosaic="collage"`: a group's first three assets apart, one large and two stacked beside it, each its own
+  rounded picture at the card's corner. With `container="containerless"` there is no frame, inset or fill round them: each
+  cell takes the card's tone and edge and they lift together on hover. New hook `--area-asset-card-collage-gap` (8).
+- **Why:** owner, 2026-11-29, on the containers page's folder collage: "maybe a separated look for the collage would be
+  better?" with a reference of a large blue square beside two smaller rounded pictures.
+- **Where:** the Library's folder cards (apps/desktop/src/library/gallery.tsx, Folders: Collage).
+- **Not done:** no gallery tile or demo yet; not reviewed by the owner.
+

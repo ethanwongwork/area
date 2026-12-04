@@ -41,7 +41,7 @@
     transition: opacity var(--area-fade-moderate) var(--area-ease-effects), overlay var(--_drawer-in) allow-discrete, display var(--_drawer-in) allow-discrete;
   }
   .area-drawer__modal:not([open])::backdrop { opacity: 0; transition-duration: var(--_drawer-out); transition-timing-function: var(--area-ease-exit); }
-  html:has(.area-drawer__modal:modal) { overflow: hidden; }
+  html[data-area-modal] { overflow: hidden; } /* modal.ts marks the root while a modal is open: a root `:has(…:modal)` restyled the whole page on every DOM insertion */
 
   .area-drawer {
     /* Dialog's 16 inset, border included (shadcn's Sheet: 16 header, body sides and footer). */

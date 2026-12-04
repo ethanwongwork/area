@@ -569,10 +569,18 @@ test('stacked row plates sit one fixed break apart at every density (owner 2026-
   // A hovered row must never run into the current one, so the break between plates is a constant, not density spacing.
   const tokens = readFileSync(new URL('../../tokens/src/emit/base.ts', import.meta.url), 'utf8');
   assert.match(tokens, /\[`\$\{PREFIX\}ui-row-gap`\]: "1px"/);
-  for (const family of ['area-nav', 'area-nav__group', 'area-tree-view', 'area-list-box__options', 'area-command-palette__group', 'area-combobox__group', 'area-custom-select__group']) {
+  for (const family of ['area-nav', 'area-nav__group', 'area-list-box__options', 'area-command-palette__group', 'area-combobox__group', 'area-custom-select__group']) {
     const rule = rules.find(r => r.selector.split(',').some(s => s.trim() === `.${family}`) && /gap:\s*var\(--area-ui-row-gap\)/.test(r.body));
     assert.ok(rule, `.${family} stacks its rows ui-row-gap apart`);
   }
+  // Tree view stacks its rows by the same gap, and each row reaches up over the gap above it (2026-11-25), so the pointer
+  // never falls between rows; its paint clip reaches the gap, so a row that skips its parts off screen keeps the reach.
+  const tree = rules.find(r => r.selector.trim() === '.area-tree-view' && /gap:\s*var\(--area-ui-row-gap\)/.test(r.body));
+  assert.ok(tree, '.area-tree-view stacks its rows ui-row-gap apart');
+  const reach = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]::before' && /inset-block:\s*calc\(-1 \* var\(--area-ui-row-gap\)\) 0/.test(r.body));
+  assert.ok(reach, '.area-tree-view rows reach over the ui-row-gap above them');
+  const clip = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]' && /overflow-clip-margin:\s*var\(--area-ui-row-gap\)/.test(r.body));
+  assert.ok(clip, '.area-tree-view rows keep their reach inside their paint clip');
 });
 
 // layers.css: the pressed fill reads the selected fill, the ink and the fill steps, and a property that reads another
@@ -610,7 +618,8 @@ test('the pressed fill is re-derived on every ground and every setting scope', (
 // only Motion in a recessed region painted its fields the page's fill).
 test('a setting scope inside a ground keeps the ground\'s fills', async () => {
   const { AXIS_PRESETS } = await import('../../tokens/dist/config.js');
-  const scopes = [...css.matchAll(/@scope \(([^{]*)\) \{\s*:where\(([^{]*)\) \{([^{}]*)\}/g)].map(([, root, settings, body]) => ({
+  // Each setting is its own :where() (performance pass, 2026-11-25), so the list reads as the settings inside them.
+  const scopes = [...css.matchAll(/@scope \(([^{]*)\) \{\s*([^{]*?) \{([^{}]*)\}/g)].map(([, root, settings, body]) => ({
     root: root.replace(/\s+/g, ' '), settings: settings.replace(/\s+/g, ' '), ground: /--area-bg-component: var\(--area-bg-component-(\w+)\)/.exec(body)?.[1] }));
   const grounds = ['raised', 'float', 'page', 'card', 'tile', 'recessed', 'well'];
   assert.deepEqual(scopes.map(scope => scope.ground).sort(), [...grounds].sort());
@@ -619,12 +628,33 @@ test('a setting scope inside a ground keeps the ground\'s fills', async () => {
     return [...out, list.slice(start)].map(part => part.trim()).filter(Boolean); };
   const open = part => /^:where\(.*\)$/.test(part) ? split(part.slice(7, -1)) : [part];
   for (const scope of scopes) {
-    const settings = split(scope.settings);
+    const settings = split(scope.settings).flatMap(open);
     for (const id of [...Object.keys(AXIS_PRESETS), 'ui', 'contrast', 'colours']) assert.ok(settings.includes(`[data-area-${id}]`), `${scope.ground}: a scope setting ${id} inside it falls back to the page's fills`);
     const roots = split(scope.root);
     const pointers = rules.filter(rule => rule.body.includes(`--area-bg-component: var(--area-bg-component-${scope.ground})`) && !/^:where\(\s*\[data-area-/.test(rule.selector))
       .flatMap(rule => split(rule.selector).flatMap(open)).filter(part => part !== '.area-select::picker(select)');
     for (const part of pointers) assert.ok(roots.includes(part), `${part} is a ${scope.ground} ground but its setting scopes fall back to the page's fills`);
+  }
+});
+
+// base.css: selected text's colours are declared on the root and every element that restates a token they read, and
+// inherited everywhere else (highlight inheritance); a universal `::selection` reading tokens made every element that
+// declares a custom property copy every token into its highlight (performance pass, 2026-11-25).
+test('selected text is declared wherever its tokens are restated, and nowhere else', () => {
+  const reads = ['--area-selection-highlight', '--area-selection-ink', '--area-fg-default'];
+  const split = list => { const out = []; let depth = 0, start = 0;
+    for (let i = 0; i < list.length; i++) { const c = list[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === ',' && depth === 0) { out.push(list.slice(start, i)); start = i + 1; } }
+    return [...out, list.slice(start)].map(part => part.trim()).filter(Boolean); };
+  const selection = rules.find(rule => rule.selector.includes(':where(:root)::selection') && rule.body.includes('var(--area-selection-highlight)'));
+  assert.ok(selection, 'base.css declares no selected-text colours on the root');
+  const declared = new Set(split(selection.selector).map(part => /^:where\((.*)\)::selection$/.exec(part)?.[1]).filter(Boolean));
+  assert.ok(!rules.some(rule => /(^|,\s*)::selection/.test(rule.selector) && /var\(/.test(rule.body)), 'a universal ::selection reads tokens');
+  const restating = rules.filter(rule => reads.some(name => new RegExp(`(^|[;\\s{])${name}:`).test(rule.body)));
+  assert.ok(restating.length > 2, 'found no rule restating the selected-text tokens');
+  for (const rule of restating) for (const part of split(rule.selector)) {
+    const named = part.replace(/^:where\((.*)\)$/, '$1').replace(/:not\(\[data-area-contrast\]\)$/, '');
+    if (named === ':root' || declared.has(named)) continue;
+    assert.fail(`${part} restates ${reads.filter(name => rule.body.includes(name + ':')).join(', ')} but its selected text inherits its parent's colours`);
   }
 });
 
@@ -2163,4 +2193,20 @@ test('every Enter handler on a text entry checks composing() (plan C4)', () => {
     assert.match(sources[name], /composing\(event(\.nativeEvent)?\)/, `${name} guards Enter with composing()`);
     assert.doesNotMatch(sources[name], /nativeEvent\.isComposing/, `${name} reads isComposing directly instead of composing()`);
   }
+});
+
+test('no :has() on the root, and no class-substring test inside :has() (performance round two, 2026-11-25)', () => {
+  // A root `:has()` makes every DOM insertion restyle the root, and with it every element through the root's ~3,500
+  // custom properties (a modal's scroll lock is a mark modal.ts sets: `html[data-area-modal]`). A `[class*=…]` inside
+  // `:has()` makes every class change re-test it.
+  for (const { selector } of rules) {
+    assert.doesNotMatch(selector, /(^|[\s,(>~+])(html|:root|body)(\[[^\]]*\]|\.[\w-]+)*:has\(/, `${selector}: a :has() on the root restyles the page on every insertion`);
+    assert.doesNotMatch(selector, /:has\([^)]*\[class[*^$|~]?=/, `${selector}: a class-substring test inside :has()`);
+  }
+  assert.ok(ruleFor('html[data-area-modal]'), 'the modal scroll lock reads the root mark');
+  // Field's hug rule names every family's full-width class: a family that gains one joins the list.
+  const named = new Set(css.match(/\.area-[a-z-]+--full-width\b/g));
+  const hug = rules.find(rule => rule.selector.startsWith('.area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__count):not(:has(> :is('));
+  assert.ok(hug, 'Field hugs a contained control with its count');
+  for (const name of named) assert.ok(new RegExp(name.replace(/[.-]/g, m => '\\' + m) + '[,)]').test(hug.selector), `${name} is missing from Field's full-width list`);
 });

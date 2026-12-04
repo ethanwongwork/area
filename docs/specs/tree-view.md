@@ -94,7 +94,10 @@ chevron on column n, its icon on n + 1 and its label on n + 2.
 | indent · per level | **24** at the default, 22 at Compact (slot 16 + the row gap) | Owner (pass 3): a child's chevron under its parent's icon, its icon under the parent's label | Was 20: a child's icon landed at 48 under a parent label at 52 |
 | label · text | 14/20 400 | Notion 14/21 400 | — |
 | chevron · hover plate | **20** (inset −2), pointer target 24 (`::after`); painted `bg-hover`, so it shows on a hovered or current row (`tree-view.css:73`) | Owner (pass 2); audit S11c | Was 24: its edge met the icon box (0px). Now 2px clear of the icon, 6px from the row edge. The paint was `bg-component-hover`, invisible on a hovered row and a lighter hole on a current one |
-| focus-visible | 2px `focus-color` outline, inset (offset −2), as Nav and Tabs (`tree-view.css:50`) | Audit S11b (owner) | Was a 2px offset. Menu keeps plate-only focus |
+| focus-visible | 2px `focus-color` outline, inset (offset −2), as Nav and Tabs, drawn on the plate (`::after`) so it matches the plate, not the row's 1px foot | Audit S11b (owner) | Was a 2px offset. Menu keeps plate-only focus |
+| row · gap, reach and plate | The rows stand `ui-row-gap` apart (the list's flex gap, as every row family). Each row's `::before` reaches up over the gap above it, under its parts; its paint clip reaches the gap (`overflow-clip-margin`). The plate is `::after`, the row's own box, filled by `--_tree-plate` (hover, selected, current, pressed) | 2026-11-25 (Library tree): the pointer is always over a row, so the plate never drops between rows; the rows' boxes and pitch are the list's | First a flex gap with the plate on the row's background (the pointer in the gap hovered nothing), then, for a few hours, the 1 held inside each row as a foot with no list gap, which broke the one row table's shared gap |
+| row · off screen | `content-visibility: auto`, intrinsic block size the row's height | 2026-11-25 (Library tree, 2,000+ rows): opening a branch restyles only the rows on screen | With every branch open, a toggle had restyled every row (500 ms at 300 rows in the desktop app) |
+| row · cursor | Pointer in a navigation tree (a row opens what it names, as a Nav row); the arrow in a checkbox tree | 2026-11-25: Nav's rows and the tree's showed different cursors in one Sidebar | Was the arrow for both kinds |
 | current marker | **none** | Owner (pass 3) | Pass 2 made it a 3 × 16 pill. Notion and Figma draw none; fill, main ink and `aria-current` remain |
 | actions · slot | end of row, 2px between controls, −4px end margin (a 16px glyph in a 24px sm button lands 8px from the edge, as the row's text) | Owner (pass 2); Figma layers (owner screenshot, not captured) | Hidden until hover, focus-visible or selection; `data-pinned` keeps a state control visible. Ghost Buttons here hover `bg-hover` and press `bg-active` (`tree-view.css:74`; audit S11c) |
 | folders (gallery) | Area filled folder, `fg-info` | Owner (pass 2) | Demo content; the component does not colour icons |
@@ -109,7 +112,9 @@ are under Verification.
 
 Unchanged: `role="tree"`/`treeitem`, one tab stop, arrow keys, typeahead, `aria-level`,
 `aria-expanded`, `aria-selected` or `aria-checked`. The chevron's 24px pointer target is
-its `::after`; the painted plate (`::before`) is 20px. Keyboard users expand with Left/Right,
+its `::after`; the painted plate (`::before`) is 20px. Rows are memoised: a focus move, a selection or a current-page
+change re-renders only the rows whose state changed, and the sticky branches measure in a frame with the first row under
+the line found by halving (2026-11-25). Keyboard users expand with Left/Right,
 which swap in RTL (`TreeView.tsx:93-94`); a collapsed chevron points along the reading
 direction (`:dir(rtl)` rotates it 90°). Typeahead shares Menu's one window
 (`TYPEAHEAD_RESET`, 1000ms, `Overlays.tsx:30`). Forced colours paint selected and current rows
@@ -329,3 +334,34 @@ Tile: Content / Change words and unseen.
 ## State paint (plan B7.2, B7.3, B7.11), 2026-11-14
 
 - Selected and current rows press; the chevron plate presses to `bg-pressed`, pins to `bg-component-pressed`, row actions to `bg-pressed` (was `bg-active`). Row actions and guides hide only inside `@media (hover: hover)`; focus inside the actions shows them.
+
+## Performance and the row's foot, 2026-11-25
+
+The Library's file tree (Labs › Library, `apps/desktop/src/library/sidebar.tsx`) holds all of Area: 2,067 elements in 93
+folders and each element's variants. Measured in the desktop app with every Area folder of the first two levels open:
+every visible row re-rendered on each focus move and branch toggle, the sticky branches read computed style after each
+commit (a forced restyle) and walked every row on each scroll frame, and a toggle restyled every open row. Changes, with
+no change to the API: memoised rows with one stable handler object; the scroll found once; measuring in a frame and by
+halving; the row's 1px foot held inside the row (plate on `::after`, ring on the plate) so a row can use
+`content-visibility: auto` and the pointer never falls between rows; pointer cursor for a navigation tree's rows. Rows look
+as before: same pitch, plate, ring and columns (frames in the Library work's scratchpad, light and dark).
+
+## Forced colours and the plate, 2026-11-25
+
+- **What changed:** with the plate on the row's `::after`, a selected or current row in forced colours showed its name in
+  HighlightText on the authored grey plate (white on light grey): forced-colors.css paints the row Highlight, and the
+  plate sat over it. In forced colours the selected or current row's plate is `Highlight` too. Checked in the Library's
+  Sidebar with forced colours emulated. Test: `nav.test.mjs` (the rows' foot test reads tree-view.css).
+
+## The gap restored, 2026-11-25 (final pass)
+
+- What changed: the tree stacks its rows by `gap: var(--area-ui-row-gap)` again (the one row table, `rows.test.mjs`: every
+  list's plates stand that gap apart), and the row no longer holds the 1 as a foot. Instead each row's `::before` reaches
+  up over the gap above it (`inset-block: -gap 0`, under the row's parts), so the pointer moving down the list is still
+  always over a row; the row's paint clip reaches the gap (`overflow-clip-margin`), since `content-visibility: auto`
+  clips at the row's edge. The guides' lines are drawn on the same `::before`, across the indent, so they still run
+  unbroken. Pinned folders take back their `margin-block-end: -gap`.
+- Why: the foot design set the list's gap to 0, which failed the shared row table. Nav's rows close the gap with a foot
+  below (nav.css); the tree's `::after` is its plate, so its reach is the `::before`, above.
+- Measured in the Library's Sidebar: every row's top and plate unchanged (pitch 31, plate 30 at the app's scale), and a
+  half-pixel pointer sweep down ten rows finds no point outside a row.

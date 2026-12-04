@@ -10,13 +10,15 @@ import { join } from "node:path";
 
 const DIRS = { specs: ["docs/specs", ".md"], css: ["packages/styles/src/components", ".css"], react: ["packages/react/src/components", ".tsx"],
   // The patterns' screens, for a project layer's Code tab in the design interface (src/design-panel.tsx, 2026-11-06).
-  screens: ["apps/desktop/src/content/examples", ".tsx"] };
+  screens: ["apps/desktop/src/content/examples", ".tsx"],
+  // The system's documents (docs/*.md, not docs/research or docs/archive), for the Library's reader (src/library/area-files.ts).
+  docs: ["docs", ".md"] };
 
 /** Every source file, as absolute paths (the renderer watches them). */
 export const sourceFiles = repo => Object.values(DIRS).flatMap(([dir, ext]) =>
   readdirSync(join(repo, dir)).filter(name => name.endsWith(ext)).map(name => join(repo, dir, name)));
 
-/** { specs, css, react, screens }: file name -> text; propDocs: interface -> prop -> description. */
+/** { specs, css, react, screens, docs }: file name -> text; propDocs: interface -> prop -> description. */
 export function readSources(repo) {
   const out = {};
   for (const [key, [dir, ext]] of Object.entries(DIRS)) {

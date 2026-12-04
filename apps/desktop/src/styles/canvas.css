@@ -110,7 +110,7 @@
      baseline to its tiles. A lede follows its title at one line's spacing (8), as prose does. */
   /* A section's title (and lede) is Area's SectionHeading (app-shell.css, 2026-10-15); the Canvas margin follows it. */
   .studio-section-heading { margin-block-end: var(--_canvas-heading); margin-inline-start: var(--_text-inset); }
-  /* A count after a label (tile.tsx FeedCount, 2026-11-01): Count soft sm, centred on the label's cap, overhanging it
+  /* A count after a label (tile.tsx FeedCount, 2026-11-01): Count sm (plain since 2026-11-25), centred on the label's cap, overhanging it
      equally above and below, so a cap-trimmed title or card name keeps its place with or without one. Its baseline is its
      bottom edge (an inline block that clips), set half the count's height less half the cap under the label's baseline;
      its margin box is the cap alone, so the line never grows. It was `vertical-align: middle`, the x-height's centre, and

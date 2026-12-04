@@ -413,6 +413,20 @@
   .area-nav__row:has(> .area-nav__item:active:not([data-disabled], [data-inactive])):active { background: var(--area-bg-component-pressed); }
 
   .area-nav__row > .area-nav__item { flex: 1; }
+  /*
+   * The 1 between vertical rows is the row's own (2026-11-25; docs/specs/nav.md, "The rows' foot"): an empty `::after`
+   * reaches from the row's foot to the next row, so the pointer moving down a nav is always over a row and the plate never
+   * drops out between two (Tree view holds its foot inside the row, tree-view.css). It paints nothing and takes no room:
+   * every plate, inset and pitch is unchanged. The last row of a run has no gap under it and gets none (no overflow).
+   */
+  .area-nav:not(.area-nav--horizontal) :is(.area-nav__item, .area-nav__row):not(.area-nav__row > *, :last-child) { position: relative; }
+  .area-nav:not(.area-nav--horizontal) :is(.area-nav__item, .area-nav__row):not(.area-nav__row > *, :last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    block-size: var(--area-ui-row-gap);
+  }
   /* A horizontal row hugs its item and never shrinks, as a horizontal item does: past its room the Nav scrolls. */
   .area-nav--horizontal .area-nav__row { flex: 0 0 auto; }
   .area-nav__actions { display: flex; align-items: center; gap: var(--area-space-2); flex-shrink: 0; }
@@ -494,5 +508,118 @@
     block-size: var(--area-space-20);
     margin-block: 0;
     margin-inline: var(--area-space-4);
+  }
+
+  /*
+   * Trough (`selection="trough"`, 2026-11-25; docs/specs/nav.md, "Trough"): a horizontal strip of open documents, as a
+   * file browser's tab bar sets them (the owner's reference 11: unselected tabs in a grey trough, the selected one a
+   * white plate). The items share one trough, the control fill on the ground with Segmented's track inset, so none
+   * floats on the page; hairlines part the items at rest; the current one is a plate in the ground's own color that
+   * glides to the next current item on Segmented's clock (base, ease-in-out, translate and inline-size). Each item is
+   * between five and eight rows wide, so a usual name shows whole beside its close; past the trough's room it scrolls.
+   * Hover is a standalone control's (MOTION.md, "Hover plate / colour": hover-in in, quick out), not a list's instant
+   * highlight, and the close, the name's fade under it and the plate run on that one clock.
+   */
+  .area-nav--trough {
+    --_trough-inset: var(--area-space-2); /* spec: Segmented's track inset */
+    --_nav-row-height: calc(var(--area-ui-row) - var(--_trough-inset) * 2);
+    --_nav-row-radius: var(--area-radius-control-sm);
+    --_tab-min: calc(var(--area-ui-row) * 5); /* pick: 140 at the app's 13 Compact, "Components" and its close whole */
+    --_tab-max: calc(var(--area-ui-row) * 8); /* pick: 224, a long name whole before it fades */
+    --_plate-bg: var(--area-bg-page); /* the ground the trough sits on: the selected document is the page */
+    --_plate-edge: var(--area-edge-selected);
+    --_plate-shadow: var(--area-shadow-control);
+    /* The rows' own plates, restated for the trough: hover and press step from the trough as Segmented's options do. */
+    --area-bg-component-hover: var(--area-bg-hover);
+    --area-bg-component-active: var(--_plate-bg);
+    --area-bg-component-pressed: var(--area-bg-pressed-track);
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 auto;
+    inline-size: auto;
+    gap: 0;
+    padding: var(--_trough-inset);
+    border-radius: calc(var(--_nav-row-radius) + var(--_trough-inset));
+    background-color: var(--area-bg-component);
+    outline: var(--area-border-width) solid var(--area-edge-buttons);
+    outline-offset: calc(-1 * var(--area-border-width));
+  }
+  .area-nav--trough > :is(.area-nav__row, .area-nav__item) {
+    position: relative;
+    flex: 1 1 0;
+    min-inline-size: var(--_tab-min);
+    max-inline-size: var(--_tab-max);
+    --_nav-action-inset: var(--_trough-inset);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects);
+  }
+  .area-nav--trough .area-nav__item { block-size: var(--_nav-row-height); border-radius: var(--_nav-row-radius); }
+  .area-nav--trough .area-nav__item:not(:has(> .area-nav__trailing)) { justify-content: flex-start; }
+  @media (hover: hover) {
+    .area-nav--trough > :is(.area-nav__row, .area-nav__item):hover { transition-duration: var(--area-hover-in); }
+  }
+  /* The current item, until the plate has measured (and in static markup): its own plate, edge and lift. */
+  .area-nav--trough > .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])),
+  .area-nav--trough > .area-nav__item[aria-current]:not([aria-current="false"]) { background-color: var(--_plate-bg); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--_plate-edge), var(--_plate-shadow); }
+  /* The plate: one, behind the items, exactly over the current one, gliding when it changes. */
+  .area-nav--trough[data-plate]::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset-block-start: var(--_trough-inset);
+    left: 0; /* physical: the measured offset is from the trough's left edge in either direction */
+    inline-size: var(--_plate-w);
+    block-size: var(--_nav-row-height);
+    box-sizing: border-box;
+    translate: var(--_plate-x) 0;
+    border: var(--area-stroke-width) solid var(--_plate-edge);
+    border-radius: var(--_nav-row-radius);
+    background-color: var(--_plate-bg);
+    box-shadow: var(--_plate-shadow);
+    pointer-events: none;
+    transition: translate var(--area-duration-base) var(--area-ease-in-out), inline-size var(--area-duration-base) var(--area-ease-in-out);
+  }
+  .area-nav--trough[data-plate] > * { z-index: 1; }
+  .area-nav--trough[data-plate] > .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])),
+  .area-nav--trough[data-plate] > .area-nav__item[aria-current]:not([aria-current="false"]) { background-color: transparent; box-shadow: none; }
+  /* Hairlines between items at rest: none beside the current one or the one under the pointer, which carry a plate. */
+  .area-nav--trough > :is(.area-nav__row, .area-nav__item) + :is(.area-nav__row, .area-nav__item)::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--area-space-6); /* pick: half the row, as the reference's dividers */
+    inset-inline-start: calc(var(--area-stroke-width) / -2);
+    inline-size: var(--area-stroke-width);
+    background-color: var(--area-edge-dividers);
+    pointer-events: none;
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
+  }
+  .area-nav--trough > :is(.area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])), .area-nav__item[aria-current]:not([aria-current="false"]))::after,
+  .area-nav--trough > :is(.area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])), .area-nav__item[aria-current]:not([aria-current="false"])) + *::after { background-color: transparent; transition-duration: 0s; }
+  @media (hover: hover) {
+    .area-nav--trough > :is(.area-nav__row, .area-nav__item):hover::after,
+    .area-nav--trough > :is(.area-nav__row, .area-nav__item):hover + *::after { background-color: transparent; transition-duration: var(--area-hover-in); }
+  }
+  /*
+   * The close and the name's fade under it, on one clock: they arrive on hover-in and leave on quick together, so no
+   * close ever hangs over a whole name. The fade is a mask slid into place (mask-position), not swapped, so it eases.
+   */
+  .area-nav--trough > .area-nav__row--reveal > .area-nav__actions { transition: opacity var(--area-duration-quick) var(--area-ease-effects); }
+  .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text {
+    mask-image: var(--_nav-cover-mask);
+    mask-size: calc(100% + var(--_nav-cover) + var(--area-space-8)) 100%;
+    mask-repeat: no-repeat;
+    mask-position: 0 0;
+    transition: mask-position var(--area-duration-quick) var(--area-ease-effects);
+  }
+  .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 100% 0; }
+  @media (hover: hover) {
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within) > .area-nav__actions { transition-duration: var(--area-hover-in); }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: var(--area-hover-in); }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 0 0; }
+  }
+  .area-nav--trough > .area-nav__row--reveal:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: 0s; }
+  .area-nav--trough > .area-nav__row--reveal:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 0 0; }
+  @media not (hover: hover) {
+    .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text { mask-position: 100% 0; }
+    .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 0 0; }
   }
 }

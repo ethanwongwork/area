@@ -337,3 +337,7 @@ Backspace and Escape, the preview's container query and the marks; not checked i
 ## System status step C, 2026-11-18 (shared sources)
 
 The three 77s became `--_palette-top`. Nothing moved.
+
+### 2026-11-25 · A closed palette builds nothing
+
+- A closed modal palette no longer builds its rows: its host re-rendered it on every place change and each render made every row (23 ms of a Library card's click, dev build). While it fades out it shows the frozen surface, as before.

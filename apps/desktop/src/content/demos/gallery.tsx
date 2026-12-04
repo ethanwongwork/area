@@ -2307,7 +2307,7 @@ export const GalleryTabsTrack = () => <Tabs aria-label="Tabs, track" track items
 export const GalleryTabsIcons = () => <Tabs aria-label="Tabs, icons" items={[{ value: "one", label: "Item one", icon: <PersonIcon />, content: "Body text" }, { value: "two", label: "Item two", icon: <InfoIcon />, content: "Body text" }]} />;
 /* A tab's change in the shared change ink, and unseen as a dot apart from it (components audit D6). */
 export const GalleryTabsChanges = () => <Tabs aria-label="Tabs, changes" items={[{ value: "one", label: "File one", status: "modified", unseen: true, content: "Body text" }, { value: "two", label: "File two", status: "added", content: "Body text" }, { value: "three", label: "File three", content: "Body text" }]} />;
-export const GalleryTabsCounts = () => <Tabs aria-label="Tabs, counts" items={[{ value: "one", label: "Item one", trailing: <Count variant="soft" count={12} />, content: "Body text" }, { value: "two", label: "Item two", trailing: <Count variant="soft" count={3} />, content: "Body text" }]} />;
+export const GalleryTabsCounts = () => <Tabs aria-label="Tabs, counts" items={[{ value: "one", label: "Item one", trailing: <Count count={12} />, content: "Body text" }, { value: "two", label: "Item two", trailing: <Count count={3} />, content: "Body text" }]} />;
 
 export const GalleryTextarea = () => <Textarea aria-label="Label" placeholder="Placeholder" rows={3} />;
 

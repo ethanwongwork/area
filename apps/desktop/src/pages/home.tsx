@@ -31,6 +31,7 @@ import { EXAMPLES } from "./examples.tsx";
 import { SETTINGS } from "./theme-settings.ts";
 import { TYPE_ROLES } from "../tokens.ts";
 import { categories as ICON_CATEGORIES } from "@area/icons/meta";
+import { labelOfItem } from "../library/route.ts";
 
 /** A picture in the feed fills the column: one card a row (the 768 reading column holds no two at this minimum). */
 const FEED_CARD_MIN = 480; /* pick */
@@ -68,6 +69,8 @@ const plural = (count: number, one: string, many = `${one}s`) => `${count} ${cou
 
 /** What a place has chosen, by its name where the app has one ("state-selected" → "Selected state"), else its id in words. */
 function itemLabel(place: Place): string | undefined {
+  // The Library's place is a folder's or an element's id: its path in names ("Area › Components › Button").
+  if (place.page === "library") return labelOfItem(place.item);
   const id = place.item?.split("/")[0];
   if (!id) return undefined;
   const named = place.page === "components" ? FAMILIES.find(family => family.slug === id)?.name

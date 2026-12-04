@@ -18,6 +18,7 @@ export default {
       ["Do", "Let a long sidebar's sections fold: give a labelled NavGroup open and onOpenChange, and keep what is open when people come back. Put a section's New in the group's actions, so it stays reachable while folded."],
       ["Do", "For open documents (an editor's or a browser's tabs), use a horizontal Nav whose rows carry a close in actions with revealActions: it shows on hover, focus and the current tab, over the name's end, which fades."],
       ["Do", "Give a fixed first destination (a Home tab) an icon with no label and an aria-label: the item becomes a square plate, the icon centred."],
+      ["Do", "Set selection=\"trough\" on a horizontal Nav of open documents under a header: the tabs share one trough, and the current one is a plate in the page's color that glides to the next."],
       ["Do", "Use picture instead of icon where rows share a kind and differ by how they look, and the difference survives 20 × 14, such as photographs."],
       ["Do", "Set sticky on a group whose name should stay in view while a long run scrolls under it, such as the open project in a sidebar."],
       ["Do", "Give a folding group defaultOpen when it holds its own state; open and onOpenChange when the page keeps it."],
@@ -50,6 +51,8 @@ export default {
     keyboard: [
       ["Tab", "Moves through the items and any row actions in order. A disabled item is skipped; an inactive one is reached and shows its reason."],
       ["Enter", "Follows the focused item's link."],
+      ["Left or Right", "In a trough, moves focus to the previous or next item."],
+      ["Home or End", "In a trough, moves focus to the first or last item."],
       ["Enter or Space", "On a folding group's heading, opens or folds its run."],
     ],
     aria: [
@@ -256,6 +259,9 @@ export default {
       ["Do", "Use size sm for a file tree or a list of changes in a panel, guides when the levels run deep, and status for how each item changed: added, modified, deleted, untracked or renamed."],
       ["Do", "Set unseen on a row changed since it was last looked at; it draws a dot and leaves the status alone."],
       ["Do", "Set stickyBranches on a long, deep tree in a scrolling panel, so the folders you're inside stay in view; set --area-tree-view-sticky-top when something else is pinned above it."],
+      ["Do", "Keep each node object the same between renders (build the items once, with useMemo): a row renders again only when its node or its own state changes, so a tree of thousands of open rows stays quick."],
+      ["Do", "Open a row's own menu with Context menu around the tree, its itemSelector set to [role=\"treeitem\"]."],
+      ["Do", "Expect the pointer cursor on a navigation tree's rows, as on Nav's, and a plate that never drops between rows: each row holds the 1 to the next as its foot."],
       ["Don't", "Write removed for a deleted file; it still works for one release and shows as Deleted."],
       ["Don't", "Put anything in a row that must be reached with Tab; only the active row is in the Tab order."],
       ["Don't", "Expect a parent's check to show a partial state; checkbox mode has no indeterminate parents."],

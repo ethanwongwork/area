@@ -80,7 +80,7 @@
   }
   @media (prefers-reduced-motion: reduce) { :is(.area-dialog__modal, .area-command-palette__modal) { --_overlay-scale: none; /* the resting value itself, so no identity transition starts */ } }
   /* The page behind a modal doesn't scroll: showModal() leaves it to the page (audit E-20). */
-  html:has(.area-dialog__modal:modal) { overflow: hidden; }
+  html[data-area-modal] { overflow: hidden; } /* modal.ts marks the root while a modal is open: a root `:has(…:modal)` restyled the whole page on every DOM insertion */
   .area-dialog {
     /* spec: 16, border included, at both densities (owner 2026-10-02, cursor-desktop.md): Figma's
      * Share dialog keeps 16 sides in its dense UI; VS Code's save dialog (13 / 9) was the only

@@ -165,7 +165,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     if (inline) return;
     const dialog = dialogRef.current;
     if (!dialog || typeof dialog.showModal !== "function") return;
-    const release = open ? lockPageScroll() : undefined; // before showModal(), as Dialog's
+    const release = open ? lockPageScroll(dialog) : undefined; // before showModal(), as Dialog's
     if (open && !dialog.open) { dialog.showModal(); inputRef.current?.focus(); }
     if (!open && dialog.open) dialog.close();
     if (!open && present) {
@@ -263,7 +263,10 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
   // The preview pane shows while some row has a preview; it holds the active row's (V4).
   const previews = rows.some(item => item.preview !== undefined && item.preview !== null);
   const preview = current >= 0 ? rows[current]?.preview : undefined;
-  const results = <ScrollArea ref={listRef} id={listId} role="listbox" aria-label={label} className="area-command-palette__list" viewportProps={{ tabIndex: undefined }}>
+  // A closed modal palette builds nothing: its rows were made on every render of its host (a few hundred rows on each
+  // place change while closed, final pass 2026-11-25); while it fades out it shows the frozen surface.
+  const drawn = inline || open;
+  const results = !drawn ? null : <ScrollArea ref={listRef} id={listId} role="listbox" aria-label={label} className="area-command-palette__list" viewportProps={{ tabIndex: undefined }}>
       {rows.length === 0 ? <div className="area-menu__empty" role="presentation"><span className="area-menu__text">{emptyText}</span></div> : null}
       {groups.map(([group, list], g) => group
         ? <div key={`${group}-${g}`} role="group" aria-labelledby={`${id}-group-${g}`} className="area-command-palette__group">
@@ -273,7 +276,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
         : <div key={`ungrouped-${g}`} role="presentation" className="area-command-palette__group">{list.map(renderRow)}</div>)}
     </ScrollArea>;
 
-  const surface = <div ref={ref} role={inline ? "search" : undefined} aria-label={inline ? label : undefined}
+  const surface = !drawn ? null : <div ref={ref} role={inline ? "search" : undefined} aria-label={inline ? label : undefined}
     className={commandPaletteVariants({ inline }, className)} data-preview={previews ? "" : undefined} {...rest}>
     <div className="area-command-palette__search">
       {step
