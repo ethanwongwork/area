@@ -808,6 +808,16 @@ def carry(font, base, old, new, skip=()):
             continue
         if [q[2] for q in O] != [q[2] for q in N]:
             jobs.append(("whole", O, N))
+            # 0.91 (H1b): a part whose nodes changed in number (a's bowl lost its straight's end) is spliced into a
+            # glyph that holds the part's old run between the two unchanged points either side (ae)
+            p = 0
+            while p < min(len(O), len(N)) and O[p] == N[p]:
+                p += 1
+            q = 0
+            while q < min(len(O), len(N)) - p and O[-1 - q] == N[-1 - q]:
+                q += 1
+            if p > 0 and q > 0:
+                jobs.append(("splice", O[p - 1:len(O) - q + 1], N[p - 1:len(N) - q + 1]))
             continue
         n = len(O)
         for i0, i1 in _spans(O, N):
@@ -819,8 +829,22 @@ def carry(font, base, old, new, skip=()):
             continue
         cs = pts(g)
         hit = False
+        whole_hit = set()
         for kind, O, N in jobs:
-            for P in cs:
+            for ci_, P in enumerate(cs):
+                if kind == "splice":
+                    if ci_ in whole_hit:
+                        continue
+                    f = [r for r in _find_run(P, O) if not r[3]]
+                    if len(f) != 1:
+                        continue
+                    j, dx, dy, _t = f[0]
+                    m = len(P)
+                    R = P[j:] + P[:j]
+                    R = [[q[0] + dx, q[1] + dy, q[2], q[3]] for q in N] + R[len(O):]
+                    P[:] = R[-j:] + R[:-j] if 0 < j <= len(R) else R
+                    hit = True
+                    continue
                 if kind == "whole":
                     if len(P) != len(O):
                         continue
@@ -831,6 +855,7 @@ def carry(font, base, old, new, skip=()):
                             dx, dy = f[0][1], f[0][2]
                             P[:] = [[q[0] + dx, q[1] + dy, q[2], q[3]] for q in N]
                             hit = True
+                            whole_hit.add(ci_)
                             break
                     continue
                 for j, dx, dy, tn in _find_run(P, O):
@@ -879,7 +904,9 @@ def regular(font, xh=520):
     if "a" in font:
         old = pts(font["a"])
         notes.append(bowl_a(font["a"], xh))
+        notes.append(bowl_a_round(font["a"], xh))                      # R6b (H1b)
         notes.append(f"a's bowl carried to {carry(font, 'a', old, pts(font['a']), skip={'a'})}")
+        notes.append(carry_scaled(font, "a", old, pts(font["a"]), "ordfeminine"))
     for name in BOWLS:
         if name not in font:
             continue
@@ -889,6 +916,10 @@ def regular(font, xh=520):
         if name in FOOT_NAMES:
             notes.append(f"{name}: foot {foot_glyph(cs)}")
         notes.append(f"{name}: bowls {bowls_glyph(cs, name)}")
+        if name == "B":                                                # R4b (H1b)
+            lb = lower_bowl(cs)
+            if lb:
+                notes.append("B: lower bowl " + "; ".join(f"{k} {lb[0][k]} > {lb[1][k]}" for k in lb[0] if k != "run"))
         round_all(cs)
         put(g, cs)
         notes.append(f"{name} carried to {carry(font, name, old, cs, skip=set(BOWLS))}")
@@ -1233,3 +1264,562 @@ def jumps(font):
             if r:
                 notes.append(f"{name} jumps: {r}; carried to {carry(font, name, old, pts(font[name]), skip={name})}")
     return notes
+
+
+# ------------------------------------------------------------------------------------------------ R6b: a's bowl, round
+
+# 0.91 (H1b, E9; owner: "the lowercase a curve doesnt look super smooth with the thick to thin transition, it should
+# look more round"). R6 shortened the top's straight but the bowl kept its weight low (widest at 0.09 of the bowl's
+# height, 0.62 of the edge) and rising in one long ramp from the top join. Here the bowl is one construction: the
+# outer edge from the stem's top join one curve to the left extreme (the straight gone: the top is an arc), on to the
+# bottom extreme and up into the bottom join; the counter likewise from its corner at the stem to its left and bottom
+# extremes and up the stem. The joins (outer and counter, top and bottom), the outer's left extreme's x and the
+# bottom's overshoot are the frame and stay. Every other node place and handle is solved so the stroke's thickness
+# along the outer edge (the inscribed disc, as build/r091/G1/tools/bowl_a.py reads it) follows BOWL_M, the
+# references' mean profile read as a share of the way from each one's thinnest to its widest (Serrif, Crimson Pro,
+# Libertinus: build/r091/H1b/meas/ref_profiles.json, numbers only), between Area's own hairline and widest
+# (ladder.HAIR, ladder.ROUND: Area's contrast, not theirs), with one curvature across each smooth node.
+BOWL_S = [i / 40 for i in range(1, 40)]
+BOWL_M = [0.307, 0.082, 0.037, 0.031, 0.029, 0.028, 0.031, 0.041, 0.062, 0.106, 0.182, 0.288, 0.419, 0.564, 0.697,
+          0.800, 0.874, 0.925, 0.960, 0.981, 0.994, 0.995, 0.982, 0.954, 0.912, 0.848, 0.762, 0.670, 0.579, 0.493,
+          0.414, 0.345, 0.283, 0.223, 0.165, 0.105, 0.046, -0.008, -0.058]
+BOWL_FIT = (0.10, 0.92)          # the shares fitted; nearer the joins the frame (the join heights) decides
+BOWL_WIDEST_AT = 0.26           # the widest place's height in the bowl (references 0.23 0.26 0.35; brief 0.22-0.30)
+BOTTOM_MAX = LD.SIGN + 1        # the bowl's bottom stroke at its extremes, at most (bold.DIAG_THICK = LD.SIGN + 2)
+TOP_R = 1.5                     # the top's radius at the stem join, at most (x-heights): an arc from the join
+JOIN_TURN = 5.0                  # the joins' directions at the stem: a turn of 0.1 rad weighs as 0.5 of the widest off the profile
+
+
+def _flatten_run(P, run, n=24):
+    """Points along the on-curve run of P (index list of nodes and handles in order) -> (xy array, cumulative s)."""
+    out = []
+    k = 0
+    while k < len(run) - 1:
+        if P[run[k + 1]][2] is None:
+            p = xy(P, run[k:k + 4])
+            out += [bez(p, t / n) for t in range(0 if not out else 1, n + 1)]
+            k += 3
+        else:
+            a, b = P[run[k]][:2], P[run[k + 1]][:2]
+            out += [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(0 if not out else 1, n + 1)]
+            k += 1
+    return out
+
+
+def _poly(P, step=3.0):
+    """The whole closed contour flattened (a point every `step` units or so)."""
+    out = []
+    for kind, idx in segs(P):
+        if kind == "C":
+            p = xy(P, idx)
+            n = max(4, int(sum(math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) for i in range(3)) / step))
+            out += [bez(p, t / n) for t in range(n)]
+        else:
+            a, b = P[idx[0]][:2], P[idx[1]][:2]
+            m = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / step))
+            out += [(a[0] + (b[0] - a[0]) * t / m, a[1] + (b[1] - a[1]) * t / m) for t in range(m)]
+    return out
+
+
+def bowl_profile(cs, run, M=80):
+    """Thickness along the outer run (inscribed disc tangent at each edge point, the other ink as the obstacle) ->
+    (shares s, thickness, heights as a share of the run's)."""
+    import numpy as np
+    from matplotlib.path import Path as MP
+    P = cs[0]
+    E = np.array(_flatten_run(P, run, 30), float)
+    L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(E, axis=0).T))])
+    s = (np.arange(M) + 0.5) / M
+    pts_ = np.stack([np.interp(s * L[-1], L, E[:, 0]), np.interp(s * L[-1], L, E[:, 1])], 1)
+    d = np.stack([np.interp(s * L[-1] + 0.5, L, E[:, 0]) - np.interp(s * L[-1] - 0.5, L, E[:, 0]),
+                  np.interp(s * L[-1] + 0.5, L, E[:, 1]) - np.interp(s * L[-1] - 0.5, L, E[:, 1])], 1)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    nrm = np.stack([-d[:, 1], d[:, 0]], 1)
+    polys = [np.array(_poly(Q), float) for Q in cs]
+    verts = np.concatenate([np.vstack([p, p[:1]]) for p in polys])
+    codes = np.concatenate([[MP.MOVETO] + [MP.LINETO] * (len(p) - 1) + [MP.CLOSEPOLY] for p in polys])
+    ink = MP(verts, codes)
+    mid = M // 2
+    inside = ink.contains_points([pts_[mid] + 3 * nrm[mid]])[0] != ink.contains_points([pts_[mid] - 3 * nrm[mid]])[0]
+    if not ink.contains_points([pts_[mid] + 3 * nrm[mid]])[0]:
+        nrm = -nrm
+    O = np.concatenate(polys)
+    lo, hi = np.zeros(M), np.full(M, 200.0)
+    near = np.linalg.norm(O[None, :, :] - pts_[:, None, :], axis=2) < 3.0
+    for _ in range(22):
+        r = (lo + hi) / 2
+        c = pts_ + nrm * r[:, None]
+        dist = np.linalg.norm(O[None, :, :] - c[:, None, :], axis=2)
+        dist[near] = 1e9
+        ok = dist.min(1) >= r
+        lo, hi = np.where(ok, r, lo), np.where(ok, hi, r)
+    y = pts_[:, 1]
+    return s, 2 * lo, (y - E[:, 1].min()) / (E[:, 1].max() - E[:, 1].min())
+
+
+def _bowl_frame(cs):
+    """The bowl's nodes, by geometry: (outer: top join, [straight's end], left, bottom, bottom join; counter: bottom,
+    left, corner at the stem, the stem's lower node)."""
+    P, C = cs[0], cs[1]
+    S = segs(P)
+    lx = min((i for i, q in enumerate(P) if q[2] and 0 < q[1] < 300), key=lambda i: P[i][0])
+    into = [j for k, j in S if k == "C" and j[-1] == lx][0]
+    k0 = [j for k, j in S if j[-1] == into[0]][0]
+    if len(k0) == 2 and P[k0[0]][0] > P[k0[1]][0] + 30:
+        top, mid_ = k0[0], into[0]                     # the straight from the stem (0.90, H1)
+    else:
+        top, mid_ = into[0], None
+    q2 = [j for k, j in S if k == "C" and j[0] == lx][0]
+    bot = q2[3]
+    q3 = [j for k, j in S if k == "C" and j[0] == bot][0]
+    join = q3[3]
+    cl = min((i for i, q in enumerate(C) if q[2]), key=lambda i: C[i][0])
+    cS = segs(C)
+    c_up = [j for k, j in cS if k == "C" and cl in (j[0], j[3]) and C[j[3] if j[0] == cl else j[0]][1] > C[cl][1]][0]
+    c_dn = [j for k, j in cS if k == "C" and cl in (j[0], j[3]) and j is not c_up and j != c_up][0]
+    corner = c_up[3] if c_up[0] == cl else c_up[0]
+    cb = c_dn[3] if c_dn[0] == cl else c_dn[0]
+    c_st = [j for k, j in cS if k == "C" and cb in (j[0], j[3]) and j != c_dn][0]
+    stem_node = c_st[3] if c_st[0] == cb else c_st[0]
+    return dict(top=top, mid=mid_, left=lx, bot=bot, join=join, cl=cl, corner=corner, cb=cb, cst=stem_node,
+                q_bot=q3, c_up=c_up, c_dn=c_dn, c_st=c_st)
+
+
+def _bowl_vars(cs, F):
+    """The solve's variables read off the drawing (top's handle angle and length, the left node's height and handles,
+    the bottom node's x and handles, the bottom join's handle; the counter's corner handle angle and length, its left
+    and bottom nodes and their handles, the stem node's handle)."""
+    P, C = cs
+    t, q1 = F["top"], [j for k, j in segs(P) if k == "C" and j[3] == F["left"]][0]
+    h = P[q1[1]]
+    th = math.atan2(P[t][1] - h[1], P[t][0] - h[0])
+    lT = math.hypot(h[0] - P[t][0], h[1] - P[t][1])
+    L, B = P[F["left"]], P[F["bot"]]
+    q2 = [j for k, j in segs(P) if k == "C" and j[0] == F["left"]][0]
+    qb = F["q_bot"]
+    J = P[F["join"]]
+    cu, cd, cst = F["c_up"], F["c_dn"], F["c_st"]
+    c_h = C[cu[2]]
+    ph = math.atan2(C[F["corner"]][1] - c_h[1], C[F["corner"]][0] - c_h[0])
+    lc = math.hypot(c_h[0] - C[F["corner"]][0], c_h[1] - C[F["corner"]][1])
+    CL, CB = C[F["cl"]], C[F["cb"]]
+    return [th, lT, L[1], P[q1[2]][1] - L[1], L[1] - P[q2[1]][1], B[0], B[0] - P[q2[2]][0], P[qb[1]][0] - B[0],
+            math.hypot(P[qb[2]][0] - J[0], P[qb[2]][1] - J[1]),
+            ph, lc, CL[0], CL[1], C[cu[1]][1] - CL[1], CL[1] - C[cd[2]][1], CB[0], CB[1], CB[0] - C[cd[1]][0],
+            C[cst[2]][0] - CB[0], C[cst[0]][1] - C[cst[1]][1]]
+
+
+def _bowl_set(cs, F, x, uJ):
+    P, C = cs
+    th, lT, yL, a1, a2, xB, b1, b2, lJ, ph, lc, xcl, ycl, c1, c2, xcb, ycb, d1, d2, e = x
+    t = F["top"]
+    q1 = [j for k, j in segs(P) if k == "C" and j[3] == F["left"]][0]
+    q2 = [j for k, j in segs(P) if k == "C" and j[0] == F["left"]][0]
+    qb = F["q_bot"]
+    xL = P[F["left"]][0]
+    P[q1[1]][0], P[q1[1]][1] = P[t][0] - lT * math.cos(th), P[t][1] - lT * math.sin(th)
+    P[F["left"]][1] = yL
+    P[q1[2]][0], P[q1[2]][1] = xL, yL + a1
+    P[q2[1]][0], P[q2[1]][1] = xL, yL - a2
+    yB = P[F["bot"]][1]
+    P[F["bot"]][0] = xB
+    P[q2[2]][0], P[q2[2]][1] = xB - b1, yB
+    P[qb[1]][0], P[qb[1]][1] = xB + b2, yB
+    J = P[F["join"]]
+    P[qb[2]][0], P[qb[2]][1] = J[0] + uJ[0] * lJ, J[1] + uJ[1] * lJ
+    cu, cd, cst = F["c_up"], F["c_dn"], F["c_st"]
+    K = C[F["corner"]]
+    C[cu[2]][0], C[cu[2]][1] = K[0] - lc * math.cos(ph), K[1] - lc * math.sin(ph)
+    C[F["cl"]][0], C[F["cl"]][1] = xcl, ycl
+    C[cu[1]][0], C[cu[1]][1] = xcl, ycl + c1
+    C[cd[2]][0], C[cd[2]][1] = xcl, ycl - c2
+    C[F["cb"]][0], C[F["cb"]][1] = xcb, ycb
+    C[cd[1]][0], C[cd[1]][1] = xcb - d1, ycb
+    C[cst[2]][0], C[cst[2]][1] = xcb + d2, ycb
+    C[cst[1]][1] = C[cst[0]][1] - e
+
+
+def _valley(p, n=48):
+    """How deep a flat place inside a cubic is: log of the lesser of the tightest curvature either side of the
+    flattest interior place over that place's (0: none)."""
+    k = [abs(kappa(p, i / n)) for i in range(n + 1)]
+    worst = 0.0
+    for i in range(2, n - 1):
+        a, b = max(k[:i]), max(k[i + 1:])
+        if k[i] <= k[i - 1] and k[i] <= k[i + 1] and min(a, b) > k[i] * 1.02:
+            worst = max(worst, math.log(min(a, b) / max(k[i], 1e-12)))
+    return worst
+
+
+# ROUND_START: the solve's second start, as shares of the frame (W the bowl's width from the outer left to the stem's
+# counter edge, H its height from the bottom overshoot to the top join): the left node's height, its handles up and
+# down; the bottom node's place, its handles left and right; the bottom join's handle; the counter corner's handle;
+# the counter's left node (x, y), its handles; its bottom node (x, y), its handles; the stem node's handle. Read off
+# the best of build/r091/H1b/tools/starts2.py (cost 0.745)
+ROUND_START = dict(lT=0.909, yL=0.389, a1=0.185, a2=0.232, xB=0.475, b1=0.300, b2=0.244, lJ=0.223, lc=0.537,
+                  xcl=0.266, ycl=0.405, c1=0.213, c2=0.167, xcb=0.520, ycb=0.186, d1=0.111, d2=0.185, e=0.324)
+
+
+def _bowl_start(cs, F, x_in):
+    P = cs[0]
+    xL, yB = P[F["left"]][0], P[F["bot"]][1]
+    W, H = P[F["top"]][0] - xL, P[F["top"]][1] - yB
+    b = ROUND_START
+    return [x_in[0], b["lT"] * W, yB + b["yL"] * H, b["a1"] * H, b["a2"] * H, xL + b["xB"] * W, b["b1"] * W,
+            b["b2"] * W, b["lJ"] * H, x_in[9], b["lc"] * W, xL + b["xcl"] * W, yB + b["ycl"] * H, b["c1"] * H,
+            b["c2"] * H, xL + b["xcb"] * W, yB + b["ycb"] * H, b["d1"] * W, b["d2"] * W, b["e"] * H]
+
+
+def bowl_run(P, F):
+    """The outer run's point indices from the top join to the bottom join."""
+    n = len(P)
+    i, out = F["top"], [F["top"]]
+    while i != F["join"]:
+        i = (i + 1) % n
+        out.append(i)
+    return out
+
+
+def bowl_readings(cs, F):
+    import numpy as np
+    s, th, hy = bowl_profile(cs, bowl_run(cs[0], F))
+    i = int(np.argmax(np.where((s > 0.15) & (s < 0.85), th, -1)))
+    seg = th / th[i]
+    up = all(seg[k] <= seg[k + 1] + 0.01 for k in range(int(0.15 * len(s)), i))
+    dn = all(seg[k] >= seg[k + 1] - 0.01 for k in range(i, int(0.92 * len(s))))
+    P, C = cs
+    jumps_ = {k: round(ratio_at(P, F[k]) or 1, 3) for k in ("left", "bot")}
+    jumps_.update({"c" + k: round(ratio_at(C, F[k]) or 1, 3) for k in ("cl", "cb")})
+    return dict(widest=round(float(th[i]), 1), at_edge=round(float(s[i]), 3), at_height=round(float(hy[i]), 3),
+                mono_up=up, mono_down=dn, jumps=jumps_, profile=[round(float(v), 3) for v in np.interp(
+                    [k / 10 for k in range(1, 10)], s, seg)])
+
+
+def bowl_a_round(g, xh=520, verbose=False, nudge=None):
+    """R6b: the a's bowl solved to the references' profile. -> note"""
+    import numpy as np
+    from scipy.optimize import least_squares
+    import economy as _E
+    cs = pts(g)
+    if len(cs) < 2:
+        return "a: no bowl"
+    F = _bowl_frame(cs)
+    before = bowl_readings(cs, F)
+    base_faults = _E._faults("a", [[tuple(q) for q in R] for R in cs])[0]
+    if F["mid"] is not None:                       # the straight's end node goes: the top is one arc
+        del cs[0][F["mid"]]
+        F = _bowl_frame(cs)
+    P = cs[0]
+    J = P[F["join"]]
+    hq = P[F["q_bot"][2]]
+    d = math.hypot(hq[0] - J[0], hq[1] - J[1])
+    uJ = ((hq[0] - J[0]) / d, (hq[1] - J[1]) / d)
+    x0 = np.array(_bowl_vars(cs, F), float)
+    if nudge:                                      # exploration only (build/r091/H1b/tools): a different start
+        for k, v in nudge.items():
+            x0[k] += v
+    scale = np.array([0.2, 30, 20, 30, 30, 20, 30, 30, 20, 0.2, 30, 20, 20, 30, 30, 20, 10, 30, 30, 20], float)
+    run = bowl_run(P, F)
+    target = np.array(BOWL_M)
+    S = np.array(BOWL_S)
+    work = [[list(q) for q in R] for R in cs]
+
+    import parts as _PARTS
+    jn = tuple(P[F["join"]][:2])
+
+    def res(x):
+        x = np.array(x, float)
+        x[8] = x0[8]                                # the bottom join is a branch's crotch: parts.LEAVE, kept
+        _bowl_set(work, F, x, uJ)
+        s, th, hy = bowl_profile(work, run, M=60)
+        top = th >= 0.98 * th.max()
+        tg = LD.HAIR + np.interp(s, S, target) * (LD.ROUND - LD.HAIR)
+        m = (s >= BOWL_FIT[0]) & (s <= BOWL_FIT[1])
+        r = list((th[m] - tg[m]) / LD.ROUND * 6)
+        r.append((th.max() - LD.ROUND) / LD.ROUND * 10)
+        w_ = np.exp((th - th.max()) / 0.3)            # the widest place's height, smooth (a soft arg-max)
+        r.append(20 * (float((hy * w_).sum() / w_.sum()) - BOWL_WIDEST_AT))
+        Pw, Cw = work
+        for Q, nd in ((Pw, F["left"]), (Pw, F["bot"]), (Cw, F["cl"]), (Cw, F["cb"])):
+            k = ratio_at(Q, nd) or 1
+            r.append(math.log(k) * 3)
+        # handles inside their boxes: a share of the quarter's reach over 0.92 or under 0.30 is penalised
+        for Q in (Pw, Cw):
+            for kind, idx in segs(Q):
+                if kind != "C":
+                    continue
+                m_ = _meet(Q, idx)
+                for nd, h in ((idx[0], idx[1]), (idx[3], idx[2])):
+                    if m_ is None:
+                        r.append(0.0)
+                        continue
+                    dm = math.hypot(m_[0] - Q[nd][0], m_[1] - Q[nd][1])
+                    dh = math.hypot(Q[h][0] - Q[nd][0], Q[h][1] - Q[nd][1])
+                    sh = dh / max(dm, 1e-6)
+                    r.append(10 * max(0.0, sh - 0.92) + 10 * max(0.0, 0.30 - sh))
+        # the top an arc from the join: the outer curve's and the counter's radius at the stem at most TOP_R x-heights
+        for Q, nd in ((Pw, F["top"]), (Cw, F["corner"])):
+            q_ = [j for k, j in segs(Q) if k == "C" and nd in (j[0], j[3])][0]
+            k0 = abs(end_k(xy(Q, q_), q_[3] == nd))
+            r.append(10 * max(0.0, math.log(1 / (TOP_R * xh) / max(k0, 1e-9))))
+        # the counter leaves the stem eased (R2), and no curve of the bowl has a flat place inside it
+        r.append(20 * max(0.0, ease_at(Cw, F["c_st"], 0) - EASE_AIM))
+        for Q, idx in [(Pw, j) for k, j in segs(Pw) if k == "C" and j[0] in run and j[3] in run] + \
+                      [(Cw, j) for k, j in segs(Cw) if k == "C"]:
+            r.append(5 * _valley(xy(Q, idx)))
+        r += list(0.03 * (x - x0) / scale)
+        # the bottom stroke at the two bottom extremes stays a stroke in the masters' reading: under bold.DIAG_THICK
+        # (a level pair that thick, found by the scan, is taken for a blob and dropped; H1b full-2: Bold a's bowl
+        # bottom lost its law, the join fell 21 units and a 8.9 curvature jump grew at the bottom node)
+        r.append(10 * max(0.0, (x[16] - Pw[F["bot"]][1]) - BOTTOM_MAX))
+        tn = _PARTS.true_neck_at(_glyph(work), jn[0], jn[1])   # and its true neck parts.NECK_BRANCH
+        r.append(1.0 * ((tn if tn is not None else 0) - _PARTS.NECK_BRANCH))
+        r += [JOIN_TURN * (x[0] - x0[0]), JOIN_TURN * (x[9] - x0[9])]   # the joins' directions at the stem: near the frame's
+        return np.array(r)
+    # the solve from the drawing and from ROUND_START's shares of the frame (the landscape has more than one
+    # valley: build/r091/H1b/tools/starts*.py); the lower cost is kept
+    sols = []
+    lens = (1, 3, 4, 6, 7, 8, 10, 13, 14, 17, 18, 19)          # handle lengths: at least 8 units
+    lb_ = np.array([8.0 if i in lens else -np.inf for i in range(len(x0))])
+    for st in (x0, _bowl_start(cs, F, x0)):
+        st = np.maximum(np.array(st, float), lb_ + 1e-6)
+        sols.append(least_squares(res, st, x_scale=scale, diff_step=1e-3, max_nfev=600, ftol=1e-10, xtol=1e-10,
+                                  gtol=1e-10, bounds=(lb_, np.full(len(x0), np.inf))))
+    sol = min(sols, key=lambda r: r.cost)
+    sol.x[8] = x0[8]
+    _bowl_set(cs, F, sol.x, uJ)
+    round_all(cs)
+    # one curvature across each smooth node after rounding: the free side's handle at the node solved again
+    for Q, nd in ((cs[0], F["left"]), (cs[0], F["bot"]), (cs[1], F["cl"]), (cs[1], F["cb"])):
+        qs = [j for k, j in segs(Q) if k == "C" and nd in (j[0], j[3])]
+        if len(qs) == 2 and (ratio_at(Q, nd) or 1) > 1.05:
+            T1 = [list(q) for q in Q]
+            solve_g2(T1, nd, qs[0], qs[1])
+            for q in T1:
+                q[0], q[1] = round(q[0]), round(q[1])
+            if (ratio_at(T1, nd) or 9) < (ratio_at(Q, nd) or 1):
+                Q[:] = T1
+    after = bowl_readings(cs, F)
+    faults = _E._faults("a", [[tuple(q) for q in R] for R in cs])[0]
+    put(g, cs)
+    if verbose:
+        return before, after, dict(base_faults), dict(faults), sol
+    return (f"a's bowl round: widest {before['widest']} at {before['at_height']} of the height > {after['widest']} at "
+            f"{after['at_height']}; jumps {after['jumps']}; faults {dict(base_faults)} > {dict(faults)}")
+
+
+# ------------------------------------------------------------------------------------------------ R4b: B's lower bowl
+
+# 0.91 (H1b, E9; owner on B: "not a big fan of this bottom part"). After R4/R5 the lower bowl's thickest place stood
+# at 0.45 of the bowl's height (to the waist): the side quarters' weight sat low, so the bowl sagged. The side nodes
+# (outer and counter together) rise and the four side quarters are solved so the thickest place stands at
+# B_LOWER_AT of the height (references 0.52 0.61 0.63; brief 0.50-0.55), the bottom stroke leaves its level run in
+# one even arc (outer quarter's squareness B_LOWER_SQUARE: the references' 0.72-0.73, the brief's ~0.70: lower, the
+# side extreme leaves R5's band on this wide box; its two handles one share of their box sides), the stroke
+# thinning monotonely from the side into the bottom hairline and into the waist, the widest kept at its drawing's
+# (CAP_ROUND), one curvature across each side node, each side's curvature in R5's band, each curve leaving its
+# straight at no more than EASE_AIM of its tightest, the waist quarter at R4's squareness.
+B_LOWER_AT = 0.53
+B_LOWER_SQUARE = 0.72
+B_INNER_BAND = (0.70, 0.76)     # the counter's side quarters (references 0.71-0.75)
+
+
+def _lower_bowl(cs):
+    """B's lower bowl: (outer contour index, its side node, the quarter below, the quarter above; counter contour
+    index, its side node, the quarter below, the quarter above)."""
+    P = cs[0]
+    sd = sorted(side_nodes(P, BOWL_STEM_X), key=lambda i: P[i][1])
+    if not sd:
+        return None
+    o = sd[0]
+    S = [j for k, j in segs(P) if k == "C"]
+    qo = [j for j in S if o in (j[0], j[3])]
+    o_dn = [j for j in qo if P[j[0] if j[3] == o else j[3]][1] < P[o][1]][0]
+    o_up = [j for j in qo if j != o_dn][0]
+    ci = min(range(1, len(cs)), key=lambda c: min(q[1] for q in cs[c]))
+    C = cs[ci]
+    sc = side_nodes(C, BOWL_STEM_X)
+    if len(sc) != 1:
+        return None
+    c = sc[0]
+    SC = [j for k, j in segs(C) if k == "C"]
+    qc = [j for j in SC if c in (j[0], j[3])]
+    c_dn = [j for j in qc if C[j[0] if j[3] == c else j[3]][1] < C[c][1]][0]
+    c_up = [j for j in qc if j != c_dn][0]
+    return dict(o=o, o_dn=o_dn, o_up=o_up, ci=ci, c=c, c_dn=c_dn, c_up=c_up)
+
+
+def _far(q, node):
+    return q[3] if q[0] == node else q[0]
+
+
+def _corner_of(P, q):
+    """A quarter's box corner (where its level and upright tangents meet)."""
+    i0, h1, h2, i3 = q
+    if level(P, i0, h1):
+        return (P[i3][0], P[i0][1])
+    return (P[i0][0], P[i3][1])
+
+
+def lower_readings(cs, Lb, exact=True):
+    import numpy as np
+    P, C = cs[0], cs[Lb["ci"]]
+    lo, wa = _far(Lb["o_dn"], Lb["o"]), _far(Lb["o_up"], Lb["o"])
+    n = len(P)
+    run = [lo]
+    while run[-1] != wa:
+        run.append((run[-1] + (1 if Lb["o_dn"][0] == lo else -1)) % n)
+    s, th, _hy = bowl_profile(cs, run, M=80)
+    E = np.array(_flatten_run(P, run, 30), float)
+    L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(E, axis=0).T))])
+    y = np.interp(s * L[-1], L, E[:, 1])
+    w_ = np.exp((th - th.max()) / 1.0)              # the widest place, smooth (a soft arg-max)
+    i = int(np.argmax(th))
+    up = all(th[k] <= th[k + 1] + 0.3 for k in range(0, i))
+    dn = all(th[k] >= th[k + 1] - 0.3 for k in range(i, len(th) - 1))
+    rd = (lambda v, n: round(v, n)) if exact else (lambda v, n: v)
+    return dict(widest=rd(float(th.max()), 1), at=rd(float((y * w_).sum() / w_.sum() / P[wa][1]), 3),
+                at_peak=round(float(y[i] / P[wa][1]), 3), mono=(up, dn),
+                sq_out=(round(quarter_square(P, Lb["o_dn"]), 3), round(square(P, Lb["o_up"], _corner_of(P, Lb["o_up"])), 3)),
+                sq_in=(round(quarter_square(C, Lb["c_dn"]), 3), round(quarter_square(C, Lb["c_up"]), 3)),
+                g2=(round(ratio_at(P, Lb["o"]) or 1, 3), round(ratio_at(C, Lb["c"]) or 1, 3)),
+                side=[rd(side_extreme_ratio(P, q, Lb["o"]), 3) for q in (Lb["o_dn"], Lb["o_up"])] +
+                     [rd(side_extreme_ratio(C, q, Lb["c"]), 3) for q in (Lb["c_dn"], Lb["c_up"])],
+                ease=(rd(ease_at(P, Lb["o_dn"], 0 if Lb["o_dn"][0] == lo else 3), 3),
+                      rd(ease_at(C, Lb["c_dn"], 0 if Lb["c_dn"][0] != Lb["c"] else 3), 3)),
+                nodes=(tuple(P[Lb["o"]][:2]), tuple(C[Lb["c"]][:2])), run=run)
+
+
+def _hvec(P, node, h):
+    d = (P[h][0] - P[node][0], P[h][1] - P[node][1])
+    L = math.hypot(*d)
+    return (d[0] / L, d[1] / L), L
+
+
+def lower_bowl(cs, verbose=False):
+    """R4b on B's drawing (cs changed in place). -> (before, after) readings, or None."""
+    import numpy as np
+    from scipy.optimize import least_squares
+    Lb = _lower_bowl(cs)
+    if Lb is None:
+        return None
+    before = lower_readings(cs, Lb)
+    P, C = cs[0], cs[Lb["ci"]]
+    o, c = Lb["o"], Lb["c"]
+    # the free handles: (contour, node, handle) with the node's own move (the side nodes rise and fall with theirs)
+    hs = []
+    for Q, q, node in ((P, Lb["o_dn"], o), (P, Lb["o_up"], o), (C, Lb["c_dn"], c), (C, Lb["c_up"], c)):
+        for nd in (q[0], q[3]):
+            h = q[1] if nd == q[0] else q[2]
+            u, L = _hvec(Q, nd, h)
+            hs.append((Q, nd, h, u, L))
+    x0 = np.array([P[o][1], C[c][1]] + [1.0] * len(hs))
+    scale = np.array([10, 10] + [0.1] * len(hs))
+    sq_up0 = (square(P, Lb["o_up"], _corner_of(P, Lb["o_up"])), quarter_square(C, Lb["c_up"]))
+    sq_in_dn0 = quarter_square(C, Lb["c_dn"])
+    wide0 = before["widest"]
+    lo = _far(Lb["o_dn"], o)
+    lo_c = _far(Lb["c_dn"], c)
+
+    def apply(x):
+        P[o][1], C[c][1] = x[0], x[1]
+        for (Q, nd, h, u, L), f in zip(hs, x[2:]):
+            Q[h][0], Q[h][1] = Q[nd][0] + u[0] * L * f, Q[nd][1] + u[1] * L * f
+
+    def res(x):
+        apply(x)
+        r = []
+        R = lower_readings(cs, Lb, exact=False)
+        r.append(20 * (R["at"] - B_LOWER_AT))
+        r.append(10 * (R["widest"] - wide0) / wide0)
+        r.append(30 * (quarter_square(P, Lb["o_dn"]) - B_LOWER_SQUARE))
+        sl, su = shares(P, Lb["o_dn"], 0 if level(P, Lb["o_dn"][0], Lb["o_dn"][1]) else 3)
+        r.append(5 * math.log(max(sl, 1e-3) / max(su, 1e-3)))     # one even arc: its two handles one share
+        r.append(10 * (square(P, Lb["o_up"], _corner_of(P, Lb["o_up"])) - max(sq_up0[0], WAIST_AIMS[0])))
+        for v in (quarter_square(C, Lb["c_dn"]), quarter_square(C, Lb["c_up"])):
+            r.append(10 * (max(0.0, v - B_INNER_BAND[1]) + max(0.0, B_INNER_BAND[0] - v)))
+        r.append(3 * math.log(ratio_at(P, o) or 1))
+        r.append(3 * math.log(ratio_at(C, c) or 1))
+        for v in R["side"]:
+            r.append(30 * (max(0.0, v - SIDE_BAND[1]) + max(0.0, SIDE_BAND[0] - v)))
+        for Q, nd, h, u, L in hs:                   # no handle past 0.95 of the way to its meeting point
+            q = [j for k, j in segs(Q) if k == "C" and h in j][0]
+            m_ = _meet(Q, q)
+            if m_ is not None:
+                dm = math.hypot(m_[0] - Q[nd][0], m_[1] - Q[nd][1])
+                dh = math.hypot(Q[h][0] - Q[nd][0], Q[h][1] - Q[nd][1])
+                r.append(30 * max(0.0, dh / max(dm, 1e-6) - 0.95))
+        r.append(20 * max(0.0, R["ease"][0] - EASE_AIM))
+        r.append(20 * max(0.0, R["ease"][1] - EASE_AIM))
+        for Q, q in ((P, Lb["o_dn"]), (P, Lb["o_up"]), (C, Lb["c_dn"]), (C, Lb["c_up"])):
+            r.append(5 * _valley(xy(Q, q)))
+        r += list(0.03 * (x - x0) / scale)
+        return np.array(r)
+    sol = least_squares(res, x0, x_scale=scale, diff_step=1e-3, max_nfev=400, ftol=1e-10, xtol=1e-10, gtol=1e-10)
+    apply(sol.x)
+    round_all(cs)
+    for Q, nd in ((P, o), (C, c)):                  # one curvature across the side node after rounding
+        qs = [j for k, j in segs(Q) if k == "C" and nd in (j[0], j[3])]
+        if (ratio_at(Q, nd) or 1) > 1.05:
+            T1 = [list(q) for q in Q]
+            solve_g2(T1, nd, qs[0], qs[1])
+            for q in T1:
+                q[0], q[1] = round(q[0]), round(q[1])
+            if (ratio_at(T1, nd) or 9) < (ratio_at(Q, nd) or 1):
+                Q[:] = T1
+    after = lower_readings(cs, Lb)
+    return (before, after, sol) if verbose else (before, after)
+
+
+# ------------------------------------------------------------------------------------------------ a part at another scale
+
+def carry_scaled(font, base, old, new, name, tol=8.0):
+    """`name` holds `base`'s contours scaled (and lightened: ª is a at charset.SUP_SCALE, CLEAN.lighten after): each
+    of its contours that is `base`'s old contour at one scale and offset (the median point within `tol` units, a
+    rotated start allowed)
+    takes the change at that scale: a moved point moves by the scaled move, a run of new points (a part whose nodes
+    changed in number) is the new run scaled, offset as the unchanged points either side were. -> note"""
+    import numpy as np
+    if name not in font:
+        return f"{name}: none"
+    G = pts(font[name])
+    done = []
+    for O, N in zip(old, new):
+        if O == N:
+            continue
+        for gi, Q in enumerate(G):
+            if len(Q) != len(O):
+                continue
+            for r in range(len(Q)):
+                R = Q[r:] + Q[:r]
+                if [q[2] for q in R] != [q[2] for q in O]:
+                    continue
+                A = np.array([q[:2] for q in O], float)
+                B = np.array([q[:2] for q in R], float)
+                Am, Bm = A.mean(0), B.mean(0)
+                sc = float(((A - Am) * (B - Bm)).sum() / ((A - Am) ** 2).sum())
+                off = Bm - sc * Am
+                if float(np.median(np.sqrt(((sc * A + off - B) ** 2).sum(1)))) > tol:
+                    continue
+                if [q[2] for q in O] == [q[2] for q in N]:
+                    R2 = [[q[0] + sc * (n[0] - o[0]), q[1] + sc * (n[1] - o[1]), q[2], q[3]] for q, o, n in zip(R, O, N)]
+                else:
+                    p = 0
+                    while O[p] == N[p]:
+                        p += 1
+                    k = 0
+                    while O[-1 - k] == N[-1 - k]:
+                        k += 1
+                    res_ = [np.array(R[i][:2]) - (sc * A[i] + off) for i in (p - 1, len(O) - k)]
+                    d = (res_[0] + res_[1]) / 2
+                    win = [[sc * n[0] + off[0] + d[0], sc * n[1] + off[1] + d[1], n[2], n[3]] for n in N[p:len(N) - k]]
+                    R2 = [list(q) for q in R[:p]] + win + [list(q) for q in R[len(O) - k:]]
+                G[gi] = R2[-r:] + R2[:-r] if r else R2       # the contour's own start again
+                done.append((gi, round(sc, 3)))
+                break
+            else:
+                continue
+            break
+    round_all(G)
+    put(font[name], G)
+    return f"{name}: {base}'s change at scale {done}"
