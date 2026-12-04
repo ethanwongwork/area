@@ -32,8 +32,28 @@
 
   /* Selected text takes the default ink, or the ink a ground with its own words names: an inverse surface (a Tooltip
      in light) sets `--area-selection-ink` to its words' ink, so its selected words never go dark on dark (plan B7.4). A
-     hook with a fallback, unset at the root, so every other ground keeps the default ink it restates. */
-  ::selection {
+     hook with a fallback, unset at the root, so every other ground keeps the default ink it restates.
+     Declared on the root and on every setting scope, the elements that restate the three tokens it reads (performance
+     pass, 2026-11-25); every other element inherits it, as highlights inherit from the parent's highlight (CSS Pseudo 4,
+     highlight inheritance), with the same colours. A `::selection` with var() on every element made each element that
+     declares a custom property copy all 3,000 tokens into its highlight style (0.3ms an element: two thirds of a click's
+     restyle). A stylesheet that restates one of the three on its own element adds that element here, or its own rule
+     (cohesion.test.mjs checks Area's). One `:where()` per selector, so each is filed under its attribute and costs a
+     plain element nothing. */
+  :where(:root)::selection, :where([data-area-theme])::selection, :where([data-area-neutral])::selection, :where([data-area-tint-hue])::selection, :where([data-area-tint-hue-dark])::selection,
+    :where([data-area-tint-light])::selection, :where([data-area-tint-dark])::selection, :where([data-area-ink-tint])::selection, :where([data-area-accent])::selection, :where([data-area-accent-strength])::selection,
+    :where([data-area-solid-light])::selection, :where([data-area-solid-dark])::selection, :where([data-area-label-tint])::selection, :where([data-area-status-colours])::selection, :where([data-area-tone-contrast])::selection,
+    :where([data-area-tone-tint])::selection, :where([data-area-series-lightness])::selection, :where([data-area-action])::selection, :where([data-area-selection])::selection, :where([data-area-ground-light])::selection,
+    :where([data-area-ground-dark])::selection, :where([data-area-layers-light])::selection, :where([data-area-layers-dark])::selection, :where([data-area-card-tone-light])::selection, :where([data-area-card-tone-dark])::selection,
+    :where([data-area-type])::selection, :where([data-area-regular-weight])::selection, :where([data-area-density])::selection, :where([data-area-radius])::selection, :where([data-area-surface])::selection,
+    :where([data-area-shadow-rest])::selection, :where([data-area-elevation])::selection, :where([data-area-stroke])::selection, :where([data-area-shadow-resting])::selection, :where([data-area-shadow-hover])::selection,
+    :where([data-area-shadow-field])::selection, :where([data-area-shadow-size])::selection, :where([data-area-shadow-softness])::selection, :where([data-area-shadow-light])::selection, :where([data-area-shadow-color])::selection,
+    :where([data-area-stroke-cards])::selection, :where([data-area-stroke-blocks])::selection, :where([data-area-stroke-callouts])::selection, :where([data-area-stroke-floating])::selection, :where([data-area-stroke-regions])::selection,
+    :where([data-area-stroke-dividers])::selection, :where([data-area-stroke-fields])::selection, :where([data-area-stroke-buttons])::selection, :where([data-area-stroke-options])::selection, :where([data-area-stroke-tracks])::selection,
+    :where([data-area-stroke-tags])::selection, :where([data-area-stroke-media])::selection, :where([data-area-focus-ring])::selection, :where([data-area-stroke-hover])::selection, :where([data-area-selected-stroke])::selection,
+    :where([data-area-selected-tint])::selection, :where([data-area-fill-hover])::selection, :where([data-area-fill-selected])::selection, :where([data-area-fill-pressed])::selection, :where([data-area-danger-hover])::selection,
+    :where([data-area-motion])::selection, :where([data-area-easing])::selection, :where([data-area-feedback])::selection, :where([data-area-ui])::selection, :where([data-area-contrast])::selection,
+    :where([data-area-colours])::selection {
     background-color: var(--area-selection-highlight);
     color: var(--area-selection-ink, var(--area-fg-default));
   }

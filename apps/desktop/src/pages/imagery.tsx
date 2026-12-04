@@ -211,7 +211,7 @@ export function ImageryPage() {
     <Workspace
       sidebar={<SidebarList>
         <SidebarTree label="Collections" count={total} current={folder?.id} onSelect={openFolder} all={false}
-          groups={[{ id: "groups", label: "Collections", items: folders.map(entry => ({ id: entry.id, label: entry.name, icon: <GridIcon />, trailing: <Count variant="soft" size="sm" count={byFolder.get(entry.id)?.length ?? 0} max={9999} /> })) }]} />
+          groups={[{ id: "groups", label: "Collections", items: folders.map(entry => ({ id: entry.id, label: entry.name, icon: <GridIcon />, trailing: <Count size="sm" count={byFolder.get(entry.id)?.length ?? 0} max={9999} /> })) }]} />
       </SidebarList>}
       canvasLead={opened ? <ViewLead>{viewer.lead}</ViewLead> : <div className="studio-canvas__lead">{trail}</div>}
       canvasTitle={opened ? nameOf(opened) : folder?.name ?? viewName}

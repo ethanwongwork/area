@@ -84,7 +84,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
     const node = modal.current;
     if (!node || typeof node.showModal !== "function") return;
     // Measured before showModal(): once the modal is open the page's overflow is hidden and its bar is gone.
-    const release = open ? lockPageScroll() : undefined;
+    const release = open ? lockPageScroll(node) : undefined;
     if (open && !node.open) { node.showModal(); focusInitial(node.firstElementChild as HTMLElement | null); }
     if (!open && node.open) node.close();
     return release;

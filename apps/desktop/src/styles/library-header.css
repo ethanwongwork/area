@@ -1,0 +1,23 @@
+/*
+ * The Library's header and tab bar (src/library/header.tsx, src/library/tabs.tsx; library-plan.md decisions 4 and 5).
+ */
+
+/* The header: the path from the start, the view's controls at the end. The path gives way first (it never wraps and
+   never pushes the controls off: its title is cut with an ellipsis, its middle already folded into a menu). */
+.el-head { display: flex; flex: 1; align-items: center; gap: var(--area-space-12); min-inline-size: 0; }
+.el-head__crumbs { flex: 1 1 auto; min-inline-size: 0; }
+.el-head__end { display: flex; flex: none; align-items: center; gap: var(--area-space-4); margin-inline-start: auto; }
+/* The title: its kind's icon, then its name, the gap a control's (gap-sm, as a small Button's icon and label). */
+.el-head__title { display: inline-flex; align-items: center; gap: var(--area-gap-sm); min-inline-size: 0; }
+.el-head__icon { display: inline-flex; flex: none; inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
+.el-head__icon > svg { inline-size: 100%; block-size: 100%; }
+.el-head__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The tab bar: the trough across the Canvas, then the plus after it, 4 apart as the header's controls. The bar keeps
+   its height: the trough is a row tall (28 at the app's 13 Compact), so the bar's sides give it the room a small
+   control has (canvas.css). */
+.el-tabs { display: flex; flex: 1 1 auto; align-items: center; gap: var(--area-space-4); min-inline-size: 0; }
+.el-tabs__nav { min-inline-size: 0; }
+.studio-canvas__bar:has(> .el-tabs) { padding-block: calc((var(--_studio-bar) - var(--area-ui-row)) / 2); }
+/* Full view leaves the bar out (Workspace canvasBar): the body takes the row the bar had, so it still fills and scrolls. */
+.studio-canvas:not(:has(> .studio-canvas__bar)) { grid-template-rows: auto minmax(0, 1fr); }

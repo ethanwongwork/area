@@ -147,8 +147,14 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     // A keyboard-opened context menu reports no pointer: anchor it to the focused element.
     const keyboard = event.clientX === 0 && event.clientY === 0 || event.nativeEvent.button === -1;
     const target = event.target as HTMLElement;
-    setPoint(keyboard ? anchorAt(target) : { x: event.clientX, y: event.clientY, keyboard });
-    onOpenChange?.(true);
+    const at = keyboard ? anchorAt(target) : { x: event.clientX, y: event.clientY, keyboard };
+    const show = () => { setPoint(at); onOpenChange?.(true); };
+    // Where the menu opens on the press (macOS), it waits for the release: the menu opens with its rounded corner at
+    // the pointer, so the release lands just outside it and the popover's light dismiss closed it at once (2026-11-25,
+    // the Library's tree). Where it opens on the release (Windows) or from the keyboard, it opens now.
+    if (!keyboard && event.nativeEvent.buttons) {
+      window.addEventListener("pointerup", () => setTimeout(show), { once: true, capture: true });
+    } else show();
   };
 
   // Shift+F10 and the Menu key open it from the keyboard on every platform (some browsers only

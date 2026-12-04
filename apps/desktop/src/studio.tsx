@@ -27,6 +27,10 @@ import { ThemePage } from "./pages/theme.tsx";
 import { ExamplesPage } from "./pages/examples.tsx";
 import { MaterialsPage } from "./pages/materials.tsx";
 import { FeedLabPage } from "./pages/feed-lab.tsx";
+import { ElementsLabPage } from "./pages/elements-lab.tsx";
+import { LibraryLabPage } from "./pages/library-lab.tsx";
+import { FramesLabPage } from "./pages/frames-lab.tsx";
+import { librarySelection } from "./library/panel.tsx";
 import { ChatLabPage } from "./pages/chat-lab.tsx";
 import { ImageryPage } from "./pages/imagery.tsx";
 import { TokensPage } from "./pages/tokens.tsx";
@@ -46,7 +50,7 @@ import { ChatComposer, ChatProvider, ChatTranscript, selectionLabel, useChat } f
 import { usePendingFiles } from "./chat/changes.tsx";
 import type { ChatPlace } from "./chat/store.ts";
 import { MATERIAL_BUNDLES, SETTING_GROUPS } from "@area/tokens/config";
-import { groupSlug, HOME_TAB, hrefOf, LIST_PAGES, parsePlace, resolve, restoreTabs, setProjects, setSystems, tabHolds, tabKind, type Place } from "./places.ts";
+import { groupSlug, HOME_TAB, hrefOf, LIST_PAGES, parsePlace, resolve, setProjects, setSystems, tabHolds, tabKind, type Place } from "./places.ts";
 import { AppNav, AppTabs, PageList } from "./app-nav.tsx";
 import { SearchEverything, type SearchFor } from "./search-palette.tsx";
 import { ThemesPage } from "./pages/themes.tsx";
@@ -244,7 +248,8 @@ const isMac = () => typeof document !== "undefined" && document.documentElement.
  *
  * Tabs work as a browser's (Phase 0, owner 2026-10-28): each open tab holds one thing (a system, the Library, a
  * lab) and keeps its own place, its Sidebar (the nav or the page's own list) and its history, which back and forward
- * (⌘[ and ⌘]) walk. The hash mirrors the current tab's place; the tabs and their places are saved and reopen at launch.
+ * (⌘[ and ⌘]) walk. The hash mirrors the current tab's place. Each launch starts blank, on Home alone (owner, 2026-11-30;
+ * until then the tabs saved at quit reopened).
  */
 interface OpenTab { id: string; place: Place; panel: "nav" | "page"; back: Place[]; forward: Place[] }
 interface Tabs { list: OpenTab[]; current: string }
@@ -253,8 +258,8 @@ interface Tabs { list: OpenTab[]; current: string }
 const homeTab = (): OpenTab => ({ id: HOME_TAB, place: { page: "home" }, panel: "nav", back: [], forward: [] });
 
 function openTabs(): Tabs {
-  const saved = restoreTabs(readStored("tabs", null), readStored("tab", null), groupOf);
-  const list: OpenTab[] = [homeTab(), ...saved.tabs.map(tab => ({ id: tab.id, place: parsePlace(tab.hash)!, panel: tab.panel, back: [], forward: [] }))];
+  const saved = { current: HOME_TAB };
+  const list: OpenTab[] = [homeTab()];
   // A link the app was opened with (electron --hash=, a reload) opens in the current tab; on Home, in a tab of its own.
   const launched = location.hash ? resolve(location.hash, groupOf) : null;
   if (launched?.page === "home") return { list, current: HOME_TAB };
@@ -280,6 +285,8 @@ function rememberPlace(place: Place) {
 
 /** How a place is opened: in the current tab (the default) or a new one, as a new step of its history or in place of it. */
 export interface NavigateOptions { newTab?: boolean; replace?: boolean; panel?: "nav" | "page" }
+/** A page's own history, which the app's Back and Forward step through first (StudioState.setPageHistory). */
+export interface PageHistory { canBack: boolean; canForward: boolean; step: (by: -1 | 1) => void }
 
 /** Light, Dark, or as the Mac is set (Settings › Appearance › Mode; the Canvas header's switch sets Light or Dark). */
 export type Mode = "system" | "light" | "dark";
@@ -398,6 +405,11 @@ interface StudioState {
   copyLink: () => void;
   /** Shows the Inspector if it is hidden (the Chat view's ⌘L). */
   showInspector: () => void;
+  /**
+   * A page with tabs of its own (Labs › Library) hands the app's Back and Forward its current tab's history: they step
+   * through it first, then through the app tab's. Null gives them back.
+   */
+  setPageHistory: (history: PageHistory | null) => void;
 }
 const StudioContext = createContext<StudioState | null>(null);
 export const useStudio = () => {
@@ -518,10 +530,12 @@ export function Studio() {
   const [previewAxes, setPreviewAxes] = useState<Partial<CanvasAxes>>({});
   const [previewedMaterial, setPreviewedMaterial] = useState<MaterialState | null>(null);
   const [searching, setSearching] = useState<SearchFor>(null);
+  const [pageHistory, setPageHistory] = useState<PageHistory | null>(null);
+  const pageHistoryRef = useRef(pageHistory);
+  pageHistoryRef.current = pageHistory;
 
-  // The tabs and each one's place are saved (replacing the old Titlebar's saved tab), and the hash shows the current place.
+  // The hash shows the current place (tabs are not saved: each launch starts blank).
   useEffect(() => {
-    writeStored("tabs", { tabs: tabs.list.filter(entry => entry.id !== HOME_TAB).map(entry => ({ id: entry.id, hash: hrefOf(entry.place), panel: entry.panel })), current: tab.id });
     const hash = hrefOf(place);
     if (location.hash !== hash) history.replaceState(null, "", hash);
   }, [tabs, tab.id, place]);
@@ -580,6 +594,12 @@ export function Studio() {
       : { ...open, place: to, forward: from.slice(0, -1), back: [...open.back, open.place], panel: samePage ? open.panel : LIST_PAGES.has(to.page) ? "page" : "nav" };
     return { ...current, list: current.list.map(entry => entry === open ? changed : entry) };
   }), []);
+  /** Back or forward through a page's own history while it has one (setPageHistory), else the tab's. */
+  const stepAny = useCallback((by: -1 | 1) => {
+    const own = pageHistoryRef.current;
+    if (own && (by < 0 ? own.canBack : own.canForward)) own.step(by);
+    else step(by);
+  }, [step]);
   const selectTab = useCallback((id: string) => setTabs(current => current.list.some(entry => entry.id === id) ? { ...current, current: id } : current), []);
   /** Tabs closed this session, newest last, with where each stood: ⌘⇧T reopens them in turn. */
   const closed = useRef<Array<{ tab: OpenTab; at: number }>>([]);
@@ -738,11 +758,11 @@ export function Studio() {
       // In Electron the app menu takes ⌘T, ⌘W, ⌘1–9 and ⌃Tab (runTabCommand); a browser keeps most of them for itself.
       if (key === "t" && !event.altKey) { event.preventDefault(); runTabCommand("new-tab"); }
       else if (key === "b") { event.preventDefault(); togglePanel(event.altKey ? "inspector" : "sidebar"); }
-      else if ((key === "[" || key === "]") && !event.altKey) { event.preventDefault(); step(key === "[" ? -1 : 1); }
+      else if ((key === "[" || key === "]") && !event.altKey) { event.preventDefault(); stepAny(key === "[" ? -1 : 1); }
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [step, runTabCommand]);
+  }, [stepAny, runTabCommand]);
 
   const togglePanel = (panel: "sidebar" | "inspector") => moveRegions(() => setPanels(current => {
     const next = { ...current, [panel]: !current[panel] };
@@ -898,6 +918,7 @@ export function Studio() {
     setInspectorView: view => { writeStored("inspectorView", view); setInspectorViewState(view); },
     togglePanel: panel => togglePanel(panel),
     copyLink: () => copyLinkRef.current(),
+    setPageHistory,
     showInspector: () => { if (!panels.inspector) moveRegions(() => setPanels(current => {
       if (current.inspector) return current;
       const next = { ...current, inspector: true };
@@ -921,7 +942,7 @@ export function Studio() {
       {/* A chat belongs to its place (owner, 2026-11-10): a project's and a system's tab each show their own, and a
           project's works in its folder once it has one. */}
       <ChatProvider place={chatPlace} folder={openProject?.folder} about={chatAbout}
-        selection={projectSelection(openProject, place) ?? selectionLabel(item)}>
+        selection={projectSelection(openProject, place) ?? (place.page === "library" ? librarySelection(item) : selectionLabel(item))}>
       <ChatShortcut />
       <div className="studio" data-panels={appLook.panels === "floating" ? "floating" : undefined}>
         {/* No bar across the window (owner, 2026-10-30, after Cursor: "the full sectioning of the ui into 3 distinct parts each
@@ -935,8 +956,8 @@ export function Studio() {
           sidebarToggle: <ChromeButton label={panels.sidebar ? "Hide sidebar" : "Show sidebar"} keys={["⌘", "B"]} shortcut="Meta+B"
             icon={panels.sidebar ? <PanelLeftFilledIcon /> : <PanelLeftIcon />} onClick={() => togglePanel("sidebar")} />,
           history: <>
-            <ChromeButton label="Back" keys={["⌘", "["]} shortcut="Meta+BracketLeft" icon={<ArrowLeftIcon />} disabled={!tab.back.length} onClick={() => step(-1)} />
-            <ChromeButton label="Forward" keys={["⌘", "]"]} shortcut="Meta+BracketRight" icon={<ArrowRightIcon />} disabled={!tab.forward.length} onClick={() => step(1)} />
+            <ChromeButton label="Back" keys={["⌘", "["]} shortcut="Meta+BracketLeft" icon={<ArrowLeftIcon />} disabled={!tab.back.length && !pageHistory?.canBack} onClick={() => stepAny(-1)} />
+            <ChromeButton label="Forward" keys={["⌘", "]"]} shortcut="Meta+BracketRight" icon={<ArrowRightIcon />} disabled={!tab.forward.length && !pageHistory?.canForward} onClick={() => stepAny(1)} />
           </>,
           search: <SearchEverything open={searching} onOpenChange={setSearching} />,
           tabs: <AppTabs tabs={tabs.list} current={tab.id} onSelect={selectTab} onClose={closeTab} onNew={() => setSearching("new")} />,
@@ -974,6 +995,9 @@ export function Studio() {
           place.page === "materials" ? <MaterialsPage /> :
           place.page === "tests" ? <ExamplesPage lab /> :
           place.page === "feed" ? <FeedLabPage /> :
+          place.page === "elements" ? <ElementsLabPage /> :
+          place.page === "library" ? <LibraryLabPage /> :
+          place.page === "frames" ? <FramesLabPage /> :
           place.page === "chat" ? <ChatLabPage /> :
           place.page === "references" ? <ImageryPage /> : <ColorPage />
         }</Fragment>
@@ -994,8 +1018,9 @@ export function Studio() {
  * regions are mounted and unmounted, so a CSS transition has nothing to ease). The app's motion decides: at Motion 0,
  * under the app's Reduce motion and under the Mac's, the change lands at once.
  */
-function moveRegions(change: () => void) {
-  const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+export function moveRegions(change: () => void) {
+  type Transition = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };
+  const doc = document as Document & { startViewTransition?: (update: () => void) => Transition };
   const canvas = document.querySelector(".studio-canvas");
   const style = canvas ? getComputedStyle(canvas) : null;
   const ms = style ? Number.parseFloat(style.getPropertyValue("--area-duration-moderate")) : 0;
@@ -1004,7 +1029,10 @@ function moveRegions(change: () => void) {
   const root = document.documentElement.style;
   root.setProperty("--_studio-region-ms", `${ms}ms`);
   root.setProperty("--_studio-region-ease", style.getPropertyValue("--area-ease-drawer").trim() || "ease-out");
-  doc.startViewTransition(() => flushSync(change));
+  // A transition skipped by the next one (a second toggle mid-move) rejects its promises with AbortError: expected, and
+  // never an error in the console (final pass, 2026-11-25).
+  const transition = doc.startViewTransition(() => flushSync(change));
+  for (const done of [transition?.ready, transition?.finished, transition?.updateCallbackDone]) done?.catch(() => {});
 }
 
 /** The Toaster's api, for handlers outside the tree under it (links in, Copy Link). */
@@ -1129,12 +1157,25 @@ export interface WorkspaceProps {
   inspectorFooter?: ReactNode;
   /** The Sidebar's own nav in place of the tab's (Settings' sections). */
   nav?: ReactNode;
+  /** The nav holds a list (Labs › Library's file tree), so the Sidebar takes a list's width floor as a page's list does. */
+  navList?: boolean;
+  /**
+   * The Canvas's header row in place of the open tabs, for a tab that keeps its own tabs in the bar under it (Labs ›
+   * Library, owner 2026-11-23: "a header and then a tab row below that where multiple different layers/design items can
+   * be opened"): the header names where it is and holds the view's controls; the bar under it holds what is open.
+   */
+  canvasHead?: ReactNode;
   /**
    * The Sidebar and the Inspector: shown as the person last left them (the default), or left out for a view that is its
    * own two panels (Setup, owner 2026-10-24: "dont need all these panels open ... a 2 panel view"). Leaving them out never
    * changes the saved panels, so the other tabs keep theirs.
    */
   panels?: boolean;
+  /**
+   * Whether the Canvas's bar (under its header: `canvasLead`, `canvasActions`) is drawn (the default). Labs › Library's
+   * Full view leaves it out with the tab bar it holds, so the element has the window.
+   */
+  canvasBar?: boolean;
   /** The Canvas's scrolling body (fitting tiles, scrolling a selection into view). */
   canvasRef?: Ref<HTMLDivElement>;
   /** Attributes the Canvas's body takes beyond the Inspector's settings: a tab's own preview (the Theme tab's mode). */
@@ -1190,15 +1231,16 @@ function keepSpecimenLinks(event: ReactMouseEvent<HTMLElement>) {
  * little under it. The Sidebar and Inspector inset their content by Panel's md inset (14, 18 at Comfortable), the Canvas
  * by its feed margin (src/styles/app.css).
  */
-export function Workspace({ sidebar, nav, lead, canvasLead, canvasTitle, canvasActions, canvas, inspector, inspectorFooter, canvasRef, canvasScope, canvasPicks = true, panels = true }: WorkspaceProps) {
+export function Workspace({ sidebar, nav, navList, canvasHead, lead, canvasLead, canvasTitle, canvasActions, canvas, inspector, inspectorFooter, canvasRef, canvasScope, canvasPicks = true, panels = true, canvasBar = true }: WorkspaceProps) {
   const studio = useStudio();
   const shell = useContext(ShellContext)!;
   const showSidebar = panels && studio.sidebar, showInspector = panels && studio.inspector && inspector !== undefined;
   // Floating panels (app-look.ts AppPanels): the Inspector is a floating Panel, not a docked one.
   const floating = studio.appLook.panels === "floating";
   // The panels take the app's own type and density (its chosen system's theme, src/app-look.ts).
-  // With a section's list the Sidebar is at least LIST_FLOOR wide (Settings' own nav keeps the Sidebar's width).
-  const sidebarWidth = usePanelWidth("sidebar", studio.chrome.canvas.type, studio.chrome.canvas.density, sidebar && !nav ? LIST_FLOOR : undefined);
+  // With a section's list the Sidebar is at least LIST_FLOOR wide (Settings' own nav keeps the Sidebar's width; a nav
+  // that holds a list, the Library's tree, takes the floor).
+  const sidebarWidth = usePanelWidth("sidebar", studio.chrome.canvas.type, studio.chrome.canvas.density, (sidebar && !nav) || navList ? LIST_FLOOR : undefined);
   const inspectorWidth = usePanelWidth("inspector", studio.chrome.canvas.type, studio.chrome.canvas.density);
   const chromeAttributes = useMemo(() => canvasAttributes(studio.chrome.canvas, studio.chrome.material), [studio.chrome]);
   // The body, its cards, titles and header are app UI, at the shipped defaults; only the specimens inside take the
@@ -1257,11 +1299,13 @@ export function Workspace({ sidebar, nav, lead, canvasLead, canvasTitle, canvasA
       ) : null}
       <main ref={main} className="studio-canvas" aria-label={canvasTitle}>
         <Titlebar variant="plain" size="sm" className="studio-head studio-head--canvas" windowControls={!lead && !showSidebar && shell.mac ? "macos" : undefined}
-          end={<>{shell.canvasEnd}{inspector !== undefined && !showInspector ? shell.inspectorToggle : null}</>}>
-          {!lead && !showSidebar ? <>{shell.sidebarToggle}{shell.search}{shell.history}</> : null}
-          {shell.tabs}
+          // A tab's own header (canvasHead) holds its controls and its panel's toggle itself; the app's References stays out of it.
+          end={canvasHead ? null : <>{shell.canvasEnd}{inspector !== undefined && !showInspector ? shell.inspectorToggle : null}</>}>
+          {/* With the panels left out (a Full view) the Sidebar's toggle would do nothing, so only search and history show. */}
+          {!lead && !showSidebar ? <>{panels ? shell.sidebarToggle : null}{shell.search}{shell.history}</> : null}
+          {canvasHead ?? shell.tabs}
         </Titlebar>
-        <header className="studio-canvas__bar">{canvasLead}{canvasActions}<PublishControls /></header>
+        {canvasBar ? <header className="studio-canvas__bar">{canvasLead}{canvasActions}<PublishControls /></header> : null}
         <div ref={canvasRef} className="studio-canvas__body" {...axes} onClick={keepSpecimenLinks}><SpecimenScopeContext.Provider value={specimens}><InheritedScaleContext.Provider value={bodyScale}><RegionBoundary name="This view" reset={hrefOf(studio.place)}>{canvas}</RegionBoundary></InheritedScaleContext.Provider></SpecimenScopeContext.Provider></div>
       </main>
       {showInspector ? (
@@ -1282,13 +1326,16 @@ export function Workspace({ sidebar, nav, lead, canvasLead, canvasTitle, canvasA
  * measured box). One view at a time, chosen by Nav pills in the Panel's bar (the Titlebar's tabs, Figma's filled pills;
  * Tabs keeps the underline, docs/specs/tabs.md), the bar on the line the Canvas header and the Sidebar's first row share.
  */
-export type InspectorView = "theme" | "design" | "code" | "chat";
+export type InspectorView = "theme" | "design" | "files" | "code" | "chat";
 export type InspectorViews = Partial<Record<Exclude<InspectorView, "chat">, ReactNode>>;
 /** Chat is the app's, not a tab's: every tab offers it, last (src/chat/chat.tsx; owner, 2026-10-18). */
 const INSPECTOR_VIEWS: ReadonlyArray<{ id: InspectorView; label: string }> = [
   // Theme, as the tab (owner, 2026-10-20; Language 2026-10-19 to 20): the tab and the Inspector use one word.
   { id: "theme", label: "Theme" },
   { id: "design", label: "Design" },
+  // Files, where what is chosen carries guidelines, research, data and code (Labs › Library, owner 2026-11-23: "each design
+  // visual can have documents, research, data, code, guidelines").
+  { id: "files", label: "Files" },
   { id: "code", label: "Code" },
   { id: "chat", label: "Chat" },
 ];
@@ -1435,8 +1482,8 @@ export function SidebarTree({ label, count, groups, current, reveal, onSelect, a
   const revealKey = (reveal ?? []).join("|");
   useEffect(() => { if (reveal?.length) setOpened(open => [...new Set([...open, ...reveal])]); }, [revealKey]);
   const items: TreeViewNode[] = [
-    ...(all ? [{ id: "all", label: "All", trailing: <Count variant="soft" size="sm" count={count} max={9999} /> }] : []),
-    ...groups.filter(group => group.items.length).map(group => ({ id: `group:${group.id}`, label: group.label, trailing: <Count variant="soft" size="sm" count={group.items.length} max={9999} />, children: group.items })),
+    ...(all ? [{ id: "all", label: "All", trailing: <Count size="sm" count={count} max={9999} /> }] : []),
+    ...groups.filter(group => group.items.length).map(group => ({ id: `group:${group.id}`, label: group.label, trailing: <Count size="sm" count={group.items.length} max={9999} />, children: group.items })),
   ];
   const now = current ?? (all ? "all" : undefined);
   const toggle = (id: string) => setOpened(open => open.includes(id) ? open.filter(entry => entry !== id) : [...open, id]);
@@ -1461,7 +1508,7 @@ export function SidebarAll({ count, current }: { count: number; current: boolean
   const { place, select } = useStudio();
   return (
     <NavGroup>
-      <NavItem href={hrefOf({ ...place, item: undefined })} current={current} onClick={event => { event.preventDefault(); select(""); }} trailing={<Count variant="soft" size="sm" count={count} max={9999} />}>All</NavItem>
+      <NavItem href={hrefOf({ ...place, item: undefined })} current={current} onClick={event => { event.preventDefault(); select(""); }} trailing={<Count size="sm" count={count} max={9999} />}>All</NavItem>
     </NavGroup>
   );
 }

@@ -354,3 +354,13 @@ Open questions: none new.
 ## System status step C, 2026-11-18 (shared sources)
 
 Dialog's and Drawer's 384 and 480 became one named pair, so one name is one width in both. Nothing moved.
+
+## Scroll lock mechanism, 2026-11-25 (performance round two)
+
+The page behind a modal (Dialog, Confirm dialog, Drawer, Command palette) still doesn't scroll, but the rule no longer reads
+the subtree: `lockPageScroll(dialog)` (packages/react/src/components/modal.ts) marks the root `data-area-modal` while any lock is
+held, and dialog.css, drawer.css and command-palette.css hide the overflow on `html[data-area-modal]`. The lock is counted, so a
+modal stacked on another keeps it until the last closes; it is released on unmount, on `open` turning false, and on the dialog's
+own `close` event (a controlled modal whose owner keeps `open`). The old `html:has(…:modal)` made Chromium restyle the root, and
+through its ~3,500 inherited custom properties every element, on every DOM insertion. A page using the CSS alone (no React) sets
+the attribute itself. Checked: behaviour suite modal (31 pass), dialog tests, cohesion "no :has() on the root".

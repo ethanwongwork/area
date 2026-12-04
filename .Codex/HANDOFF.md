@@ -1,6 +1,26 @@
 # Handoff
 
-## Current state (2026-11-19)
+## Current state (2026-11-29)
+- 2026-12-01 (uncommitted, worktree area-serif-c-9ea0ff): Design card gained `look="frame"` (a flat well, `controls` and
+  `controlsEnd` along its top, name and actions inside along its bottom) and `fill`. Labs › Frames (`#labs/frames`, every
+  family in a frame: variant dropdown, Light/Dark, Copy code / Status / Variant count). Library: Show › Frames; an opened
+  element is now a playground well (back, Preview / In context / Code, Full view, Copy link; the bar at its foot) that
+  grows from its card, an info card under it (description, properties table), and a change input at the Design panel's
+  foot that sends to Chat. Examples (a project beside Area, every kind) and Design card size="sm" (small frames); Show defaults to Frames; List view: plate, Kind, File chip, Variants chips. Localhost now on 4440 (browser only). Views (2026-12-01 reorganised): Grid (square frames, marks in quarter-size small frames named on hover, glyphs by code point), Waterfall (frames at content shape), Explorer (standalone, folders by cover), List; no More button, right-click menu; Show/Corners/Folders settings removed. Earlier: Grid in Frames: every element a square frame, caption below, controls on hover per kind (Framed), colours and pictures full frame, sets as collages with a scrim; folders take a cover (LibraryFolder.cover, square or 16:9) or the folder figure, centred like Finder. Launches start blank (no tabs restored). Old app archived in ~/Desktop/area-archive/app-2026-11-29.
+- **Library gallery from the containers page (same worktree, 2026-11-29, uncommitted).** The app now runs as a plain
+  localhost (`npm run preview -w @area/desktop -- --no-electron`, launch entry `desktop-browser`, port 4420). The gallery's
+  views are Waterfall, Grid, Row, Sheet (a set with no names) and List; the View menu adds Show (In containers /
+  Standalone, which replaced Plain), Corners (Rounded / Square) and Folders (Collage / Folder / Stack). Captions are one
+  row, a folder's count after its name, More under the frame. Asset card gained `mosaic="collage"` (spec updated, no demo
+  tile yet). Not reviewed by the owner; containers page artifact DMvzBCM46WWQHDqFM2DfyP is the reference.
+- **The Library, second pass (worktree `area-serif-c-9ea0ff`, branch `claude/area-ide-companion-layer-5d20c3`,
+  2026-11-25, uncommitted; the brief itself merged as PR #246).** Labs › Library is a file explorer for all of Area
+  (2,067 elements read from the app's sources): Home and Discover above a tree with colored kind icons, a header and a
+  tab trough (`selection="trough"` on Nav), a gallery in four views and three sizes, an element page with a live stage,
+  In context, Keep and Add to system. Count is plain for a count of things. The record, the decisions, the measured
+  performance and what is not done are in `docs/research/companion-layer-2026-11-22/library-plan.md` ("Result").
+  Open: clicks still take 80–250 ms to paint because every element inherits about 3,000 custom properties (the token
+  follow-up); the owner has not reviewed any of it.
 - **System status and plan step A (worktree `variable-serif-typeface-df1f42`, branch
   `claude/design-system-refinement-c3351f`, 2026-11-19, uncommitted).** `docs/research/system-status-2026-11-18/README.md`
   is the evaluation (status, the 62 settings and what fails when they move, components against the settings, what open

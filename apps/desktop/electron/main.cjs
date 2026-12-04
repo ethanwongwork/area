@@ -125,9 +125,22 @@ function createWindow() {
     });
   }
   if (dev && existsSync(dist)) {
-    let timer;
+    // The window reloads only when dev.mjs's done-marker (dist/.built, scripts/renderer.mjs markBuilt) changes: it is
+    // written last, after a build has written a whole, error-free bundle or a page or stylesheet copy has finished. Raw
+    // change events under dist/ fired mid-write and loaded a half-written app.js; a failed build (esbuild removes app.js)
+    // writes no marker, so the last good page stays. Every event in dist/ re-reads the marker (macOS may not name the
+    // file), and only new content reloads, so no finished build is missed and none reloads twice.
+    const marker = join(dist, ".built");
+    const read = () => { try { return readFileSync(marker, "utf8"); } catch { return null; } };
+    let seen = read(), timer;
     // Logged, so the dev terminal shows each reload (and a missing one is noticed).
-    watch(dist, () => { clearTimeout(timer); timer = setTimeout(() => { window.webContents.reloadIgnoringCache(); console.log(`[electron] reloaded ${new Date().toLocaleTimeString()}`); }, 120); });
+    watch(dist, () => {
+      const now = read();
+      if (now === null || now === seen) return;
+      seen = now;
+      clearTimeout(timer);
+      timer = setTimeout(() => { window.webContents.reloadIgnoringCache(); console.log(`[electron] reloaded ${new Date().toLocaleTimeString()}`); }, 50);
+    });
   }
   return window;
 }

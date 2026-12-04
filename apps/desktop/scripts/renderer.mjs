@@ -5,7 +5,7 @@
  * Demos name images relative to the page ("images/david-tee.jpg"): Electron loads it from file://, where
  * "/images" is the disk's root.
  */
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { demoFiles, extractSnippets } from "./snippets.mjs";
@@ -37,6 +37,20 @@ export function copyStatic() {
   copyFileSync(areaCss, join(dist, "area.css"));
   cpSync(images, join(dist, "images"), { recursive: true });
   copyFonts();
+}
+
+/**
+ * The development build's done-marker (2026-11-25): dev.mjs writes `dist/.built` last, once a build has finished writing a
+ * whole, error-free bundle (or a page or stylesheet copy has finished), and the Electron window (electron/main.cjs) reloads
+ * only when it changes. A reload on the raw change events under dist/ could load a half-written app.js (60 MB with its
+ * source map), and a failed build (esbuild removes app.js) left a blank window. Its content is a count, so every write
+ * differs from the last.
+ */
+export const BUILT_MARKER = ".built";
+let builds = 0;
+export function markBuilt() {
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(join(dist, BUILT_MARKER), `${Date.now()} ${++builds}\n`);
 }
 
 /** The typeface library's font files (src/content/typefaces/generated/files.json, scripts/typefaces.mjs) into dist/fonts,

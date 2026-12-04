@@ -24,6 +24,15 @@ test('a part under 50% holds 50% and is cropped on its focus', () => {
   assert.equal(centre.x, Math.round((240 - 280) / 2));
 });
 
+test('a part with the whole focus is never held: it shrinks to fit, uncropped', () => {
+  const wide = { width: 900, height: 40 };
+  const at = placeDesign('part', wide, { width: 240, height: 240 }, 'whole');
+  assert.equal(at.cropped, false);
+  assert.ok(at.scale < 0.5);
+  assert.ok(900 * at.scale <= 240 - 2 * at.margin + 1e-9);
+  assert.equal(at.x, Math.round((240 - 900 * at.scale) / 2));
+});
+
 test('a screen is always whole, in a twentieth margin', () => {
   const at = placeDesign('screen', { width: 1920, height: 1080 }, { width: 320, height: 180 });
   assert.equal(at.margin, 8);

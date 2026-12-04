@@ -38,7 +38,10 @@
         "--",
         "--no-electron"
       ],
-      "port": 4420
+      "port": 4420,
+      "env": {
+        "PORT": "4420"
+      }
     },
     {
       "name": "component-review",
@@ -68,6 +71,38 @@
       "port": 4421,
       "env": {
         "PORT": "4421"
+      }
+    },
+    {
+      "name": "desktop-browser-4440",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "-w",
+        "@area/desktop",
+        "--",
+        "--no-electron"
+      ],
+      "port": 4440,
+      "env": {
+        "PORT": "4440"
+      }
+    },
+    {
+      "name": "desktop-browser-4450",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "-w",
+        "@area/desktop",
+        "--",
+        "--no-electron"
+      ],
+      "port": 4450,
+      "env": {
+        "PORT": "4450"
       }
     }
   ]

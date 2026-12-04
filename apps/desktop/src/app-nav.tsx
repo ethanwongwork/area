@@ -72,7 +72,7 @@ export function placeLabel(place: Place): string {
   if (place.page === "settings" || place.page === "foundations") return "Themes";
   return ({ home: "Home", projects: "Projects", systems: "Systems", themes: "Themes", "theme-setup": "New theme", tokens: "Tokens", color: "Colors", typography: "Typography", icons: "Icons", illustrations: "Illustrations",
     spacing: "Spacing", shape: "Shape", elevation: "Elevation", motion: "Motion",
-    components: "Components", patterns: "Patterns", history: "Versions", references: "References", materials: "Materials", tests: "Tests", feed: "Feed", chat: "Chat",
+    components: "Components", patterns: "Patterns", history: "Versions", references: "References", materials: "Materials", tests: "Tests", feed: "Feed", chat: "Chat", elements: "Elements", frames: "Frames", library: "Library",
     project: "Overview", "project-page": "Page", exploration: "Exploration", versions: "Versions", preview: "Preview", files: "Files" } as Record<PageId, string>)[place.page];
 }
 /** What a page's list holds, for its head's name and its filter's placeholder. */
@@ -401,7 +401,7 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
           {children(`${key}/pages`, <>
             {capped(`${key}/pages`, project.pages, page => pageId === page.id, page => (
               <NavItem key={page.id} data-page={page.id} href={hrefOf(at({ page: "project-page", item: page.id }))} current={pageId === page.id} onClick={open(at({ page: "project-page", item: page.id }))}
-                trailing={page.layers.length ? <Count variant="soft" size="sm" count={page.layers.length} /> : undefined} revealActions
+                trailing={page.layers.length ? <Count size="sm" count={page.layers.length} /> : undefined} revealActions
                 actions={<Menu aria-label={`${page.name} actions`} align="start" trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<MoreHorizontalIcon />} aria-label={`${page.name} actions`} tabIndex={-1} />}>{pageMenu(project, page)}</Menu>}>
                 {page.name}
               </NavItem>
@@ -421,7 +421,7 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
             <NavItem href={hrefOf(at({ page: "project" }))} icon={<AddIcon />} onClick={event => { event.preventDefault(); newExploration(project); }}>New exploration</NavItem>
           </>)}
           <NavItem href={hrefOf(at({ page: "versions" }))} icon={<HistoryIcon />} current={place.page === "versions"} onClick={open(at({ page: "versions" }))}
-            trailing={project.versions.length ? <Count variant="soft" size="sm" count={project.versions.length} /> : undefined}>Versions</NavItem>
+            trailing={project.versions.length ? <Count size="sm" count={project.versions.length} /> : undefined}>Versions</NavItem>
           {list}
         </NavGroup>
         </ContextMenu>

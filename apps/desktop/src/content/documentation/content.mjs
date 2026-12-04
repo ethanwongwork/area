@@ -350,19 +350,21 @@ export default {
     practices: [
       ["Do", "Pass the design at its true size and let the card place it: never scale, pad or centre it yourself."],
       ["Do", "Pick the kind by what the design is: part for a control, a component, a pattern or a type line; screen for a window; phone for a phone; icon for an icon; color for a colour."],
-      ["Do", "Give a part that would be cropped its focus: top for a menu or a palette, start for a type line."],
+      ["Do", "Give a part that would be cropped its focus: top for a menu or a palette, start for a type line; whole where each design must be seen entire beside its siblings (an element's variants), so it shrinks to fit rather than crop."],
       ["Do", "Give a screen its true size with designWidth and designHeight (1920 × 1080), so it is laid out as it is used and shown whole."],
       ["Do", "Leave the detail to show the true size; pass a colour's value or a status in its place, or null for nothing."],
       ["Do", "Open the design in Full view from the card: the same ground grows to the viewer, with Full view's 48 margin."],
       ["Do", "Give a setting's option its scope on the whole card or on designProps, so the design is drawn under it."],
+      ["Do", "Set bare for a gallery's view without frames: the design stands alone on the page, always whole, with no edge, fill or lift; a colour keeps its paint."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
+      ["Don't", "Rely on the card's hover lift or selected edge when it is bare: there is no ground to show them, so the host shows hover and selection on its own slot (the Library's Plain view tints the slot)."],
       ["Don't", "Show a part past 100% in a gallery: the card never enlarges a design, and Full view zooms it."],
       ["Don't", "Set interactive without making the card a control: give it a role, a tab stop and aria-pressed yourself."],
     ],
     // Spec: Anatomy; source: DesignCard.tsx.
     parts: {
       root: "The card: the ground with its caption under it, 4 apart.",
-      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge, its lift on hover; it clips what runs past it.",
+      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge, its lift on hover; it clips what runs past it. With bare it draws nothing and clips nothing.",
       design: "The design's box at its true size, placed by its kind's rule as a transform, so it stays live DOM at every scale.",
       caption: "The row under the ground: the name's line 8 under it, on its edge, the detail, the controls at the end.",
       name: "The design's name, the item name every picture card shares: the UI text, strong, one line, then an ellipsis.",

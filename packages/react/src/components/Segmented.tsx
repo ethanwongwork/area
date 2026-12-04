@@ -83,6 +83,10 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
   // than jumping. Until it has measured (and in static markup) each option paints its own plate, as before.
   const track = useRef<HTMLDivElement | null>(null);
   const selectedValue = entry && entry.value === value ? entry.value : undefined;
+  // The options by value: a parent that passes a new array each render (`items={[...list]}`) keeps the same buttons, so
+  // the plate is measured and the observer made again only when the set of options changes, not on every render (each
+  // measure forced a layout inside the commit, once per Segmented on the page: performance pass, 2026-11-25).
+  const optionKey = options.map(option => option.value).join("\u0000");
   useLayoutEffect(() => {
     const host = track.current;
     if (!host) return;
@@ -102,7 +106,7 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
     observer?.observe(host);
     for (const button of buttons.current.values()) observer?.observe(button);
     return () => observer?.disconnect();
-  }, [selectedValue, options]);
+  }, [selectedValue, optionKey]);
   return (
     <div
       ref={node => { track.current = node; assignRef(ref, node); }}

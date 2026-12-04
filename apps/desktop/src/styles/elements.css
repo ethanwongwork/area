@@ -1,0 +1,164 @@
+/*
+ * The element kit's drawings (src/element-kit.tsx) and the card parts they share (the mosaic, the fact). The Library's
+ * own regions have one file each: library-sidebar.css, library-header.css, library-gallery.css, library-element.css and
+ * library-home.css (src/library/). Every drawing is laid out at its true size: the card places it (Design card's rule), so nothing
+ * here sizes to the card. Values come from Area's tokens; a drawing's own lengths are picks for the specimen, marked.
+ */
+
+/* --- Drawings ----------------------------------------------------------------------------------------------------- */
+
+/* A scale's steps in one row, each the same width, the row's ends rounded as a control. */
+.el-steps { display: flex; inline-size: 220px; block-size: 64px; overflow: clip; border-radius: var(--area-radius-10); } /* pick: a row 220 wide, whatever the count */
+.el-steps > span { flex: 1; }
+
+/* The spacing ramp: bars from 4 to 64, one under the other, as the Scale table draws them. */
+.el-bars { display: grid; gap: var(--area-space-6); justify-items: start; inline-size: 128px; } /* pick */
+.el-bars > span { block-size: var(--area-space-8); border-radius: var(--area-radius-2); background: var(--area-action-solid); }
+
+/* Corners and shadows: one box a step, side by side. */
+.el-shapes { display: flex; gap: var(--area-space-12); }
+.el-shapes > span { inline-size: 40px; block-size: 40px; border: 1.5px solid var(--area-fg-default); } /* pick: a 40 box, drawn as a line */
+/* A raised box is the page in light and a control's fill in dark, where a shadow alone does not show on the card. */
+/* A raised shape keeps the card edge under its shadow: on a card's own ground, a light shadow (or any shadow in dark) left
+   it unseen (final pass, 2026-11-25: Elevation's cards and mosaic cells drew blank). */
+.el-shapes--raised > span { border: var(--area-stroke-width, 1px) solid var(--area-edge-cards); border-radius: var(--area-radius-10); background: light-dark(var(--area-bg-page), var(--area-bg-control)); }
+
+/* Strokes: one rule a width, 160 long. */
+.el-strokes { display: grid; gap: var(--area-space-16); inline-size: 160px; } /* pick */
+.el-strokes > span { display: block; background: var(--area-fg-default); }
+
+.el-motion { display: block; inline-size: 96px; block-size: 96px; } /* pick: the curve at 1.5× the Motion page's 64 */
+.el-motion > svg { inline-size: 100%; block-size: 100%; }
+
+/* A grid's columns over a page: 240 wide, 16 margins, 8 gutters. */
+.el-grid { display: flex; gap: var(--area-space-8); box-sizing: border-box; inline-size: 240px; block-size: 140px; padding-inline: var(--area-space-16); border-radius: var(--area-radius-10); background: var(--area-bg-well, var(--area-bg-control)); } /* pick */
+.el-grid > span { flex: 1; background: color-mix(in oklab, var(--area-action-solid) 18%, transparent); }
+
+/* A material: a pane of glass over two colors. */
+.el-material { position: relative; display: block; inline-size: 200px; block-size: 140px; } /* pick */
+.el-material__blob { position: absolute; inset-block-start: 8px; inset-inline-start: 16px; inline-size: 88px; block-size: 88px; border-radius: 50%; background: var(--area-action-solid); }
+.el-material__blob--two { inset-block-start: 44px; inset-inline-start: 96px; background: var(--area-danger-solid); }
+.el-material__glass { position: absolute; inset: 32px 24px 16px; border: 1px solid color-mix(in oklab, var(--area-fg-default) 12%, transparent); border-radius: var(--area-radius-16); background: color-mix(in oklab, var(--area-bg-page) 55%, transparent); }
+
+/* Type: a face's two letters large, a style's words in its role, a ramp's names in theirs. */
+.el-typeface { font-size: 72px; line-height: 1; letter-spacing: -0.02em; } /* pick: the Typefaces page's card sample */
+.el-sample { white-space: nowrap; }
+.el-ramp { display: grid; gap: var(--area-space-4); white-space: nowrap; }
+.el-char { font-size: 32px; line-height: 1; } /* pick: a typeface's Glyphs tab at 32 */
+.el-char--large { font-size: 96px; }
+
+/* Area's lockup: the mark, then the name in Area's face, 8 apart (a control's icon gap at this size). */
+.el-logo { display: inline-flex; align-items: center; gap: var(--area-space-8); }
+.el-logo__word { font-size: 32px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; } /* pick: the mark's height */
+.el-app-icon { display: grid; place-items: center; inline-size: 96px; block-size: 96px; }
+
+/* A pattern of Area parts: a card at a form's width. */
+.el-pattern { inline-size: 280px; } /* pick */
+.el-pattern__actions { display: flex; justify-content: flex-end; gap: var(--area-space-8); }
+
+.el-chart { display: flex; align-items: flex-end; gap: var(--area-space-6); block-size: 96px; }
+.el-chart > span { inline-size: 20px; border-radius: var(--area-radius-4) var(--area-radius-4) 0 0; }
+
+/* A flow: its screens small, joined by a line. */
+.el-flow { display: flex; align-items: center; }
+.el-mini { inline-size: 112px; } /* pick: three steps and two joins in 384 */
+.el-flow__join { inline-size: 24px; block-size: 1px; background: var(--area-edge-control); }
+
+/* A slide, laid out at 1920 × 1080 as a screen. */
+.el-slide { display: grid; align-content: center; justify-items: start; gap: 24px; box-sizing: border-box; inline-size: 1920px; block-size: 1080px; padding: 160px; background: var(--area-bg-page); color: var(--area-fg-default); }
+.el-slide > h2 { margin: 0; font-size: 120px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
+.el-slide > p { margin: 0; font-size: 48px; color: var(--area-fg-muted); }
+
+/* An email at its 600 column, cropped from the top. */
+.el-email { display: grid; justify-items: start; gap: var(--area-space-16); box-sizing: border-box; inline-size: 360px; padding: var(--area-space-24); background: var(--area-bg-page); } /* pick: a phone's mail column */
+.el-email > h3 { margin: 0; font-size: var(--area-title-lg-size); line-height: var(--area-title-lg-leading); font-weight: 600; }
+.el-email > p { margin: 0; font-size: var(--area-text-base-size); line-height: var(--area-text-base-leading); color: var(--area-fg-muted); }
+.el-email .el-logo__word { font-size: 18px; }
+
+/* A business card at its 85 × 55 ratio. */
+.el-print { display: grid; align-content: end; gap: var(--area-space-2); box-sizing: border-box; inline-size: 256px; block-size: 160px; padding: var(--area-space-20); border-radius: var(--area-radius-6); background: var(--area-bg-page); box-shadow: var(--area-shadow-2); } /* pick: 85 × 55 at 3px a mm */
+.el-print > svg { position: absolute; }
+.el-print__name { font-weight: 600; }
+.el-print__role { color: var(--area-fg-muted); }
+
+/* A document's first page: its title and words at reading size, 320 wide. */
+.el-page { box-sizing: border-box; inline-size: 320px; padding: var(--area-space-24); border-radius: var(--area-radius-10); background: var(--area-bg-page); } /* pick: a page at a card's width */
+.el-page__title { margin: 0 0 var(--area-space-12); font-size: var(--area-title-md-size, 16px); line-height: var(--area-title-md-leading, 22px); font-weight: 600; }
+.el-page p, .el-page ul { margin: 0; font-size: var(--area-text-base-size); line-height: var(--area-text-base-leading); }
+.el-page ul { padding-inline-start: 1.2em; }
+.el-page p + p { margin-block-start: var(--area-space-8); } /* a document's paragraphs, a line's half apart */
+
+/* Words as keys and values: a definition list in two columns. */
+.el-copy { display: grid; gap: var(--area-space-8); inline-size: 240px; margin: 0; } /* pick */
+.el-copy > div { display: grid; grid-template-columns: 88px 1fr; gap: var(--area-space-12); } /* pick */
+.el-copy dt { color: var(--area-fg-muted); font-family: var(--area-font-mono); font-size: var(--area-text-sm-size); }
+.el-copy dd { margin: 0; }
+
+/* Data: a table's first rows. */
+.el-table { inline-size: 100%; border-collapse: collapse; font-size: var(--area-text-sm-size); font-variant-numeric: tabular-nums; } /* pick */
+.el-table th { text-align: start; color: var(--area-fg-muted); font-weight: 500; }
+.el-table th, .el-table td { padding-block: var(--area-space-6); border-block-end: 1px solid var(--area-edge-blocks, var(--area-edge-control)); }
+.el-pre { margin: 0; font-family: var(--area-font-mono); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* A mosaic cell's member (a folder's or a set's): centred on the cell, or painting it. */
+.el-mosaic-mark { display: grid; place-items: center; inline-size: 100%; block-size: 100%; overflow: clip; }
+.el-mosaic-mark.el-typeface { font-size: 64px; } /* the mosaic halves its members: 32 shown */
+.el-mosaic-paint { display: block; inline-size: 100%; block-size: 100%; }
+.el-mosaic-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.el-mosaic-screen { display: block; inline-size: 100%; block-size: 100%; }
+.el-placeholder { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
+
+/* The one fact after a card's name: muted, tabular, as the Design card's detail. */
+.el-fact { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* A group card's member that is itself a mark or a set (gallery.tsx MiniPicture): an icon at a third of its cell; a
+   set's first four, two by two, each mark centred. */
+.el-mosaic-mark--cell > svg, .el-mosaic-mark--cell > .el-char { inline-size: 36%; block-size: auto; font-size: 48px; } /* pick: the mark a third of the cell, as a sheet's */
+.el-mosaic-mark--set { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); padding: 12%; box-sizing: border-box; }
+.el-mosaic-mark--set > span { display: grid; place-items: center; min-inline-size: 0; min-block-size: 0; overflow: clip; }
+.el-mosaic-mark--set svg { inline-size: 50%; block-size: auto; }
+.el-mosaic-mark--set img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: var(--area-radius-small); }
+
+/*
+ * One element alone, no card (element-kit.tsx ElementFigure): the Library's Plain view and a list row's picture. It
+ * fills the box its host gives it (library-gallery.css `.lib-plain__shape`, `.lib-thumb`).
+ */
+.el-figure { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; overflow: clip; }
+/* A colour as a swatch: a circle with the swatch ring, so a white or a near-ground colour keeps its edge. */
+.el-figure--paint { aspect-ratio: 1; block-size: auto; border-radius: var(--area-radius-full); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring); }
+/* A picture as the picture, a small corner and the media edge. */
+.el-figure--image > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: var(--area-radius-small); outline: var(--area-stroke-width) solid var(--area-edge-media); outline-offset: calc(-1 * var(--area-stroke-width)); }
+.el-figure__play { position: absolute; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: var(--area-radius-full); background: color-mix(in oklab, black 55%, transparent); color: white; } /* pick: a video's play mark, over any picture */
+/* A set: its first four two by two, each on a small plate. */
+.el-figure--group { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8%; aspect-ratio: 1; block-size: auto; }
+.el-figure--group > span { display: grid; place-items: center; min-inline-size: 0; min-block-size: 0; overflow: clip; aspect-ratio: 1; border-radius: var(--area-radius-small); background: var(--area-bg-well, var(--area-bg-control)); }
+.el-figure--group > span > img, .el-figure--group > span > .el-mosaic-image { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.el-figure--group svg { inline-size: 50%; block-size: auto; }
+/* A mark: the large glyph scaled to the box. */
+.el-figure--mark > svg { inline-size: 100%; block-size: auto; }
+.el-figure--mark > .el-char { font-size: 30cqi; } /* the slot is a size container */
+/* A drawing (Design card, bare) fills its box. */
+.el-figure-card, .lib-plain__figure > .studio-design-card, .lib-thumb__figure > .studio-design-card { inline-size: 100%; }
+/* A page on the page: it carries its own edge and a resting shadow, since no card holds it (Plain). */
+.lib-plain .el-page, .lib-thumb .el-page { box-shadow: 0 0 0 var(--area-stroke-width) var(--area-edge-cards), var(--area-shadow-2); }
+
+/* One space: two blocks with the space between them marked at its true width (area-drawings.tsx, spacing). */
+.el-gap { display: flex; align-items: stretch; block-size: 64px; } /* pick: a control's height and a half */
+.el-gap > span:not(.el-gap__space) { inline-size: 48px; border-radius: var(--area-radius-small); background: var(--area-bg-control); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); }
+.el-gap__space { background: color-mix(in oklab, var(--area-action-solid) 24%, transparent); }
+.el-figure--group > span > .el-mosaic-paint { inline-size: 100%; block-size: 100%; }
+
+/* A mosaic cell's member that fills it (gallery.tsx MosaicCell): a figure that fits itself, a drawing placed whole (Design
+   card, bare) in the cell's box, a set's member centred. The cell lays these out at twice its size and shows them at half
+   (asset-card.css `__thumb`), so a mark at 48 reads at 24. */
+.el-mosaic-fill, .el-mosaic-figure { display: grid; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; }
+.el-mosaic-figure > .studio-design-card { inline-size: 100%; align-self: center; }
+.el-mosaic-member { display: grid; place-items: center; inline-size: 100%; block-size: 100%; overflow: clip; }
+.el-mosaic-member > .el-mosaic-image { inline-size: 100%; block-size: 100%; }
+
+/* A motion played on its page (element-kit.tsx MotionDemo): the curve over a track a mark travels on, out and back, each
+   move the motion's own time and easing, a held beat at each end. Still under reduced motion (the script never starts). */
+.el-motion-demo { display: grid; justify-items: center; gap: var(--area-space-24); }
+.el-motion-demo__track { position: relative; inline-size: 240px; block-size: var(--area-space-16); border-radius: var(--area-radius-full); background: var(--area-bg-control); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); } /* pick: a track the curve's width and a half */
+.el-motion-demo__mark { position: absolute; inset-block: 2px; inset-inline-start: 2px; aspect-ratio: 1; border-radius: var(--area-radius-full); background: var(--area-action-solid); transition: transform var(--_time) var(--_ease); }
+.el-motion-demo__mark[data-out] { transform: translateX(calc(240px - 16px)); } /* the track less the mark and its 2 + 2 inset */

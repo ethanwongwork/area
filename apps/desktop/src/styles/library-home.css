@@ -1,0 +1,45 @@
+/*
+ * Home and Discover (src/library/home.tsx, src/library/discover.tsx): the Library's feeds. The cards are the element
+ * kit's (elements.css); this file places them and their actions.
+ */
+
+/* A card's box: its drawing waits until it nears the view (in-view.tsx), and once drawn the browser skips its layout and
+   paint while it is far away. The 12 of padding, taken back by the margin, is room for the card's lift shadow and focus
+   ring, which paint containment would otherwise clip. */
+.lib-feed__card { position: relative; content-visibility: auto; contain-intrinsic-size: auto 280px; padding: 12px; margin: -12px; } /* pick: 280 a medium card and its caption; 12 its lift's reach */
+.lib-feed__hit { display: grid; }
+.lib-feed__placeholder { aspect-ratio: 1; margin-block-end: 36px; } /* pick: the caption's two lines */
+.lib-feed__placeholder[data-wide] { aspect-ratio: 16 / 9; }
+
+/* A card's actions sit in its frame's top end corner, the frame's inset (16 less the card's 12 of reach) from its edges.
+   They show while the card is hovered or holds focus, and stay while their menu is open; an added card keeps its
+   Added button. Opacity only: a hover never renders. */
+.lib-feed__actions {
+  position: absolute;
+  inset-block-start: calc(12px + var(--area-space-8)); /* pick: the card's reach, then 8 in */
+  inset-inline-end: calc(12px + var(--area-space-8));
+  display: flex;
+  gap: var(--area-space-4);
+  opacity: 0;
+  transition: opacity var(--area-duration-fast) var(--area-ease-effects);
+}
+.lib-feed__card:hover > .lib-feed__actions,
+.lib-feed__card:focus-within > .lib-feed__actions,
+.lib-card:hover > .lib-feed__actions,
+.lib-card:focus-within > .lib-feed__actions,
+.lib-feed__actions[data-open-menu],
+.lib-feed__actions[data-added] { opacity: 1; }
+@media (hover: none) { .lib-feed__actions { opacity: 1; } }
+
+/* Discover: one continuous feed of offset columns, each card at its kind's shape, laid out as the Gallery's Flow view
+   (library-gallery.css `.lib-flow`, gallery.tsx `placeFlow`). */
+.lib-feed .lib-feed__actions { z-index: 2; }
+
+/* An empty section's one sentence: the feed's copy, muted. */
+.lib-feed__empty {
+  margin: 0;
+  padding-inline: var(--_text-inset);
+  color: var(--area-fg-muted);
+  font-size: var(--area-text-base-size);
+  line-height: var(--area-text-base-leading);
+}

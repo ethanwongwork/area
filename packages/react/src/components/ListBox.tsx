@@ -129,14 +129,17 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
 
   // The Tab stop: the option last focused while it is still here, else the selected one, else the first.
   // Before the box is in the DOM (the server's render, the first one) the chosen value is trusted.
-  const present = (candidate: string | null | undefined) =>
-    candidate != null && (box.current == null || optionsOf(box.current).some(option => option.dataset.value === candidate));
+  // The options are read once a render, not once a question: each read measures every option (getClientRects), and the
+  // DOM cannot change while React renders (performance pass, 2026-11-25).
+  const listed = box.current == null ? null : new Set(optionsOf(box.current).map(option => option.dataset.value));
+  const present = (candidate: string | null | undefined) => candidate != null && (listed == null || listed.has(candidate));
   useLayoutEffect(() => {
     const node = box.current;
     if (!node) return;
-    const next = optionsOf(node)[0]?.dataset.value;
+    const options = optionsOf(node);
+    const next = options[0]?.dataset.value;
     if (next !== first) setFirst(next);
-    if (focusValue !== undefined && !present(focusValue)) setFocusValue(undefined);
+    if (focusValue !== undefined && !options.some(option => option.dataset.value === focusValue)) setFocusValue(undefined);
   });
   const tabValue = present(focusValue) ? focusValue : present(value) ? value ?? undefined : first;
 

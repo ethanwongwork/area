@@ -182,6 +182,11 @@
 .sc-glass { position: absolute; color: #fff; -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); }
 .sc-glass--bar { border-radius: 0 calc(110px / var(--z)) 0 0; background: linear-gradient(90deg, rgb(148 146 140 / 0.88), rgb(118 114 106 / 0.86) 55%, rgb(88 84 76 / 0.86)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22); }
 .sc-glass--bar .area-button:not(.sc-glass__on) { --area-bg-component: rgb(255 255 255 / 0.1); --area-edge-control: transparent; --area-fg-default: #fff; }
+/* .sc-gold restates --area-fg-default, which selected text reads, so it declares selected text's colours again, as
+   base.css does on every setting scope (selected text inherits its parent's highlight otherwise; cohesion.test.mjs,
+   "selected text is declared…"). The glass bar's buttons restate it too, but a button's text is never selectable
+   (button.css, user-select: none). */
+.sc-gold::selection { background-color: var(--area-selection-highlight); color: var(--area-selection-ink, var(--area-fg-default)); }
 .sc-glass__on { --area-neutral-solid: #fff; --area-fg-on-neutral: #000; }
 .sc-glass--menu { display: grid; grid-template-rows: calc(220px / var(--z)) 1px repeat(4, calc(178px / var(--z))); align-content: start; padding-block-start: 0; border-radius: calc(72px / var(--z)); background: rgb(205 212 222 / 0.42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), 0 calc(20px / var(--z)) calc(60px / var(--z)) rgb(0 0 0 / 0.3); }
 .sc-glass__icons { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; padding-inline: calc(30px / var(--z)); }

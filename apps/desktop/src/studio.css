@@ -26,6 +26,13 @@
 @import url("styles/choice-figures.css") layer(studio);
 @import url("styles/imagery.css") layer(studio);
 @import url("styles/feed.css") layer(studio);
+@import url("styles/elements.css") layer(studio);
+@import url("styles/library-sidebar.css") layer(studio);
+@import url("styles/library-header.css") layer(studio);
+@import url("styles/library-gallery.css") layer(studio);
+@import url("styles/frames.css") layer(studio);
+@import url("styles/library-element.css") layer(studio);
+@import url("styles/library-home.css") layer(studio);
 @import url("styles/data.css") layer(studio);
 @import url("styles/foundation.css") layer(studio);
 @import url("styles/chat.css") layer(studio);

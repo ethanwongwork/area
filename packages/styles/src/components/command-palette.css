@@ -24,7 +24,7 @@
   }
   .area-command-palette__modal::backdrop { background: var(--area-scrim); /* Dialog's scrim */ }
   /* The page behind doesn't scroll while it is open, as Dialog's (plan C5.3; the gutter is kept in modal.ts). */
-  html:has(.area-command-palette__modal:modal) { overflow: hidden; }
+  html[data-area-modal] { overflow: hidden; } /* modal.ts marks the root while a modal is open: a root `:has(…:modal)` restyled the whole page on every DOM insertion */
   /* Enter and exit are Dialog's, from its rule (dialog.css, `:is(.area-dialog__modal, .area-command-palette__modal)`;
      docs/MOTION.md, "Dialog, command palette, confirm dialog"): the fade and the overlay scale from the centre, moderate
      in and base out. */

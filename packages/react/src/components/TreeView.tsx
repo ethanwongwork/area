@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, memo, useEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { treeViewVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -86,48 +86,6 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
   const root = useRef<HTMLDivElement | null>(null);
   const typeahead = useRef("");
   const typeaheadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Sticky branches: the ancestors of the first row under the pin line whose own rows have scrolled above it.
-  const [pinned, setPinned] = useState<string[]>([]);
-  useEffect(() => {
-    const tree = root.current;
-    if (!stickyBranches || !tree) { setPinned([]); return; }
-    let scroller: HTMLElement | null = tree.parentElement;
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
-    const target: HTMLElement | Window = scroller ?? window;
-    const parentOf = new Map(visible.map(row => [row.node.id, row.parentId]));
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const pin = tree.querySelector<HTMLElement>(":scope > .area-tree-view__pinned");
-      const rows = [...tree.querySelectorAll<HTMLElement>(':scope > [role="treeitem"]')];
-      if (!pin || !rows.length) return;
-      const line = pin.getBoundingClientRect().top;
-      const pitch = rows[1] ? rows[1].getBoundingClientRect().top - rows[0]!.getBoundingClientRect().top : rows[0]!.offsetHeight;
-      const top = (id: string) => rows.find(row => row.dataset.treeId === id)?.getBoundingClientRect().top ?? Infinity;
-      let chain: string[] = [];
-      // Twice: the pinned rows cover the first rows under the line, so the row they hold is further down.
-      for (let pass = 0; pass < 2; pass++) {
-        const under = rows.find(row => row.getBoundingClientRect().bottom > line + chain.length * pitch + 1)?.dataset.treeId;
-        const ancestors: string[] = [];
-        for (let parent = under ? parentOf.get(under) : undefined; parent; parent = parentOf.get(parent)) ancestors.unshift(parent);
-        chain = ancestors.filter(id => top(id) < line);
-      }
-      setPinned(current => current.join("|") === chain.join("|") ? current : chain);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    measure();
-    target.addEventListener("scroll", schedule, { passive: true });
-    return () => { target.removeEventListener("scroll", schedule); if (frame) cancelAnimationFrame(frame); };
-  }, [stickyBranches, visible]);
-  const scrollTo = (id: string) => {
-    const tree = root.current;
-    const row = tree?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`);
-    const pin = tree?.querySelector<HTMLElement>(":scope > .area-tree-view__pinned");
-    let scroller: HTMLElement | null = tree?.parentElement ?? null;
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
-    if (row && pin && scroller) scroller.scrollTop += row.getBoundingClientRect().top - pin.getBoundingClientRect().top;
-    focusItem(id);
-  };
   const activeId = visible.some(row => row.node.id === focused && !row.node.disabled) ? focused :
     visible.find(row => row.node.id === currentId && !row.node.disabled)?.node.id ??
     visible.find(row => !row.node.disabled)?.node.id;
@@ -153,6 +111,17 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
       onActivate?.(id);
     }
   };
+  // Rows are memoised and take one stable object whose methods call the latest closures, so a change re-renders only
+  // the rows whose own state changed: a focus moves two rows, a page change two, a branch opening its new rows
+  // (2026-11-25: every visible row re-rendered on each, 40+ ms with a large folder open).
+  const latest = useRef({ activate, setExpansion, focusItem, setFocused });
+  latest.current = { activate, setExpansion, focusItem, setFocused };
+  const [api] = useState<RowApi>(() => ({
+    activate: (id, event) => latest.current.activate(id, event),
+    toggle: (id, open, event) => latest.current.setExpansion(id, open, event),
+    focusItem: id => latest.current.focusItem(id),
+    focused: id => latest.current.setFocused(id),
+  }));
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const eventId = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')?.dataset.treeId ?? activeId;
@@ -196,42 +165,121 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     event.preventDefault();
     if (next) focusItem(next);
   };
-  const byId = new Map(visible.map(row => [row.node.id, row]));
   return <div {...rest} ref={element => { root.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} role="tree" className={treeViewVariants({ selectionMode, size, guides }, className)} onKeyDown={handleKeyDown}>
-    {/* The pinned branches are copies for the eye: the rows themselves stay in the tree, and a click scrolls to one. */}
-    {stickyBranches ? <div className="area-tree-view__pinned" aria-hidden="true">
-      {pinned.map(id => byId.get(id)).filter(Boolean).map(row => (
-        <div key={row!.node.id} className="area-tree-view__pin" style={{ "--_tree-depth": row!.depth - 1 } as React.CSSProperties} onClick={() => scrollTo(row!.node.id)}>
-          <span className="area-tree-view__chevron"><Glyph name="chevron-down" size={size === "sm" ? 12 : 16} /></span>
-          {row!.node.icon && <span className="area-tree-view__icon">{row!.node.icon}</span>}
-          <span className="area-tree-view__label">{row!.node.label}</span>
-          {row!.node.trailing && <span className="area-tree-view__trailing">{row!.node.trailing}</span>}
-        </div>
-      ))}
-    </div> : null}
-    {visible.map(({ node, depth, position, count }) => {
-      const branch = Boolean(node.children?.length);
-      const open = expanded.has(node.id);
-      return <div key={node.id} role="treeitem" data-tree-id={node.id} data-disabled={node.disabled ? "" : undefined}
-        aria-level={depth} aria-posinset={position} aria-setsize={count} aria-expanded={branch ? open : undefined}
-        aria-selected={selectionMode === "navigation" ? selected.has(node.id) : undefined}
-        aria-checked={selectionMode === "checkbox" ? selected.has(node.id) : undefined}
-        aria-current={currentId === node.id ? "page" : undefined}
-        aria-disabled={node.disabled || undefined} tabIndex={node.id === activeId ? 0 : -1}
-        style={{ "--_tree-depth": depth - 1 } as React.CSSProperties}
-        onFocus={() => setFocused(node.id)} onClick={event => { if (!node.disabled) { focusItem(node.id); activate(node.id, event); } }}>
-        <span className="area-tree-view__chevron" aria-hidden="true" onClick={event => { if (!branch || node.disabled) return; event.stopPropagation(); setExpansion(node.id, !open, event); focusItem(node.id); }}>
-          {branch && <Glyph name="chevron-down" size={size === "sm" ? 12 : 16} />}
-        </span>
-        {/* The mark is always drawn and shown by aria-checked, so it can fade both ways (MOTION.md). */}
-        {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true"><Glyph name="check-inset" /></span>}
-        {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
-        <span className="area-tree-view__label">{node.label}</span>
-        {node.trailing && <span className="area-tree-view__trailing">{node.trailing}</span>}
-        {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only">Unseen</span></span>}
-        {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only">{CHANGE_MARK[status].word}</span></span>; })()}
-        {node.actions && <span className="area-tree-view__actions" onClick={event => event.stopPropagation()}>{node.actions}</span>}
-      </div>;
-    })}
+    {stickyBranches ? <PinnedBranches visible={visible} size={size} api={api} /> : null}
+    {visible.map(({ node, depth, position, count }) => (
+      <TreeRow key={node.id} node={node} depth={depth} position={position} count={count} api={api} size={size} selectionMode={selectionMode}
+        open={expanded.has(node.id)} selected={selected.has(node.id)} current={currentId === node.id} tabStop={node.id === activeId} />
+    ))}
+  </div>;
+});
+
+interface RowApi {
+  activate: (id: string, event: SyntheticEvent) => void;
+  toggle: (id: string, open: boolean, event: SyntheticEvent) => void;
+  focusItem: (id: string) => void;
+  focused: (id: string) => void;
+}
+interface TreeRowProps {
+  node: TreeViewNode; depth: number; position: number; count: number; api: RowApi;
+  size: TreeViewProps["size"]; selectionMode: NonNullable<TreeViewProps["selectionMode"]>;
+  open: boolean; selected: boolean; current: boolean; tabStop: boolean;
+}
+/** One row. Memoised: it renders again only when its node or its own state changes. */
+const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size, selectionMode, open, selected, current, tabStop }: TreeRowProps) {
+  const branch = Boolean(node.children?.length);
+  return <div role="treeitem" data-tree-id={node.id} data-disabled={node.disabled ? "" : undefined}
+    aria-level={depth} aria-posinset={position} aria-setsize={count} aria-expanded={branch ? open : undefined}
+    aria-selected={selectionMode === "navigation" ? selected : undefined}
+    aria-checked={selectionMode === "checkbox" ? selected : undefined}
+    aria-current={current ? "page" : undefined}
+    aria-disabled={node.disabled || undefined} tabIndex={tabStop ? 0 : -1}
+    style={{ "--_tree-depth": depth - 1 } as React.CSSProperties}
+    onFocus={() => api.focused(node.id)} onClick={event => { if (!node.disabled) { api.focusItem(node.id); api.activate(node.id, event); } }}>
+    <span className="area-tree-view__chevron" aria-hidden="true" onClick={event => { if (!branch || node.disabled) return; event.stopPropagation(); api.toggle(node.id, !open, event); api.focusItem(node.id); }}>
+      {branch && <Glyph name="chevron-down" size={size === "sm" ? 12 : 16} />}
+    </span>
+    {/* The mark is always drawn and shown by aria-checked, so it can fade both ways (MOTION.md). */}
+    {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true"><Glyph name="check-inset" /></span>}
+    {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
+    <span className="area-tree-view__label">{node.label}</span>
+    {node.trailing && <span className="area-tree-view__trailing">{node.trailing}</span>}
+    {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only">Unseen</span></span>}
+    {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only">{CHANGE_MARK[status].word}</span></span>; })()}
+    {node.actions && <span className="area-tree-view__actions" onClick={event => event.stopPropagation()}>{node.actions}</span>}
+  </div>;
+});
+
+/**
+ * Sticky branches: the ancestors of the first row under the pin line whose own rows have scrolled above it, as copies
+ * for the eye (the rows themselves stay in the tree; a click scrolls to one). Its own component with its own state, so a
+ * pin changing while scrolling re-renders the pins alone, never the rows (2026-11-25: with 2,000 open rows each change of
+ * pins rebuilt every row's element, 10-20 ms a frame).
+ */
+const PinnedBranches = memo(function PinnedBranches({ visible, size, api }: { visible: VisibleNode[]; size: TreeViewProps["size"]; api: RowApi }) {
+  const box = useRef<HTMLDivElement | null>(null);
+  const [pinned, setPinned] = useState<string[]>([]);
+  // The scroll that moves the rows, found once (reading computed style after the rows change would restyle the page
+  // before its frame).
+  const scrollerRef = useRef<HTMLElement | null | undefined>(undefined);
+  const scrollerOf = () => {
+    if (scrollerRef.current !== undefined) return scrollerRef.current;
+    let scroller: HTMLElement | null = box.current?.parentElement?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
+    return (scrollerRef.current = scroller);
+  };
+  useEffect(() => {
+    const pin = box.current, tree = pin?.parentElement;
+    if (!pin || !tree) return;
+    const parentOf = new Map(visible.map(row => [row.node.id, row.parentId]));
+    let frame = 0;
+    // Measured in a frame, on the layout the frame needs anyway; the first row under a line is found by halving, so a
+    // tree of thousands of open rows reads a handful of rows a scroll frame.
+    const measure = () => {
+      frame = 0;
+      const rows = tree.querySelectorAll<HTMLElement>(':scope > [role="treeitem"]');
+      if (!rows.length) return;
+      const line = pin.getBoundingClientRect().top;
+      const pitch = rows[1] ? rows[1].getBoundingClientRect().top - rows[0]!.getBoundingClientRect().top : rows[0]!.offsetHeight;
+      const index = new Map<string, number>();
+      rows.forEach((row, at) => index.set(row.dataset.treeId!, at));
+      const top = (id: string) => { const at = index.get(id); return at === undefined ? Infinity : rows[at]!.getBoundingClientRect().top; };
+      const firstBelow = (y: number) => {
+        let low = 0, high = rows.length;
+        while (low < high) { const mid = (low + high) >> 1; if (rows[mid]!.getBoundingClientRect().bottom > y) high = mid; else low = mid + 1; }
+        return rows[low]?.dataset.treeId;
+      };
+      let chain: string[] = [];
+      // Twice: the pinned rows cover the first rows under the line, so the row they hold is further down.
+      for (let pass = 0; pass < 2; pass++) {
+        const under = firstBelow(line + chain.length * pitch + 1);
+        const ancestors: string[] = [];
+        for (let parent = under ? parentOf.get(under) : undefined; parent; parent = parentOf.get(parent)) ancestors.unshift(parent);
+        chain = ancestors.filter(id => top(id) < line);
+      }
+      setPinned(current => current.join("|") === chain.join("|") ? current : chain);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    schedule();
+    const target: HTMLElement | Window = scrollerOf() ?? window;
+    target.addEventListener("scroll", schedule, { passive: true });
+    return () => { target.removeEventListener("scroll", schedule); if (frame) cancelAnimationFrame(frame); };
+  }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scrollTo = (id: string) => {
+    const row = box.current?.parentElement?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`);
+    const scroller = scrollerOf();
+    if (row && box.current && scroller) scroller.scrollTop += row.getBoundingClientRect().top - box.current.getBoundingClientRect().top;
+    api.focusItem(id);
+  };
+  const byId = pinned.length ? new Map(visible.map(row => [row.node.id, row])) : undefined;
+  return <div ref={box} className="area-tree-view__pinned" aria-hidden="true">
+    {pinned.map(id => byId?.get(id)).filter(Boolean).map(row => (
+      <div key={row!.node.id} className="area-tree-view__pin" style={{ "--_tree-depth": row!.depth - 1 } as React.CSSProperties} onClick={() => scrollTo(row!.node.id)}>
+        <span className="area-tree-view__chevron"><Glyph name="chevron-down" size={size === "sm" ? 12 : 16} /></span>
+        {row!.node.icon && <span className="area-tree-view__icon">{row!.node.icon}</span>}
+        <span className="area-tree-view__label">{row!.node.label}</span>
+        {row!.node.trailing && <span className="area-tree-view__trailing">{row!.node.trailing}</span>}
+      </div>
+    ))}
   </div>;
 });

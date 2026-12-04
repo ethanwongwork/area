@@ -49,11 +49,13 @@
  *              centred in it at its own ratio, the group inset round it, so every card keeps one footprint
  *   mosaic     a group's layout: grid (the default), the first four 2 × 2; strip, a row of them at their own ratios,
  *              the frame's height, scrolling sideways edge to edge (owner, 2026-11-01, the "Group container" designs);
- *              both as far apart as from the card's edge, every cell at the frame's corner
+ *              both as far apart as from the card's edge, every cell at the frame's corner; collage, the first three
+ *              apart, one large and two stacked beside it, each at the card's corner (owner, 2026-11-29)
  *   waterfall  (AssetGrid) columns of the least width, each card hugging, dropped into the shortest column
  * Public hooks: `--area-asset-card-size` (the grid's column), `--area-asset-grid-gap` (the grid's gap), `--area-asset-card-corner` (the card's corner),
  * `--area-asset-card-inset` (a basic card's asset from its outer edge on the open sides, the edge counted once; 0 by default),
  * `--area-asset-card-strip-height` (a strip's row height, in place of the aspect),
+ * `--area-asset-card-collage-gap` (a containerless collage's gap between its pictures; 8 by default),
  * `--area-asset-card-name-inset` (how far the name's cap sits from the card's edge, across and above and below; the head
  * grows to keep it, never under its controls).
  * ------------------------------------------------------------------------- */
@@ -277,6 +279,27 @@
   .area-asset-card--strip .area-asset-card__cell { display: block; flex: none; block-size: 100%; scroll-snap-align: start; }
   .area-asset-card--strip .area-asset-card__cell > img { inline-size: auto; aspect-ratio: auto 1; }
   .area-asset-card--strip .area-asset-card__cell:has(> .area-asset-card__thumb) { aspect-ratio: 1; }
+
+  /* Collage (owner, 2026-11-29: "maybe a separated look for the collage would be better?", a large picture with two
+     stacked beside it, each rounded on its own): the first three cells apart, the first two rows tall at the start, the
+     other two a third of the width beside it. Every cell takes the card's corner, not the frame's, since no frame is
+     drawn round them; the frame keeps its place and paints nothing. A containerless collage is the three pictures alone
+     on the page: no inset, no edge, no fill at rest or on hover; the cells lift together under the pointer. */
+  .area-asset-card--collage .area-asset-card__mosaic { grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 2fr) minmax(0, 1fr); }
+  .area-asset-card--collage .area-asset-card__cell:first-child { grid-row: span 2; }
+  .area-asset-card--collage.area-asset-card--containerless { --_inset: 0px; }
+  .area-asset-card--collage.area-asset-card--containerless .area-asset-card__frame,
+  .area-asset-card.area-asset-card--outside.area-asset-card--collage.area-asset-card--containerless > .area-asset-card__frame { padding: 0; border-color: transparent; background-color: transparent; box-shadow: none; overflow: visible; }
+  .area-asset-card--collage.area-asset-card--containerless .area-asset-card__mosaic { gap: var(--area-asset-card-collage-gap, var(--area-space-8)); } /* pick: the outside card's own inset, 8 */
+  /* Each picture is its own card: the card's tone under a drawn thing (a type sample, a ramp), its edge round it. */
+  .area-asset-card--collage.area-asset-card--containerless .area-asset-card__cell {
+    border-radius: var(--_corner);
+    background-color: var(--area-bg-tile);
+    box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-media), var(--area-shadow-edge), var(--_lift, 0 0 0 0 transparent);
+    transition: box-shadow var(--area-duration-base) var(--area-ease-in);
+  }
+  .area-asset-card--collage.area-asset-card--containerless:focus-visible { outline: none; }
+  .area-asset-card--collage.area-asset-card--containerless:focus-visible .area-asset-card__cell { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
 
   /* Selected: the card's edge in the selection colour, at least stroke-width. */
   /* The selected edge (selection.css, plan B7.6): the Selected edge setting's width, inside (the edge plus a ring), and

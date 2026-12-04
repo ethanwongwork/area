@@ -140,7 +140,7 @@ export function TokensPage() {
       canvasTitle={group ? TOKEN_GROUPS.find(entry => entry.id === group)!.label : "Tokens"}
       sidebar={<SidebarList>
         <SidebarTree label="Token groups" count={TOKEN_LIST.length} current={group} onSelect={id => select(id)}
-          groups={[{ id: "groups", label: "Groups", items: TOKEN_GROUPS.map(entry => ({ id: entry.id, label: entry.label, trailing: <Count variant="soft" size="sm" count={counts(entry.id)} max={9999} /> })) }]} />
+          groups={[{ id: "groups", label: "Groups", items: TOKEN_GROUPS.map(entry => ({ id: entry.id, label: entry.label, trailing: <Count size="sm" count={counts(entry.id)} max={9999} /> })) }]} />
       </SidebarList>}
       canvasActions={
         <ViewControls>

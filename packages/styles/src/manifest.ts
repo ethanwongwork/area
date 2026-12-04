@@ -1124,8 +1124,9 @@ export const nav = {
   description: "Site navigation, vertical or horizontal.",
   // `orientation` is the axis; `selection` chooses a plate or a marker for the current item.
   // Vertical with a plate is the sidebar case and the bare block's look (`--vertical` is its empty class, F5,
-  // 2026-11-11). The marker's colour is the Selection role, not a variant.
-  variants: { orientation: ["vertical", "horizontal"], selection: ["marker"] },
+  // 2026-11-11). The marker's colour is the Selection role, not a variant. `trough` (2026-11-25) is a horizontal strip of
+  // open documents: a trough, hairlines between the items at rest, the current one a gliding plate in the ground's color.
+  variants: { orientation: ["vertical", "horizontal"], selection: ["marker", "trough"] },
   // A group's heading may fold its run (`toggle`, `chevron`, the run in `items`) and hold `actions` (2026-11-01).
   elements: ["group", "label", "toggle", "chevron", "items", "item", "icon", "picture", "text", "trailing", "separator", "row", "actions"],
   // A nested group is an expandable item's children, stepped in like a Tree view level (audit D-20).
@@ -1362,9 +1363,9 @@ export const fileGrid = {
 
 export const assetCard = {
   block: "area-asset-card",
-  description: "Shows one asset in a card: its name and controls in a head, the asset in a square frame under it (an image in its own ratio, cropped to the card's aspect or whole within it; an element, a colour, or a group as a 2×2 mosaic or a strip); framed, basic or containerless, its name above, below or over the asset on hover, recessed or raised or on a transparency checker, square, landscape, wide, 16:9 screen or hugging its asset; with no name or controls and containerless, the frame alone (an inspector's preview).",
+  description: "Shows one asset in a card: its name and controls in a head, the asset in a square frame under it (an image in its own ratio, cropped to the card's aspect or whole within it; an element, a colour, or a group as a 2×2 mosaic, a strip or a collage); framed, basic or containerless, its name above, below or over the asset on hover, recessed or raised or on a transparency checker, square, landscape, wide, 16:9 screen or hugging its asset; with no name or controls and containerless, the frame alone (an inspector's preview).",
   // kind: what the card holds (plan B1.1, structure B-S8: content kind is kind, not layout; it was `layout`).
-  variants: { kind: ["asset", "image", "color", "group"], container: ["framed", "basic", "containerless"], caption: ["above", "below", "overlay", "outside"], fill: ["recessed", "raised", "checker"], aspect: ["square", "landscape", "hug", "wide", "screen"], fit: ["natural", "cover", "contain"], mosaic: ["grid", "strip"] },
+  variants: { kind: ["asset", "image", "color", "group"], container: ["framed", "basic", "containerless"], caption: ["above", "below", "overlay", "outside"], fill: ["recessed", "raised", "checker"], aspect: ["square", "landscape", "hug", "wide", "screen"], fit: ["natural", "cover", "contain"], mosaic: ["grid", "strip", "collage"] },
   booleans: ["interactive", "borderless"],
   states: ["selected"],
   elements: ["head", "name", "actions", "frame", "media", "mosaic", "cell", "thumb", "badge"],
@@ -1373,13 +1374,22 @@ export const assetCard = {
 
 export const designCard = {
   block: "area-design-card",
-  description: "Shows one design in a container at its true size, placed by its layout's rule: a part (a control, a component, a pattern, a type line) in a tenth of the card's short side, never past 100% and held at 50% and cropped on its focus below that; a screen whole in a 16:9 card; a phone standing from the top and running off the bottom; an icon at whole multiples; a colour painting the card. Its name and true size sit under it; opened, the same ground grows to Full view.",
+  description: "Shows one design in a container at its true size, placed by its layout's rule: a part (a control, a component, a pattern, a type line) in a tenth of the card's short side, never past 100% and held at 50% and cropped on its focus below that; a screen whole in a 16:9 card; a phone standing from the top and running off the bottom; an icon at whole multiples; a colour painting the card. Its name and true size sit under it, or, as a frame, inside it along the bottom with its controls along the top; opened, the same ground grows to Full view.",
   // kind: what the card holds (plan B1.1, structure B-S8; it was `layout`). wide: 16:9 (Asset card's wide is 2:1; `screen` would collide with the screen kind's class, so the names meet when Asset card retires).
-  variants: { kind: ["part", "screen", "phone", "icon", "color"], aspect: ["square", "wide"] },
-  booleans: ["interactive"],
+  // size (owner, 2026-12-01: "the smaller frame … specifically for icons, glyphs, small illustrations"): sm, a frame
+  // for a mark in a dense grid: a tighter mat, its name in the small text style.
+  // look (owner, 2026-12-01): card, the name under an edged ground; frame, a flat well with no edge, its controls inside at
+  // the top and its name and actions inside along the bottom (a brand guide's logo frames).
+  variants: { kind: ["part", "screen", "phone", "icon", "color"], aspect: ["square", "wide"], look: ["card", "frame"], size: ["md", "sm"], caption: ["below", "inside"] },
+  // bare: no container (no edge, fill or lift), the design always whole: a gallery's view without frames.
+  // fill: the design fills the room between the rows (a swatch, a picture, a mark drawn to its room), never placed.
+  // caption (2026-12-01): a frame's name inside along its bottom (its default) or below it, as a card's; reveal: a frame's
+  // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the overlay, for words
+  // over a picture.
+  booleans: ["interactive", "bare", "fill", "reveal", "scrim"],
   states: ["selected"],
-  elements: ["ground", "design", "caption", "name", "detail", "actions"],
-  defaults: { kind: "part", aspect: "square" },
+  elements: ["ground", "design", "caption", "name", "detail", "actions", "controls", "overlay"],
+  defaults: { kind: "part", aspect: "square", look: "card", size: "md", caption: "below" },
 } as const satisfies ComponentManifest;
 
 export const assetGrid = {

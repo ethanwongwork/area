@@ -597,7 +597,7 @@ owner's picks:
 | Regions | 3 (7.5%) | The seams between panels and the app's regions | `panel.css`, `splitter.css`, `titlebar.css` |
 | Dividers | 4 (10%) | The rules between rows and sections: separators, table, list and accordion rows | `accordion.css`, `attachment.css`, `chart.css`, `code-block.css`, `command-palette.css`, `description-list.css`, `dialog.css`, `file-upload.css`, `inline-list.css`, `link-groups.css`, `menu.css`, `nav.css`, `overlay.css`, `plan.css`, `separator.css`, `setting-row.css`, `shortcut-list.css`, `step.css`, `table.css`, `tabs.css`, `timeline.css`, `toolbar.css`, `tree-view.css`, `turn-notice.css` |
 | Fields | 5 (12.5%) | The edge of soft fields: inputs, selects, number fields, text areas, pickers | `approval.css`, `input.css` |
-| Buttons | 3 (7.5%) | The edge of soft buttons, button groups, toggle groups and the Segmented track | `button-group.css`, `button.css`, `segmented.css`, `split-button.css` |
+| Buttons | 3 (7.5%) | The edge of soft buttons, button groups, toggle groups and the Segmented track | `button-group.css`, `button.css`, `nav.css`, `segmented.css`, `split-button.css` |
 | Options | 4 (10%) | The edge of soft choice rows and choice cards | `choice.css` |
 | Tracks | 3 (7.5%) | The edge of slider, switch, progress and meter troughs | `progress.css`, `slider.css`, `switch.css` |
 | Tags | 4 (10%) | The edge of soft badges, counts, tags and keys | `badge.css`, `count.css`, `kbd.css`, `mention.css`, `tag.css` |
@@ -1167,7 +1167,9 @@ fails one that does.
   baseline, `edge + round((H − 2 · edge + 1cap) / 2)` from the plate's top, so marks of one
   height and text draw their words on the same pixel row at every type and density (owner,
   2026-11-07; Tag dropped the optical lift that Citation keeps for lowercase site names). In a heading or a name, every mark is centred on the label's
-  cap and follows what precedes it by one space and 2 (the app's `.studio-count`).
+  cap and follows what precedes it by one space and 2 (the app's `.studio-count`). A count of things (rows in a tree,
+  items in a section, a tab or a group) is a plain Count, a muted number with no plate and no sides; a count that asks
+  for attention (unread, new, errors) keeps the soft plate (owner, 2026-11-25).
   `cohesion.test.mjs` guards it; docs/research/count-badge-2026-11-07 has the survey.
 - **One mark** (plan B5.1, B5.2, B5.3, 2026-11-13). Badge, Count, Tag, Kbd, Citation's pill and Indicator's count are
   one recipe (inset.css, "One mark"). A family sets its rung (`--_mark-height`), the border it really draws

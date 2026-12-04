@@ -78,3 +78,20 @@ test("NavItem inactive keeps a Tab stop, drops its href and is described by its 
   assert.doesNotMatch(disabled, /data-inactive/);
   assert.ok(MANIFESTS.nav.states.includes("inactive"));
 });
+
+// packages/styles/src/components/nav.css, "The 1 between vertical rows is the row's own" (2026-11-25): the pointer moving
+// down a vertical Nav is always over a row, so the hover plate never drops out between two rows. A tree row reaches up over
+// the gap above it instead (tree-view.css: its ::after is the plate).
+test("a vertical Nav row reaches over the 1 to the next row, and a tree row over the 1 above it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const strip = text => text.replace(/\/\*[\s\S]*?\*\//g, "");
+  const nav = strip(readFileSync(new URL("../../styles/src/components/nav.css", import.meta.url), "utf8"));
+  const foot = nav.match(/\.area-nav:not\(\.area-nav--horizontal\) :is\(\.area-nav__item, \.area-nav__row\):not\(\.area-nav__row > \*, :last-child\)::after\s*\{([^}]*)\}/);
+  assert.ok(foot, "the vertical rows' foot rule");
+  assert.match(foot[1], /inset-block-start:\s*100%/);
+  assert.match(foot[1], /block-size:\s*var\(--area-ui-row-gap\)/);
+  assert.match(nav, /\.area-nav__group\s*\{[^}]*gap:\s*var\(--area-ui-row-gap\)/, "the gap the foot spans is the row gap");
+  const tree = strip(readFileSync(new URL("../../styles/src/components/tree-view.css", import.meta.url), "utf8"));
+  assert.match(tree, /\.area-tree-view \[role="treeitem"\]::before\s*\{[^}]*inset-block:\s*calc\(-1 \* var\(--area-ui-row-gap\)\) 0/, "a tree row reaches over the row gap above it");
+  assert.match(tree, /forced-colors: active\)\s*\{\s*\.area-tree-view \[role="treeitem"\]:is\(\[aria-selected="true"\], \[aria-current="page"\]\)::after\s*\{\s*background-color:\s*Highlight/, "a selected tree row's plate is Highlight in forced colours");
+});

@@ -23,7 +23,8 @@
  *   #references/<item>                       References (Inspiration until 2026-10-31, the Library page until 2026-10-29): Saved
  *                                            at its root, "discover" and "following", a collection and its images
  *                                            (<collection>/<image>)
- *   #labs/<lab>/<item>                       labs out of the nav (Materials, Tests, Feed: every feed element, 2026-11-01)
+ *   #labs/<lab>/<item>                       labs out of the nav (Materials, Tests, Feed: every feed element, 2026-11-01;
+ *                                            Elements: every element kind's container, and Library: the file manager, 2026-11-23)
  *
  * A system is one of the workspace's (src/systems.ts) and a project one of its projects (src/projects.ts): the app names
  * them with `setSystems` and `setProjects`, and a hash naming another is no place. Old links (#components/button, #theme, #imagery, #brand/area/… …) are the Area system's and redirect
@@ -35,7 +36,7 @@
 export type PageId =
   | "home" | "themes" | "theme-setup" | "foundations" | "settings" | "tokens" | "color" | "typography" | "icons" | "illustrations"
   | "spacing" | "shape" | "elevation" | "motion"
-  | "components" | "patterns" | "history" | "references" | "materials" | "tests" | "feed" | "chat"
+  | "components" | "patterns" | "history" | "references" | "materials" | "tests" | "feed" | "chat" | "elements" | "library" | "frames"
   | "project" | "project-page" | "exploration" | "versions" | "preview" | "files" | "projects" | "systems";
 
 export interface Place {
@@ -123,6 +124,9 @@ export function hrefOf(place: Place): string {
     case "tests": return `#labs/tests${encode(place.item)}`;
     case "feed": return `#labs/feed${encode(place.item)}`;
     case "chat": return `#labs/chat${encode(place.item)}`;
+    case "elements": return `#labs/elements${encode(place.item)}`;
+    case "library": return `#labs/library${encode(place.item)}`;
+    case "frames": return `#labs/frames${encode(place.item)}`;
   }
 }
 
@@ -180,6 +184,9 @@ export function parsePlace(hash: string): Place | null {
   if (root === "labs" && parts[0] === "tests") return { page: "tests", item: rest(parts.slice(1)) };
   if (root === "labs" && parts[0] === "feed") return { page: "feed", item: rest(parts.slice(1)) };
   if (root === "labs" && parts[0] === "chat") return { page: "chat", item: rest(parts.slice(1)) };
+  if (root === "labs" && parts[0] === "elements") return { page: "elements", item: rest(parts.slice(1)) };
+  if (root === "labs" && parts[0] === "library") return { page: "library", item: rest(parts.slice(1)) };
+  if (root === "labs" && parts[0] === "frames") return { page: "frames", item: rest(parts.slice(1)) };
   return null;
 }
 
@@ -226,13 +233,15 @@ export function resolve(hash: string, groupOf?: (setting: string) => string | un
  * never changes what it holds: what is inside it (a system's sections, a project's pages, explorations and versions) is
  * reached through the Sidebar, and anything else opens in the tab holding it, or a new one.
  */
+/** The labs: pages out of the nav (Materials, Tests, the Feed and Chat kits, the Element kit and the Library). */
+const LAB_PAGES: ReadonlySet<PageId> = new Set<PageId>(["materials", "tests", "feed", "chat", "elements", "library", "frames"]);
 export type TabKind = "home" | "system" | "project" | "references" | "projects" | "systems" | "labs";
 export const tabKind = (place: Place): TabKind =>
-  place.page === "home" ? "home" : place.page === "references" ? "references" : place.page === "projects" ? "projects" : place.page === "systems" ? "systems" : place.page === "materials" || place.page === "tests" || place.page === "feed" || place.page === "chat" ? "labs" : PROJECT_PAGES.has(place.page) ? "project" : "system";
+  place.page === "home" ? "home" : place.page === "references" ? "references" : place.page === "projects" ? "projects" : place.page === "systems" ? "systems" : LAB_PAGES.has(place.page) ? "labs" : PROJECT_PAGES.has(place.page) ? "project" : "system";
 export const tabName = (place: Place): string => {
   const kind = tabKind(place);
   return kind === "system" ? systemName(place.system) : kind === "project" ? projectName(place.project)
-    : kind === "labs" ? (place.page === "tests" ? "Tests" : place.page === "feed" ? "Feed" : place.page === "chat" ? "Chat" : "Materials") : ({ home: "Home", references: "References", projects: "Projects", systems: "Systems" } as const)[kind];
+    : kind === "labs" ? ({ tests: "Tests", feed: "Feed", chat: "Chat", elements: "Elements", library: "Library", frames: "Frames" } as Partial<Record<PageId, string>>)[place.page] ?? "Materials" : ({ home: "Home", references: "References", projects: "Projects", systems: "Systems" } as const)[kind];
 };
 /** What a tab holds, as a key: two places in one system or project are in the same tab. */
 export const tabHolds = (place: Place): string => {
