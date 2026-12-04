@@ -776,10 +776,9 @@ def main():
     intro, nav = "", ""
     if a.intro:
         intro = open(a.intro, encoding="utf-8").read()
-        sid = re.search(r"<section[^>]*\bid=['\"]([^'\"]+)", intro)
-        h2 = re.search(r"<h2[^>]*>(.*?)</h2>", intro, flags=re.S)
-        if sid and h2:
-            nav = f'<a href="#{sid.group(1)}">{re.sub(r"<[^>]+>", "", h2.group(1)).strip()}</a>'
+        # one nav link per <section> in the fragment, named by its first <h2> (0.91: 0.91's section, then 0.90's kept)
+        for m in re.finditer(r"<section[^>]*\bid=['\"]([^'\"]+)['\"][^>]*>.*?<h2[^>]*>(.*?)</h2>", intro, flags=re.S):
+            nav += f'<a href="#{m.group(1)}">{re.sub(r"<[^>]+>", "", m.group(2)).strip()}</a>'
         print(f"intro: {a.intro} ({len(intro) // 1024} KB)")
     ui = ui.replace("<!--__INTRO__-->", intro).replace("__INTRONAV__", nav)
     tfrag, tnav = tester(a)

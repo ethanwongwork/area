@@ -3819,14 +3819,14 @@ lowest-contrast of them and is now further from them, by the owner's pick.
 | 9 and 6 neck, tail | neck 51.3 against 58 (masters 45.0 / 59.1 against 48.6 / 72.8); tail bottom 47 | the 0.80 bowl gives no more without moving its extremes (D3, D8); rays read 6 9 ₆ thinning along the axis |
 | hook tops | ɓ ɗ ɦ ƙ ƥ ʠ ɠ 42 to 44 against the hairline 53 | a visible weight change: the owner's (D10) |
 | off-step widths | 283 readings off a step by more than 2, each with a reason: taper ends by balls and cuts 76, thick parts 59, arrows 38, key signs 19, small figures 16 (their level thick strokes 44, tips about 25: no step), held shapes 15, marks 13, own drawings' rounds 13, s's construction 10 | no width was moved onto a step in C6; listed in `C6/meas/census-after-reasons.tsv` |
-| a's side | 83.2 against 82 | the side fallback's closest without breaking the curve |
+| a's side | 83.2 against 82 (0.91: superseded, the bowl rebuilt by shape, widest 84.0; see "Refinement round (0.91)") | the side fallback's closest without breaking the curve |
 | R | the T-join kept; R at 300 reads a 1.84 degree kink in the variable font (the UFO node 0.24: the quadratic conversion) | D9 |
 | ð | the bowl's join not run through (the bar is) | not reached |
 | g's link | 36.4 / 39.8 against the neck 39 | owner-shaped loop |
 | Q's tail | start 59 at 400 (the share asks 67); 55 > 30 at 300 by the rays | figs.q_tail reads the drawn node; a merge adds a flat place |
 | case acute and grave at the Bold | turn at 472; the mark law flattens their stroke (lower edge 15.5 against 26.6 degrees), case acute -6.2 % under the law | needs the mark law's angle, not a defect pass |
 | kinks at 300 | 12 (0.89: 3): R and its composites, s_p (both the quadratic conversion), e's corner nodes by design | the UFO nodes are within 0.24 degrees |
-| § at 800 | crotches shallow, reads dense; Light thin at 300 (47 > 24, the lower terminal's end) | the necks held to the tip law; owner's eye |
+| § at 800 | crotches shallow, reads dense; Light thin at 300 (47 > 24, the lower terminal's end) (0.91: superseded, the § rebuilt from one half; the Bold still dense, see 0.91) | the necks held to the tip law; owner's eye |
 | others | ß (own drawing), j's tail into its ball, w's right bracket, Ƴ ƴ, Ⱥ (two real counters), oneinferior turn, Khook's crotch, small 5 9 at the Bold, ring_acutecomb in the masters on the engine's reading | listed in the pass reports |
 
 For the owner's eye (the review page, "What changed in 0.90", group 8, with keep / go back / change buttons): the 5's
@@ -3847,3 +3847,93 @@ places measured on o n H e, small figures, curves through joins, the @, accents,
 the crossings this round made and fixed, and the owner's-eye items), then the earlier sections against 0.89 (the finding
 cards keep their 0.83 heading: `--cards-label`). The page before it (0.89 with the 0.90 trials, the owner's pick) is kept as `area-serif-evaluation-089t.html`. Local
 only.
+
+## Refinement round (0.91): the §, the @, arcs, a's bowl, B's lower bowl, tails (3 to 4 December 2026)
+
+The owner (3 December, with screenshots of B, B's upper bowl, the a and the § top hook): "not a big fan of this bottom part
+of the B"; "the lowercase a curve doesnt look super smooth with the thick to thin transition, it should look more round";
+"the § doesnt look correct either"; "the @ looks better but maybe it can be redesigned to be more like other open source
+@'s"; "in general, some of the arcs dont look round enough or smooth enough. and there are some inconsistencies with the
+tails." In plain words: a rounder a, a better bottom on the B, a § that is right, an @ closer to the common form, rounder
+and smoother arcs, and one way of ending a tail. Run by a conductor as in 0.90: two read-only diagnoses (G1 a, B and the
+arcs; G2 the §, the @ and the tails), then one engine writer at a time (H2 § and @; H1 arcs, joins, B D P R; H1b a's bowl
+profile and B's lower bowl; H1c a's bowl shape; H3 tails and ends), then this record and the page (I). Every change is at
+its constructing rule; references were measured only (installed OFL faces, numbers only, never traced or saved; no
+downloads). Folders: `build/r091/` (`PLAN.md` the plan and decision log E1-E12; each pass `report.txt`, `meas/`,
+`renders/`, `snap/`); final build `build/r091/I/snap/` (three master UFOs, the static Regular, the variable font; Version
+0.910).
+
+### The passes
+
+| Pass | What | Before > after |
+|---|---|---|
+| G1 G2 | read-only: a's arch swells early (m 0.5 at 0.22 of the quarter) and past the stem (1.063), n's shoulder 1.084; B's lower counter corner 1.33 x 0.64 stems, its bottom stroke +37%; B P R D sides pointed (0.95-0.99 of peak at the extreme); the § not point-symmetric, tall, narrow, dark; the @'s tail stopping short with no taper; four hanging-ball sizes, two hook curls, a's and t's ends unlike | |
+| H2 | the § one S-half turned 180 degrees (`symbols.section_construct`: one chain of 10 cubics, ball the $'s round end, spines o's round side, necks o's top, sharp crotches, a superellipse counter); the @ around a.ss03 with its spur, slanted 10 degrees (`at.py`: ring right side CAP_HAIR, tail to 303 degrees thinning to THIN_DIAG, whites round the a closer) | § halves 0.222 > 0.013 apart (turned over itself); top / bottom 1.077 / -0.223 > 1.015 / -0.199 cap; width over height 0.435 > 0.487; spines 98 / 102 > 83 / 83; balls 92 > 88; Bold curve faults 20 > 0. @ tail end 288.5 > 303.5 degrees; whites round the a 26% > 12% apart (Light 32% > 13%); crossings along the axis 4 > 0 (D2's); advances § 524 > 542 |
+| H1 | arcs by rule (`arcs.py`, new): a n h m u arches one quarter from a level top to an upright node (h m u from n's, u turned); counter joins eased into stems; B and D's lower counter corner a quarter 0.65 of the stem on a level floor; B D P R sides solved together into 0.65-0.75 squareness; R's outer top on P's; a's top straight shortened; node jumps evened on the hooked capitals | n widest before the stem 1.084 > 1.003 stems, a 1.063 > 0.997; n squareness in 0.712 > 0.736; counter joins n h 0.91 > 0.43, m 0.87 > 0.41, u 0.87 > 0.41; B D foot corner ease 1.00 > 0.35 / 0.43, corner 0.46 > 0.23 of the bowl; B's bottom stroke along its run 1.69 1.37 1.16 > 1.35 1.04 1.00 stems; a's top straight 0.38 > 0.17 x-height; R outer top 0.774 > 0.744; Bhook jump 1.94 > 1.00, hhook 1.34 > 1.02 |
+| H1b | a's bowl one arc from the stem (no straight), its thickness profile solved (`arcs.bowl_a_round`); B's lower bowl widest raised (`arcs.lower_bowl`) | a's widest place 0.09 > 0.25 of the bowl's height; B's lower bowl widest 0.444 > 0.511 (Bold 0.496 > 0.522, Light 0.487 > 0.526). Not visible at 48 px: the profile moved, the shape did not |
+| H1c | a's bowl SHAPE (`arcs.bowl_a_shape`): a left side and a round upright counter in place of the teardrop; in the masters a's neck read against the curve it faces (`bold.set_necks`, a's family only) | outer left extreme 0.338 > 0.413 of the bowl's height, the counter's 0.255 > 0.379; upper quarter squareness 0.735 > 0.817, counter's 0.749 > 0.801; the top leaves the stem at 10.9 > 17.2 degrees; top stroke at the stem 42.4 > 35.8 (references 32-45); the same in Light and Bold within 0.01 |
+| H3 | tails and ends by rule (`ends.py`, new): one hanging ball (81, `TAIL_BALL`); ɲ and ɋ take j's tail; ɗ ƭ ƈ ɦ ƙ take ɓ's curl; a, a.ss03 and t one cut end (TIP 37); ß's lower end s's; the comma accent the comma at one share in every master | hanging balls 81 / 88 / 89-91 / 97-104 > 81.0-81.6 at 400 (J 96.8 > 80.8; 800 spread 2.0%); top hooks 89.6 on all six (ɓ's curl 1.45 > 1.19 evened first); a's exit cut 26-31 and t's point 13.5 > 37 across; g's ear 91.9 > 83.0; comma accent the comma x 0.721 (case 0.683), moved at most 18 |
+| I | version 0.91 (`version.py`), one full build, this record, the skill, the review page | outlines and advances identical to H3 in all three masters; audits equal to H3's |
+
+### Decisions
+
+- E1. Version 0.91; same standing rules as 0.90 (references measured only; no downloads).
+- E4. The @: the single-storey a with its spur, slanted 10 degrees and centred by its ink; the ring's right side the
+  capital hairline; the tail to 303 degrees tapering to THIN_DIAG. Its darkness accepted (no stroke under the hairline).
+- E5. The §: one S-half turned 180 degrees; ball the round end (88); spine ROUND 82; sharp crotches; box 1.015 / -0.200
+  cap. Width: 0.87 of S's ink (w/h 0.487) where the brief's 0.47 of the height and 0.89 of S conflicted.
+- E6. Tails: one hanging ball; j's tail for ɲ ɋ; one top-hook curl; a's and t's ends at TIP; ß's end s's; the comma
+  accent the comma at one share. The ball is 81, not 88: 88 broke the Bold y at every scale tried (the stated fallback).
+- E7. Arch swell on a and on n h m u (the owner's "arcs in general"); relaxed extremes on B P R D only (other rounds
+  already within 0.007 of the references' squareness); B's waist: squareness wins over the through-line.
+- E8. Accepted: § gray 1.49 of H's (aim 1.30 not reachable with ROUND spines in this box); @ gray 1.167 (aim 1.146);
+  @ opening 18.5 degrees (aim about 25); the Bold @'s a 45 units left for the spur's clearance; the Bold § dense.
+- E9 E10. a's bowl and B's lower bowl had their own pass; the first measured the thickness profile, which did not show;
+  the second the bowl's shape, which does (H1c).
+- E11. a's neck read against the curve it faces stays a's family only this round (51 glyphs would move otherwise).
+- E12. Accepted and listed: ƒ ʋ ƴ ɠ unchanged; cedilla and ogonek not one form; r's ball 98; ? and ʔ 96.8; pathlint
+  warnings 64 > 69 (t's cut corner re-flagged smooth); tail spread at 300 4.3%; Bold advances J -8, ß -6, ɲ ɋ -7; a's
+  and t's cut end flares slightly at the Light.
+
+### Accepted short of target
+
+| Item | Aim | Reached |
+|---|---|---|
+| § gray (over H) | 1.30 | 1.494 (300 1.510, 800 1.459) |
+| @ gray (over H) | 1.146 | 1.167 |
+| @ tail opening | about 25 degrees | 18.5 (the foot joins the ring at 322, not 328) |
+| a's upper quarters | 0.84 / 0.82 | 0.817 / 0.801 |
+| a's outer left extreme | 0.39 of the bowl's height | 0.413 (inside the references' 0.39-0.43) |
+| B's lower bowl outer corner | 0.70 | 0.733 (the side band binds) |
+| B's waist quarters | 0.70 / 0.69 | 0.687 / 0.669 |
+| a's outer shoulder ease | 0.45 | 0.58 (one cubic cannot be this square and ease so at its level end) |
+| hanging ball | 88 (the round end) | 81 (the Bold y) |
+| r's ball | 94.2 (88 x 1.07) | 98.2 (its arm runs straight from the join into the ball) |
+| hanging spread at 300 | 2% | 4.3% (ɋ low) |
+| tail ends' pathlint | 64 warnings | 69 (soft corners at the cut re-flagged smooth by the build) |
+
+### Open
+
+- From 0.91: ƒ (its stroke a curve: needs a centreline construction), ʋ (no ball to scale), ƴ (the Bold fell back), ɠ
+  (3 and 6 hook faults in the masters); the cedilla and ogonek as one end form (a splice construction); r's ball (may its
+  join change?); capital balls J against ? and ʔ (one size?); t's leaning cut (wanted?); a's and t's cut end at the
+  Light; the Bold § density and whether its spines follow a lighter law than o's round side (146); the Bold @'s a moved
+  left; bold.py's exact-pair drop (ampersand, Ɛ, Ʋ); a's neck read against the curve it faces for every glyph; s against
+  S squareness; 3 against 5; g's lower loop; the slashed zero's oval; Ʋ, ɥ and u node jumps (2.81, 1.40, 1.46); m's
+  crotch side ease 0.87; the Light's widest-place reading on a.
+- Still open from 0.90: the 9 and 6 neck and tail; the hook tops' weight (ɓ ɗ ɦ ƙ ƥ ʠ ɠ 42 to 44 against 53); the 283
+  off-step widths; R's kink at 300; ð's bowl join; g's link; Q's tail start; the case acute and grave at the Bold; kinks
+  at 300; and the owner's-eye items of 0.90 (5's heel, B's and 3's waists, k, ǻ's ring, the capital acute).
+
+### Version and the review page (pass I)
+
+`version.py` `BUILD` 0.90 > 0.91. One full build (`build/r091/I/full.log`), copied to `build/r091/I/snap/`; its three
+UFOs' outlines and advances are identical to `build/r091/H3/snap/` (`H3/tools/changed.py`: no glyph differs), only
+`fontinfo.plist` differs (`versionMinor` 900 > 910); the audits (`build/r091/H2/tools/audits.sh` into
+`build/r091/I/audit/i`) equal H3's. The review page `build/pages082/area-serif-evaluation.html` ("Area Serif 0.91
+review") is made by `docs/research/serif-typeface-2026-11-10/tools/run_page_091.sh`: the type tester with 0.91, 0.90 and
+0.89, then "What changed in 0.91" (`p091_changes.py`: six cards, § / @ / arches and joins / a's bowl / B's lower bowl /
+tails and ends, each 0.90 beside 0.91 and over it at 400 and other weights, rows of the family, a line of text at 16 px
+at 400 and 800, and keep / go back / change buttons; then "Not done this round"), then "What changed in 0.90" as it was
+(its live text moved to the families holding 0.90 and 0.89), then the earlier sections. `page_082.py` names one nav link
+per section in the intro. The page before it is kept as `area-serif-evaluation-090.html`. Local only.
