@@ -2394,6 +2394,11 @@ def branch_neck(contours, ci, i, h):
     return true_neck_of([contours[ci][k][:2] for k in idx], neck_others(contours, ci, idx))
 
 
+NECK_FACING = False       # 0.91 (H1c): True: every glyph's set_necks reads its neck against the curve it faces in the
+                          # Regular; False: only a glyph whose hints say neck_facing (a's family). Every glyph would
+                          # move 51 glyphs' Bold or Light (eight, dollar, cent, ...): a round of its own
+
+
 def set_necks(reg, new, v, pinned=()):
     """A crotch (where a curve leaves a stem's edge) climbs or drops along its stem until the neck, the least
     distance from the crotch to the curve facing it, is the Regular's times the hairline's growth. The curve's
@@ -2420,6 +2425,19 @@ def set_necks(reg, new, v, pinned=()):
         rng = neck_range(P, N, i, h)
         if rng is None:
             continue
+        # 0.91 (H1c): the neck is read against the curve the crotch faces in the Regular. Read against every curve,
+        # a place far down the stem where another curve (a's bowl foot, under the counter) happens to stand at the
+        # wanted distance can match a hair better than the true one: a's counter crotch dropped 26 units in the Bold
+        keep = list(range(len(segs)))
+        if NECK_FACING or v.get("neck_facing"):
+            rsegs = []
+            for cj, Q in enumerate(reg):
+                for a, mid, b in segments([_Pt(q) for q in Q]):
+                    if mid and not (cj == ci and i in (a, b)):
+                        rsegs.append([Q[a][:2]] + [Q[m][:2] for m in mid] + [Q[b][:2]])
+            if len(rsegs) == len(segs):
+                keep = [min(range(len(rsegs)), key=lambda k: PARTS.neck((x, y), rsegs[k]))]
+        segs = [segs[k] for k in keep] if len(keep) < len(segs) else segs
         score = lambda yy: abs(min(PARTS.neck((nx, yy), sg) for sg in segs) - want)   # noqa: E731
         if v["f"] < 0:
             # 0.81, towards the Light (which has no sparse master): a neck is a distance between a point and a
@@ -2432,6 +2450,7 @@ def set_necks(reg, new, v, pinned=()):
                 for a, mid, b in segments([_Pt(q) for q in Q]):
                     if mid and not (cj == ci and i in (a, b)):
                         hsegs.append([Q[a][:2]] + [Q[m][:2] for m in mid] + [Q[b][:2]])
+            hsegs = [hsegs[k] for k in keep] if len(keep) < len(hsegs) else hsegs
             want_h = d * (1 + (v["neck"] - 1) / 2)
             score = lambda yy: max(abs(min(PARTS.neck((nx, yy), sg) for sg in segs) - want),   # noqa: E731
                                    abs(min(PARTS.neck(((x + nx) / 2, (y + yy) / 2), sg) for sg in hsegs) - want_h))
@@ -2744,6 +2763,11 @@ HINTS["increment"] = {}
 # hairline's place grown by the Regular (C5b), not a thick level stroke (LEVEL_THICK, g's loop top): it keeps 0.89's law
 for _n in ("a", "ae", "astroke", "G", "Gstroke"):
     HINTS[_n] = dict(HINTS.get(_n, {}), thin_level=True)
+# 0.91 (H1c): a's counter crotch at the stem reads its neck against the bowl's top it faces in the Regular (set_necks),
+# not against whatever curve stands nearest: after the bowl's reshaping the foot under the counter matched 0.2 units
+# better 26 units down the stem and the Bold's counter top dropped there (a 2.17 curvature jump at the counter's side)
+for _n in ("a", "ae", "astroke", "ordfeminine"):
+    HINTS[_n] = dict(HINTS.get(_n, {}), neck_facing=True)
 _UNUSED = {}                        # glyph: {"x": [(a, b, target or None, kind)], "y": [...], "ypin": [y]}  (see families)
 
 
@@ -2753,7 +2777,7 @@ def bold(contours, width, v, name="", hints=None):
     v = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in FIGURES, fence=bool(hints.get("fence")), mark=bool(hints.get("mark")),
              hooked=bool(hints.get("hooked")),
              stemlike=(cap_stem(v) / CAP_STEM if name[:1].isupper() else v["stem"] / REG_STEM) if hints.get("stemlike") else None,
-             thin_level=bool(hints.get("thin_level")), arch=False)
+             thin_level=bool(hints.get("thin_level")), neck_facing=bool(hints.get("neck_facing")), arch=False)
     if not hints.get("mark"):                                  # 0.90 (D): a glyph with a branch has an arch (y_target)
         try:
             import parts as _PARTS

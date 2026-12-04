@@ -905,6 +905,7 @@ def regular(font, xh=520):
         old = pts(font["a"])
         notes.append(bowl_a(font["a"], xh))
         notes.append(bowl_a_round(font["a"], xh))                      # R6b (H1b)
+        notes.append(bowl_a_shape(font["a"], xh))                      # R6c (H1c)
         notes.append(f"a's bowl carried to {carry(font, 'a', old, pts(font['a']), skip={'a'})}")
         notes.append(carry_scaled(font, "a", old, pts(font["a"]), "ordfeminine"))
     for name in BOWLS:
@@ -1606,6 +1607,151 @@ def bowl_a_round(g, xh=520, verbose=False, nudge=None):
         return before, after, dict(base_faults), dict(faults), sol
     return (f"a's bowl round: widest {before['widest']} at {before['at_height']} of the height > {after['widest']} at "
             f"{after['at_height']}; jumps {after['jumps']}; faults {dict(base_faults)} > {dict(faults)}")
+
+
+# ------------------------------------------------------------------------------------------------ R6c: a's bowl, shape
+
+# 0.91 (H1c, E10; owner: "the lowercase a curve doesnt look super smooth with the thick to thin transition, it should
+# look more round like serrrif typeface"). R6b fitted the stroke's thickness along the bowl and left its SHAPE a
+# teardrop: the top left the stem nearly level (9 degrees) and turned all along one long sweep to an outer left
+# extreme low in the bowl (0.34 of its height), the counter a wedge pointed at its top right with its left extreme at
+# 0.26 of its height. The references' bowls (Serrif 400, Crimson Pro, Libertinus; numbers only,
+# build/r091/H1c/meas/shape.txt) leave the stem at 18 to 31 degrees, run near their tangent and turn in a shoulder
+# into a real left side (the upper quarter's squareness on the box of its two tangents 0.83 to 0.99), the outer
+# left extreme at 0.39 to 0.43 of the bowl's height, the counter's at 0.35 to 0.45 of its own, the lower quarters at
+# 0.70 to 0.75. R6c solves R6b's same twenty variables (the frame, the joins on the stem, the left x, the overshoot and
+# the bottom join's branch handle kept) for SHAPE: the medians below, with R6b's thickness profile kept as a weak
+# term (Area's own widths: HAIR to ROUND, the widest near BOWL_WIDEST_AT, rising once and falling once), G2 at the
+# four smooth nodes, no flat place, handles inside their boxes (the two upper quarters to BOWL_UP_CAP: a shoulder is
+# a long-handled quarter), the counter eased into the stem, the bottom stroke under BOTTOM_MAX, the true neck.
+BOWL_SHAPE = dict(left=0.39, c_left=0.37, sq=0.84, c_sq=0.82, leave=17.0, c_leave=14.0, sq_lo=0.72, c_sq_lo=0.715)
+BOWL_SHAPE_W = dict(left=25, c_left=25, sq=25, c_sq=25, leave=0.5, c_leave=0.5, sq_lo=60, c_sq_lo=60)
+BOWL_PROFILE_W = 1.0              # R6b's profile, kept as a weak term (R6b: 6)
+BOWL_AT_W = 30                    # the widest place's height (R6b: 20)
+# the curve into the bottom join turns by at least this (sine of the angle between its handle line and its last leg):
+# the Light's branch neck lifts the crotch's handle 5 units and bold.no_inflection then cut the bottom's handle 10
+# units short (a 1.59 curvature jump at the Light's bottom extreme) where the margin was 0.045 (H1b: 0.094)
+BOTTOM_TURN = 0.10
+BOWL_UP_CAP = 0.95                # the upper quarters' handles, at most this share of the way to their meeting point
+
+
+def _tsq(Q, idx):
+    m = _meet(Q, idx)
+    return square(Q, idx, m) if m else float("nan")
+
+
+def bowl_shape(cs, F):
+    """The bowl's shape readings: the outer and counter left extremes' heights (shares of the bowl's and the counter's
+    height), the upper quarters' squareness on the box of their tangents, the lower quarters' on their box, the
+    angles (degrees under level) at which the outer edge and the counter leave the stem."""
+    P, C = cs
+    q1 = [j for k, j in segs(P) if k == "C" and j[3] == F["left"]][0]
+    q2 = [j for k, j in segs(P) if k == "C" and j[0] == F["left"]][0]
+    cu, cd = F["c_up"], F["c_dn"]
+    ymin = min(bez(xy(P, j), t / 40)[1] for k, j in segs(P) if k == "C" and F["bot"] in (j[0], j[3]) for t in range(41))
+    cyb = min(bez(xy(C, j), t / 40)[1] for k, j in segs(C) if k == "C" and F["cb"] in (j[0], j[3]) for t in range(41))
+    K = C[F["corner"]]
+    return dict(left=(P[F["left"]][1] - ymin) / (P[F["top"]][1] - ymin), c_left=(C[F["cl"]][1] - cyb) / (K[1] - cyb),
+                sq=_tsq(P, q1), c_sq=_tsq(C, cu), sq_lo=quarter_square(P, q2), c_sq_lo=quarter_square(C, cd),
+                leave=math.degrees(math.atan2(P[F["top"]][1] - P[q1[1]][1], P[F["top"]][0] - P[q1[1]][0])),
+                c_leave=math.degrees(math.atan2(K[1] - C[cu[2]][1], K[0] - C[cu[2]][0])))
+
+
+def bowl_a_shape(g, xh=520, verbose=False):
+    """R6c: the a's bowl solved to the references' shape (after R6b). -> note"""
+    import numpy as np
+    from scipy.optimize import least_squares
+    import parts as _PARTS
+    cs = pts(g)
+    if len(cs) < 2:
+        return "a: no bowl"
+    F = _bowl_frame(cs)
+    if F["mid"] is not None:
+        return "a: R6b first"
+    P = cs[0]
+    J = P[F["join"]]
+    hq = P[F["q_bot"][2]]
+    d = math.hypot(hq[0] - J[0], hq[1] - J[1])
+    uJ = ((hq[0] - J[0]) / d, (hq[1] - J[1]) / d)
+    x0 = np.array(_bowl_vars(cs, F), float)
+    scale = np.array([0.2, 30, 20, 30, 30, 20, 30, 30, 20, 0.2, 30, 20, 20, 30, 30, 20, 10, 30, 30, 20], float)
+    run = bowl_run(P, F)
+    S, target = np.array(BOWL_S), np.array(BOWL_M)
+    work = [[list(q) for q in R] for R in cs]
+    jn = tuple(P[F["join"]][:2])
+    q1 = [j for k, j in segs(P) if k == "C" and j[3] == F["left"]][0]
+    before = bowl_shape(cs, F)
+
+    def res(x):
+        x = np.array(x, float)
+        x[8] = x0[8]                                # the bottom join is a branch's crotch: parts.LEAVE, kept
+        _bowl_set(work, F, x, uJ)
+        Pw, Cw = work
+        R = bowl_shape(work, F)
+        r = [BOWL_SHAPE_W[k] * (R[k] - BOWL_SHAPE[k]) for k in BOWL_SHAPE]
+        s, th, hy = bowl_profile(work, run, M=48)
+        tg = LD.HAIR + np.interp(s, S, target) * (LD.ROUND - LD.HAIR)
+        m = (s >= BOWL_FIT[0]) & (s <= BOWL_FIT[1])
+        r += list((th[m] - tg[m]) / LD.ROUND * BOWL_PROFILE_W)
+        r.append((th.max() - LD.ROUND) / LD.ROUND * 10)
+        w_ = np.exp((th - th.max()) / 0.3)
+        r.append(BOWL_AT_W * (float((hy * w_).sum() / w_.sum()) - BOWL_WIDEST_AT))
+        i = int(np.argmax(np.where(m, th, -1)))       # the thickness rises once and falls once
+        dth = np.diff(th)
+        a0, b0 = int(0.12 * len(th)), int(0.92 * len(th))
+        r.append(float(np.clip(-dth[a0:i], 0, None).sum()) / 4)
+        r.append(float(np.clip(dth[i:b0], 0, None).sum()) / 4)
+        for Q, nd in ((Pw, F["left"]), (Pw, F["bot"]), (Cw, F["cl"]), (Cw, F["cb"])):
+            r.append(math.log(ratio_at(Q, nd) or 1) * 3)
+        for Q in (Pw, Cw):
+            for kind, idx in segs(Q):
+                if kind != "C":
+                    continue
+                m_ = _meet(Q, idx)
+                cap = BOWL_UP_CAP if idx in (q1, F["c_up"]) else 0.92
+                for nd, h in ((idx[0], idx[1]), (idx[3], idx[2])):
+                    if m_ is None:
+                        r.append(0.0)
+                        continue
+                    sh = math.hypot(Q[h][0] - Q[nd][0], Q[h][1] - Q[nd][1]) / max(
+                        math.hypot(m_[0] - Q[nd][0], m_[1] - Q[nd][1]), 1e-6)
+                    r.append(10 * max(0.0, sh - cap) + 10 * max(0.0, 0.30 - sh))
+        r.append(20 * max(0.0, ease_at(Cw, F["c_st"], 0) - EASE_AIM))
+        for Q, idx in [(Pw, j) for k, j in segs(Pw) if k == "C" and j[0] in run and j[3] in run] + \
+                      [(Cw, j) for k, j in segs(Cw) if k == "C"]:
+            r.append(5 * _valley(xy(Q, idx)))
+        r += list(0.01 * (x - x0) / scale)
+        r.append(10 * max(0.0, (x[16] - Pw[F["bot"]][1]) - BOTTOM_MAX))
+        tn = _PARTS.true_neck_at(_glyph(work), jn[0], jn[1])
+        r.append(1.0 * ((tn if tn is not None else 0) - _PARTS.NECK_BRANCH))
+        b0_, b1_, b2_, b3_ = xy(Pw, F["q_bot"])          # the curve into the bottom join keeps turning one way
+        u_, w_ = (b2_[0] - b1_[0], b2_[1] - b1_[1]), (b3_[0] - b2_[0], b3_[1] - b2_[1])
+        sn = (u_[0] * w_[1] - u_[1] * w_[0]) / max(math.hypot(*u_) * math.hypot(*w_), 1e-9)
+        r.append(200 * max(0.0, BOTTOM_TURN - sn))
+        return np.array(r)
+    lens = (1, 3, 4, 6, 7, 8, 10, 13, 14, 17, 18, 19)          # handle lengths: at least 8 units
+    lb_ = np.array([8.0 if i in lens else -np.inf for i in range(len(x0))])
+    sol = least_squares(res, np.maximum(x0, lb_ + 1e-6), x_scale=scale, diff_step=1e-3, max_nfev=800, ftol=1e-10,
+                        xtol=1e-10, gtol=1e-10, bounds=(lb_, np.full(len(x0), np.inf)))
+    sol.x[8] = x0[8]
+    _bowl_set(cs, F, sol.x, uJ)
+    round_all(cs)
+    for Q, nd in ((cs[0], F["left"]), (cs[0], F["bot"]), (cs[1], F["cl"]), (cs[1], F["cb"])):
+        qs = [j for k, j in segs(Q) if k == "C" and nd in (j[0], j[3])]
+        if len(qs) == 2 and (ratio_at(Q, nd) or 1) > 1.05:
+            T1 = [list(q) for q in Q]
+            solve_g2(T1, nd, qs[0], qs[1])
+            for q in T1:
+                q[0], q[1] = round(q[0]), round(q[1])
+            if (ratio_at(T1, nd) or 9) < (ratio_at(Q, nd) or 1):
+                Q[:] = T1
+    after = bowl_shape(cs, F)
+    R = bowl_readings(cs, F)
+    put(g, cs)
+    if verbose:
+        return before, after, R, sol
+    return ("a's bowl shape: " + ", ".join(f"{k} {before[k]:.3f} > {after[k]:.3f}" for k in BOWL_SHAPE) +
+            f"; widest {R['widest']} at {R['at_height']}; jumps {R['jumps']}")
 
 
 # ------------------------------------------------------------------------------------------------ R4b: B's lower bowl
