@@ -4255,6 +4255,29 @@ def comma_master(contours, width, v):
 PUNCT_DOT = 124                                                # hair.PUNCT_DOT: the period's diameter in the Regular
 
 
+def comma_accent_master(contours, width, v, share):
+    """0.91 (H3, T7): the comma below in a master is this master's comma at the Regular's share. The Regular's mark is
+    the comma's points times s plus t (ends.comma_accents, written in the glyph's lib): read back as the comma, built
+    by comma_master, scaled by s again and placed with its top node where the Regular's is (the head grows down, away
+    from the letter, as the comma's grows from its line). None when comma_master does not take it."""
+    s, tx, ty = share
+    if len(contours) != 1:
+        return None
+    P = contours[0]
+    comma = [((q[0] - tx) / s, (q[1] - ty) / s) + tuple(q[2:]) for q in P]
+    cm = comma_master([comma], width, v)
+    if cm is None:
+        return None
+    N = [(s * q[0] + tx, s * q[1] + ty) + tuple(q[2:]) for q in cm[0][0]]
+    on = [i for i, q in enumerate(P) if q[2] is not None]
+    top = max(on, key=lambda i: P[i][1])
+    dx, dy = P[top][0] - N[top][0], P[top][1] - N[top][1]
+    N = [(round(q[0] + dx), round(q[1] + dy)) + tuple(q[2:]) for q in N]
+    rep = dict(cm[2])
+    rep["comma"] = f"the comma's construction at x {s} ({cm[2]['comma']})"
+    return [N], width, rep
+
+
 def apostrophe_caron(contours, width, v):
     """0.89 (W3): the apostrophe caron (caroncomb.alt: ď ľ ť Ľ) by the comma's law. It stayed the Regular's in every
     master (x1.000 at 300 and 800: the engine reads no stroke in it). It is a comma standing on its tail: a round head
@@ -4366,6 +4389,10 @@ def glyph_bold(g, v, own=True):
         cm = comma_master(c, g.width, v)
         if cm is not None and not sound(c, cm[0]):
             return cm
+    if own and g.lib.get("com.areaserif.commaShare"):            # 0.91 (H3, T7): the comma below is the comma at one share
+        ca = comma_accent_master(c, g.width, v, g.lib["com.areaserif.commaShare"])
+        if ca is not None and not sound(c, ca[0]):
+            return ca
     if mark and own and not all(is_dot(P) for P in c) and dotlike(c):   # 0.89 (W78): dots drawn not quite round
         da = dots_apart(c, g.width, v)
         if not sound(c, da[0]):

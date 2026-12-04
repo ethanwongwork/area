@@ -1390,6 +1390,13 @@ def normalize(font):
     import arcs as ARCS
     for n_ in ARCS.regular(font):
         print("arcs:", n_)
+    # 0.91 (H3): the tails and stroke ends, one family each (ends.py, build/r091/PLAN.md E6): J's ball j's, r's and g's
+    # ears at the references' share of the round end, ɲ ɋ ƴ j's and y's tails, the top hooks ɓ's curl, a's exit and
+    # t's hook one cut, ß's lower end s's, the comma below the comma at one share. After the arcs (a's bowl is theirs),
+    # before the § and the @ (the @ reads a.ss03's exit)
+    import ends as ENDS
+    for n_ in ENDS.regular(font):
+        print("ends:", n_)
     print("symbols: section", SYMBOLS.section_regular(font))
     print("at: after economy", AT.regular(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
