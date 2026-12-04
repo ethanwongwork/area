@@ -1357,7 +1357,8 @@ def normalize(font):
     import symbols as SYMBOLS                         # 0.82 (owner round 8, item 18): the hook above's curves meet at
     for n_ in SYMBOLS.HOOKS:                          # one curvature (handle lengths only; its ~30 composites follow)
         print("hook above:", SYMBOLS.even_curves(font, n_))
-    print("symbols: section", SYMBOLS.section_joins(font))   # 0.84 (pass 3, owner item 2): § joins, no points
+    # 0.84 (pass 3, owner item 2): § joins, no points (SYMBOLS.section_joins); 0.91 (H2): withdrawn, the § is built
+    # whole after the C6 economy (below)
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
     print("clean: handles inside their triangle", CLEAN.inside_triangle(font, [g.name for g in font if g.contours]))   # 0.86 (pass E, fixlist 6.16)
@@ -1380,7 +1381,10 @@ def normalize(font):
     # 0.90 (D2): the § joins again on the finished drawing. At the call above (before the C6 economy) every form fell
     # back at the Bold and the § kept its pointed crotches (the Bold on its upright parts); on economy's § the
     # crotches' fillets (evened) carry soundly in both masters. Only where the call above left it; § only
-    print("symbols: section after economy", SYMBOLS.section_joins(font))
+    # 0.91 (H2): the § one construction from Area's parts (symbols.section_regular), and the @ built again (at.py:
+    # the slanted a), both after the economy so their points are the constructions' own, as the masters build them
+    print("symbols: section", SYMBOLS.section_regular(font))
+    print("at: after economy", AT.regular(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

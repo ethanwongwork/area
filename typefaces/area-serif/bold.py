@@ -6788,8 +6788,11 @@ def bold_font(reg, stem=STEM, **over):
     if at_:
         notes.append(at_)
     # 0.84 (Regular pass 4, item A3): §'s necks at its filleted crotches held to the Regular's towards the Bold
+    # (section_necks). 0.91 (H2): the § is one construction (symbols.section_construct) run again here at this
+    # master's strokes (o's round side and top hairline, the figures' ball, S's width), on the Regular's point
+    # structure; sides as a sign's
     import symbols as _SYM
-    sec_ = _SYM.section_necks(reg, font, v)
+    sec_ = _SYM.section_master(reg, font, lambda R_c, cs: _amp_sides(R_c, cs, "section"))
     if sec_:
         notes.append(sec_)
     for nm_ in ("seven", "seven.ss06", "sevensuperior", "seveninferior"):

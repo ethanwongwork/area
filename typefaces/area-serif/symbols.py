@@ -4,6 +4,8 @@ Each rule here runs in a master (bold.bold_font, after the engine and the signs)
 moved, and puts back one stroke's thickness from a law read on the master's own letters, so that no place is thinner
 at a heavier weight. Points are found by what they are (a level line of a given length), never by their numbers.
 """
+import math
+
 import amp as A
 
 
@@ -591,6 +593,312 @@ def section_necks(reg, font, v, name="section"):
     for c_, Pn in zip(font[name].contours, N):
         c_.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in Pn]
     return f"{name}: " + "; ".join(log)
+
+
+# ------------------------------------------------------------------ 0.91 (H2): the § from Area's own parts
+# The owner (0.91): the § was Libre Baskerville's drawing with joins added (section_joins, section_necks: 0.84 to
+# 0.90); its crotches filled at the Bold and it read darker than the letters. It is now one construction from Area's
+# parts, run in the Regular (normalize, after the C6 economy) and again in each master (bold.bold_font) at that
+# master's strokes, so no engine reading of it is left:
+#   - one S stroke, the upper half: the ball the $'s round end (dollar.ball_width: the 3's ball, 88 at the Regular;
+#     its rise, sides and apex dollar's BALL_RISE, BALL_SIDE, BALL_APEX); the arch and the neck into the ball the
+#     hairline (o's top: HAIR 53 at the Regular); the outer side and the spine the round stroke (o's side: ROUND 82);
+#     the far side round, thinning to the hairline at the crotch;
+#   - the lower half the upper turned 180 degrees about the box's middle (point symmetric: one half drawn);
+#   - the counter between the spines a superellipse (SEC_CNT_P) along an axis SEC_TILT under level, SEC_CNT_LEN of the
+#     width long and SEC_CNT_MINOR across, its ends round; on it six nodes (its right, top and left extremes and its
+#     long edges' middles, each turned), its handles solved as one closed curve at one curvature;
+#   - the two outer crotches sharp corners, each where the far side's outer edge and the next half's outer side meet,
+#     placed along SEC_CROTCH_DIR from the counter's end so the neck there (counter to outline) is the hairline;
+#   - the box: top SEC_TOP and bottom SEC_BOT of the cap height (the references' 1.015 / -0.200); width SEC_W of the
+#     master's S ink (0.87: the references' w/h 0.47 against S's 0.89 asked the same thing two ways; 0.87 of S gives
+#     w/h 0.487, the middle of the two);
+#   - the tensions S's and s's: the arch's quarters 0.47 at the top extreme and 0.70 at the side's (S's top), the
+#     spine 0.60, the bowl's outer and inner 0.57 / 0.60 (at.py's Bowl), the ball's as $'s; every smooth node at one
+#     curvature (at most 1.15 apart), the spine's middle node an inflection on the node as S's are.
+SEC_TOP, SEC_BOT = 1.015, -0.200
+SEC_W = 0.87
+SEC_TILT = 35.0
+SEC_CNT_LEN, SEC_CNT_MINOR, SEC_CNT_P = 0.78, 0.44, 2.6
+SEC_SPINE_OUT = SEC_CNT_MINOR / 2 + 0.195   # the spines' outer edges off the middle, of the width, every master: the
+                                            # counter's half minor this less the round stroke (0.44 of the width at the
+                                            # Regular's 82 in 421; the Bold's 146 would close the bowls round a fixed one)
+SEC_YL, SEC_YLI = 0.36, 0.32          # the top bowl's outer and inner left extremes: share of the way top to middle
+SEC_XT, SEC_XTI = 0.486, 0.53         # the arch's outer and inner top extremes across the width (S's 0.486)
+SEC_BALL_X, SEC_BALL_DROP = 0.944, 0.512   # the ball's outer side across the width ($ 0.944); its inner side under
+                                           # the arch's inner edge, of the ball (0.512: at the Regular the lowest point
+                                           # 0.34 of the way from the top to the middle, as drawn)
+SEC_CROTCH_DIR = 125.0                # the crotch's direction off the counter's upper-left end (degrees)
+SEC_YR_UP = 0.25                      # the far side's outer extreme: share of the way from the counter's right extreme
+                                      # up to the spine's middle
+SEC_SPINE_TILT = 25.0                 # the spine's direction at its middle (an inflection), degrees under level
+SEC_T_ARCH, SEC_T_SPINE = (0.47, 0.70), 0.60
+SEC_OUTER, SEC_INNER = 0.57, 0.60
+SEC_LIB = "area.section"
+
+
+def _sec_rot(p, c):
+    return (2 * c[0] - p[0], 2 * c[1] - p[1])
+
+
+def _superellipse(a, b, p, n=720):
+    import numpy as np
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, s = np.cos(t), np.sin(t)
+    return np.c_[a * np.sign(c) * np.abs(c) ** (2 / p), b * np.sign(s) * np.abs(s) ** (2 / p)]
+
+
+class SecChain(A.Chain):
+    """Handles solved: each segment's two handles near target shares of their reach; one curvature across every smooth
+    node (within `tight`), the inflection nodes (`flips`) equal and opposite (radius about 2000, as S's spine); no flat
+    place and no inflection inside a curve."""
+
+    def __init__(self, nodes, smooth, targets, flips=(), tight=1.15):
+        super().__init__(nodes, ["C"] * (len(nodes) - 1), smooth)
+        self.targets, self.flips, self.tight_ = targets, set(flips), tight
+        self.closed = False
+
+    def solve(self):
+        import numpy as np
+        from scipy.optimize import least_squares
+        idx = list(range(len(self.kinds)))
+        free = sorted(getattr(self, "free", {}))          # nodes that may slide along their own tangent (within
+        base = {n: self.nodes[n] for n in free}            # self.free[n] units), the least slide that evens them
+        nf = 2 * len(idx)
+
+        def put(x):
+            for j, n in enumerate(free):
+                (p, d_) = base[n]
+                self.nodes[n] = ((p[0] + d_[0] * x[nf + j], p[1] + d_[1] * x[nf + j]), d_)
+            for i in idx:
+                a, b = self._reach(i)
+                self.lens[i] = [a * math.exp(x[2 * i]), b * math.exp(x[2 * i + 1])]
+
+        def res(x):
+            put(x)
+            S = self.segs()
+            out = [0.01 * x[nf + j] for j in range(len(free))]
+            for i in idx:
+                ta, tb = self.targets[i]
+                out += [0.4 * (x[2 * i] - math.log(ta)), 0.4 * (x[2 * i + 1] - math.log(tb))]
+                ks = [A.curvature(S[i], t / 12) for t in range(13)]
+                pos, neg = max(ks), min(ks)
+                top_ = max(abs(pos), abs(neg)) or 1e-9
+                out.append(30 * min(max(pos, 0), max(-neg, 0)) / top_)
+                ak = [abs(k) for k in ks]
+                dip = max(min(max(ak[:m + 1]), max(ak[m:])) - ak[m] for m in range(13)) / top_
+                out.append(20 * max(0.0, dip - 0.03))
+            rng = list(range(1, len(self.nodes) - 1)) + ([len(self.nodes) - 1] if self.closed else [])
+            for n in rng:
+                if not self.smooth[n % len(self.smooth)]:
+                    continue
+                k1, k2 = A.curvature(S[n - 1], 1.0), A.curvature(S[n % len(S)], 0.0)
+                if n in self.flips:
+                    out.append(3000 * (k1 + k2))
+                    out.append(3000 * max(0.0, 4e-4 - abs(k1)) + 3000 * max(0.0, 4e-4 - abs(k2)))
+                    out.append(3000 * max(0.0, k1 * k2 * 1e3))
+                    continue
+                out.append(100 * max(0.0, abs(math.log((abs(k1) + 1e-7) / (abs(k2) + 1e-7))) - math.log(self.tight_)))
+            return np.array(out)
+        x0 = np.array([math.log(t) for i in idx for t in self.targets[i]] + [0.0] * len(free))
+        lo = [math.log(0.2)] * nf + [-self.free[n] for n in free]
+        hi = [math.log(1.0)] * nf + [self.free[n] for n in free]
+        r = least_squares(res, x0, bounds=(lo, hi), method="trf", diff_step=1e-4,
+                          xtol=1e-10, ftol=1e-10, max_nfev=3000)
+        put(r.x)
+        self.cost = float(np.sum(r.fun ** 2))
+        return self.cost
+
+
+def _section1(r, h, d, W, neck_w):
+    """One § at round stroke r, hairline h, ball d, ink width W, the crotch placed for a neck of neck_w: (outer
+    segments, counter segments, info); the ink's left edge at x 0."""
+    import numpy as np
+    from scipy.optimize import minimize
+    import dollar as DOL
+    T, B = round(SEC_TOP * CAP_SIGN), round(SEC_BOT * CAP_SIGN)
+    c = (W / 2, (T + B) / 2)
+    # ---- the counter
+    # the counter gives way as the spines grow (towards the Bold); towards the Light it keeps the Regular's shape and
+    # the spines come in (the bowls open). As it narrows its long sides take an ellipse's curvature (a superellipse
+    # over 2 has none at its minor axis's ends: the Bold's narrow counter met 1.27 there)
+    a, b = SEC_CNT_LEN * W / 2, min(SEC_SPINE_OUT * W - r, SEC_CNT_MINOR * W / 2)
+    p_ = 2 + (SEC_CNT_P - 2) * min(1.0, b / (SEC_CNT_MINOR * W / 2))
+    th = math.radians(-SEC_TILT)
+    u, v = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
+    E = _superellipse(a, b, p_)
+    Cp = np.c_[c[0] + E[:, 0] * u[0] + E[:, 1] * v[0], c[1] + E[:, 0] * u[1] + E[:, 1] * v[1]]
+    iT, iR, iL = int(np.argmax(Cp[:, 1])), int(np.argmax(Cp[:, 0])), int(np.argmin(Cp[:, 0]))
+    cright = tuple(Cp[iR])
+
+    def fit(i0, i1, d0, d1):
+        idx = [(i0 + k) % len(Cp) for k in range((i1 - i0) % len(Cp) + 1)]
+        pts = Cp[idx]
+        p0, p3 = tuple(pts[0]), tuple(pts[-1])
+
+        def cost(L):
+            s = (p0, (p0[0] + d0[0] * L[0], p0[1] + d0[1] * L[0]), (p3[0] - d1[0] * L[1], p3[1] - d1[1] * L[1]), p3)
+            q = np.array([A.bez(s, t) for t in np.linspace(0, 1, 60)])
+            dd = np.min(np.hypot(pts[:, None, 0] - q[None, :, 0], pts[:, None, 1] - q[None, :, 1]), axis=1)
+            return float(np.sum(dd ** 2))
+        ch = math.dist(p0, p3)
+        Lr = minimize(cost, [0.4 * ch, 0.4 * ch], method="Nelder-Mead").x
+        return (p0, (p0[0] + d0[0] * Lr[0], p0[1] + d0[1] * Lr[0]), (p3[0] - d1[0] * Lr[1], p3[1] - d1[1] * Lr[1]), p3)
+    iM = int(np.argmax(E[:, 1]))                   # the long edge's middle (the minor axis's end), its flattest place
+    vd = (-u[0], -u[1])
+    full = [fit(iR, iM, (0, 1), vd), fit(iM, iT, vd, (-1, 0)), fit(iT, iL, (-1, 0), (0, -1))]
+    full += [tuple(_sec_rot(p, c) for p in sg) for sg in full]
+
+    def shares(sg):
+        p0, p1, p2, p3 = sg
+        u0 = A.unit((p1[0] - p0[0], p1[1] - p0[1]))
+        u3 = A.unit((p3[0] - p2[0], p3[1] - p2[1]))
+        return (math.dist(p0, p1) / A.meet(p0, u0, p3, (-u3[0], -u3[1])),
+                math.dist(p3, p2) / A.meet(p3, (-u3[0], -u3[1]), p0, u0))
+    cn = [(sg[0], A.unit((sg[1][0] - sg[0][0], sg[1][1] - sg[0][1]))) for sg in full]
+    cn.append(cn[0])
+    cc = SecChain(cn, [True] * 7, [shares(sg) for sg in full], tight=1.05)
+    cc.closed = True
+    cc.solve()
+    half_c = cc.segs()[:3]
+    counter = half_c + [tuple(_sec_rot(p, c) for p in sg) for sg in half_c]
+    # ---- the crotch: off the counter's upper-left end along SEC_CROTCH_DIR, where the counter is neck_w away
+    L_end = (c[0] - a * u[0], c[1] - a * u[1])
+    cr = math.radians(SEC_CROTCH_DIR)
+    bis = (math.cos(cr), math.sin(cr))
+
+    def nearest(p):
+        return float(np.min(np.hypot(Cp[:, 0] - p[0], Cp[:, 1] - p[1])))
+    lo_, hi_ = 0.0, 300.0
+    for _ in range(50):
+        m = (lo_ + hi_) / 2
+        if nearest((L_end[0] + bis[0] * m, L_end[1] + bis[1] * m)) < neck_w:
+            lo_ = m
+        else:
+            hi_ = m
+    Lc = (L_end[0] + bis[0] * hi_, L_end[1] + bis[1] * hi_)
+    Rc = _sec_rot(Lc, c)
+    yL = T - SEC_YL * (T - c[1])
+    xT = SEC_XT * W
+    xbo = SEC_BALL_X * W
+    rise = DOL.BALL_RISE * d
+    yb = T - h - rise - SEC_BALL_DROP * d                   # the ball's inner side SEC_BALL_DROP of the ball under the
+                                                            # arch's inner edge (a fixed share of the height let the
+                                                            # Bold's 123 ball touch the arch: its inner top went flat)
+    O9 = (c[0] + v[0] * (b + r), c[1] + v[1] * (b + r))       # the spine's upper edge: a round stroke off the counter
+    yR = cright[1] + SEC_YR_UP * (O9[1] - cright[1])
+
+    def arc_dir(p0, t0, p1):
+        """The direction at p1 of the circle through p0 (tangent t0 there) and p1, travelling from p0."""
+        ch = A.unit((p1[0] - p0[0], p1[1] - p0[1]))
+        a0, ac = math.atan2(t0[1], t0[0]), math.atan2(ch[1], ch[0])
+        dd = (ac - a0 + math.pi) % (2 * math.pi) - math.pi
+        return (math.cos(a0 + 2 * dd), math.sin(a0 + 2 * dd))
+    e_up = arc_dir((0.0, yL), (0.0, -1.0), Lc)                # the outer side run on past its extreme to the crotch
+    e_up = (-e_up[0], -e_up[1])
+    e_dn = arc_dir(_sec_rot((W, yR), c), (0.0, 1.0), Lc)      # the far side's outer edge on to the crotch
+    e_dn = (-e_dn[0], -e_dn[1])
+    D, U, Lf, Rt = (0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)
+    st_ = math.radians(-SEC_SPINE_TILT)
+    nodes = [(Lc, e_up), ((0.0, yL), U), ((xT, T), Rt), ((xbo, yb + rise), D), ((xbo - d / 2, yb), Lf),
+             ((xbo - d, yb + rise), U), ((SEC_XTI * W, T - h), Lf), ((r, T - SEC_YLI * (T - c[1])), D),
+             (O9, (math.cos(st_), math.sin(st_))), ((W, yR), D), (Rc, e_dn)]
+    ta = SEC_T_ARCH
+    targets = [(0.55, 0.55), (ta[1], ta[0]), (SEC_OUTER, SEC_OUTER), (DOL.BALL_SIDE, DOL.BALL_APEX),
+               (DOL.BALL_APEX, DOL.BALL_SIDE), (SEC_INNER, SEC_INNER), (ta[0], ta[1]), (SEC_T_SPINE, SEC_T_SPINE),
+               (SEC_T_SPINE, SEC_T_SPINE), (0.55, 0.55)]
+    ch = SecChain(nodes, [False] + [True] * 9 + [False], targets, flips=(8,))
+    ch.free = {6: 0.10 * W}                                 # the arch's inner top may slide level (the ball and the
+                                                            # left side's inner edge move it with the master's strokes)
+    cost = ch.solve()
+    half = ch.segs()
+    outer = half + [tuple(_sec_rot(p, c) for p in s) for s in half]
+    return [("C", s) for s in outer], [("C", s) for s in counter], dict(W=W, T=T, B=B, c=c, cost=cost)
+
+
+CAP_SIGN = 712.0
+
+
+def _true_neck(outer, counter):
+    import numpy as np
+    O = np.array([A.bez(sg, t / 40) for _k, sg in outer for t in range(40)])
+    Cn = np.array([A.bez(sg, t / 40) for _k, sg in counter for t in range(40)])
+    return float(np.hypot(Cn[:, None, 0] - O[None, :, 0], Cn[:, None, 1] - O[None, :, 1]).min())
+
+
+def section_construct(r, h, d, W):
+    """The § at round stroke r, hairline h, ball d, ink width W: UFO point contours [outer, counter] and info. The
+    crotch is placed so the true neck (counter to outline) is the hairline (secant steps)."""
+    import loops as LP
+    import curvecheck as K
+    nw = h
+    for _ in range(4):
+        outer, counter, info = _section1(r, h, d, W, nw)
+        got = _true_neck(outer, counter)
+        if abs(got - h) < 0.3:
+            break
+        nw += h - got
+    info["neck"] = got
+    P = A.to_points(outer)
+    if A.signed_area(P) < 0:
+        P = A._reverse(P)
+    Q = A.to_points(counter)
+    if A.signed_area(Q) > 0:
+        Q = A._reverse(Q)
+    cs = [[tuple(q) for q in P], [tuple(q) for q in Q]]
+    yr = (-1000, 2000)
+    b0, w0 = K.report("section", cs, yr)[:2]
+    ev = [[(round(q[0]), round(q[1]), q[2], q[3]) for q in LP.even_nodes(P_, yr, target=1.15)[0]] for P_ in cs]
+    for k_, P_ in enumerate(ev):                            # the evened handles back on one line through each node
+        L_ = [list(q) for q in P_]                          # (pathlint: 1.8 units off at the spine's inflections)
+        A._round_handles(L_)
+        ev[k_] = [tuple(q) for q in L_]
+    b1, w1 = K.report("section", ev, yr)[:2]
+    return (ev if (len(b1), w1) < (len(b0), w0) else cs), info
+
+
+def section_readings(font):
+    """This master's strokes for the §: o's round side and top hairline, the figures' ball, S's ink width."""
+    import dollar as DOL
+    R = A.readings(font)
+    xs = [p.x for c in font["S"].contours for p in c.points]
+    return R["r"], R["h"], DOL.ball_width(font), SEC_W * (max(xs) - min(xs))
+
+
+def section_regular(font, name="section"):
+    """The Regular's § from the construction; its side bearings kept (the advance follows the new width)."""
+    if name not in font or "S" not in font:
+        return f"{name}: not built"
+    g = font[name]
+    xs = [p.x for c in g.contours for p in c.points]
+    lsb, rsb = min(xs), g.width - max(xs)
+    r, h, d, W = section_readings(font)
+    cs, info = section_construct(r, h, d, W)
+    nx = [q[0] for P in cs for q in P]
+    dx = round(lsb - min(nx))
+    A._put(g, [[(round(x) + dx, round(y), t, s_) for x, y, t, s_ in P] for P in cs])
+    g.width = round(max(nx) + dx + rsb)
+    g.lib[SEC_LIB] = {"version": 1}
+    g.lib.pop("area.section_joins", None)
+    return (f"{name}: built (advance {g.width}; round {r:.0f} hair {h:.0f} ball {d:.0f} width {W:.0f}, "
+            f"neck {info['neck']:.1f}, points {[len(P) for P in cs]})")
+
+
+def section_master(reg, font, sides, name="section"):
+    """A master's §: the construction at this master's strokes; sides(reg_contours, new_contours) -> (shift, width).
+    Only on the Regular's point structure (types point for point); otherwise the engine's reading stays."""
+    if name not in reg or SEC_LIB not in reg[name].lib or name not in font or "S" not in font:
+        return None
+    r, h, d, W = section_readings(font)
+    cs, info = section_construct(r, h, d, W)
+    R_c = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in reg[name].contours]
+    if [[q[2] for q in P] for P in cs] != [[q[2] for q in P] for P in R_c]:
+        return f"{name}: the construction does not match the Regular's points {[len(P) for P in cs]}; engine kept"
+    shift, width = sides(R_c, cs)
+    g = font[name]
+    A._put(g, [[(round(x) + shift, round(y), t, s_) for x, y, t, s_ in P] for P in cs])
+    g.width = width
+    return (f"{name}: construction (round {r:.0f} hair {h:.0f} ball {d:.0f} width {W:.0f}, neck {info['neck']:.1f})")
 
 
 # 0.84 (Regular pass 4, item 5, in the masters). With the 7's diagonal the capitals' thick (balance.seven_diagonal),

@@ -69,8 +69,9 @@ REG_STEM, REG_H = float(LD.STEM), float(LD.HAIR)
 # (72; 67 stood between steps; references 48.5 to 86), the right the sign stroke (58; it was 60), top and bottom the
 # hairline (43). Still shares of the hairline, so the masters carry them as before
 LEFT = LD.SMALL_STEM / REG_H
-RIGHT = LD.SIGN / REG_H
-CUT = 1.0                           # 0.90 (C4): the tail's cut across the stroke at the ring's thin, the hairline (was the
+RIGHT = LD.CAP_HAIR / REG_H         # 0.91 (H2): the capital hairline (was SIGN)
+CUT = LD.THIN_DIAG / LD.HAIR        # 0.91 (H2): the tail thins to the thin diagonal at its cut; 0.90:
+CUT_090 = 1.0                       # 0.90 (C4): the tail's cut across the stroke at the ring's thin, the hairline (was the
                                     # drawn 36.7 / 43)
 # 0.84 (Regular pass 6, item 1c): the tail's outer end on the ring's own oval, TAIL_ANGLE degrees round from its
 # centre (0 right, counter-clockwise), at TAIL_R of the radius, leaving along the oval's tangent turned TAIL_TURN
@@ -79,7 +80,8 @@ CUT = 1.0                           # 0.90 (C4): the tail's cut across the strok
 # 0.90 (C5b): 288, solved again at C5's ladder (ring 66 / 64 / 53): tail white 139.8 against the mean 139.9 (289 left
 # 135.7 against 139.7; 287.5 141.9 / 139.9; 288.5 137.8 / 139.8). The mean itself fell 149.9 > 139.9: the ring and the
 # a's strokes are heavier at the new steps, so the white between them is narrower all round.
-TAIL_ANGLE, TAIL_R, TAIL_TURN = 288.0, 1.02, 3.0
+TAIL_ANGLE, TAIL_R, TAIL_TURN = 303.0, 1.02, 3.0     # 0.91 (H2): 303, the opening to the foot about 25 degrees
+CENTRE = 0.0                        # 0.91 (H2): the a's shift off the counter's middle, as a share of the sides' difference
 LIFT = 0.0                          # 0.90 (C4): the a centred on the ring (was 0.011 of its height over it; A3: references
                                     # -1.5 to +4.0 off the ring's centre, Crimson Pro +31)
 # 0.84 (Regular pass 2): the ring's dive into the a's foot was a spiral (`DIVE`, `_dive`, `_spiral`) in two G2 cubics;
@@ -359,88 +361,283 @@ class Ring(A.Chain):
         return self.cost
 
 
+# ------------------------------------------------------------------ 0.91 (H2): the slanted a and its parts
+# The owner (0.91): "the @ looks better but maybe it can be redesigned to be more like other open source @'s"; five of
+# the seven open-source references (G2, build/r091/G2/meas/at_more.txt) slant their inner a (8 to 16 degrees) and keep
+# its spur. The a is Area's a.ss03 with its own spur (q's head: its base SPUR_IN of the stem in from the stem's left
+# edge and SPUR_UP of the stem under the top, its tip SPUR_TIP of the stem in from the right edge, read on the master's
+# a.ss03), made upright as before, then slanted SLANT degrees about its middle height. A slant is not a shear alone:
+#   - the stem is built SLANT's cosine wider level, so across itself it stays the a's stem (THICK_DIAG at the Regular);
+#   - a shear keeps level tangents level and every curvature-continuous node so (G2 is kept by any affine map), but a
+#     node that was an upright extreme is not one after it: each slides to the slanted bowl's true extreme (the curve
+#     beside it cut there, the two pieces either side one curve again, fitted on the sheared curve), and a curve whose
+#     tangent now passes upright (the counter running into the stem, the foot leaving it) takes a node there.
+SLANT = 10.0
+FOOT_IN = 3 * A.SOFT                # 0.91 (H2): the foot's inner turn at most three soft corners (its 100 degree turn under
+                                    # pathlint's 40-unit curve, so its upright extreme needs no node in any master)
+WHITE_LR = 1.15                     # the whites beside the a over those above and below it (references 0.91 to 1.45)
+SPUR = None                         # read per master (spur_shares)
+
+
+def spur_shares(a):
+    """a.ss03's spur in units of its stem: (base in from the stem's left edge, base under the top, tip in from the
+    right edge, the bowl's top curve's tangent at the base, its handle over the curve's chord)."""
+    c0, c1 = a
+    xr, yt, xl = c0[0][0], c0[0][1], c1[9][0]
+    st = xr - xl
+    tip, base, h1, top = c0[1], c0[2], c0[3], c0[5]
+    d = A.unit((h1[0] - base[0], h1[1] - base[1]))
+    return ((base[0] - xl) / st, (yt - base[1]) / st, (xr - tip[0]) / st, d,
+            math.dist(base[:2], h1[:2]) / math.dist(base[:2], top[:2]))
+
+
+def _xt(seg, lo=0.01, hi=0.99):
+    """Parameters inside seg where its tangent is upright (x' = 0)."""
+    p0, p1, p2, p3 = [q[0] for q in seg]
+    a = -p0 + 3 * p1 - 3 * p2 + p3
+    b = 2 * (p0 - 2 * p1 + p2)
+    c = p1 - p0
+    if abs(a) < 1e-9:
+        rs = [-c / b] if abs(b) > 1e-9 else []
+    else:
+        d = b * b - 4 * a * c
+        rs = [(-b + math.sqrt(d)) / (2 * a), (-b - math.sqrt(d)) / (2 * a)] if d >= 0 else []
+    return sorted(t for t in rs if lo < t < hi)
+
+
+def _arc(seg, n=24):
+    return sum(math.dist(A.bez(seg, k / n), A.bez(seg, (k + 1) / n)) for k in range(n))
+
+
+def _fit_one(segs, p0, p3, d0, d3):
+    import economy as ECO
+    import numpy as np
+    smp = np.vstack([[A.bez(s, t / 40) for t in range(41)] for s in segs])
+    a, b = ECO._fit(smp, np.array(p0, float), np.array(p3, float), np.array(d0, float), np.array(d3, float))
+    return (tuple(p0), (p0[0] + d0[0] * a, p0[1] + d0[1] * a), (p3[0] - d3[0] * b, p3[1] - d3[1] * b), tuple(p3))
+
+
+def _tan(seg, at_end):
+    if at_end:
+        v = (seg[3][0] - seg[2][0], seg[3][1] - seg[2][1])
+        if math.hypot(*v) < 1e-6:
+            v = (seg[3][0] - seg[1][0], seg[3][1] - seg[1][1])
+    else:
+        v = (seg[1][0] - seg[0][0], seg[1][1] - seg[0][1])
+        if math.hypot(*v) < 1e-6:
+            v = (seg[2][0] - seg[0][0], seg[2][1] - seg[0][1])
+    return A.unit(v)
+
+
+def slide(s1, s2):
+    """The node between s1 and s2 (an upright extreme before the slant) slid to the true extreme: the curve holding it
+    cut there, the other piece and s2 (or s1) fitted as one curve. Returns (s1', s2')."""
+    t2, t1 = _xt(s2), _xt(s1)
+    if t2:
+        a, b = A.sub(s2, 0, t2[0]), A.sub(s2, t2[0], 1)
+        return _fit_one([s1, a], s1[0], a[3], _tan(s1, False), (0.0, math.copysign(1.0, b[1][1] - b[0][1] if abs(b[1][1] - b[0][1]) > 1e-9 else b[3][1] - b[0][1]))), b
+    if t1:
+        a, b = A.sub(s1, 0, t1[-1]), A.sub(s1, t1[-1], 1)
+        return a, _fit_one([b, s2], b[0], s2[3], (0.0, math.copysign(1.0, b[1][1] - b[0][1] if abs(b[1][1] - b[0][1]) > 1e-9 else b[3][1] - b[0][1])), _tan(s2, True))
+    return s1, s2
+
+
+def split_x(seg, least=40.0):
+    """seg cut at its upright tangent (one more node), or [seg]. A curve shorter than `least` (pathlint's reach for an
+    extreme inside a curve) keeps its extreme: the soft turns at the foot are too short to carry two pieces whole."""
+    t = _xt(seg)
+    if not t or _arc(seg) < least:
+        return [seg]
+    a, b = A.sub(seg, 0, t[0]), A.sub(seg, t[0], 1)
+    up = (0.0, 1.0 if b[3][1] > a[0][1] else -1.0)
+    a = (a[0], a[1], (a[3][0], a[2][1]), a[3])                 # the extreme's handles upright exactly
+    b = (b[0], (b[0][0], b[1][1]), b[2], b[3])
+    return [a, b]
+
+
+def ease_off(line_end, seg, nxt):
+    """0.91 (H2): a curve leaving a straight at seg[0] (the slanted stem's edge into the counter's bottom): its first
+    handle lengthened, its last handle trimmed, the least that leaves its curvature at the join at most EASE_AT of its
+    tightest (curvecheck's 0.45, less a margin) and its end's curvature within 1.15 of nxt's start. Returns seg."""
+    import numpy as np
+    p0, p1, p2, p3 = seg
+    u0, u3 = A.unit((p1[0] - p0[0], p1[1] - p0[1])), A.unit((p3[0] - p2[0], p3[1] - p2[1]))
+    a0, b0 = math.dist(p0, p1), math.dist(p2, p3)
+    kn = abs(A.curvature(nxt, 0.0))
+    best = None
+    for sa in np.linspace(1.0, 2.0, 41):
+        for sb in np.linspace(0.8, 1.2, 33):
+            q = (p0, (p0[0] + u0[0] * a0 * sa, p0[1] + u0[1] * a0 * sa), (p3[0] - u3[0] * b0 * sb, p3[1] - u3[1] * b0 * sb), p3)
+            sk = [A.curvature(q, t / 40) for t in range(41)]
+            ks = [abs(k_) for k_ in sk]
+            e = ks[0] / (max(ks) or 1e-9)
+            r = max(ks[-1], kn) / max(min(ks[-1], kn), 1e-9)
+            turn = min(max(sk), -min(sk)) > 1e-7                 # an inflection (or a flat place) is never taken
+            dip = max(min(max(ks[:m + 1]), max(ks[m:])) - ks[m] for m in range(41)) / (max(ks) or 1e-9)
+            key = (turn or dip > 0.02, max(0.0, e - EASE_AT) + max(0.0, r - 1.15), abs(sa - 1) + abs(sb - 1))
+            if best is None or key < best[0]:
+                best = (key, q)
+    return best[1]
+
+
+EASE_AT = 0.30
+
+
+def ease(line, piece, nxt):
+    """A straight running into a curve that turns through an upright extreme (the slanted stem's edge into the
+    counter's top): `piece` (from the straight's end to the extreme) built again so it leaves the straight with no
+    curvature (curvecheck's eases) and reaches the extreme at `nxt`'s own curvature (no jump): its second handle where
+    the straight's line meets the extreme's upright tangent, its first handle on the straight at the distance that gives
+    the extreme nxt's curvature, the straight shortened to a handle twice that before it. Returns (line, piece)."""
+    L0, L1 = line[0], line[3]
+    X = piece[3]
+    u = A.unit((L1[0] - L0[0], L1[1] - L0[1]))
+    dX = _tan(piece, True)
+    kX = abs(A.curvature(nxt, 0.0))
+    s_ = A.meet(L1, u, X, (-dX[0], -dX[1]))           # along the straight from its end to the meeting point
+    p2 = (L1[0] + u[0] * s_, L1[1] + u[1] * s_)
+    b = math.dist(p2, X)
+    sn = abs(u[0] * dX[1] - u[1] * dX[0])
+    d = 1.5 * kX * b * b / sn
+    p1 = (p2[0] - u[0] * d, p2[1] - u[1] * d)
+    Ln = (p1[0] - u[0] * 2 * d, p1[1] - u[1] * 2 * d)  # the first handle twice the second's run: whole units keep the
+                                                        # join's curvature near none in every master (Light: 0.67 at d)
+    if (Ln[0] - L0[0]) * u[0] + (Ln[1] - L0[1]) * u[1] < 10:
+        return line, piece
+    return (L0, L0, Ln, Ln), (Ln, p1, p2, X)
+
+
 # ------------------------------------------------------------------ the construction
-def construct(R):
+def construct(R, nudge=0.0):
     """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info).
-    0.90 (C4): the a's joins, top and foot constructed from Area's parts (module docstring, last paragraph)."""
+    0.90 (C4): the a's joins, top and foot constructed from Area's parts (module docstring, last paragraph).
+    0.91 (H2): the a slanted with its spur; the ring's right side the capital hairline; the tail to TAIL_ANGLE, thinning
+    to the thin diagonal at its cut."""
     sh = shares(R["stem"])
     h = R["h"]
     H = TOP - BOTTOM
     tl, tr, tt, tb = LEFT * h, RIGHT * h, h, h
-    # the a: height the references' share of the ring's counter, strokes their weights
+    kx = math.tan(math.radians(SLANT))
     ah = sh["ah"] * (H - tt - tb)
     athin = sh["athin"] * h
-    astem = sh["astem"] * R["stem"]
+    astem = sh["astem"] * R["stem"] / math.cos(math.radians(SLANT))   # level: across the slanted stem it is the step
     k = (ah - athin) / (R["height"] - R["hair"])
     dy = athin - k * R["hair"]
-    dx = astem - k * R["stem"]
-    a = [[(q[0] * k, q[1] * k) + tuple(q[2:]) for q in P] for P in R["a"]]
+    # 0.91 (H2): the a's width solved so the whites beside it are WHITE_LR of those over and under it (0.90's stood
+    # 1.26: 166 against 132): its bowl and stem drawn that much wider level (a_w = s k (w0 - stem) + the @'s stem)
+    w0 = R["a"][0][0][0] - R["a"][0][8][0]
+    white_tb = ((H - tt - tb) - ah) / 2
+    Wd0 = ROUND * H
+    s_w = max(1.0, (Wd0 - tl - tr - 2 * WHITE_LR * white_tb - astem) / (k * (w0 - R["stem"])))
+    dx = astem - k * s_w * R["stem"]
+    a = [[(q[0] * k * s_w, q[1] * k) + tuple(q[2:]) for q in P] for P in R["a"]]
     a = embolden(a, dx, dy)
     c0 = a[0]
-    a_w = c0[0][0] - c0[8][0]                    # bowl's left extreme to the stem's right edge
-    # 0.84: the white between the a and the ring one width over and under the a; the ring a circle (ROUND), the a
-    # centred across it, the side whites taking the extra width
-    white = ((H - tt - tb) - ah) / 2
+    a_w = c0[0][0] - c0[8][0]                    # bowl's left extreme to the stem's right edge (at the a's middle: the
+    white = ((H - tt - tb) - ah) / 2              # slant turns about it, so the a's ink there stays centred)
     Wd = max(tl + white + a_w + white + tr, ROUND * H)
     white = (Wd - tl - tr - a_w) / 2
     cx, cy = Wd / 2, (TOP + BOTTOM) / 2
-    ox = tl + white - c0[8][0]
+    ox = tl + white - c0[8][0] + CENTRE * (tr - tl) / 2 + nudge
     oy = cy + LIFT * H - (c0[5][1] + c0[11][1]) / 2
     a = [[(q[0] + ox, q[1] + oy) + tuple(q[2:]) for q in P] for P in a]
     c0, c1 = a
+    ym = (c0[5][1] + c0[11][1]) / 2               # the slant turns about the a's middle height
+    S = lambda p: (p[0] + (p[1] - ym) * kx, p[1])                          # noqa: E731
+    Sd = lambda d: A.unit((d[0] + d[1] * kx, d[1]))                        # noqa: E731
     pt = lambda i: (c0[i][0], c0[i][1])                                    # noqa: E731
     qt = lambda i: (c1[i][0], c1[i][1])                                    # noqa: E731
     D, U, L, Rt = (0.0, -1.0), (0.0, 1.0), (-1.0, 0.0), (1.0, 0.0)
-    # ---- the a's stem: its right edge the a.ss03's (its straight's lower node, 27), its left the counter's straight
     xr, xl = c0[27][0], c1[10][0]
-    yt = c0[0][1]                                 # the stem's top: a.ss03's (the x-height, under the bowl's overshoot)
-    Et, Eb = pt(5), pt(11)                        # the bowl's top and bottom extremes
+    yt = c0[0][1]
+    Et, Eb = pt(5), pt(11)
     bowl_l = ((pt(5), pt(6), pt(7), pt(8)), (pt(8), pt(9), pt(10), pt(11)))
-    lv = (PARTS.LEAVE[0] * k, PARTS.LEAVE[1] * k)  # the branch's leave vector, on the bowl's scale
+    lv = (PARTS.LEAVE[0] * k, PARTS.LEAVE[1] * k)
 
     def extreme_handle(E, h2, kE, K):
-        """A join's handle at the bowl's extreme E (level): its length gives the bowl's own curvature kE there
-        (`parts.bowl`, BOWL_EXTREME_ONE), never past the handles' meeting point (toward the stem, +x)."""
         L_ = math.sqrt((2 / 3) * abs(h2[1] - E[1]) / kE)
-        x_meet = K[0] + (E[1] - K[1]) * (h2[0] - K[0]) / (h2[1] - K[1])
+        x_meet = K[0] + (E[1] - K[1]) * (h2[0] - K[0]) / (h2[1] - K[1]) if abs(h2[1] - K[1]) > 1e-9 else E[0] + L_
         return (min(E[0] + L_, x_meet), E[1])
 
-    # ---- the top crotch: a run-in (d's top, the a's own bowl top), a corner on the stem's edge where the crotch's
-    # neck to the counter is NECK_TOP x the stem; handles `parts.RUN_IN` on the bowl's scale
-    near_top = (qt(9), qt(8), qt(7), qt(6))       # the counter's quarter beside the stem, top
-    y_kt = PARTS.solve(near_top, NECK_TOP * astem, xl, qt(9)[1] + 20, yt - 2 * A.SOFT)
-    Kt = (xl, y_kt)
-    h2t = (xl - PARTS.RUN_IN[1] * PARTS.JOIN_T * k, y_kt + PARTS.RUN_IN[2] * (Et[1] - y_kt))
+    # ---- the stem's top: a.ss03's own spur (q's head), on this stem
+    sp_in, sp_up, sp_tip, sp_d, sp_l = spur_shares(R["a"])
+    stw = xr - xl
+    Sb = (xl + sp_in * stw, yt - sp_up * stw)
+    Tl = (xr - sp_tip * stw, yt)
     k_top = abs(A.curvature(bowl_l[0], 0.0))
-    seg_top = (Kt, h2t, extreme_handle(Et, h2t, k_top, Kt), Et)
-    # ---- the bottom crotch: a branch (d's bottom, the a's own), a corner on the stem's edge at the true neck
-    # NECK_BOT x the stem, the curve leaving by `parts.LEAVE` (`parts._join`)
-    near_bot = (qt(10), qt(11), qt(12), qt(0))    # the counter's quarter beside the stem, bottom
+    h2t = (Sb[0] + sp_d[0] * sp_l * math.dist(Sb, Et), Sb[1] + sp_d[1] * sp_l * math.dist(Sb, Et))
+    seg_top = (Sb, h2t, extreme_handle(Et, h2t, k_top, Sb), Et)
+    # ---- the bottom crotch: a branch (C4)
+    near_bot = (qt(10), qt(11), qt(12), qt(0))
     k_bot = abs(A.curvature(bowl_l[1], 1.0))
 
     def branch(y):
         K = (xl, y)
         h2 = (xl - lv[0], y - lv[1])
         return [K, h2, extreme_handle(Eb, h2, k_bot, K), Eb]
-    y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * astem, Eb[1] + 20, qt(10)[1] - 20)
+    y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * (astem * math.cos(math.radians(SLANT))), Eb[1] + 20, qt(10)[1] - 20)
     Kb = (xl, y_kb)
     sb_ = branch(y_kb)
     seg_bot = (sb_[3], sb_[2], sb_[1], sb_[0])
-    # ---- the foot: under the bottom crotch the stem turns into the ring. Its lowest point outside is level with the
-    # bowl's bottom (a.ss03's foot and bowl share their lowest line), FOOT under the inner lowest point, the two one
-    # above the other (as the bowls' extremes). The inner edge leaves the stem's right edge as a round quarter whose
-    # radius is what the crotch's height over the foot leaves past FOOT; the outer edge leaves the stem's left edge
-    # under the crotch and meets the foot that much further out: both quarters on one centre, so the stroke thins
-    # steadily from the stem's width to FOOT through the turn
-    wf_ = FOOT * h
-    # 0.90 (D2): the inner quarter's radius is never under the letters' corner radius (A.SOFT, 7): towards the Bold the
-    # crotch falls and FOOT grows, and what is left past FOOT reached 0 near 608 and -11 at the Bold (the quarter
-    # turned inside out, a 5-unit loop at the tail's foot, audit_axis crossings). The Regular's 11 and the Light's are
-    # over it and unchanged; under it the turn is the corner rule's soft corner, its centre over the crotch
-    r_in = max((y_kb - Eb[1]) - wf_, A.SOFT)
+    # ---- the foot (C4): two quarters on one centre, from the stem to the foot's lowest point level with the bowl's
+    wf_ = FOOT * h                                 # bottom; built upright, slanted with the a
+    r_in = min(max((y_kb - Eb[1]) - wf_, A.SOFT), FOOT_IN)
     foot = (xr + r_in, Eb[1])
     fi = (foot[0], foot[1] + wf_)
     ys = fi[1] + r_in
+    # ---- the slant: every part of the a
+    shs = lambda sg: tuple(S(p) for p in sg)                               # noqa: E731
+    seg_top, seg_bot = shs(seg_top), shs(seg_bot)
+    b0, b1 = slide(shs(bowl_l[0]), shs(bowl_l[1]))
+    Kb_, foot_, fi_, Sb_, Tl_ = S(Kb), S(foot), S(fi), S(Sb), S(Tl)
+    top_r, ys_ = S((xr, yt)), S((xr, ys))
+    sD = Sd(D)
+    # the counter: its point list as segments, slanted, its left extreme slid, the curve into the stem cut upright
+    import symbols as _SY
+    cseg = [(kd, shs(sg)) for kd, sg, _sm in _SY._segs_of(list(c1))]
+    ci = [i for i, (kd, _s) in enumerate(cseg) if kd == "C"]
+    # the counter's left extreme: the node whose two curves meet with an upright tangent before the slant
+    def upright_at(i):
+        kd, sg = cseg[i]
+        return kd == "C" and cseg[(i + 1) % len(cseg)][0] == "C" and abs(_tan(sg, True)[0] - Sd(U)[0] * math.copysign(1, _tan(sg, True)[1])) < 0.02
+    for i in range(len(cseg)):
+        if upright_at(i):
+            j = (i + 1) % len(cseg)
+            s1, s2 = slide(cseg[i][1], cseg[j][1])
+            cseg[i], cseg[j] = ("C", s1), ("C", s2)
+    out_c = []
+    for kd, sg in cseg:
+        if kd == "C":
+            for p_ in split_x(sg):
+                out_c.append(("C", p_))
+        else:
+            out_c.append((kd, sg))
+    # the straight (the stem's edge) into the curve that turns through the counter's right extreme: eased
+    rv = lambda sg: (sg[3], sg[2], sg[1], sg[0])                           # noqa: E731
+    n_ = len(out_c)
+    for i in range(n_):
+        kd, sg = out_c[i]
+        if kd != "L":
+            continue
+        a_, b_ = out_c[(i - 1) % n_], out_c[(i - 2) % n_]
+        if a_[0] == "C" and b_[0] == "C" and abs(_tan(a_[1], False)[0]) < 1e-6:
+            ln, pc = ease(rv(sg), rv(a_[1]), rv(b_[1]))
+            out_c[i], out_c[(i - 1) % n_] = ("L", rv(ln)), ("C", rv(pc))
+        a_, b_ = out_c[(i + 1) % n_], out_c[(i + 2) % n_]
+        if a_[0] == "C" and b_[0] == "C" and abs(_tan(a_[1], True)[0]) < 1e-6:
+            ln, pc = ease(sg, a_[1], b_[1])
+            out_c[i], out_c[(i + 1) % n_] = ("L", ln), ("C", pc)
+    for i in range(n_):
+        kd, sg = out_c[i]
+        if kd != "L":
+            continue
+        a_, b_ = out_c[(i + 1) % n_], out_c[(i + 2) % n_]
+        if a_[0] == "C" and b_[0] == "C" and abs(_tan(a_[1], True)[0]) > 1e-6:
+            out_c[(i + 1) % n_] = ("C", ease_off(sg[3], a_[1], b_[1]))
+        a_, b_ = out_c[(i - 1) % n_], out_c[(i - 2) % n_]
+        if a_[0] == "C" and b_[0] == "C" and abs(_tan(a_[1], False)[0]) > 1e-6:
+            out_c[(i - 1) % n_] = ("C", rv(ease_off(sg[0], rv(a_[1]), rv(b_[1]))))
+    counter = A.to_points(out_c)
     # ---- the ring
     ry = cy + RISE * H
     Po = {"r": (Wd, ry), "t": (cx, TOP), "l": (0.0, cy), "b": (cx, BOTTOM)}
@@ -448,19 +645,18 @@ def construct(R):
     th_ = math.radians(TAIL_ANGLE)
     rx_, ry_ = Wd / 2, H / 2
     T1 = (cx + TAIL_R * rx_ * math.cos(th_), cy + TAIL_R * ry_ * math.sin(th_))
-    tg = A.unit((-rx_ * math.sin(th_), ry_ * math.cos(th_)))              # the oval's tangent, counter-clockwise
-    tt_ = math.radians(-TAIL_TURN)                                         # turned outward (clockwise)
+    tg = A.unit((-rx_ * math.sin(th_), ry_ * math.cos(th_)))
+    tt_ = math.radians(-TAIL_TURN)
     td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
     nt = (-td[1], td[0])
     T2 = (T1[0] + nt[0] * CUT * h, T1[1] + nt[1] * CUT * h)
-    P = Ring([(Kb, D), (foot, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
+    P = Ring([(Kb_, sD), (foot_, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
              ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
-    P.tight = {2: 1.05}                            # one curvature at the right extreme
-    Q = Ring([((xr, yt), D), ((xr, ys), D), (fi, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
+    P.tight = {2: 1.05}
+    Q = Ring([(top_r, sD), (ys_, sD), (fi_, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
              ["L"] + ["C"] * 6, [False, True, True, True, True, True, True, False], IN_T)
     Q.tight = {3: 1.1, 6: 1.05}
     P.solve()
-    # 0.84 pass 2 / pass 4: the inside's upper right and both left quarters take the outside's shares of their reach
     for qi, pi in ((3, 2), (4, 3), (5, 4)):
         ra, rb = P._reach(pi)
         qa, qb = Q._reach(qi)
@@ -468,24 +664,48 @@ def construct(R):
         Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
     Q.solve()
     sP, sQ = P.segs(), Q.segs()
-    # ---- one contour: the branch up to the bowl's top, round the bowl, the run-in to the bottom crotch, the ring's
-    # outer edge to the tail's cut, its inner edge back to the stem, up the stem, the level top, down to the top crotch
-    outer = [("C", seg_top), ("C", bowl_l[0]), ("C", bowl_l[1]), ("C", seg_bot)]
-    outer += [("C", s) for s in sP]
+    sP = split_x(sP[0]) + list(sP[1:])            # the foot's outside leaves the slanted stem: a node where it is upright
+    qkinds = list(Q.kinds)
+    sQ2, qk2 = [], []
+    for kd, sg in zip(qkinds, sQ):
+        sQ2.append(sg); qk2.append(kd)            # the foot's inside keeps its turn one soft curve (r_in, FOOT_IN)
+    # ---- one contour: the spur's base round the bowl's top, the bowl, the branch to the bottom crotch, the ring's outer
+    # edge to the tail's cut, its inner edge back to the stem, up the stem, the spur's tip, its edge down to the base
+    outer = [("C", seg_top), ("C", b0), ("C", b1), ("C", seg_bot)]
+    outer += [("C", s_) for s_ in sP]
     k_cut = len(outer)
     outer.append(("L", (T1, T1, T2, T2)))
-    for kind, s in reversed(list(zip(Q.kinds, sQ))):
-        outer.append(("L" if kind == "L" else "C", (s[3], s[2], s[1], s[0])))
-    tl_ = (xl, yt)
-    outer.append(("L", ((xr, yt), (xr, yt), tl_, tl_)))
-    outer.append(("L", (tl_, tl_, seg_top[0], seg_top[0])))
-    # free ends, both corners on the letters' serif-tip radius (the corner rule): the stem's top, then the tail's cut
-    outer = A.soft_cut(outer, len(outer) - 2, A.SOFT)
+    for kind, s_ in reversed(list(zip(qk2, sQ2))):
+        outer.append(("L" if kind == "L" else "C", (s_[3], s_[2], s_[1], s_[0])))
+    outer.append(("L", (top_r, top_r, Tl_, Tl_)))
+    outer.append(("L", (Tl_, Tl_, Sb_, Sb_)))
     outer = A.soft_cut(outer, k_cut, A.SOFT)
     info = {"k": k, "dx": dx, "dy": dy, "width": Wd, "ring": (tl, tr, tt, tb), "a_stem": astem,
-            "a_thin": athin, "a_h": ah, "white": (white, white), "shares": sh,
-            "crotches": (y_kt, y_kb), "foot": foot, "stem": (xl, xr, yt)}
-    return outer, c1, info
+            "a_thin": athin, "a_h": ah, "a_wide": s_w, "white": (white, white), "shares": sh,
+            "crotches": (Sb[1], y_kb), "foot": foot, "stem": (xl, xr, yt)}
+    ring_in = [A.bez(sg, t / 40) for sg in sQ2[2:] for t in range(41)]      # the ring's inside, past the foot
+    info["clear"] = min(math.dist(p, q) for p in (top_r, Tl_) for q in ring_in)
+    info["nudge"] = nudge
+    return outer, counter, info
+
+
+# 0.91 (H2): the slant carries the stem's top right by its height over the a's middle times tan(SLANT); at the Bold the
+# spur's tip reached the ring (trial t1: the white between the a and the ring cut in two from 730). Where the stem's
+# top stands nearer the ring's inside than CLEAR of the ring's hairline (the Regular's own 0.43: 23 units) the a moves
+# left the difference (`nudge`): the Bold's a 45 left of the middle (the references with a slanted a stand theirs left
+# too: white left / right 118 / 159, 111 / 139, 137 / 168). Widening the ring instead took 106 units at the Bold (its
+# width 1.12 of its height). The Regular and the Light are clear and stay centred
+CLEAR = 0.43
+
+
+def construct_clear(R):
+    out = construct(R)
+    for _ in range(4):
+        want = CLEAR * R["h"]
+        if out[2]["clear"] >= want - 0.5:
+            break
+        out = construct(R, out[2]["nudge"] - (want - out[2]["clear"]))
+    return out
 
 
 # 0.82 to 0.89: the a's two crotches were filleted (`FILLET` 0.30 of its stem, one cubic at 0.55 of the chord): the
@@ -515,15 +735,55 @@ def _cut(seg, r, at_end):
 
 
 def outline(R):
-    outer, counter, info = construct(R)
+    outer, counter, info = construct_clear(R)
     P = A.to_points(outer)
     if A.signed_area(P) < 0:
         P = A._reverse(P)
     C = [[round(q[0]), round(q[1]), q[2], q[3]] for q in counter]
     if A.signed_area(C) > 0:
         C = A._reverse(C)
-    cs = [P, [tuple(q) for q in C]]
+    cs = [line_handles(P), line_handles([list(q) for q in C])]
     return even(cs), info
+
+
+def line_handles(P):
+    """0.91 (H2): a curve's handle at a smooth node into a slanted straight on the whole-unit point nearest its ideal
+    length that lies on the straight's line (to_points rounds it, and a short handle rounded leaves the line by 2 deg)."""
+    P = [list(q) for q in P]
+    n = len(P)
+    for i, q in enumerate(P):
+        if not (q[2] and q[3]):
+            continue
+        a, b = P[i - 1], P[(i + 1) % n]
+        if (a[2] is None) == (b[2] is None):
+            continue
+        h, o = (a, b) if a[2] is None else (b, a)
+        if o[2] != "line" and not (o is b and b[2] == "line"):
+            continue
+        d = A.unit((q[0] - o[0], q[1] - o[1]))
+        L = math.dist(h[:2], q[:2])
+        best = None
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                c = (round(h[0]) + dx, round(h[1]) + dy)
+                v = (c[0] - q[0], c[1] - q[1])
+                lv = math.hypot(*v)
+                if lv < 1:
+                    continue
+                off = abs(math.degrees(math.asin(max(-1, min(1, (v[0] * d[1] - v[1] * d[0]) / lv)))))
+                if v[0] * d[0] + v[1] * d[1] <= 0:
+                    continue
+                import pathlint as _PL                    # a handle past the handles' meeting point is never taken
+                sg = ((P[i - 3][0], P[i - 3][1]), (P[i - 2][0], P[i - 2][1]), c, (q[0], q[1])) if h is a else \
+                     ((q[0], q[1]), c, (P[(i + 2) % n][0], P[(i + 2) % n][1]), (P[(i + 3) % n][0], P[(i + 3) % n][1]))
+                if _PL.handle_past_corner(*sg):
+                    continue
+                key = (off > 0.5, abs(lv - L) + off)
+                if best is None or key < best[0]:
+                    best = (key, c)
+        if best:
+            h[0], h[1] = best[1]
+    return [tuple(q) for q in P]
 
 
 def even(cs):
@@ -583,7 +843,7 @@ def note(info):
     tl, tr, tt, tb = info["ring"]
     return (f"ring left {tl:.0f} right {tr:.0f} top {tt:.0f} bottom {tb:.0f}, width {info['width']:.0f}; a x{info['k']:.3f}"
             f" stem {info['a_stem']:.0f} thin {info['a_thin']:.0f} height {info['a_h']:.0f} (+{info['dx']:.1f} level,"
-            f" +{info['dy']:.1f} upright), white {info['white'][0]:.0f} / {info['white'][1]:.0f}")
+            f" +{info['dy']:.1f} upright, x{info['a_wide']:.3f} wide, top {info['clear']:.0f} off the ring, moved {info['nudge']:.0f}), white {info['white'][0]:.0f} / {info['white'][1]:.0f}")
 
 
 def master(reg, font, sides, tm=None, layer=None, name="at"):
