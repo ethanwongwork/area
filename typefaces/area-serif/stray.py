@@ -210,6 +210,13 @@ TM = {"trademark": "TM", "servicemark": "SM"}
 TM_GAP = 34          # the drawing's 27 between its letters, at its 0.435 scale carried to SUP_SCALE
 
 
+# the superiors' flat top: their round top less the figures' overshoot at their scale (770 - 9 x 0.54 = 765, where
+# the small figures' flat tops stand)
+def _sup_flat():
+    import charset as C
+    return round(C.SUP_TOP - (C.FIG_ROUND[1] - C.CAP_HEIGHT) * C.SUP_SCALE)
+
+
 def small_caps_signs(font):
     import charset as C
     import clean as CLEAN
@@ -252,7 +259,11 @@ def small_caps_signs(font):
             C.REBUILT.discard(t)
         p = C.union(*parts)
         bb = C.bounds(p)
-        p = C.moved(p, 0, C.SUP_TOP - bb[3])
+        # 0.86 (pass D, fixlist 3.8): the pair's flat tops on the superiors' flat top (SUP_FLAT, 765), a round top
+        # (℠'s S) on their round top (SUP_TOP, 770): ™, two flat letters, stood its whole ink on 770, 5 over ℠'s M
+        # and the superiors' flat lines (T 386 to 770, M 381 to 770 against 381 / 765)
+        round_ = any(C.bounds(C.gp(font, L))[3] > C.CAP_HEIGHT + 1 for L in letters)
+        p = C.moved(p, 0, (C.SUP_TOP if round_ else _sup_flat()) - bb[3])
         C.put(font, name, p, 0, list(g.unicodes), lsb=lsb, rsb=rsb)
         out.append(f"{name}: {letters} at {C.SUP_SCALE}, stem {C.SUP_STEM_FIG}, advance {font[name].width}")
     return out
@@ -260,7 +271,10 @@ def small_caps_signs(font):
 
 def run_signs(font):
     """After the charset (° is built there; ™ ℠ read the finished capitals)."""
-    return small_caps_signs(font) + [degree(font), pilcrow(font)]
+    out = small_caps_signs(font) + [degree(font), pilcrow(font)]
+    import clean as CLEAN                    # 0.86 (pass E, fixlist 6.15): ¶'s foot into its round end on one line
+    out.append(CLEAN.true_curves(font, ["paragraph"], max_deg=9, short=True))
+    return out
 
 
 # The struck letters' strokes (the owner: one value for capitals and lowercase, they read 56, 57 and 59 to 60; the

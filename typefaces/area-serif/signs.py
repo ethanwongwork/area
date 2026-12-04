@@ -1287,16 +1287,21 @@ TAPERED = {"tarrow", "tcheck", "tcross"}
 # the thin the thin diagonal's, 1 + 0.27 ft: v's 74.0 / 39.4 at 400 read 133.2 / 50.0 at the Bold and 52.4 / 33.0 at
 # the Light), recovered from the sign law's s (bold.SIGN 1.37, LIGHT_THIN 1.72); the flat the stem's. « is two, `gap`
 # apart (vertex to vertex).
-GUIL_THICK_LAW, GUIL_THIN_LAW, GUIL_FLAT_LAW = 0.80, 0.27, 0.795
+# 0.89 (W4): the thick arm and the flat take the sign law itself, s (the minus's and the hyphen's: x1.37 at the Bold,
+# x0.764 at the Light), not v's stem law (x1.80 at the Bold beside the hyphen's x1.38, the quotes' and dashes'): « » ‹ ›
+# grow with the punctuation they stand among. The references' guillemets grow k 0.50 to 0.68 against n's stem
+# (build/axis087/W4/guil.py: Crimson Pro 0.55 / 0.68, Noto Serif JP 0.50 / 0.59 at 300 / 800; the sign law's 0.54 at
+# the Bold). The thin arm keeps v's thin diagonal (1 + 0.27 ft): the chevron's contrast 1.90 > 2.03 at the Bold.
+GUIL_THICK_LAW, GUIL_THIN_LAW, GUIL_FLAT_LAW = 0.80, 0.27, 0.795   # (THICK and FLAT unused since W4)
 _SIGN, _LIGHT_THIN = 1.37, 1.72
 
 
 def guillemet(p, s=1.0, white=None):
     ft = (s - 1) / (_SIGN - 1)
     f = ft if ft >= 0 else ft / _LIGHT_THIN
-    thick = p["thick"] * (1 + GUIL_THICK_LAW * f)
+    thick = p["thick"] * s                              # 0.89 (W4): the punctuation's stroke law, not v's
     thin = p["thin"] * (1 + GUIL_THIN_LAW * ft)
-    flat = p["flat"] * (1 + GUIL_FLAT_LAW * f)
+    flat = p["flat"] * s
     top, bot, cy, R = p["top"], p["bottom"], p["cy"], p["run"]
     H = top - bot
     out = []

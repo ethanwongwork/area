@@ -39,6 +39,18 @@ TOP_SIDE = 0.87
 import ladder as LD
 TOP_SIDE = LD.SMALL_HAIR / (0.557 * LD.STEM)
 LETTER_OWN = (LD.SMALL_STEM, LD.SMALL_HAIR)
+# 0.86 (pass C, fixlist 3.9): ®'s and ℗'s stem read 69.0 along its length (72 only at the foot's bracket), ©'s C 35.8
+# to 37.2 at its top and bottom, where LETTER_OWN asks 72 / 39. Two causes. (1) at.embolden moves a concave corner
+# (a crotch, a counter's corner) on a mitre held to MITRE (so the Bold's crotches do not run into bumps), so the stem's
+# right side, cut by the bowl's crotch and the counter's corners, moved 3 units less than its bracket: the side leaned
+# and the counter's side stood at 69. The rule (`_stem_sides`): the edges the letter draws upright on one line (R's
+# and P's stem side below the bowl and the counter's side above it, 217 in R) stay on one line, the line of the
+# node that moved furthest (a convex corner, on its true mitre: the exact offset), in every master. (2) the C's thin
+# was read at the upright through the letter's middle (the references' reading), where the C's top stroke is already
+# swelling; the small figures' hairline is read at the level extremes (hair.pairs, as the figures'). At the Regular
+# the C's upright addition is solved until its top pair (its hairline: the C's 47 at full size; the bottom carries the
+# C's own stress, 49.7) stands LETTER_OWN's hairline apart; the masters take that addition by their law as before
+LETTER_STEMS = ("R", "P")
 SIDE = {55.0: 0.714, 78.0: 0.557, 140.0: 0.406}
 LETTER = {   # height of the counter, centre dx (counter's width), dy (counter's height), thick / ring side, thin / ring top
     "C": {55.0: (0.626, -0.025, 0.002, 1.43, 1.06), 78.0: (0.636, -0.024, 0.003, 1.47, 1.12), 140.0: (0.651, -0.019, 0.003, 2.23, 1.22)},
@@ -157,10 +169,100 @@ def inner_ring(outer, side, top):
 
 
 # ------------------------------------------------------------------ the construction
+def _top_pair(cs):
+    """The level distance between a letter's highest pair of level extremes facing across the ink (hair.pairs)."""
+    import hair as H
+    prs = [p for p in H.pairs([[tuple(q) for q in P] for P in cs]) if p[2] == "top"]
+    if not prs:
+        return None
+    o, i, _k = max(prs, key=lambda p: p[0][3])
+    return o[3] - i[3]
+
+
+def _stem_sides(L, S0, S, min_len=100):
+    """Upright straight edges of the source letter L that stand on one x (a stem's side, cut by a crotch and a
+    counter's corners) put back on one line in the emboldened S: the x of their node that moved furthest from S0."""
+    groups = {}
+    for ci, P in enumerate(L):
+        n = len(P)
+        for i in range(n):
+            a, b = P[i - 1], P[i]
+            if b[2] == "line" and a[2] and a[0] == b[0] and abs(b[1] - a[1]) >= min_len / 2:
+                groups.setdefault(a[0], []).append((ci, (i - 1) % n, i))
+    S = [[list(q) for q in P] for P in S]
+    for x, edges in groups.items():
+        if sum(abs(L[ci][j][1] - L[ci][i][1]) for ci, i, j in edges) < min_len:
+            continue
+        ends = [(ci, i) for ci, a, b in edges for i in (a, b)]
+        far = max(ends, key=lambda e: abs(S[e[0]][e[1]][0] - S0[e[0]][e[1]][0]))
+        X = S[far[0]][far[1]][0]
+        for ci, i in ends:
+            n = len(S[ci])
+            d = X - S[ci][i][0]
+            if abs(d) < 1e-9:
+                continue
+            S[ci][i][0] = X
+            for j in ((i - 1) % n, (i + 1) % n):      # a handle at the node moves with it
+                if S[ci][j][2] is None:
+                    S[ci][j][0] += d
+    return [[tuple(q) for q in P] for P in S]
+
+
+def _level_sides(L, S0, S, min_len=40):
+    """0.86 (pass E, fixlist 6.15): level straight edges of the source letter L (R's and P's counter top and floor,
+    the closing stroke) stay level in the emboldened S, as `_stem_sides` keeps the stems upright: both ends at their
+    mean y, their handles with them. embolden moves a straight's two ends along two different
+    normals (a smooth end along the curve's, a corner along its mitre), so the R's counter top tilted 2 units."""
+    S = [[list(q) for q in P] for P in S]
+    for ci, P in enumerate(L):
+        n = len(P)
+        for i in range(n):
+            a, b = P[i - 1], P[i]
+            if not (b[2] == "line" and a[2] and a[1] == b[1] and abs(b[0] - a[0]) >= min_len):
+                continue
+            ends = [(i - 1) % n, i]
+            Y = (S[ci][ends[0]][1] + S[ci][ends[1]][1]) / 2       # the mean: each end moves half the tilt
+            for j in ends:
+                d = Y - S[ci][j][1]
+                if abs(d) < 1e-9:
+                    continue
+                S[ci][j][1] = Y
+                for h in ((j - 1) % n, (j + 1) % n):
+                    if S[ci][h][2] is None:
+                        S[ci][h][1] += d
+    return [[tuple(q) for q in P] for P in S]
+
+
+def _true_nodes(S):
+    """0.86 (pass E, fixlist 6.15): the scaled and rounded letter's smooth nodes on one line again, by the face's own
+    rules on whole units (`clean.true_curves`, `clean.true_joins`): rounding each scaled point alone bent ® and ℗'s
+    smooth nodes 1.1 to 3.7 degrees (1.0 to 2.0 units off the line)."""
+    import clean as CLEAN
+    from ufoLib2.objects import Glyph, Contour, Point
+    g = Glyph("_letter")
+    for P in S:
+        g.contours.append(Contour(points=[Point(q[0], q[1], q[2], bool(q[3])) for q in P]))
+    tmp = {"_letter": g}
+    CLEAN.true_curves(tmp, ["_letter"], max_deg=9)
+    CLEAN.true_joins(tmp, ["_letter"], max_deg=9, least_bend=True)
+    return [[(p.x, p.y, p.type, p.smooth) + tuple(q[4:]) for p, q in zip(c.points, P)] for c, P in zip(g.contours, S)]
+
+
+# 0.90 (C2): at the Regular the ring's sides on the ladder: they read 43 (the references' 0.557 of the stem, on no
+# step) with top and bottom the small figures' hairline 36 (a step). The step at or above 43 nearest it is the thin
+# diagonal 48 (0.62 of the stem, between the references' 400 and 300 shares, 0.557 and 0.714); top / side 0.75 against
+# the references' 0.79 to 0.95. Tried: the lowercase hairline 53 with the top at 48 (0.906, inside the references'
+# stress): the ring 10 to 12 heavier and the letter's thick 1.25 of the ring's side against the references' 1.47,
+# the ring outweighing its letter: withdrawn (build/r090/C2/report.txt). The masters keep the references' shares
+REGULAR_RING = (LD.THIN_DIAG, LD.SMALL_HAIR)
+
+
 def construct(R, kind, R0=None):
     stem = R["stem"]
     side = _interp(SIDE, stem) * stem
     top = TOP_SIDE * side
+    if R0 is None and REGULAR_RING and abs(stem - LD.STEM) < 0.5:
+        side, top = REGULAR_RING
     outer = R["ring"]
     inner = inner_ring(outer, side, top)
     cx0, cy0, cx1, cy1 = _box([inner])
@@ -190,12 +292,24 @@ def construct(R, kind, R0=None):
         ex, ey = i0["dx"] * law, i0["dy"] * law
         k = (hs * chh - ey) / (y1 - y0)
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-    S = [[((q[0] - mx) * k, (q[1] - my) * k) + tuple(q[2:]) for q in P] for P in L]
-    S = AT.embolden(S, ex, ey)
+    S0 = [[((q[0] - mx) * k, (q[1] - my) * k) + tuple(q[2:]) for q in P] for P in L]
+    S = AT.embolden(S0, ex, ey)
+    if R0 is None and LETTER_OWN and kind == "C":
+        for _ in range(4):                          # the C's top pair at the small figures' hairline (see above)
+            gap = _top_pair(S)
+            if gap is None or abs(gap - want_thin) < 0.05:
+                break
+            ey += want_thin - gap
+            S = AT.embolden(S0, ex, ey)
+    if kind in LETTER_STEMS:
+        S = _stem_sides(L, S0, S)
+        S = _level_sides(L, S0, S)
     bx0, by0, bx1, by1 = _box(S)
     tx = (cx0 + cx1) / 2 + ox * cw - (bx0 + bx1) / 2
     ty = (cy0 + cy1) / 2 + oy * chh - (by0 + by1) / 2
     S = [[(round(q[0] + tx), round(q[1] + ty)) + tuple(q[2:]) for q in P] for P in S]
+    if kind in LETTER_STEMS:
+        S = _true_nodes(S)
     got_thick, got_thin, _b = letter_reading(S, kind)
     info = {"side": side, "top": top, "k": k, "thick": got_thick, "thin": got_thin, "dx": ex, "dy": ey,
             "want": (want_thick, want_thin)}

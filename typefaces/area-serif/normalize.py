@@ -116,7 +116,10 @@ def normalize_flags(font, sw):
             cs = flatten(g)
             st = spans_at(cs, D.X_HEIGHT * 0.6 if ch in ASC_FLAG_GLYPHS else top * 0.6)
             stem = st[-1] if ch == "d" else st[0]
-            tip = with_handles(g, lambda p: top * 0.85 < p.y < top + 45 and p.x < stem[0] - 1)   # not i's or j's dot
+            # 0.90 (C5): the band reaches down by the tip's growth (30 > 37): the flag's lower corner stood at 0.85 of
+            # the x-height exactly and was left behind (r's flag turned back on itself)
+            lo_ = top * 0.85 - (D.TARGET_TIP - _LD.OLD["TIP"]) - 1
+            tip = with_handles(g, lambda p: lo_ < p.y < top + 45 and p.x < stem[0] - 1)   # not i's or j's dot
             if not tip:
                 continue
             now = stem[0] - min(p.x for p in tip if p.type)
@@ -876,6 +879,8 @@ def e_bar_join(font):
 
 
 E_FILLET = 8
+AFTER_HAIR_EVEN = ("f", "J", "d", "u", "w", "a")   # 0.90 (C5): see normalize's 'figs: curves after the hairlines'
+LATE_EVEN = ("A", "R", "e", "eight", "w", "v")   # 0.90 (C5b): see 'figs: last curves'
 
 
 OWNER_EDITS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json")
@@ -936,7 +941,16 @@ def owner_edits(font, late=False, final=False):
             for ci, pi, dx, dy in e.get("moves", []):
                 p = g.contours[ci].points[pi]
                 if saved:
-                    p.x, p.y = saved[ci][pi][0] + ox, saved[ci][pi][1] + oy
+                    nx, ny = saved[ci][pi][0] + ox, saved[ci][pi][1] + oy
+                    # 0.90 (C5): a level move (|dy| <= 1, the owner lengthening a serif) keeps the height the rules
+                    # give the point now, an upright one its x, where the rules moved it since the save by more than
+                    # the move itself (the serif tip 30 > 37 put r's lengthened foot back on 0.89's tip: a kink)
+                    # (the r only: the one glyph whose saved points the tip move reaches, OWNER_ANCHOR_BODY)
+                    if name in OWNER_ANCHOR_BODY and abs(dy) <= 1 and abs(ny - p.y) > abs(dy) + 2:
+                        ny = p.y
+                    if name in OWNER_ANCHOR_BODY and abs(dx) <= 1 and abs(nx - p.x) > abs(dx) + 2:
+                        nx = p.x
+                    p.x, p.y = nx, ny
                 else:
                     p.x, p.y = p.x + dx, p.y + dy
                 OWNER_MOVED.setdefault(name, set()).add((ci, pi))
@@ -1203,7 +1217,9 @@ def normalize(font):
     if os.environ.get("AREA_081_TAILS", "1") != "0":     # 0: the comparison build without them
         # LOOPS.tail_law (0.84, pass 2, strokes 2): withdrawn. j's and y's balls at 88 built in the Regular (y evened
         # at its top), but the Bold's y took a 35% flat place in its tail (curvecheck on the Bold failed)
+        print("loops:", LOOPS.y_thin(font))         # 0.88 (T2): y's thin stroke one width, crotch to tail; before its tail
         print("loops:", LOOPS.round_tail(font, "j"), LOOPS.round_tail(font, "y"), LOOPS.a_exit(font))
+        print("loops: hooks", LOOPS.hook_floor(font))   # 0.88 (T2): the hooked lowercase's top turns at the hairline
     import figs as FIGS                               # 0.83 (Regular pass, item D): the 3's bowls: the upper ball's
     print("figs:", FIGS.regular(font))                # neck one curve, extremes at the references' shares, one
     print("g's ear:", FIGS.g_regular(font))           # 0.83 (Regular pass, item E): the ear's roots on the bowl's oval
@@ -1213,9 +1229,21 @@ def normalize(font):
     print("figs: f", FIGS.f_foot(font))               # 0.83 (letters 7): f's right foot n's
     import hair as HAIR                               # 0.84 (pass 2, strokes): a round stroke's thin place on the
     print("hair: thin places", HAIR.hairlines(font))  # ladder's hairline (J f 5 G 6 9 8 C c e), the inner node moves
+    # 0.90 (C5): the ladder's move took the inner nodes up to 25 units (J's bottom, f's top), rigidly with their handles;
+    # those letters (and the ones whose feet the tip 37 reshaped) take figs' evening again, guarded as before
+    print("figs: curves after the hairlines", "; ".join(FIGS.even_glyph(font, n_) for n_ in AFTER_HAIR_EVEN if n_ in font))
+    print("figs: r's ear", FIGS.r_ear(font))         # 0.90 (C5b): r's ear into its arch at one curvature, neck slid
+    print("hair: round pairs", HAIR.round_pairs(font))   # 0.86 (pass A): c e's top and side pairs towards o's
+    print("hair: o", HAIR.o_mirror(font))            # 0.86 (pass A): o, the round control, its own mirror
+    print("hair: T", HAIR.stem_mirror(font))         # 0.86 (pass B, fixlist 2.7): T one with its mirror
     import figs as FIGS_                              # 0.84 (Regular pass 5, item 1): the owner's 0.80 9 and 6, brought
     print("figs: 9 and 6 of 0.80", FIGS_.nine_080(font))   # up to date (hairline, crotch, one curvature); after every rule
     print("figs: family", FIGS_.figure_family(font))       # 0.84 (pass 5, item 3): 2 3 5 bowl quarters even, one ball
+    print("figs: inflections", FIGS_.even_flips(font))     # 0.86 (pass C, fixlist 6.10): the 5's heel into its bowl
+    print("figs: 1's flag", FIGS_.one_flag(font))         # 0.86 (pass C, fixlist 6.11): level from the tip, one curvature
+    print("figs: feet", FIGS_.fig_feet(font))             # 0.86 (pass C, fixlist 3.7): the 1's and 4's foot on the stem
+    print("figs: 8's waist", FIGS_.eight_through(font))   # 0.90 (C1): each waist edge one curve through the crossing
+    print("figs: 5's join", FIGS_.five_join(font))        # 0.90 (C1): the bowl a branch off the upright, the heel one corner
     # hair.spines (0.84, pass 2, strokes 3): withdrawn. Handle lengths and node moves alone gave S one swell at 93.4
     # but broke the curvature at the bowls' counter extremes (14.9 at (457, 159), 4.1 at (147, 570)); holding those,
     # the spine cannot reach one swell (S 94.4 to 96.3, s widest off the middle). It needs a spine construction:
@@ -1229,6 +1257,17 @@ def normalize(font):
     print("hair: dots", HAIR.dots(font, "letters"), HAIR.quote_head(font))   # 0.84 (pass 2, item 6): j's dot i's; ’
     import stray as STRAY                             # 0.84 (pass 6, item 4): 4's crossbar, Ə ə bars on the ladder
     print("stray: letters", STRAY.run_letters(font))
+    # 0.90 (C5b): the letters whose curvature C5's ladder moved after their evenings (hair.diagonals, the capitals'
+    # thins, the 8's turns): every smooth node at one curvature once more, by the same guarded rule (figs.even_glyph)
+    print("figs: last curves", "; ".join(FIGS.even_glyph(font, n_) for n_ in LATE_EVEN if n_ in font))
+    # 0.90 (C2): strokes through their joins (K k's arm and leg two straight strokes, f's bar one line through the
+    # stem), a's bowl side on the round step once a's evenings have settled (even.side's fallback reads the finished
+    # counter), and the curvature spots the ladder left on w v m 8; before spacing, so the derived glyphs follow
+    import throughs as THROUGHS
+    print("throughs:", THROUGHS.regular(font))
+    print("throughs: bars", THROUGHS.bars(font))         # ð's bar: the thin diagonal, one line each side
+    print("even: a's side, after the last evenings", EVEN.side(font["a"], EVEN.SIDE["a"]))
+    print("throughs: curvature spots", THROUGHS.spots(font))
     #                                                   curvature; before spacing and the charset, so ³ ₃ ¾ follow
     delta, moved, opened = SPACING.run(font)          # last: it reads the finished outlines
     CLEAN.owner_final(font, json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "owner_edits.json"))))
@@ -1249,12 +1288,17 @@ def normalize(font):
     print("balance: descender feet", BALANCE.desc_feet(font))
     print("balance: edges on their line", BALANCE.zone_lines(font))     # 0.84 (placement)
     print("clean: uncrossed", CLEAN.uncross(font))        # 0.65: every glyph, last of all
+    # 0.90 (C2): B's and 3's waists, each bowl's outer edge on into the other bowl's counter edge; here, on the merged
+    # waist corner (until uncross the waist is two nodes crossing). B's and 3's derived forms keep their own waists
+    print("throughs: waists", THROUGHS.waists(font))
     # a base drawing whose path laps over itself, and (0.70) every letter with a stroke or bar drawn across it: merged
     # here, in the source. Left to the TrueType build's overlap removal, a stroke that meets the letter within a unit
     # of a node left a crossing (Astroke, 0.69) or a 19-unit scrap (Estroke, 0.70) whenever the letter changed.
     import re
     import overlap as OVERLAP                         # 0.81: each struck glyph's letter and strokes, before the merge
     print("stray: struck strokes", STRAY.struck_strokes(font))   # 0.84 (pass 6, item 4): one stroke, before the merge
+    import accents as ACCENTS                         # 0.90 (C6): Ɫ ɫ's struck tilde the tilde mark's wave, before the
+    print("accents: middle tildes", ACCENTS.middle_tildes(font))   # merge and the overlap layer read it
     struck_parts = OVERLAP.source_struck(font)
     struck = [g.name for g in font if g.components and g.contours and re.search(r"(stroke|bar|middletilde)$", g.name)]
     for name in ["Eopen"] + sorted(struck):
@@ -1285,6 +1329,8 @@ def normalize(font):
     if stars:                                         # a turned arm takes a node at each of its own extremes
         CLEAN.add_nodes(font, stars)
         CLEAN.true_curves(font, stars, max_deg=9)
+        CLEAN.true_curves(font, [n for n in stars if not n.startswith("dagger")], max_deg=9, short=True)
+        #                   0.86 (pass E, 6.15): the arms' ends too; not † ‡ (row 4.6, their arms' ends open with the owner)
     print(f"arms: {len(signs)} signs drawn from one half or one arm", sorted(signs))
     CHARSET.turned_pairs(font)                        # 0.74: after the node rules, the turned glyphs once more
     CHARSET.mirrors(font)
@@ -1306,13 +1352,54 @@ def normalize(font):
     print("latin: hooked stems", LATIN.stem_edges(font))
     # LATIN.n_hook_diagonal (pass 7, item 11): withdrawn, the Bold's hook took node 53's fault again (16 > 17)
     print("latin: r's branch", LATIN.r_branch(font))
+    import parts as PARTS                             # 0.88 (thick088 T1): the hooked lowercase's branches at the
+    print("parts: necks", PARTS.slide_necks(font, CHARSET.EXT_LOWER))   # true neck, their crotches slid on the stem
     import symbols as SYMBOLS                         # 0.82 (owner round 8, item 18): the hook above's curves meet at
     for n_ in SYMBOLS.HOOKS:                          # one curvature (handle lengths only; its ~30 composites follow)
         print("hook above:", SYMBOLS.even_curves(font, n_))
-    print("symbols: section", SYMBOLS.section_joins(font))   # 0.84 (pass 3, owner item 2): § joins, no points
+    # 0.84 (pass 3, owner item 2): § joins, no points (SYMBOLS.section_joins); 0.91 (H2): withdrawn, the § is built
+    # whole after the C6 economy (below)
     import dollar as DOLLAR                           # 0.84 (Regular pass 5, item 2): $ is the finished S with round
     print("dollar:", DOLLAR.regular(font))            # ends and the currency bar (replaces true_crossing and spine_s)
-    print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font))   # 0.84 (placement)
+    print("clean: handles inside their triangle", CLEAN.inside_triangle(font, [g.name for g in font if g.contours]))   # 0.86 (pass E, fixlist 6.16)
+    print("throughs: flags", THROUGHS.flags(font))       # 0.90 (C2): ɖ's flag curve d's
+    print("throughs: hooked thins", THROUGHS.hooked_thins(font))   # 0.90 (C2): ƴ's thin stroke y's thin diagonal
+    import accents as ACCENTS                         # 0.90 (pass C3): the drawn marks' free ends on the corner rule,
+    print("accents: cut ends", ACCENTS.soft_cuts(font))   # their smooth nodes at one curvature; then no later rule
+    print("accents: one curvature", ACCENTS.even_marks(font))   # changed a constructed mark within
+    ACCENTS.settle(font, [m for m in ACCENTS.SOFT_MARKS + ACCENTS.EVEN if m in font])
+    print("accents: changed after their construction", ACCENTS.check(font))
+    # 0.90 (C6): curve economy on every glyph, last of the outline rules (economy.py): ƙ's arm and leg k's, soft corners
+    # run past their corner, every node one curve can do without, extremes without a node, nodes just off their
+    # extreme, curvature jumps at smooth nodes, handles off one line; the held shapes untouched; the pairs again
+    import economy as ECONOMY
+    eco = ECONOMY.regular(font)
+    print("economy: nodes", eco["nodes"])
+    for k_ in ("hooked", "corners", "merged", "extremes", "extremes_back", "snapped", "even", "lined", "kinks"):
+        print(f"economy: {k_}", eco[k_])
+    print("economy: moved", [(n_, round(m_, 2)) for m_, n_ in eco["moved"]])
+    # 0.90 (D2): the § joins again on the finished drawing. At the call above (before the C6 economy) every form fell
+    # back at the Bold and the § kept its pointed crotches (the Bold on its upright parts); on economy's § the
+    # crotches' fillets (evened) carry soundly in both masters. Only where the call above left it; § only
+    # 0.91 (H2): the § one construction from Area's parts (symbols.section_regular), and the @ built again (at.py:
+    # the slanted a), both after the economy so their points are the constructions' own, as the masters build them
+    # 0.91 (H1): the arcs (arcs.py, R1 to R5 of build/r091/H1/brief.md): a's and n h m u's arches swell once and ease
+    # into their stems, B D's foot inside a quarter and a level floor, B P R D's sides relaxed at their extremes, B's
+    # waist quarters at their squareness; each rule carried to the glyphs that hold the part. After the economy, so
+    # its points are the rules' own; before the § and @ (built on nothing here)
+    import arcs as ARCS
+    for n_ in ARCS.regular(font):
+        print("arcs:", n_)
+    # 0.91 (H3): the tails and stroke ends, one family each (ends.py, build/r091/PLAN.md E6): J's ball j's, r's and g's
+    # ears at the references' share of the round end, ɲ ɋ ƴ j's and y's tails, the top hooks ɓ's curl, a's exit and
+    # t's hook one cut, ß's lower end s's, the comma below the comma at one share. After the arcs (a's bowl is theirs),
+    # before the § and the @ (the @ reads a.ss03's exit)
+    import ends as ENDS
+    for n_ in ENDS.regular(font):
+        print("ends:", n_)
+    print("symbols: section", SYMBOLS.section_regular(font))
+    print("at: after economy", AT.regular(font))
+    print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))
     order = font.lib.get("public.glyphOrder", [])
@@ -3076,7 +3163,8 @@ def harmonize(font, names=None):
 # hairlines in a face whose contrast is 1.6 against Serrif's 2.9: the bar was the one hairline left at Libre
 # Baskerville's contrast, and the first part to break up at 12-13 px. It comes to E_BAR; its lower edge moves down
 # (the eye keeps its size; the aperture goes from 0.37 to 0.35 of the x-height, Serrif 0.36).
-E_BAR = 0.52                # 0.55 until 0.38: the bar is one of the thins, and they share one value
+import ladder as _LD
+E_BAR = 0.52 * _LD.HAIR / _LD.OLD["HAIR"]   # 0.90 (C5): carried to the hairline; 0.55 until 0.38: the bar is one of the thins, and they share one value
 
 
 def e_bar_weight(font, sw):
@@ -3421,7 +3509,7 @@ def soften_ends(font):
 # points sit at 0.28 and 0.77; the bar is B_BAR at the stem; the upper bowl's stroke comes from 1.03 to 1.09 H stems.
 B_LOWER, B_UPPER = 0.690, 0.622
 B_COUNTER_K = 0.62
-B_BAR = 46
+B_BAR = _LD.CAP_HAIR   # 0.90 (C5): a closing stroke, the capital hairline (46 until 0.89)
 B_WIDEST = (0.28, 0.77)
 B_STROKE = (102, 98)         # lower and upper bowl at their widest: 1.13 and 1.09 H stems (Georgia Pro 1.16, 1.12)
 

@@ -500,7 +500,10 @@ def thorns(font, m):
     st = _stem_x(p, 300)
     p_noflag = op(p, rect(-100, 300, st[0], 1000), pathops.PathOp.DIFFERENCE)
     bs = _stem_x(b, 300)
-    b_top = op(b, rect(-100, 300, bs[1] + 0.5, 1000), pathops.PathOp.INTERSECTION)
+    # 0.86 (pass E, fixlist 6.15): the ascender is cut on b's stem edge itself. Half a unit past it (to 0.86 pass D)
+    # the cut ran into b's counter curve, which leaves the edge at 300: the union split p's counter at y 317, a
+    # 17-unit straight piece and a bend of 3.3 degrees on whole units. On the edge the counter is p's, point for point
+    b_top = op(b, rect(-100, 300, bs[1], 1000), pathops.PathOp.INTERSECTION)
     put(font, "thorn", union(p_noflag, moved(b_top, st[0] - bs[0])), font["p"].width)
     P = gp(font, "P")
     I = gp(font, "I")
@@ -764,7 +767,10 @@ SUP_BOLD_FIG = 8.0      # (0.84 pass 3; replaced in pass 5 by SUP_STEM_FIG below
 # (and the superiors' and inferiors' lines) stays. Tried 70, 72, 73 (build/owner12/item4): 72 is the heaviest at
 # which ⁸ ⁶ ⁹ ⁴ and ‰'s zeros keep their counters open at 16 px
 SUP_STEM_FIG = LD.SMALL_STEM
-FIG_STEM, FIG_HAIR = 86, 47
+FIG_STEM, FIG_HAIR = LD.CAP_STEM, LD.CAP_HAIR   # 0.90 (C5): by name
+# 0.90 (C5, the owner's S1): the small figures' hairline is its own step, ladder.SMALL_HAIR (36 on the stem 66), no
+# longer the figures' share of the stem (58 / 86 would give 44)
+SMALL_HAIR_SHARE = LD.SMALL_HAIR / LD.SMALL_STEM
 SUP_SIDE = 14           # each side bearing, after scaling
 FIGS = "zero one two three four five six seven eight nine".split()
 
@@ -774,7 +780,7 @@ def small_weights(stem=None):
     SUP_STEM_FIG and their hairline to the same share of it as the figures' (FIG_HAIR / FIG_STEM)."""
     stem = stem or SUP_STEM_FIG
     sx = (stem - SUP_SCALE * FIG_STEM) / 2
-    sy = (stem * FIG_HAIR / FIG_STEM - SUP_SCALE * FIG_HAIR) / 2
+    sy = (stem * SMALL_HAIR_SHARE - SUP_SCALE * FIG_HAIR) / 2
     return sx, sy
 
 
@@ -784,7 +790,7 @@ def small_box_moves(w, h, stem=None):
     hairline FIG_HAIR / FIG_STEM of it: a x k + 2 s = target with k = 1 - 2 s / w, s = (target - a) / 2 (1 - a / w)."""
     stem = stem or SUP_STEM_FIG
     a, b = SUP_SCALE * FIG_STEM, SUP_SCALE * FIG_HAIR
-    return (stem - a) / (2 * (1 - a / w)), (stem * FIG_HAIR / FIG_STEM - b) / (2 * (1 - b / h))
+    return (stem - a) / (2 * (1 - a / w)), (stem * SMALL_HAIR_SHARE - b) / (2 * (1 - b / h))
 
 
 def small_cut_ends(g, longest=40, soft=12, level=0.15):
@@ -837,6 +843,324 @@ def lighten_upright(font, names, amount):
                 p.x, p.y = p.y, p.x
 
 
+# 0.86 (pass C, fixlist 3.1, 3.2): an edge the figure draws upright or level stays so in its small form. The level
+# move (clean.lighten) moves a corner between two edges whose sideways normals face each other (the 1's stem top, its
+# flag leaving down to the left) by the sum of the two (1 - 0.22 of the move at the 1's top), the upright move the
+# same turned (the 2's base top meeting its diagonal): the 1's stem right edge leaned 0.85 degrees (stem 72 at the
+# foot, 67 at the top), the 2's base 52 at its right end and 48 at the diagonal. The rule (`small_straights`): on every
+# straight edge of 60 or more within 0.06 of upright or level, the end at such a facing corner takes the other end's
+# x (upright) or y (level); its handles stay, so the curve leaving it turns back towards the figure's own direction
+# (the 1's flag top 17 > 12.5 degrees, the 1's 12.7; the 2's diagonal 39.4 > 37.6, the 2's 36.1).
+SMALL_STRAIGHT = 60         # units: a stem side or a bar, not a cut end (small_cut_ends: under 40)
+SMALL_STRAIGHT_LEAN = 0.06  # over 3.4 degrees off is a drawn slope, not a moved one
+
+
+def _facing(P, i, axis):
+    """True when the node i's two edges run opposite ways along `axis` (0: x, the upright edge's level normals face;
+    1: y), read from its neighbours (handles or nodes)."""
+    n = len(P)
+    a, b = P[(i - 1) % n], P[(i + 1) % n]
+    k = 1 - axis                                      # along the edge: an upright edge's travel is in y
+    return (P[i][k] - a[k]) * (b[k] - P[i][k]) < 0
+
+
+# 0.88 (pass T3, item 2): ⁴ ₄'s bar read 37.5 / 38.0 (110 to 148) where the 4's is the figures' hairline (47, 211 to
+# 258) and its small form the small figures' (39: SMALL_HAIR); the two moves add the hairline's share only to a
+# level stroke both of whose edges run free, and the bar's top is the counter's corner (the triangle's acute foot),
+# which the upright move carries on its mitre (148 against the 149 the share asks), and small_straights then levels
+# its far end onto it. The rule (`small_bars`): a small figure's level bar, two level straight edges facing across
+# the ink, each at least SMALL_STRAIGHT / 2 long (the bar's two arms either side of the stem), whose figure draws it
+# at the figures' hairline, stands the small figures' hairline across, its underside moved down (whole units; the
+# top, the counter's floor, stays). Only the 4 has such a bar (the 2's base and the 7's top are flats, 0.70 of the
+# stem, the small figures' open item).
+SMALL_BARS = {"four": round(LD.SMALL_HAIR)}
+
+
+def small_bars(g):
+    fig = g.name.replace("superior", "").replace("inferior", "")
+    if fig not in SMALL_BARS:
+        return []
+    want = SMALL_BARS[fig]
+    levels = {}                                       # y -> [(contour, i, j, length)] of level straight edges
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            j = (i + 1) % n
+            if P[i].type and P[j].type == "line" and P[i].y == P[j].y and abs(P[j].x - P[i].x) >= SMALL_STRAIGHT / 2:
+                levels.setdefault(P[i].y, []).append((ci, i, j))
+    ys = sorted(levels)
+    # the bar: the lowest pair of levels 30 to 50 apart (a hairline, not a flat or a counter) with edges on both
+    pair = next(((a, b) for a in ys for b in ys if 30 <= b - a <= 50 and len(levels[a]) >= 2), None)
+    if not pair:
+        return [f"{g.name}: no bar"]
+    lo, hi = pair
+    d = want - (hi - lo)
+    if d == 0 or abs(d) > 3:                          # 0.90 (C5): either way (the step is 36: 37 comes down)
+        return [f"{g.name}: bar {hi - lo}, left"]
+    moved = set()
+    for ci, i, j in levels[lo]:
+        P, n = g.contours[ci].points, len(g.contours[ci].points)
+        for k in (i, j):
+            for m in ((k - 1) % n, k, (k + 1) % n):   # a node with its handles at the same height
+                if (ci, m) not in moved and (m == k or (P[m].type is None and P[m].y == lo)):
+                    P[m].y -= d
+                    moved.add((ci, m))
+    return [f"{g.name} bar {hi - lo}>{want} (underside {lo}>{lo - d})"]
+
+
+# 0.90 (C5b; C5's open question 3): the small 2's base, 5's flag and 7's top read 44 across: the scaled figures' flats
+# (73 x 0.54 = 39) took only the hairline's upright move. The full figures' flats are FIG_FLAT (73, balance.fig_flats)
+# of the figure stem (86): 0.849. The rule (`small_flats`): a small figure's flat, the level straight edge on its zone
+# (the 2's bottom, the 5's and 7's top) and the level straight edge facing it 30 to 60 inside, overlapping by 30 or
+# more, stands SMALL_FLAT across (the same share of the small stem, 66 x 73 / 86 = 56): the inner edge moves (its nodes
+# and the handles at its height), the curves off it keeping their tension (hair.carry); the zone line stays.
+SMALL_FLAT = round(LD.SMALL_STEM * 73 / FIG_STEM)     # 73: balance.FIG_FLAT (balance imports charset)
+SMALL_FLATS = {"two": "bottom", "five": "top", "seven": "top"}
+
+
+def small_flats(g):
+    import hair as HAIR_
+    fig = g.name.replace("superior", "").replace("inferior", "")
+    if fig not in SMALL_FLATS:
+        return []
+    levels = {}
+    for ci, c in enumerate(g.contours):
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            j = (i + 1) % n
+            if P[i].type and P[j].type == "line" and P[i].y == P[j].y and abs(P[j].x - P[i].x) >= 20:
+                levels.setdefault(P[i].y, []).append((ci, i, j, min(P[i].x, P[j].x), max(P[i].x, P[j].x)))
+    ys = [p.y for c in g.contours for p in c.points]
+    zone = min(ys) if SMALL_FLATS[fig] == "bottom" else max(ys)
+    sg = 1 if SMALL_FLATS[fig] == "bottom" else -1
+    if zone not in levels:
+        return [f"{g.name}: no flat on its zone"]
+    span = (min(e[3] for e in levels[zone]), max(e[4] for e in levels[zone]))
+    inner = [y for y in levels if 30 <= (y - zone) * sg <= 60
+             and any(min(e[4], span[1]) - max(e[3], span[0]) >= 30 for e in levels[y])]
+    if not inner:
+        return [f"{g.name}: no inner edge"]
+    y = min(inner, key=lambda y_: abs(y_ - zone))
+    d = (zone + sg * SMALL_FLAT) - y
+    if not d:
+        return []
+    for ci in sorted({e[0] for e in levels[y]}):
+        c = g.contours[ci]
+        P, n = c.points, len(c.points)
+        before = [(p.x, p.y) for p in P]
+        nodes = {k for e in levels[y] if e[0] == ci for k in (e[1], e[2])}
+        for k in nodes:
+            for m in ((k - 1) % n, k, (k + 1) % n):
+                if m == k or (P[m].type is None and before[m][1] == y):
+                    P[m].y = before[m][1] + d
+        HAIR_.carry_points(c, before)
+    return [f"{g.name} flat {abs(y - zone)}>{SMALL_FLAT}"]
+
+
+def small_straights(g):
+    log = []
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        Q = [(p.x, p.y) for p in P]
+        for i in range(n):
+            j = (i + 1) % n
+            if not (P[i].type and P[j].type == "line"):
+                continue
+            dx, dy = Q[j][0] - Q[i][0], Q[j][1] - Q[i][1]
+            for axis, along, across in ((0, dy, dx), (1, dx, dy)):
+                if abs(along) < SMALL_STRAIGHT or not 0 < abs(across) <= SMALL_STRAIGHT_LEAN * abs(along):
+                    continue
+                fi, fj = _facing(Q, i, axis), _facing(Q, j, axis)
+                if fi == fj:
+                    continue
+                mv, keep = (i, j) if fi else (j, i)
+                if axis == 0:
+                    P[mv].x = P[keep].x
+                else:
+                    P[mv].y = P[keep].y
+                log.append(f"{g.name} {'upright' if axis == 0 else 'level'} edge {Q[mv]} > ({P[mv].x},{P[mv].y})")
+    return log
+
+
+# 0.86 (pass C, fixlist 6.20): the small figures' bowls jump in curvature where their figures do not (³ 1.92, 1.57,
+# 1.66; ² 1.64, 2.12; ⁵ 1.91, 3.09; ⁸ 2.17, 1.64, 1.47 against the figures' 1.0 to 1.5): the level and upright moves
+# carry each handle with its node, so a quarter's two handles change by different amounts. loops.even_nodes (the
+# figures' own evening) would move the small 2's handles up to 37 units and the 3's 10 (its bowls the owner approved in
+# 0.85 pass 9). The rule (`small_even`): each smooth node between two curves over SMALL_EVEN, a ball's neck (an
+# inflection on the node) left as the figures leave theirs, its two handles only, along their own line, each at most
+# SMALL_EVEN_MOVE whole units longer or shorter, solved for the least ratio with no neighbour worse than it was or
+# than 1.25 (curvecheck's ratio); nodes never move.
+SMALL_EVEN = 1.5            # the 0.86 study's reading (curves.py: a jump over 1.5)
+SMALL_EVEN_MOVE = 2         # "a unit or two" (the owner's approved 3)
+SMALL_EVEN_SPAN = 30 * 0.54   # curvecheck's MIN_SPAN (30) at the small figures' scale
+
+
+def _inside_triangle(a, b, c, d, share=0.95):
+    """Both handles of the cubic a b c d short of the point where its end tangents meet (when they meet ahead)."""
+    ux, uy = b[0] - a[0], b[1] - a[1]
+    vx, vy = c[0] - d[0], c[1] - d[1]
+    den = ux * vy - uy * vx
+    if abs(den) < 1e-9:
+        return True
+    s = ((d[0] - a[0]) * vy - (d[1] - a[1]) * vx) / den     # a + s u = d + t v
+    t = ((d[0] - a[0]) * uy - (d[1] - a[1]) * ux) / den
+    if s <= 0 or t <= 0:
+        return True
+    return 1 <= share * s and 1 <= share * t           # each handle (s = t = 1 along it) inside 0.95 of the way
+
+
+def small_even(g):
+    import itertools
+    import figs as F_
+    log = []
+    for c in g.contours:
+        P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+        n = len(P)
+        for _round in range(1):
+            for i in range(n):
+                if not (P[i][2] == "curve" and P[i][3] and P[(i - 1) % n][2] is None and P[(i + 1) % n][2] is None
+                        and P[(i - 2) % n][2] is None and P[(i + 2) % n][2] is None):
+                    continue
+                A = [P[(i + k) % n][:2] for k in (-3, -2, -1, 0)]
+                B = [P[(i + k) % n][:2] for k in (0, 1, 2, 3)]
+                if min(math.dist(A[0], A[3]), math.dist(B[0], B[3])) < SMALL_EVEN_SPAN:
+                    continue                          # a soft corner: pathlint's, not this rule's
+                ka, kb = F_._k_end(*A, True), F_._k_end(*B, False)
+                if ka * kb <= 0:
+                    continue                          # an inflection on the node: a neck, left
+                r0 = max(abs(ka), abs(kb)) / max(min(abs(ka), abs(kb)), 1e-12)
+                if r0 <= SMALL_EVEN:
+                    continue
+                hs = [(i - 1) % n, (i + 1) % n]
+                cands = []
+                for h in hs:
+                    L = math.dist(P[h][:2], P[i][:2])
+                    cands.append(F_._whole_on_line(P[i], P[h], max(0.0, (L - SMALL_EVEN_MOVE) / L), (L + SMALL_EVEN_MOVE) / L, 0.5))
+                def ratios(Q):
+                    out = {}
+                    for j in ((i - 3) % n, i, (i + 3) % n):
+                        if not (Q[j][2] == "curve" and Q[j][3]) or any(Q[(j + k) % n][2] is not None for k in (-2, -1, 1, 2)) \
+                                or Q[(j - 3) % n][2] is None or Q[(j + 3) % n][2] != "curve":
+                            continue
+                        a = F_._k_end(*[Q[(j + k) % n][:2] for k in (-3, -2, -1, 0)], True)
+                        b = F_._k_end(*[Q[(j + k) % n][:2] for k in (0, 1, 2, 3)], False)
+                        out[j] = (max(abs(a), abs(b)) / max(min(abs(a), abs(b)), 1e-12), a * b)
+                    return out
+                base = ratios(P)
+                best = None
+                for combo in itertools.product(*cands):
+                    Q = list(P)
+                    for h, xy in zip(hs, combo):
+                        Q[h] = xy + P[h][2:]
+                    a, b = Q[hs[0]], Q[hs[1]]           # the two handles on one line through the node
+                    cr = (a[0] - P[i][0]) * (b[1] - P[i][1]) - (a[1] - P[i][1]) * (b[0] - P[i][0])
+                    if abs(cr) / (math.dist(a[:2], P[i][:2]) * math.dist(b[:2], P[i][:2])) > math.sin(math.radians(0.5)):
+                        continue
+                    if not all(_inside_triangle(*[Q[(i + k) % n][:2] for k in ks]) for ks in ((-3, -2, -1, 0), (0, 1, 2, 3))):
+                        continue                          # a handle past its curve's meeting point (pathlint)
+                    r = ratios(Q)
+                    if r[i][1] <= 0 or any(r[j][0] > max(base[j][0], 1.25) + 1e-6 for j in r if j != i and j in base):
+                        continue
+                    key = (round(r[i][0], 3), sum(math.dist(Q[h][:2], P[h][:2]) for h in hs))
+                    if best is None or key < best[0]:
+                        best = (key, Q)
+                if best is not None and best[0][0] < r0 - 0.05:
+                    log.append(f"{g.name} {P[i][:2]} {r0:.2f}>{best[0][0]:.2f}")
+                    P = best[1]
+        for p, q in zip(c.points, P):
+            p.x, p.y = q[0], q[1]
+    return log
+
+
+# 0.86 (pass C, fixlist 3.1): the small 1's flag top ran into its inflection node with a handle of no length (pathlint
+# info; the two moves carry that handle with the stem's top corner and the node with the flag, and they met). 0.85
+# pass 9 tried one repair and withdrew it: the handle then stood past its curve's meeting point, the flag top being
+# nearly straight there. The rule (`small_zero_handles`), after small_straights has turned the flag top back towards
+# its figure's direction (which opens that triangle: the meeting point 12.6 from the node, was 0.6): a handle on its
+# node takes the node's other handle's line, at the curve's other handle's tension (its length over its own distance
+# to the meeting point: one tension per curve, the construction's Bezier rule), at most 0.9 of the way; whole units
+# within a degree of the line.
+def small_zero_handles(g):
+    log = []
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        for i in range(n):
+            node = P[i]
+            if not node.type:
+                continue
+            for side in (-1, 1):
+                h, far_h, far = P[(i + side) % n], P[(i + 2 * side) % n], P[(i + 3 * side) % n]
+                o = P[(i - side) % n]
+                if h.type is not None or far_h.type is not None or not far.type or o.type is not None:
+                    continue
+                if math.hypot(h.x - node.x, h.y - node.y) >= 0.5:
+                    continue
+                ux, uy = node.x - o.x, node.y - o.y            # the tangent into the curve, opposite the other handle
+                L = math.hypot(ux, uy)
+                if L < 1:
+                    continue
+                ux, uy = ux / L, uy / L
+                vx, vy = far_h.x - far.x, far_h.y - far.y      # the far handle's line
+                Lf = math.hypot(vx, vy)
+                if Lf < 1:
+                    continue
+                den = ux * vy - uy * vx
+                if abs(den) < 1e-9:
+                    continue
+                t = ((far.x - node.x) * vy - (far.y - node.y) * vx) / den      # node + t u = far + s v
+                s = ((far.x - node.x) * uy - (far.y - node.y) * ux) / den
+                if t <= 0 or s <= 0:
+                    continue
+                want = min(Lf / s, 0.9) * t
+                best = None
+                for X in range(math.floor(node.x + ux * 2) - 3, math.ceil(node.x + ux * 0.9 * t) + 4):
+                    for Y in range(math.floor(min(node.y, node.y + uy * 0.9 * t)) - 3, math.ceil(max(node.y, node.y + uy * 0.9 * t)) + 4):
+                        dx, dy = X - node.x, Y - node.y
+                        ln = math.hypot(dx, dy)
+                        if ln < 2 or ln > 0.9 * t:
+                            continue
+                        bend = abs(math.degrees(math.atan2(dx * uy - dy * ux, dx * ux + dy * uy)))
+                        if bend > 1.0:
+                            continue
+                        key = (abs(ln - want), bend)
+                        if best is None or key < best[0]:
+                            best = (key, X, Y)
+                if best is None:
+                    log.append(f"{g.name} ({node.x},{node.y}): no whole-unit handle, left")
+                    continue
+                h.x, h.y = best[1], best[2]
+                log.append(f"{g.name} ({node.x},{node.y}): handle of no length > ({h.x},{h.y}) (tension {want / t:.2f})")
+    return log
+
+
+# 0.86 (pass C, fixlist 3.2, 3.4, 3.5): the small figures' hairlines read 34.9 (² top), 36.8 to 37.8 (⁸ top and
+# bottom), 37 (⁵ bowl) where SMALL_HAIR is 39: the upright move thickens a level stroke by its full amount only where
+# the stroke runs level; off the extremes, where the thinnest place stands, it adds less. The figures' own rule
+# (hair.hairlines, the same strokes as STROKES: the 2's top pair, the 5's bowl, the 8's top and bottom) on the small
+# forms at the small figures' hairline, reading the thinnest place within the figures' REACH at the small figures'
+# scale, the bowl under the figure's x-height share of the small figure's height (500 / 712).
+SMALL_STROKES = {"two": ("pair",), "five": ("bowl",), "eight": ("top", "bottom")}
+SMALL_KEEP = ()   # 0.90 (C1): the 6 and 9 rebuilt at their join; their small forms follow by the small figures' rules
+#                   (were ("six", "nine"), the owner's 0.80 drawings kept untouched)
+SMALL_LOG = []
+
+
+def small_hairlines(font, names):
+    import hair as HAIR
+    log = []
+    for n_ in names:
+        fig = n_.replace("superior", "").replace("inferior", "")
+        if fig not in SMALL_STROKES:
+            continue
+        ys = [p.y for c in font[n_].contours for p in c.points]
+        y0, y1 = min(ys), max(ys)
+        # 0.88 (pass T3): the figures' turn rule (hair.turn) on the small forms at the small figures' hairline
+        log += HAIR.hairlines(font, [n_], strokes={n_: SMALL_STROKES[fig]}, target=LD.SMALL_HAIR,
+                              reach=HAIR.REACH * SUP_SCALE, bowl_below=y0 + 500 / 712 * (y1 - y0),
+                              turns=HAIR.TURNS.get(fig, ()))
+    return log
+
+
 def small_figures(font):
     one_top = bounds(gp(font, "one"))[3]
     for i, fig in enumerate(FIGS):
@@ -885,6 +1209,16 @@ def small_figures(font):
             for p in c.points:
                 p.x = round(p.x - sx0)
         g.width = round(g.width - 2 * sx0)
+    # 0.86 (pass C): straight edges upright and level as the figure's, a handle of no length given one, the
+    # hairlines on the ladder (rules above); never the 6 and 9 (0.80's, the owner's)
+    SMALL_LOG.clear()
+    kept = [n_ for n_ in names if not n_.startswith(SMALL_KEEP)]
+    for n_ in kept:
+        SMALL_LOG.extend(small_straights(font[n_]))
+        SMALL_LOG.extend(small_zero_handles(font[n_]))
+        SMALL_LOG.extend(small_bars(font[n_]))
+        SMALL_LOG.extend(small_flats(font[n_]))        # 0.90 (C5b): 2 5 7's flats at the figures' share
+    SMALL_LOG.extend(small_hairlines(font, kept))
     import figs as F_                                 # the two moves leave a handle past its curve's corner or a smooth
     for n_ in names:                                  # node a degree or two off its line: put back (whole units)
         for c in font[n_].contours:
@@ -892,6 +1226,8 @@ def small_figures(font):
             P = F_.collinear([tuple(q) for q in F_._in_triangle(P)])
             for p, q in zip(c.points, P):
                 p.x, p.y = round(q[0]), round(q[1])
+    for n_ in kept:                                   # 0.86 (pass C, fixlist 6.20): the bowls' smooth nodes evened
+        SMALL_LOG.extend(small_even(font[n_]))
     # 0.85 (pass 9): each inferior is its superior moved (whole units), so the two are one outline: narrowed about
     # their own middles, their rounding had parted (a handle past its meeting point in ₈ and ₅ only)
     for fig in FIGS:
@@ -909,6 +1245,11 @@ def small_figures(font):
         x0, y0, x1, y1 = bounds(p)
         p = moved(p, 0, SUP_TOP - one_top * SUP_SCALE)               # the superior figures' baseline
         put(font, name, p, 0, list(font[name].unicodes), lsb=SUP_SIDE + 6, rsb=SUP_SIDE + 6)
+    # 0.88 (pass T2, item 7, held): ª º by the small figures' law (stem 78 x 72 / 86 = 65.3, hairline 43 x 72 / 86 =
+    # 36.0, narrowed about the middle then the level and upright moves, SUP_BOLD's box kept) was built: º reads 35.2 /
+    # 35.9 and 67 (its flat place cleared by clean.even_tension), but ª's slanted thins and its lower crotch take
+    # neither move (bowl top 28.4, the bowl-to-stem neck 16.5 against the law's 26.8, from 17.5) and its ball and bowl
+    # took three flat places: a pinch, not the law. Held with the pair (build/thick088/T2 report, trial render)
     CLEAN.lighten(font, ["ordfeminine", "ordmasculine"], -SUP_BOLD)
 
 
@@ -1506,6 +1847,10 @@ SHAFT_BOTH = 1.0                   # 0.83 (consistency 0a): a shaft between two 
 TAB_BAR = 1.0                      # 0.83 (consistency 0b): the tab arrows' bar, one width; 0.84 pass 6: the sign stroke (was 57)
 
 
+OMEGA_ENDS = CAP_HEIGHT - (CAP_HEIGHT - 0.13 * CAP_HEIGHT) * 0.92 + 0.13 * CAP_HEIGHT * 0.6   # 197.4: where the
+#   bowl's cut ends stood in 0.83's drawing (0.13 caps, scaled 0.92 about the cap height, lifted 0.078 caps)
+
+
 def maths(font, m, adv):
     w = m.math
     cy = m.math_y
@@ -1550,6 +1895,11 @@ def maths(font, m, adv):
                 dx = round(bx - (boxes[k][0] + boxes[k][1]) / 2)
                 for q in c.points:
                     q.x += dx
+                # 0.86 (pass D, fixlist 4.18): each dot the period's (124), where it stood (its centre). The dots
+                # are three families (hair.dots): the letters' (i's, 116), the capital marks' (94) and the
+                # punctuation's (the period's, 124), which the maths dots carry already (· ∙, "signs on the axis");
+                # round_dots had made ÷'s a circle of its own width, 118
+                _place_dot(font, c, "period", "centre")
     # 0.83 (symbols 1): the tilde, the almost-equal sign and infinity are one stroke each along a smooth centreline
     # (signs.tilde, signs.infinity), the signs' damped upright stress (level 47, upright 57: the plain stroke's 52 on
     # average; the letters' stress, much damped). ~ was 349 wide (0.67 of the + box's 424) with a 25-unit thinnest
@@ -1610,14 +1960,32 @@ def maths(font, m, adv):
     put(font, "integral", gp(font, "esh"), 0, [0x222B], lsb=20, rsb=20)
     # partial: Area's 6 turned to face left, its bowl on the baseline
     six = gp(font, "six")
+    import figs as F_                                 # 0.90 (C1): ∂ keeps 0.89's 6 (the 6's join was rebuilt, ∂ is not)
+    if F_.SIX_PARTIAL:
+        from fontTools.pens.pointPen import PointToSegmentPen
+        six = pathops.Path()
+        pen = six.getPen()
+        for P in F_.SIX_PARTIAL:
+            pp = PointToSegmentPen(pen)
+            pp.beginPath()
+            for x, y, t, sm in P:
+                pp.addPoint((x, y), t, sm)
+            pp.endPath()
     put(font, "partialdiff", moved(six, 0, 0, -1, 1), 0, [0x2202], lsb=50, rsb=50)
     # lozenge
     lw, lh = 0.66 * adv, CAP_HEIGHT + 20
     # owner round 8 (0.82): one stroke all round, the minus's (signs.frame); its inner outline was set by hand, the
     # sides running 43 to 57 across
+    # 0.86 (pass D, fixlist 4.17): its points' ink on O's lines (FIG_ROUND, -9 / 721; it stood -6 / 718). The soft
+    # corner (signs.soften: r along each edge, handles k of the way on) stands short of its vertex by its middle,
+    # r cos(half the vertex's angle) (2 + 6 (1 - k)) / 8, so each point vertex stands that much past the line
+    import signs as SG_
+    half = math.atan2(lw / 2, lh / 2)
+    drop = SG_.SOFT * math.cos(half) * (2 + 6 * (1 - 0.55)) / 8
+    lo_, hi_ = FIG_ROUND[0] - drop, FIG_ROUND[1] + drop
     put_built(font, "lozenge", dict(build="frame", params=dict(t=w, stress=list(SIGN_A), soft=True,
-                                                               outer=[[lw / 2, -10], [lw, lh / 2 - 10],
-                                                                      [lw / 2, lh - 10], [0, lh / 2 - 10]])),
+                                                               outer=[[lw / 2, lo_], [lw, (lo_ + hi_) / 2],
+                                                                      [lw / 2, hi_], [0, (lo_ + hi_) / 2]])),
               0, [0x25CA], lsb=30, rsb=30)
     # pi: two stems under a bar at the x-height, the right one ending in a short turn
     s = m.stem
@@ -1634,13 +2002,21 @@ def maths(font, m, adv):
     gapw = 0.22 * (x1 - x0)
     cutO = op(O, rect(cx - gapw, -100, cx + gapw, 0.30 * CAP_HEIGHT), pathops.PathOp.DIFFERENCE)
     cutO = op(cutO, rect(-100, -100, 2000, 0.13 * CAP_HEIGHT), pathops.PathOp.DIFFERENCE)
-    cutO = moved(cutO, 0, 0.13 * CAP_HEIGHT * 0.6, 1, 0.92, 0, (0, CAP_HEIGHT))
+    # 0.86 (pass B, fixlist 2.1): the cut O was scaled 0.92 about the cap height and then lifted 0.078 caps (55.5),
+    # which stood Ω's top at 776 (O's at 721) and thinned its top to 43 (0.92 of O's 47). Now the cut O runs from O's
+    # own top line (y1) down to where its ends met the legs as drawn (OMEGA_ENDS: the legs, feet and the bowl's ends
+    # keep their places), scaled about that top line; its top stroke then takes the capitals' hairline by the round
+    # strokes' rule (hair.hairlines: the counter's top node moves, upright).
+    ends = OMEGA_ENDS
+    cutO = moved(cutO, 0, 0, 1, (y1 - ends) / (y1 - 0.13 * CAP_HEIGHT), 0, (0, y1))
     feet = union(rect(x0 + 0.08 * (x1 - x0), 0, cx - gapw + m.cap_stem * 0.3, m.cap_bar),
                  rect(cx + gapw - m.cap_stem * 0.3, 0, x1 - 0.08 * (x1 - x0), m.cap_bar))
     legs = union(rect(cx - gapw - m.cap_stem * 0.85, 0, cx - gapw + 2, 0.36 * CAP_HEIGHT),
                  rect(cx + gapw - 2, 0, cx + gapw + m.cap_stem * 0.85, 0.36 * CAP_HEIGHT))
     Om = union(cutO, feet, legs)
     put(font, "Omega", Om, 0, [0x03A9, 0x2126], lsb=30, rsb=30)
+    import hair as HAIR
+    print("charset: Omega's top", HAIR.hairlines(font, ["Omega"], strokes={"Omega": ("top",)}))
 
 
 def vertex_flats(P, w):
@@ -1876,7 +2252,8 @@ def currencies(font, m):
     put(font, "uni20B9", p, 0, [0x20B9], lsb=36, rsb=36)
     # sheqel: two interlocking hooks, an arch from the left stem over to a leg that stops short of the baseline,
     # and a cup from a short inner stem round to the right stem
-    sw = 0.80 * m.stem
+    sw = LD.SIGN        # 0.86 (pass D, fixlist 4.10): the sign stroke (ladder.SIGN, 58), as every currency's plain
+    #                     stroke; it was 0.80 of the stem (62). The ink box stays: the outer edges are placed from it
     h = 0.70 * CAP_HEIGHT
     wd = 600
     xs = [0, 0.30 * wd, 0.70 * wd - sw, wd - sw]
@@ -2065,8 +2442,16 @@ def diphthongs(font, m):
     a_st = [s for s in scan_h(a, 260)][-1]                  # a's stem
     e_x0 = bounds(e)[0]
     dx = a_st[0] - e_x0 + 4
-    a_cut = op(a, union(rect(a_st[0] + 30, -100, 2000, 2000), rect(a_st[0] - 6, -100, 2000, 140)),
-               pathops.PathOp.DIFFERENCE)
+    # 0.88 (thick088 pass T1): under the bowl the a was cut 6 left of its stem (x a_st - 6) up to 140, a level step
+    # whose corner stood 9 units from the counter: the a's lower stroke met the rest through a 9-unit sliver. The cut
+    # now leaves the a's own branch (parts.a_join, neck NECK_BRANCH at its true narrowest) whole: everything right of
+    # the crotch under the line on which the outer curve leaves it (parts.LEAVE, its tangent), so the outer edge runs
+    # on straight from the crotch into the e's bowl and the thinnest place across the join is a's
+    import parts as PARTS
+    cx, cy = next((x, y) for x, y, _d, lv, _f in PARTS.joins_of(font["a"]) if y < 200 and lv == PARTS.LEAVE)
+    tangent = shape([(cx, -100), (cx, cy), (cx + PARTS.LEAVE[0], cy + PARTS.LEAVE[1]),
+                     (2000, cy + PARTS.LEAVE[1]), (2000, -100)])
+    a_cut = op(a, union(rect(a_st[0] + 30, -100, 2000, 2000), tangent), pathops.PathOp.DIFFERENCE)
     put(font, "ae", union(a_cut, moved(e, dx)), dx + font["e"].width)
     o_r = scan_h(o, 260)[-1]
     dx = o_r[0] - e_x0
@@ -2116,12 +2501,13 @@ def ogonek_letters(font):
             anc = g.anchors[-1]
         u = list(font[name].unicodes)
         compose(font, name, [(base, 0, 0), ("ogonek", round(anc.x - og.x), round(anc.y - og.y))], g.width, u)
-    # l with a middle dot: the dot keeps its distance from the stem (90 units) and its height
-    l = gp(font, "l")
-    st = _stem_x(l, 300)
-    pc = bounds(gp(font, "periodcentered"))
-    dx = st[1] + 90 - pc[0]
-    compose(font, "ldot", [("l", 0, 0), ("periodcentered", round(dx), 0)], round(font["l"].width + 61), [0x0140])
+    # l with a middle dot. 0.86 (pass D, fixlist 4.1 / 5.7): the precomposed letter is what the text shapes it to
+    # (ccmp: ŀ > l + periodcentered.loclCAT), the l and the Catalan dot at the l's advance, so ŀ unshaped and shaped
+    # are one; it was l with ·'s dot 90 from the stem in l's advance + 61, its dot 48 past the advance and 12 into a
+    # following l's ink
+    if "periodcentered.loclCAT" in font:
+        compose(font, "ldot", [("l", 0, 0), ("periodcentered.loclCAT", font["l"].width, 0)],
+                font["l"].width + font["periodcentered.loclCAT"].width, [0x0140])
 
 
 def letters_extra(font):
@@ -2217,8 +2603,23 @@ def _horn(S, C, T, w0, w1, rb):
         side.append((a, (a[0] + 2 / 3 * (c[0] - a[0]), a[1] + 2 / 3 * (c[1] - a[1])),
                      (b[0] + 2 / 3 * (c[0] - b[0]), b[1] + 2 / 3 * (c[1] - b[1])), b))
     (a0, h1, h2, b0), (a1, k1, k2, b1) = side
-    body = shape([a0, ("c", h1, h2, b0), b1, ("c", k2, k1, a1)])
-    return union(body, ellipse(T[0], T[1], rb, rb))
+    if abs(w1 / 2 - rb) > 0.5:                                  # an end wider than the stroke: the ball unioned
+        body = shape([a0, ("c", h1, h2, b0), b1, ("c", k2, k1, a1)])
+        return union(body, ellipse(T[0], T[1], rb, rb))
+    # 0.90 (pass C3): the end is the stroke's own half circle (rb is half the end's width on every horn), drawn on: the
+    # ball unioned over the stroke's end left a 4-unit curve and a node bent 7.9 degrees where the two met (horncomb
+    # (599, 595), uhorn (616, 593))
+    th = math.atan2(n1[1], n1[0])
+    cuts = [th] + [m * math.pi / 2 for m in range(-8, 8) if th - math.pi + 1e-3 < m * math.pi / 2 < th - 1e-3][::-1] \
+        + [th - math.pi]                                      # a node at each level and upright extreme of the end
+    cap = []
+    for s_, e_ in zip(cuts, cuts[1:]):
+        p0 = (T[0] + rb * math.cos(s_), T[1] + rb * math.sin(s_))
+        p3 = (T[0] + rb * math.cos(e_), T[1] + rb * math.sin(e_))
+        k = 4 / 3 * math.tan((s_ - e_) / 4) * rb
+        cap.append(("c", (p0[0] + k * math.sin(s_), p0[1] - k * math.cos(s_)),
+                    (p3[0] - k * math.sin(e_), p3[1] + k * math.cos(e_)), p3))
+    return shape([a0, ("c", h1, h2, b0)] + cap + [("c", k2, k1, a1)])
 
 
 # Horn geometry per letter, in units from the letter's own points: S where it leaves the letter (inside the stroke),
@@ -2543,8 +2944,29 @@ def plain_strokes(font, m):
             done.append("notequal")
     lo, hi = _level_cut(font["fraction"].contours[0])    # the fraction bar keeps its own lighter weight, one
     bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2    # width (FRACTION_BAR) here and in every ready-made fraction
-    put(font, "fraction", shape([(bc - FRACTION_BAR / 2, lo[2]), (bc + FRACTION_BAR / 2, lo[2]),
-                                 (tc + FRACTION_BAR / 2, hi[2]), (tc - FRACTION_BAR / 2, hi[2])]), font["fraction"].width)
+    # 0.86 (pass D, fixlist 4.9): each cut's left corner rounded and the right one FRACTION_BAR from it, as the
+    # fractions' bars below are placed (put's rounding of the two half-unit corners, 35.5 either side of a whole
+    # centre, gave the slash 70 level, 57.0 across, beside the fractions' 71, 57.8)
+    bl, tl = round(bc - FRACTION_BAR / 2), round(tc - FRACTION_BAR / 2)
+    put(font, "fraction", shape([(bl, lo[2]), (bl + FRACTION_BAR, lo[2]),
+                                 (tl + FRACTION_BAR, hi[2]), (tl, hi[2])]), font["fraction"].width)
+    if "divisionslash" in font:                          # 0.86 (pass D, fixlist 4.8): ∕ is the slash family's plain
+        g = font["divisionslash"]                        # stroke too (it was the drawing's, 39 to 43 across, its top
+        cut = _level_cut(g.contours[0])                  # end the narrower): the sign stroke across itself on the
+        if cut:                                          # drawing's own centreline and slope, its advance kept (it
+            lo, hi = cut                                 # reaches into its neighbours as drawn); whole-unit corners,
+            bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2   # each cut's right one the level width from its left
+            wh = round(w * math.hypot(tc - bc, hi[2] - lo[2]) / (hi[2] - lo[2]))
+            bl, tl = round(bc - wh / 2), round(tc - wh / 2)
+            was_w = g.width
+            # 0.86 (pass F, in context): fitted as the slash, its sides `side` (the slash's own, from its drawing: the
+            # lower cut's left corner and the upper cut's right corner off the advance). ∕ sets between full-size
+            # figures and letters (1∕2, a∕b), not between small figures as ⁄ does; the drawing's advance (516, ink
+            # -29 to 551) ran its foot into a 1's or an x's foot serif before it (white 1∕ -7, x∕ -15)
+            put(font, "divisionslash", shape([(bl, lo[2]), (bl + wh, lo[2]), (tl + wh, hi[2]), (tl, hi[2])]), 0,
+                lsb=round(side[0]), rsb=round(side[1]))      # whole units: a half-unit shift rounds the corners apart
+            done.append(f"divisionslash {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {wh} level, sides {side[0]:g} / "
+                        f"{side[1]:g} (the slash's), advance {was_w} > {font['divisionslash'].width}")
     bars_in = ["percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
                                             and any(c.baseGlyph.endswith("inferior") for c in g.components)]
     for name in bars_in:                                 # their bar is a contour beside the small figures
@@ -2587,7 +3009,102 @@ def numbersign(font, w):
     dy = (w - bar_w) / 2
     CLEAN.lighten(font, ["numbersign"], -dx)
     lighten_upright(font, ["numbersign"], -dy)
-    return f"numbersign: bars {bar_w:.1f} > {w:.0f}, leaning strokes {lean_w:.1f} > {w:.0f} (lean {math.degrees(lean):.1f})"
+    lines = _numbersign_lines(font["numbersign"], w)
+    return f"numbersign: bars {bar_w:.1f} > {w:.0f}, leaning strokes {lean_w:.1f} > {w:.0f} (lean {math.degrees(lean):.1f}); {lines}"
+
+
+def _numbersign_lines(g, w):
+    """0.86 (pass D, fixlist 4.14): after the two moves every node of # is put where its two edges' lines meet, each
+    line as the construction means it: the leaning strokes' cut ends on the cap height and the baseline (the upright
+    move had carried them out with the bars, 715 / -3); each leaning stroke the sign stroke across itself about its
+    own centreline (the mean of its two edges' lines as moved: their nodes, one each side at every bar, ran 56.5 to
+    58.1 across); each bar's edge one level line (the median of its nodes: the upper bar's left end stood a unit off
+    it, 433 against 432); the bars' end cuts as they stand. Whole units last."""
+    if len(g.contours) != 2 or any(p.type != "line" for c in g.contours for p in c.points):
+        return "lines: not the drawn structure"
+    pts = [[(p.x, p.y) for p in c.points] for c in g.contours]
+    ys = [y for c in pts for _x, y in c]
+    top, bot = max(ys), min(ys)
+
+    def edges():
+        for ci, c in enumerate(pts):
+            n = len(c)
+            for i in range(n):
+                yield ci, i, (i + 1) % n, c[i], c[(i + 1) % n]
+    lean_e, level_e = [], []
+    for ci, i, j, a, b in edges():
+        dx_, dy_ = b[0] - a[0], b[1] - a[1]
+        if abs(dy_) <= 2 and abs(dx_) > 20:
+            level_e.append((ci, i, j))
+        elif abs(dy_) >= 100:                          # a leaning stroke's edge (the bars' end cuts are under 60)
+            lean_e.append((ci, i, j))
+    # the leaning edges' lines, x = x0 + k y, grouped by where they stand at mid height (four: two strokes, two sides)
+    def line_of(a, b):
+        k = (b[0] - a[0]) / (b[1] - a[1])
+        return a[0] - k * a[1], k
+    mid = (top + bot) / 2
+    sides = {}
+    for ci, i, j in lean_e:
+        a, b = pts[ci][i], pts[ci][j]
+        x0, k = line_of(a, b)
+        sides.setdefault(round((x0 + k * mid) / 40), []).append((ci, i, j, x0, k))
+    if len(sides) != 4:
+        return f"lines: {len(sides)} leaning edges read"
+    order = sorted(sides, key=lambda key: sum(e[3] + e[4] * mid for e in sides[key]) / len(sides[key]))
+    fitted = {}
+    for key in order:                                  # one line through every node of the edge (least squares)
+        P_ = {(e[0], e[1]) for e in sides[key]} | {(e[0], e[2]) for e in sides[key]}
+        xy = [pts[ci][i] for ci, i in P_]
+        my = sum(y for _x, y in xy) / len(xy)
+        mx = sum(x for x, _y in xy) / len(xy)
+        k = sum((y - my) * (x - mx) for x, y in xy) / sum((y - my) ** 2 for _x, y in xy)
+        fitted[key] = (mx - k * my, k)
+    lines = {}
+    for left, right in ((order[0], order[1]), (order[2], order[3])):
+        (a0, ka), (b0, kb) = fitted[left], fitted[right]
+        c0, kc = (a0 + b0) / 2, (ka + kb) / 2         # the stroke's centreline
+        half = w / 2 * math.hypot(1, kc)               # half the sign stroke, level
+        lines[left], lines[right] = (c0 - half, kc), (c0 + half, kc)
+    # level lines: each bar's edge the median of its nodes; the strokes' cut ends on the cap height and the baseline
+    level_y = {}
+    for ci, i, j in level_e:
+        y = (pts[ci][i][1] + pts[ci][j][1]) / 2
+        level_y.setdefault(round(y / 20), []).append((ci, i, j, y))
+    yline = {}
+    for key, es in level_y.items():
+        vals = sorted([pts[ci][i][1] for ci, i, j, _y in es] + [pts[ci][j][1] for ci, i, j, _y in es])
+        y = vals[len(vals) // 2]
+        if y >= top - 1:
+            y = CAP_HEIGHT
+        elif y <= bot + 1:
+            y = 0
+        for ci, i, j, _y in es:
+            yline[(ci, i, j)] = y
+    lean_of = {(e[0], e[1], e[2]): lines[key] for key in sides for e in sides[key]}
+    out = [list(c) for c in pts]
+    moved_ = 0.0
+    for ci, c in enumerate(pts):
+        n = len(c)
+        for i in range(n):
+            e_in, e_out = (ci, (i - 1) % n, i), (ci, i, (i + 1) % n)
+            ln = [lean_of.get(e) for e in (e_in, e_out) if e in lean_of]
+            lv = [yline.get(e) for e in (e_in, e_out) if e in yline]
+            if ln and lv:                              # a stroke's edge meets a level line
+                y = lv[0]
+                x = ln[0][0] + ln[0][1] * y
+            elif lv:                                   # a bar's end cut (as it stands) meets the bar's edge
+                y = lv[0]
+                e = e_in if e_out in yline else e_out
+                a, b = c[e[1]], c[e[2]]
+                x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) if b[1] != a[1] else c[i][0]
+            else:
+                continue
+            out[ci][i] = (round(x), round(y))
+            moved_ = max(moved_, math.hypot(out[ci][i][0] - c[i][0], out[ci][i][1] - c[i][1]))
+    for c, o in zip(g.contours, out):
+        for p, (x, y) in zip(c.points, o):
+            p.x, p.y = x, y
+    return f"lines: ends on {CAP_HEIGHT} / 0, strokes {w:.0f} across, largest node move {moved_:.1f}"
 
 
 # 0.79 (owner, 2026-11-14, on the three options drawn in 0.78: option 1, soft corners). A plain stroke is two
@@ -2841,7 +3358,7 @@ def _name(font, key):
 # drawing's stood at 0.50); the outer edges' run over the height GUIL_RUN (the drawing's 0.55, a little narrowed so
 # the heavier strokes keep its ink width's share of the height); « the two chevrons GUIL_GAP of the height apart (the
 # drawing's 155 over 299). Sides the drawing's (46 before the point, 82 after). › » are these turned over (MIRRORS).
-GUIL_THICK, GUIL_THIN = 74, 39       # v's diagonals as read on the Regular (74.0, 39.4)
+GUIL_THICK, GUIL_THIN = LD.THICK_DIAG, LD.THIN_DIAG   # 0.90 (C5): by name; v's diagonals as read on the Regular (74.0, 39.4)
 GUIL_TOP, GUIL_BOTTOM = 0.96, 0.08
 GUIL_RUN = 0.38
 GUIL_GAP = 0.40
@@ -2885,6 +3402,55 @@ def mirrors(font):
         gb_.width = ga.width
         REBUILT.add(b)
         done.append(b)
+    return done
+
+
+# 0.86 (pass D, fixlist 5.3): a ring is one stroke of upright stress, the same on both sides and at top and bottom
+# (as o: sides one width, top and bottom one hairline). Libre Baskerville's counter stood 2 left of and 2 under the
+# outer (sides 34 / 38, top 48 over bottom 44: an oblique stress, the outline 4.0 off its own mirror). The counter is
+# centred on the outer, each axis's mean stroke kept (36 sides, 46 top and bottom); where the two strokes of an axis
+# sum to an odd number (the capital ring below, sides 33 / 36) the counter takes the larger whole stroke on both
+# sides, its points scaled across it (35 / 35, the lowercase ring's 36 the nearer). The capital ring and its
+# combining form are the lowercase ring (case_marks, after this). Drawn as one ring: ring, ringcomb, ringbelowcomb and
+# its case form; ring_acutecomb (the ring merged with its acute, a smaller ring of its own, top 33 against bottom 44)
+# is not this construction and keeps its drawing
+RINGS = ("ring", "ringcomb", "ringbelowcomb", "ringbelowcomb.case")
+
+
+def concentric_rings(font, names=RINGS):
+    done = []
+    for name in names:
+        if name not in font:
+            continue
+        cs = font[name].contours
+        if len(cs) != 2 or any(any(p.type == "line" for p in c.points) for c in cs):
+            continue
+        box = lambda c: bounds(_contour_path(c))       # noqa: E731  (the ink's extremes: here the counter's top is
+        #                                                 still one curve over its extreme, clean.add_nodes cuts it later)
+        outer, inner = sorted(cs, key=lambda c: -(box(c)[2] - box(c)[0]))
+        ob, ib = box(outer), box(inner)
+        if not (ob[0] < ib[0] and ib[2] < ob[2] and ob[1] < ib[1] and ib[3] < ob[3]):
+            continue
+        was = (ib[0] - ob[0], ob[2] - ib[2], ib[1] - ob[1], ob[3] - ib[3])
+        new = []
+        for ax in (0, 1):
+            lo, hi = ob[ax], ob[ax + 2]
+            s_ = ((ib[ax] - lo) + (hi - ib[ax + 2])) / 2       # the axis's mean stroke
+            s_ = round(s_ + 1e-9)                              # whole units (the larger, where it is a half)
+            new.append((lo + s_, hi - s_))
+        for p in inner.points:
+            for ax, (a, b) in enumerate(new):
+                v0, v1 = ib[ax], ib[ax + 2]
+                v = p.x if ax == 0 else p.y
+                v = round(a + (v - v0) * (b - a) / (v1 - v0))
+                if ax == 0:
+                    p.x = v
+                else:
+                    p.y = v
+        ib = box(inner)
+        r1 = lambda v: f"{v:g}" if v == int(v) else f"{v:.1f}"   # noqa: E731
+        done.append(f"{name} sides {r1(was[0])}/{r1(was[1])} > {r1(ib[0] - ob[0])}/{r1(ob[2] - ib[2])}, bottom/top "
+                    f"{r1(was[2])}/{r1(was[3])} > {r1(ib[1] - ob[1])}/{r1(ob[3] - ib[3])}")
     return done
 
 
@@ -2971,6 +3537,62 @@ MARK_BAND = 1           # 0.84 (placement): every letter's marks on MARK_X (6 le
 MARK_ALIAS = {"Oslash": "O", "oslash": "o"}     # a struck letter takes its letter's move (its ink includes the stroke)
 CAP_MARK_Y = 763        # one height for the marks over every capital, as both references (O's sat 11 lower, B H K
                         # M P V X 4, D G S T 2: Libre Baskerville's own offsets)
+
+
+# 0.86 (pass D, fixlist 5.6): a symmetric mark (two dots, one dot, a tilde, a ring, a macron, a circumflex, a caron,
+# a breve) attaches by its ink's middle. centre_marks puts each base's anchor on MARK_X within MARK_BAND (half a unit
+# by rounding), but the marks' own anchors stood off their ink (the dieresis 1.5 left of its two dots' middle, the dot
+# accent and the tilde 1 right, their capital forms 1 left), so on ü ÿ ẅ ö ä ñ ṅ ë ẽ ė and 15 capitals the ink stood
+# 1.4 to 2.0 off MARK_X. Each such mark's attaching anchor goes onto its ink's middle (whole units: a half stays, as
+# the ring's), and every letter carrying it keeps its anchors and moves the mark (and the marks stacked over it) by
+# as much the other way, so the mark's ink comes onto the letter's anchor (within MARK_BAND with the base's half)
+SYMMETRIC_MARKS = ("dieresis", "dieresiscomb", "dotaccent", "dotaccentcomb", "tilde", "tildecomb", "ring", "ringcomb",
+                   "macron", "macroncomb", "circumflex", "circumflexcomb", "caron", "caroncomb", "breve", "brevecomb",
+                   "breveinvertedcomb")
+
+
+def mark_ink_anchors(font):
+    done, moved = [], {}
+    for root in SYMMETRIC_MARKS:
+        for name in (root, root + ".case"):
+            if name not in font or not font[name].contours:
+                continue
+            a = next((q for q in font[name].anchors if q.name == "_top"), None)
+            if a is None:
+                continue
+            b = bounds(gp(font, name))
+            d = round((b[0] + b[2]) / 2) - a.x
+            if abs((b[0] + b[2]) / 2 - a.x) < 1 or d == 0:
+                continue
+            a.x += d
+            moved[name] = d
+            done.append(f"{name} _top {a.x - d}>{a.x}")
+    n = 0
+
+    def ink_cx(comp):
+        b = bounds(gp(font, comp.baseGlyph))
+        return (b[0] + b[2]) / 2 + comp.transformation[4]
+    for g in font:
+        if len(g.components) < 2:
+            continue
+        tops = [c for k, c in enumerate(g.components) if k > 0 and _anchor(font[c.baseGlyph], "_top")]
+        if not tops or not any(c.baseGlyph in moved for c in tops):
+            continue
+        first, cx0 = tops[0], ink_cx(tops[0])
+        shift = {id(first): -moved.get(first.baseGlyph, 0)}
+        for c in tops[1:]:                               # a mark stacked over it moves with it (ü's macron over its
+            sym = c.baseGlyph.replace(".case", "") in SYMMETRIC_MARKS     # dieresis, ǘ's acute), but a symmetric
+            if sym and abs(ink_cx(c) - cx0) > MARK_BAND:  # one not centred on it stands on the letter's own line
+                shift[id(c)] = -moved.get(c.baseGlyph, 0)   # (ȭ's macron, ṏ's dieresis): it moves as a first mark
+            else:
+                shift[id(c)] = shift[id(first)]
+        for c in tops:
+            if shift[id(c)]:
+                t = c.transformation
+                c.transformation = (t[0], t[1], t[2], t[3], t[4] + shift[id(c)], t[5])
+        n += 1
+    done.append(f"{n} letters follow")
+    return done
 
 
 def centre_marks(font):
@@ -3089,7 +3711,8 @@ def centre_marks(font):
 # the stem) and its capital form 76 (0.89): Georgia Pro 0.84 and 0.73, Serrif 0.68 and 0.61; each goes to the nearer
 # reference, 66 and 63. The sharp s keeps Libre Baskerville's form, which is the references' form, at the letters'
 # weight: no round stroke over 83 (it was 105 at its heaviest), the capital's over 95.
-SIGN_STROKE_NAMES = {"tilde": 66, "tildecomb": 66, "tilde.case": 63, "tildecomb.case": 63, "germandbls": 83, "Germandbls": 95}
+# 0.90 (pass C3): the tildes' stroke is their construction's (accents.TILDE_STROKE, 66 for both cases), not trimmed here
+SIGN_STROKE_NAMES = {"germandbls": 83, "Germandbls": 95}
 SIGN_STROKE = {0x2020: 100, 0x2021: 100,                # daggers: their round ends no larger than a ball terminal
                0x00F0: 83}                              # eth: the lowercase rounds' thickest (o 82, e and s 83; 0.71 wrote 86, the value before lightening)
 SIGN_BAR = {0x20AC: None, 0x00A3: None}                 # their level bars: H's crossbar (they were 60 to 64)
@@ -3310,8 +3933,10 @@ def sterling(font):
 # figures: its outer diameter the 0's ink width (504); the ring's weights (sides 42, top and bottom 48) and the four
 # arms (48 across, reaching 88 past the ring, at 45 degrees, ends cut square) as drawn. The ink then stands 0.80 of
 # the cap height at its top, where the references' stand 0.79 to 0.83.
-CURRENCY_RING = (42, 48)
-CURRENCY_ARM = (48, 88)
+# 0.90 (C5): on the ladder by name: the ring's sides the hairline, its top and bottom and the arms the capital hairline
+# (42 / 48 / 48 as drawn until 0.89, each within 1 of 0.89's 43 / 47)
+CURRENCY_RING = (LD.HAIR, LD.CAP_HAIR)
+CURRENCY_ARM = (LD.CAP_HAIR, 88)
 
 
 def currency_sign(font, m):
@@ -3864,7 +4489,7 @@ def letter_currencies(font, m):
 
 
 DAGGER = dict(w0=22, d=78)          # the asterisk's arm where it leaves its centre, and its round end (as read)
-DAGGER_W0 = 32                      # 0.83 (consistency 0e): the daggers' arms leave their crossings at the ladder's least
+DAGGER_W0 = LD.NECK                 # 0.90 (C5): ladder.NECK; 0.83 (consistency 0e): the daggers' arms leave their crossings at the ladder's least
                                     # stroke (the branch neck, 32), not the asterisk's 22: a long arm at 22 read light
 
 
@@ -4091,6 +4716,8 @@ DOT_GLYPHS = {  # glyph: which edge of each dot holds its place ("bottom" for do
     "dieresis": "centre", "dieresiscomb": "centre", "dieresis.case": "centre", "dieresiscomb.case": "centre",
     "dotaccent": "centre", "dotaccentcomb": "centre", "dotaccent.case": "centre", "dotaccentcomb.case": "centre",
     "dotbelow": "centre", "dotbelowcomb": "centre", "dotbelowcomb.case": "centre", "bulletoperator": "centre",
+    # 0.90 (pass C3): the dieresis below, both cases (its case form's left dot was a three-node oval)
+    "dieresisbelowcomb": "centre", "dieresisbelowcomb.case": "centre",
 }
 
 
@@ -4143,7 +4770,7 @@ def _place_dot(font, target_contour, src, hold):
     c, scx, sy0, scy = _dot_of(font, src)
     xs, ys = [p.x for p in target_contour.points], [p.y for p in target_contour.points]
     dx = round((min(xs) + max(xs)) / 2 - scx)
-    dy = round(min(ys) - sy0) if hold == "bottom" else round((min(ys) + max(ys)) / 2 - scy)
+    dy = round(min(ys) - sy0) if hold == "bottom" else 0 if hold == "line" else round((min(ys) + max(ys)) / 2 - scy)
     target_contour.points[:] = [Point(p.x + dx, p.y + dy, p.type, smooth=p.smooth) for p in c.points]
 
 
@@ -4254,6 +4881,47 @@ QUESTION_BALL = 105.2              # ?'s ball as drawn (largest inscribed circle
 
 
 def question_ball(font):
+    """0.86 (pass B, fixlist 4.16): ? read as it is drawn when the rule runs (QUESTION_BALL, 0.83's drawing, had gone
+    stale: the scaled ball read 97.3 against 96.8), by the glottal stops' rule (`round_end_ball`, the same scaling
+    about the top node), finely; then J's ball (`j_ball`)."""
+    return round_end_ball(font, "question", BALL_CAP, fine=True) + "; " + j_ball(font)
+
+
+def j_ball(font):
+    """0.86 (pass B, fixlist 2.6): J's ball, the capitals' round end (BALL_CAP, as ? and ʔ; it read 98.5): the ball,
+    from the neck's node to the ball's left node (the outer stroke's upright extreme, which stays: the hook keeps its
+    reach), scaled about that left node, the neck's other handle moving with its node; read as ? is (`_ball_across`,
+    the box the ball's left node to its top node's mirror, its top less two radii to its top)."""
+    from normalize import flatten
+    g = font["J"]
+    c = g.contours[0]
+    P, n = c.points, len(c.points)
+    on = [i for i, p in enumerate(P) if p.type]
+    left = min(on, key=lambda i: (P[i].x, -P[i].y))
+    k1 = on[(on.index(left) - 1) % len(on)]               # the ball's top node, before the left node
+    neck = on[(on.index(left) - 2) % len(on)]
+    T, L = P[k1], P[left]
+    if not (T.y > L.y and T.x > L.x and P[neck].x > T.x and P[neck].y < T.y):
+        return "J ball: not found"
+    r = T.y - L.y
+    poly = flatten(g)[0]
+    drawn, _c = _ball_across(poly, (L.x, T.y - 2 * r, T.x + r, T.y))
+    if not drawn:
+        return "J ball: not read"
+    k = BALL_CAP / drawn
+    ox, oy = L.x, L.y
+    span = [j % n for j in range(neck, left)] if neck < left else [j % n for j in range(neck, left + n)]
+    for j in span + [(neck - 1) % n]:
+        dx, dy = (P[j].x - ox) * (k - 1), (P[j].y - oy) * (k - 1)
+        if j == (neck - 1) % n:                          # the neck's other handle moves with its node
+            dx, dy = (P[neck].x - ox) * (k - 1), (P[neck].y - oy) * (k - 1)
+        P[j].x, P[j].y = P[j].x + dx, P[j].y + dy
+    for j in span + [(neck - 1) % n]:
+        P[j].x, P[j].y = round(P[j].x), round(P[j].y)
+    return f"J ball {drawn:.1f}>{BALL_CAP:.1f}"
+
+
+def question_ball_083(font):
     """0.83 (Regular pass, consistency 1): ?'s ball is a round end at the capitals' size (BALL_CAP; it was 105, the
     heaviest ball in the face beside c's and r's). The ball, from the stroke's top to the neck's node under the ball,
     is scaled about the top node (the outer stroke's level extreme, which stays); the neck's next handle moves with
@@ -4290,10 +4958,20 @@ def one_drawing(font):
             _place_dot(font, c, "period", h)
         done.append(name)
     # 0.83 (Regular pass, consistency 1): one dot in the punctuation, the period's (124): ! and ? carried the i's (116)
+    # 0.86 (pass D, fixlist 4.15): on the period's own line ("line": its height, -10 to 114; holding the drawn dot's
+    # bottom stood them a unit up, -9 to 115), and the !'s dot on its stroke's axis (the stroke's box middle, 151;
+    # the drawn dot stood at 152); ¡ ¿ are these turned
     for name in ("exclam", "question"):
         dots = [c for c in font[name].contours if _is_dot(c)]
         if dots:
-            _place_dot(font, min(dots, key=lambda c: min(p.y for p in c.points)), "period", "bottom")
+            dot = min(dots, key=lambda c: min(p.y for p in c.points))
+            _place_dot(font, dot, "period", "line")
+            rest = [c for c in font[name].contours if c is not dot]
+            if name == "exclam" and len(rest) == 1:
+                sx = [p.x for p in rest[0].points]
+                dx = round((min(sx) + max(sx)) / 2 - (min(p.x for p in dot.points) + max(p.x for p in dot.points)) / 2)
+                for p in dot.points:
+                    p.x += dx
     done.append(question_ball(font))
     low_quote(font)
     for src, dst in (("exclam", "exclamdown"), ("question", "questiondown"), ("quoteright", "quoteleft")):
@@ -4326,7 +5004,7 @@ def macron_weight(font):
         return ys[0], ys[-1]
     ref = thick("macroncomb.case")
     t = ref[1] - ref[0]
-    for name in ("macron", "macroncomb", "macronbelowcomb", "uni0331"):
+    for name in ("macron", "macroncomb", "macronbelowcomb", "uni0331", "macronbelowcomb.case"):   # 0.90 (C3): its case form too (57)
         if name not in font or not font[name].contours:
             continue
         lo, hi = thick(name)
@@ -4415,6 +5093,14 @@ def run(font, lightened):
     print("charset: one drawing", one_drawing(font))                   # 0.74
     print("charset: no steps", no_steps(font))                         # 0.83
     print("charset: extended capitals", ext_capitals(font))            # 0.83 (letters 3)
+    print("charset: hooked capitals' thin strokes", hooked_thins(font))   # 0.86 (pass B, fixlist 2.13)
+    print("charset: flared middle arms", flared_arms(font))            # 0.88 (pass T3)
+    # 0.88 (pass T3, item 6): Ɓ's lower counter bottom stood 45 over its outside's 0 (both methods 44.5 / 45.0) where
+    # B's is the capitals' hairline (47 at its extreme, balance's B rules): a level extreme of a curve, which
+    # hooked_thins (straight edges) does not read; the round capitals' rule (hair.solve: the counter's level extreme
+    # moves upright, with its handles, until the thinnest place within REACH is the hairline) against the outside's
+    # straight bottom below it (B's own outside is a straight there too)
+    print("charset: hooked B's bottom", hooked_bottom(font))
     print("charset: hooked lowercase", ext_lowercase(font))            # 0.83 (letters 4)
     print("charset: turned V", turned_v(font))                         # 0.83 (letters 7)
     print("charset: glottal stops", glottal_balls(font))               # 0.83 (letters 3)
@@ -4425,6 +5111,7 @@ def run(font, lightened):
     long_s(font)
     ligatures(font)
     small_figures(font)
+    print("charset: small figures (0.86 pass C)", SMALL_LOG)
     dashes(font, m)
     bullet(font, m)
     adv = tabular(font)
@@ -4465,10 +5152,15 @@ def run(font, lightened):
                        ("Thorn", "I", "P")):
         kern_like(font, name, l, r)
     followed = follow_rebuilt(font, before)
+    # 0.90 (pass C3): the marks, one construction per family (accents.py: wedges, circumflex and caron, tilde, ring),
+    # before they are placed; concentric_rings (0.86) is replaced by accents.rings (the stress turned upright)
+    import accents as ACCENTS
+    print("charset: marks constructed", ACCENTS.regular(font))
     stacked = case_forms(font)                                         # 0.84 (placement)
     anchored = align_anchors(font)
     print("charset: capital marks", case_marks(font))                  # 0.71
     print(f"charset: capitals carry the capital marks, {len(stacked)} stacks", restack(font, stacked))   # 0.84
+    print("charset: symmetric marks' anchors on their ink", mark_ink_anchors(font))   # 0.86 (pass D, fixlist 5.6)
     centred, n_centred = centre_marks(font)                            # 0.71
     print(f"charset: marks centred on {len(centred)} anchors, {n_centred} letters follow", centred)
     print(f"charset: lowercase accents {MARK_DROP} closer on", drop_marks(font), "letters")   # 0.71
@@ -4514,6 +5206,176 @@ EXT_CAPS = ("Bhook", "Dhook", "Eturned", "Fhook", "Hhook", "Hturned", "Iota-lati
 FOOT_ONLY = {"Y": (0.12, 0.28), "Yhook": (0.12, 0.28)}
 
 
+# 0.86 (pass B, fixlist 2.13): the hooked capitals' level thin strokes are Libre Baskerville's first drawings' (Ɓ's
+# top 49 and middle 52, Ɗ's top and foot 51, Ƒ's arm 51, Ɜ's crossbar 52, Ƥ's top 50 and closing 53, Ɽ's top 50 and
+# closing 53) where their core letters carry `balance.cap_thins`' values (B P R D tops and closings 47, B's middle
+# 46, H's crossbar 49, F's arm 46). The rule (`hooked_thins`): each level stroke (two level straight edges facing
+# across the ink, 40 to 60 apart, overlapping) takes the thickness of the core letter's level stroke at the same
+# height (within HOOK_MATCH) whose edges are the same kind (a counter's or the outside); the counter's edge moves (as cap_thins moves P's and R's counter bottom), and where both
+# edges are counters' or neither is, the edge further from the core letter's own edge (H's underside); the edge's
+# points move with their handles (every point of that contour on the edge's line). At most HOOK_MAX (the owner's
+# fine-tune limit), else left.
+HOOKED = {"Bhook": "B", "Dhook": "D", "Fhook": "F", "Hhook": "H", "Phook": "P", "Rtail": "R"}
+HOOK_MATCH = 30          # a stroke's middle within this of the core's (the letters share their heights; widths differ)
+HOOK_MAX = 16            # 0.90 (C5): balance.CAP_REACH, the window the capitals' own strokes are set in (was 6)
+
+
+# 0.88 (pass T3, item 6): Ƒ's and Ǝ's middle arms read 43.0 (333 to 376, 351 to 394; both methods) where E's and
+# F's are CAP_ARM (46, `balance.cap_thins`): their arms are drawn as E's, a level stroke ending in an upright flare,
+# but their edges leave the stem as curves (Libre Baskerville's first drawing), so `hooked_thins` (two straight
+# level edges) does not read them, and Ǝ is E turned over (its flare on the left). The rule (`flared_arms`): E's and
+# F's middle-arm rule, the flare on either side: the arm's two level edges (on-curve nodes within 40 of the flare's
+# middle, on the arm's side of it) stand CAP_ARM apart about the flare's middle; each node's handles at its height
+# (within a unit: Ƒ's underside handle stands 1 below its node) move with it. At most 6 (cap_thins' own limit).
+FLARED = ("Fhook", "Eturned")
+
+
+def flared_arms(font, cap=CAP_HEIGHT):
+    import balance as BALANCE
+    done = []
+    for name in FLARED:
+        if name not in font:
+            continue
+        g = font[name]
+        P = [p for c in g.contours for p in c.points]
+        out = []
+        for c in g.contours:
+            Q, n = c.points, len(c.points)
+            for i in range(n):
+                a, b = Q[i], Q[(i + 1) % n]
+                if a.type and b.type == "line" and a.x == b.x and abs(a.y - b.y) > 150 and \
+                        all(0.25 * cap < q.y < 0.75 * cap for q in (a, b)):
+                    out.append((a, b))
+        if len(out) != 1:
+            done.append(f"{name}: no flare found")
+            continue
+        a, b = out[0]
+        mid = (a.y + b.y) / 2
+        right = sum(1 for p in P if abs(p.y - mid) < 40 and p.type and p.x < a.x - 25) >= 2
+        side = (lambda p: p.x < a.x - 25) if right else (lambda p: p.x > a.x + 25)
+        nodes = [p for p in P if p.type and abs(p.y - mid) < 40 and side(p)]
+        ys = sorted({p.y for p in nodes})
+        if len(ys) != 2 or not 0 < abs(BALANCE.CAP_ARM - (ys[1] - ys[0])) <= BALANCE.CAP_REACH:   # 0.90 (C5)
+            done.append(f"{name}: arm {ys}, left")
+            continue
+        lo = round(mid - BALANCE.CAP_ARM / 2)
+        to = {ys[0]: lo, ys[1]: lo + BALANCE.CAP_ARM}
+        import hair as HAIR_
+        for c in g.contours:
+            Q, n = c.points, len(c.points)
+            before = [(p.x, p.y) for p in Q]
+            moves = {}
+            for i, p in enumerate(Q):
+                if p.type and side(p) and p.y in to:
+                    d = to[p.y] - p.y
+                    moves[i] = d
+                    for j in ((i - 1) % n, (i + 1) % n):
+                        if Q[j].type is None and abs(Q[j].y - p.y) <= 1:
+                            moves[j] = d
+            for i, d in moves.items():
+                Q[i].y += d
+            HAIR_.carry_points(c, before)              # 0.90 (C5b): the curves off the arm keep their tension
+        done.append(f"{name} middle arm {ys[1] - ys[0]}>{BALANCE.CAP_ARM} ({lo}-{lo + BALANCE.CAP_ARM})")
+    return done
+
+
+def hooked_bottom(font, name="Bhook"):
+    import hair as HAIR_
+    if name not in font:
+        return "no " + name
+    g = font[name]
+    cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
+    low = None                                         # the lowest counter node that is a level extreme
+    for ci, P in enumerate(cs[1:], 1):
+        n = len(P)
+        for i, q in enumerate(P):
+            if q[2] and P[i - 1][2] is None and P[(i + 1) % n][2] is None and P[i - 1][1] == q[1] == P[(i + 1) % n][1]:
+                if low is None or q[1] < low[3]:
+                    low = (ci, i, q[0], q[1])
+    if low is None:
+        return f"{name}: no counter extreme"
+    base = [(0, i, q[0], q[1]) for i, q in enumerate(cs[0]) if q[2] == "line" and q[1] == 0 and abs(q[0] - low[2]) < 80]
+    if not base:
+        return f"{name}: no straight bottom under the counter"
+    outer = min(base, key=lambda b: abs(b[2] - low[2]))
+    dy, w0, w1 = HAIR_.solve(cs, outer, low, "bottom", HAIR_.HAIR_CAP)
+    if dy and abs(dy) <= HOOK_MAX:                     # 0.90 (C5): HOOK_MAX (was 3)
+        cs[low[0]] = HAIR_._move(cs[low[0]], low[1], dy)
+        for c, P in zip(g.contours, cs):
+            for p, q in zip(c.points, P):
+                p.x, p.y = q[0], q[1]
+        return f"{name} bottom {w0:.1f}>{w1:.1f} ({dy:+d} at {low[2]:g},{low[3]:g})"
+    return f"{name} bottom {w0:.1f} left ({dy:+d})"
+
+
+def _level_strokes(g):
+    """[(lo y, hi y, lo contour, hi contour)]: level straight edges (on-curve to on-curve, 20 or longer) facing each
+    other 40 to 60 apart across the ink, overlapping by 15 or more."""
+    from normalize import flatten, spans_at
+    segs = []
+    for ci, c in enumerate(g.contours):
+        P = c.points
+        for i in range(len(P)):
+            a, b = P[i - 1], P[i]
+            if b.type == "line" and a.type and a.y == b.y and abs(b.x - a.x) >= 20:
+                segs.append((b.y, min(a.x, b.x), max(a.x, b.x), ci))
+    fl = flatten(g)
+    out = []
+    for y1, a1, b1, c1 in segs:
+        for y2, a2, b2, c2 in segs:
+            if not 40 <= y2 - y1 <= 72:              # 0.90 (C5): the capital strokes 58 / 59 and their hooked copies
+                continue
+            lo, hi = max(a1, a2), min(b1, b2)
+            if hi - lo < 15:
+                continue
+            xm, ym = (lo + hi) / 2, (y1 + y2) / 2
+            if not any(a <= xm <= b for a, b in spans_at(fl, ym)):
+                continue
+            if any(a <= xm <= b for a, b in spans_at(fl, y1 - 2)) or any(a <= xm <= b for a, b in spans_at(fl, y2 + 2)):
+                continue                                  # the ink runs on past an edge: not a stroke across
+            out.append((y1, y2, c1, c2))
+    return sorted(set(out))
+
+
+def hooked_thins(font):
+    import hair as HAIR_
+    done = []
+    for name, core in HOOKED.items():
+        if name not in font or core not in font:
+            continue
+        g = font[name]
+        ref = _level_strokes(font[core])
+        notes = []
+        for lo, hi, clo, chi in _level_strokes(g):
+            m = [r for r in ref if abs((r[0] + r[1]) / 2 - (lo + hi) / 2) <= HOOK_MATCH
+                 and ((r[2] != 0), (r[3] != 0)) == ((clo != 0), (chi != 0))]   # the same edges (a counter's or the
+            #                                                  outside): the hook's own top (Ɓ Ɗ Ƥ, 43) is not B's top
+            if not m:
+                continue
+            r = min(m, key=lambda r_: abs((r_[0] + r_[1]) / 2 - (lo + hi) / 2))
+            want = r[1] - r[0]
+            d = (hi - lo) - want
+            if not d or abs(d) > HOOK_MAX:
+                if d:
+                    notes.append(f"{lo}-{hi} {hi - lo}>{want} left ({d:+d})")
+                continue
+            lo_counter, hi_counter = clo != 0, chi != 0
+            if lo_counter != hi_counter:
+                move_hi = hi_counter
+            else:
+                move_hi = abs(hi - r[1]) > abs(lo - r[0])
+            ci, y, dy = (chi, hi, -d) if move_hi else (clo, lo, d)
+            before = [(p.x, p.y) for p in g.contours[ci].points]
+            for p in g.contours[ci].points:
+                if p.y == y:
+                    p.y += dy
+            HAIR_.carry_points(g.contours[ci], before)  # 0.90 (C5b): the curves off the edge keep their tension
+            notes.append(f"{lo}-{hi} {hi - lo}>{want} ({'top' if move_hi else 'bottom'} edge {dy:+d})")
+        if notes:
+            done.append(f"{name} ({core}): " + ", ".join(notes))
+    return done
+
+
 def _ext_capitals(font):
     return [n for n in EXT_CAPS + ("Y",) if n in font and font[n].contours]
 
@@ -4552,13 +5414,13 @@ def ext_capitals(font):
                 if not any(abs(a - a2) <= 1.5 and abs(b - b2) <= 1.5 for a2, b2 in spans_at(fl, y_other)):
                     continue
                 for edge, sg in ((a, -1), (b, 1)):
-                    tip = [p for p in pts if abs(p.y - line) <= 30 and EXT_SERIF_MIN - 20 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
+                    tip = [p for p in pts if abs(p.y - line) <= LD.TIP and EXT_SERIF_MIN - 20 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
                     if len([p for p in tip if p.type]) < 3:
                         continue
                     proj = max((p.x - edge) * sg for p in tip)
                     if not EXT_SERIF_MIN <= proj <= EXT_SERIF_MAX:
                         continue
-                    if any(proj + 2 < (p.x - edge) * sg <= proj + 40 for p in pts if abs(p.y - line) <= 30):
+                    if any(proj + 2 < (p.x - edge) * sg <= proj + 40 for p in pts if abs(p.y - line) <= LD.TIP):   # 0.90 (C5): the tip by name (was 30)
                         continue                         # not a slab's end: an arm or a bowl runs on past it
                     slab = [sp for sp in spans_at(fl, 8 if line == 0 else line - 8) if sp[0] <= a + 1 and sp[1] >= b - 1]
                     if not slab or abs((slab[0][1] - b if sg > 0 else a - slab[0][0]) - proj) > 3:
@@ -4603,7 +5465,17 @@ def _inscribed(P, box, step=2.0):
     return 2 * best[0], best[1]
 
 
-def round_end_ball(font, name, target):
+def _ball_across(poly, box):
+    """0.86 (pass B, fixlist 2.6, 4.16): the largest inscribed circle read to a quarter unit (the 2-unit grid, then a
+    0.25 grid within 3 of its centre): read on the 2-unit grid alone, a capital ball scaled to 96.8 came out 97.3 to
+    98.6 across (? 97.3, ʔ 98.6, Ɂ 97.5, ʕ 97.5; J 98.5), one ball read four ways."""
+    d, at = _inscribed(poly, box)
+    if not d:
+        return d, at
+    return _inscribed(poly, (at[0] - 3, at[1] - 3, at[0] + 3.01, at[1] + 3.01), step=0.25)
+
+
+def round_end_ball(font, name, target, fine=False):
     """The ball of a ? shape (the stroke's top, then the ball's outer side, its bottom and the neck's node) scaled about
     the top node to `target` across (largest inscribed circle); a ball drawn on the right (ʕ) is read turned over."""
     from normalize import flatten
@@ -4619,7 +5491,7 @@ def round_end_ball(font, name, target):
             continue
         poly = flatten(g)[font[name].contours.index(c)]
         x0, x1 = sorted((P[side].x, P[top].x + (P[top].x - P[side].x)))
-        drawn, _c = _inscribed(poly, (x0, P[bottom].y, x1, P[top].y))
+        drawn, _c = (_ball_across if fine else _inscribed)(poly, (x0, P[bottom].y, x1, P[top].y))
         if not drawn:
             return f"{name}: ball not read"
         k = target / drawn
@@ -4640,6 +5512,8 @@ def glottal_balls(font):
     for name in GLOTTALS:
         if name in font:
             top = max(p.y for c in font[name].contours for p in c.points)
+            # 0.86 (pass B): read finely here too (fixlist 4.16), ʕ and Ɂ took new curvature faults in their balls
+            # (curvecheck --hooks, all three masters) and ʕ a ray fault between the masters: withdrawn, as it was
             out.append(round_end_ball(font, name, BALL_CAP if top > X_HEIGHT + 100 else LC_BALL))
             out.append(_even_ball(font, name))
     return out
@@ -4674,37 +5548,100 @@ def _even_ball(font, name):
 # stem, both edges moving in by half the difference, every point on an edge's line (within the stem's height and its
 # serifs') moving with it; a foot slab reaching from EXT_LC_FOOT up to EXT_SERIF_MAX from its stem's edge takes n's
 # foot, its end moving in level. Flags are left (their angle and length: listed open).
+# 0.86 (pass A, fixlist 1.13, 1.17, 1.19): the study read the stems of ɓ ɗ ʠ ƥ ɠ ɦ ƙ ɲ ɾ ʈ ƭ ɩ ɥ ʋ 78.7 to 82.0 and the
+# feet of ɦ ɾ ƙ 77 to 95 after this rule had run. Why it had not taken them: (1) an edge had to be exactly upright
+# (a.x == b.x), and the first drawings lean 1 or 2 units over a run (ɾ 208 > 210, ɩ 212 > 214 and 134 > 133, ʋ 186 >
+# 187, ɥ 554 > 555): such a stem was not found; (2) a stem had to be 2 or more over n's (a 79 was left); (3) a stem's
+# two edges had to overlap by STEM_RUN, so a short run (ɓ's stem above the bowl, 89; ʠ ƥ's counter-side straights)
+# was not read; (4) ɓ ʠ were not listed; (5) a foot was left when any ink stood within 200 units further out on the
+# baseline, which on a two-stem letter is the next stem's foot (ɦ's inner feet, ƙ's right foot). Now: an edge leaning
+# at most STEM_LEAN is a stem edge and is made upright; any stem 1 or more off n's (under too: ß's 77) takes n's; the
+# two edges overlap by STEM_OVERLAP; where one edge is under half the other's length (a counter's straight, a run
+# above a bowl) it alone moves and the long edge (the letter's side) keeps its place, otherwise each moves half; a
+# foot is left only when its slab runs on within FOOT_RUN of its tip. ß takes its stem only (its foot, 80, is the
+# owner's: FOOT_KEEP).
 EXT_LOWER = ("dhook", "dtail", "ghook", "hhook", "hturned", "iota-latin", "phook", "rfishhook", "rtail", "s_p", "s_t",
              "thook", "tretroflexhook", "vhook", "c_t", "glottalstop", "glottalstopreversed", "khook", "nhookleft",
-             "Vhook")
+             "Vhook", "bhook", "qhooktail", "germandbls")
 STEM_RUN = 100
+STEM_LEAN = 2         # the first drawings' leans over a stem's run (1 to 2 units); a stroke leaning more is a diagonal
+STEM_OVERLAP = 60     # the shortest stem run read: ʠ's straight under its bowl, 67 (ɓ above the bowl 89, ƥ's counter straight 78; n's stems overlap 232 and 252)
+FOOT_RUN = 30         # a slab that runs on within this of its tip is a bar, not a foot (n's feet stand 143 apart)
+FOOT_KEEP = ("germandbls",)
+STEM_KEEP = ("rtail", "s_p")   # 0.83's rule kept: ɽ's stem edge made upright was withdrawn in 0.84 pass 7 (the Bold
+                               # hook's node 31, 1.41x); ﬆ-like s_p's counter straight at 78 (596 > 593) let
+                               # hair.even_more re-even its bowl, handles moving 17 (an owner item, fixlist 6.19)
 EXT_LC_MAX = 92
+# 0.86 (pass B, fixlist 2.16, 2.17): Ɋ's stem read 87.0 to 87.5 (its edge beside the bowl leans 671 > 673 over 117) and
+# Ƙ's 86.5 to 87.9 (the edge over the arm leans 236 > 234): `ext_capitals` takes a stem only 6 or more over 86. They
+# take this rule's stem reading (a lean of STEM_LEAN made upright, any stem 1 or more off) at the capital stem, as Ʋ
+# (Vhook) already does; their feet stay ext_capitals' (this rule's foot is the lowercase's). Ɥ (Hturned, listed 87.2)
+# reads 86 on both stems: its 87.2 is the ray at the node where its bowl leaves the stem, not a stem.
+EXT_CAP_STEMS = ("Qhooktail", "Khook")
 EXT_LC_FOOT = 74
 
 
-def _upright_stems(g, lo, hi):
-    """[(left x, right x, y0, y1)]: pairs of upright line segments lo..hi apart facing each other."""
+def _upright_stems(g, lo, hi, lean=0, overlap=STEM_RUN):
+    """[(left x, right x, y0, y1)]: pairs of upright line segments lo..hi apart facing each other. With lean, a segment
+    whose ends differ by at most lean in x counts (read at its mean x, rounded), and the list also gives each edge's
+    segment: (left x, right x, y0, y1, left seg, right seg), seg = (x at its two ends, y0, y1, length)."""
     segs = []
     for c in g.contours:
         P, n = c.points, len(c.points)
         for i in range(n):
             a, b = P[i - 1], P[i]
-            if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= STEM_RUN:
-                segs.append((a.x, min(a.y, b.y), max(a.y, b.y), 1 if b.y > a.y else -1))
+            if b.type == "line" and a.type and abs(a.x - b.x) <= lean and abs(b.y - a.y) >= (STEM_RUN if not lean
+                                                                                              else overlap):
+                xm = round((a.x + b.x) / 2) if lean else a.x
+                segs.append((xm, min(a.y, b.y), max(a.y, b.y), 1 if b.y > a.y else -1,
+                             (a.x, b.x, a.y, b.y, abs(b.y - a.y))))
     out = []
-    for x1, a0, a1, d1 in segs:
-        for x2, b0, b1, d2 in segs:
-            if lo <= x2 - x1 <= hi and d1 != d2 and min(a1, b1) - max(a0, b0) >= STEM_RUN:
-                out.append((x1, x2, max(a0, b0), min(a1, b1)))
+    for x1, a0, a1, d1, s1 in segs:
+        for x2, b0, b1, d2, s2 in segs:
+            if lo <= x2 - x1 <= hi and d1 != d2 and min(a1, b1) - max(a0, b0) >= overlap:
+                out.append((x1, x2, max(a0, b0), min(a1, b1)) + ((s1, s2) if lean else ()))
     return out
 
 
 def _foot_reach(g, edge, sg):
     pts = [p for c in g.contours for p in c.points]
-    tip = [p for p in pts if abs(p.y) <= 30 and 40 <= (p.x - edge) * sg <= EXT_SERIF_MAX]
+    tip = [p for p in pts if abs(p.y) <= LD.TIP and 40 <= (p.x - edge) * sg <= EXT_SERIF_MAX]   # 0.90 (C5): the tip by name
     if len([p for p in tip if p.type]) < 3:
         return None, tip, pts
     return max((p.x - edge) * sg for p in tip), tip, pts
+
+
+def _on_seg(p, seg, reach):
+    """p lies on the segment's line (within 1 unit) between its ends' heights widened by reach."""
+    xa, xb, ya, yb, _l = seg
+    lo, hi = min(ya, yb), max(ya, yb)
+    if not lo - reach <= p.y <= hi + reach:
+        return False
+    t = min(1.0, max(0.0, (p.y - ya) / (yb - ya))) if yb != ya else 0.0
+    return abs(p.x - (xa + t * (xb - xa))) <= 1
+
+
+def _ext_stems_083(g, target, notes):
+    """0.83's stem rule (exactly upright edges, 2 to 20 over, both edges in by half), kept for STEM_KEEP."""
+    moves = {}
+    pairs = sorted(_upright_stems(g, target + 2, target + 20), key=lambda s_: s_[2] - s_[3])
+    for x1, x2, y0, y1 in pairs:
+        if x1 in moves and x2 in moves:
+            continue
+        if x1 in moves:
+            moves[x2] = (x1 + moves[x1][0] + target - x2, y0, y1)
+        elif x2 in moves:
+            moves[x1] = (x2 + moves[x2][0] - target - x1, y0, y1)
+        else:
+            d = (x2 - x1 - target) / 2
+            moves[x1], moves[x2] = (d, y0, y1), (-d, y0, y1)
+        notes.append(f"stem {x2 - x1}>{target}")
+    for c in g.contours:
+        for p in c.points:
+            for edge, (d, y0, y1) in moves.items():
+                if abs(p.x - edge) <= 1 and y0 - 60 <= p.y <= y1 + 60:
+                    p.x = round(p.x + d)
+                    break
 
 
 def ext_lowercase(font):
@@ -4713,32 +5650,47 @@ def ext_lowercase(font):
     stem = st[0][1] - st[0][0]
     foot = _foot_reach(n, st[0][0], -1)[0]
     done = []
-    for name in EXT_LOWER:
+    for name in EXT_LOWER + EXT_CAP_STEMS:
         if name not in font or not font[name].contours:
             continue
         g = font[name]
         target = CAP_STEM_W if name[0].isupper() else stem
         notes = []
-        moves = {}                                     # an edge shared by two runs (a stem under an arch and the
-        pairs = sorted(_upright_stems(g, target + 2, target + 20), key=lambda s_: s_[2] - s_[3])   # ascender) moves once
-        for x1, x2, y0, y1 in pairs:
-            if x1 in moves and x2 in moves:
+        found = _upright_stems(g, target - 2, target + 20, STEM_LEAN, STEM_OVERLAP)
+        if all(s_[1] - s_[0] == target and s_[4][0] == s_[4][1] and s_[5][0] == s_[5][1] for s_ in found):
+            found = []                                 # every stem already n's and upright
+        if name in STEM_KEEP:                          # 0.83's rule, as it was
+            _ext_stems_083(g, target, notes)
+            found = []
+        pairs = sorted(found, key=lambda s_: s_[2] - s_[3])          # the longest overlap first
+        new_x = {}                                    # (contour-free) segment -> its upright x; an edge in two runs
+        for x1, x2, y0, y1, s1, s2 in pairs:          # (a stem under an arch and the ascender) moves once
+            k1, k2 = s1, s2
+            if k1 in new_x and k2 in new_x:
                 continue
-            if x1 in moves:
-                moves[x2] = (x1 + moves[x1][0] + target - x2, y0, y1)
-            elif x2 in moves:
-                moves[x1] = (x2 + moves[x2][0] - target - x1, y0, y1)
+            if k1 in new_x:
+                new_x[k2] = new_x[k1] + target
+            elif k2 in new_x:
+                new_x[k1] = new_x[k2] - target
+            elif s1[4] * 2 <= s2[4]:                  # the shorter edge alone moves
+                new_x[k2] = x2
+                new_x[k1] = x2 - target
+            elif s2[4] * 2 <= s1[4]:
+                new_x[k1] = x1
+                new_x[k2] = x1 + target
             else:
                 d = (x2 - x1 - target) / 2
-                moves[x1], moves[x2] = (d, y0, y1), (-d, y0, y1)
-            notes.append(f"stem {x2 - x1}>{target}")
+                new_x[k1] = round(x1 + d)
+                new_x[k2] = new_x[k1] + target
+            if x2 - x1 != target or s1[0] != s1[1] or s2[0] != s2[1]:
+                notes.append(f"stem {x2 - x1}>{target}")
         for c in g.contours:
             for p in c.points:
-                for edge, (d, y0, y1) in moves.items():
-                    if abs(p.x - edge) <= 1 and y0 - 60 <= p.y <= y1 + 60:
-                        p.x = round(p.x + d)
+                for seg, x in new_x.items():
+                    if _on_seg(p, seg, 60):
+                        p.x = x
                         break
-        if not name[0].isupper():
+        if not name[0].isupper() and name not in FOOT_KEEP:
             for x1, x2, y0, y1 in _upright_stems(g, target - 1, target + 1):
                 if y0 > 130:
                     continue
@@ -4746,7 +5698,7 @@ def ext_lowercase(font):
                     proj, tip, pts = _foot_reach(g, edge, sg)
                     if proj is None or not EXT_LC_FOOT <= proj <= EXT_SERIF_MAX:
                         continue
-                    if any(proj + 2 < (p.x - edge) * sg <= proj + 200 for p in pts if abs(p.y) <= 30):
+                    if any(proj + 2 < (p.x - edge) * sg <= proj + FOOT_RUN for p in pts if abs(p.y) <= LD.TIP):
                         continue
                     far = edge + sg * proj
                     dd = round(foot - proj)

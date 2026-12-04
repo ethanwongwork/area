@@ -108,7 +108,13 @@ def audit(reg, name, v, t=1.0):
             m[k] = max(set(vals), key=vals.count)
     ball_knots = {k for ax, lo, hi, o, lo2, hi2 in B.balls(body) for k in ((lo, hi) if ax == 1 else (lo2, hi2))}
     hints = B.HINTS.get(name, {})
-    vv = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in B.FIGURES)   # as bold.bold
+    vv = dict(v, sub=hints.get("sub", "loop"), fig=name.split(".")[0] in B.FIGURES,   # as bold.bold
+              thin_level=bool(hints.get("thin_level")), arch=False)
+    try:                                                       # 0.90 (D): a glyph with a branch has an arch, as bold.bold
+        import parts as _PARTS
+        vv["arch"] = any(B.is_branch(r[3]) for r in _PARTS.joins_of(B._Glyph(body)))
+    except Exception:                                          # noqa: BLE001
+        pass
     named = {"x": {}, "y": {(a, b): want(vv) if callable(want) else want for a, b, want, kind in hints.get("y", [])}}
     bl = B.balls(body)
     ball = {"x": set(), "y": set()}
@@ -135,11 +141,11 @@ def audit(reg, name, v, t=1.0):
                 want, kind = t * (1 + (B.BALL - 1) * v["f"]), "ball"
             elif (a, b) in named[key]:
                 want, kind = named[key][(a, b)], "bar"
-            elif key == "y" and t >= 64 and (not s.get("pair") or {a, b} & ball_knots):
+            elif key == "y" and t >= B.DIAG_THICK and (not s.get("pair") or {a, b} & ball_knots):   # 0.90 (D): bold.bold's
                 continue
             else:
                 want = target(t, all(s["straight"]), vv)
-                kind = ("serif tip" if t <= 36 else "level stroke") if key == "y" else "upright stroke"
+                kind = ("serif tip" if t <= B.TIP_READ else "level stroke") if key == "y" else "upright stroke"   # 0.90 (D)
             if want is None:
                 continue
             if s.get("at") and all(s["straight"]) and kind != "ball":   # a straight stroke: a cut across it
@@ -173,7 +179,7 @@ def audit(reg, name, v, t=1.0):
         on = [q[:2] for P in bbody for q in P if q[2] is not None]
         nodes = [where[q] for e in st["L"] + st["R"] for q in e]
         was, taper = B.slant_measure(st, lambda q: q)
-        want = was + (B.diag_target(st["t"], v) - st["t"])
+        want = was + (B.diag_target(st["t"], vv) - st["t"])     # 0.89 (W56): as bold.bold (a figure's thick diagonal)
         if not all(any(abs(q[0] - o[0]) < 0.75 and abs(q[1] - o[1]) < 0.75 for o in on) for q in nodes):
             row("slanted stroke", round(was, 1), want, None, TOL["diagonal"])
             continue
@@ -185,6 +191,13 @@ def audit(reg, name, v, t=1.0):
     import parts as PARTS
     bj = PARTS.joins_of(B._Glyph(bc))
     for x, y, d, leave, flat in B.necks_of(rc, pins):          # the Bold's crotch on the same stem edge, nearest in height
+        if B.is_branch(leave):                                 # 0.89 (W0): a branch at its true neck, as set_necks aims
+            ci, i = next((ci, i) for ci, P in enumerate(rc) for i, q in enumerate(P) if q[:2] == (x, y) and q[2] and not q[3])
+            h = B.branch_handle(rc[ci], i, leave)
+            if h is not None:
+                tr = B.branch_neck(rc, ci, i, h)
+                row("neck", round(tr, 1), tr * v["neck"], B.branch_neck(bc, ci, i, h), TOL["neck"])
+                continue
         wx, wy = where[(x, y)]
         near = min((r for r in bj if abs(r[0] - wx) < 0.75), key=lambda r: abs(r[1] - wy), default=None)
         row("neck", d, d * v["neck"], near[2] if near else None, TOL["neck"])

@@ -644,8 +644,10 @@ def _to_points(path):
     return out
 
 
-def from_s(S_cs, d=BALL_D, bar_w=47, bar_y=BAR_Y):
+def from_s(S_cs, d=BALL_D, bar_w=None, bar_y=BAR_Y):
     """$ from the S's contours: (contours, side bearings source) with round ends and the bar."""
+    import ladder as _LD
+    bar_w = bar_w or _LD.CAP_HAIR      # 0.90 (C5): the currency bar, the capital hairline (47 until 0.89)
     import pathops
     import figs as F
     Q = with_balls(S_cs[0], d)

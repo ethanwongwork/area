@@ -69,13 +69,17 @@ def _narrow_bowl(font, delta):
     g = font.newGlyph(tmp)
     _set(g, [_pts(c) for c in font["q"].contours])
     g.width = font["q"].width
-    saved = {k: getattr(PARTS, k) for k in ("DXO_T", "DXO_S", "DXC_T", "DXC_S", "Y_BRANCH", "Y_RUN")}
+    saved = {k: getattr(PARTS, k) for k in ("DXO_T", "DXO_S", "DXC_T", "DXC_S", "Y_BRANCH", "Y_RUN", "JOIN_T")}
     try:
         k_o = (PARTS.DXO_S - delta) / PARTS.DXO_S
         k_c = (PARTS.DXC_S - delta) / PARTS.DXC_S
         PARTS.DXO_S, PARTS.DXC_S = saved["DXO_S"] - delta, saved["DXC_S"] - delta
-        PARTS.DXO_T, PARTS.DXC_T = round(saved["DXO_T"] * k_o), round(saved["DXC_T"] * k_c)
-        PARTS.Y_BRANCH = PARTS.solve(PARTS._near_quarter_top(), PARTS.NECK_BRANCH, 0, PARTS.YS_HI + 20, PARTS.X)
+        # 0.86 (pass A, fixlist 1.6): the top and bottom pairs stay on one upright (parts.DXO_T = DXC_T, as o's):
+        # each scaled by its own share they stood 12 apart (outer 141, counter 129 from the stem) and the hairlines
+        # read 41.5 to 41.8 at the extremes; both now at the mean of the two scaled places
+        PARTS.DXO_T = PARTS.DXC_T = round((saved["DXO_T"] * k_o + saved["DXC_T"] * k_c) / 2)
+        PARTS.JOIN_T = round(saved["JOIN_T"] * k_o)      # the joins' handles narrowed with the outside, as before
+        PARTS.Y_BRANCH = PARTS.branch_y()                 # 0.88 (T1): the true neck, as parts.Y_BRANCH
         PARTS.Y_RUN = PARTS.solve(PARTS._near_quarter_top(), PARTS.NECK_RUN, 0, PARTS.YS_HI + 20, PARTS.X)
         PARTS.bowl(font, tmp, -1, "spur", "branch")
     finally:
@@ -364,6 +368,10 @@ def l_family(font):
     for g in list(font):
         if g.components and g.components[0].baseGlyph == "l" and g.unicodes and len(g.components) <= 3:
             parts = [("l.ss04", 0, 0)] + [(c.baseGlyph, c.transformation[4], c.transformation[5]) for c in g.components[1:]]
+            # 0.86 (pass D, fixlist 4.1): ŀ's Catalan dot follows the l (it stands at the l's advance, as the text
+            # shapes it): on the tailed l it stands at the tailed l's advance
+            parts = [(b_, font["l.ss04"].width if b_ == "periodcentered.loclCAT" and x_ == font["l"].width else x_, y_)
+                     for b_, x_, y_ in parts]
             C.compose(font, g.name + ".ss04", parts, font["l.ss04"].width + (g.width - font["l"].width))
             font[g.name + ".ss04"].unicodes = []
             out.append(g.name)
