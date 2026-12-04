@@ -903,6 +903,9 @@ def check(font):
     return rows, bad
 
 
+FAMILY_TOL = 0.02
+
+
 if __name__ == "__main__":
     import sys
     import ufoLib2
@@ -915,6 +918,22 @@ if __name__ == "__main__":
     for name, x, y, d, leave, flat, *tn in rows:
         tn = f"{tn[0]:.2f}" if tn and tn[0] is not None else ""
         print(f"{name:<6} ({x:>3},{y:>3})   {d:>5}  {str(leave):<10}  {'FLAT' if flat else '-':<4}  {tn}")
+    # 0.91 (H1, R7): one part, one squareness. A member quarter reads its control's within FAMILY_TOL (arcs.FAMILIES;
+    # held shapes 6 9 exempt; open, not built: s's counter vs S's, 3's counters vs 5's, g's lower loop)
+    import arcs as _AR
+    for (m, mi, mq), (c, ci, cq) in _AR.FAMILIES:
+        if m not in f or c not in f:
+            continue
+        sq = []
+        for nm, inn, qd in ((m, mi, mq), (c, ci, cq)):
+            cs = _AR.pts(f[nm]); o = _AR._orient(cs)
+            qs = [(P, _AR.find_quarter(P, o, inn, qd, 520)) for P in cs]
+            qs = [(P, q) for P, q in qs if q is not None]
+            P, q = max(qs, key=lambda t: abs(t[0][t[1][0]][0] - t[0][t[1][3]][0]))
+            sq.append(_AR.quarter_square(P, q))
+        print(f"family  {m} {mq} {sq[0]:.3f}  {c}'s {sq[1]:.3f}")
+        if abs(sq[0] - sq[1]) > FAMILY_TOL:
+            bad.append(f"{m} {'inside' if mi else 'outside'} {mq}: squareness {sq[0]:.3f}, {c}'s {sq[1]:.3f} (over {FAMILY_TOL})")
     for b in bad:
         print("ERROR   ", b)
     print(f"parts: {len(bad)} error(s)")

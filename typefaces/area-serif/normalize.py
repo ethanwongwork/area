@@ -1383,6 +1383,13 @@ def normalize(font):
     # crotches' fillets (evened) carry soundly in both masters. Only where the call above left it; § only
     # 0.91 (H2): the § one construction from Area's parts (symbols.section_regular), and the @ built again (at.py:
     # the slanted a), both after the economy so their points are the constructions' own, as the masters build them
+    # 0.91 (H1): the arcs (arcs.py, R1 to R5 of build/r091/H1/brief.md): a's and n h m u's arches swell once and ease
+    # into their stems, B D's foot inside a quarter and a level floor, B P R D's sides relaxed at their extremes, B's
+    # waist quarters at their squareness; each rule carried to the glyphs that hold the part. After the economy, so
+    # its points are the rules' own; before the § and @ (built on nothing here)
+    import arcs as ARCS
+    for n_ in ARCS.regular(font):
+        print("arcs:", n_)
     print("symbols: section", SYMBOLS.section_regular(font))
     print("at: after economy", AT.regular(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)

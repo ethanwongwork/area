@@ -1528,6 +1528,10 @@ def shafts(font):
 FOOT_NAMES = ("B", "D")
 FOOT_RISE = 1.0     # the stem node over the floor, in bowl-bottom strokes (1.5, 70, tried: it kept most of the lump);
                     # the turn off the stem is then a bracket's (radius 16), the floor's run into it one curvature
+# 0.91 (H1, R3): the rise is a fixed share of the lowercase stem, not a count of bowl-bottom strokes (the 0.90 ladder
+# raised the bottom stroke 47 > 58 and the corner with it: 1.33 stems along the floor by 0.64 up). arcs.FOOT_R builds
+# the corner itself (a quarter 0.65 stems each way and a level floor) after the economy; this keeps the two agreeing
+FOOT_STEM = 0.65
 
 
 def bowl_foot(font, names=FOOT_NAMES):
@@ -1562,7 +1566,7 @@ def bowl_foot(font, names=FOOT_NAMES):
             out.append(f"{name}: no stem node; left")
             continue
         r = fl[1] - min(q[1] for q in cs[0] if q[2])           # the bowl's bottom stroke (floor over the baseline)
-        y_new = round(fl[1] + FOOT_RISE * r)
+        y_new = round(fl[1] + FOOT_STEM * LD.STEM)
         was = P[j][1]
         if y_new >= was:
             out.append(f"{name}: already {was - fl[1]} over the floor")
