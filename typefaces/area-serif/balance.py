@@ -72,7 +72,13 @@ def bars(font):
     # t's bar becomes f's: the same underside and top (0.900 and 1.000 of the x-height, both references' way)
     f, t = font["f"], font["t"]
     fb = sorted({p.y for p in _pts(f) if p.type == "line" and 440 < p.y < 540 and p.x > 300} | {468, 520})
-    lo_f, hi_f = 468, 520
+    lo_f, hi_f = X - LD.BAR, X             # 0.90 (C5): the bar the ladder's BAR under the x-height (468 = 520 - 52 until 0.89)
+    lo_f0 = min(y for y in fb if 455 < y < 480) if any(455 < y < 480 for y in fb) else lo_f
+    if lo_f0 != lo_f:                       # f's own bar: its underside (and its corners' handles) to lo_f
+        for p in _pts(f):
+            if lo_f0 - 1 <= p.y <= lo_f0 + 8:
+                p.y += lo_f - lo_f0
+        done.append(f"f bar {lo_f0}-{hi_f} > {lo_f}-{hi_f}")
     ys = sorted({p.y for p in _pts(t) if p.type and 455 < p.y < 525})
     lo_t, hi_t = ys[0], ys[-1]
     for p in _pts(t):
@@ -85,19 +91,27 @@ def bars(font):
     d = under(E) - under(F)
     if d:
         uf = under(F)
-        for p in _pts(F):
-            if uf - 12 <= p.y <= uf and p.x < 520:
-                p.y += d
+        moving = [p for p in _pts(F) if uf - 12 <= p.y <= uf and p.x < 520]
+        for c in F.contours:                 # 0.90 (C5b): a moved node's level handle goes with it (the flare's handle
+            P_, n_ = c.points, len(c.points)  # stood at x 520 at C5, was left, and the flare node bent 5.2 degrees)
+            for i, p in enumerate(P_):
+                if p.type and any(p is q for q in moving):
+                    for j in ((i - 1) % n_, (i + 1) % n_):
+                        h = P_[j]
+                        if h.type is None and h.y == p.y and not any(h is q for q in moving):
+                            moving.append(h)
+        for p in moving:
+            p.y += d
         done.append(f"F top arm underside +{d}")
     # z and Z: the lower arm as thick as the upper one; its end on the diagonal slides along the diagonal's edge
     for name, top_line in (("z", X), ("Z", CAP)):
         g = font[name]
         P, n = g.contours[0].points, len(g.contours[0].points)
-        upper = top_line - max(p.y for p in P if p.type == "line" and top_line - 60 < p.y < top_line - 30)
-        cand = [p for p in P if p.type and 35 < p.y < 62]
+        upper = top_line - max(p.y for p in P if p.type == "line" and top_line - 76 < p.y < top_line - 30)   # 0.90 (C5): arms to 59
+        cand = [p for p in P if p.type and 35 < p.y < 76]
         yb = max(p.y for p in cand)
         d = yb - upper
-        if 0 < d <= 8:
+        if d and abs(d) <= 16:                           # 0.90 (C5): either way
             for i, p in enumerate(P):
                 if p.y != yb:
                     continue
@@ -193,7 +207,7 @@ def diag(g, sign, target, y_at):
 
 THIN_LOW = LD.THIN_DIAG          # lowercase thin diagonals: 0.50 of n's stem, the floor the guidelines set for any thin stroke
                        # (34-36 before). Not the arcs' 43: v x y already carry 4-9% more ink than their class
-THIN_CAP_DIAG = 48     # capital thin diagonals: 0.56 of H's stem, the value M's and K's already held (A V W X Y were
+THIN_CAP_DIAG = LD.CAP_HAIR   # 0.90 (C5): the capital hairline (was 48, one over 0.89's 47); capital thin diagonals: 0.56 of H's stem, the value M's and K's already held (A V W X Y were
                        # 0.42-0.49, lighter than every other thin stroke of the capitals, and X V K read light)
 DIAGS = [   # glyph, direction (+1 leans right going up), target perpendicular width, height the width is set at
     ("v", 1, THIN_LOW, 260), ("w", 1, THIN_LOW, 260), ("x", 1, THIN_LOW, 260), ("y", 1, THIN_LOW, 260),
@@ -201,7 +215,7 @@ DIAGS = [   # glyph, direction (+1 leans right going up), target perpendicular w
     ("A", 1, THIN_CAP_DIAG, 356), ("V", 1, THIN_CAP_DIAG, 356), ("W", 1, THIN_CAP_DIAG, 356),
     ("X", 1, THIN_CAP_DIAG, 356), ("Y", 1, THIN_CAP_DIAG, 520),
     ("z", 1, 76, 260),                     # 1.07 stems: both references 0.94; 0.97
-    ("four", 1, 43, 450),                  # the 4's diagonal: 0.43 H stems, under the floor
+    ("four", 1, LD.HAIR, 450),             # the 4's diagonal: the lowercase hairline (hair.FOUR_DIAG)
     ("K", -1, 84, 180),                    # the leg: 0.90 H stems against X's 0.94-0.98 and both references' 0.98
     ("Y", -1, 87, 520),                    # the thick arm: 1.06; V's and both references' 1.01
 ]
@@ -265,14 +279,14 @@ def arcs(font):
         inner = max(g.contours[1:], key=lambda c: max(p.y for p in c.points))
         y = max(p.y for p in inner.points)
         d = (top - CAP_THIN) - y
-        if d and abs(d) <= 6:
+        if d and abs(d) <= CAP_REACH:              # 0.90 (C5): was 6
             for p in inner.points:
                 if y - 13 <= p.y <= y:
                     p.y += d
             done.append(f"{name} top {top - y}>{CAP_THIN}")
     low = min(font["B"].contours[1:], key=lambda c: min(p.y for p in c.points))
     y = min(p.y for p in low.points)
-    if 0 < CAP_THIN - y <= 4:
+    if 0 < abs(CAP_THIN - y) <= CAP_REACH:          # 0.90 (C5): either way (was 0 < d <= 4)
         for p in low.points:
             if p.y == y:
                 p.y = CAP_THIN
@@ -342,7 +356,7 @@ def desc_feet(font):
 #      and 0.18), which is the whole of g's extra width; the loop's lower arc was 48 units against the arcs' 43;
 #      the loop's top stroke 1.16 stems (references 0.89-1.10); the ear's neck 0.95 stems thick (references 0.5).
 E_EYE_LEFT = 9                  # the eye's left side moves out: the stroke above the bar 1.09 to 0.98 stems
-E_BAR = 41                      # the bar's thickness, taken from its underside (its top stays at 0.615 x)
+E_BAR = round(41 / LD.OLD["HAIR"] * LD.HAIR)   # 0.90 (C5): the owner's 41 against the hairline 43 (0.953 of it), on 53: 51; the bar's thickness, taken from its underside (its top stays at 0.615 x)
 G_EAR_IN = 20                   # the ear's end comes in: 0.27 to 0.23 x-heights past the bowl, still the longest
 G_LOOP_THIN = LD.HAIR                # the loop's lower arc: the lowercase hairline
 G_EAR_NECK = 63                 # the ear's neck, top to underside: r's neck (it was 74, 0.95 stems; references about 0.5)
@@ -364,9 +378,9 @@ def e_g(font):
         done.append(f"e eye left -{E_EYE_LEFT}")
     top = L.y                                                # the bar's top is the eye's floor
     P = out.points
-    under = max(p.y for p in P if p.type == "line" and top - 60 < p.y < top - 30)
+    under = max(p.y for p in P if p.type == "line" and top - E_BAR - 25 < p.y < top - E_BAR + 15)   # 0.90 (C5): about the bar
     d = (top - E_BAR) - under
-    if 0 < d <= 8:
+    if d and abs(d) <= 12:                                  # 0.90 (C5): either way (was thinning only)
         for kind, i0, h1, h2, i3 in joins.segs(out):         # the outside corner at the bar's right end rises with it
             a, b_ = P[i0], P[i3]
             if kind == "curve" and a.y == under and b_.y > a.y and b_.x > a.x and b_.y - a.y < 60:
@@ -426,7 +440,7 @@ def e_g(font):
         a, b_ = P[i - 1], P[(i + 1) % n]
         if p.type and a.type is None and b_.type is None and a.y == p.y == b_.y and low + 30 < p.y < low + 70:
             d = (p.y - low) - G_LOOP_THIN
-            if 0 < d <= 8:
+            if d and abs(d) <= 12:                           # 0.90 (C5): either way
                 for q in (p, a, b_):
                     q.y -= d
                 done.append(f"g loop bottom {p.y + d - low}>{G_LOOP_THIN}")
@@ -666,8 +680,10 @@ def run(font):
 # Georgia Pro holds 4.5 and Serrif 4.4. As shares of each reference's own O hairline: arms 0.92 and 1.02, crossbars
 # 1.00 and 1.08, closing strokes 1.01 / 0.98 and 1.00 / 1.00. On Area's 47: arms 46 (E's, F's and T's own value),
 # crossbars 49, closing strokes 47.
-CAP_ARM = 46
-CAP_BAR = 49
+# 0.90 (C5): on the ladder by name: arms (and B's, P's, R's closing strokes) the capital hairline, crossbars the bar
+CAP_ARM = LD.CAP_HAIR
+CAP_BAR = LD.BAR
+CAP_REACH = 20        # a stroke within this of its value is set to it, either way (was 6 / 8 / 9, thinning only)
 
 
 def cap_thins(font, cap=CAP):
@@ -675,7 +691,7 @@ def cap_thins(font, cap=CAP):
     # H: the crossbar thins from its underside (the top holds the upper counters)
     P = _pts(font["H"])
     ys = sorted({p.y for p in P if p.type == "line" and 0.4 * cap < p.y < 0.6 * cap})
-    if len(ys) == 2 and 0 < (ys[1] - ys[0]) - CAP_BAR <= 6:
+    if len(ys) == 2 and 0 < abs((ys[1] - ys[0]) - CAP_BAR) <= CAP_REACH:
         d = (ys[1] - ys[0]) - CAP_BAR
         for p in P:
             if p.y == ys[0] and p.type == "line":
@@ -687,7 +703,7 @@ def cap_thins(font, cap=CAP):
     top = min(p.y for p in inner.points)
     O, n = outer.points, len(outer.points)
     ends = [i for i, p in enumerate(O) if p.type == "line" and 0.25 * cap < p.y < top - 20]
-    if len(ends) == 2 and O[ends[0]].y == O[ends[1]].y and 0 < (top - O[ends[0]].y) - CAP_BAR <= 6:
+    if len(ends) == 2 and O[ends[0]].y == O[ends[1]].y and 0 < abs((top - O[ends[0]].y) - CAP_BAR) <= CAP_REACH:
         was = top - O[ends[0]].y
         d = was - CAP_BAR
         for i in ends:
@@ -709,7 +725,7 @@ def cap_thins(font, cap=CAP):
         a, b = face[0]
         c = (a.y + b.y) / 2
         ys = sorted({p.y for p in P if p.type and abs(p.y - c) < 40 and p.x < a.x - 25})
-        if len(ys) != 2 or not 0 < CAP_ARM - (ys[1] - ys[0]) <= 6:
+        if len(ys) != 2 or not 0 < abs(CAP_ARM - (ys[1] - ys[0])) <= CAP_REACH:
             continue
         lo = round(c - CAP_ARM / 2)
         for p in P:
@@ -718,11 +734,11 @@ def cap_thins(font, cap=CAP):
         done.append(f"{name} middle arm {ys[1] - ys[0]}>{CAP_ARM} ({lo}-{lo + CAP_ARM})")
     # L: E's bottom arm. Its top edge and the fillet into the stem rise together
     P = _pts(font["L"])
-    ys = {p.y for p in P if p.type == "line" and 30 < p.y < 60 and p.x > 200}
+    ys = {p.y for p in P if p.type == "line" and 30 < p.y < CAP_ARM + CAP_REACH and p.x > 200}
     if len(ys) == 1:
         y = ys.pop()
         d = CAP_ARM - y
-        if 0 < d <= 8:
+        if d and abs(d) <= CAP_REACH:
             x0 = min(p.x for p in P if p.y == y)
             for p in P:
                 if p.y == y or (y < p.y <= y + 50 and x0 - 25 <= p.x <= x0):
@@ -739,11 +755,81 @@ def cap_thins(font, cap=CAP):
             done.append(f"{name}: no closing stroke found")
             continue
         d = (bottom - max(under)) - CAP_THIN
-        if 0 < d <= 9:
+        if d and abs(d) <= CAP_REACH:
             for p in inner:
                 if p.y == bottom:
                     p.y -= d
             done.append(f"{name} closing stroke {bottom - max(under)}>{CAP_THIN}")
+    done += cap_arms(font, cap)
+    done += cap_uprights(font, cap)
+    return done
+
+
+# 0.90 (C5): the capitals' outer arms (E's top and bottom, F's top, T's) were 46 as Libre Baskerville's lightened drawing
+# left them, read by no rule; they come to CAP_ARM with the middle arm and L's. The arm's inner level edge moves (its
+# outer edge is the cap line or the baseline), with the stem's fillet beside it (points within ARM_FILLET of the
+# edge's ends, on the inner side, within 50 of it); the beak's flare keeps its far end.
+ARM_FILLET = 25
+ARMS = (("E", "top"), ("E", "bottom"), ("F", "top"), ("T", "top"))
+
+
+# 0.90 (C5): the capitals' thin uprights (M's left, N's two, U's right) stood 52 / 53 across at half the cap height
+# (0.89's 48 lightened), by no rule: the capital hairline, the counter-side edge moving (its nodes and the handles on its
+# line, from the foot's bracket to the head's), the outside and the serifs kept.
+# U's right upright (48) was left at C5: moved, its head bracket's node went with the edge and the bracket's other
+# handle stayed, past the new meeting point (Ubar's flag, charset, read a two-curve underside: audit_charset error).
+# 0.90 (C5b): every moved edge's curves carry their tension (hair.carry: each handle keeps its share of the way to the
+# handles' meeting point), so U's right upright takes the step with M's and N's.
+UPRIGHTS = {"M": (0,), "N": (0, -1), "U": (-1,)}
+
+
+def cap_uprights(font, cap=CAP):
+    from normalize import flatten, spans_at
+    done = []
+    for name, which in UPRIGHTS.items():
+        g = font[name]
+        sp = [(round(a), round(b)) for a, b in spans_at(flatten(g), cap / 2)]
+        for k in which:
+            a, b = sp[k]
+            w = b - a
+            if not 40 <= w <= CAP_ARM - 2 or len(sp) < 2:
+                continue
+            first = k == 0                       # the left stroke's counter is on its right; the last one's on its left
+            edge = b if first else a
+            d = (CAP_ARM - w) * (1 if first else -1)
+            import hair as HAIR_
+            before = HAIR_.xy(g)
+            for p in _pts(g):
+                if abs(p.x - edge) <= 0.5 and 40 < p.y < cap - 40:
+                    p.x += d
+            HAIR_.carry_glyph(g, before)         # 0.90 (C5b): the brackets off the edge keep their tension
+            done.append(f"{name} upright {w}>{CAP_ARM}")
+    return done
+
+
+def cap_arms(font, cap=CAP):
+    done = []
+    for name, side in ARMS:
+        P = _pts(font[name])
+        zone, sg = (cap, -1) if side == "top" else (0, 1)
+        ys = {p.y for p in P if p.type and 0 < (p.y - zone) * sg <= CAP_ARM + CAP_REACH
+              and abs(p.y - zone) >= CAP_ARM - CAP_REACH}
+        on = lambda y_: [p.x for p in P if p.type and p.y == y_]
+        rows = sorted(y_ for y_ in ys if max(on(y_)) - min(on(y_)) >= 100)    # a level edge, not a fillet's end
+        if not rows:
+            done.append(f"{name} {side} arm: none")
+            continue
+        y = rows[0] if side == "top" else rows[-1]
+        w = abs(y - zone)
+        d = (zone + sg * CAP_ARM) - y
+        if not d:
+            continue
+        row = [p for p in P if p.y == y]
+        xs = [p.x for p in row]
+        fil = [p for p in P if p.y != y and 0 < (p.y - y) * sg <= 50 and min(abs(p.x - x) for x in xs) <= ARM_FILLET]
+        for p in row + fil:
+            p.y += d
+        done.append(f"{name} {side} arm {w}>{CAP_ARM}")
     return done
 
 
@@ -972,7 +1058,7 @@ def cap_serifs(font, names="BDEFHIKLMNPRTUY", cap=CAP):
                 if not 40 <= b - a <= 95:
                     continue
                 for edge, sg in ((round(a), -1), (round(b), 1)):
-                    tip = [p for p in _pts(g) if abs(p.y - line) <= 30 and 60 <= (p.x - edge) * sg <= 85]
+                    tip = [p for p in _pts(g) if abs(p.y - line) <= joins.TIP and 60 <= (p.x - edge) * sg <= 85]   # 0.90 (C5): the tip by name (was 30)
                     if len([p for p in tip if p.type]) < 3:
                         continue
                     proj = max((p.x - edge) * sg for p in tip)

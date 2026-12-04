@@ -35,20 +35,32 @@ import math
 
 from ufoLib2.objects import Point
 
+import ladder as LD
+
 S = 78
 X = 520
-DXO_T, DXO_S, DXC_T, DXC_S = 161, 414, 153, 332
+DXO_T, DXO_S, DXC_T, DXC_S = 157, 414, 157, 332
+# 0.86 (pass A, fixlist 1.3): the top and bottom pairs on one upright, as o's (295 / 295): the outer extremes stood 161
+# out and the counter's 153, so the hairline's thinnest (42.3 to 42.4) lay 23 to 46 units off the extreme toward the
+# spur or the run-in (the record's "b q bowl-join dips", pass 7 item 8, where a handle change was tried and left).
+# Both now at their mean, 157 (each 4 units); the joins keep their handles (JOIN_T)
+JOIN_T = 161                          # the branch's and run-in's crotch handle shares were measured on 161 (LEAVE (53, 64)
+                                      # is 0.33 x 161); they stay where they were when the extremes move to 157
 Y_TOP, Y_BOT, Y_MID = 530, -10, 260
-YC_TOP, YC_BOT = 487, 33
+YC_TOP, YC_BOT = Y_TOP - LD.HAIR, Y_BOT + LD.HAIR   # 0.90 (C5): the bowl's top and bottom the hairline (530 - 43 = 487 in 0.89)
 YS_HI, YS_LO = 300, 220
 T_OUT, T_IN = 0.57, 0.61              # clean.TENSION_OUT, TENSION_IN
 C_NEAR = (0.60, 0.62)                 # the counter's quarter beside the stem: up the stem, along the top
-NECK_BRANCH = 32                      # 0.41 stems, 0.74 of the 43-unit hairline (Georgia Pro 0.73, Serrif 0.68,
+# 0.90 (C5b): the upright handle keeps 0.89's length (0.60 x 187 = 112), not its share: C5's hairline lowered the
+# counter's top 10 (487 > 477) and the quarter, at 0.60 of the shorter run, left the stem's straight at 0.49 of its
+# tightest (curvecheck's ease, limit 0.45; 0.435 at 0.89) on b d p q both ends; at 112 it is 0.418
+C_NEAR = (round(C_NEAR[0] * (Y_TOP - LD.OLD["HAIR"] - YS_HI) / (YC_TOP - YS_HI), 3), C_NEAR[1])
+NECK_BRANCH = LD.NECK                 # 0.90 (C5): ladder.NECK, 39 (32 until 0.89); 0.41 stems, 0.74 of the 43-unit hairline (Georgia Pro 0.73, Serrif 0.68,
                                       # Computer Modern's thin_join 0.78 of its hairline)
-NECK_RUN = 54                         # 0.69 stems, 1.25 hairlines
+NECK_RUN = round(LD.NECK * 54 / 32)   # 0.90 (C5): its share of the branch neck kept (54 / 32), 66; 0.89: 0.69 stems, 1.25 hairlines
 BRANCH = (0.40, 0.33, 0.65)           # outer curve into a branch: share at the extreme; the crotch handle's x as a
 RUN_IN = (0.37, 0.28, 0.62)           # share of 161 and its y as a share of the way up from the crotch
-ARCH = 50                             # an arch's stroke at its top: n's 530 - 480
+ARCH = round(50 * LD.HAIR / LD.OLD["HAIR"])   # an arch's stroke at its top: n's 530 - 480 in 0.89; 0.90 (C5): with the hairline, 62
 LEAVE = (53, 64)                      # the outer curve's handle at a branch's crotch (the same vector as BRANCH's on
                                       # the bowls: 0.33 x 161 and 0.65 x 98): it leaves the stem at 40 degrees
 SPUR_TIP, SPUR_BASE = (-23, 66), (-65, 0)     # from the stem's bowl-side edge; negative is into the stem
@@ -70,12 +82,65 @@ def solve(curve, target, x, lo, hi):
     return min(range(int(lo), int(hi) + 1), key=lambda y: abs(neck((x, y), curve) - target))
 
 
+# 0.88 (thick088 pass T1): a branch's neck is its TRUE narrowest place. The neck read from the crotch point to the inner
+# curve (`neck`) held 32, but the outer curve leaves the crotch at 40 degrees off the stem and the stroke is thinnest
+# 25 to 40 units past it: 29.4 on b d p q, 30.4 on n h, 30.2 on m, 29.9 on r, 30.1 on u, 28.4 on a (the study's
+# least edge-to-edge distance and skeleton reading agreed; thick088/flags.tsv, kind join). The crotch is now solved
+# for the least edge-to-edge distance from the outer curve (its first TRUE_T of the run) to the inner curve.
+TRUE_T = 0.6                          # past the neck, short of the arch's or bowl's own thin place at the extreme
+
+
+def _bez_np(c, n=240):
+    import numpy as np
+    t = np.linspace(0, 1, n + 1)[:, None]
+    c = np.asarray(c, float)
+    return (1 - t) ** 3 * c[0] + 3 * (1 - t) ** 2 * t * c[1] + 3 * (1 - t) * t * t * c[2] + t ** 3 * c[3], t[:, 0]
+
+
+def true_neck(outer, inner):
+    """The least distance across the ink from the outer curve (crotch first; its first TRUE_T) to the inner curve."""
+    import numpy as np
+    o, t = _bez_np(outer)
+    o = o[t <= TRUE_T]
+    ins = _bez_np(inner, 480)[0]
+    d = np.hypot(o[:, None, 0] - ins[None, :, 0], o[:, None, 1] - ins[None, :, 1])
+    return float(d.min())
+
+
+def solve_true(outer_at, inner, target, lo, hi):
+    """The crotch height, between lo and hi, where the true neck (outer_at(y): the outer curve with its crotch at y)
+    is nearest `target`."""
+    return min(range(int(lo), int(hi) + 1), key=lambda y: abs(true_neck(outer_at(y), inner) - target))
+
+
 def _near_quarter_top():
     """The counter's quarter beside the stem, top: from the stem's edge up and over to the counter's top."""
     return [(0, YS_HI), (0, YS_HI + C_NEAR[0] * (YC_TOP - YS_HI)), (DXC_T * (1 - C_NEAR[1]), YC_TOP), (DXC_T, YC_TOP)]
 
 
-Y_BRANCH = solve(_near_quarter_top(), NECK_BRANCH, 0, YS_HI + 20, X)      # the crotch of a branch on b d p q
+def _bowl_outer(yk, shares):
+    """The outer curve into a branch or run-in on the bowls (`bowl`'s construction), in the top join's frame (the stem's
+    bowl-side edge at x 0, the bowl to the right): crotch, its handle, the extreme's handle, the extreme."""
+    h2 = (round(shares[1] * JOIN_T), yk + LEAVE[1] if shares is BRANCH else round(yk + shares[2] * (Y_TOP - yk)))
+    h1x = round(DXO_T * (1 - shares[0]))
+    if BOWL_EXTREME_ONE:
+        far = T_OUT * (DXO_S - DXO_T)
+        dy = T_OUT * (Y_TOP - Y_MID)
+        k_far = (2 / 3) * (Y_TOP - Y_MID - dy) / far ** 2
+        h1x = round(DXO_T - math.sqrt((2 / 3) * abs(h2[1] - Y_TOP) / k_far))
+        x_meet = (Y_TOP - yk) * h2[0] / (h2[1] - yk)
+        if h1x < x_meet:
+            h1x = math.ceil(x_meet)
+    return [(0, yk), h2, (h1x, Y_TOP), (DXO_T, Y_TOP)]
+
+
+def branch_y():
+    """The crotch of a branch on b d p q: the true neck from the outer curve to the counter's near quarter is
+    NECK_BRANCH (0.88; before, the crotch point's distance: Y_BRANCH 431 > the true neck 29.4)."""
+    return solve_true(lambda y: _bowl_outer(y, BRANCH), _near_quarter_top(), NECK_BRANCH, YS_HI + 20, X)
+
+
+Y_BRANCH = branch_y()                                                       # the crotch of a branch on b d p q
 Y_RUN = solve(_near_quarter_top(), NECK_RUN, 0, YS_HI + 20, X)            # and of a run-in
 
 
@@ -181,7 +246,12 @@ def bowl(font, name, s, top, bottom):
         P, n = out.points, len(out.points)
         K.x, K.y = xe, Y(yk)
         h1.x, h1.y = round(xe + s * DXO_T * (1 - shares[0])), E.y
-        h2.x, h2.y = round(xe + s * shares[1] * DXO_T), round(Y(yk + shares[2] * (Y_TOP - yk)))
+        h2.x, h2.y = round(xe + s * shares[1] * JOIN_T), round(Y(yk + shares[2] * (Y_TOP - yk)))
+        if kind == "branch":
+            # 0.88 (T1): the branch leaves by LEAVE itself, as every branch does (`_join`): LEAVE was this share of the
+            # run (0.65 x 98) while the crotch stood at 431; with the crotch solved for the true neck (437) the share
+            # gave (53, 60)
+            h2.y = Y(yk + LEAVE[1])
         if BOWL_EXTREME_ONE:
             # 0.83 (letters 5): the extreme meets its two curves at one curvature. The far quarter's curvature at the
             # extreme is (2/3) far * rise / far^3; the branch's (or run-in's) curve has its far handle `rise_b` off the
@@ -190,6 +260,12 @@ def bowl(font, name, s, top, bottom):
             k_far = (2 / 3) * (Y_TOP - Y_MID - dy) / far ** 2
             L = math.sqrt((2 / 3) * abs(h2.y - E.y) / k_far)
             h1.x = round(E.x - s * L)
+            # 0.86 (pass A): never past the handles' meeting point (the Bezier rule): with the extreme 4 nearer the
+            # stem (157) the solved handle reached 1 to 3 units past where the crotch's handle line meets the
+            # extreme's level on the branches; it stops there (the extreme's curvature then within a few percent)
+            x_meet = K.x + (E.y - K.y) * (h2.x - K.x) / (h2.y - K.y)
+            if s * (h1.x - x_meet) < 0:
+                h1.x = math.ceil(x_meet) if s > 0 else math.floor(x_meet)
         K.smooth = False
         # the stem's edge beyond the crotch: straight, on xe
         i = P.index(K)
@@ -218,11 +294,14 @@ def _join(c, K, xe, curve, target, lo, hi, end):
     P, n = c.points, len(c.points)
     i = P.index(K)
     h, h1, E = P[(i + back) % n], P[(i + 2 * back) % n], P[(i + 3 * back) % n]
-    y = solve(curve, target, xe, lo, hi)
+    sx = 1 if E.x > xe else -1
+    h1x = round(E.x - sx * BRANCH[0] * abs(E.x - xe))
+    # 0.88 (T1): solved for the true neck, the outer curve as it will be drawn (LEAVE from the crotch, h1 below)
+    y = solve_true(lambda y_: [(xe, y_), (xe + sx * LEAVE[0], y_ + end * LEAVE[1]), (h1x, E.y), (E.x, E.y)],
+                   curve, target, lo, hi)
     K.x, K.y = xe, y
-    sx = 1 if E.x > K.x else -1
     h.x, h.y = K.x + sx * LEAVE[0], K.y + end * LEAVE[1]
-    h1.x, h1.y = round(E.x - sx * BRANCH[0] * abs(E.x - K.x)), E.y
+    h1.x, h1.y = h1x, E.y
     K.smooth = False
     return y
 
@@ -308,6 +387,8 @@ def a_join(font):
     a = next(i for i, p in enumerate(Q) if p.type and p.x == r and Q[(i + 1) % m].type is None and Q[(i + 1) % m].y < p.y)
     b = min((i for i, p in enumerate(Q) if p.type), key=lambda i: Q[i].y)      # the counter's lowest point
     low = [Q[b - 1], Q[b], Q[(b + 1) % m]]
+    before = [(p.x, p.y) for p in Q]                  # 0.90 (C5b): the quarters either side carry their tension
+    import hair as HAIR_
     P = out.points
     K = next(p for p in P if p.type == "curve" and r - 16 <= p.x <= r + 3 and 40 < p.y < 150
              and P[P.index(p) - 1].type is None)
@@ -322,6 +403,8 @@ def a_join(font):
             break
         for q in low:
             q.y += d
+        HAIR_.carry_points(inn, before)               # (hair.carry: a's counter bottom +11 at C5 left its lower left
+        before = [(p.x, p.y) for p in Q]              # flat), before the crotch is solved again on this counter
     i = P.index(K)
     for q in (P[i - 1], P[(i + 1) % len(P)]):         # below the crotch the stem's edge leaves straight down
         if q.type is None and 0 < abs(q.x - r) <= 3 and q.y < K.y - 40:
@@ -615,6 +698,135 @@ def joins_of(g):
     return rows
 
 
+def true_neck_at(g, x, y, leave=LEAVE):
+    """The true neck at the crotch (x, y) of a built glyph: the least distance from the curve that leaves the crotch
+    by `leave` (its first TRUE_T) to every segment of the glyph, curve or line, that shares no node with it (0.88, T1:
+    the place the eye and thick088's two readings find, 25 to 40 units past the crotch). None if no curve leaves so."""
+    import numpy as np
+    segs, br = [], None
+    for c in g.contours:
+        P, n = c.points, len(c.points)
+        on = [i for i, p in enumerate(P) if p.type]
+        for k, i in enumerate(on):
+            j = on[(k + 1) % len(on)]
+            ctrl = [(P[(i + m) % n].x, P[(i + m) % n].y) for m in range((j - i) % n + 1)]
+            segs.append((id(P[i]), id(P[j]), ctrl))
+            if len(ctrl) == 4 and (ctrl[0] == (x, y) or ctrl[-1] == (x, y)):
+                cc = ctrl if ctrl[0] == (x, y) else ctrl[::-1]
+                if (abs(cc[1][0] - x), abs(cc[1][1] - y)) == tuple(leave):    # the curve that leaves, not the stem's
+                    br = (id(P[i]), id(P[j]), cc)
+    if br is None:
+        return None
+    o, t = _bez_np(br[2])
+    o = o[t <= TRUE_T]
+    pts = []
+    for a, b, ctrl in segs:
+        if a in br[:2] or b in br[:2]:
+            continue
+        if len(ctrl) == 4:
+            pts.append(_bez_np(ctrl, 480)[0])
+        else:
+            (x0, y0), (x1, y1) = ctrl[0], ctrl[-1]
+            m = max(2, int(math.hypot(x1 - x0, y1 - y0) * 2))
+            u = np.linspace(0, 1, m + 1)[:, None]
+            pts.append(np.hstack([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]))
+    Q = np.vstack(pts)
+    return float(np.hypot(o[:, None, 0] - Q[None, :, 0], o[:, None, 1] - Q[None, :, 1]).min())
+
+
+# 0.88 (T1): the hooked lowercase (charset.EXT_LOWER) keep their first drawings' crotches, cut flat 5 to 16 wide; on
+# ɖ ƥ ʠ the true neck read 30.1 to 31.1. The rule `parts.solve` applies to every branch, by the least change: the
+# crotch (its flat's two nodes and the handle that leaves it) slides along the stem's edge, whole units, to where the
+# true neck is nearest NECK_BRANCH. Only a neck under NECK_BRANCH - NECK_TOL moves (thickened, never thinned); one
+# slide is at most SLIDE_MAX (more is a redrawing of the crotch, held).
+SLIDE_MAX = 6 + (LD.NECK - LD.OLD["NECK"])   # 0.90 (C5): 6 past the ladder's move of the neck (32 > 39): 13
+
+
+def _flat_neck(g, ci, i, h, e):
+    """The true neck at the crotch node i of contour ci (h: the curve's handle; e: the stem-side neighbour, the flat's
+    other node or the stem's edge): from the curve leaving i (its first TRUE_T) to every segment that shares no node
+    with that curve or with the flat."""
+    import numpy as np
+    C = g.contours
+    P, n = C[ci].points, len(C[ci].points)
+    skip = {id(P[i]), id(P[e])}
+    segs, br = [], None
+    for c in C:
+        Q, m = c.points, len(c.points)
+        on = [k for k, p in enumerate(Q) if p.type]
+        for k, a in enumerate(on):
+            b = on[(k + 1) % len(on)]
+            ctrl = [(Q[(a + j) % m].x, Q[(a + j) % m].y) for j in range((b - a) % m + 1)]
+            ends = (id(Q[a]), id(Q[b]))
+            if c is C[ci] and len(ctrl) == 4 and P[i] in (Q[a], Q[b]) and P[h] in (Q[(a + 1) % m], Q[(b - 1) % m]):
+                br = (ends, ctrl if Q[a] is P[i] else ctrl[::-1])
+            segs.append((ends, ctrl))
+    o, t = _bez_np(br[1])
+    o = o[t <= TRUE_T]
+    skip |= set(br[0])
+    pts = []
+    for ends, ctrl in segs:
+        if set(ends) & skip:
+            continue
+        if len(ctrl) == 4:
+            pts.append(_bez_np(ctrl, 480)[0])
+        else:
+            (x0, y0), (x1, y1) = ctrl[0], ctrl[-1]
+            u = np.linspace(0, 1, max(2, int(math.hypot(x1 - x0, y1 - y0) * 2)) + 1)[:, None]
+            pts.append(np.hstack([x0 + (x1 - x0) * u, y0 + (y1 - y0) * u]))
+    Q = np.vstack(pts)
+    return float(np.hypot(o[:, None, 0] - Q[None, :, 0], o[:, None, 1] - Q[None, :, 1]).min())
+
+
+def slide_necks(font, names):
+    """The branches of first drawings (above): each crotch slid along its stem's edge to the true neck."""
+    out = []
+    for name in names:
+        if name not in font or not font[name].contours:
+            continue
+        g = font[name]
+        for ci, c in enumerate(g.contours):
+            P, n = c.points, len(c.points)
+            for i, p in enumerate(P):
+                if not p.type or p.smooth:
+                    continue
+                for hi, ei in (((i - 1) % n, (i + 1) % n), ((i + 1) % n, (i - 1) % n)):
+                    h, e = P[hi], P[ei]
+                    if h.type is not None or abs(h.x - p.x) <= 8 or abs(h.y - p.y) < 8:
+                        continue
+                    flat = bool(e.type) and abs(e.y - p.y) <= 1 and 1 <= abs(e.x - p.x) <= 16
+                    upright = e.x == p.x and abs(e.y - p.y) >= 25 and (e.y - p.y) * (h.y - p.y) > 0
+                    if not (flat or upright):
+                        continue
+                    try:
+                        d0 = _flat_neck(g, ci, i, hi, ei)
+                    except (TypeError, ValueError):
+                        continue
+                    if not 20 <= d0 < NECK_BRANCH - NECK_TOL:
+                        continue
+                    sy = 1 if h.y > p.y else -1          # a top join's crotch rises to thicken, a bottom one's drops
+                    moved = [p, h] + ([e] if flat else [])
+                    best = (abs(d0 - NECK_BRANCH), 0, d0)
+                    for k in range(1, SLIDE_MAX + 1):
+                        for q in moved:
+                            q.y += sy
+                        d = _flat_neck(g, ci, i, hi, ei)
+                        if abs(d - NECK_BRANCH) < best[0]:
+                            best = (abs(d - NECK_BRANCH), k, d)
+                    keep = best[1] if best[0] <= NECK_TOL else 0      # out of reach: held, not half done
+                    for q in moved:
+                        q.y -= sy * (SLIDE_MAX - keep)
+                    if not keep:
+                        out.append(f"{name} ({p.x},{p.y}): true neck {d0:.1f}, held ({best[2]:.1f} at "
+                                   f"{sy * best[1]:+d}, the most a slide reaches)")
+                        continue
+                    out.append(f"{name} ({p.x},{p.y - sy * best[1]}): true neck {d0:.1f} > {best[2]:.1f}, "
+                               f"slid {sy * best[1]:+d}")
+    return out
+
+
+NECK_TOL = 0.6                        # the true neck within this of NECK_BRANCH (a whole unit of crotch height moves it
+                                      # 0.4 to 0.7)
 EXPECT = {"b": [NECK_BRANCH], "p": [NECK_RUN, NECK_BRANCH], "d": [NECK_BRANCH, NECK_RUN], "q": [NECK_BRANCH],
           "n": [NECK_BRANCH], "h": [NECK_BRANCH], "m": [NECK_BRANCH] * 2, "r": [NECK_BRANCH], "u": [NECK_BRANCH],
           "a": [NECK_BRANCH, None]}                    # a's second: the bowl's upper stroke at the stem (58, its own)
@@ -634,11 +846,25 @@ def check(font):
                 continue
             if flat:
                 bad.append(f"{name} ({x},{y}): the crotch is cut flat")
-            if abs(d - w) > 1.2:
+            if w == NECK_BRANCH:
+                # 0.88 (T1): a branch is held at its true narrowest place, not at the crotch point (which read 32
+                # while the stroke was 28.4 to 30.4 just past it)
+                tn = true_neck_at(font[name], x, y, leave)
+                rows[-len(got) + got.index((x, y, d, leave, flat))] += (tn,)
+                if tn is None or abs(tn - w) > NECK_TOL:
+                    bad.append(f"{name} ({x},{y}): true neck {tn if tn is None else round(tn, 2)}, not {w}")
+            elif abs(d - w) > 1.2:
                 bad.append(f"{name} ({x},{y}): neck {d}, not {w}")
             if w == NECK_BRANCH and leave != LEAVE:
                 bad.append(f"{name} ({x},{y}): leaves the stem by {leave}, not {LEAVE}")
-    # one bowl: b d p q, every point from the stem's bowl-side edge; q is b and p is d turned half round
+    # 0.88 (T1): the hooked lowercase's branches at the true neck (slide_necks on a copy finds nothing left to slide)
+    import charset as CHARSET
+    copies = {k: font[k].copy() for k in CHARSET.EXT_LOWER if k in font}
+    for line in slide_necks(copies, CHARSET.EXT_LOWER):
+        if "held" in line:
+            rows.append(("held", line))
+        else:
+            bad.append(f"branch neck not at its true neck: {line}")
     shape = {}
     for name, s in (("b", 1), ("p", 1), ("d", -1), ("q", -1)):
         g = font[name]
@@ -677,14 +903,37 @@ def check(font):
     return rows, bad
 
 
+FAMILY_TOL = 0.02
+
+
 if __name__ == "__main__":
     import sys
     import ufoLib2
     f = ufoLib2.Font.open(sys.argv[1] if len(sys.argv) > 1 else "build/AreaSerif-Regular.ufo")
     rows, bad = check(f)
-    print("glyph  crotch        neck  leaves by   flat")
-    for name, x, y, d, leave, flat in rows:
-        print(f"{name:<6} ({x:>3},{y:>3})   {d:>5}  {str(leave):<10}  {'FLAT' if flat else '-'}")
+    print("glyph  crotch        neck  leaves by   flat  true neck")
+    for name, *r in [r for r in rows if r[0] == "held"]:
+        print("HELD    ", r[0])
+    rows = [r for r in rows if r[0] != "held"]
+    for name, x, y, d, leave, flat, *tn in rows:
+        tn = f"{tn[0]:.2f}" if tn and tn[0] is not None else ""
+        print(f"{name:<6} ({x:>3},{y:>3})   {d:>5}  {str(leave):<10}  {'FLAT' if flat else '-':<4}  {tn}")
+    # 0.91 (H1, R7): one part, one squareness. A member quarter reads its control's within FAMILY_TOL (arcs.FAMILIES;
+    # held shapes 6 9 exempt; open, not built: s's counter vs S's, 3's counters vs 5's, g's lower loop)
+    import arcs as _AR
+    for (m, mi, mq), (c, ci, cq) in _AR.FAMILIES:
+        if m not in f or c not in f:
+            continue
+        sq = []
+        for nm, inn, qd in ((m, mi, mq), (c, ci, cq)):
+            cs = _AR.pts(f[nm]); o = _AR._orient(cs)
+            qs = [(P, _AR.find_quarter(P, o, inn, qd, 520)) for P in cs]
+            qs = [(P, q) for P, q in qs if q is not None]
+            P, q = max(qs, key=lambda t: abs(t[0][t[1][0]][0] - t[0][t[1][3]][0]))
+            sq.append(_AR.quarter_square(P, q))
+        print(f"family  {m} {mq} {sq[0]:.3f}  {c}'s {sq[1]:.3f}")
+        if abs(sq[0] - sq[1]) > FAMILY_TOL:
+            bad.append(f"{m} {'inside' if mi else 'outside'} {mq}: squareness {sq[0]:.3f}, {c}'s {sq[1]:.3f} (over {FAMILY_TOL})")
     for b in bad:
         print("ERROR   ", b)
     print(f"parts: {len(bad)} error(s)")

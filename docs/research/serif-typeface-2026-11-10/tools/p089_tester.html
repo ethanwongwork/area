@@ -1,0 +1,325 @@
+<style>
+/*__TFONTS__*/
+/* the type tester, every glyph by section, and what changed in 0.89 (p089_tester.py) */
+.tt,.cg{min-width:0}
+.tt>*,.cg>*{min-width:0}
+.tt,.cg{--tsz:48px;--twa:400;--twb:400;--tfa:"Area Serif now";--tfb:"Area Serif before";--tint:color-mix(in srgb,var(--ref) 50%,transparent)}
+.tg{display:inline-grid;justify-items:start;align-items:start;line-height:1.25;white-space:pre;font-kerning:normal;font-synthesis:none}
+.tg>span{grid-area:1/1}
+.tg .ga{color:var(--ink);font-family:var(--tfa),"Area Blank";font-variation-settings:"wght" var(--twa)}
+.tg .gb{color:var(--tint);font-family:var(--tfb),"Area Blank";font-variation-settings:"wght" var(--twb);visibility:hidden}
+.tt[data-cmp="1"] .tg .gb{visibility:visible}
+.t9-bar{position:sticky;top:0;z-index:6;display:grid;gap:6px;padding:8px 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.t9-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.t9-row label{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+.t9-row input[type=range]{width:min(170px,34vw)}
+.t9-row output{min-width:3ch;font-variant-numeric:tabular-nums}
+.t9-bar .note{margin:0}
+.t9-sw input{accent-color:var(--ink)}
+.t9-cmpw{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tt .seg button:disabled{opacity:.4;cursor:default}
+.t9-txt{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}
+.t9-txt input{flex:1;min-width:0;font:15px var(--ui);padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.t9-line{padding:12px 18px;overflow:hidden}
+.t9-line .tg{display:grid;font-size:var(--tsz);white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+.t9-jump{display:flex;flex-wrap:wrap;gap:4px 6px}
+.t9-jump a{padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);text-decoration:none;font-size:12px}
+.t9-jump a:hover{color:var(--ink);background:var(--sunk)}
+.t9-sec{display:grid;gap:10px;scroll-margin-top:var(--tbar,120px)}
+.t9-sec>h3{margin:8px 0 0;font:400 24px/1.2 var(--serif);display:flex;gap:10px;align-items:baseline}
+.t9-sec>h3 small,.t9-sub>h4 small{font:500 11px var(--mono);color:var(--ink3)}
+.t9-sub{display:grid;gap:6px}
+.t9-sub>h4{margin:4px 0 0;font:600 11px/1.4 var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);display:flex;gap:8px;align-items:baseline}
+.t9-sub>h4 small{text-transform:none;letter-spacing:0}
+.t9-grid{display:flex;flex-wrap:wrap;gap:4px}
+.tc{position:relative;display:inline-flex;flex-direction:column;align-items:stretch;gap:2px;min-width:max(76px,calc(var(--tsz)*1.2));padding:4px 6px 4px;border:1px solid var(--line);border-radius:7px;background:var(--surface);cursor:pointer;color:var(--ink);text-align:left;font:inherit}
+.tc:hover{border-color:var(--ink3)}
+.tc[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tc .tg{font-size:var(--tsz);padding-inline:.12em;min-height:1.25em}
+.tc .tl{width:0;min-width:100%;font:500 9.5px/1.3 var(--mono);color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc.mx .ga,.tc.my .gb{visibility:hidden!important}
+.tc.mx .tg::after{content:"";grid-area:1/1;align-self:center;justify-self:center;width:.5em;height:.5em;border:1px dashed var(--ink3);border-radius:3px;opacity:.6}
+.tc.mx .tl::before{content:"not in this version · "}
+.t9-ns{display:grid;gap:4px}
+.t9-ns code{font:500 11.5px var(--mono);color:var(--ink2)}
+.t9-detail{position:sticky;bottom:0;z-index:7;background:var(--surface);border:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -8px 24px color-mix(in srgb,var(--ink) 10%,transparent);max-height:min(62vh,560px);overflow:auto;padding:10px 14px 14px;display:grid;gap:10px}
+.t9-detail[hidden]{display:none}
+.t9-dh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.t9-dh b{font:400 22px/1.2 var(--serif)}
+.t9-dh .num{font:500 12px var(--mono);color:var(--ink2)}
+.t9-dh .sp{margin-left:auto}
+.t9-btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;height:30px;padding:0 10px;cursor:pointer;color:var(--ink2);font-size:13px}
+.t9-btn:hover{color:var(--ink);background:var(--sunk)}
+.t9-copy{font:500 12px var(--mono);padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:min(260px,100%);min-width:0}
+.t9-db{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px;align-items:start}
+.t9-big{font-size:clamp(96px,16vw,200px);border:1px solid var(--line);border-radius:10px;padding:0 .1em;background:var(--bg)}
+.t9-big .tg{display:inline-grid}
+.t9-dr{display:grid;gap:6px;min-width:0}
+.t9-strip{display:flex;flex-wrap:wrap;gap:6px}
+.t9-strip>div{display:grid;gap:2px;justify-items:start;border:1px solid var(--line);border-radius:8px;padding:2px 8px 4px;background:var(--bg)}
+.t9-strip .tg{font-size:64px}
+.t9-strip small{font:500 10px var(--mono);color:var(--ink3)}
+.t9-strip>div.cur{border-color:var(--ink)}
+.cg-pass{display:grid;gap:10px;padding:16px 18px}
+.cg-pass h3{margin:0;font:400 24px/1.2 var(--serif)}
+.cg-pass p{margin:0;color:var(--ink2);max-width:80ch}
+.cg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+.cg-it{border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:grid;gap:4px;background:var(--bg);min-width:0}
+.cg-it>.n{font:500 11px var(--mono);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-it>.n small{color:var(--ink3)}
+.cg-r{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:4px;align-items:end}
+.cg-r>i{font:500 10px var(--mono);font-style:normal;color:var(--ink3);align-self:center}
+.cg-r>div{display:grid;justify-items:start;gap:0;min-width:0;overflow:hidden}
+.cg-r .tg{font-size:44px}
+.cg-h>div{font:500 10px var(--mono);color:var(--ink3)}
+.cg-words .cg-grid{grid-template-columns:minmax(0,1fr)}
+.cg-words .cg-r{grid-template-columns:30px minmax(0,1fr)}
+.cg-words .cg-r .tg{font-size:34px}
+.cg-kern table{font-size:12px}
+.cg .tg .ga{font-family:"Area Serif now","Area Blank"}
+.cg .tg .gb{font-family:"Area Serif before","Area Blank";visibility:visible}
+.cg .tg.only-b .gb{color:var(--ink)}
+.cg .tg.only-b .ga,.cg .tg.only-a .gb{visibility:hidden}
+.cg details>summary{cursor:pointer;color:var(--ink2);font-size:13px}
+.cg-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--ink2)}
+.cg-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.t9-bar .seg{flex-wrap:wrap;max-width:100%}
+.tt[data-cmp="0"] #t9-cv{display:none}
+.t9-cmpw,.t9-trg{max-width:100%;min-width:0}
+.t9-trg{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.t9-trl{font:600 10.5px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.t9-row input:disabled{opacity:.45}
+.t9-pick{display:grid;gap:14px}
+.t9-pk{display:grid;gap:12px;padding:16px 18px}
+.t9-pk h3{margin:0;font:400 24px/1.2 var(--serif)}
+.t9-pk>p{margin:0;color:var(--ink2);max-width:80ch}
+.t9-lv{display:grid;gap:8px;padding:12px 0 4px;border-top:1px solid var(--line);--twa:400;--twb:400}
+.t9-lv h4{margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font:600 15px/1.3 var(--ui)}
+.t9-lv h4 small{font:400 13px/1.45 var(--ui);color:var(--ink2)}
+.t9-smp{display:grid;gap:4px;min-width:0}
+.t9-smp>div{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:baseline;min-width:0}
+.t9-smp>div>i{font:500 10px var(--mono);font-style:normal;color:var(--ink3)}
+.t9-smp>div>span{font-family:var(--tfa),"Area Blank";font-variation-settings:"wght" 400;color:var(--ink);line-height:1.3;overflow-wrap:break-word;min-width:0}
+.t9-gl{display:flex;flex-wrap:wrap;gap:2px}
+.t9-gl>span{display:grid;justify-items:start;border:1px solid var(--line);border-radius:6px;padding:0 .08em;background:var(--bg);min-width:.7em}
+.t9-gl .tg{font-size:64px}
+.t9-pick .tg .gb{visibility:visible}
+.t9-pick .tg.only-a .gb{visibility:hidden}
+.t9-pk ul{margin:0;padding-left:18px;display:grid;gap:3px;color:var(--ink2);font-size:13px;max-width:90ch}
+@media (max-width:860px){
+  .t9-gl .tg{font-size:44px}
+  .t9-row{gap:6px 10px}
+  .t9-row input[type=range]{width:min(150px,38vw)}
+  .t9-db{grid-template-columns:minmax(0,1fr)}
+  .t9-strip .tg{font-size:44px}
+  .t9-detail{max-height:58vh}
+}
+</style>
+
+<section id="tester" class="tt" data-cmp="0">
+  <div class="sec-head">
+    <h2>Type tester</h2>
+    <p class="lede">Every glyph of Area Serif __NOW__, typed out by section as live text. Pick a version, a weight and a size; switch on Compare to lay a second version under the first in a red tint, in the same place, so a difference shows as a fringe. Click a glyph to see it large, at four weights and in every version, with its name ready to copy. <a href="#changed-089">What changed in __NOW__</a> follows the glyphs.</p>
+  </div>
+  <div class="t9-bar" id="t9-bar">
+    <div class="t9-row">
+      <span class="seg" id="t9-ver" role="group" aria-label="Version"></span>
+      <span class="t9-trg" id="t9-trg" hidden><span class="t9-trl">0.90 trials (Regular only)</span><span class="seg" id="t9-vert" role="group" aria-label="0.90 trials"></span></span>
+      <label>Weight <input type="range" id="t9-w" min="300" max="800" step="1" value="400" aria-label="Weight"><output class="num" id="t9-wv">400</output></label>
+      <span class="seg" id="t9-wq" role="group" aria-label="Weight presets"></span>
+      <label>Size <input type="range" id="t9-s" min="12" max="200" step="1" value="48" aria-label="Size"><output class="num" id="t9-sv">48</output></label>
+      <span class="t9-cmpw"><label class="t9-sw"><input type="checkbox" role="switch" id="t9-cmp"> Compare with</label>
+      <span class="seg" id="t9-cv" role="group" aria-label="Compare with version"></span></span>
+    </div>
+    <p class="note" id="t9-axnote" hidden></p>
+  </div>
+  <label class="t9-txt">Your text <input type="text" id="t9-text" spellcheck="false" aria-label="Your text"></label>
+  <div class="card t9-line"><div class="tg" id="t9-line"><span class="gb" aria-hidden="true"></span><span class="ga"></span></div></div>
+  <div class="t9-pick" id="t9-pick"></div>
+  <nav class="t9-jump" id="t9-jump" aria-label="Glyph sections"></nav>
+  <div id="t9-secs" style="display:grid;gap:22px"></div>
+  <div class="card pad t9-ns" id="t9-ns"></div>
+  <div class="t9-detail" id="t9-detail" role="region" aria-label="Selected glyph" hidden>
+    <div class="t9-dh"><b id="t9d-name"></b><span class="num" id="t9d-meta"></span><span class="sp"></span>
+      <input class="t9-copy" id="t9d-copytxt" readonly aria-label="Name to copy"><button class="t9-btn" id="t9d-copy" type="button">Copy name</button>
+      <button class="t9-btn" id="t9d-x" type="button" aria-label="Close">&#10005;</button></div>
+    <div class="t9-db">
+      <div class="t9-big" id="t9d-big"></div>
+      <div class="t9-dr">
+        <div class="eyebrow" id="t9d-wl"></div><div class="t9-strip" id="t9d-w"></div>
+        <div class="eyebrow" id="t9d-vl"></div><div class="t9-strip" id="t9d-v"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="changed-089" class="cg">
+  <div class="sec-head">
+    <h2>What changed in __NOW__</h2>
+    <p class="lede">The Regular (400) is identical to 0.88; only the Light and Bold masters moved, so everything here is shown at 300 and at 800. Each pass in one sentence, then the glyphs it moved, three ways: 0.88, __NOW__, and __NOW__ laid over 0.88 in a red tint (a red fringe is a difference). The glyphs come from comparing each pass's build with the one before it.</p>
+  </div>
+  <p class="cg-legend"><span><i style="background:var(--ink)"></i>__NOW__ (or 0.88 in its own column)</span><span><i style="background:color-mix(in srgb,var(--ref) 50%,transparent)"></i>0.88 under __NOW__</span></p>
+  <div id="cg-list" style="display:grid;gap:14px"></div>
+</section>
+
+<script>
+(function(){
+"use strict";
+const T = __TDATA__;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k){try{return localStorage.getItem('p89.'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('p89.'+k,v);}catch(e){}}};
+const root=$('#tester');
+const V=T.versions, VK=V.map(v=>v.k), VBY={}; V.forEach(v=>VBY[v.k]=v);
+const ffs=f=>!f?'':f.split(' ').map(x=>x[0]==='-'?'"'+x.slice(1)+'" 0':'"'+x+'" 1').join(', ');
+const featLabel=f=>!f?'':f.split(' ').map(x=>x[0]==='-'?x.slice(1)+' off':x).join(' + ');
+function tg(t,f,l,extra){ const st=f?' style="font-feature-settings:'+esc(ffs(f))+'"':''; const la=l?' lang="'+esc(l)+'"':'';
+  return '<span class="tg'+(extra?' '+extra:'')+'"'+la+'><span class="gb"'+st+' aria-hidden="true">'+esc(t)+'</span><span class="ga"'+st+'>'+esc(t)+'</span></span>'; }
+let ver=LS.get('v'); if(!VBY[ver]) ver=VK[0];
+let cver=LS.get('cv'); if(!VBY[cver]||cver===ver) cver=VK.find(k=>k!==ver);
+let W=400, SZ=48, CMP=false, sel=-1;
+const lock=()=>!!(VBY[ver].trial||(CMP&&VBY[cver].trial)), EW=()=>lock()?400:W;
+const clampW=(k,w)=>{ const a=VBY[k].axis; return Math.max(a[0],Math.min(a[1],w)); };
+function advOf(k,g,w){ const row=(VBY[k].adv[g])||(VBY[k].trial?null:V[0].adv[g]); if(!row) return null; if(row.length===1) return row[0]; const ws=T.advW; w=clampW(k,w);
+  if(w<=ws[0]) return row[0]; for(let i=0;i<ws.length-1;i++){ if(w<=ws[i+1]){ const t=(w-ws[i])/(ws[i+1]-ws[i]); return Math.round(row[i]+(row[i+1]-row[i])*t); } } return row[row.length-1]; }
+function seg(el,items,cur,fn){ el.innerHTML=''; items.forEach(([k,l,dis])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.dataset.k=k; b.setAttribute('aria-pressed',String(String(k)===String(cur))); if(dis) b.disabled=true; b.onclick=()=>fn(k); el.appendChild(b); }); }
+
+/* ---------- sections ---------- */
+const cells=T.cells, host=$('#t9-secs'), jump=$('#t9-jump');
+const missIn={}; V.forEach(v=>missIn[v.k]=new Set(v.miss));
+const counts={};
+T.sections.forEach(([sk,sl])=>{ const items=cells.map((c,i)=>[c,i]).filter(([c])=>c[4]===sk); if(!items.length) return;
+  counts[sk]=items.length;
+  const sec=document.createElement('div'); sec.className='t9-sec'; sec.id='t9-'+sk;
+  sec.innerHTML='<h3>'+esc(sl)+' <small>'+items.length+'</small></h3>';
+  const subs=[]; items.forEach(([c,i])=>{ let s=subs.find(x=>x[0]===c[5]); if(!s){ s=[c[5],[]]; subs.push(s);} s[1].push([c,i]); });
+  if(sk==='fig'&&!subs.some(s=>s[0]==='Old-style')){ const at=subs.findIndex(s=>s[0]==='Tabular (tnum)'); subs.splice(at<0?1:at+1,0,['Old-style',[]]); }
+  subs.forEach(([sub,list])=>{ const d=document.createElement('div'); d.className='t9-sub';
+    if(sub) d.innerHTML='<h4>'+esc(sub)+' <small>'+(list.length?list.length:'none in the font')+'</small></h4>';
+    const grid=document.createElement('div'); grid.className='t9-grid'; let h='';
+    list.forEach(([c,i])=>{ const [g,t,f,l,,,u,n]=c; const lab=esc(g)+'</span><span class="tl">'+(u?esc(u.split(' ')[0]):esc(featLabel(f)+(l?' · lang '+l:'')));
+      h+='<button type="button" class="tc" data-i="'+i+'" aria-pressed="false" title="'+esc(g+(u?' '+u:'')+(n?' '+n:'')+(f?' · '+featLabel(f):'')+(l?' · lang '+l:''))+'">'+tg(t,f,l)+'<span class="tl">'+lab+'</span></button>'; });
+    grid.innerHTML=h; d.appendChild(grid); sec.appendChild(d); });
+  host.appendChild(sec);
+  const a=document.createElement('a'); a.href='#t9-'+sk; a.textContent=sl+' '+items.length; jump.appendChild(a); });
+const cellEls=$$('.tc',host);
+host.addEventListener('click',e=>{ const b=e.target.closest('.tc'); if(b) select(+b.dataset.i); });
+// not shown, and the count
+(function(){ const ns=T.notshown, n=cellEls.length;
+  $('#t9-ns').innerHTML='<div class="eyebrow">Not shown: '+ns.length+'</div><p class="note" style="margin:0">'+n+' cells + '+ns.length+' not shown = '+(n+ns.length)+' glyphs; the font has '+T.total+'. Each cell\'s text was checked by shaping it in the font, so it shows the glyph it names. Glyphs no text and feature reach in a browser:</p>'+
+    ns.map(([g,why])=>'<div><code>'+esc(g)+'</code> <span class="note">'+esc(why)+'</span></div>').join('');
+  root.dataset.cells=n; root.dataset.notshown=ns.length; root.dataset.total=T.total; })();
+
+/* ---------- controls ---------- */
+function lk0(){ return lock(); }
+const TB=T.table||{};
+function trialWords(lab){ const t=TB[lab]; if(!t) return lab+': a Regular-only trial.';
+  const c=lab[0]==='C';
+  return lab+(c?': thin strokes raised (lowercase hairline '+t['lowercase hairline']+', 0.89 '+TB['0.89']['lowercase hairline']+'); stems unchanged.'
+             :': lighter small figures (stem '+t['small stem']+', 0.89 '+TB['0.89']['small stem']+'; hairline '+t['small hairline']+'); nothing else changed.'); }
+function apply(){
+  const a=VBY[ver], b=VBY[cver];
+  root.style.setProperty('--tfa','"'+a.fam+'"'); root.style.setProperty('--tfb','"'+b.fam+'"');
+  const ew=EW(); root.style.setProperty('--twa',clampW(ver,ew)); root.style.setProperty('--twb',clampW(cver,ew));
+  root.style.setProperty('--tsz',SZ+'px'); root.dataset.v=ver; root.dataset.cv=cver; root.dataset.cmp=CMP?'1':'0';
+  $('#t9-wv').textContent=W; $('#t9-w').value=lk0()?400:W; $('#t9-sv').textContent=SZ; $('#t9-s').value=SZ; $('#t9-cmp').checked=CMP;
+  $$('#t9-ver button, #t9-vert button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.k===ver)));
+  const lk=lock(); $('#t9-w').disabled=lk; $$('#t9-wq button').forEach(x=>x.disabled=lk); $('#t9-wv').textContent=lk?'400':W;
+  $$('#t9-cv button').forEach(x=>{ x.setAttribute('aria-pressed',String(x.dataset.k===cver)); x.disabled=x.dataset.k===ver; });
+  $$('#t9-wq button').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.k===W)));
+  const notes=[]; if(lk) notes.push('A 0.90 trial is the Regular only, so the weight is locked to 400'+(CMP?' for both':'')+'.');
+  [ver].concat(CMP?[cver]:[]).forEach(k=>{ const v=VBY[k]; if(v.trial){ notes.push(trialWords(v.label)); return; } if(W<v.axis[0]||W>v.axis[1]) notes.push(v.label+' runs '+v.axis[0]+' to '+v.axis[1]+', so it is shown at '+clampW(k,W)+'.'); if(v.note) notes.push(v.note); });
+  $('#t9-axnote').textContent=notes.join(' '); $('#t9-axnote').hidden=!notes.length;
+  const ma=missIn[ver], mb=missIn[cver]; cellEls.forEach(el=>{ const i=+el.dataset.i; el.classList.toggle('mx',ma.has(i)); el.classList.toggle('my',CMP&&mb.has(i)); });
+  if(sel>=0) detail();
+  const bh=$('#t9-bar').getBoundingClientRect().height; root.style.setProperty('--tbar',Math.round(bh+12)+'px');
+}
+const pickV=k=>{ ver=k; if(cver===ver) cver=VK.find(x=>x!==ver); LS.set('v',ver); LS.set('cv',cver); apply(); };
+seg($('#t9-ver'),V.filter(v=>!v.trial).map(v=>[v.k,v.label]),ver,pickV);
+if(V.some(v=>v.trial)){ seg($('#t9-vert'),V.filter(v=>v.trial).map(v=>[v.k,v.label]),ver,pickV); $('#t9-trg').hidden=false; }
+seg($('#t9-cv'),V.map(v=>[v.k,v.label]),cver,k=>{ if(k===ver) return; cver=k; LS.set('cv',cver); apply(); });
+seg($('#t9-wq'),[300,400,500,600,700,800].map(w=>[w,String(w)]),W,k=>{ W=+k; apply(); });
+$('#t9-w').oninput=e=>{ W=+e.target.value; apply(); };
+$('#t9-s').oninput=e=>{ SZ=+e.target.value; apply(); };
+$('#t9-cmp').onchange=e=>{ CMP=e.target.checked; apply(); };
+const txt=$('#t9-text'), line=$('#t9-line');
+function setLine(){ const t=txt.value; $$('span',line).forEach(s=>s.textContent=t); LS.set('t',t); }
+txt.value=LS.get('t')||'Hamburgefonstiv, quick brown fox 0123456789 & Ǽ ŋ ß ¶ @'; txt.addEventListener('input',setLine); setLine();
+
+/* ---------- detail ---------- */
+function select(i){ if(sel>=0&&cellEls[sel]) cellEls.find(e=>+e.dataset.i===sel).setAttribute('aria-pressed','false');
+  sel=i; const el=cellEls.find(e=>+e.dataset.i===i); if(el) el.setAttribute('aria-pressed','true');
+  $('#t9-detail').hidden=false; detail(); }
+function detail(){ const c=cells[sel]; if(!c) return; const [g,t,f,l,,,u,n]=c; const v=VBY[ver], W=EW();
+  const w=clampW(ver,W), adv=advOf(ver,g,W), u1=u?u.split(' ')[0]:'';
+  $('#t9d-name').textContent=g;
+  $('#t9d-meta').textContent=[u, n, f?featLabel(f):'', l?'lang '+l:'', 'advance '+(adv==null?'?':adv)+' at '+w+' in '+v.label].filter(Boolean).join(' · ');
+  $('#t9d-copytxt').value=g+(u1?' '+u1:(f?' ('+featLabel(f)+')':''))+' @'+W+' '+v.label;
+  $('#t9d-big').innerHTML=tg(t,f,l)+(missIn[ver].has(sel)?'<div class="note">not in '+esc(v.label)+'</div>':'');
+  $('#t9d-wl').textContent=v.trial?v.label+' is the Regular only':'Weights in '+v.label;
+  $('#t9d-w').innerHTML=(v.trial?[400]:[300,400,600,800]).map(x=>{ const cw=clampW(ver,x); return '<div class="'+(x===W?'cur':'')+'" data-w="'+x+'" style="--twa:'+cw+';--twb:'+clampW(cver,x)+'">'+tg(t,f,l)+'<small>'+x+(cw!==x?' (shown '+cw+')':'')+' · '+advOf(ver,g,x)+'</small></div>'; }).join('');
+  $('#t9d-vl').textContent='Every version at '+W;
+  $('#t9d-v').innerHTML=V.map(x=>'<div class="'+(x.k===ver?'cur':'')+'" data-k="'+x.k+'" style="--tfa:&quot;'+esc(x.fam)+'&quot;;--twa:'+clampW(x.k,W)+'">'+(missIn[x.k].has(sel)?'<span class="tg"><span class="ga note">not in '+esc(x.label)+'</span></span>':tg(t,f,l))+'<small>'+esc(x.label)+' · '+advOf(x.k,g,W)+'</small></div>').join('');
+}
+$('#t9d-x').onclick=()=>{ $('#t9-detail').hidden=true; if(sel>=0){ const el=cellEls.find(e=>+e.dataset.i===sel); if(el){ el.setAttribute('aria-pressed','false'); el.focus(); } } sel=-1; };
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#t9-detail').hidden&&$('#p82v')&&$('#p82v').hidden!==false){ $('#t9d-x').click(); } });
+$('#t9d-copy').onclick=()=>{ const inp=$('#t9d-copytxt'), s=inp.value, btn=$('#t9d-copy');
+  const done=ok=>{ btn.textContent=ok?'Copied':'Select and copy'; setTimeout(()=>btn.textContent='Copy name',1400); };
+  const fallback=()=>{ inp.focus(); inp.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} done(ok); };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(()=>done(true),fallback); else fallback(); }catch(e){ fallback(); } };
+apply();
+
+/* ---------- pick a level (the 0.90 trials, Regular only) ---------- */
+(function(){
+  const box=$('#t9-pick'); const byLab={}; V.forEach(v=>byLab[v.label]=v);
+  if(!T.table||!V.some(v=>v.trial)){ box.remove(); return; }
+  const base=V[0], NOW=T.now;
+  const cellsOf=(chars,trial)=>'<div class="t9-gl">'+chars.map(ch=>'<span title="'+esc(ch)+'">'+tg(ch,'','',trial?'':'only-a')+'</span>').join('')+'</div>';
+  function level(lab,words,samples,chars){ const v=lab===NOW?base:byLab[lab]; if(!v) return '';
+    const trial=lab!==NOW;
+    return '<div class="t9-lv" data-level="'+esc(lab)+'" style="--tfa:&quot;'+esc(v.fam)+'&quot;;--tfb:&quot;'+esc(base.fam)+'&quot;"><h4>'+esc(trial?lab:NOW+' (now)')+' <small>'+esc(words)+'</small></h4>'+
+      '<div class="t9-smp">'+samples.map(([px,t])=>'<div><i>'+px+' px</i><span style="font-size:'+(px>=48?'min('+px+'px,10vw)':px+'px')+'">'+esc(t)+'</span></div>').join('')+'</div>'+
+      cellsOf(chars,trial)+'</div>'; }
+  const n=x=>T.table[x]||{};
+  // contrast
+  const cw=lab=>{ const t=n(lab); return 'hairline '+t['lowercase hairline']+' (capitals '+t['capital hairline']+'), thin diagonal '+t['thin diagonal']+', bar '+t['bar']+', neck '+t['neck (branch)']+', serif tip '+t['tip']+'; against the stem 78'+(t['stem / lc hair']?' (stem over hairline '+t['stem / lc hair']+')':'')+'.'; };
+  const TXT='Handgloves and quick waxy bridges: a measured line of reading text, 2580 & @.';
+  const CH='n o e a s g v w x y A H O R S 0 2 5 6 8 9 & @'.split(' ');
+  let h='<article class="card t9-pk" id="t9-pick-contrast"><h3>Pick a contrast level</h3><p>The Regular (400) only. Each trial raises every thin stroke by one factor; the stems stay 78. The text is set in the level; in the large glyphs the level is black over '+esc(NOW)+' in a red tint, so a red fringe is where '+esc(NOW)+' is different.</p>';
+  ['0.89','C1','C2','C3'].forEach(lab=>{ const L=lab==='0.89'?NOW:lab; h+=level(L,cw(lab),[[16,TXT],[24,TXT],[64,'Handgloves 2580']],CH); });
+  h+='<ul><li>Did not follow in these trials: the capital arms and bars (E F L T, B) and the thin diagonals of A K M N V W X Y stayed as in '+esc(NOW)+'.</li>'+
+     '<li>Held: g\'s loop, the ampersand, the arrows, 6 and 9; the 5\'s join, the 8\'s crossing, taper ends and accents have their own rules and did not move. From C2 on, a\'s join stops at 36.</li>'+
+     '<li>C3 breaks Q\'s tail and re-spaces many glyphs (468 advances changed).</li>'+
+     '<li>The worker\'s reading: C1 is barely visible in text, C2 reads clearly lower in contrast, C3 is close to monoline. Suggested: C2, after a real pass on the rules above.</li></ul></article>';
+  // small figures
+  const sw=lab=>{ const t=n(lab); return 'small figures\' stem '+t['small stem']+', small hairline '+t['small hairline']+'; the full figures are as in 0.89.'; };
+  const SCH=[]; '1234567890'.split('').forEach((d,i)=>{ SCH.push(d,'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(d)],'₀₁₂₃₄₅₆₇₈₉'['0123456789'.indexOf(d)]); });
+  '½ ¼ ¾ ⅓ ⅔ ⅛ ⅜ ⅝ ⅞'.split(' ').forEach(x=>SCH.push(x));
+  const STXT='Add ½ cup and ¾ tsp to 2 parts; E = mc², H₂O and CO₂; a note¹ and 3⅛ inches.';
+  h+='<article class="card t9-pk" id="t9-pick-small"><h3>Pick a small-figure weight</h3><p>The Regular (400) only. Only the superiors, inferiors and fractions change. Each figure is shown with its superior and inferior beside it, then the fractions; the level is black over '+esc(NOW)+' in a red tint.</p>';
+  ['0.89','S1','S2'].forEach(lab=>{ const L=lab==='0.89'?NOW:lab; h+=level(L,sw(lab),[[16,STXT],[24,STXT]],SCH); });
+  h+='<ul><li>Did not follow in these trials: the small figures\' cut tips go under the tip step (S1 27, S2 24), and the thin of ⁴ grew in S1.</li>'+
+     '<li>The worker\'s reading: S1 matches the full figures\' colour; S2 is lighter, and the fraction slash then reads heavier than its figures. Suggested: S1.</li></ul></article>';
+  box.innerHTML=h;
+})();
+
+/* ---------- what changed ---------- */
+const cg=$('#cg-list');
+const tA=(t,f,l,cls)=>tg(t,f,l,cls);
+function item(name,sub,t,f,l){ const rows=[300,800].map(w=>'<div class="cg-r" style="--twa:'+w+';--twb:'+w+'"><i>'+w+'</i>'+
+    '<div>'+tA(t,f,l,'only-b')+'</div><div>'+tA(t,f,l,'only-a')+'</div><div>'+tA(t,f,l,'')+'</div></div>').join('');
+  return '<div class="cg-it"><div class="n">'+esc(name)+(sub?' <small>'+esc(sub)+'</small>':'')+'</div><div class="cg-r cg-h"><i></i><div>0.88</div><div>'+esc(T.now)+'</div><div>over</div></div>'+rows+'</div>'; }
+function glyphItem(g){ const r=T.rec[g]; const c=cells.find(x=>x[0]===g); const u=c&&c[6]?c[6].split(' ')[0]:(r&&r[1]?featLabel(r[1]):''); return item(g,u,r[0],r[1],r[2]); }
+T.passes.forEach(p=>{ const d=document.createElement('article'); d.className='card cg-pass'; d.id='cg-'+p.k;
+  let h='<h3>'+esc(p.title)+'</h3><p>'+esc(p.text)+'</p><p class="note">'+p.n+' glyphs moved by more than 2 units at 300 or 800 (at 300: '+p.per['300']+', at 800: '+p.per['800']+'; at 400: '+p.reg+'). Moves of 2 units or less are left out: the variable font\'s outlines read up to 2 units apart between builds from the curve conversion alone, at 400 too, where the Regular\'s drawing did not change. '+(p.rest.length?'The '+p.top.length+' that moved most, one per base letter, first; the rest under Show all.':'')+(p.unreached.length?' Not reachable as text: '+esc(p.unreached.join(' '))+'.':'')+'</p>';
+  if(p.words) h+='<div class="cg-words"><div class="eyebrow" style="margin-bottom:6px">Widths, in words</div><div class="cg-grid">'+p.words.map(w=>item(w,'','  '+w+'  ','','')).join('')+'</div></div><div class="eyebrow">Glyphs</div>';
+  h+='<div class="cg-grid">'+p.top.map(glyphItem).join('')+'</div>';
+  if(p.rest.length) h+='<details><summary>Show all '+(p.top.length+p.rest.length)+' ('+p.rest.length+' more)</summary><div class="cg-grid cg-rest" style="margin-top:8px"></div></details>';
+  if(p.kern){ const k=p.kern; h+='<div class="cg-words cg-kern"><div class="eyebrow" style="margin:6px 0">Kerning: the pairs that changed most ('+p.nkern+' of the '+p.ntested+' pairs tested changed, among letters, figures and punctuation; values in units, 0.88 > '+esc(T.now)+')</div><div class="cg-grid">'+
+      k.slice(0,12).map(r=>item('H'+r.p+'H',['300','800'].filter(w=>r[w]).map(w=>w+': '+r[w][0]+' > '+r[w][1]).join(', '),' H'+r.p+'H ','','')).join('')+'</div>'+
+      (k.length>12?'<details><summary>Show the '+k.length+' that changed most</summary><div class="scroll"><table><thead><tr><th>Pair</th><th>300</th><th>800</th></tr></thead><tbody>'+k.map(r=>'<tr><td style="font-family:\'Area Serif now\'">'+esc(r.p)+'</td><td>'+(r['300']?r['300'][0]+' > '+r['300'][1]:'')+'</td><td>'+(r['800']?r['800'][0]+' > '+r['800'][1]:'')+'</td></tr>').join('')+'</tbody></table></div></details>':'')+'</div>'; }
+  d.innerHTML=h; cg.appendChild(d);
+  const det=$('details',d); if(det&&p.rest.length) det.addEventListener('toggle',()=>{ const box=$('.cg-rest',d); if(det.open&&!box.dataset.done){ box.innerHTML=p.rest.map(glyphItem).join(''); box.dataset.done='1'; } }); });
+window.P89T={select,state:()=>({ver,cver,W,SZ,CMP,sel})};
+})();
+</script>

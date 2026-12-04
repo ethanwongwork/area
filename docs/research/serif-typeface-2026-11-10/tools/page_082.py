@@ -80,12 +80,102 @@ def args():
                    help="snapshot folder: the build before items 12 to 14 (drawn only where a card asks for it)")
     a.add_argument("--prev-label", default="082e")
     a.add_argument("--after-label", default="0.83")
+    a.add_argument("--cards-label", default=None,
+                   help="the round the finding cards were written for (their nav link and heading); default --after-label")
     a.add_argument("--before-label", default="0.81")
     a.add_argument("--base", default=os.path.join(BUILD, "pages081", "area-serif-evaluation.html"))
     a.add_argument("--out", default=os.path.join(BUILD, "pages082", "area-serif-evaluation.html"))
     a.add_argument("--weightscale", default=os.path.join(BUILD, "weightscale"))
     a.add_argument("--owner8", default=os.path.join(BUILD, "owner8"))
+    a.add_argument("--intro", default=None,
+                   help="an HTML fragment (a <section>) set at the top of the page, under the nav; its first <h2> names "
+                        "its nav link. It may set text in the embedded families \"Area Serif now\" and \"Area Serif before\"")
+    a.add_argument("--lede", default=LEDE, help="the header's paragraph")
+    # the type tester at the top (p089_tester.py): versions to toggle, and the passes "What changed" shows
+    a.add_argument("--tester-version", action="append", default=None, metavar="LABEL=FOLDER",
+                   help="a version for the type tester, first is the one the cells are read from (repeat; default: "
+                        "--after-label=--after, --before-label=--before, 0.86=build/snap086a, 0.82=the 081 worktree's "
+                        "build/snap082i, read only)")
+    a.add_argument("--tester-pass", action="append", default=None, metavar="KEY=FROM>TO",
+                   help="a pass for 'What changed': its key (W3, W4, W56, W78) and the snapshot folders before and after it; "
+                        "'none' leaves the tester's own 'What changed' out (0.90: the --intro section says it)")
+    a.add_argument("--tester-note", action="append", default=None, metavar="LABEL=TEXT",
+                   help="a short note shown in the tester when that version is chosen")
+    a.add_argument("--tester-trial", action="append", default=None, metavar="LABEL=FONT.ttf",
+                   help="a static Regular-only trial font for the tester's second group (repeat; default: the 0.90 "
+                        "trials C1 C2 C3 S1 S2 in build/r090/A2/trial-*/AreaSerif<label>-Regular.ttf)")
+    a.add_argument("--trial-report", default=os.path.join(BUILD, "r090", "A2", "report.txt"),
+                   help="the trials' report, whose stroke table the 'Pick a contrast level' block reads")
+    a.add_argument("--no-trials", action="store_true", help="leave the trials out")
+    a.add_argument("--no-tester", action="store_true", help="leave the type tester out")
     return a.parse_args()
+
+
+OLD081 = os.path.join(ROOT, "..", "area-serif-081", "typefaces", "area-serif", "build")
+AX87 = os.path.join(BUILD, "axis087")
+TESTER_VERSIONS = [("0.86", os.path.join(BUILD, "snap086a")), ("0.82", os.path.join(OLD081, "snap082i"))]
+TESTER_PASSES = [("W3", os.path.join(BUILD, "snap088full"), os.path.join(AX87, "W3", "snap")),
+                 ("W4", os.path.join(AX87, "W3", "snap"), os.path.join(AX87, "W4", "snap")),
+                 ("W56", os.path.join(AX87, "W4", "snap"), os.path.join(AX87, "W56", "snap")),
+                 ("W78", os.path.join(AX87, "W56", "snap"), os.path.join(AX87, "W78", "snap"))]
+R090 = os.path.join(BUILD, "r090", "A2")
+TESTER_TRIALS = [(t, os.path.join(R090, f"trial-{t}", f"AreaSerif{t}-Regular.ttf")) for t in ("C1", "C2", "C3", "S1", "S2")]
+TESTER_NOTES = {"0.86": "0.86 is snapshot snap086a, the build the 0.88 round started from.",
+                "0.82": "0.82 is snapshot snap082i, the build 0.82 shipped; its name table still reads Version 0.810."}
+
+
+def tester(a):
+    """The type tester's CSS, HTML and nav links (p089_tester.py), or empty strings."""
+    if a.no_tester:
+        return "", ""
+    import p089_tester as PT
+    if a.tester_version:
+        pairs = [tuple(v.split("=", 1)) for v in a.tester_version]
+    else:
+        pairs = [(a.after_label, a.after), (a.before_label, a.before)] + TESTER_VERSIONS
+    notes = dict(TESTER_NOTES)
+    for n in a.tester_note or []:
+        k, v = n.split("=", 1)
+        notes[k] = v
+    versions = []
+    for label, folder in pairs:
+        if not os.path.exists(os.path.join(folder, "AreaSerif[wght].ttf")):
+            print(f"tester: no variable font in {folder}; {label} left out")
+            continue
+        rp = os.path.realpath(folder)
+        if rp == os.path.realpath(a.after):
+            fam, embed = "Area Serif now", False                  # already embedded by this page
+        elif rp == os.path.realpath(a.before):
+            fam, embed = "Area Serif before", False
+        else:
+            fam, embed = "Area Serif t" + re.sub(r"\W", "", label), True
+        versions.append(("v" + re.sub(r"\W", "", label), label, folder, fam, embed, notes.get(label, "")))
+    trials = [] if a.no_trials else ([tuple(v.split("=", 1)) for v in a.tester_trial] if a.tester_trial
+                                     else TESTER_TRIALS)
+    for label, path in trials:
+        if not os.path.exists(path):
+            print(f"tester: no trial font {path}; {label} left out")
+            continue
+        versions.append(("t" + re.sub(r"\W", "", label), label, path, "Area Serif t" + re.sub(r"\W", "", label), True,
+                         notes.get(label, "")))
+    if a.tester_pass == ["none"]:
+        passes = []
+    else:
+        passes = [tuple([p.split("=", 1)[0]] + p.split("=", 1)[1].split(">", 1)) for p in a.tester_pass] \
+            if a.tester_pass else TESTER_PASSES
+    passes = [p for p in passes if all(os.path.exists(os.path.join(f, "AreaSerif[wght].ttf")) for f in p[1:])]
+    css, data, rep = PT.build(versions, passes, versions[0][1],
+                              trial_report=a.trial_report if trials and os.path.exists(a.trial_report) else None)
+    print(f"tester: {rep['cells']} cells + {rep['notshown']} not shown = {rep['cells'] + rep['notshown']} "
+          f"of {rep['total']} glyphs")
+    nav = '<a href="#tester">Type tester</a>' + (f'<a href="#changed-089">{esc(versions[0][1])} changes, visually</a>'
+                                                 if passes else "")
+    return PT.fragment(HERE, css, data), nav
+
+
+LEDE = ("The Regular pass. You asked for more consistency, cohesion, clarity, smoothness and evenness across the whole set, "
+        "with the Regular settled first. So the work below was designed and judged at 400; the other weights follow by the "
+        "existing rules and will be tuned after. The 0.82 round stays below it.")
 
 
 class Outlines:
@@ -206,9 +296,10 @@ def axis_setup(now, others):
 
 
 # ---------- weight scale ----------
-def weight_scale(folder, AX, now, after_label):
+def weight_scale(folder, AX, now, after_label, before=None, before_label=None):
     """The weight-scale section: what happened to the axis (axis-0.81.md, "Owner round 8, axis"), the references chart,
-    the scale table, and the font's own named weights live."""
+    the scale table, and the font's own named weights live. A `before` build on the same axis as `now` gets its own
+    measured row in the table and its own column of n stems."""
     S = json.load(open(os.path.join(folder, "scale.json")))
     M = S["measures"]
     ratio = lambda fam, w: M[fam][w]["stem_n"] / M[fam][w]["xh"]
@@ -223,7 +314,10 @@ def weight_scale(folder, AX, now, after_label):
         ow = own(w)
         measured[w] = None if ow is None else n_stem(now, ow)
     cur = [[w, round(measured[w] / xh, 4)] for w, _ in inst if measured.get(w)]
-    reg = next(s for w, _, s, _ in WEIGHTS if w == 400)
+    same_axis = before is not None and getattr(before, "kind", None) == AX["kind"]
+    bmeas = {w: n_stem(before, before.own(w)) for w, _ in inst if before.own(w) is not None} if same_axis else {}
+    bcur = [[w, round(bmeas[w] / xh, 4)] for w, _ in inst if bmeas.get(w)]
+    reg =next(s for w, _, s, _ in WEIGHTS if w == 400)
     sg = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
     cols = list(range(100, 1000, 100))
     head = "<thead><tr><th>Stem over x-height</th>" + "".join(f"<th>{c}</th>" for c in cols) + "</tr></thead><tbody>"
@@ -232,7 +326,9 @@ def weight_scale(folder, AX, now, after_label):
         d = dict((p[0], p[1]) for p in pts)
         cl = ' class="own"' if own_cls else ""
         return f"<tr><td{cl}>{esc(label)}</td>" + "".join(f"<td{cl}>{d[c]:.3f}</td>" if c in d else f"<td{cl}></td>" for c in cols) + "</tr>"
-    table = (head + row(f"Area {after_label} (300 to 800)", cur, True) + row("Area 0.81 (old axis, 300 to 700)", old, True)
+    table = (head + row(f"Area {after_label} (300 to 800)", cur, True)
+             + (row(f"Area {before_label}, the build before (300 to 800)", bcur, True) if bcur else "")
+             + row("Area 0.81 (old axis, 300 to 700)", old, True)
              + "".join(row(f, p) for f, p in refs) + "</tbody>")
     r74 = S["proposals"]["ref_700_400"]
     placed = {o: p for o, p in PLACED}
@@ -249,11 +345,14 @@ def weight_scale(folder, AX, now, after_label):
                   f"400 {s7 / reg:.2f}.</td></tr>")
     table = table.replace("</tbody>", table_note + "</tbody>")
     stems = ("<thead><tr><th>Weight</th><th style='text-align:left'>Name</th><th>Stem (n)</th><th>Stem / x-height</th>"
-             "<th>Over 400</th><th>The 0.81 axis's weight with this stem</th><th>n stem measured in this build</th></tr></thead><tbody>")
+             "<th>Over 400</th><th>The 0.81 axis's weight with this stem</th><th>n stem measured in this build</th>"
+             + (f"<th>n stem in {esc(before_label)}</th>" if bcur else "") + "</tr></thead><tbody>")
     for w, name, s, o in WEIGHTS:
         m = measured.get(w)
+        bm = bmeas.get(w)
         stems += (f"<tr><td class='own'>{w}</td><td style='text-align:left'>{name}</td><td>{sg(s)}</td><td>{s / xh:.3f}</td>"
-                  f"<td>{s / reg:.3f}</td><td>{o}</td><td>{'' if m is None else sg(float(m))}</td></tr>")
+                  f"<td>{s / reg:.3f}</td><td>{o}</td><td>{'' if m is None else sg(float(m))}</td>"
+                  + (f"<td>{'' if bm is None else sg(float(bm))}</td>" if bcur else "") + "</tr>")
     stems += "</tbody>"
     pairs = ", ".join(f"{o} → {w}" for w, _, _, o in WEIGHTS)
     lede = (f"<b>The axis is now {NEW_AXIS[0]} to {NEW_AXIS[1]}, and it stays there.</b> The family reads less bold and steps "
@@ -644,10 +743,10 @@ def main():
         "own": {k: [s.axis[0], s.axis[2]] for k, s in snaps.items()},
         "balW": [card_w(300), card_w(800)], "emphW": [400, 700], "nchanged": len(changed), "wnote": wnote,
         "k82": k82, "r82": a.r82_label, "nchanged82": len(changed82) if "r82" in snaps else None,
-        "afterSnap": after_snap, "refSnap": ref_label,
+        "afterSnap": after_snap, "refSnap": ref_label, "cardsLabel": a.cards_label or a.after_label,
         "pool": OL.pool, "O": OL.O, "dev": OL.dev, "ch": ch_used, "uni": uni_used,
         "cards": cards, "groups": GROUPS, "set": entries, "samples": samples,
-        "ws": weight_scale(a.weightscale, AX, now, a.after_label),
+        "ws": weight_scale(a.weightscale, AX, now, a.after_label, snaps["before"], a.before_label),
         "bal": balance(a.weightscale, a.owner8, bal_changed, now.cmap, [card_w(300), card_w(800)],
                        (lambda w: w) if AX["kind"] == "old" else (lambda w: card_w(old_to_new(w)))),
     }
@@ -655,7 +754,7 @@ def main():
     print(f"data: {len(blob) // 1024} KB")
 
     fonts = []
-    for k, fam in (("now", "Area Serif now"), ("r82", "Area Serif 082"), ("before", "Area Serif 081"),
+    for k, fam in (("now", "Area Serif now"), ("r82", "Area Serif 082"), ("before", "Area Serif before"),
                    ("v080", "Area Serif 080")):
         if k not in snaps:
             continue
@@ -666,9 +765,24 @@ def main():
         print(f"font {fam}: {len(b64) // 1024} KB")
 
     ui = open(os.path.join(HERE, "p082_ui.html"), encoding="utf-8").read()
+    ui = ui.replace('<a href="#c-sec-83">What changed in __AFTER__</a>',
+                    f'<a href="#c-sec-83">What changed in {esc(a.cards_label or a.after_label)}</a>')
+    ui = ui.replace("The __AFTER__ work first", f"The {esc(a.cards_label or a.after_label)} work first")
+    ui = ui.replace("0.82 for the __AFTER__ cards", f"0.82 for the {esc(a.cards_label or a.after_label)} cards")
     ui = ui.replace("/*__FONTS82__*/", "\n".join(fonts)).replace("__AFTER__", esc(a.after_label)).replace("__BEFORE__", esc(a.before_label))
     ui = ui.replace("__AFTERSNAP__", esc(after_snap)).replace("__R82__", esc(a.r82_label))
     ui = ui.replace("__DATA82__", blob)
+    ui = ui.replace("__LEDE__", a.lede)
+    intro, nav = "", ""
+    if a.intro:
+        intro = open(a.intro, encoding="utf-8").read()
+        # one nav link per <section> in the fragment, named by its first <h2> (0.91: 0.91's section, then 0.90's kept)
+        for m in re.finditer(r"<section[^>]*\bid=['\"]([^'\"]+)['\"][^>]*>.*?<h2[^>]*>(.*?)</h2>", intro, flags=re.S):
+            nav += f'<a href="#{m.group(1)}">{re.sub(r"<[^>]+>", "", m.group(2)).strip()}</a>'
+        print(f"intro: {a.intro} ({len(intro) // 1024} KB)")
+    ui = ui.replace("<!--__INTRO__-->", intro).replace("__INTRONAV__", nav)
+    tfrag, tnav = tester(a)
+    ui = ui.replace("<!--__TESTER__-->", tfrag).replace("__TESTERNAV__", tnav)
     ui = to_ascii(ui)
 
     base = open(a.base, encoding="utf-8").read()

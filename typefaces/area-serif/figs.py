@@ -517,9 +517,36 @@ def nine_even(font):
 # level top into the wave, the top's place and the handles solved for one curvature at the top (aim Q_RATIO) and no
 # curvecheck fault, nearest the drawn wave. The bowl, the wave beyond the first node down and the tip are not moved.
 Q_RATIO = 1.12
+# 0.90 (C5b): the end read the drawing's node, and the drawing's node moves with every rule before (clean.thin_floor
+# raised it 29 at C5): the end stood 54 across at 0.89 (C4's build) and 42 at C5, a smaller round. The end is now its
+# 0.89 share of the capital hairline: 54 / 47 (0.89's CAP_HAIR) of ladder.CAP_HAIR.
+import ladder as LD_
+Q_END_SHARE = 54 / LD_.OLD["CAP_HAIR"]
+Q_END = round(Q_END_SHARE * LD_.CAP_HAIR)
 
 
 def q_tail(font):
+    """0.90 (C5b): the end at Q_END; where the tail cannot take it (a curve off the straight edge too tight, the
+    neck under 0.9 of the end), the largest end under it that builds, in steps of 2, never under 0.89's 54."""
+    global Q_END
+    if "Q" not in font:
+        return "no Q"
+    keep, cs = Q_END, _pts(font["Q"])
+    w = Q_END
+    try:
+        while w >= 54:
+            Q_END = w
+            msg = _q_tail(font)
+            if not msg.startswith("Q left"):
+                return msg + ("" if w == keep else f" (the share's {keep} left: largest that builds)")
+            _put(font["Q"], cs)
+            w -= 2
+        return msg
+    finally:
+        Q_END = keep
+
+
+def _q_tail(font):
     import numpy as np
     import curvecheck as K
     from scipy.optimize import minimize
@@ -546,7 +573,9 @@ def q_tail(font):
     if nrm[1] > 0:
         nrm = -nrm
     v = np.array(P0[i16][:2], float) - A
-    w = abs(v[0] * d[1] - v[1] * d[0])                 # the stroke across at the end
+    w = abs(v[0] * d[1] - v[1] * d[0])                 # the stroke across at the end (as drawn)
+    if Q_END:                                          # 0.90 (C5b): the end's own share of the capital hairline
+        w = Q_END
     r = w / 2
     left = min(P0[i][0] for i in range(L, i16))
     off = A + nrm * r
@@ -785,21 +814,151 @@ def even_glyph(font, name):
                 Q[(i + 1) % n], Q[(i + 2) % n] = P[(i + 1) % n], P[(i + 2) % n]
         return Q
 
+    # 0.90 (C5b): evening trades curvature ratios only: a fault of another kind (a flat place or an inflection inside a
+    # curve, a curve leaving a straight too tight, handles off one line) that the drawing did not have is refused, even
+    # where the count falls (a's counter at C5b: four ratios gone and a flat place in its lower left quarter made)
+    def kinds(bad):
+        out = set()
+        for b_ in bad:
+            if "x across it" in b_:
+                continue
+            where = b_.split(":")[0]
+            out.add((where, next((k_ for k_ in ("flat place", "inflection", "leaves the straight", "off one line")
+                                  if k_ in b_), b_)))
+        return out
+    k0 = kinds(b0)
+
+    # 0.90 (C5b): an evening that thins a branch's neck (r: the arch's handle at the ear sets it) is followed by the
+    # branch's slide along its stem's edge to the neck (parts.slide_necks, as a first drawing's crotch is); the result
+    # is judged as evened and slid. None where the slide breaks the curves' faults.
+    def slide(new_):
+        if name not in PARTS.EXPECT or joins_bad() <= j0:
+            return new_, *K.report(name, new_, yr)[:2]
+        PARTS.slide_necks(font, [name])
+        Q_ = _pts(g)
+        bq, wq = K.report(name, Q_, yr)[:2]
+        if len(bq) > len(b0) or wq >= w0 - 0.01 or not kinds(bq) <= k0:
+            return None
+        return Q_, bq, wq
     tries = [(t, False) for t in EVEN_TARGETS] + [(t, True) for t in EVEN_TARGETS]
     for t, frozen in tries:
         new = [[(round(q[0]), round(q[1]), q[2], q[3]) for q in LOOPS.even_nodes(P, yr, target=t)[0]] for P in cs]
         if frozen:
             new = [keep_corners(P, Q) for P, Q in zip(cs, new)]
         b1, w1 = K.report(name, new, yr)[:2]
-        if len(b1) > len(b0) or w1 >= w0 - 0.01:
+        if len(b1) > len(b0) or w1 >= w0 - 0.01 or not kinds(b1) <= k0:
             continue
         _put(g, new)
+        slid = slide(new)
+        if slid is None:
+            _put(g, cs)
+            continue
+        new, b1, w1 = slid
         e1 = EVEN.worst(g)
         if e1[0] <= lim[0] + 1e-6 and e1[1] <= lim[1] + 1e-6 and (name not in PARTS.EXPECT or joins_bad() <= j0):
-            return (f"{name} worst ratio {w0:.2f} > {w1:.2f} (aim {t}{', curves on corners kept' if frozen else ''}), faults {len(b0)} > {len(b1)}, "
-                    f"thickness {e0[0]:.1f}/{e0[1]:.1f} > {e1[0]:.1f}/{e1[1]:.1f}")
+            whole = ((len(b1), w1), [list(P) for P in _pts(g)],
+                     f"{name} worst ratio {w0:.2f} > {w1:.2f} (aim {t}{', curves on corners kept' if frozen else ''}), faults {len(b0)} > {len(b1)}, "
+                     f"thickness {e0[0]:.1f}/{e0[1]:.1f} > {e1[0]:.1f}/{e1[1]:.1f}")
+            _put(g, cs)
+            break
         _put(g, cs)
+    else:
+        whole = None
+    # 0.90 (C5b): the whole letter's first evening and the contour-by-contour one (below) are both made; the one with
+    # fewer faults, then the lower worst ratio, is kept (e: whole 1.62 with 2 faults, by contour 1.46 with 1)
+    # 0.90 (C5b): one contour at a time. d's bowl-side foot bracket (3.92 at C5, the tip 37 lengthened it) evens on its
+    # own, but evening the whole letter also moved the counter's handles at the stem, and with them the branch neck
+    # (37.9 against NECK 39): refused whole. Each contour is evened alone, the others as drawn, under the same guards.
+    if len(cs) > 1:
+        cur = [list(P) for P in cs]
+        notes = []
+        for ci in range(len(cs)):
+            b_c, w_c = K.report(name, cur, yr)[:2]
+            for t, frozen in tries:
+                Q = [(round(q[0]), round(q[1]), q[2], q[3]) for q in LOOPS.even_nodes(cur[ci], yr, target=t)[0]]
+                if frozen:
+                    Q = keep_corners(cur[ci], Q)
+                trial = [list(P) for P in cur]
+                trial[ci] = Q
+                b1, w1 = K.report(name, trial, yr)[:2]
+                if len(b1) > len(b_c) or (w1 >= w_c - 0.01 and len(b1) == len(b_c)) or not kinds(b1) <= k0:
+                    continue
+                _put(g, trial)
+                slid = slide(trial)
+                if slid is None:
+                    _put(g, cur)
+                    continue
+                trial = slid[0]
+                e1 = EVEN.worst(g)
+                if e1[0] <= lim[0] + 1e-6 and e1[1] <= lim[1] + 1e-6 and (name not in PARTS.EXPECT or joins_bad() <= j0):
+                    cur = trial
+                    notes.append(f"contour {ci} (aim {t})")
+                    break
+                _put(g, cur)
+        if notes:
+            b1, w1 = K.report(name, cur, yr)[:2]
+            if whole is None or (len(b1), w1) < whole[0]:
+                _put(g, cur)
+                return f"{name} worst ratio {w0:.2f} > {w1:.2f}, faults {len(b0)} > {len(b1)}, by contour: {', '.join(notes)}"
+        _put(g, cs)
+    if whole is not None:
+        _put(g, whole[1])
+        return whole[2]
     return f"{name} left ({w0:.2f}, faults {len(b0)})"
+
+
+# ------------------------------------------------------------------ 0.90 (C5b): r's ear into its arch
+# At C5 the branch neck rose 32 > 39 (ladder.NECK) and parts.arches solved r's crotch for it; the arch's level handle
+# at the ear's top (the outer curve from the ear's top node towards the crotch) kept its length, and the ear's top
+# node read 3.97 times the curvature across it (C4 2.64: radius 87 into 344). even_glyph cannot reach it: that handle
+# is what holds the neck. The rule (`r_ear`): the arch's handle at the ear's top shortens along its own line, the
+# least that brings the curvature across the node to R_EAR (curvecheck's 1.25) or, failing that, its least, with no
+# new curvecheck fault; after each trial the crotch slides along the stem's edge to the neck (parts.slide_necks); kept
+# only where parts.check reads r's branch on its step.
+R_EAR = 1.25
+
+
+def r_ear(font):
+    import curvecheck as K
+    import parts as PARTS
+    if "r" not in font:
+        return "no r"
+    g = font["r"]
+    yr = (-1000, 2000)
+    cs = _pts(g)
+    P = cs[0]
+    b0, w0 = K.report("r", cs, yr)[:2]
+    # the ear's top: the highest smooth curve node right of the stem's crotch whose arch-side handle is level
+    top = max((i for i, q in enumerate(P) if q[2] == "curve" and q[3]), key=lambda i: (P[i][1], -P[i][0]))
+    n = len(P)
+    h = next((k for k in ((top + 1) % n, (top - 1) % n) if P[k][2] is None and P[k][1] == P[top][1] and P[k][0] < P[top][0]), None)
+    if h is None:
+        return "r: no level arch handle at the ear's top"
+    L0 = P[top][0] - P[h][0]
+
+    def ratio_at(Q):
+        r_ = [r for i, xy, g1, ka, kb, r, fl, kinds in K.nodes(Q[0], yr) if i == top and r is not None]
+        return r_[0] if r_ else 1.0
+    best = None
+    for L in range(int(L0), int(0.3 * L0), -1):
+        Q = [list(P)]
+        Q[0][h] = (P[top][0] - L, P[h][1]) + tuple(P[h][2:])
+        _put(g, Q)
+        PARTS.slide_necks(font, ["r"])
+        Q = _pts(g)
+        b1, w1 = K.report("r", Q, yr)[:2]
+        bad = [b_ for b_ in PARTS.check(font)[1] if b_.startswith("r ") or b_.startswith("r:")]
+        ok = len(b1) <= len(b0) and not bad
+        rr = ratio_at(Q)
+        if ok and (best is None or rr < best[0] - 1e-6):
+            best = (rr, L, Q, w1, len(b1))
+        _put(g, cs)
+        if ok and rr <= R_EAR:
+            break
+    if best is None:
+        return f"r: ear left ({w0:.2f})"
+    _put(g, best[2])
+    return f"r ear's top: arch handle {L0:g} > {best[1]}, curvature across it {ratio_at(cs):.2f} > {best[0]:.2f}, worst {w0:.2f} > {best[3]:.2f}, faults {len(b0)} > {best[4]}"
 
 
 # ------------------------------------------------------------------ 0.83 Regular pass, letters 6: curves
@@ -838,7 +997,7 @@ def f_foot(font):
         return f"f left ({proj} against {want})"
     pts = [p for c in font["f"].contours for p in c.points]
     for p in pts:
-        if abs(p.y) <= 30 and p.x > b + proj - 8:
+        if abs(p.y) <= _LD.TIP and p.x > b + proj - 8:          # 0.90 (C5): the tip by name (was 30)
             p.x -= round(proj - want)
     return f"f's right foot {proj:.0f} > {want:.0f}"
 
@@ -1011,7 +1170,12 @@ NINE_080 = [
      (212, 674, None, False), (304, 674, 'curve', True), (398, 674, None, False), (467, 575, None, False),
      (467, 450, 'curve', False)],
 ]
-NINE_HAIR = 47          # the figures' hairline (hair.HAIR_CAP)
+import ladder as _LD
+# 0.90 (C5): the tail's bottom (the 6's top) stays on 0.89's capital hairline, 47: the 0.80 hook (the owner's) cannot
+# take more: its inner node rises with the stroke and at 52 and over the hook's inner edge runs into the outside (at 58
+# the stroke pinched to 8 at the 6's shoulder; build/r090/C5/scratch/nine-test.png). Held, 11 under the step
+NINE_TAIL_HAIR = _LD.OLD["CAP_HAIR"]
+NINE_HAIR = _LD.CAP_HAIR   # 0.90 (C5): by name; the figures' hairline (hair.HAIR_CAP)
 
 
 def _fold_crotch(P):
@@ -1031,8 +1195,9 @@ def _fold_crotch(P):
     return P, None
 
 
-def nine_construct():
-    """0.80's 9 brought up to date (see NINE_080); returns (contours, log)."""
+def nine_construct(join=None, hair=None):
+    """0.80's 9 brought up to date (see NINE_080); returns (contours, log). With the join (0.90 C1, `nine_join`, on by
+    NINE_JOIN) the bowl's join is rebuilt last; without it, 0.89's 9 (∂ keeps that drawing)."""
     import loops as LOOPS
     out, log = [], []
     outer, counter = [list(q) for q in NINE_080[0]], [list(q) for q in NINE_080[1]]
@@ -1058,9 +1223,13 @@ def nine_construct():
     import hair as HAIR
     cs = [[tuple(q) for q in outer], [tuple(q) for q in counter]]
     bottom = min([p for p in HAIR.pairs(cs) if p[2] == "bottom"], key=lambda p: p[0][3])
-    dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], NINE_HAIR)
-    if dy:
-        cs[bottom[1][0]] = HAIR._move(cs[bottom[1][0]], bottom[1][1], dy)
+    HAIR.RIGID[0] = True                               # 0.90 (C5b, build 4): the 6 9 ∂ are held: C5's rigid move
+    try:
+        dy, w0, w1 = HAIR.solve(cs, bottom[0], bottom[1], bottom[2], hair or NINE_TAIL_HAIR)
+        if dy:
+            cs[bottom[1][0]] = HAIR._move(cs[bottom[1][0]], bottom[1][1], dy)
+    finally:
+        HAIR.RIGID[0] = False
     outer, counter = [list(q) for q in cs[0]], [list(q) for q in cs[1]]
     log.append(f"tail bottom {w0:.1f} > {w1:.1f} ({dy:+d})")
     # (4) one curvature at the counter's smooth nodes, handle lengths only
@@ -1074,13 +1243,24 @@ def nine_construct():
         new.append([(round(q[0]), round(q[1]), q[2], q[3]) for q in Q])
     r1 = K.report("nine", new, (-1000, 2000))[1]
     log.append(f"curvature {r0:.2f} > {r1:.2f}")
+    if NINE_JOIN if join is None else join:
+        o, c, jl = nine_join(new[0], new[1])
+        new = [list(o), list(c)]
+        log += jl
     return new, log
+
+
+SIX_PARTIAL = []          # 0.89's 6 (no join rebuild), turned as the 6 is: charset builds ∂ from it (∂ is not changed)
 
 
 def nine_080(font):
     """Put the 9 (and the 6, the 9 turned half round) of NINE_080 in the font, before spacing."""
     from ufoLib2.objects import Contour, Point
     cs, log = nine_construct()
+    old, _ = nine_construct(join=False, hair=_LD.OLD["CAP_HAIR"])   # 0.90 (C5): ∂ held: its 0.89 drawing (hairline 47)
+    if "six" in font:
+        sx = font["six"].width + 1
+        SIX_PARTIAL[:] = [[(sx - q[0], 712 - q[1], q[2], q[3]) for q in P] for P in old]
     for name, turned in (("nine", False), ("six", True)):
         if name not in font:
             continue
@@ -1305,3 +1485,945 @@ def figure_family(font):
         out.append(f"{name}: {'; '.join(blog)} quarters {sh}; side {side}; worst {w0:.2f} > {w1:.2f}, faults "
                    f"{len(bad0)} > {len(bad1)}")
     return "; ".join(out)
+
+
+# ------------------------------------------------------------------ 0.86 pass C: the figures' feet, inflections, the 1's flag
+# Fixlist 3.7: the 1's and the 4's foot serif reached 116.7 left and 118.7 right of the stem (read at y 1; at the cut
+# 120 / 122: the 1's foot 53..381 under its stem 173..259, the 4's the same foot, four_foot, under 364..450), the foot
+# one unit right of the stem's middle (figure_stems moved the right half with the stem's right edge). Every upright
+# stem's foot reaches one value either side (the letters' 70, the capitals' 77). The rule (`fig_feet`): the shorter
+# side's cut end (its nodes and soft corners) moves out level until it reaches as far as the longer side's (122). Not
+# the two ends to their mean (121): the 4's right foot end is the widest figure's ink edge, which sets the tabular
+# advance and with it every operator's (charset.tabular, 612; tried, it made them 611).
+FIG_FEET = ("one", "four")
+
+
+def _foot(g):
+    """(stem left x, stem right x, foot's left end nodes, right end nodes) for a figure standing on a slab foot."""
+    P = g.contours[0].points
+    n = len(P)
+    ups = []
+    for i in range(n):
+        a, b = P[i - 1], P[i]
+        if b.type == "line" and a.type and a.x == b.x and abs(b.y - a.y) >= 100 and 60 <= min(a.y, b.y) <= 120:
+            ups.append(a.x)
+    slab = [p for p in P if p.type and p.y <= _LD.TIP]          # 0.90 (C5): the tip by name (was 30)
+    if len(set(ups)) < 2 or not slab:
+        return None
+    lo, hi = min(p.x for p in slab), max(p.x for p in slab)
+    left = [p for p in P if p.y <= _LD.TIP + 1 and p.x <= lo + 8]
+    right = [p for p in P if p.y <= _LD.TIP + 1 and p.x >= hi - 8]
+    return min(ups), max(ups), lo, hi, left, right
+
+
+def fig_feet(font, names=FIG_FEET):
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        r = _foot(font[name])
+        if r is None:
+            log.append(f"{name}: foot not read")
+            continue
+        sl, sr, lo, hi, left, right = r
+        rl, rr = sl - lo, hi - sr
+        if rl == rr:
+            log.append(f"{name}: foot reach {rl:g} / {rr:g}")
+            continue
+        for p in (left if rl < rr else right):
+            p.x += -(rr - rl) if rl < rr else (rl - rr)
+        log.append(f"{name}: foot reach {rl:g} / {rr:g} > {max(rl, rr):g} / {max(rl, rr):g}")
+    return "; ".join(log)
+
+
+# Fixlist 6.10, 6.11: a smooth node where the curve changes direction (an inflection on the node, curvecheck's "flip")
+# is not evened by loops.even_nodes or figure_family (they leave a ball's neck as it is drawn). Two of the figures' are
+# not necks: the 5's heel running up into its bowl's top (146, 318), 2.23 times the curvature across it (radius 283 to
+# 629), and the 1's flag top at its inflection (175, 689), 2.14 (945 to 2018). The rule (`even_flip`): the node keeps
+# its place and its tangent; the far handles of its two curves (along their own lines, whole units within 0.6 of them,
+# inside their triangles) and, when they alone cannot, its own two handles too, solved in whole units for one size of
+# curvature either side with the inflection kept on the node (the Bezier rule: under 1.8; aimed at curvecheck's 1.25),
+# no neighbouring smooth node worse than it was or than 1.25, no new curvecheck fault, least move.
+FLIP_MAX = 1.8          # the construction skill's Bezier rule (a smooth node's two curvatures under 1.8 times)
+FLIPS = ()             # the 1's is evened in one_flag, after its tip; 0.90 (C1): the 5's heel is one corner (five_join),
+#                        its inflection gone
+
+
+def _whole_on_line(o, h, lo=0.5, hi=1.6, tol=0.6):
+    """Whole-unit points within tol of the line from node o through handle h, at lo..hi of the handle's length."""
+    L = math.dist(o[:2], h[:2])
+    ux, uy = (h[0] - o[0]) / L, (h[1] - o[1]) / L
+    out = set()
+    for k in range(int(lo * L), int(hi * L) + 2):
+        x, y = o[0] + ux * k, o[1] + uy * k
+        for X in (math.floor(x), math.ceil(x)):
+            for Y in (math.floor(y), math.ceil(y)):
+                if abs((X - o[0]) * uy - (Y - o[1]) * ux) <= tol and lo * L <= math.dist((X, Y), o[:2]) <= hi * L:
+                    out.add((X, Y))
+    return sorted(out)
+
+
+def _k_end(a, b, c, d, at_end):
+    """Signed curvature of the cubic a b c d at its start (at_end False) or its end."""
+    if at_end:
+        a, b, c, d = d, c, b, a
+        s = -1
+    else:
+        s = 1
+    v1 = (b[0] - a[0], b[1] - a[1])
+    v2 = (c[0] - b[0], c[1] - b[1])
+    L = math.hypot(*v1)
+    if L < 1e-9:
+        return 0.0
+    return s * 2 / 3 * (v1[0] * v2[1] - v1[1] * v2[0]) / L ** 3
+
+
+def even_flip(P, i, want_flip=True, near=None):
+    """P a closed contour [(x, y, type, smooth)], i the inflection node. Returns (new P, note); P unchanged with the
+    reason when no whole-unit handles do it."""
+    import itertools
+    import curvecheck as K
+    P = [tuple(q) for q in P]
+    n = len(P)
+    yr = (-1000, 2000)
+    idx = lambda k: (i + k) % n                       # noqa: E731
+    if not (P[i][2] == "curve" and P[idx(-1)][2] is None and P[idx(-2)][2] is None and P[idx(1)][2] is None
+            and P[idx(2)][2] is None and P[idx(3)][2] == "curve"):
+        return P, "not a node between two curves"
+
+    def ks(Q):
+        """(curvature at i on the incoming curve, on the outgoing), and each neighbour's two sides"""
+        A = [Q[idx(k)][:2] for k in (-3, -2, -1, 0)]
+        B = [Q[idx(k)][:2] for k in (0, 1, 2, 3)]
+        out = {"i": (_k_end(*A, True), _k_end(*B, False))}
+        for k, curve, at_start in ((-3, A, True), (3, B, False)):
+            j = idx(k)
+            if not Q[j][3]:
+                continue
+            m = -1 if k < 0 else 1
+            other = [Q[(j + m * t) % n] for t in range(4)]
+            if other[1][2] is not None or other[2][2] is not None or other[3][2] is None:
+                continue
+            o = [q[:2] for q in other]
+            k_other = _k_end(*o, False) if m > 0 else _k_end(*o[::-1], True)
+            k_this = _k_end(*curve, False) if at_start else _k_end(*curve, True)
+            out[j] = (k_other, k_this)
+        return out
+
+    def ratio(v):
+        a, b = abs(v[0]), abs(v[1])
+        return max(a, b) / max(min(a, b), 1e-12)
+    k0 = ks(P)
+    faults0 = len(K.report("", [P], yr)[0])
+    best = None
+    for use_near in ((False, True) if near is None else (near,)):
+        hs = [idx(-2), idx(2)] + ([idx(-1), idx(1)] if use_near else [])
+        own = {idx(-2): idx(-3), idx(2): idx(3), idx(-1): i, idx(1): i}
+        cands = [_whole_on_line(P[own[h]], P[h]) for h in hs]
+        for combo in itertools.product(*cands):
+            Q = list(P)
+            for h, xy in zip(hs, combo):
+                Q[h] = xy + P[h][2:]
+            if use_near:                              # the node's two handles on one line
+                a, b = Q[idx(-1)], Q[idx(1)]
+                cr = (a[0] - P[i][0]) * (b[1] - P[i][1]) - (a[1] - P[i][1]) * (b[0] - P[i][0])
+                if abs(cr) / (math.dist(a[:2], P[i][:2]) * math.dist(b[:2], P[i][:2])) > math.sin(math.radians(0.2)):
+                    continue
+            k = ks(Q)
+            v = k["i"]
+            if want_flip and v[0] * v[1] >= 0:
+                continue
+            ri = ratio(v)
+            if ri >= FLIP_MAX:
+                continue
+            if any(ratio(k[j]) > max(ratio(k0[j]), 1.25) + 1e-6 for j in k if j != "i" and j in k0):
+                continue
+            move = sum(math.dist(Q[h][:2], P[h][:2]) for h in hs)
+            key = (round(max(ri, 1.25), 3), move)
+            if best is None or key < best[0]:
+                best = (key, Q, ri)
+        if best is not None:
+            break
+    if best is None:
+        return P, f"{ratio(k0['i']):.2f}: no whole-unit handles bring it under {FLIP_MAX}, left"
+    if len(K.report("", [best[1]], yr)[0]) > faults0:
+        return P, f"{ratio(k0['i']):.2f}: a new curvecheck fault, left"
+    moved = [(P[h][:2], best[1][h][:2]) for h in range(n) if best[1][h][:2] != P[h][:2]]
+    return best[1], f"{ratio(k0['i']):.2f} > {best[2]:.2f}, handles {moved}"
+
+
+def even_flips(font, names=FLIPS):
+    """Every inflection node over FLIP_MAX in the named figures (a ball's neck reads under it: the 5's 1.27)."""
+    import curvecheck as K
+    log = []
+    for name in names:
+        if name not in font:
+            continue
+        for c in font[name].contours:
+            P = [(p.x, p.y, p.type, p.smooth) for p in c.points]
+            for j, xy, g1, ka, kb, r, fl, kd in K.nodes(P, (-1000, 2000)):
+                if kd != "CC" or not fl or r is None or r < FLIP_MAX:
+                    continue
+                Q, note = even_flip(P, j)
+                for p, q in zip(c.points, Q):
+                    p.x, p.y = q[0], q[1]
+                P = Q
+                log.append(f"{name} {xy}: {note}")
+    return "; ".join(log) or "none over the rule"
+
+
+# Fixlist 6.11: the 1's flag (Libre Baskerville's drawing, no rule): its top left the tip's soft corner 1.88 degrees
+# off level ((35, 649), the handle at (96, 651)), its underside 1.1 degrees off (a curve-to-curve corner at (35, 613),
+# the handle at (87, 614)), and the tip's top soft corner ran 8 up and 7 across (the bottom's 7 and 7). Every other cut
+# end (the foot's, the serifs') leaves its soft corners level. The rule (`one_flag`): the tip's top soft corner the
+# bottom's mirrored about the end's middle (the two edges' heights, 649 and 613, kept: the corner 7 and 7, its upright
+# end one unit up); both edges leave the tip level (each first handle onto its corner's height, x kept; the corners then
+# smooth, one curve with the soft corner, as the foot's); then the top's inflection evened (`even_flip`, far handles
+# first).
+def one_flag(font, name="one"):
+    if name not in font:
+        return f"{name}: none"
+    c = font[name].contours[0]
+    P = c.points
+    n = len(P)
+    on = [i for i in range(n) if P[i].type]
+    lx = min(P[i].x for i in on)
+    tip = [i for i in on if P[i].x == lx]                     # the tip's upright cut: two corners on one x
+    if len(tip) != 2 or P[(tip[0] + 1) % n].type != "line" and P[(tip[1] + 1) % n].type != "line":
+        return f"{name}: the flag's tip not read"
+    lo_i, hi_i = sorted(tip, key=lambda i: P[i].y)
+    # the soft corners: hi_i's curve up to the top edge's first node, lo_i's down to the underside's
+    def corner(i, step):
+        j = (i + 3 * step) % n
+        return j if P[j].type == "curve" and P[(i + step) % n].type is None else None
+    tc, bc = corner(hi_i, -1), corner(lo_i, 1)
+    if tc is None or bc is None:
+        # the contour may run the other way round the tip
+        tc, bc = corner(hi_i, 1), corner(lo_i, -1)
+        step_t, step_b = 1, -1
+    else:
+        step_t, step_b = -1, 1
+    if tc is None or bc is None:
+        return f"{name}: the tip's soft corners not read"
+    notes = []
+    mid = (P[tc].y + P[bc].y) / 2                      # the flag's end between its two edges (36 at the Regular)
+    # the top corner the bottom's mirrored about the end's middle (bottom: lo_i, its handles, bc); the edges' heights kept
+    bh1, bh2 = P[(lo_i + step_b) % n], P[(lo_i + 2 * step_b) % n]
+    th1, th2 = P[(hi_i + step_t) % n], P[(hi_i + 2 * step_t) % n]
+    was = [(P[k].x, P[k].y) for k in (hi_i, (hi_i + step_t) % n, (hi_i + 2 * step_t) % n, tc)]
+    for src, dst in ((P[lo_i], P[hi_i]), (bh1, th1), (bh2, th2), (P[bc], P[tc])):
+        dst.x, dst.y = src.x, round(2 * mid - src.y)
+    now = [(P[k].x, P[k].y) for k in (hi_i, (hi_i + step_t) % n, (hi_i + 2 * step_t) % n, tc)]
+    if was != now:
+        notes.append(f"tip's top corner {was} > {now}")
+    # each edge leaves its soft corner level: the first handle onto the corner's height (its x kept)
+    for k, step, nm in ((tc, step_t, "top"), (bc, step_b, "underside")):
+        h = P[(k + step) % n]
+        if h.type is None and h.y != P[k].y:
+            notes.append(f"{nm} handle ({h.x},{h.y}) > ({h.x},{P[k].y})")
+            h.y = P[k].y
+        P[k].smooth = True
+    # the top's inflection: the node between the tip and the stem's top, a smooth node between two curves
+    Pl = [(p.x, p.y, p.type, p.smooth) for p in P]
+    import curvecheck as K
+    flips = [j for j, xy, g1, ka, kb, r, fl, kd in K.nodes(Pl, (-1000, 2000)) if kd == "CC" and Pl[j][1] > P[tc].y + 20
+             and Pl[j][0] > lx + 60]
+    if flips:
+        Q, note = even_flip(Pl, flips[0])
+        for p, q in zip(P, Q):
+            p.x, p.y = q[0], q[1]
+        notes.append(f"top's inflection at {Pl[flips[0]][:2]}: {note}")
+    return f"{name}: " + "; ".join(notes)
+
+
+# ------------------------------------------------------------------ 0.90 (C1): curves through a crossing or a join
+# The owner (2 December): "make sure things like curves that continue through certain points will have their ends
+# met, so it looks like the curve is consistent through an intersecting stroke", with the 6, 9, 8 and 5 named
+# (build/r090/owner-1..4.png). Read in build/r090/A3/report.md ("The owner's four figures"): the 6's and 9's bowl edge
+# turned into the hook 34.6 degrees off where its own oval would run, the hook's inner edge stood 10.9 units off the
+# counter's straight side, and the bowl's stroke reached the hook at 26 (0.55 of the figures' hairline); the 8's spine
+# edges jogged 16 units across the waist; the 5's bowl met its upright at 85 degrees and the upright ended in a knob
+# (two radii of 12.7, an inflection). Each is now one construction (below); the outline elsewhere is the drawing's.
+
+def _cubic_pts(s, n=400):
+    import numpy as np
+    t = np.linspace(0, 1, n + 1)[:, None]
+    P = np.array(s, float)
+    return (1 - t) ** 3 * P[0] + 3 * (1 - t) ** 2 * t * P[1] + 3 * (1 - t) * t ** 2 * P[2] + t ** 3 * P[3]
+
+
+def _k_at(s, t):
+    """Signed curvature of cubic s at t."""
+    u = 1 - t
+    d1 = [3 * (u * u * (s[1][k] - s[0][k]) + 2 * u * t * (s[2][k] - s[1][k]) + t * t * (s[3][k] - s[2][k])) for k in (0, 1)]
+    d2 = [6 * (u * (s[2][k] - 2 * s[1][k] + s[0][k]) + t * (s[3][k] - 2 * s[2][k] + s[1][k])) for k in (0, 1)]
+    return (d1[0] * d2[1] - d1[1] * d2[0]) / (math.hypot(*d1) ** 3 + 1e-12)
+
+
+def _t_at_x(s, x, lo=0.0, hi=1.0):
+    """The parameter where cubic s (x monotonic between lo and hi) reaches x."""
+    a, b = lo, hi
+    fa = _bez(s, a)[0] - x
+    for _ in range(80):
+        m = (a + b) / 2
+        fm = _bez(s, m)[0] - x
+        if (fm < 0) == (fa < 0):
+            a, fa = m, fm
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def _share_for_k(k, w, h):
+    """The one share s on both handles of a quarter (level handle s*w at its level end, upright s*h at the other) whose
+    curvature at its level end is k: (2/3)(1 - s) h / (s w)^2 = k."""
+    a, b, c = abs(k) * w * w, (2 / 3) * abs(h), -(2 / 3) * abs(h)
+    return (-b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+
+
+# The 6 and the 9 (the 9 built, the 6 turned from it, as nine_080). In the 9's frame: the bowl is the oval whose
+# extremes are the drawing's own, the left side (57, 471), the lowest point B (279, 240), the right side R (559, 400:
+# the tail's outer extreme, which the bowl shares) and the top (308, 721). Its lower right quarter B > R is hidden in
+# the tail from the crotch on; it is one cubic with one share on both handles (the figures' family rule, FAMILY), the
+# share solved so the quarter's curvature at B is the lower left quarter's (one curvature at the node, curvecheck):
+# 0.432. The crotch C is where that quarter crosses the hook's inner edge, which runs on the counter's straight side's
+# line (x 467): the hook's edge and the counter's side are one line broken by the bowl's stroke, and the bowl's outer
+# edge goes on inside the hook as its own oval to R. The counter's lower right quarter, from its lowest point (293, 292)
+# to its straight side, is one cubic with one share on both handles, solved for one curvature at the lowest point and
+# the stroke's narrowest place at the join equal to the figures' hairline (ladder.CAP_HAIR): it runs into the straight
+# side upright (the 0.80 corner at (467, 369) goes), so the counter's top and side are one edge. The hook's inner edge
+# leaves C upright (on the line) and keeps its lower handle; its upright handle's length is the one nearest the 0.89
+# edge (least squares). Point count and order unchanged.
+NINE_JOIN = True
+NINE_EDGE_R = 600       # the hook's inner edge at the crotch: 85^2 / (8 x 600) = 1.5 units off the side's line
+
+
+def _nine_neck(outer_piece, tail_piece, counter_piece, side_top):
+    """The stroke's narrowest place at the join: the least distance from the bowl's outer edge near the crotch and the
+    hook's edge just under it to the counter's lower right quarter and its straight side."""
+    import numpy as np
+    a = np.vstack([_cubic_pts(outer_piece)[-160:], _cubic_pts(tail_piece)[:60]])
+    b = np.vstack([_cubic_pts(counter_piece), np.c_[np.full(80, counter_piece[0][0]),
+                                                    np.linspace(counter_piece[0][1], side_top, 80)]])
+    d = np.hypot(a[:, None, 0] - b[None, :, 0], a[:, None, 1] - b[None, :, 1])
+    return float(d.min())
+
+
+def nine_join(outer, counter, hair=None):
+    """outer, counter: the 9's two contours [(x, y, type, smooth)] (nine_construct's, the 9's frame). Returns
+    (outer, counter, log): the bowl's join rebuilt as above."""
+    import numpy as np
+    import ladder as LD
+    hair = LD.CAP_HAIR if hair is None else hair
+    O, Cn = [list(q) for q in outer], [list(q) for q in counter]
+    n, m = len(O), len(Cn)
+    ys = [q[1] for q in O]
+    # the crotch: the outer's corner part way up; B the node before it, R the rightmost upright node
+    ci = [i for i, q in enumerate(O) if q[2] and not q[3] and min(ys) + 150 < q[1] < max(ys) - 150]
+    if len(ci) != 1:
+        return outer, counter, ["nine_join: crotch not found"]
+    ci = ci[0]
+    bi = (ci - 3) % n
+    if O[(ci - 1) % n][2] or O[(ci - 2) % n][2] or not O[bi][2]:
+        return outer, counter, ["nine_join: the bowl's curve into the crotch not read"]
+    ri = max((i for i, q in enumerate(O) if q[2] and q[3] and O[(i - 1) % n][0] == q[0] == O[(i + 1) % n][0]),
+             key=lambda i: O[i][0])
+    # the counter's corner K0 (a line arrives at it from the straight side's top) and its lowest node after it
+    ki = [i for i, q in enumerate(Cn) if q[2] == "line" and not q[3]]
+    if len(ki) != 1:
+        return outer, counter, ["nine_join: the counter's corner not found"]
+    ki = ki[0]
+    cbi = (ki + 3) % m
+    top_i = (ki - 1) % m                                        # the straight side's top
+    X = Cn[ki][0]
+    if Cn[top_i][0] != X:
+        return outer, counter, ["nine_join: the counter's side is not upright"]
+    B, R, Cb = O[bi][:2], O[ri][:2], Cn[cbi][:2]
+    log = []
+    # (1) the bowl's outer lower right quarter: from B (level) to M, the point of the figure's right outline at the
+    # height of the bowl's left extreme (the bowl's two sides level, as o's), arriving along the outline's tangent there
+    # (so the oval, hidden in the hook from the crotch on, becomes the outline at M without a corner or a bulge); one
+    # share on both handles, solved for one curvature at B with the lower left quarter
+    li = (bi - 3) % n
+    left = (O[li][:2], O[(bi - 2) % n][:2], O[(bi - 1) % n][:2], B)
+    kB = _k_end(*left, at_end=True)
+    y_side = O[li][1]                                          # the bowl's left extreme's height
+    up = (R, O[(ri + 1) % n][:2], O[(ri + 2) % n][:2], O[(ri + 3) % n][:2])     # the right side above R
+    a_, b_ = 0.0, 1.0
+    for _ in range(80):
+        mm = (a_ + b_) / 2
+        if _bez(up, mm)[1] < y_side:
+            a_ = mm
+        else:
+            b_ = mm
+    tm = (a_ + b_) / 2
+    M = _bez(up, tm)
+    d = [3 * ((1 - tm) ** 2 * (up[1][k] - up[0][k]) + 2 * (1 - tm) * tm * (up[2][k] - up[1][k]) + tm * tm * (up[3][k] - up[2][k])) for k in (0, 1)]
+    T = (d[0] / math.hypot(*d), d[1] / math.hypot(*d))                         # up the outline at M
+
+    def oval(s):
+        w, h = M[0] - B[0], M[1] - B[1]
+        return (B, (B[0] + s * w, B[1]), (M[0] - T[0] * s * h / T[1], M[1] - s * h), M)
+    lo_s, hi_s = 0.2, 0.9                                       # curvature at B falls as the share grows
+    for _ in range(60):
+        ms = (lo_s + hi_s) / 2
+        if abs(_k_at(oval(ms), 0)) > abs(kB):
+            lo_s = ms
+        else:
+            hi_s = ms
+    s = (lo_s + hi_s) / 2
+    Q = oval(s)
+    tc = _t_at_x(Q, X)
+    piece = _sub(Q, 0, tc)
+    C = piece[3]
+    log.append(f"bowl quarter to ({M[0]:.1f}, {M[1]:.0f}) share {s:.3f} (curvature at B {1 / abs(kB):.0f}); crotch "
+               f"{tuple(O[ci][:2])} > ({C[0]:.1f}, {C[1]:.1f})")
+    # (2) the hook's inner edge: C upright on x = X (the counter side's line), its lowest node kept. Its upright handle
+    # is long enough that the edge leaves C no rounder than NINE_EDGE_R (so across the bowl's stroke, about 85 units,
+    # it stays within 1.5 of the side's line, the side and the edge reading as one line); its level handle at the
+    # lowest node is solved for the curvature that node had (one curvature with the ball's side, as before)
+    old_tail = (O[ci][:2], O[(ci + 1) % n][:2], O[(ci + 2) % n][:2], O[(ci + 3) % n][:2])
+    E = old_tail[3]
+    kE = abs(_k_end(*old_tail, at_end=True))
+    old_pts = _cubic_pts(old_tail, 300)
+    old_pts = old_pts[old_pts[:, 1] < C[1] - 20]
+
+    def tail(L):
+        h = math.sqrt((2 / 3) * abs(C[1] - L - E[1]) / kE)
+        return ((X, C[1]), (X, C[1] - L), (E[0] + math.copysign(h, old_tail[2][0] - E[0]), E[1]), E)
+
+    def err(L):
+        p = _cubic_pts(tail(L), 300)
+        return float(np.mean(np.min(np.hypot(old_pts[:, None, 0] - p[None, :, 0], old_pts[:, None, 1] - p[None, :, 1]), axis=1) ** 2))
+    L = next((v for v in range(60, int(C[1] - E[1]) - 5) if 1 / max(abs(_k_at(tail(v), 0)), 1e-9) >= NINE_EDGE_R), None)
+    if L is None:                       # 0.90 (D): a master's hook (the Bold's) reaches no handle that flat: the flattest
+        L = max(range(60, max(61, int(C[1] - E[1]) - 5)), key=lambda v: 1 / max(abs(_k_at(tail(v), 0)), 1e-9))
+        log.append(f"hook edge: no handle gives radius {NINE_EDGE_R} at C; the flattest, {L}")
+    log.append(f"hook edge handles {math.dist(old_tail[0], old_tail[1]):.0f} / {math.dist(old_tail[2], old_tail[3]):.0f} > "
+               f"{L} / {math.dist(tail(L)[2], E):.0f} (rms {math.sqrt(err(L)):.1f} off the 0.89 edge)")
+    # (3) the counter's lower right quarter K > Cb: one share, one curvature at Cb, narrowest place = hair
+    right = (Cb, Cn[(cbi + 1) % m][:2], Cn[(cbi + 2) % m][:2], Cn[(cbi + 3) % m][:2])
+    kC = _k_end(*right, at_end=False)
+    side_top = Cn[top_i][1]
+
+    def quarter(yk):
+        si = _share_for_k(kC, X - Cb[0], yk - Cb[1])
+        return ((X, yk), (X, yk - si * (yk - Cb[1])), (Cb[0] + si * (X - Cb[0]), Cb[1]), Cb), si
+    lo_, hi_ = Cb[1] + 10, side_top - 10
+    f = lambda yk: _nine_neck(piece, tail(L), quarter(yk)[0], side_top) - hair   # noqa: E731
+    if f(lo_) > 0:
+        return outer, counter, log + [f"nine_join: the neck {hair} is out of reach ({f(lo_) + hair:.1f} to {f(hi_) + hair:.1f})"]
+    if f(hi_) < 0:
+        # 0.90 (C5): the 0.80 bowl (its outside kept, owner) holds the neck under the capital hairline 58: the corner
+        # goes as high up the side as the construction allows (side_top - 10), the most the outline gives, held and
+        # logged (returning the outline unbuilt left the 0.80 corner's 26)
+        log.append(f"nine_join: the neck {hair} is out of reach ({f(lo_) + hair:.1f} to {f(hi_) + hair:.1f}); held at the most")
+        lo_ = hi_
+    for _ in range(60 if lo_ < hi_ else 0):
+        mid = (lo_ + hi_) / 2
+        if f(mid) < 0:
+            lo_ = mid
+        else:
+            hi_ = mid
+    yk = (lo_ + hi_) / 2
+    cq, si = quarter(yk)
+    log.append(f"counter quarter share {si:.3f}; corner {tuple(Cn[ki][:2])} > the side's foot ({X}, {yk:.1f}), "
+               f"neck {_nine_neck(piece, tail(L), cq, side_top):.1f}")
+    # write, whole units
+    r = lambda p: (round(p[0]), round(p[1]))   # noqa: E731
+    for j, p in zip(((bi + 1) % n, (bi + 2) % n, ci), piece[1:]):
+        O[j][0], O[j][1] = r(p)
+    for j, p in zip(((ci + 1) % n, (ci + 2) % n), tail(L)[1:3]):
+        O[j][0], O[j][1] = r(p)
+    for j, p in zip((ki, (ki + 1) % m, (ki + 2) % m), cq[:3]):
+        Cn[j][0], Cn[j][1] = r(p)
+    Cn[ki][3] = True                                            # the quarter runs on into the straight side
+    return [tuple(q) for q in O], [tuple(q) for q in Cn], log
+
+
+# The 8's waist. Four edges cross there: the spine's (stroke A, upper left to lower right) two and the thin stroke's
+# (B) two. Each is one curve broken by the other stroke. The 0.47 thinning (clean.eight_spine: each counter's spine side
+# EIGHT_SPINE = 11 units into the spine, the outline's corners left) broke the spine's edges by 16 units across the
+# crossing (A3), and B's lower right edge by 8.5 (the fitted halves). Tried and withdrawn in this pass (build/r090/C1):
+# carrying the thinning to the outline's corners (spine 74 throughout) slid them 36 units into the waist along B and
+# pinched the thin stroke through the crossing to about 20; dropping it (EIGHT_SPINE 0, spine about 90) left B's
+# pieces 6 to 17 units apart, the drawing before 0.47 already having them so. The rule (`eight_through`):
+#   Spine edges: each is its outline piece and its counter piece, each built from its corner to its side (leaving the
+#   corner at an angle and handle length of its own, reaching the side upright with the curvature the side's other
+#   curve has there: one curvature), each corner sliding along B's piece it lies on (B's curves, and so B's width,
+#   kept), solved together (least squares) for A3's two readings through the crossing (offset and kink; the fitted
+#   halves' offset and slope) at 0, near the drawn pieces: the two pieces meet half way, so the spine is one width,
+#   between its 74 between the counters and 90 at its ends.
+#   B's edges: their four corners where the spine's solves put them; both pieces built the same way and solved for
+#   the kink and the fitted halves (an S through the crossing: the chord reading's offset is its tilt, A3).
+#   Every piece: no inflection or flat place inside it, handles short of where its end tangents meet.
+# The counters' straights go (one node fewer each); the corners stay corners.
+EIGHT_THROUGH = True
+EIGHT_PAD = [False]       # 0.90 (D): set while bold.master_constructions runs eight_through on a master
+
+
+def _sub_ext(s, t0, t1):
+    """The cubic s's piece from t0 to t1, either outside 0..1 too (a cubic carried on is the same polynomial)."""
+    def d(t):
+        u = 1 - t
+        return [3 * (u * u * (s[1][k] - s[0][k]) + 2 * u * t * (s[2][k] - s[1][k]) + t * t * (s[3][k] - s[2][k])) for k in (0, 1)]
+    A, B = _bez(s, t0), _bez(s, t1)
+    dA, dB = d(t0), d(t1)
+    h = (t1 - t0) / 3
+    return (A, (A[0] + h * dA[0], A[1] + h * dA[1]), (B[0] - h * dB[0], B[1] - h * dB[1]), B)
+
+
+def _tan_k(s, t):
+    u = 1 - t
+    d = [3 * (u * u * (s[1][k] - s[0][k]) + 2 * u * t * (s[2][k] - s[1][k]) + t * t * (s[3][k] - s[2][k])) for k in (0, 1)]
+    L = math.hypot(*d)
+    return (d[0] / L, d[1] / L), _k_at(s, t)
+
+
+def _g2_cubic(P0, T0, k0, P3, T3, k3, w0=1.0):
+    """The cubic from P0 leaving along T0 with signed curvature k0 to P3 arriving along T3 with signed curvature k3
+    (handle lengths solved by least squares; w0 weighs the start's curvature against the end's)."""
+    from scipy.optimize import least_squares
+
+    def cub(v):
+        a, b = v
+        return (P0, (P0[0] + a * T0[0], P0[1] + a * T0[1]), (P3[0] - b * T3[0], P3[1] - b * T3[1]), P3)
+
+    def res(v):
+        s = cub(v)
+        return [(_k_at(s, 0) - k0) * 1e4 * w0, (_k_at(s, 1) - k3) * 1e4]
+    ch = math.dist(P0, P3)
+    best = None
+    for a0 in (0.2, 0.35, 0.5):
+        for b0 in (0.2, 0.35, 0.5):
+            r = least_squares(res, [a0 * ch, b0 * ch], bounds=([0.2 * ch, 0.2 * ch], [ch, ch]))
+            if best is None or r.cost < best.cost:
+                best = r
+    return cub(best.x), float(best.cost)
+
+
+def _a3_pair(s_in, s_out, L=45.0):
+    """A3's reading of an edge broken by a stroke (build/r090/A3/tools/special.py `pair`), on two cubics: s_in arrives
+    at the first corner (its end), s_out leaves the second (its start). Returns (offset, kink in degrees, the fitted
+    halves' offset, their slope difference in degrees)."""
+    import numpy as np
+    wrap = lambda x: (x + math.pi) % (2 * math.pi) - math.pi   # noqa: E731
+    P1, P2 = np.array(s_in[3], float), np.array(s_out[0], float)
+    T1, k1 = _tan_k(s_in, 1.0)
+    T2, k2 = _tan_k(s_out, 0.0)
+    c = P2 - P1
+    Lch = float(np.hypot(*c))
+    th1, th2, thc = math.atan2(T1[1], T1[0]), math.atan2(T2[1], T2[0]), math.atan2(c[1], c[0])
+    e = (wrap(th1 - thc) + wrap(th2 - thc)) / 2
+    kink = wrap(th2 - th1) - (k1 + k2) / 2 * Lch
+    pa, pb = _cubic_pts(s_in, 600)[::-1], _cubic_pts(s_out, 600)
+    arc = lambda p: np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])   # noqa: E731
+    A, B = pa[arc(pa) <= L], pb[arc(pb) <= L]
+    ux = c / Lch
+    uy = np.array([-ux[1], ux[0]])
+    fr = lambda q: np.c_[(q - P1) @ ux, (q - P1) @ uy]   # noqa: E731
+    qa, qb = fr(A), fr(B)
+    fa, fb = np.polyfit(qa[:, 0], qa[:, 1], 2), np.polyfit(qb[:, 0], qb[:, 1], 2)
+    xm = Lch / 2
+    q_off = float(np.polyval(fb, xm) - np.polyval(fa, xm))
+    q_ang = math.degrees(math.atan(np.polyval(np.polyder(fb), xm)) - math.atan(np.polyval(np.polyder(fa), xm)))
+    return Lch * math.sin(e), math.degrees(kink), q_off, q_ang
+
+
+def _through_piece(anchor_in, corner, E, T3, k3, a0):
+    """The outline's piece from `corner` to the side E (arriving along T3 at signed curvature k3, one curvature with the
+    side's other curve): its leaving direction and first handle solved so the edge reads as one curve through the
+    crossing by both of A3's readings (offset, kink; the fitted halves' offset and slope), against `anchor_in`, the
+    counter's piece walked to its corner."""
+    from scipy.optimize import minimize
+
+    def build(v):
+        th, a = v
+        T0 = (math.cos(th), math.sin(th))
+        P1 = (corner[0] + a * T0[0], corner[1] + a * T0[1])
+        # the far handle: one curvature at E (upright E: (2/3) |P1.x - E.x| / b^2 = |k3|)
+        b = math.sqrt((2 / 3) * abs(P1[0] - E[0]) / abs(k3))
+        return (corner, P1, (E[0] - b * T3[0], E[1] - b * T3[1]), E)
+
+    def f(v):
+        s = build(v)
+        if v[1] < 8:
+            return 1e6
+        ks = [_k_at(s, t) for t in [i / 30 for i in range(31)]]
+        if any(x * y < 0 for x, y in zip(ks, ks[1:])):
+            return 1e5
+        o, k, qo, qa = _a3_pair(anchor_in, s)
+        return o * o + k * k + qo * qo + qa * qa
+    best = None
+    for dth in (-0.1, 0.0, 0.1):
+        for fa in (0.6, 1.0, 1.4):
+            r = minimize(f, [a0[0] + dth, a0[1] * fa], method="Nelder-Mead", options=dict(xatol=1e-5, fatol=1e-6, maxiter=3000))
+            if best is None or r.fun < best.fun:
+                best = r
+    return build(best.x), best.fun
+
+
+def eight_through(font, name="eight"):
+    """The 8's waist edges each one curve (above). Returns a log line."""
+    import numpy as np
+    from scipy.optimize import least_squares
+    if name not in font or len(font[name].contours) != 3:
+        return f"{name}: contours not read"
+    g = font[name]
+    cs = [[list(q) for q in P] for P in _pts(g)]
+    areas = [abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) for P in cs]
+    oi = int(np.argmax(areas))
+    ui, li = sorted([i for i in range(3) if i != oi], key=lambda i: -max(q[1] for q in cs[i]))
+    O, U, Lw = cs[oi], cs[ui], cs[li]
+    corner = lambda P: [i for i, q in enumerate(P) if q[2] and not q[3]]   # noqa: E731
+    oc = sorted(corner(O), key=lambda i: O[i][0])
+    if len(oc) != 2 or len(corner(U)) != 1 or len(corner(Lw)) != 1:
+        return f"{name}: waist corners not read"
+    Lc, Rc, Tc, Bc = oc[0], oc[1], corner(U)[0], corner(Lw)[0]
+
+    def upright(P, j):
+        n = len(P)
+        return P[j][2] and P[(j - 1) % n][2] is None and P[(j + 1) % n][2] is None and P[(j - 1) % n][0] == P[j][0] == P[(j + 1) % n][0]
+
+    def walk(P, i, step):
+        """Indices stepping round the contour from i (excluded) to the first upright extreme (included)."""
+        n, out, j = len(P), [], i
+        while True:
+            j = (j + step) % n
+            out.append(j)
+            if upright(P, j):
+                return out
+
+    def piece(P, c, idx):
+        pts = [P[c][:2]] + [P[j][:2] for j in idx]
+        if len(pts) == 5:                                     # a straight, then a curve: as one sampled run
+            return tuple(tuple(map(float, q)) for q in pts)
+        return tuple(tuple(map(float, q)) for q in pts)
+
+    def samples(pc):
+        if len(pc) == 5:
+            return np.vstack([np.linspace(pc[0], pc[1], 40), _cubic_pts(pc[1:], 160)])
+        return _cubic_pts(pc, 160)
+
+    def far_k(P, ex, step):
+        """Signed curvature at upright extreme ex of its other curve, walking on by step (the same travel)."""
+        n = len(P)
+        return _k_at([P[(ex + step * m) % n][:2] for m in range(4)], 0.0)
+    pieces = {}
+    for key, P, c, step in (("A1o", O, Lc, -1), ("A2o", O, Rc, -1), ("A1c", Lw, Bc, 1), ("A2c", U, Tc, 1),
+                            ("B1o", O, Lc, 1), ("B2o", O, Rc, 1), ("B1c", U, Tc, -1), ("B2c", Lw, Bc, -1)):
+        idx = walk(P, c, step)
+        pc = piece(P, c, idx)
+        E = pc[-1]
+        T3 = (0.0, 1.0 if P[idx[-2]][1] < E[1] else -1.0)
+        pieces[key] = dict(drawn=pc, P=P, c=c, idx=idx, step=step, E=E, T3=T3, k3=far_k(P, idx[-1], step),
+                           samp=samples(pc), cur=pc if len(pc) == 4 else None)
+    for k in ("B1c", "B2c", "A1o", "A2o", "B1o", "B2o"):
+        if len(pieces[k]["drawn"]) != 4:
+            return f"{name}: {k} is not one curve; unchanged"
+
+    def built(X, th, a, key):
+        d = pieces[key]
+        E, T3, k3 = d["E"], d["T3"], d["k3"]
+        P1 = (X[0] + a * math.cos(th), X[1] + a * math.sin(th))
+        bb = math.sqrt((2 / 3) * abs(P1[0] - E[0]) / abs(k3))
+        return (tuple(X), P1, (E[0] - bb * T3[0], E[1] - bb * T3[1]), E)
+
+    def penalties(s, key):
+        d = pieces[key]
+        out = []
+        ks = [_k_at(s, t) for t in [i / 48 for i in range(49)]]
+        kmax = max(abs(x) for x in ks)
+        out.append(200.0 * sum(1 for x, y in zip(ks, ks[1:]) if x * y < 0 and max(abs(x), abs(y)) > 0.02 * kmax))
+        ak = [abs(x) for x in ks]
+        wave = max((min(max(ak[:i + 1]), max(ak[i:])) - ak[i]) / kmax for i in range(len(ak)))
+        out.append(400.0 * max(0.0, wave - 0.06))
+        p = _cubic_pts(s, 120)
+        out.append(0.05 * float(np.sqrt(np.mean(np.min(np.hypot(d["samp"][:, None, 0] - p[None, :, 0], d["samp"][:, None, 1] - p[None, :, 1]), axis=1) ** 2))))
+        d1, d2 = (s[1][0] - s[0][0], s[1][1] - s[0][1]), (s[2][0] - s[3][0], s[2][1] - s[3][1])
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) > 1e-9:
+            tt = ((s[3][0] - s[0][0]) * d2[1] - (s[3][1] - s[0][1]) * d2[0]) / den
+            uu = ((s[3][0] - s[0][0]) * d1[1] - (s[3][1] - s[0][1]) * d1[0]) / den
+            if tt > 0 and uu > 0:
+                out.append(50.0 * (max(0.0, 1.0 - 0.98 * tt) + max(0.0, 1.0 - 0.98 * uu)))
+            elif EIGHT_PAD[0]:
+                out.append(0.0)
+        elif EIGHT_PAD[0]:                                     # 0.90 (D): in a master the residual keeps one length
+            out.append(0.0)                                    # (least_squares refuses a residual that changes size)
+        xs = [q[0] for q in d["drawn"]]
+        ys = [q[1] for q in d["drawn"]]
+        for h in (s[1], s[2]):                                 # handles within the drawn piece's box (30 units round)
+            out.append(10.0 * (max(0.0, min(xs) - 30 - h[0]) + max(0.0, h[0] - max(xs) - 30) + max(0.0, min(ys) - 30 - h[1]) + max(0.0, h[1] - max(ys) - 30)))
+        return out
+
+    def start(pc):
+        return [math.atan2(pc[1][1] - pc[0][1], pc[1][0] - pc[0][0]), math.dist(pc[0], pc[1])]
+    log = []
+
+    def solve2(op, cp, slide_o=None, slide_c=None, s_curve=False):
+        """One edge: its outline piece and its counter piece, each built from its corner to its side (one curvature
+        there), each corner sliding along the crossing stroke's piece (its curve carried on) or staying put, solved
+        together for A3's readings through the crossing, near the drawn pieces."""
+        def cur(k):
+            d = pieces[k]
+            return d["cur"] if d["cur"] is not None else (d["drawn"][0], d["drawn"][1], d["drawn"][3], d["drawn"][4])
+        Ro, Rc = (pieces[slide_o]["cur"] if slide_o else None), (pieces[slide_c]["cur"] if slide_c else None)
+        Xo0, Xc0 = cur(op)[0], cur(cp)[0]
+        before = _a3_pair(tuple(reversed(cur(op))), cur(cp))
+
+        def unpack(v):
+            Xo = _bez(Ro, v[0]) if Ro else Xo0
+            Xc = _bez(Rc, v[1]) if Rc else Xc0
+            return built(Xo, v[2], v[3], op), built(Xc, v[4], v[5], cp)
+
+        def resid(v):
+            So, Sc = unpack(v)
+            out = list(_a3_pair(tuple(reversed(So)), Sc))
+            if s_curve:                                       # an S through the crossing: the chord reading's offset is
+                out = out[1:]                                 # its tilt, not a jog (A3); the fitted halves read the jog
+            out.append(0.05 * math.dist(So[0], Xo0) + 0.05 * math.dist(Sc[0], Xc0))
+            return out + penalties(So, op) + penalties(Sc, cp)
+        v0 = [0.0, 0.0] + start(cur(op)) + start(cur(cp))
+        lo = [-0.4 if Ro else -1e-9, -0.4 if Rc else -1e-9, -10, 5, -10, 5]
+        hi = [0.4 if Ro else 1e-9, 0.4 if Rc else 1e-9, 10, 400, 10, 400]
+        sol = None
+        for d0 in ((-0.06, 0.0, 0.06) if Ro else (0.0,)):
+            for d1 in ((-0.06, 0.0, 0.06) if Rc else (0.0,)):
+                r_ = least_squares(resid, [d0, d1] + v0[2:], bounds=(lo, hi), x_scale=[0.02, 0.02, 0.05, 5, 0.05, 5])
+                if sol is None or r_.cost < sol.cost:
+                    sol = r_
+        So, Sc = unpack(sol.x)
+        pieces[op]["cur"], pieces[cp]["cur"] = So, Sc
+        if Ro:
+            pieces[slide_o]["cur"] = _sub_ext(Ro, sol.x[0], 1.0)
+        if Rc:
+            pieces[slide_c]["cur"] = _sub_ext(Rc, sol.x[1], 1.0)
+        after = _a3_pair(tuple(reversed(So)), Sc)
+        log.append(f"{op[:2]}: offset, kink, halves {tuple(round(x, 1) for x in before)} > {tuple(round(x, 1) for x in after)}; "
+                   f"corners {tuple(round(x) for x in Xo0)} > {tuple(round(x) for x in So[0])}, "
+                   f"{tuple(round(x) for x in Xc0)} > {tuple(round(x) for x in Sc[0])}")
+    # the spine's edges: both corners slide along B's pieces (B keeps its curves and so its width)
+    solve2("A1o", "A1c", "B1o", "B2c")
+    solve2("A2o", "A2c", "B2o", "B1c")
+    # B's edges: both corners where the spine's solves put them, both pieces solved
+    solve2("B1o", "B1c", s_curve=True)
+    solve2("B2o", "B2c", s_curve=True)
+    # the counter corner pieces the B solves moved as anchors keep their new corner; the spine solves read again
+    for an, so in (("A1o", "A1c"), ("A2o", "A2c")):
+        o_ = _a3_pair(tuple(reversed(pieces[an]["cur"])), pieces[so]["cur"])
+        log.append(f"{an[:2]} again: {tuple(round(x, 1) for x in o_)}")
+    # write, whole units; each piece in its contour order from its corner (step), the counters' straights dropped
+    r = lambda p: [round(float(p[0])), round(float(p[1]))]   # noqa: E731
+    for key, d in pieces.items():
+        s, P, c, idx = d["cur"], d["P"], d["c"], d["idx"]
+        P[c][:2] = r(s[0])
+        if len(idx) == 4:                                      # a straight then a curve > one cubic
+            P[idx[1]][:2] = r(s[1]); P[idx[2]][:2] = r(s[2])
+            P[idx[0]] = None
+        else:
+            P[idx[0]][:2] = r(s[1]); P[idx[1]][:2] = r(s[2])
+    from ufoLib2.objects import Contour, Point
+    for ci, P in enumerate(cs):
+        c_ = Contour()
+        c_.points = [Point(q[0], q[1], q[2], smooth=q[3]) for q in P if q is not None]
+        g.contours[ci] = c_
+    return "; ".join(log)
+
+
+# The 5. Its bowl met the upright at 85 degrees, nearly level (radius 1285 at the crotch), and the upright ended in a
+# knob: from the outer edge's foot the outline turned 180 degrees in 60 units (two radii of 12.7, 42 to 48 under the
+# foot, then an inflection into the counter's top), the same in every master (A3). The rule (`five_join`):
+#   Branch. The bowl's outer top leaves the upright's inner edge at a point on it (never a flat cut) as every Area
+#   branch does: leaving 40 degrees off the upright (parts.LEAVE's angle, measured from the upright's own lean), its
+#   handle there parts.BRANCH[1] (0.33) of the run to the bowl's top or the largest share under it with no flat place,
+#   its handle at the top solved for one curvature there (parts.BOWL_EXTREME_ONE, as the bowls' branch);
+#   the crotch's height solved for the figures' branch neck, parts.NECK_BRANCH x CAP_STEM / STEM (32 x 86 / 78 = 35.3:
+#   capitals and figures take the lowercase's ratios on their own stem), read at the true narrowest place (the least
+#   distance from the outer curve's first TRUE_T to the counter's top, parts.true_neck).
+#   Heel. The upright's outer edge runs on, straight, to where it meets the counter's top: one corner, rounded as
+#   every cut corner is (normalize.soften_ends: derive.SOFT 7, handles 0.55). The counter's top is one cubic from the
+#   heel to its level top (kept): it leaves the heel at the branch's angle (its two edges start parallel), one share on
+#   both handles of the corner its tangents make, solved for one curvature at the top. The heel's height keeps the foot where it was (its lowest ink on the
+#   knob's lowest, 294). The knob's three curves and its inflection go: three nodes fewer.
+FIVE_JOIN = True
+
+
+def five_join(font, name="five"):
+    import numpy as np
+    import derive as D
+    import ladder as LD
+    import parts as PARTS
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    P = [list(q) for q in _pts(g)[0]]
+    n = len(P)
+    lines = [(i, (i + 1) % n) for i in range(n) if P[i][2] and P[(i + 1) % n][2] == "line"
+             and abs(P[(i + 1) % n][1] - P[i][1]) > 150 and abs(P[(i + 1) % n][0] - P[i][0]) > 10]
+    if len(lines) != 2:
+        return f"{name}: {len(lines)} slanted edges; unchanged"
+    outer = min(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    inner = max(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    # outer edge: top end (flag) > foot end (going down); inner edge: crotch > top end (going up)
+    o_top, o_foot = (outer[0], outer[1]) if P[outer[0]][1] > P[outer[1]][1] else (outer[1], outer[0])
+    i_cr, i_top = (inner[0], inner[1]) if P[inner[0]][1] < P[inner[1]][1] else (inner[1], inner[0])
+    if (o_foot - o_top) % n != 1 or (i_top - i_cr) % n != 1:
+        return f"{name}: the upright's edges run the other way; unchanged"
+    ux = (P[o_top][0] - P[o_foot][0]) / (P[o_top][1] - P[o_foot][1])        # x per unit of height (the lean)
+    xo = lambda y: P[o_foot][0] + ux * (y - P[o_foot][1])                   # noqa: E731
+    xi = lambda y: P[i_cr][0] + ux * (y - P[i_cr][1])                       # noqa: E731
+    up = (ux / math.hypot(ux, 1), 1 / math.hypot(ux, 1))                    # up the upright
+    # the counter's top: the first level extreme after the foot
+    j = o_foot
+    on_after = []
+    while True:
+        j = (j + 1) % n
+        if P[j][2]:
+            on_after.append(j)
+            if P[(j - 1) % n][1] == P[j][1] == P[(j + 1) % n][1] and P[(j - 1) % n][2] is None and P[j][1] > P[o_foot][1] + 30:
+                break
+    tc = on_after[-1]
+    knob = on_after[:-1]                                                    # the knob's nodes (and the inflection)
+    Tc = P[tc][:2]
+    right = (Tc, P[(tc + 1) % n][:2], P[(tc + 2) % n][:2], P[(tc + 3) % n][:2])
+    kT = abs(_k_end(*right, at_end=False))
+    drawn = [P[o_foot][:2]] + [P[(o_foot + m) % n][:2] for m in range(1, (tc - o_foot) % n + 1)]
+    seg_pts = []
+    for a in range(0, len(drawn) - 1, 3):
+        seg_pts.append(_cubic_pts(drawn[a:a + 4], 120))
+    infl = knob[-1]                                                         # the drawn counter top from the inflection
+    top_drawn = _cubic_pts((P[infl][:2], P[(infl + 1) % n][:2], P[(infl + 2) % n][:2], Tc), 200)
+    foot_y = min(q[1] for q in drawn)
+
+    def counter_top(Hy, phi, b):
+        H = (xo(Hy), Hy)
+        P1 = (H[0] + b * math.cos(phi), H[1] + b * math.sin(phi))
+        a = math.sqrt((2 / 3) * abs(P1[1] - Tc[1]) / kT)
+        return (H, P1, (Tc[0] - a, Tc[1]), Tc)
+
+    def soft(H, prev_dir_point, cub):
+        """The heel's corner rounded as soften_ends rounds a corner: SOFT along each side, handles 0.55 in."""
+        r = D.SOFT
+        da = (prev_dir_point[0] - H[0], prev_dir_point[1] - H[1])
+        la = math.hypot(*da)
+        A = (H[0] + da[0] / la * r, H[1] + da[1] / la * r)
+        db = (cub[1][0] - H[0], cub[1][1] - H[1])
+        lb = math.hypot(*db)
+        Bp = (H[0] + db[0] / lb * r, H[1] + db[1] / lb * r)
+        return [A, (A[0] + (H[0] - A[0]) * 0.55, A[1] + (H[1] - A[1]) * 0.55),
+                (Bp[0] + (H[0] - Bp[0]) * 0.55, Bp[1] + (H[1] - Bp[1]) * 0.55), Bp]
+
+    lv0 = math.atan2(PARTS.LEAVE[0], PARTS.LEAVE[1])
+    up0 = (ux / math.hypot(ux, 1), 1 / math.hypot(ux, 1))
+    phi = math.atan2(-up0[0] * math.sin(lv0) + up0[1] * math.cos(lv0), up0[0] * math.cos(lv0) + up0[1] * math.sin(lv0))
+
+    def fit(Hy):
+        """The counter's top leaves the heel as the bowl's outer edge leaves the crotch (the branch's 40 degrees off the
+        upright: the stroke's two edges start parallel) and reaches its level top: one share on both handles of the
+        corner its two tangents make, solved for one curvature at the top with its far side."""
+        H = (xo(Hy), Hy)
+        t = (Tc[1] - H[1]) / math.sin(phi)
+        M = (H[0] + t * math.cos(phi), Tc[1])
+        s = _share_for_k(kT, Tc[0] - M[0], Tc[1] - H[1])
+        s_ = (H, (H[0] + s * (M[0] - H[0]), H[1] + s * (M[1] - H[1])), (Tc[0] + s * (M[0] - Tc[0]), Tc[1]), Tc)
+        p = _cubic_pts(s_, 300)
+        d = np.min(np.hypot(top_drawn[:, None, 0] - p[None, :, 0], top_drawn[:, None, 1] - p[None, :, 1]), axis=1)
+        return s_, float(np.sqrt(np.mean(d ** 2)))
+    # the heel's height: its rounded corner's lowest ink on the foot's old lowest
+    lo_, hi_ = foot_y - 30, foot_y + 10
+    for _ in range(30):
+        Hy = (lo_ + hi_) / 2
+        ct, rms = fit(Hy)
+        sp = soft(ct[0], P[o_top][:2], ct)
+        low = min(float(np.min(_cubic_pts(sp, 40)[:, 1])), float(np.min(_cubic_pts((sp[3],) + ct[1:], 200)[:, 1])))
+        if low < foot_y:
+            lo_ = Hy
+        else:
+            hi_ = Hy
+    Hy = (lo_ + hi_) / 2
+    ct, rms = fit(Hy)
+    sp = soft(ct[0], P[o_top][:2], ct)
+    ct_s = (sp[3],) + tuple(ct[1:])
+    # the branch: crotch on the inner edge, solved for the figures' branch neck
+    To = None
+    k = i_cr
+    seg_in = []
+    while True:                                                             # walking back from the crotch to the bowl's top
+        k = (k - 1) % n
+        if P[k][2]:
+            To = k
+            break
+    Tob = P[To][:2]
+    neck_t = PARTS.NECK_BRANCH * LD.CAP_STEM / LD.STEM
+    lv = math.radians(math.degrees(math.atan2(PARTS.LEAVE[0], PARTS.LEAVE[1])))   # 39.6 degrees off the upright
+    leave = (up[0] * math.cos(lv) + up[1] * math.sin(lv), -up[0] * math.sin(lv) + up[1] * math.cos(lv))
+
+    other = (Tob, P[(To - 1) % n][:2], P[(To - 2) % n][:2], P[(To - 3) % n][:2])
+    kTo = abs(_k_end(*other, at_end=False))
+
+    def branch(yc):
+        Cr = (xi(yc), yc)
+        run = Tob[0] - Cr[0]
+        # the crotch handle: BRANCH[1]'s 0.33 of the run, or the largest share under it that leaves no flat place in the
+        # curve (curvecheck's WAVE; the 5's bowl top is lower and longer than b's, 0.33 left one); the handle at the top
+        # solved for one curvature there (parts.BOWL_EXTREME_ONE)
+        for sh in np.arange(PARTS.BRANCH[1], 0.099, -0.01):
+            h1 = sh * run / leave[0]
+            P1 = (Cr[0] + h1 * leave[0], Cr[1] + h1 * leave[1])
+            a = math.sqrt((2 / 3) * abs(Tob[1] - P1[1]) / kTo)
+            s = (Cr, P1, (Tob[0] - a, Tob[1]), Tob)
+            ks = [abs(_k_at(s, t)) for t in np.linspace(0, 1, 80)]
+            if max((min(max(ks[:i + 1]), max(ks[i:])) - ks[i]) / max(ks) for i in range(len(ks))) < 0.08:
+                break
+        return s
+
+    def neck(yc):
+        s = branch(yc)
+        o = _cubic_pts(s, 300)
+        o = o[: int(300 * PARTS.TRUE_T) + 1]
+        c = np.vstack([_cubic_pts(ct_s, 400), _cubic_pts(sp, 40)])
+        return float(np.min(np.hypot(o[:, None, 0] - c[None, :, 0], o[:, None, 1] - c[None, :, 1])))
+    a_, b_ = Hy + 20, Tob[1] - 10
+    if not (neck(a_) < neck_t < neck(b_)):
+        return f"{name}: the branch neck {neck_t:.1f} out of reach ({neck(a_):.1f} to {neck(b_):.1f}); unchanged"
+    for _ in range(60):
+        m = (a_ + b_) / 2
+        if neck(m) < neck_t:
+            a_ = m
+        else:
+            b_ = m
+    yc = (a_ + b_) / 2
+    br = branch(yc)
+    # write: [.. o_top, A(line), h, h, Bp(curve), h, h, Tc ..] and [.., To, h, h, Cr(curve), (line) i_top ..]
+    r = lambda p: (round(float(p[0])), round(float(p[1])))   # noqa: E731
+    Q = []
+    i = 0
+    old_cr = tuple(P[i_cr][:2])
+    while i < n:
+        q = P[i]
+        if i == o_foot:
+            Q.append([*r(sp[0]), "line", False])
+            Q.append([*r(sp[1]), None, False])
+            Q.append([*r(sp[2]), None, False])
+            Q.append([*r(sp[3]), "curve", False])
+            Q.append([*r(ct_s[1]), None, False])
+            Q.append([*r(ct_s[2]), None, False])
+            i = tc
+            continue
+        if i == (i_cr - 2) % n:
+            Q.append([*r(br[2]), None, False])
+            Q.append([*r(br[1]), None, False])
+            Q.append([*r(br[0]), "curve", False])
+            i += 3
+            continue
+        Q.append(list(q))
+        i += 1
+    from ufoLib2.objects import Contour, Point
+    c_ = Contour()
+    c_.points = [Point(x, y, t, smooth=sm) for x, y, t, sm in Q]
+    g.contours[0] = c_
+    lean = math.degrees(math.atan2(*leave))
+    return (f"{name}: heel ({xo(Hy):.1f}, {Hy:.1f}) one corner rounded at {D.SOFT} (knob's {len(knob)} nodes > 1, counter top rms "
+            f"{rms:.1f} off the drawn); crotch {old_cr} > ({br[0][0]:.1f}, {br[0][1]:.1f}), neck {neck(yc):.1f} "
+            f"(target {neck_t:.1f}), leaving {lean:.1f} degrees from level; points {n} > {len(Q)}")
