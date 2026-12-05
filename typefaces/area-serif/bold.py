@@ -5546,6 +5546,9 @@ def master_ladder(v):
 
 
 EIGHT_ROUNDS, EIGHT_TOL = 3, 1.5     # 0.92 (H-B): the 8's spine set and its waist solved again at most 3 times, to 1.5 units
+NINE_GRAY = 3.5                      # 0.92 (H-B2): % over the figures' median gray the 9 (and the 6) may read at most
+NINE_LEAST = 0.6                     # the spine is lowered for gray no further than this share of its target
+SMALL_FOLLOW = ("two", "six", "eight", "nine")   # 0.92 (H-B2): figures whose small forms follow these rules' moves
 
 
 def fraction_bars_master(font, thin_diag):
@@ -5611,56 +5614,149 @@ def master_constructions(reg, font, v):
             setattr(LD, k, L[k])
         PARTS.NECK_BRANCH = L["NECK"]
         TH.K_STEPS = {"K": (L["CAP_THIN_DIAG"], None), "k": (L["THIN_DIAG"], L["THICK_DIAG"])}
+        engine = {n: glyph_contours(font[n]) for n in SMALL_FOLLOW if n in font}   # the figures before these rules
         # 0.92 (H-B): the 5's upright the master's CAP_HAIR across before its join is solved (figs.five_upright)
         log.append("5: " + keep(["five"], lambda: [FIGS.five_upright(font), FIGS.five_join(font)]))
         FIGS.EIGHT_PAD[0] = True
 
-        def eight():
-            # 0.92 (H-B): the 8's spine at the Regular's share of the capital stem (figs.eight_spine), then the waist
-            # edges solved from its corners; again while the solve leaves it more than EIGHT_TOL off
-            tgt = FIGS.eight_spine_read(reg["eight"])[0] / CAP_STEM * L["CAP_STEM"]
+        def eight_at(P8, tgt):
+            for c_, P in zip(font["eight"].contours, P8):
+                c_.points = [Point(x, y, t, smooth=sm) for x, y, t, sm in P]
             out = []
             for _ in range(EIGHT_ROUNDS):
                 out += [FIGS.eight_spine(font, tgt), FIGS.eight_through(font)]
                 if abs(FIGS.eight_spine_read(font["eight"])[0] - tgt) <= EIGHT_TOL:
                     break
-            return out + [f"spine {FIGS.eight_spine_read(font['eight'])[0]:.1f} (target {tgt:.1f})"]
+            return out
+
+        def eight():
+            # 0.92 (H-B): the 8's spine at the Regular's share of the capital stem (figs.eight_spine), then the waist
+            # edges solved from its corners; again while the solve leaves it more than EIGHT_TOL off. 0.92 (H-B2): the
+            # crossing strokes (a counter's corner to the outer contour, figs.eight_cross) kept at the Regular's over its
+            # figure hairline, x the master's (the Light's spine 113 > 57 left them 19 where the Regular's are 40.5:
+            # a thin fault at 300): the spine's move is bisected back towards the engine's until they are
+            P8 = glyph_contours(font["eight"])
+            now = FIGS.eight_spine_read(font["eight"])[0]
+            tgt = FIGS.eight_spine_read(reg["eight"])[0] / CAP_STEM * L["CAP_STEM"]
+            floor = FIGS.eight_cross(reg["eight"]) / CAP_HAIR * L["CAP_HAIR"]
+            out = eight_at(P8, tgt)
+            note = f"crossing {FIGS.eight_cross(font['eight']):.1f} (floor {floor:.1f})"
+            if FIGS.eight_cross(font["eight"]) < floor:
+                lo, hi = 0.0, 1.0                              # the share of the move made
+                for _ in range(7):
+                    mid = (lo + hi) / 2
+                    eight_at(P8, now + mid * (tgt - now))
+                    if FIGS.eight_cross(font["eight"]) >= floor:
+                        lo = mid
+                    else:
+                        hi = mid
+                out = eight_at(P8, now + lo * (tgt - now))
+                note = (f"crossing {FIGS.eight_cross(font['eight']):.1f} (floor {floor:.1f}): {lo:.2f} of the spine's "
+                        f"move made")
+            return out + [f"spine {FIGS.eight_spine_read(font['eight'])[0]:.1f} (target {tgt:.1f})", note]
         try:
             log.append("8: " + keep(["eight"], eight))
         finally:
             FIGS.EIGHT_PAD[0] = False
 
-        def nine():
+        def turn_six(nine_name, six_name):
+            """The 6 is the 9 turned when it is so in the Regular: the 9's two contours turned onto the 6."""
+            rs, rn = reg[six_name], reg[nine_name]
+            sx = rs.width + 1
+            if six_name in font and rs.width == rn.width and [[(sx - p.x, 712 - p.y) for p in c_.points] for c_ in rn.contours] == \
+                    [[(p.x, p.y) for p in c_.points] for c_ in rs.contours]:
+                w6 = font[six_name].width + 1
+                shift = (font[nine_name].width + 1) - w6
+                for c6, c9 in zip(font[six_name].contours, font[nine_name].contours):
+                    c6.points = [Point(round(w6 + shift - p.x) - shift, round(712 - p.y), p.type, smooth=p.smooth)
+                                 for p in c9.points]
+                return f"{six_name[:3]} the 9 turned"
+            return f"{six_name}: not the 9 turned in the Regular; left"
+
+        def nine_at(cs, tgt):
             g = font["nine"]
-            cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
-            # 0.92 (H-B): the spine at the Regular's share of the capital stem (figs.nine_spine), then the join
-            rcs = [[(p.x, p.y, p.type, p.smooth) for p in c_.points] for c_ in reg["nine"].contours]
-            P0, P1, sl = FIGS.nine_spine(cs[0], cs[1], FIGS.nine_spine_read(*rcs) / CAP_STEM * L["CAP_STEM"])
+            P0, P1, sl = FIGS.nine_spine(cs[0], cs[1], tgt)
             counter = [(x, y, t, False if t == "line" else sm) for x, y, t, sm in P1]   # the side's foot a corner again
             o, c, jl = FIGS.nine_join(P0, counter, hair=L["CAP_HAIR"])
             jl = [sl] + list(jl)
             if any(m.startswith("nine_join: the") and "held" not in m for m in jl):
-                return "; ".join(jl)
+                return None, "; ".join(jl)
             c = [(x, y, t, sm0) for (x, y, t, _s), (_x, _y, _t, sm0) in zip(c, cs[1])]
             for cc, P in zip(g.contours, (o, c)):
                 cc.points = [Point(round(x), round(y), t, smooth=sm) for x, y, t, sm in P]
-            rs, rn = reg["six"], reg["nine"]                   # the 6 is the 9 turned when it is so in the Regular
-            sx = rs.width + 1
-            if "six" in font and rs.width == rn.width and [[(sx - p.x, 712 - p.y) for p in c_.points] for c_ in rn.contours] == \
-                    [[(p.x, p.y) for p in c_.points] for c_ in rs.contours]:
-                w6 = font["six"].width + 1
-                shift = (font["nine"].width + 1) - w6
-                for c6, P in zip(font["six"].contours, (o, c)):
-                    pts6 = [(w6 + shift - x, 712 - y, t, sm) for x, y, t, sm in P]
-                    c6.points = [Point(round(x) - shift, round(y), t, smooth=sm) for x, y, t, sm in pts6]
-                jl.append("6 the 9 turned")
-            return "; ".join(jl)
+            return FIGS.figure_grays(font)["nine"], "; ".join(jl)
+
+        def nine():
+            # 0.92 (H-B): the spine at the Regular's share of the capital stem (figs.nine_spine, through the counter:
+            # NINE_OUTER), then the join. 0.92 (H-B2): lowered (bisected) while the 9 reads more than NINE_GRAY over
+            # the figures' median gray (the Bold at 1.11 of the stem through the counter read +12 %)
+            cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in font["nine"].contours]
+            rcs = [[(p.x, p.y, p.type, p.smooth) for p in c_.points] for c_ in reg["nine"].contours]
+            tgt = FIGS.nine_spine_read(*rcs) / CAP_STEM * L["CAP_STEM"]
+            gr, jl = nine_at(cs, tgt)
+            if gr is None:
+                return jl
+            note = f"gray {gr:+.1f} %"
+            if gr > NINE_GRAY:
+                lo, hi = NINE_LEAST * tgt, tgt
+                for _ in range(8):
+                    mid = (lo + hi) / 2
+                    gm, _jl = nine_at(cs, mid)
+                    if gm is not None and gm <= NINE_GRAY:
+                        lo = mid
+                    else:
+                        hi = mid
+                gr, jl = nine_at(cs, lo)
+                note = f"gray {gr:+.1f} %: spine lowered from {tgt:.1f} to {lo:.1f} ({lo / L['CAP_STEM']:.2f} of the stem)"
+            return "; ".join([jl, note, turn_six("nine", "six")])
         if "nine" in font:
             log.append("9: " + keep(["nine", "six"], nine))
-        # 0.92 (H-B): the 2's diagonal at the Regular's share of the capital stem (figs.two_diagonal, TWO_SHARE), never
-        # under the master's figure hairline (the Light: 0.67 x 60.6 = 40.9 under CAP_HAIR 48.6 read thinner than the
-        # 0's top and left the 2 14 % under the set's gray; at the Regular the two are one step, 58)
-        log.append("2: " + keep(["two"], lambda: FIGS.two_diagonal(font, max(FIGS.TWO_SHARE * L["CAP_STEM"], L["CAP_HAIR"]))))
+
+        # 0.92 (H-B2): the 2's diagonal as the engine carries the Regular's THICK_DIAG into this master, set by gray
+        # (figs.two_by_gray) only where that reads out of the band: raised (the Light: -3.6 %) or lowered. Started
+        # from the master's own THICK_DIAG instead, the Bold's foot slid 46 units to reach what it could of 133
+        def two():
+            now = FIGS.two_read(FIGS._pts(font["two"])[0])
+            return FIGS.two_by_gray(font, now[-1], FIGS.TWO_MOST * L["CAP_STEM"], L["CAP_HAIR"] + FIGS.TWO_FLOOR)
+        if "two" in font:
+            log.append("2: " + keep(["two"], two))
+
+        # 0.92 (H-B2): the small 2 6 8 9 (superior, inferior) follow what these rules did to their figure as they follow
+        # the engine's moves (kin_parts): each point moved by its figure's point's move from the engine's to the
+        # rules' outline, x SUP_SCALE x small_gain (SMALL_E). They had the engine's moves only (the Light small 9's
+        # spine 75 where its figure's is 68; the Bold small 8's 24 where its figure's is 138)
+        def small_follow(base):
+            key = (base, v["stem"], "small")
+            held = _KIN.get(key)
+            # matched in the Regular (the small glyph to its figure, as kin_parts matches them), moved by the rules'
+            # move: the Regular's figure plus (rules' outline - engine's) stands for the master's figure
+            rP = glyph_contours(reg[base])
+            moved = [[(q[0] + b_[0] - a_[0], q[1] + b_[1] - a_[1], q[2], q[3]) for q, a_, b_ in zip(P, A, B_)]
+                     for P, A, B_ in zip(rP, engine[base], glyph_contours(font[base]))]
+            _KIN[key] = (rP, moved)
+            out = []
+            try:
+                for sx in ("superior", "inferior"):
+                    nm = base + sx
+                    if nm not in font or nm not in reg:
+                        continue
+                    new, rep = kin_parts(reg, reg[nm], None, {}, v)
+                    if new is None:
+                        out.append(f"{nm}: not matched; left")
+                        continue
+                    for c_, P, R_ in zip(font[nm].contours, new, reg[nm].contours):
+                        c_.points = [Point(p.x + x - r.x, p.y + y - r.y, p.type, smooth=p.smooth)
+                                     for p, (x, y, _t, _sm), r in zip(c_.points, P, R_.points)]
+                    out.append(nm)
+            finally:
+                if held is None:
+                    _KIN.pop(key, None)
+                else:
+                    _KIN[key] = held
+            return ", ".join(out)
+        for base in SMALL_FOLLOW:
+            if base in engine and glyph_contours(font[base]) != engine[base]:
+                log.append(f"small {base}: " + keep([base + "superior", base + "inferior"], lambda base=base: small_follow(base)))
         log.append("fraction bars: " + fraction_bars_master(font, L["THIN_DIAG"]))
         log.append("K k: " + keep(["K", "k"], lambda: TH.K_k(font)))
         log.append("f: " + keep(["f"], lambda: TH.f_bar(font)))

@@ -1261,7 +1261,8 @@ def normalize(font):
     # 0.90 (C5b): the letters whose curvature C5's ladder moved after their evenings (hair.diagonals, the capitals'
     # thins, the 8's turns): every smooth node at one curvature once more, by the same guarded rule (figs.even_glyph)
     print("figs: last curves", "; ".join(FIGS.even_glyph(font, n_) for n_ in LATE_EVEN if n_ in font))
-    print("figs: 2's diagonal", FIGS.two_diagonal(font, FIGS.TWO_SHARE * _LD.CAP_STEM))   # 0.92 (H-B): CAP_HAIR's share
+    print("figs: 2's diagonal", FIGS.two_by_gray(font, max(getattr(_LD, FIGS.TWO_STEP), _LD.CAP_HAIR + FIGS.TWO_FLOOR),
+                                                 FIGS.TWO_MOST * _LD.CAP_STEM, _LD.CAP_HAIR + FIGS.TWO_FLOOR))   # 0.92 (H-B2): by gray
     # 0.90 (C2): strokes through their joins (K k's arm and leg two straight strokes, f's bar one line through the
     # stem), a's bowl side on the round step once a's evenings have settled (even.side's fallback reads the finished
     # counter), and the curvature spots the ladder left on w v m 8; before spacing, so the derived glyphs follow

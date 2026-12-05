@@ -2310,11 +2310,17 @@ def nine_spine_read(P0, P1):
     return float(np.min(np.hypot(C[:, 0] - ext[0], C[:, 1] - ext[1])))
 
 
-def nine_spine(P0, P1, target):
+# 0.92 (H-B2): the spine is met through the counter alone (NINE_OUTER 0; H-B split it half to the outer side, and the
+# Bold 9 and 6 widened 638 > 683): the 9's advance and its outer shape are the engine's.
+NINE_OUTER = 0.0
+
+
+def nine_spine(P0, P1, target, outer=None):
     """P0 the 9's outer contour, P1 its counter ([x, y, type, smooth] lists): every point on the counter's straight side
-    (its line node's x, and the tail's inner edge on that line) and on the outer right extreme (node and its two upright
-    handles) moves level, half each, until the spine reads `target` (to 0.75 unit, at most 4 rounds). Returns (P0, P1,
-    line)."""
+    (its line node's x, and the tail's inner edge on that line) moves level, and the outer right extreme (node and its
+    two upright handles) takes `outer` of the move (NINE_OUTER), until the spine reads `target` (to 0.75 unit, at most
+    4 rounds). Returns (P0, P1, line)."""
+    outer_share = NINE_OUTER if outer is None else outer
     P0 = [list(q) for q in P0]
     P1 = [list(q) for q in P1]
     xs = next(q[0] for q in P1 if q[2] == "line")
@@ -2325,8 +2331,8 @@ def nine_spine(P0, P1, target):
     for _ in range(4):
         if abs(now - target) < 0.75:
             break
-        d_in = -round((target - now) / 2)
-        d_out = round(target - now) + d_in
+        d_out = round((target - now) * outer_share)
+        d_in = d_out - round(target - now)
         for P, i in side:
             P[i][0] += d_in
         for i in outer:
@@ -2356,6 +2362,30 @@ def eight_spine_read(g):
     return float(d[i, j]), tuple(U[i]), tuple(Lw[j]), ui, li
 
 
+def eight_cross(g):
+    """The 8's crossing strokes at their thinnest: the least distance from a counter's corner to the outer contour."""
+    import numpy as np
+    cs = _pts(g)
+    areas = [abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) for P in cs]
+    oi = int(np.argmax(areas))
+    O = cs[oi]
+    on = [i for i, q in enumerate(O) if q[2]]
+    pts = []
+    for a, b in zip(on, on[1:] + [on[0] + len(O)]):
+        seg = [O[k % len(O)][:2] for k in range(a, b + 1)]
+        pts.append(_cubic_pts(seg, 80) if len(seg) == 4 else np.linspace(seg[0], seg[-1], 20))
+    S = np.vstack(pts)
+    best = None
+    for ci, P in enumerate(cs):
+        if ci == oi:
+            continue
+        for q in P:
+            if q[2] and not q[3]:
+                d = float(np.min(np.hypot(S[:, 0] - q[0], S[:, 1] - q[1])))
+                best = d if best is None else min(best, d)
+    return best
+
+
 def eight_spine(font, target, name="eight"):
     """The 8's two counter corners (and their handles) apart along the nearest points' line by what the spine lacks of
     `target`, half each; eight_through is then run by the caller. Returns a log line."""
@@ -2375,14 +2405,40 @@ def eight_spine(font, target, name="eight"):
     return f"spine {now:.1f} (target {target:.1f}), corners {half:+.1f} each"
 
 
-# 0.92 (H-B): the 2's diagonal at the references' share of the capital stem on the ladder: CAP_HAIR, 58 / 86 = 0.67
-# (Crimson Pro 0.67 at 400, Crimson Text 0.64, Libertinus 0.53; median 0.64; it was 75, 0.87, heavier than every
-# reference), in every master by that share (bold.master_constructions). The stroke's lower edge (from the bowl's right
-# extreme down to the base) moves towards the upper: its foot level along the base's top and its first handle upright,
-# solved so the stroke is `across` at its middle and the taper along it is the drawing's. The extreme and its tangent
-# stay; the second handle (upright) is shortened only where the first handle's line would meet that tangent less than
-# TWO_MEET under it (no handle past the handles' meeting point: pathlint).
-TWO_SHARE = 58 / 86                      # LD.CAP_HAIR / LD.CAP_STEM at the Regular
+# 0.92 (H-B2): a figure's gray, ink over advance, against the median of the ten figures' (the measure the owner's
+# "some look darker" is read on: build/r092/HB/meas/b-table.txt, within 1 % of the rendered gray).
+FIG_NAMES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+
+
+def figure_grays(font):
+    """{figure: % off the figures' median gray (ink area / advance)}."""
+    import statistics
+    from fontTools.pens.areaPen import AreaPen
+    g = {}
+    for n in FIG_NAMES:
+        if n in font and font[n].width:
+            pen = AreaPen(font)
+            font[n].draw(pen)
+            g[n] = abs(pen.value) / font[n].width
+    med = statistics.median(g.values())
+    return {n: (x / med - 1) * 100 for n, x in g.items()}
+
+
+# 0.92 (H-B, H-B2): the 2's diagonal is set by gray, not by the references' share. H-B gave it CAP_HAIR (58, 0.67 of the
+# capital stem, the references' median 0.64): the 2 then read 13 % (300) and 8 % (400) under the figures' median gray
+# where the references' 2 is +1 to +3 (their bowls and bases carry more ink). Now: the Regular's is the ladder's
+# THICK_DIAG (74: -2 %), never under the figure hairline + TWO_FLOOR; a master's is the engine's carrying of it; in
+# each, raised where the 2 would still read more than TWO_GRAY under the median or lighter than the lighter of 3 and 5
+# (the Light: -3.6 %), lowered (not under the floor) where it reads more than TWO_GRAY over it (two_by_gray). The
+# stroke's lower edge (from the bowl's right extreme down to the base) moves towards the upper or away: its foot level
+# along the base's top and its first handle upright, solved so the stroke is `across` at its middle and the taper
+# along it is the drawing's. The extreme and its tangent stay; the second handle (upright) is shortened only where the
+# first handle's line would meet that tangent less than TWO_MEET under it (no handle past the handles' meeting point:
+# pathlint).
+TWO_STEP = "THICK_DIAG"                  # the ladder step (ladder.py; bold.master_ladder in a master)
+TWO_FLOOR = 4                            # never under the figure hairline (CAP_HAIR) + this
+TWO_GRAY = 3.0                           # % under the figures' median gray the 2 may read at most (inside the 4 % band)
+TWO_MOST = 1.25                          # the raise stops at this share of the capital stem
 TWO_READ = (0.30, 0.42)                  # where the diagonal is read across: shares of the cap height
 TWO_MEET = 4                             # the handle lines meet at least this far below the second handle
 
@@ -2411,6 +2467,7 @@ def two_read(P):
 
 def two_diagonal(font, across, name="two"):
     """The 2's diagonal `across` at its middle (above). Returns a log line."""
+    import numpy as np
     from scipy.optimize import least_squares
     if name not in font:
         return f"{name}: none"
@@ -2441,7 +2498,13 @@ def two_diagonal(font, across, name="two"):
 
     def res(v):
         return [x - w for x, w in zip(two_read(moved(v)), want)]
-    sol = least_squares(res, [0.0, 0.0], diff_step=0.05)
+    # the foot goes the way the stroke does (right to thicken it, left to thin it): never the other way, which drew a
+    # long thin wedge along the base (the Light at 0.92 H-B2's first trial: foot -20, handle -45); thickened, the
+    # handle is not lowered either (lowered, the edge leaves the foot flatter and the stroke thins there: the Light
+    # small 2's foot 24 at 300 where the Regular's is 42)
+    grow = across > r0[-1]
+    sol = least_squares(res, [0.5 if grow else -0.5, 0.0], diff_step=0.05,
+                        bounds=([0, 0], [np.inf, np.inf]) if grow else ([-np.inf, -np.inf], [0, np.inf]))
     v = [round(x) for x in sol.x]
     Q = moved(v)
     for p, q in zip(g.contours[0].points, Q):
@@ -2450,6 +2513,48 @@ def two_diagonal(font, across, name="two"):
     return (f"{name}: diagonal {' / '.join(f'{x:.1f}' for x in r0)} > {' / '.join(f'{x:.1f}' for x in r1)} "
             f"(target {across:.1f} at {TWO_READ[-1]}); foot {v[0]:+d}, handle {v[1]:+d}, "
             f"second handle {Q[2][1] - P[2][1]:+d} ({Q[2][1] - meet_y(Q):.0f} above the handles' meeting)")
+
+
+def two_by_gray(font, across, most, least, name="two"):
+    """The 2's diagonal `across` (two_diagonal), raised towards `most` (bisected, 8 rounds) while the 2 reads more than
+    TWO_GRAY under the figures' median gray or lighter than the lighter of 3 and 5, or lowered towards `least` while it
+    reads more than TWO_GRAY over it. Returns a log line."""
+    from ufoLib2.objects import Point
+    if name not in font:
+        return f"{name}: none"
+    P0 = [[(p.x, p.y, p.type, p.smooth) for p in c_.points] for c_ in font[name].contours]
+
+    def put(a):
+        for c_, P in zip(font[name].contours, P0):
+            c_.points = [Point(x, y, t, smooth=sm) for x, y, t, sm in P]
+        line = two_diagonal(font, a, name)
+        g = figure_grays(font)
+        return line, g[name], max(-TWO_GRAY, min(g.get("three", 0), g.get("five", 0)))
+    line, gr, aim = put(across)
+    if gr > TWO_GRAY:                                   # over the band: lowered towards the floor
+        lo, hi = least, across
+        for _ in range(8):
+            mid = (lo + hi) / 2
+            if put(mid)[1] > TWO_GRAY:
+                hi = mid
+            else:
+                lo = mid
+        line, gr, aim = put(lo)
+        return f"{line}; gray {gr:+.1f} % (at most {TWO_GRAY:+.1f}): lowered from {across:.1f} to {lo:.1f}"
+    if gr >= aim:
+        return f"{line}; gray {gr:+.1f} % (aim {aim:+.1f})"
+    lo, hi = across, most
+    if put(hi)[1] < aim:
+        line, gr, aim = put(hi)
+        return f"{line}; gray {gr:+.1f} % (aim {aim:+.1f}): raised to the most, {most:.1f}"
+    for _ in range(8):
+        mid = (lo + hi) / 2
+        if put(mid)[1] >= aim:
+            hi = mid
+        else:
+            lo = mid
+    line, gr, aim = put(hi)
+    return f"{line}; gray {gr:+.1f} % (aim {aim:+.1f}): raised from {across:.1f} to {hi:.1f}"
 
 def five_join(font, name="five"):
     import numpy as np
