@@ -362,6 +362,20 @@ def gp(font, name):
     return glyph_path(font, name)
 
 
+def cent_on_c(font):
+    """0.92 (H-A2): the cent struck again on c once ends T8 has rebuilt c's terminal (letter_signs built it before):
+    the same stroke (STRUCK), the same bearing on the left and the same advance."""
+    if "cent" not in STRUCK or "cent" not in font or "c" not in font:
+        return "cent: not struck"
+    base, strokes = STRUCK["cent"]
+    p = union(gp(font, base), *strokes)
+    ob, pb = bounds(gp(font, "cent")), bounds(p)
+    w0 = font["cent"].width
+    put(font, "cent", p, 0, lsb=ob[0], rsb=w0 - ob[0] - (pb[2] - pb[0]))
+    soft_ends(font, skip={g.name for g in font} - {"cent"})       # the stroke's ends on radius 7 again
+    return f"cent: struck again on T8's c (advance {w0} > {font['cent'].width})"
+
+
 # ---------------------------------------------------------------- measurements on Area's finished letters
 
 class M:

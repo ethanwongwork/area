@@ -273,11 +273,38 @@ def valley(ks):
     return best
 
 
-def report(name, contours, yr):
+# 0.92 (H-A2, scoped): a ball terminal rebuilt by ends T8 (recorded in the glyph's lib) is one drawn unit: its
+# thickness falls into the neck and grows round the ball, so its outside turns once on the ball's flank ((2) to (3),
+# S5's one inflection) and a tail's curvature falls into the neck and rises round the ball. Only inside the recorded
+# span (0) to (6), and the valley only up to T8_VALLEY; nothing else is loosened.
+T8_LIB = "com.areaserif.ballTerminal"
+T8_VALLEY = 0.75
+
+
+def _t8_spans(recs, contours):
+    """[(contour, flank curve (i0, i3), span set)] from the T8 records [(ci, i1, step, kind)]."""
+    out = []
+    for ci, i1, st, *_k in recs or []:
+        if ci >= len(contours):
+            continue
+        n = len(contours[ci])
+        flank = tuple(sorted(((i1 + 3 * st) % n, (i1 + 6 * st) % n)))
+        out.append((ci, flank, {(i1 + st * k) % n for k in range(-3, 16)}))
+    return out
+
+
+def report(name, contours, yr, t8=None):
     N, Cv, E, V = [], [], [], []
-    for P in contours:
+    spans = _t8_spans(t8, contours)
+    t8_flank, t8_span = set(), set()
+    for ci, P in enumerate(contours):
         N += nodes(P, yr)
-        Cv += curves(P, yr)
+        cv_ = curves(P, yr)
+        Cv += cv_
+        for ci_, fl_, sp_ in spans:
+            if ci_ == ci:
+                t8_flank.add(fl_)
+                t8_span |= sp_
         E += eases(P, yr)
         if name in TAILS:
             # a tail is judged on each side of its lowest point: from there to the stem and from there to the ball
@@ -299,10 +326,10 @@ def report(name, contours, yr):
     for i0, i3, L, waves, infl, flat in Cv:
         if waves:
             bad.append(f"{name} curve {i0}-{i3}: a flat place inside it (the curvature falls and rises again)")
-        if infl:
+        if infl and not (infl == 1 and tuple(sorted((i0, i3))) in t8_flank):
             bad.append(f"{name} curve {i0}-{i3}: {infl} inflection(s) inside it")
     for i0, i3, v in V:
-        if v > VALLEY:
+        if v > VALLEY and not (v <= T8_VALLEY and i0 in t8_span and i3 in t8_span):
             bad.append(f"{name} tail {i0}-{i3}: the curvature falls {v:.0%} and rises again (limit {VALLEY:.0%}): a flat place")
     worst = max([r for *_x, r, f_, k in N if k == "CC" and r is not None and not f_] or [1.0])
     return bad, worst, N, Cv, E, V
@@ -399,7 +426,7 @@ def main(path=UFO, hooks_only=False):
             if "." not in name:
                 fails.append(f"{name}: missing")
             continue
-        bad, worst, N, Cv, E, V = report(name, glyph_points(font, name), yr)
+        bad, worst, N, Cv, E, V = report(name, glyph_points(font, name), yr, t8=font[name].lib.get(T8_LIB))
         print(f"{name:8s} worst curvature ratio at a smooth node {worst:5.2f}; straight-to-curve "
               f"{max([e for *_x, e in E] or [0]):.2f}; tail valley {max([v for *_x, v in V] or [0]):.0%}; "
               f"{len(N)} nodes, {len(Cv)} curves; {'ok' if not bad else str(len(bad)) + ' faults'}")
