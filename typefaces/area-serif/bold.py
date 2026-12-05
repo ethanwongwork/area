@@ -5545,6 +5545,38 @@ def master_ladder(v):
                 TIP=LD.TIP * tip_of(vv), NECK=LD.NECK * v["neck"])
 
 
+EIGHT_ROUNDS, EIGHT_TOL = 3, 1.5     # 0.92 (H-B): the 8's spine set and its waist solved again at most 3 times, to 1.5 units
+
+
+def fraction_bars_master(font, thin_diag):
+    """0.92 (H-B): the fraction slash family (the fraction slash, % and ‰'s bars, every ready-made fraction's bar) the
+    master's thin diagonal across itself, as charset.FRACTION_BAR is the Regular's (ladder THIN_DIAG): each level cut
+    keeps its middle, its level width the across over the bar's own slope. The engine carried it by the sign law
+    (89 across at the Bold, 0.60 of the stem; the thin diagonal is 61). Returns a log line."""
+    import charset as CS
+    names = ["fraction", "percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
+                                                      and any(c.baseGlyph.endswith("inferior") for c in g.components)]
+    done = []
+    for name in names:
+        if name not in font:
+            continue
+        for c in font[name].contours:
+            cut = CS._level_cut(c)
+            if not cut:
+                continue
+            lo, hi = cut
+            run = ((hi[0] + hi[1]) - (lo[0] + lo[1])) / 2 / max(hi[2] - lo[2], 1)
+            wh = round(thin_diag * math.hypot(1, run))
+            if max(abs(lo[1] - lo[0] - wh), abs(hi[1] - hi[0] - wh)) < 0.75:
+                continue
+            for p in c.points:                                 # each point with its nearest corner (a rounded
+                l, r, _ = lo if abs(p.y - lo[2]) < abs(p.y - hi[2]) else hi   # corner's points ride with it)
+                left = round((l + r) / 2 - wh / 2)
+                p.x = round(p.x + (left - l if abs(p.x - l) <= abs(p.x - r) else left + wh - r))
+            done.append(f"{name} {lo[1] - lo[0]:.1f} > {wh}")
+    return f"{len(done)} at {thin_diag:.1f} across ({', '.join(done)})"
+
+
 def master_constructions(reg, font, v):
     """Returns ([log lines], [names changed])."""
     import figs as FIGS
@@ -5579,18 +5611,34 @@ def master_constructions(reg, font, v):
             setattr(LD, k, L[k])
         PARTS.NECK_BRANCH = L["NECK"]
         TH.K_STEPS = {"K": (L["CAP_THIN_DIAG"], None), "k": (L["THIN_DIAG"], L["THICK_DIAG"])}
-        log.append("5: " + keep(["five"], lambda: FIGS.five_join(font)))
+        # 0.92 (H-B): the 5's upright the master's CAP_HAIR across before its join is solved (figs.five_upright)
+        log.append("5: " + keep(["five"], lambda: [FIGS.five_upright(font), FIGS.five_join(font)]))
         FIGS.EIGHT_PAD[0] = True
+
+        def eight():
+            # 0.92 (H-B): the 8's spine at the Regular's share of the capital stem (figs.eight_spine), then the waist
+            # edges solved from its corners; again while the solve leaves it more than EIGHT_TOL off
+            tgt = FIGS.eight_spine_read(reg["eight"])[0] / CAP_STEM * L["CAP_STEM"]
+            out = []
+            for _ in range(EIGHT_ROUNDS):
+                out += [FIGS.eight_spine(font, tgt), FIGS.eight_through(font)]
+                if abs(FIGS.eight_spine_read(font["eight"])[0] - tgt) <= EIGHT_TOL:
+                    break
+            return out + [f"spine {FIGS.eight_spine_read(font['eight'])[0]:.1f} (target {tgt:.1f})"]
         try:
-            log.append("8: " + keep(["eight"], lambda: FIGS.eight_through(font)))
+            log.append("8: " + keep(["eight"], eight))
         finally:
             FIGS.EIGHT_PAD[0] = False
 
         def nine():
             g = font["nine"]
             cs = [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in g.contours]
-            counter = [(x, y, t, False if t == "line" else sm) for x, y, t, sm in cs[1]]   # the side's foot a corner again
-            o, c, jl = FIGS.nine_join(cs[0], counter, hair=L["CAP_HAIR"])
+            # 0.92 (H-B): the spine at the Regular's share of the capital stem (figs.nine_spine), then the join
+            rcs = [[(p.x, p.y, p.type, p.smooth) for p in c_.points] for c_ in reg["nine"].contours]
+            P0, P1, sl = FIGS.nine_spine(cs[0], cs[1], FIGS.nine_spine_read(*rcs) / CAP_STEM * L["CAP_STEM"])
+            counter = [(x, y, t, False if t == "line" else sm) for x, y, t, sm in P1]   # the side's foot a corner again
+            o, c, jl = FIGS.nine_join(P0, counter, hair=L["CAP_HAIR"])
+            jl = [sl] + list(jl)
             if any(m.startswith("nine_join: the") and "held" not in m for m in jl):
                 return "; ".join(jl)
             c = [(x, y, t, sm0) for (x, y, t, _s), (_x, _y, _t, sm0) in zip(c, cs[1])]
@@ -5609,6 +5657,11 @@ def master_constructions(reg, font, v):
             return "; ".join(jl)
         if "nine" in font:
             log.append("9: " + keep(["nine", "six"], nine))
+        # 0.92 (H-B): the 2's diagonal at the Regular's share of the capital stem (figs.two_diagonal, TWO_SHARE), never
+        # under the master's figure hairline (the Light: 0.67 x 60.6 = 40.9 under CAP_HAIR 48.6 read thinner than the
+        # 0's top and left the 2 14 % under the set's gray; at the Regular the two are one step, 58)
+        log.append("2: " + keep(["two"], lambda: FIGS.two_diagonal(font, max(FIGS.TWO_SHARE * L["CAP_STEM"], L["CAP_HAIR"]))))
+        log.append("fraction bars: " + fraction_bars_master(font, L["THIN_DIAG"]))
         log.append("K k: " + keep(["K", "k"], lambda: TH.K_k(font)))
         log.append("f: " + keep(["f"], lambda: TH.f_bar(font)))
         log.append("waists: " + keep(["B", "three"], lambda: TH.waists(font)))

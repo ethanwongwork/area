@@ -69,12 +69,12 @@ a loose literal; a value between two steps is a taper or a junction). Masters ca
 |---|---|---|---|
 | Tip | `TIP` | 37 | every serif's end, the ampersand's tail cut |
 | Small-figure hairline | `SMALL_HAIR` | 36 | ⁰..⁹ ₀..₉ and the fractions' level strokes (its own step, 0.55 of 66); % ‰ zeros, © ® ℗ (ring top and letters), ™ ℠ |
-| Thin diagonal | `THIN_DIAG` | 48 | v w x y, k's arm; the small figures' thin diagonals |
+| Thin diagonal | `THIN_DIAG` | 48 | v w x y, k's arm; the small figures' thin diagonals; the fraction slash family across itself (⁄, every ready-made fraction's bar, % ‰'s bars; 0.92 H-B: 64 read dark) |
 | Lowercase hairline | `HAIR` | 53 | o's top; the @'s ring top and bottom, its a's thins |
-| Capital / figure hairline | `CAP_HAIR` | 58 | O's top, the capitals' arms and thin diagonals, B P R's closing strokes, the figures' (zero's top), Ə's bar, 4's crossbar, currency bars, the arrows' taper at its join, the key signs' levels, °'s top |
+| Capital / figure hairline | `CAP_HAIR` | 58 | O's top, the capitals' arms and thin diagonals, B P R's closing strokes, the figures' (zero's top; the 5's upright and the 2's diagonal since 0.92), Ə's bar, 4's crossbar, currency bars, the arrows' taper at its join, the key signs' levels, °'s top |
 | Lowercase bar | `BAR` | 59 | t f's bar, H's and A's crossbars, z's arms |
 | Branch neck | `NECK` | 39 | a branch's true neck (`parts.NECK_BRANCH`); the run-in 66 (its 54 / 32 share) |
-| Sign stroke | `SIGN` | 64 | maths operators (the minus), dashes, slashes and bars, # , the arrows' free ends and ↔ ↕ shafts, the key signs' uprights, ¶'s stems, °'s sides, every struck letter's bar and slash, the fraction slash family across itself (60 tried: heavy at 48 px) |
+| Sign stroke | `SIGN` | 64 | maths operators (the minus), dashes, slashes and bars, # , the arrows' free ends and ↔ ↕ shafts, the key signs' uprights, ¶'s stems, °'s sides, every struck letter's bar and slash (the fraction slash family moved to the thin diagonal in 0.92) |
 | Small-figure stem | `SMALL_STEM` | 66 | small figures' stems; % ‰ zeros' sides; the letters in © ® ℗; ™ ℠ |
 | Small-figure round | `SMALL_ROUND` | 71 | the small figures' round sides (66 x 92 / 86; a family's step, read by the census) |
 | Thick diagonal / figure flat | `THICK_DIAG` | 74 | v w x y's thick; the @'s a's stem (figures' flats 73) |

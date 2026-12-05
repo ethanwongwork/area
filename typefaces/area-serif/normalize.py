@@ -1243,6 +1243,7 @@ def normalize(font):
     print("figs: 1's flag", FIGS_.one_flag(font))         # 0.86 (pass C, fixlist 6.11): level from the tip, one curvature
     print("figs: feet", FIGS_.fig_feet(font))             # 0.86 (pass C, fixlist 3.7): the 1's and 4's foot on the stem
     print("figs: 8's waist", FIGS_.eight_through(font))   # 0.90 (C1): each waist edge one curve through the crossing
+    print("figs: 5's upright", FIGS_.five_upright(font))  # 0.92 (H-B): the upright the figures' hairline across, then
     print("figs: 5's join", FIGS_.five_join(font))        # 0.90 (C1): the bowl a branch off the upright, the heel one corner
     # hair.spines (0.84, pass 2, strokes 3): withdrawn. Handle lengths and node moves alone gave S one swell at 93.4
     # but broke the curvature at the bowls' counter extremes (14.9 at (457, 159), 4.1 at (147, 570)); holding those,
@@ -1260,6 +1261,7 @@ def normalize(font):
     # 0.90 (C5b): the letters whose curvature C5's ladder moved after their evenings (hair.diagonals, the capitals'
     # thins, the 8's turns): every smooth node at one curvature once more, by the same guarded rule (figs.even_glyph)
     print("figs: last curves", "; ".join(FIGS.even_glyph(font, n_) for n_ in LATE_EVEN if n_ in font))
+    print("figs: 2's diagonal", FIGS.two_diagonal(font, FIGS.TWO_SHARE * _LD.CAP_STEM))   # 0.92 (H-B): CAP_HAIR's share
     # 0.90 (C2): strokes through their joins (K k's arm and leg two straight strokes, f's bar one line through the
     # stem), a's bowl side on the round step once a's evenings have settled (even.side's fallback reads the finished
     # counter), and the curvature spots the ladder left on w v m 8; before spacing, so the derived glyphs follow

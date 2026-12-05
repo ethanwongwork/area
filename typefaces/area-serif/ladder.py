@@ -16,7 +16,8 @@ from the hairline to the stem; the thicks unchanged. 0.89's values in OLD.
 - TIP 37: every serif's end (derive.TARGET_TIP; joins.TIP, END_MIN: no cut end thinner), 30 x 1.233.
 - SMALL_HAIR 36: the small figures' hairline (S1), 0.55 of their stem; its own step, no longer the figures' share
   (charset.SMALL_HAIR_SHARE).
-- THIN_DIAG 48: v w x y k's thin diagonal (balance.THIN_LOW), 39 x 1.233.
+- THIN_DIAG 48: v w x y k's thin diagonal (balance.THIN_LOW), 39 x 1.233. 0.92 (H-B): also the fraction slash family across
+  itself (charset.FRACTION_BAR; the sign stroke until 0.91).
 - HAIR 53: the lowercase hairline, o's top (0.68 of the stem).
 - CAP_HAIR 58: the capitals' and the figures' hairline, the capitals' arms and thin diagonals (balance.CAP_ARM,
   THIN_CAP_DIAG), the currency bars, 47 x 1.233.

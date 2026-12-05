@@ -2249,6 +2249,208 @@ def eight_through(font, name="eight"):
 FIVE_JOIN = True
 
 
+# 0.92 (H-B, the owner: "the 5 looks a bit thin on the left side"): the 5's upright, from under the flag to the crotch,
+# is the figures' hairline across itself (ladder CAP_HAIR) in every master. It read 37 / 32 / 47 at 400 / 300 / 800
+# (0.64 of the hairline, the thinnest stroke of the set but the 3's waist); every reference makes it at least its
+# hairline (Crimson Pro 1.1, Crimson Text 1.0, Libertinus 1.37 of it; build/r092/G2/findings.txt A3). The inner edge
+# moves level (the outer edge, the flag and the heel stay), so the bowl's crotch and heel are solved afresh by
+# five_join, which runs after it (the Regular, and each master at its own CAP_HAIR in bold.master_constructions).
+def five_upright(font, name="five"):
+    """The 5's upright CAP_HAIR across (above). Returns a log line."""
+    import ladder as LD
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    P = [list(q) for q in _pts(g)[0]]
+    n = len(P)
+    lines = [(i, (i + 1) % n) for i in range(n) if P[i][2] and P[(i + 1) % n][2] == "line"
+             and abs(P[(i + 1) % n][1] - P[i][1]) > 150 and abs(P[(i + 1) % n][0] - P[i][0]) > 10]
+    if len(lines) != 2:
+        return f"{name}: {len(lines)} slanted edges; unchanged"
+    outer = min(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    inner = max(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    (ax, ay), (bx, by) = sorted((P[outer[0]][:2], P[outer[1]][:2]), key=lambda q: q[1])
+    ux = (bx - ax) / (by - ay)                                              # the outer edge's lean, x per unit up
+    lo_, hi_ = sorted((P[inner[0]][:2], P[inner[1]][:2]), key=lambda q: q[1])
+    ym = (lo_[1] + hi_[1]) / 2
+    xi = lo_[0] + (hi_[0] - lo_[0]) * (ym - lo_[1]) / (hi_[1] - lo_[1])
+    across = (xi - (ax + ux * (ym - ay))) / math.hypot(1, ux)
+    dx = round((LD.CAP_HAIR - across) * math.hypot(1, ux))
+    if dx == 0:
+        return f"{name}: upright {across:.1f} across (CAP_HAIR {LD.CAP_HAIR:.1f}); unchanged"
+    for i in inner:
+        g.contours[0].points[i].x += dx
+    return f"{name}: upright {across:.1f} > {across + dx / math.hypot(1, ux):.1f} across (CAP_HAIR {LD.CAP_HAIR:.1f}), inner edge {dx:+d}"
+
+
+# 0.92 (H-B, the owner: "some of the characters look thicker/darker than other characters"): the 6's and 9's spine (the
+# 9's right side at its outer extreme, the 6's left: the 9 turned) and the 8's spine (the least distance between its two
+# counters) hold one share of the capital stem in every master, the Regular's as drawn (9: the least distance from the
+# outer extreme's node to the counter, 96 / 86 = 1.12, 1.13 by rays; 8: 81 / 86 = 0.94). The engine left both near constant
+# in units, so they thinned as the weight rose: 9 1.70 / 1.13 / 0.53, 8 1.44 / 0.95 / 0.57 of the stem at 300 / 400 /
+# 800, where Crimson Pro holds 1.10 / 1.08 / 1.02 and 0.92 / 0.94 / 0.92 (G2 A1, A2). The forms are held: the 9's
+# counter side (and the tail's inner edge, the same straight) and its outer extreme (with its two upright handles) move
+# level, half each, so the counter and the advance share the change; the 8's two counter corners move apart along
+# the line between the counters' nearest points, and eight_through solves the waist edges from them.
+def _contour_samples(P):
+    import numpy as np
+    on = [i for i, q in enumerate(P) if q[2]]
+    out = []
+    for a, b in zip(on, on[1:] + [on[0] + len(P)]):
+        seg = [P[k % len(P)][:2] for k in range(a, b + 1)]
+        out.append(_cubic_pts(seg, 80) if len(seg) == 4 else np.linspace(seg[0], seg[-1], 20))
+    return np.vstack(out)
+
+
+def nine_spine_read(P0, P1):
+    """The 9's spine in units: the least distance from the outer contour's right extreme (its node) to the counter."""
+    import numpy as np
+    ext = max((q for q in P0 if q[2]), key=lambda q: q[0])
+    C = _contour_samples(P1)
+    return float(np.min(np.hypot(C[:, 0] - ext[0], C[:, 1] - ext[1])))
+
+
+def nine_spine(P0, P1, target):
+    """P0 the 9's outer contour, P1 its counter ([x, y, type, smooth] lists): every point on the counter's straight side
+    (its line node's x, and the tail's inner edge on that line) and on the outer right extreme (node and its two upright
+    handles) moves level, half each, until the spine reads `target` (to 0.75 unit, at most 4 rounds). Returns (P0, P1,
+    line)."""
+    P0 = [list(q) for q in P0]
+    P1 = [list(q) for q in P1]
+    xs = next(q[0] for q in P1 if q[2] == "line")
+    xo = max(q[0] for q in P0)
+    side = [(P, i) for P in (P0, P1) for i, q in enumerate(P) if q[0] == xs]
+    outer = [i for i, q in enumerate(P0) if q[0] == xo]
+    now0 = now = nine_spine_read(P0, P1)
+    for _ in range(4):
+        if abs(now - target) < 0.75:
+            break
+        d_in = -round((target - now) / 2)
+        d_out = round(target - now) + d_in
+        for P, i in side:
+            P[i][0] += d_in
+        for i in outer:
+            P0[i][0] += d_out
+        now = nine_spine_read(P0, P1)
+    return P0, P1, f"spine {now0:.1f} > {now:.1f} (target {target:.1f})"
+
+
+def eight_spine_read(g):
+    """The 8's spine: the least distance between its two counters, and the nearest points ((x, y) upper, lower)."""
+    import numpy as np
+    cs = _pts(g)
+    areas = [abs(sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))) for P in cs]
+    oi = int(np.argmax(areas))
+    ui, li = sorted([i for i in range(len(cs)) if i != oi], key=lambda i: -max(q[1] for q in cs[i]))
+
+    def samples(P):
+        on = [i for i, q in enumerate(P) if q[2]]
+        out = []
+        for a, b in zip(on, on[1:] + [on[0] + len(P)]):
+            seg = [P[k % len(P)][:2] for k in range(a, b + 1)]
+            out.append(_cubic_pts(seg, 80) if len(seg) == 4 else np.linspace(seg[0], seg[-1], 20))
+        return np.vstack(out)
+    U, Lw = samples(cs[ui]), samples(cs[li])
+    d = np.hypot(U[:, None, 0] - Lw[None, :, 0], U[:, None, 1] - Lw[None, :, 1])
+    i, j = np.unravel_index(int(np.argmin(d)), d.shape)
+    return float(d[i, j]), tuple(U[i]), tuple(Lw[j]), ui, li
+
+
+def eight_spine(font, target, name="eight"):
+    """The 8's two counter corners (and their handles) apart along the nearest points' line by what the spine lacks of
+    `target`, half each; eight_through is then run by the caller. Returns a log line."""
+    g = font[name]
+    now, pu, pl, ui, li = eight_spine_read(g)
+    L = math.dist(pu, pl)
+    nx, ny = (pu[0] - pl[0]) / L, (pu[1] - pl[1]) / L
+    half = (target - now) / 2
+    for ci, s in ((ui, 1), (li, -1)):
+        pts = g.contours[ci].points
+        m = len(pts)
+        for k, p in enumerate(pts):
+            if p.type and not p.smooth:                         # the counter's one corner and its two handles
+                for j in (k - 1, k, (k + 1) % m):
+                    pts[j].x = round(pts[j].x + s * half * nx)
+                    pts[j].y = round(pts[j].y + s * half * ny)
+    return f"spine {now:.1f} (target {target:.1f}), corners {half:+.1f} each"
+
+
+# 0.92 (H-B): the 2's diagonal at the references' share of the capital stem on the ladder: CAP_HAIR, 58 / 86 = 0.67
+# (Crimson Pro 0.67 at 400, Crimson Text 0.64, Libertinus 0.53; median 0.64; it was 75, 0.87, heavier than every
+# reference), in every master by that share (bold.master_constructions). The stroke's lower edge (from the bowl's right
+# extreme down to the base) moves towards the upper: its foot level along the base's top and its first handle upright,
+# solved so the stroke is `across` at its middle and the taper along it is the drawing's. The extreme and its tangent
+# stay; the second handle (upright) is shortened only where the first handle's line would meet that tangent less than
+# TWO_MEET under it (no handle past the handles' meeting point: pathlint).
+TWO_SHARE = 58 / 86                      # LD.CAP_HAIR / LD.CAP_STEM at the Regular
+TWO_READ = (0.30, 0.42)                  # where the diagonal is read across: shares of the cap height
+TWO_MEET = 4                             # the handle lines meet at least this far below the second handle
+
+
+def two_read(P):
+    """The 2's diagonal across at TWO_READ's heights: the upper edge's point there to the lower edge (least distance).
+    P the 2's contour; the lower edge is the curve from the base's top corner (the first node) up to the bowl's right
+    extreme, the upper the curve from the bowl's inner extreme down to the base's left end."""
+    import numpy as np
+    on = [i for i, q in enumerate(P) if q[2]]
+    a = 0
+    b = next(i for i in on if i > a and P[i - 1][2] is None)            # the lower edge's end (the right extreme)
+    lower = _cubic_pts([P[k][:2] for k in range(a, b + 1)], 400) if b - a == 3 else None
+    up_end = min((i for i in on if i > b + 3 and P[i][1] < 120 and P[i][0] < 120), default=None)   # the base's left end
+    if lower is None or up_end is None:
+        return None
+    s_up = [P[k][:2] for k in range(up_end - 3, up_end + 1)]
+    upper = _cubic_pts(s_up, 400)
+    out = []
+    for f in TWO_READ:
+        y = f * 712
+        k = int(np.argmin(np.abs(upper[:, 1] - y)))
+        out.append(float(np.min(np.hypot(lower[:, 0] - upper[k, 0], lower[:, 1] - upper[k, 1]))))
+    return out
+
+
+def two_diagonal(font, across, name="two"):
+    """The 2's diagonal `across` at its middle (above). Returns a log line."""
+    from scipy.optimize import least_squares
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    P = [list(q) for q in _pts(g)[0]]
+    if not (P[0][2] == "line" and P[1][2] is None and P[2][2] is None and P[3][2] == "curve" and P[-1][2] == "line"
+            and P[-1][0] == P[0][0] and P[0][1] - 3 <= P[-1][1] <= P[0][1]):
+        return f"{name}: the diagonal's foot not read; unchanged"
+    r0 = two_read(P)
+    if r0 is None:
+        return f"{name}: the diagonal not read; unchanged"
+    want = [across + (x - r0[-1]) for x in r0]                       # the drawing's taper, its middle at `across`
+    corner = [len(P) - 1]                                            # the base's top corner under the foot
+
+    def moved(v):
+        Q = [list(q) for q in P]
+        Q[0][0] = P[0][0] + v[0]
+        for i in corner:
+            Q[i][0] = P[i][0] + v[0]
+        Q[1][1] = P[1][1] + v[1]
+        Q[2][1] = max(P[2][1], math.ceil(meet_y(Q) + TWO_MEET))         # the second handle shortened only
+        return Q
+
+    def meet_y(Q):
+        """Where the first handle's line meets the extreme's upright tangent."""
+        (x0, y0), (x1, y1), x3 = Q[0][:2], Q[1][:2], Q[3][0]
+        return y0 + (x3 - x0) * (y1 - y0) / (x1 - x0)
+
+    def res(v):
+        return [x - w for x, w in zip(two_read(moved(v)), want)]
+    sol = least_squares(res, [0.0, 0.0], diff_step=0.05)
+    v = [round(x) for x in sol.x]
+    Q = moved(v)
+    for p, q in zip(g.contours[0].points, Q):
+        p.x, p.y = q[0], q[1]
+    r1 = two_read(Q)
+    return (f"{name}: diagonal {' / '.join(f'{x:.1f}' for x in r0)} > {' / '.join(f'{x:.1f}' for x in r1)} "
+            f"(target {across:.1f} at {TWO_READ[-1]}); foot {v[0]:+d}, handle {v[1]:+d}, "
+            f"second handle {Q[2][1] - P[2][1]:+d} ({Q[2][1] - meet_y(Q):.0f} above the handles' meeting)")
+
 def five_join(font, name="five"):
     import numpy as np
     import derive as D
