@@ -21,6 +21,7 @@ Proportions of new and rebuilt parts are measured on Georgia Pro and Serrif (`do
 here is Area's own: its letters' points, or geometry written below."""
 import itertools
 import math
+import re
 
 import pathops
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -360,6 +361,20 @@ def _scan(path, v, ax):
 
 def gp(font, name):
     return glyph_path(font, name)
+
+
+def cent_on_c(font):
+    """0.92 (H-A2): the cent struck again on c once ends T8 has rebuilt c's terminal (letter_signs built it before):
+    the same stroke (STRUCK), the same bearing on the left and the same advance."""
+    if "cent" not in STRUCK or "cent" not in font or "c" not in font:
+        return "cent: not struck"
+    base, strokes = STRUCK["cent"]
+    p = union(gp(font, base), *strokes)
+    ob, pb = bounds(gp(font, "cent")), bounds(p)
+    w0 = font["cent"].width
+    put(font, "cent", p, 0, lsb=ob[0], rsb=w0 - ob[0] - (pb[2] - pb[0]))
+    soft_ends(font, skip={g.name for g in font} - {"cent"})       # the stroke's ends on radius 7 again
+    return f"cent: struck again on T8's c (advance {w0} > {font['cent'].width})"
 
 
 # ---------------------------------------------------------------- measurements on Area's finished letters
@@ -2827,8 +2842,14 @@ FRACTION_BAR = round(56 * SUP_STEM_FIG / 62)   # 0.84 pass 5: in proportion to t
 # ready-made fraction's bar, % and ‰'s bars) takes the sign stroke across itself (it read 52.9 across at 65 level): the
 # level width that gives LD.SIGN across at the fraction slash's slope (508 run over 712 rise; the fractions' bars lean
 # within 0.3 degrees of it), so ½ and a built 1⁄2 carry one bar
+# 0.92 (H-B, the owner: "the fraction line looks really dark/thick"): the family takes the thin diagonal across itself
+# (LD.THIN_DIAG 48, 0.73 of the small figures' stem; it was the sign stroke, 64, 0.97 of it, and 45 % of the half's
+# ink). The references' bar is 0.61 to 0.62 of their small figures' stem (Crimson Pro, Crimson Text, Libertinus) and
+# their made fractions 0.76 to 0.86 as dark as their figures; Area's half read 0.98 (build/r092/G2 A8). The slash, the
+# division slash, the hyphen and the dashes keep the sign stroke. The masters carry it by the thin diagonal's law
+# (bold.fraction_bars_master).
 FRACTION_RUN = 508 / 712
-FRACTION_BAR = round(LD.SIGN * math.hypot(1, FRACTION_RUN))
+FRACTION_BAR = round(LD.THIN_DIAG * math.hypot(1, FRACTION_RUN))
 
 
 def _level_cut(c):
@@ -2942,14 +2963,7 @@ def plain_strokes(font, m):
             del font["_notequal_slash"]
             REBUILT.discard("_notequal_slash")
             done.append("notequal")
-    lo, hi = _level_cut(font["fraction"].contours[0])    # the fraction bar keeps its own lighter weight, one
-    bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2    # width (FRACTION_BAR) here and in every ready-made fraction
-    # 0.86 (pass D, fixlist 4.9): each cut's left corner rounded and the right one FRACTION_BAR from it, as the
-    # fractions' bars below are placed (put's rounding of the two half-unit corners, 35.5 either side of a whole
-    # centre, gave the slash 70 level, 57.0 across, beside the fractions' 71, 57.8)
-    bl, tl = round(bc - FRACTION_BAR / 2), round(tc - FRACTION_BAR / 2)
-    put(font, "fraction", shape([(bl, lo[2]), (bl + FRACTION_BAR, lo[2]),
-                                 (tl + FRACTION_BAR, hi[2]), (tl, hi[2])]), font["fraction"].width)
+    done += fraction_bars(font, slash_only=True)
     if "divisionslash" in font:                          # 0.86 (pass D, fixlist 4.8): ∕ is the slash family's plain
         g = font["divisionslash"]                        # stroke too (it was the drawing's, 39 to 43 across, its top
         cut = _level_cut(g.contours[0])                  # end the narrower): the sign stroke across itself on the
@@ -2967,6 +2981,25 @@ def plain_strokes(font, m):
                 lsb=round(side[0]), rsb=round(side[1]))      # whole units: a half-unit shift rounds the corners apart
             done.append(f"divisionslash {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {wh} level, sides {side[0]:g} / "
                         f"{side[1]:g} (the slash's), advance {was_w} > {font['divisionslash'].width}")
+    done += fraction_bars(font)
+    done.append(numbersign(font, w))
+    return done
+
+
+def fraction_bars(font, slash_only=False):
+    """The fraction slash family at FRACTION_BAR level width: the fraction slash (slash_only), or the bars of % and
+    ‰ and of every ready-made fraction (a contour beside an inferior figure)."""
+    done = []
+    if slash_only:
+        lo, hi = _level_cut(font["fraction"].contours[0])    # the fraction bar keeps its own lighter weight, one
+        bc, tc = (lo[0] + lo[1]) / 2, (hi[0] + hi[1]) / 2    # width (FRACTION_BAR) here and in every ready-made fraction
+        # 0.86 (pass D, fixlist 4.9): each cut's left corner rounded and the right one FRACTION_BAR from it, as the
+        # fractions' bars below are placed (put's rounding of the two half-unit corners, 35.5 either side of a whole
+        # centre, gave the slash 70 level, 57.0 across, beside the fractions' 71, 57.8)
+        bl, tl = round(bc - FRACTION_BAR / 2), round(tc - FRACTION_BAR / 2)
+        put(font, "fraction", shape([(bl, lo[2]), (bl + FRACTION_BAR, lo[2]),
+                                     (tl + FRACTION_BAR, hi[2]), (tl, hi[2])]), font["fraction"].width)
+        return [f"fraction {lo[1] - lo[0]:g} / {hi[1] - hi[0]:g} > {FRACTION_BAR}"]
     bars_in = ["percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
                                             and any(c.baseGlyph.endswith("inferior") for c in g.components)]
     for name in bars_in:                                 # their bar is a contour beside the small figures
@@ -2981,7 +3014,6 @@ def plain_strokes(font, m):
                 mid = (l + r) / 2
                 p.x = round(mid - wh / 2) if p.x == l else round(mid - wh / 2) + wh
             done.append(f"{name} bar {lo[1] - lo[0]} / {hi[1] - hi[0]} > {wh}")
-    done.append(numbersign(font, w))
     return done
 
 
@@ -3131,7 +3163,11 @@ def soft_skip(font):
     """Not this rule's: the letters and figures (normalize.soften_ends has them) and the small figures scaled from
     them, whose stems' feet are meetings with the baseline, not ends."""
     core = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") | set(FIGS)
-    return core | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
+    # 0.92 (H-B): nor the fraction slash family (⁄, and the bar of % ‰ and every ready-made fraction: a glyph on an
+    # inferior figure). It stays a plain stroke of four corners, as audit_charset holds it; its cut (79 level) stood
+    # past SOFT_FACE until the thin diagonal (59) brought it inside.
+    frac = {"fraction"} | {g.name for g in font if g.contours and any(c.baseGlyph.endswith("inferior") for c in g.components)}
+    return core | frac | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
 
 
 def _plain_ends(c, ink_ccw, face_max=None):
@@ -4243,7 +4279,60 @@ def fractions(font):
         if line not in t and anchor in t:
             t = t.replace(anchor, anchor + "\n" + line, 1)
     font.features.text = t
+    frac_feature(font)
     return made
+
+
+# 0.92 (H-B, B6): frac turned "12/34" into "1 two-thirds 4": the feature held only the ready-made fractions' ligatures,
+# "sub a [slash fraction] b by ...", and those took any figure pair round a slash. Now the ready-made fraction is taken
+# only where one figure stands on each side (no figure before or after), and every other run of figures round a slash
+# is built: the slash between figures becomes the fraction slash, the figures before it the superiors (the
+# numerators; the ready-made fractions' own) and the figures after it the inferiors (the denominators). "1/2" > the
+# half; "12/34" > 1 2 superior, the fraction slash, 3 4 inferior; "1/100" > 1 superior, the slash, 1 0 0 inferior.
+FRAC_LIG = re.compile(r"\tsub (\w+) \[slash fraction\] (\w+) by (\w+);")
+
+
+def frac_feature(font):
+    """Rewrites the frac feature as above from its ligature lines. Returns the number of ready-made fractions."""
+    t = font.features.text
+    a = t.find("feature frac {")
+    b = t.find("} frac;", a)
+    if a < 0 or b < 0:
+        return 0
+    ligs = FRAC_LIG.findall(t[a:b])
+    if not ligs:
+        return 0
+    figs = " ".join(FIGS)
+    sups = " ".join(f + "superior" for f in FIGS)
+    infs = " ".join(f + "inferior" for f in FIGS)
+    head = "\n".join([
+        "# 0.92 (H-B): frac (charset.frac_feature)",
+        f"@FRAC_FIG = [{figs}];",
+        f"@FRAC_SUP = [{sups}];",
+        f"@FRAC_INF = [{infs}];",
+        "lookup FRAC_MADE_LIGS {",
+        *[f"\tsub {x} [slash fraction] {y} by {z};" for x, y, z in ligs],
+        "} FRAC_MADE_LIGS;",
+        "", ""])
+    body = "\n".join([
+        "feature frac {",
+        "\tlookup FRAC_MADE {",
+        "\t\tignore sub @FRAC_FIG @FRAC_FIG' [slash fraction]' @FRAC_FIG';",
+        "\t\tignore sub @FRAC_FIG' [slash fraction]' @FRAC_FIG' @FRAC_FIG;",
+        "\t\tsub @FRAC_FIG' lookup FRAC_MADE_LIGS [slash fraction]' @FRAC_FIG';",
+        "\t} FRAC_MADE;",
+        "\tlookup FRAC_BAR {",
+        "\t\tsub @FRAC_FIG slash' @FRAC_FIG by fraction;",
+        "\t} FRAC_BAR;",
+        "\tlookup FRAC_NUMR {",
+        "\t\trsub @FRAC_FIG' [fraction @FRAC_SUP] by @FRAC_SUP;",
+        "\t} FRAC_NUMR;",
+        "\tlookup FRAC_DNOM {",
+        "\t\tsub [fraction @FRAC_INF] @FRAC_FIG' by @FRAC_INF;",
+        "\t} FRAC_DNOM;",
+        "} frac;"])
+    font.features.text = t[:a] + head + body + t[b + len("} frac;"):]
+    return len(ligs)
 
 
 # The figures of a fraction and its bar. 0.47 made the small figures larger (0.42 to 0.54 of the figure height) and

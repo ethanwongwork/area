@@ -172,7 +172,8 @@
   .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows them. */
   @media (hover: hover) { .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 0; } }
-  .area-design-card--reveal:is(:hover, :focus-within) :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
+  .area-design-card--reveal:focus-within :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
+  @media (hover: hover) { .area-design-card--reveal:hover :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; } }
   .area-design-card--frame.area-design-card--below .area-design-card__name { color: inherit; }
   .area-design-card__controls {
     position: absolute;
@@ -217,7 +218,7 @@
     border-end-end-radius: inherit;
   }
   .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* pick: the fact a step under the name in the same ink */
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* spec: the owner's pick, the fact a step under the name in the same ink */
 
   /* A frame's ground (owner's container references, 2026-12-04): well, the flat well (above); surface, the raised
      surface with the faint edge, a container that reads on any page; plain, no paint and no edge, the design and its rows
