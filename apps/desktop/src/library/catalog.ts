@@ -127,6 +127,44 @@ export function setOverlay(moved: Readonly<Record<string, string>>, added: Reado
   tree = build(moved, added, made, removed);
 }
 
+/* --- The saved collections ------------------------------------------------------------------------------------- */
+
+/** One saved collection (the Pinterest board's sections, pages/imagery.tsx `library.json`): its pins, each a picture by
+ *  its index in the imagery library. */
+export interface Collection { id: string; name: string; pins: readonly { id: string; index: number; name: string; keywords: string[] }[] }
+/** Where the collections go: References, before its sample boards; its sample photographs give way to them. */
+const COLLECTIONS_IN = "references";
+const SAMPLE_PHOTOGRAPHY = "ref.photography";
+let collected = false;
+
+/**
+ * Puts the saved collections in References (owner, 2026-12-04: "use the content from the pinterest collections"), once,
+ * when the imagery library has been read: a board per collection, each pin a photo. They are read from the app's own
+ * data folder, never the repository, so they join the base after it is built and the tree is rebuilt with the overlay.
+ */
+export function setCollections(collections: readonly Collection[]): boolean {
+  const holder = BASE_FOLDERS.get(COLLECTIONS_IN);
+  if (collected || !holder || !collections.length) return false;
+  collected = true;
+  const ids: string[] = [];
+  for (const collection of collections) {
+    const id = `col.${collection.id}`;
+    if (BASE_FOLDERS.has(id) || BASE_ELEMENTS.has(id)) continue;
+    const elements: string[] = [];
+    for (const pin of collection.pins) {
+      const pinId = `pin.${pin.id}`;
+      if (BASE_FOLDERS.has(pinId) || BASE_ELEMENTS.has(pinId)) continue;
+      BASE_ELEMENTS.set(pinId, { id: pinId, kind: "photo", name: pin.name, state: { image: String(pin.index) }, files: [], keywords: pin.keywords });
+      elements.push(pinId);
+    }
+    BASE_FOLDERS.set(id, { id, name: collection.name, kind: "board", folders: [], elements, files: [] });
+    ids.push(id);
+  }
+  BASE_FOLDERS.set(COLLECTIONS_IN, { ...holder, folders: [...ids, ...holder.folders.filter(child => child !== SAMPLE_PHOTOGRAPHY)] });
+  tree = build(overlay.moved, overlay.added, overlay.made, overlay.removed);
+  return true;
+}
+
 /* --- Lookups ------------------------------------------------------------------------------------------------------ */
 
 export const folder = (id: string): LibraryFolder | undefined => tree.folders.get(id);
@@ -134,7 +172,10 @@ export const element = (id: string): LibraryElement | undefined => tree.elements
 export const isFolder = (id: string) => tree.folders.has(id);
 export const isElement = (id: string) => tree.elements.has(id);
 /** A folder's or an element's name; the id when it names neither. */
-export const nameOf = (id: string): string => tree.folders.get(id)?.name ?? tree.elements.get(id)?.name ?? id;
+/** Names the owner gave elements (Rename, store.ts `renamed`), over the catalog's. */
+let names: Readonly<Record<string, string>> = {};
+export function setNames(next: Readonly<Record<string, string>>) { names = next; }
+export const nameOf = (id: string): string => tree.folders.get(id)?.name ?? names[id] ?? tree.elements.get(id)?.name ?? id;
 /** The folder holding a folder or an element; undefined for the root and for unknown ids. */
 export const parentOf = (id: string): string | undefined => tree.parent.get(id);
 /** The ids from the root to `id`, both included: ["library", "area", "area.components", "button"]. Empty for unknown ids. */

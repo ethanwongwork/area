@@ -2,108 +2,16 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "desktop",
+      "name": "area",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop"
-      ],
-      "port": 4400,
-      "autoPort": true
+      "runtimeArgs": ["run", "app"],
+      "port": 4400
     },
     {
-      "name": "desktop-dist",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4410",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "apps/desktop/dist"
-      ],
-      "port": 4410
-    },
-    {
-      "name": "desktop-browser",
+      "name": "area-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
-        "--",
-        "--no-electron"
-      ],
-      "port": 4420,
-      "env": {
-        "PORT": "4420"
-      }
-    },
-    {
-      "name": "component-review",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4430",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "apps/docs/.cache/component-review-51"
-      ],
-      "port": 4430
-    },
-    {
-      "name": "desktop-browser-4421",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
-        "--",
-        "--no-electron"
-      ],
-      "port": 4421,
-      "env": {
-        "PORT": "4421"
-      }
-    },
-    {
-      "name": "desktop-browser-4440",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
-        "--",
-        "--no-electron"
-      ],
-      "port": 4440,
-      "env": {
-        "PORT": "4440"
-      }
-    },
-    {
-      "name": "desktop-browser-4450",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
-        "--",
-        "--no-electron"
-      ],
-      "port": 4450,
-      "env": {
-        "PORT": "4450"
-      }
+      "runtimeArgs": ["run", "preview", "--", "--no-electron"],
+      "port": 4400
     }
   ]
 }

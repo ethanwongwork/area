@@ -13,7 +13,7 @@ import { initialState, type ElementItem, type ElementState } from "../element-ki
 import type { SubId } from "../element-kinds.ts";
 import type { SubEntry } from "../library-parts.tsx";
 import { readStored, writeStored } from "../storage.ts";
-import { AREA_ROOT, element, exists, folder as folderOf, isElement, isFolder, isWithin, pathOf, setOverlay, type AddedElement, type MadeFolder } from "./catalog.ts";
+import { AREA_ROOT, element, exists, folder as folderOf, isElement, isFolder, isWithin, pathOf, setCollections, setNames, setOverlay, type AddedElement, type Collection, type MadeFolder } from "./catalog.ts";
 import type { LibraryElement, LibraryFile, Location, Status } from "./model.ts";
 
 /* --- The state ---------------------------------------------------------------------------------------------------- */
@@ -26,7 +26,16 @@ export type FolderShow = "contained" | "standalone" | "frames";
 export type FolderCorner = "round" | "square";
 /** How a folder's card shows what it holds: a collage of three apart, Area's folder, or a fanned stack. */
 export type FolderLook = "collage" | "folder" | "stack";
-export type FolderSize = "s" | "m" | "l";
+/** xs (owner's container references, 2026-12-05): 48 tiles, the thing alone; s, m, l the frames' columns. */
+export type FolderSize = "xs" | "s" | "m" | "l";
+/** A frame's container (owner's container references, 2026-12-04): the raised surface with a faint edge, plain (its edge
+ *  on hover), or the flat well. */
+export type FolderContainer = "surface" | "plain" | "well";
+/** Grid's frame shape: the whole frame square, or a 1:1 or 16:9 picture under the controls with the name under it. */
+/** Grid's shape: the whole frame square, or its picture (the room under the controls) at 1:1, 5:4, 3:2 or 16:9. */
+export type FolderShape = "auto" | "frame" | "square" | "five-four" | "three-two" | "wide";
+/** A frame's controls: always along its top, or on hover over it. */
+export type FolderControls = "always" | "hover";
 export type ElementFace = "isolated" | "context" | "code";
 export type PanelView = "design" | "files" | "chat";
 
@@ -39,7 +48,7 @@ export interface LibraryState {
   current: string;
   /** The tree's open folders. */
   expanded: readonly string[];
-  folderView: { mode: FolderMode; size: FolderSize; grouped: boolean; show: FolderShow; corner: FolderCorner; folders: FolderLook };
+  folderView: { mode: FolderMode; size: FolderSize; grouped: boolean; show: FolderShow; corner: FolderCorner; folders: FolderLook; container: FolderContainer; shape: FolderShape; controls: FolderControls };
   /** `fit`: the stage fits what it shows to its width, never past true size (a screen starts fitted, a button at 100%);
    *  `zoom` applies while `fit` is false. */
   elementView: { face: ElementFace; zoom: number; fit: boolean; full: boolean; sub: SubId; shown: string | null };
@@ -55,6 +64,8 @@ export interface LibraryState {
   versions: Readonly<Record<string, readonly SubEntry[]>>;
   /** Files the owner added to an element or a folder. */
   files: Readonly<Record<string, readonly LibraryFile[]>>;
+  /** Element id → the name the owner gave it (Rename). */
+  renamed: Readonly<Record<string, string>>;
   /** Element id → the folder it was moved to. */
   moved: Readonly<Record<string, string>>;
   /** Element id → the element and the folder it was added to. */
@@ -87,7 +98,10 @@ const MODES: readonly FolderMode[] = ["grid", "flow", "explorer", "list"];
 const SHOWS: readonly FolderShow[] = ["contained", "standalone", "frames"];
 const CORNERS: readonly FolderCorner[] = ["round", "square"];
 const LOOKS: readonly FolderLook[] = ["collage", "folder", "stack"];
-const SIZES: readonly FolderSize[] = ["s", "m", "l"];
+const SIZES: readonly FolderSize[] = ["xs", "s", "m", "l"];
+const CONTAINERS: readonly FolderContainer[] = ["surface", "plain", "well"];
+const SHAPES: readonly FolderShape[] = ["auto", "frame", "square", "five-four", "three-two", "wide"];
+const CONTROLS: readonly FolderControls[] = ["always", "hover"];
 const FACES: readonly ElementFace[] = ["isolated", "context", "code"];
 const PANEL_VIEWS: readonly PanelView[] = ["design", "files", "chat"];
 const SUB_IDS: readonly SubId[] = ["variants", "alternates", "versions"];
@@ -145,14 +159,16 @@ function load(): LibraryState {
     folderView: {
       mode: folderView.mode === "plain" ? "explorer" : pick(folderView.mode, MODES, "grid"), size: pick(folderView.size, SIZES, "m"), grouped: folderView.grouped !== false,
       show: folderView.mode === "plain" ? "standalone" : pick(folderView.show, SHOWS, "frames"), corner: pick(folderView.corner, CORNERS, "round"), folders: pick(folderView.folders, LOOKS, "collage"),
+      container: pick(folderView.container, CONTAINERS, "surface"), shape: pick(folderView.shape, SHAPES, "auto") /* owner, 2026-12-04: the room 5:4 for elements, 16:9 for a view of folders */, controls: folderView.revealed === 2 ? pick(folderView.controls, CONTROLS, "always") : "always" /* owner's container references, 2026-12-05: every frame shows its controls along its head (it was on hover, audit A2); a choice kept before them starts at Always once */,
     },
-    elementView: { face: pick(elementView.face, FACES, "isolated"), zoom: Number.isFinite(zoom) && zoom >= ZOOM_MIN && zoom <= ZOOM_MAX ? zoom : 1, fit: elementView.fit !== false, full: elementView.full === true, sub: pick(elementView.sub, SUB_IDS, "variants"), shown: null },
+    elementView: { face: pick(elementView.face, FACES, "isolated"), zoom: Number.isFinite(zoom) && zoom >= ZOOM_MIN && zoom <= ZOOM_MAX ? zoom : 1, fit: elementView.fit !== false, full: false /* audit A5, 2026-12-05: Full view is never kept between visits */, sub: pick(elementView.sub, SUB_IDS, "variants"), shown: null },
     panel: { open: false, view: pick(view.panel, PANEL_VIEWS, "design"), closedByOwner: false },
     changes: states(changes.changes),
     kept: states(changes.kept),
     alternates: subs(changes.alternates),
     versions: subs(changes.versions),
     files: only<LibraryFile[]>(changes.files, (key, entry) => known(key) && Array.isArray(entry)),
+    renamed: only<string>(changes.renamed, (key, name) => isElement(key) && typeof name === "string" && name.trim() !== ""),
     moved,
     added,
     made: madeKept,
@@ -179,19 +195,20 @@ function write() {
   written = now;
   if (!last || now.tabs !== last.tabs || now.current !== last.current) writeStored(STORAGE_KEYS.tabs, { tabs: now.tabs, current: now.current });
   if (!last || now.folderView !== last.folderView || now.elementView !== last.elementView || now.panel.view !== last.panel.view) {
-    const { shown: _shown, ...element } = now.elementView;
-    writeStored(STORAGE_KEYS.view, { folder: now.folderView, element, panel: now.panel.view });
+    const { shown: _shown, full: _full, ...element } = now.elementView;
+    writeStored(STORAGE_KEYS.view, { folder: { ...now.folderView, revealed: 2 }, element, panel: now.panel.view });
   }
   if (!last || now.expanded !== last.expanded) writeStored(STORAGE_KEYS.expanded, now.expanded);
   if (!last || now.changes !== last.changes || now.kept !== last.kept || now.alternates !== last.alternates || now.versions !== last.versions
-    || now.files !== last.files || now.moved !== last.moved || now.added !== last.added || now.made !== last.made || now.removed !== last.removed || now.recent !== last.recent) {
-    writeStored(STORAGE_KEYS.changes, { changes: now.changes, kept: now.kept, alternates: now.alternates, versions: now.versions, files: now.files, moved: now.moved, added: now.added, made: now.made, removed: now.removed, recent: now.recent });
+    || now.files !== last.files || now.renamed !== last.renamed || now.moved !== last.moved || now.added !== last.added || now.made !== last.made || now.removed !== last.removed || now.recent !== last.recent) {
+    writeStored(STORAGE_KEYS.changes, { changes: now.changes, kept: now.kept, alternates: now.alternates, versions: now.versions, files: now.files, renamed: now.renamed, moved: now.moved, added: now.added, made: now.made, removed: now.removed, recent: now.recent });
   }
 }
 
 /* --- The store ---------------------------------------------------------------------------------------------------- */
 
 let state: LibraryState = load();
+setNames(state.renamed);
 written = state;
 const listeners = new Set<() => void>();
 
@@ -286,8 +303,9 @@ export function itemOf(id: string, s: LibraryState = state): ElementItem | undef
   if (!base) return undefined;
   const current = stateOf(id, s);
   const cached = itemCache.get(id);
-  if (cached && cached.base === base && cached.state === current) return cached.value;
-  const value: ElementItem = { id, kind: base.kind, name: base.name, state: current };
+  const name = s.renamed[id] ?? base.name;
+  if (cached && cached.base === base && cached.state === current && cached.value.name === name) return cached.value;
+  const value: ElementItem = { id, kind: base.kind, name, state: current };
   itemCache.set(id, { base, state: current, value });
   return value;
 }
@@ -363,6 +381,8 @@ function arrive(s: LibraryState, at: Location): LibraryState {
   // Each element opens fitted: a zoom chosen for a button is not a screen's.
   if (!next.elementView.fit) next = { ...next, elementView: { ...next.elementView, fit: true } };
   if (next.panel.open) next = { ...next, panel: { ...next.panel, open: false } };
+  // Full view belongs to the element it was asked for (audit A5): anywhere else the Sidebar and the Inspector come back.
+  if (next.elementView.full && at.place !== "element") next = { ...next, elementView: { ...next.elementView, full: false } };
   return next;
 }
 
@@ -524,6 +544,22 @@ export function renameFile(ownerId: string, fileId: string, name: string) {
   });
 }
 /** Moves an element into a folder (Add to system moves it into one of Area's). */
+/** Gives an element a name of its own (Rename); an empty name or the catalog's own goes back to the catalog's. */
+/** The saved collections join References once the imagery library is read (catalog.ts `setCollections`). */
+export function addCollections(collections: readonly Collection[]) {
+  if (setCollections(collections)) update(s => ({ ...s, catalogVersion: s.catalogVersion + 1 }));
+}
+
+export function renameElement(elementId: string, name: string) {
+  if (!isElement(elementId)) return;
+  const next = name.trim();
+  update(s => {
+    const { [elementId]: _was, ...rest } = s.renamed;
+    const renamed = !next || next === element(elementId)?.name ? rest : { ...rest, [elementId]: next };
+    setNames(renamed);
+    return { ...s, renamed, catalogVersion: s.catalogVersion + 1 };
+  });
+}
 export function moveTo(elementId: string, folderId: string) {
   if (!isElement(elementId) || !isFolder(folderId)) return;
   update(s => s.moved[elementId] === folderId ? s : { ...s, moved: { ...s.moved, [elementId]: folderId } });

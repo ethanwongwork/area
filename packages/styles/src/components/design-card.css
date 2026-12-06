@@ -22,7 +22,9 @@
  * Frame (look="frame", owner 2026-12-01): a flat well, controls inside along the top, the name and actions inside along the
  * bottom, the design placed between them.
  * Public hooks: `--area-design-card-corner` (the ground's corner), `--area-design-card-ratio` (the ground's width over its
- * height, in place of the aspect's: a gallery that shows each design at its own shape).
+ * height, in place of the aspect's: a gallery that shows each design at its own shape; with `room`, the room's),
+ * `--area-design-card-room-paint` (a frame's room painted as a tile under the design), `--area-design-card-room-size` (the
+ * room's height, set by a host whose frames share one height: a revealed frame's room then takes the controls' row too).
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-design-card {
@@ -83,6 +85,7 @@
     /* A host's hooks reach its own card, never a card drawn inside the design. */
     --area-design-card-ratio: initial;
     --area-design-card-corner: initial;
+    --area-design-card-room-paint: initial;
     --area-asset-card-corner: initial;
     position: absolute;
     inset-block-start: 0;
@@ -118,12 +121,15 @@
      (data-area-ground, layers.css), so the controls' fills step from it. */
   .area-design-card--card {}
   .area-design-card--frame {
-    --_corner: var(--area-design-card-corner, var(--_fr-around));
-    --_paint: var(--area-bg-well);
-    --_row: var(--_fr-mat);
+    /* Concentric with its controls (owner's container references, 2026-12-04: the small button's 8 plus the mat's 8, 16):
+       the small control's corner plus the mat, never rounder than the container. It was the medium control's (--_fr-around). */
+    --_corner: var(--area-design-card-corner, min(var(--area-radius-container), calc(var(--area-radius-control-sm) + var(--_row) * var(--area-radius-concentric))));
+    /* A light well (owner, 2026-12-04: "make the container colors lighter"): the tile's grey, a step lighter than the well. */
+    --_paint: var(--area-bg-tile);
+    --_row: var(--area-space-8); /* spec: the references' mat, 8 at every density (the frame recipe's mat is 7 at Compact) */
   }
   /* A colour in a frame paints the whole frame, as in a card (the well is only what is under a design). */
-  .area-design-card--frame.area-design-card--color { --_paint: var(--_design-color, var(--area-bg-well)); }
+  .area-design-card--frame.area-design-card--color { --_paint: var(--_design-color, var(--area-bg-tile)); }
   /* A frame's edge (owner, 2026-12-03: "add a subtle stroke to each frame"): the faint border, so a frame reads as one on
      the page and a picture or a colour that fills it keeps a hairline at its edge. */
   .area-design-card--frame > .area-design-card__ground { border-color: var(--area-border-faint); box-shadow: var(--_sel-ring, inset 0 0 0 0 transparent); }
@@ -178,22 +184,33 @@
     gap: var(--area-ui-cluster);
     min-inline-size: 0;
   }
-  .area-design-card__controls > * { display: flex; align-items: center; gap: var(--area-space-2); min-inline-size: 0; }
+  .area-design-card__controls > * { display: flex; align-items: center; gap: var(--area-space-4); min-inline-size: 0; }
+  /* The end's controls keep their size; the start's give way first (owner's references: two dropdowns, then Copy, More). */
+  .area-design-card__controls > :last-child:not(:first-child) { flex: none; }
+  .area-design-card__controls > * > * { flex: none; }
   .area-design-card--frame.area-design-card--inside .area-design-card__caption {
     position: absolute;
     inset-block-end: var(--_row);
     inset-inline: var(--_row);
-    /* The name starts where a small control's label does, so it lines up under the top row's first word. */
-    padding-inline-start: var(--area-control-sm-padding-x, var(--area-space-8));
   }
-  .area-design-card--frame .area-design-card__name { color: var(--area-fg-muted); }
+  /* The foot is a row of its own, the controls' height, the title inset from its ends as a small button's label is
+     (owner, 2026-12-04: "the title in the bottom left of the frame and that whole row should have some extra horizontal
+     padding and a row around it"), so the title stands under the first control's label. The title in the regular
+     weight and the default ink (owner: "use a regular weight not strong weight"); a fact, when one is needed, muted after it. */
+  .area-design-card--frame {
+    --_foot: var(--area-control-sm);
+    --_foot-in: max(0px, round(nearest, calc((var(--area-control-sm) - 1cap) / 2), 1px));
+  }
+  .area-design-card--frame .area-design-card__caption { block-size: var(--_foot); padding-inline: var(--_foot-in); }
+  .area-design-card--frame .area-design-card__name { font-weight: var(--area-weight-regular); }
+  .area-design-card--sm.area-design-card--frame { --_foot: auto; --_foot-in: var(--area-space-2); }
   /* A name over a picture: the caption spans the frame's foot over the scrim, its words white. Over a colour: in the
      colour's own ink, which the host sets on the caption. */
   .area-design-card--frame.area-design-card--inside.area-design-card--scrim .area-design-card__caption {
     inset-block-end: 0;
     inset-inline: 0;
     block-size: auto;
-    padding: calc(var(--_row) * 4) var(--_row) var(--_row) calc(var(--_row) + var(--area-control-sm-padding-x, var(--area-space-8)));
+    padding: calc(var(--_row) * 4) calc(var(--_row) + var(--_foot-in)) var(--_row);
     background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.45)); /* spec: a media scrim, under half black at the foot */
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
     border-end-start-radius: inherit;
@@ -201,6 +218,56 @@
   }
   .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
   .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* pick: the fact a step under the name in the same ink */
+
+  /* A frame's ground (owner's container references, 2026-12-04): well, the flat well (above); surface, the raised
+     surface with the faint edge, a container that reads on any page; plain, no paint and no edge, the design and its rows
+     on the page, its edge drawn on hover when it is a control (the small container's hover). The foot row is a line of
+     text, set above as the controls' height. */
+  .area-design-card--well {}
+  .area-design-card--frame.area-design-card--surface { --_paint: var(--area-bg-surface); }
+  .area-design-card--frame.area-design-card--plain:not(.area-design-card--color) { --_paint: transparent; }
+  .area-design-card--frame.area-design-card--plain > .area-design-card__ground { border-color: transparent; transition: border-color var(--area-fade-fast) var(--area-ease-effects); }
+  @media (hover: hover) {
+    .area-design-card--frame.area-design-card--plain.area-design-card--interactive:is(:hover, :focus-within) > .area-design-card__ground { border-color: var(--area-border-faint); }
+  }
+  .area-design-card--frame.area-design-card--plain.area-design-card--interactive:focus-visible > .area-design-card__ground { border-color: var(--area-border-faint); }
+  /* A filled design between a frame's rows (a picture, a collage) keeps the mat from the rows (DesignCard.tsx) and takes
+     the corner concentric with the frame's at that mat. */
+  .area-design-card--frame { --_dc-inner: max(0px, calc(var(--_corner) - var(--_row) * var(--area-radius-concentric, 1))); }
+  .area-design-card--frame.area-design-card--fill:not(.area-design-card--reveal) > .area-design-card__ground > .area-design-card__design,
+  .area-design-card--frame.area-design-card--room > .area-design-card__ground > .area-design-card__design {
+    overflow: clip;
+    border-radius: var(--_dc-inner);
+  }
+  .area-design-card--frame.area-design-card--room:not(.area-design-card--fill) > .area-design-card__ground > .area-design-card__design { overflow: visible; border-radius: 0; }
+  /* Room (2026-12-04): the aspect is the room's, the place between the rows, and the frame hugs it. The rows are in flow
+     (the controls, the room, the caption), the mat round them and between them; the design is placed in the room. */
+  .area-design-card--room {}
+  .area-design-card--frame.area-design-card--room > .area-design-card__ground {
+    display: flex;
+    flex-direction: column;
+    gap: var(--_row);
+    padding: var(--_row);
+    aspect-ratio: auto;
+  }
+  /* The room can be painted as a tile under the design (`--area-design-card-room-paint`, a file explorer's well). */
+  .area-design-card__room { flex: none; aspect-ratio: var(--_ratio); block-size: var(--area-design-card-room-size, auto); min-inline-size: 0; border-radius: var(--_dc-inner); background: var(--area-design-card-room-paint, transparent); }
+  .area-design-card--frame.area-design-card--room:not(.area-design-card--reveal) > .area-design-card__ground > .area-design-card__controls { position: static; flex: none; }
+  .area-design-card--frame.area-design-card--room > .area-design-card__ground > .area-design-card__caption { position: static; flex: none; }
+  .area-design-card--frame.area-design-card--room.area-design-card--fill > .area-design-card__ground > .area-design-card__design { inset-inline: var(--_row); }
+  /* Stack: the name, the fact and the actions each on a line under the room (the file explorer's small container). */
+  .area-design-card--stack {}
+  .area-design-card--frame.area-design-card--stack .area-design-card__caption {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    block-size: auto;
+    min-block-size: var(--_foot);
+  }
+  .area-design-card--frame.area-design-card--stack .area-design-card__name { flex: none; inline-size: 100%; }
+  .area-design-card--frame.area-design-card--stack .area-design-card__detail { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .area-design-card--frame.area-design-card--stack .area-design-card__actions { min-block-size: var(--_foot); margin-block-start: var(--area-space-4); } /* the badge on a line of its own, a text line tall */
 
   /* States: selected, the edge in the selection colour with the Selected stroke and tint; interactive, focus rings the
      ground and hover lifts it (or, at Hover lift 0, the edge one step darker). */
@@ -220,4 +287,136 @@
     [data-area-shadow-hover="0"] .area-design-card--interactive:not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { --_edge: var(--_edge-state); border-color: var(--area-edge-control-hover); }
   }
   .area-design-card--interactive:active > .area-design-card__ground { --_lift: 0 0 0 0 transparent, 0 0 0 0 transparent; transition-duration: var(--area-duration-fast), 0s; }
+
+  /* --- Boxed frames: head and stack ------------------------------------------------------------------------------
+     The owner's container references, 2026-12-05 (docs/research/containers-2026-12-05/, measured from 2× PNGs and
+     halved). head: the frame is a surface with its faint edge and a 16 corner, 8 in; along its top a row 20 tall holds
+     the name (13, regular, black), its fact (muted) and its status (a 14 badge), then the controls at its end (a
+     dropdown, Copy and More, 20 tall, 4 apart); 8 under it the room (an 8 corner, the light grey well) holds the design,
+     clipped at its corner. stack (the file explorer's small container, 120 wide): a 12 corner, 4 in; the square room
+     first, Copy and More over its top end 4 in; under it, 8 down, the name, the fact and the status on a line each (12
+     on 14, the status 4 under them). The room's paint, the words' inks and the controls' plates are the references'
+     values in light; dark takes the system's roles. */
+  .area-design-card--head {}
+  .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) {
+    --_room-paint: var(--area-design-card-room-paint, light-dark(#f8f8f8, var(--area-bg-well))); /* spec: the room's well */
+    --_ink: light-dark(#000, var(--area-fg-default)); /* spec: the name */
+    --_ink-muted: light-dark(#6d6d6d, var(--area-fg-muted)); /* spec: the fact */
+    --_tool-h: 20px; /* spec: the controls' plate */
+    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#f8f8f8, var(--area-bg-component))); /* spec: on the frame */
+  }
+  /* The small container: 4 in, so its corner is the controls' 8 and that 4, 12. Over the room's well its controls' plates
+     step darker (spec #e8e8e8), so they read on the grey; over a picture or a colour the host gives them the frame's. */
+  .area-design-card--frame.area-design-card--stack {
+    --_row: var(--area-space-4); /* spec: 4 in (the references' 5 at 1×, the edge included) */
+    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#e8e8e8, var(--area-bg-component-hover))); /* spec */
+  }
+  .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground {
+    display: flex;
+    flex-direction: column;
+    gap: var(--area-space-8); /* spec: 8 between the head and the room, and the room and the words */
+    padding: var(--_row);
+  }
+  .area-design-card--frame.area-design-card--room:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { aspect-ratio: auto; }
+  /* The room: the frame's whole shape less the head (a square frame), or its own ratio with the frame hugging it (room). */
+  .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) .area-design-card__room {
+    position: relative;
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow: clip;
+    border-radius: var(--_dc-inner);
+    background: var(--_room-paint);
+  }
+  .area-design-card--frame.area-design-card--room:is(.area-design-card--head, .area-design-card--stack) .area-design-card__room { flex: none; aspect-ratio: var(--_ratio); block-size: var(--area-design-card-room-size, auto); }
+  /* A colour paints its room; the frame keeps the surface. */
+  .area-design-card--frame.area-design-card--color:is(.area-design-card--head, .area-design-card--stack) { --_paint: var(--area-bg-tile); }
+  .area-design-card--frame.area-design-card--surface.area-design-card--color:is(.area-design-card--head, .area-design-card--stack) { --_paint: var(--area-bg-surface); }
+  .area-design-card--frame.area-design-card--plain.area-design-card--color:is(.area-design-card--head, .area-design-card--stack) { --_paint: transparent; }
+  .area-design-card--frame.area-design-card--color:not(.area-design-card--plain):is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { border-color: var(--area-border-faint); }
+  .area-design-card--frame.area-design-card--color:is(.area-design-card--head, .area-design-card--stack) .area-design-card__room { background: var(--_design-color); }
+  /* The design from the room's top start; a filled one is the room. */
+  .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) .area-design-card__room > .area-design-card__design { inset-block-start: 0; inset-inline-start: 0; }
+  .area-design-card--frame.area-design-card--fill:is(.area-design-card--head, .area-design-card--stack) .area-design-card__room > .area-design-card__design { inset: 0; inline-size: auto; display: block; border-radius: 0; overflow: clip; }
+
+  /* The head: the words at its start, the controls at its end. */
+  .area-design-card__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--area-space-8);
+    min-inline-size: 0;
+    block-size: var(--_tool-h);
+  }
+  .area-design-card__title {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--area-space-4); /* spec: the references' auto layout, 4 */
+    min-inline-size: 0;
+    padding-inline-start: var(--area-space-4); /* spec: the name 4 in from the row, 13 from the frame's edge */
+    font-size: var(--area-ui-size);
+    line-height: var(--_tool-h);
+  }
+  :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) > .area-design-card__name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; color: var(--_ink); font-weight: var(--area-weight-regular); text-overflow: ellipsis; white-space: nowrap; }
+  :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) > .area-design-card__detail { flex: 0 100 auto; min-inline-size: 0; overflow: hidden; color: var(--_ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+  .area-design-card__title > .area-design-card__actions { flex: none; }
+  .area-design-card__tools { display: flex; flex: none; align-items: center; gap: var(--area-space-4); }
+  /* The stack's controls over its room's top end, 4 in. */
+  .area-design-card--stack .area-design-card__room > .area-design-card__tools { position: absolute; inset-block-start: var(--area-space-4); inset-inline-end: var(--area-space-4); z-index: 1; }
+
+  /* The controls' plates (spec: 20 tall, an 8 corner, a 16 icon, the label 12 regular 4 in and the chevron 2 from the end;
+     no edge). Buttons and Menu triggers are Area's Button; the frame sets its size here, as the references draw it. */
+  .area-design-card__tools .area-button.area-button {
+    --_height: var(--_tool-h);
+    --_radius: var(--area-radius-control-sm); /* 8 */
+    --_icon: var(--area-icon-sm);
+    --_gap: 2px; /* spec */
+    --_text: var(--area-text-sm-size);
+    --_leading: var(--area-text-sm-leading);
+    --_weight: var(--area-weight-regular);
+    --_surface: var(--_tool-fill);
+    --_border: transparent;
+    --_border-hover: transparent;
+    padding-inline: var(--area-space-4) 2px; /* spec */
+    color: var(--_ink);
+  }
+  .area-design-card__tools .area-button.area-button--icon-only { inline-size: var(--_tool-h); padding-inline: 0; }
+  .area-design-card__tools .area-button.area-button--ghost { --_bg: transparent; }
+
+  /* The status (spec: the references' badge, 14 tall, a 6 corner, 4 in, regular; success in the bright green tint). */
+  :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge.area-badge {
+    --_badge-radius: 6px; /* spec */
+    padding-inline: var(--area-space-4);
+    font-weight: var(--area-weight-regular);
+  }
+  :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--success.area-badge--soft {
+    --_surface: light-dark(var(--area-green-150), var(--area-success-surface)); /* spec #b4ffbe, Area's green 150 #b5fac0 */
+    --_tone-fg: light-dark(#259b35, var(--area-fg-success)); /* spec */
+  }
+  :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--info.area-badge--soft {
+    --_surface: light-dark(var(--area-blue-150), var(--area-info-surface)); /* pick: the same step of blue */
+    --_tone-fg: light-dark(var(--area-blue-600), var(--area-fg-info));
+  }
+
+  /* The stack's words: a line each, 12 on 14, the status 4 under them. */
+  .area-design-card--frame.area-design-card--stack .area-design-card__caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    justify-items: start;
+    gap: 0;
+    block-size: auto;
+    padding: 0 var(--area-space-4) var(--area-space-4); /* spec: 9 from the frame's edge; 8 under the status */
+    font-size: var(--area-text-sm-size);
+    line-height: 14px; /* spec */
+  }
+  .area-design-card--frame.area-design-card--stack .area-design-card__caption > .area-design-card__name { inline-size: 100%; }
+  .area-design-card--frame.area-design-card--stack .area-design-card__caption > .area-design-card__detail { max-inline-size: 100%; }
+  .area-design-card--frame.area-design-card--stack .area-design-card__caption > .area-design-card__actions { min-block-size: 0; margin-block-start: var(--area-space-4); }
+
+  /* Reveal in a boxed frame: only the controls wait for hover or focus; the words and the room stay. */
+  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
+  @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { opacity: 0; } }
+  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):is(:hover, :focus-within) .area-design-card__tools { opacity: 1; }
 }

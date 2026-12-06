@@ -4,6 +4,7 @@ import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredTooltip } from "./Overlays.tsx";
 import { assignRef, useOpenState } from "./overlay.ts";
+import { measureSoon, observeLayout } from "./after-layout.ts";
 
 /**
  * Site navigation, vertical or horizontal.
@@ -51,18 +52,13 @@ export const Nav = /* @__PURE__ */ forwardRef<HTMLElement, NavProps>(function Na
       host.style.setProperty("--_plate-w", `${inner.width / factor}px`);
       host.setAttribute("data-plate", "");
     };
-    const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    const watch = () => { sizes?.disconnect(); sizes?.observe(host); for (const child of host.children) sizes?.observe(child); };
-    // A change inside the trough is measured at the next frame, with the layout that frame does anyway: measured at once,
-    // it forced the whole page's layout inside the click that made the change (114 ms on the Library's card open, final
-    // pass 2026-11-25). The plate's new place is set before that frame's style, so it still glides in the same frame.
-    let frame = 0;
-    const later = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; place(); }); };
-    const changes = typeof MutationObserver === "function" ? new MutationObserver(() => { watch(); later(); }) : null;
+    // Measured at the next frame, first and on every resize or change inside the trough, with the layout already done
+    // (after-layout.ts): measured at once, it forced the whole page's layout inside the click that made the change (114 ms
+    // on the Library's card open, final pass 2026-11-25).
+    let stop = observeLayout([host, ...host.children], place);
+    const changes = typeof MutationObserver === "function" ? new MutationObserver(() => { stop(); stop = observeLayout([host, ...host.children], place); measureSoon(place); }) : null;
     changes?.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current"] });
-    watch();
-    place();
-    return () => { sizes?.disconnect(); changes?.disconnect(); cancelAnimationFrame(frame); };
+    return () => { stop(); changes?.disconnect(); };
   }, [trough]);
   // In a trough the arrow keys move between the items (Home and End to the ends), as a strip of tabs does; Tab still
   // stops on each.

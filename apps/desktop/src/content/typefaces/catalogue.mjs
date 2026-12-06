@@ -203,6 +203,20 @@ export const TYPEFACES = [
     }
   },
   {
+    id: "area-serif",
+    name: "Area Serif",
+    kind: "text",
+    tier: "libre",
+    foundry: "Area",
+    designers: [],
+    licence: "SIL Open Font License 1.1",
+    about: "Area's own serif (typefaces/area-serif), drawn from shared parts: a Modified Version of Libre Baskerville under the OFL, quieter and lighter, for reading and display. A variable weight axis from 300 to 800.",
+    source: {
+      files: "area-serif"
+    },
+    links: {}
+  },
+  {
     id: "ronzino",
     name: "Ronzino",
     kind: "text",

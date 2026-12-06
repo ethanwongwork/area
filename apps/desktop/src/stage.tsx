@@ -35,13 +35,20 @@ export interface StageProps {
   zoom: string;
   /** Counts the Canvas bar's Replay: each press mounts the specimen again, replaying its entrance. */
   replays: number;
+  /** The Stage's width, when its host holds it (the Library canvas's width presets): null is the Canvas's full width. Left
+   *  out, the Stage holds its own. */
+  width?: number | null;
+  /** Hears the width as the edge is dragged or keyed (null: the full width again). */
+  onWidthChange?: (width: number | null) => void;
   children: ReactNode;
 }
 
-export function Stage({ label, code, zoom, replays, children }: StageProps) {
+export function Stage({ label, code, zoom, replays, width: held, onWidthChange, children }: StageProps) {
   const frame = useRef<HTMLDivElement>(null);
   // null: the full width of the Canvas.
-  const [width, setWidth] = useState<number | null>(null);
+  const [own, setOwn] = useState<number | null>(null);
+  const width = held === undefined ? own : held;
+  const setWidth = (next: number | null) => { if (held === undefined) setOwn(next); onWidthChange?.(next); };
   const [room, setRoom] = useState(0);
 
   // The room the Stage can take: the Canvas's content width, followed as panels resize.
@@ -96,7 +103,10 @@ export function Stage({ label, code, zoom, replays, children }: StageProps) {
       </div>
       <div className="studio-stage__handle" role="separator" aria-orientation="vertical" aria-label="Stage width"
         aria-valuemin={MIN_WIDTH} aria-valuemax={room} aria-valuenow={shown} aria-valuetext={`${shown} pixels`} tabIndex={0}
-        onPointerDown={drag} onKeyDown={keys} onDoubleClick={() => setWidth(null)} />
+        data-narrowed={narrowed ? "" : undefined} onPointerDown={drag} onKeyDown={keys} onDoubleClick={() => setWidth(null)}>
+        {/* The width while it differs from the Canvas's (audit A8): read on the edge being dragged, not only in a head. */}
+        {narrowed ? <span className="studio-stage__width" aria-hidden="true">{shown}</span> : null}
+      </div>
     </div>
     {code ? (
       // Keyed by the code, so a long snippet starts as its excerpt each time the Stage changes. The feed's code block

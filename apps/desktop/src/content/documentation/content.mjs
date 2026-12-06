@@ -356,6 +356,10 @@ export default {
       ["Do", "Open the design in Full view from the card: the same ground grows to the viewer, with Full view's 48 margin."],
       ["Do", "Give a setting's option its scope on the whole card or on designProps, so the design is drawn under it."],
       ["Do", "Set bare for a gallery's view without frames: the design stands alone on the page, always whole, with no edge, fill or lift; a colour keeps its paint."],
+      ["Do", "Use look frame for a gallery of things to work with: dropdowns for the variant and stage at the top start, Copy and More at the top end, the title along the foot; add a fact only when the thing needs it, such as a colour's value."],
+      ["Do", "Pick the frame's ground by the page: surface where frames sit on a plain page, plain where the grid itself is the structure (the edge shows on hover), well for a quiet gallery."],
+      ["Do", "Set room when the shape belongs to the picture (a 1:1 or 16:9 picture, or the content's own shape in a waterfall): the frame then hugs the picture and its rows."],
+      ["Do", "Use caption stack for a file explorer's small containers: the title under a square room, the controls on hover."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
       ["Don't", "Rely on the card's hover lift or selected edge when it is bare: there is no ground to show them, so the host shows hover and selection on its own slot (the Library's Plain view tints the slot)."],
       ["Don't", "Show a part past 100% in a gallery: the card never enlarges a design, and Full view zooms it."],
@@ -370,6 +374,8 @@ export default {
       name: "The design's name, the item name every picture card shares: the UI text, strong, one line, then an ellipsis.",
       detail: "The true size by default, muted, in tabular figures; or a colour's value or a status.",
       actions: "Controls at the caption's end, ending on the ground's edge.",
+      controls: "A frame's top row: dropdowns at the start, icon buttons (Copy, More) at the end, at the mat from the edge. Its foot is a row of the same height, the title inset as a button's label.",
+      room: "With room: the box between a frame's rows at the frame's aspect; the design is placed or fills it at the concentric corner.",
     },
     // Spec: States; source: DesignCardProps.selected.
     states: {

@@ -8,6 +8,7 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { segmentedVariants } from "../variants.ts";
 import { Tooltip } from "./Tooltip.tsx";
 import { type Div, NO_ITEMS } from "./shared.ts";
+import { observeLayout } from "./after-layout.ts";
 /* --- Segmented control ---------------------------------------------------- */
 
 export interface SegmentedProps extends Omit<Div, "onChange" | "onSelect" | "defaultValue"> {
@@ -101,11 +102,9 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
       host.style.setProperty("--_plate-w", `${inner.width / factor}px`);
       host.setAttribute("data-plate", "");
     };
-    place();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    observer?.observe(host);
-    for (const button of buttons.current.values()) observer?.observe(button);
-    return () => observer?.disconnect();
+    // At the next frame and on every resize, on the layout already done (after-layout.ts): placed here it forced the
+    // page's layout inside the commit (807 ms over a library walk, 2026-12-04).
+    return observeLayout([host, ...buttons.current.values()], place);
   }, [selectedValue, optionKey]);
   return (
     <div

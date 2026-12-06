@@ -226,7 +226,9 @@ test('B6.6: one scroller, corner-aware ends, a cue at the end', () => {
   // The end cue mirrors the header's scrolled rule at the footer.
   assert.match(css, /:is\(\.area-dialog, \.area-drawer\):has\(> :is\(\.area-dialog__body, .area-drawer__body\)\.area-scroll-area\[data-scroll-more\]\) > :is\(\.area-dialog__footer, \.area-drawer__footer\)::before\s*\{\s*opacity:\s*1;?\s*\}/);
   const scrollArea = readFileSync(new URL('../src/components/ScrollArea.tsx', import.meta.url), 'utf8');
-  assert.match(scrollArea, /toggleAttribute\("data-scroll-more"/);
+  // The flag is set with the other overflow flags, written only when it changes (performance pass, 2026-12-04).
+  assert.match(scrollArea, /"data-scroll-more":\s*top \+ client < height - 1/);
+  assert.match(scrollArea, /root\.toggleAttribute\(name, on\)/);
   const dialog = readFileSync(new URL('../src/components/Dialog.tsx', import.meta.url), 'utf8');
   assert.match(dialog, /<ScrollArea className="area-dialog__body"/);
 });

@@ -7,7 +7,8 @@
  *   Canvas     library/header.tsx (the path, the view's controls), library/tabs.tsx (the open tabs), then Home, Discover,
  *              a folder (library/gallery.tsx) or an element (library/element-view.tsx)
  *   Inspector  library/panel.tsx: shown only when needed (Design, Files, Chat)
- *   Full view  an element alone: the Sidebar, the Inspector and the tab bar step away (Escape, or View › Full view)
+ *   Full view  an element's canvas alone: the Sidebar and the Inspector step away (Escape, or the canvas's Full view);
+ *              Escape again goes back to the folder, into the card it opened from
  *
  * Location: #labs/library/<home | discover | id> (library/route.ts).
  */
@@ -16,7 +17,7 @@ import { Workspace } from "../studio.tsx";
 import { nameOfLocation } from "../library/catalog.ts";
 import { LibraryDiscover } from "../library/discover.tsx";
 import { DrawProvider } from "../library/draw.tsx";
-import { LibraryElementView } from "../library/element-view.tsx";
+import { backToFolder, LibraryElementView } from "../library/element-view.tsx";
 import { LibraryGallery } from "../library/gallery.tsx";
 import { LibraryHeader } from "../library/header.tsx";
 import { LibraryHome } from "../library/home.tsx";
@@ -24,10 +25,11 @@ import { useLibraryPanel } from "../library/panel.tsx";
 import { useLibraryRoute } from "../library/route.ts";
 import { LibrarySidebar } from "../library/sidebar.tsx";
 import { setElementView, useCatalogVersion, useLibrary, useLocation, type LibraryState } from "../library/store.ts";
-import { LibraryTabs } from "../library/tabs.tsx";
 import { ShownLocation, useAfterPaint } from "../library/shown.tsx";
 
 /** Full view (an element's View menu): the Sidebar, the right panel and the tab bar step away; Escape brings them back. */
+/** The open element's id, or null. */
+const selectElement = (s: LibraryState) => { const at = s.tabs.find(tab => tab.id === s.current)?.at; return at?.place === "element" ? at.id : null; };
 const selectFull = (s: LibraryState) => s.elementView.full && s.tabs.find(tab => tab.id === s.current)?.at.place === "element";
 
 export function LibraryLabPage() {
@@ -51,8 +53,9 @@ function LibraryLab() {
   const inspector = at === live ? panel : later.panel;
   const shown = useMemo(() => ({ at, panel: Boolean(inspector) }), [at, inspector]);
   const full = useLibrary(selectFull);
+  const element = useLibrary(selectElement);
   useEffect(() => {
-    if (!full) return;
+    if (!element) return;
     // Escape leaves Full view unless it was meant for something open over the page or in it: a menu, a dialog, a
     // popover, a list or a field. That is read as the key goes down (capture), before the menu's own handler closes it
     // and takes it out of the page; a handler that used the key (defaultPrevented) keeps it too.
@@ -63,14 +66,21 @@ function LibraryLab() {
       if (event.key !== "Escape") return;
       meant = Boolean((event.target instanceof Element && event.target.closest(TAKES)) || document.querySelector('[aria-haspopup][aria-expanded="true"]'));
     };
-    const leave = (event: KeyboardEvent) => { if (event.key === "Escape" && !meant && !event.defaultPrevented) setElementView({ full: false }); };
+    // Escape steps out one level (audit A6, 2026-12-05): from Full view to the canvas, from the canvas back to its folder.
+    const leave = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || meant || event.defaultPrevented) return;
+      if (full) setElementView({ full: false });
+      else backToFolder(element);
+    };
     addEventListener("keydown", look, true);
     addEventListener("keydown", leave);
     return () => { removeEventListener("keydown", look, true); removeEventListener("keydown", leave); };
-  }, [full]);
+  }, [full, element]);
   const canvas = at.place === "home" ? <LibraryHome />
     : at.place === "discover" ? <LibraryDiscover />
-    : at.place === "folder" ? <LibraryGallery key={at.id} id={at.id} />
+    // One gallery across folders (its content is keyed by the folder inside): remounting it removed the element that held
+    // focus, which forced a style recalculation on every folder change (performance pass, 2026-12-04).
+    : at.place === "folder" ? <LibraryGallery id={at.id} />
     : <LibraryElementView key={at.id} id={at.id} />;
   return (
     <ShownLocation.Provider value={shown}>
@@ -79,8 +89,7 @@ function LibraryLab() {
       nav={<LibrarySidebar />}
       navList
       canvasHead={<LibraryHeader />}
-      canvasLead={full ? undefined : <LibraryTabs />}
-      canvasBar={!full}
+      canvasBar={false}
       canvas={canvas}
       inspector={inspector}
       panels={!full}

@@ -7,8 +7,6 @@
    speaks for: the cards' 12, not a section's gap. */
 .el-detail > .el-bar + .studio-section { margin-block-start: calc(var(--area-space-12) - var(--_canvas-section)); }
 
-/* Full view: the stage alone, as tall as the Canvas less the bar (the header and tabs stay). */
-.el-detail[data-full] .studio-stage { min-block-size: calc(100dvh - var(--area-space-96) * 2); /* pick: the window less the header, tabs, bar and margins */ }
 
 /* The bar: status, what the stage shows and what changed at its start; the stage's controls and the actions at its end.
    It wraps at a narrow Canvas rather than clip (diagnosis 4: New alternate was cut 39 past the Canvas at 900). */
@@ -89,7 +87,6 @@
   border-radius: var(--area-radius-container);
   background: var(--area-bg-well);
 }
-.el-detail[data-full] .el-play { min-block-size: calc(100dvh - var(--area-space-96) * 1.5); }
 .el-play__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--area-space-8); }
 .el-play__start, .el-play__end { display: flex; align-items: center; gap: var(--area-space-2); min-inline-size: 0; }
 .el-play__end { justify-content: flex-end; }
@@ -118,3 +115,54 @@
 .el-play .studio-stage__head { display: none; }
 /* The change input stays at the panel's foot while its properties scroll. */
 .el-inspector-chat { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: auto; background: var(--area-bg-surface); }
+
+/*
+ * The canvas (audit A5, 2026-12-05; owner, 2026-12-05: "full width+height with a small peek on the bottom with some
+ * tabs"): opening an element is its playground, the whole Canvas edge to edge with no margin, corner or inset; the stage
+ * centres in what the drawer's row leaves. The toolbar (back, Preview / In context / Code, width, zoom, stage, Full view)
+ * is always shown: the canvas's tools are where it is tested. The drawer (element-view.tsx `Peek`) rests on the bottom
+ * edge as one row: the tabs of what is known about it, then the page's bar; a tab opens it and the stage gives it the
+ * room. Full view takes only the Sidebar and the Inspector away.
+ */
+.studio-canvas__body:has(> .el-detail) { padding: 0; overflow: hidden; }
+.el-detail { display: flex; flex-direction: column; gap: 0; block-size: 100%; }
+.el-detail .el-play { flex: 1 1 auto; min-block-size: 0; border-radius: 0; }
+.el-detail { --_peek-row: calc(var(--area-control-sm) + var(--area-space-8) * 2); /* pick: a small control and 8 above and below, as the Canvas header's row */ }
+/* The stage scrolls what is larger than it (a zoom past the room), inside the playground. */
+.el-detail .el-play__stage { overflow: auto; }
+/* A stage narrowed to a width (a preset or its edge) stands in the middle of the canvas. */
+.el-play .studio-stage { margin-inline: auto; }
+.el-play__zoom { display: inline-flex; align-items: center; }
+.el-play__percent { min-inline-size: calc(var(--area-control-sm) * 1.75); font-variant-numeric: tabular-nums; } /* pick: "100%" and "400%" keep one width */
+.el-peek {
+  position: relative;
+  flex: none;
+  display: grid;
+  background: var(--area-bg-surface);
+  box-shadow: 0 calc(var(--area-border-width) * -1) 0 var(--area-edge-cards);
+}
+/* The tabs fill the row's start; the bar and the chevron sit over its end, on the same line. */
+.el-peek { --_peek-end: calc(var(--area-space-96) * 5); /* pick: room at the row's end for the bar's widest actions */ }
+.el-peek__tabs { min-inline-size: 0; padding: var(--area-space-8) var(--_peek-end) 0 var(--area-space-12); }
+/* Closed, the row is the tabs alone (the chosen tab's empty panel is clipped away). */
+.el-peek:not([data-open]) .el-peek__tabs { box-sizing: border-box; block-size: var(--_peek-row); overflow: clip; }
+.el-peek__end {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--area-space-8);
+  block-size: var(--_peek-row);
+  padding-inline: var(--area-space-12) var(--area-space-8);
+}
+.el-peek__end > .el-bar { flex-wrap: nowrap; }
+.el-peek__body {
+  box-sizing: border-box;
+  block-size: min(45cqb, 45dvh); /* pick: under half the stage, so the design stays in view above it */
+  overflow: auto;
+  /* The panel takes the row's whole width back from the room kept for the bar. */
+  margin-inline-end: calc(var(--_peek-end) * -1 + var(--area-space-12));
+  padding: var(--area-space-16) var(--area-space-12) var(--area-space-24);
+}
+.el-peek .el-info { padding: 0; box-shadow: none; }

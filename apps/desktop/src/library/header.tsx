@@ -1,94 +1,28 @@
 /**
- * The Canvas's header (plan decision 4), one row: where this is as breadcrumbs from the start, the last crumb the title
- * with its kind's icon; at the end, in this order, the view switch for what is open, the View menu, Add, and the right
- * panel's toggle. Nothing else.
+ * The Canvas's header, the window's one row (owner, 2026-12-04: "collapse everything into the top header … simplify the
+ * controls in the header … the add button can be just an add icon"): the open tabs from the start (tabs.tsx), and at the
+ * end, in this order, the View menu, Add and the right panel's toggle, each one icon. Nothing else: where a tab is shows
+ * in its name and in the Sidebar's tree, so the breadcrumbs went.
  *
- *   Folder     Grid, Flow, Plain, List (icons, each named in a Tooltip); View: Size, Group by kind; Add: New folder, Add file
- *   Element    Isolated, In context, Code; View: Zoom, Full view; no Add (its page has Add file under its files)
+ *   Folder     View: Layout (Grid, Waterfall, Explorer, List), Size, then Shape, Container and Controls each a submenu;
+ *              Add: New folder, Add file
+ *   Element    nothing: the canvas's own toolbar holds its width, zoom, stage and Full view (audit E3, 2026-12-05)
  *   Home       none of them (nothing there is the owner's to add to; Discover is the Sidebar's); Discover the same
  *
  * The panel's toggle shows while the panel is closed; while it shows, its own bar holds it (product UI rule 12), as the
  * app's Inspector toggle does in the Canvas's header.
  */
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Menu, MenuItem, MenuLabel, MenuSeparator, Segmented } from "@area/react";
-import { AddIcon, ChevronDownIcon, DocumentAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon, MaximizeIcon, OptionsIcon, PanelRightIcon } from "@area/icons";
+import { memo, useState } from "react";
+import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "@area/react";
+import { AddIcon, DocumentAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon,  PanelRightIcon } from "@area/icons";
 import { ChromeButton, moveRegions } from "../studio.tsx";
+import { LibraryTabs } from "./tabs.tsx";
 import { appScale } from "../app-scale.ts";
 import { addNamedFile } from "../library-parts.tsx";
 import { NameDialog } from "../pages/home.tsx";
-import { ROOT, locationOf, nameOf, nameOfLocation, pathOf } from "./catalog.ts";
-import { iconOfLocation } from "./kind-icons.tsx";
-import type { Location } from "./model.ts";
 import { selectPanelShown } from "./panel.tsx";
-import { hashOfLocation, linkProps } from "./route.ts";
 import { useShownLocation, useShownPanel } from "./shown.tsx";
-import { newFolder, openPanel, selectLocation, setElementView, setFolderView, shallow, useCatalogVersion, useLibrary, type ElementFace, type FolderCorner, type FolderLook, type FolderMode, type FolderShow, type FolderSize, type LibraryState } from "./store.ts";
-
-/* --- The path ----------------------------------------------------------------------------------------------------- */
-
-/** The crumbs' ids: the open folder's or element's path from its top folder (the Library's root is no place); none on Home and Discover. */
-const pathOfLocation = (at: Location): string[] => at.place === "folder" || at.place === "element" ? pathOf(at.id).filter(id => id !== ROOT) : [];
-/**
- * How much of the path shows (2026-11-25). The title always shows whole when it can: a path folds its middle into the
- * ellipsis' menu only when it does not fit. Fold 0 is the whole path; 1 keeps the first crumb and the title's parent;
- * 2 keeps the title alone after the ellipsis. Measured after each draw (the title's name cut, or narrower than a short
- * name) and started again from 0 when the path or the header's width changes; a hover never measures.
- */
-const FOLDS = 2;
-const TITLE_LEAST = 96; /* pick: a short name ("Alignment pic…" at 13) before more of the path folds */
-function shownOf(path: readonly string[], fold: number): { shown: (string | null)[]; folded: string[] } {
-  const ancestors = path.slice(0, -1), title = path.at(-1);
-  if (!title) return { shown: [], folded: [] };
-  if (fold === 0 || ancestors.length === 0) return { shown: path.slice(), folded: [] };
-  if (fold === 1 && ancestors.length > 2) return { shown: [path[0]!, null, ancestors.at(-1)!, title], folded: ancestors.slice(1, -1) };
-  if (fold === 1) return { shown: path.slice(), folded: [] };
-  return { shown: [null, title], folded: ancestors };
-}
-const titleCut = (nav: HTMLElement) => {
-  const name = nav.querySelector<HTMLElement>(".el-head__name");
-  return Boolean(name && (name.scrollWidth > name.clientWidth + 1 || name.clientWidth < Math.min(TITLE_LEAST, name.scrollWidth)));
-};
-
-const Crumbs = memo(function Crumbs() {
-  const version = useCatalogVersion();
-  // The path of what the Canvas shows (shown.tsx), so the crumbs change with the page, not in the click's own frame.
-  const at = useShownLocation();
-  const path = useMemo(() => pathOfLocation(at), [at, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ref = useRef<HTMLElement>(null);
-  const [width, setWidth] = useState(0);
-  const [fold, setFold] = useState(0);
-  const key = path.join("/");
-  useLayoutEffect(() => {
-    const head = ref.current?.parentElement;
-    if (!head || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width)));
-    observer.observe(head);
-    return () => observer.disconnect();
-  }, []);
-  useLayoutEffect(() => setFold(0), [key, width]);
-  useLayoutEffect(() => { if (fold < FOLDS && ref.current && titleCut(ref.current)) setFold(fold + 1); }, [fold, key, width]);
-  const title = (
-    <BreadcrumbPage className="el-head__title">
-      <span className="el-head__icon" aria-hidden="true">{iconOfLocation(at)}</span>
-      <span className="el-head__name">{nameOfLocation(at)}</span>
-    </BreadcrumbPage>
-  );
-  const { shown, folded } = shownOf(path, fold);
-  return (
-    <Breadcrumb ref={ref} nowrap className="studio-canvas__crumbs el-head__crumbs" aria-label="Where this is" {...appScale()}>
-      <BreadcrumbList>
-        {shown.slice(0, -1).flatMap((id, index) => [
-          id === null
-            ? <BreadcrumbItem key="folded"><BreadcrumbEllipsis aria-label="More folders" items={folded.map(entry => ({ label: nameOf(entry), href: hashOfLocation(locationOf(entry)) }))} /></BreadcrumbItem>
-            : <BreadcrumbItem key={id}><BreadcrumbLink {...linkProps(locationOf(id))}>{nameOf(id)}</BreadcrumbLink></BreadcrumbItem>,
-          <BreadcrumbSeparator key={`${id ?? "folded"}-${index}-sep`} />,
-        ])}
-        <BreadcrumbItem>{title}</BreadcrumbItem>
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
-});
+import { newFolder, openPanel, selectLocation, setFolderView, shallow, useLibrary, type FolderContainer, type FolderControls, type FolderMode, type FolderShape, type FolderSize, type LibraryState } from "./store.ts";
 
 /* --- The view switch ---------------------------------------------------------------------------------------------- */
 
@@ -100,44 +34,43 @@ const FOLDER_MODES = [
   { value: "explorer", label: "Explorer", icon: <FolderOpenIcon /> },
   { value: "list", label: "List", icon: <ListIcon /> },
 ];
-const FolderSwitch = memo(function FolderSwitch() {
-  const mode = useLibrary(s => s.folderView.mode);
-  return <Segmented size="sm" iconOnly aria-label="View" value={mode} onValueChange={next => setFolderView({ mode: next as FolderMode })} items={FOLDER_MODES} />;
-});
 
 /* What an element's stage shows (Preview, In context, Code) is switched in its playground (element-view.tsx PlayTop). */
 
 /* --- The View menu ------------------------------------------------------------------------------------------------ */
 
-const SIZES: ReadonlyArray<{ value: FolderSize; label: string }> = [{ value: "s", label: "Small" }, { value: "m", label: "Medium" }, { value: "l", label: "Large" }];
-const ZOOMS: ReadonlyArray<{ value: number; label: string }> = [{ value: 0.5, label: "50%" }, { value: 1, label: "100%" }, { value: 2, label: "200%" }];
-const viewTrigger = <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<OptionsIcon />} aria-label="View options" />;
+const SIZES: ReadonlyArray<{ value: FolderSize; label: string }> = [{ value: "xs", label: "Extra small" }, { value: "s", label: "Small" }, { value: "m", label: "Medium" }, { value: "l", label: "Large" }];
 
+
+/* Owner's container references (2026-12-04: "controls at the top to allow some level of customizability"): a frame's
+   container, Grid's shape, and whether a frame's controls always show. */
+const CONTAINERS: ReadonlyArray<{ value: FolderContainer; label: string }> = [{ value: "surface", label: "Surface" }, { value: "plain", label: "Plain" }, { value: "well", label: "Well" }];
+const SHAPES: ReadonlyArray<{ value: FolderShape; label: string }> = [{ value: "auto", label: "Automatic" }, { value: "frame", label: "Square frame" }, { value: "square", label: "1:1 picture" }, { value: "five-four", label: "5:4 picture" }, { value: "three-two", label: "3:2 picture" }, { value: "wide", label: "16:9 picture" }];
+const CONTROLS: ReadonlyArray<{ value: FolderControls; label: string }> = [{ value: "always", label: "Always" }, { value: "hover", label: "On hover" }];
 
 const FolderViewMenu = memo(function FolderViewMenu() {
-  // Size and grouping only (owner, 2026-12-01): what a thing looks like is the view's (Grid, Waterfall, Explorer), not a
-  // separate setting, so Show, Corners and Folders left the menu.
-  const { size, grouped } = useLibrary(s => s.folderView, shallow);
+  // Size (owner, 2026-12-01; grouping by kind went 2026-12-04: one grid), and since 2026-12-04 the frames' container, Grid's shape and the controls.
+  // Show, Corners and Folders stay out of the menu: what a thing looks like is otherwise the view's.
+  // One menu (owner, 2026-12-04: "simplify the filters and viewing modes/settings"): the layout first (it was a
+  // segmented switch beside the menu), then the size, then the frames' finer choices each behind a submenu, so the
+  // menu is short and every option is still one step away. Its button shows the layout in use.
+  const { size, mode, container, shape, controls } = useLibrary(s => s.folderView, shallow);
+  const frames = mode === "grid" || mode === "flow";
+  const layout = FOLDER_MODES.find(entry => entry.value === mode) ?? FOLDER_MODES[0]!;
   return (
-    <Menu aria-label="View options" tooltip="View options" align="end" trigger={viewTrigger}>
+    <Menu aria-label="View options" tooltip="View options" align="end"
+      trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={layout.icon} aria-label={`View options, ${layout.label}`} />}>
+      <MenuLabel>Layout</MenuLabel>
+      {FOLDER_MODES.map(entry => <MenuItem key={entry.value} radio keepOpen icon={entry.icon} checked={mode === entry.value} onClick={() => setFolderView({ mode: entry.value as FolderMode })}>{entry.label}</MenuItem>)}
+      <MenuSeparator />
       <MenuLabel>Size</MenuLabel>
       {SIZES.map(entry => <MenuItem key={entry.value} radio keepOpen checked={size === entry.value} onClick={() => setFolderView({ size: entry.value })}>{entry.label}</MenuItem>)}
-      <MenuSeparator />
-      <MenuItem checked={grouped} keepOpen onClick={() => setFolderView({ grouped: !grouped })}>Group by kind</MenuItem>
-    </Menu>
-  );
-});
-
-const ElementViewMenu = memo(function ElementViewMenu() {
-  const { zoom, fit, full } = useLibrary(s => ({ zoom: s.elementView.zoom, fit: s.elementView.fit, full: s.elementView.full }), shallow);
-  return (
-    <Menu aria-label="View options" tooltip="View options" align="end" trigger={viewTrigger}>
-      <MenuLabel>Zoom</MenuLabel>
-      <MenuItem radio checked={fit} onClick={() => setElementView({ fit: true })}>Fit</MenuItem>
-      {ZOOMS.map(entry => <MenuItem key={entry.value} radio checked={!fit && zoom === entry.value} onClick={() => setElementView({ zoom: entry.value, fit: false })}>{entry.label}</MenuItem>)}
-      <MenuSeparator />
-      {/* A command, not a checkbox row: it changes the whole layout, so the menu closes (checkbox rows keep a menu open). */}
-      <MenuItem icon={<MaximizeIcon />} shortcut={full ? "Esc" : undefined} onClick={() => setElementView({ full: !full })}>{full ? "Leave full view" : "Full view"}</MenuItem>
+      {mode !== "list" ? <>
+        <MenuSeparator />
+        {mode === "grid" ? <MenuSub label="Shape">{SHAPES.map(entry => <MenuItem key={entry.value} radio keepOpen checked={shape === entry.value} onClick={() => setFolderView({ shape: entry.value })}>{entry.label}</MenuItem>)}</MenuSub> : null}
+        <MenuSub label="Container">{CONTAINERS.map(entry => <MenuItem key={entry.value} radio keepOpen checked={container === entry.value} onClick={() => setFolderView({ container: entry.value })}>{entry.label}</MenuItem>)}</MenuSub>
+        {frames ? <MenuSub label="Controls">{CONTROLS.map(entry => <MenuItem key={entry.value} radio keepOpen checked={controls === entry.value} onClick={() => setFolderView({ controls: entry.value })}>{entry.label}</MenuItem>)}</MenuSub> : null}
+      </> : null}
     </Menu>
   );
 });
@@ -156,7 +89,7 @@ const AddMenu = memo(function AddMenu() {
   return (
     <>
     {naming ? <NameDialog title="New folder" action="Create" initial="New folder" onCancel={() => setNaming(null)} onDone={name => { newFolder(naming, name); setNaming(null); }} /> : null}
-    <Menu aria-label="Add" align="end" trigger={<Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} trailingIcon={<ChevronDownIcon />}>Add</Button>}>
+    <Menu aria-label="Add" tooltip="Add" align="end" trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<AddIcon />} aria-label="Add" />}>
       <MenuItem icon={<FolderAddIcon />} onClick={() => setNaming(subject)}>New folder…</MenuItem>
       <MenuItem icon={<DocumentAddIcon />} onClick={() => addNamedFile(subject)}>Add file</MenuItem>
     </Menu>
@@ -178,9 +111,10 @@ export const LibraryHeader = memo(function LibraryHeader() {
   const full = useLibrary(selectFull);
   return (
     <div className="el-head">
-      <Crumbs />
+      {/* The tabs stay in Full view: the open element's name is always on screen (audit A5). */}
+      <LibraryTabs />
       <span className="el-head__end" {...appScale()}>
-        {place === "folder" ? <><FolderSwitch /><FolderViewMenu /></> : place === "element" ? <ElementViewMenu /> : null}
+        {place === "folder" ? <FolderViewMenu /> : null}
         <AddMenu />
         {panelShown || full ? null : <ChromeButton label="Show inspector" icon={<PanelRightIcon />} onClick={showPanel} />}
       </span>

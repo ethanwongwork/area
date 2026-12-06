@@ -1380,16 +1380,24 @@ export const designCard = {
   // for a mark in a dense grid: a tighter mat, its name in the small text style.
   // look (owner, 2026-12-01): card, the name under an edged ground; frame, a flat well with no edge, its controls inside at
   // the top and its name and actions inside along the bottom (a brand guide's logo frames).
-  variants: { kind: ["part", "screen", "phone", "icon", "color"], aspect: ["square", "wide"], look: ["card", "frame"], size: ["md", "sm"], caption: ["below", "inside"] },
+  // ground (owner's container references, 2026-12-04): a frame's paint: well (a flat well), surface (the raised surface
+  // with the faint edge) or plain (no paint and no edge at rest; an interactive one shows its edge on hover). caption
+  // stack (2026-12-04): a frame's name, fact and actions each on a line under its room, inside it (the file explorer's
+  // small container).
+  variants: { kind: ["part", "screen", "phone", "icon", "color"], aspect: ["square", "wide"], look: ["card", "frame"], size: ["md", "sm"], caption: ["below", "inside", "stack", "head"], ground: ["well", "surface", "plain"] },
+  // caption head (owner's container references, 2026-12-05): the name, its fact and its status along the frame's top with
+  // the controls at its end, the design in a room of its own under them; stack the same, the room first.
   // bare: no container (no edge, fill or lift), the design always whole: a gallery's view without frames.
+  // room (2026-12-04): a frame's aspect (or `--area-design-card-ratio`) is its room's, between its rows, and the frame
+  // hugs the room and its rows (a 1:1, 16:9 or content-shaped picture under the controls, its name under it).
   // fill: the design fills the room between the rows (a swatch, a picture, a mark drawn to its room), never placed.
   // caption (2026-12-01): a frame's name inside along its bottom (its default) or below it, as a card's; reveal: a frame's
   // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the overlay, for words
   // over a picture.
-  booleans: ["interactive", "bare", "fill", "reveal", "scrim"],
+  booleans: ["interactive", "bare", "fill", "reveal", "scrim", "room"],
   states: ["selected"],
-  elements: ["ground", "design", "caption", "name", "detail", "actions", "controls", "overlay"],
-  defaults: { kind: "part", aspect: "square", look: "card", size: "md", caption: "below" },
+  elements: ["ground", "design", "caption", "name", "detail", "actions", "controls", "overlay", "room", "header", "title", "tools"],
+  defaults: { kind: "part", aspect: "square", look: "card", size: "md", caption: "below", ground: "well" },
 } as const satisfies ComponentManifest;
 
 export const assetGrid = {
