@@ -1,91 +1,99 @@
 /**
- * The open folder's view (owner, 2026-12-01: "reorganizing the different viewing modes and frame visuals"):
+ * The open folder's view (owner, 2026-12-01: "reorganizing the different viewing modes and frame visuals"; 2026-12-04,
+ * the container references: "just show 1 style container at once … 1 large grid"):
  *
- *   Grid       every thing a square frame (Design card, look="frame"); marks (icons, glyphs, symbols) in small frames,
- *              a quarter of a frame's room, named on hover (a glyph by its code point)
- *   Waterfall  each frame at its content's shape, in balanced columns; marks in small frames
- *   Explorer   every thing standalone with no frame, all at one size, as a file manager; folders by their cover
+ *   Grid       every thing, folders and marks too, in one frame (Design card, look="frame"): square, or a 1:1 or 16:9
+ *              picture under the controls
+ *   Waterfall  each frame at its content's shape, in balanced columns
+ *   Explorer   the small container (about 120 wide), every thing at one size, as a file manager
  *   List       a table
  *
- * A folder is a frame holding a collage of three of its things (Grid, Waterfall), or its cover or Area's folder figure
- * (Explorer). A frame's name and one fact sit under it; its controls show over it on hover. Size (Small, Medium, Large)
- * changes the columns. Grouped by kind, a group longer than three rows shows three and a Show all action.
+ * One container for the whole view (the View menu's Container): no groups, no separate rows. Every frame has the same
+ * rows: the controls at the top (a kind's dropdowns at the start, Copy and More at the end, a folder's too), the title
+ * along the foot in a row of the controls' height. A folder holds a collage of three of its things.
  *
- * One click opens; ⌘-click or a middle click opens a new tab; Enter opens. A thing's actions are the gallery's context
- * menu (right-click, or the keyboard's menu key): Open in new tab, Add a copy to, Move to. There is no More button.
+ * One click opens; ⌘-click or a middle click opens a new tab; Enter opens. A thing's actions are in its More and the
+ * gallery's context menu (right-click, or the keyboard's menu key).
  *
  * Performance: every card's box is sized from its shape and the column count (CSS, `.lib-card`), so a card's size is
  * known before it mounts and nothing shifts as cards draw; a card near the view mounts its drawing (InView); hover is CSS
  * only; the gallery renders once per view, size or column-count change.
  */
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { AssetCard, Badge, Button, Code, ContextMenu, CopyButton, CustomSelect, DesignCard, Segmented, EmptyState, FileImage, Folder, MenuItem, MenuSeparator, MenuSub, SectionHeading, Table, TableCell, TableHeaderCell, useToaster } from "@area/react";
-import { CopyIcon, DownloadIcon, ExpandIcon, FolderIcon, MoonIcon, MoreHorizontalIcon, OpenIcon, PlayIcon, SunIcon, TrashIcon } from "@area/icons";
+import { Badge, Button, Code, ContextMenu, DesignCard, EmptyState, FileImage, Folder, Menu, MenuItem, SectionHeading, Table, TableCell, TableHeaderCell } from "@area/react";
+import { ChevronDownIcon, DocumentIcon, FolderIcon } from "@area/icons";
 import { CARD_CAPTION, CARD_SCOPE, FEED_TABLE, FeedCount } from "../tile.tsx";
 import { feedScale } from "../app-scale.ts";
-import { drawItem, ElementCard, ElementCells, ElementFigure, fillOf, shapeOf, type DrawContext, type ElementItem, type Picture } from "../element-kit.tsx";
-import { GROUPS, KIND, SOURCES, type ElementGroup } from "../element-kinds.ts";
-import { FileRows } from "../library-parts.tsx";
-import { allIn, element, folder, isFolder, locationOf, nameOf, parentOf, topFolders } from "./catalog.ts";
+import { drawItem, ElementFigure, fillOf, setOf, shapeOf, type DrawContext, type SetTile, type ElementItem, type Picture } from "../element-kit.tsx";
+import { KIND, SOURCES } from "../element-kinds.ts";
+import { FileReader, FileRows } from "../library-parts.tsx";
+import { allIn, element, folder, isFolder, isWithin, locationOf, nameOf } from "./catalog.ts";
+import { DISCOVER_ROOT } from "./catalog-discover.ts";
 import { useDraw } from "./draw.tsx";
-import { openElementFrom } from "./element-view.tsx";
+import { openElementFrom, takeLeaving } from "./element-view.tsx";
+import { morph } from "../morph.ts";
 import { InView } from "./in-view.tsx";
 import { useAfterPaint } from "./shown.tsx";
 import { iconOfId } from "./kind-icons.tsx";
 import { linkProps, wantsNewTab } from "./route.ts";
-import { addToFolder, filesOf, go, itemOf, moveTo, remove, restore, shallow, stateOf, useCatalogVersion, useLibrary, type FolderLook, type FolderMode, type FolderShow, type FolderSize } from "./store.ts";
+import { filesOf, go, itemOf, shallow, statusOf, useCatalogVersion, useLibrary, type FolderContainer, type FolderControls, type FolderLook, type FolderMode, type FolderShape, type FolderShow, type FolderSize } from "./store.ts";
+import { CopyFolderButton, CopyForChatButton, ElementActions, FolderActions, FolderMore, FrameMore, RenameHost } from "./frame-parts.tsx";
 
 /* --- Values ------------------------------------------------------------------------------------------------------- */
 
-/** A column's least width a size: Small dense (seven across a 1440 Canvas), Medium five, Large three. */
-const COLUMN_MIN: Record<FolderSize, number> = { s: 160, m: 220, l: 320 }; /* pick: the containers page's columns, a little denser */
+/** A column's least width a size: Medium holds the references' 300 square frame (four across a 1280 Canvas), Small and
+ *  Large a step either side; Extra small is the 48 tile. */
+const COLUMN_MIN: Record<FolderSize, number> = { xs: 48, s: 220, m: 280, l: 360 }; /* pick: the 2026-12-05 references' 300 frame at Medium */
+/** Explorer's small containers (owner's reference: 120 wide). */
+const EXPLORER_MIN: Record<FolderSize, number> = { xs: 48, s: 104, m: 120, l: 160 }; /* spec: the reference's 120 at Medium */
 /** The frames' gap (PRODUCT_UI: cards 12 apart). */
 const GAP = 12; /* mirrors library-gallery.css */
-/** A long group shows this many rows, then Show all (owner's reference: groups headed by a title and "Show all"). */
-const ROWS = 3;
 /** Flow balances its columns by height; a caption's height relative to a card, for that only (the boxes are CSS). */
 const CAPTION = 32;
 /** A folder's collage where things take their own shape (Waterfall): one large square and a column of two beside it. */
 const COLLAGE = 3 / 2;
-
-const kindOf = (id: string) => KIND.get(element(id)?.kind ?? "");
-const isCell = (id: string) => kindOf(id)?.size === "cell";
-/** A card is 16:9 in Grid when its kind is wide or its picture is a screen (a wide figure): the card draws it so. */
-const SHAPE_ONLY: DrawContext = { image: () => undefined, theme: "light" }; /* a picture's type never reads the images */
-const isWide = (id: string) => {
-  if (kindOf(id)?.size === "wide") return true;
-  const entry = element(id);
-  return entry ? shapeOf(entry, SHAPE_ONLY).type === "screen" : false;
-};
-/** Wide in this view: never in Frames, where every frame is square (owner, 2026-12-01). */
-const wideIn = (look: { show: FolderShow }, id: string) => look.show !== "frames" && isWide(id);
+/** Grid's room by shape (the square frame's own shape is 1). */
+const RATIO: Record<Shape, number> = { auto: 1, frame: 1, square: 1, "five-four": 5 / 4, "three-two": 3 / 2, wide: 16 / 9, cover: 282 / 169 }; /* cover, spec: the thumbnail cover's room, 282 × 169 */
+/** A frame's shape: the View menu's, or Automatic's thumbnail cover (owner's container references, 2026-12-05: a 300 × 215
+ *  frame for a folder of folders), which the menu does not offer on its own. */
+type Shape = FolderShape | "cover";
 
 /** Waterfall gives each thing its own shape. */
 const shapedIn = (mode: FolderMode) => mode === "flow";
 
 /** What every card in a view is drawn with. */
-interface Look { mode: FolderMode; show: FolderShow; folders: FolderLook; size: FolderSize }
+interface Look { mode: FolderMode; show: FolderShow; folders: FolderLook; size: FolderSize; container: FolderContainer; shape: Shape; controls: FolderControls }
 
 /* --- Columns ------------------------------------------------------------------------------------------------------ */
 
 interface Measure { cols: number; perRow: number }
 /** How many columns the gallery's width holds at a size, and how many small frames a row holds (twice as many: four small
  *  frames take one frame's room): state only when they change. */
+/** The gallery's last width, so a folder opened next starts at the right columns and nothing moves once it measures. */
+let lastWidth = 0;
+const columnsOf = (width: number, size: FolderSize, mode: FolderMode): Measure => {
+  const cols = Math.max(1, Math.floor((width + GAP) / ((mode === "explorer" ? EXPLORER_MIN : COLUMN_MIN)[size] + GAP)));
+  return { cols, perRow: cols * 2 };
+};
+/**
+ * The gallery's columns from its width. Read by a ResizeObserver only, which reports the width after the browser's own
+ * layout: a read of clientWidth in a layout effect forced a style and layout pass in the middle of each folder's commit
+ * (performance pass, 2026-12-04, 30 ms a folder at Area's root). The first draw uses the last width seen.
+ */
 function useMeasure(size: FolderSize, mode: FolderMode) {
   const ref = useRef<HTMLDivElement>(null);
-  const [measure, setMeasure] = useState<Measure>({ cols: 4, perRow: 12 });
+  const [measure, setMeasure] = useState<Measure>(() => lastWidth ? columnsOf(lastWidth, size, mode) : { cols: 4, perRow: 12 });
   useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const read = () => {
-      const width = node.clientWidth;
+    if (lastWidth) { const next = columnsOf(lastWidth, size, mode); setMeasure(was => was.cols === next.cols ? was : next); }
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry!.contentBoxSize?.[0]?.inlineSize ?? entry!.contentRect.width);
       if (!width) return;
-      const cols = Math.max(1, Math.floor((width + GAP) / (COLUMN_MIN[size] + GAP)));
-      const perRow = cols * 2;
-      setMeasure(was => was.cols === cols && was.perRow === perRow ? was : { cols, perRow });
-    };
-    read();
-    const observer = new ResizeObserver(read);
+      lastWidth = width;
+      const next = columnsOf(width, size, mode);
+      setMeasure(was => was.cols === next.cols && was.perRow === next.perRow ? was : next);
+    });
     observer.observe(node);
     return () => observer.disconnect();
   }, [size, mode]);
@@ -104,73 +112,12 @@ function newTabFirst(event: MouseEvent<HTMLElement>) {
   go(locationOf(id), { newTab: true });
 }
 
-/** The folders an element can go to: the top folders, and one level under each as a submenu. */
-function FolderChoices({ except, act }: { except?: string; act: (folderId: string) => void }) {
-  return (
-    <>
-      {topFolders().map(top => {
-        const children = folder(top)?.folders ?? [];
-        if (!children.length) return <MenuItem key={top} icon={iconOfId(top)} disabled={top === except} onClick={() => act(top)}>{nameOf(top)}</MenuItem>;
-        return (
-          <MenuSub key={top} label={nameOf(top)} icon={iconOfId(top)}>
-            <MenuItem icon={iconOfId(top)} disabled={top === except} onClick={() => act(top)}>{nameOf(top)}</MenuItem>
-            <MenuSeparator />
-            {children.map(child => <MenuItem key={child} icon={iconOfId(child)} disabled={child === except} onClick={() => act(child)}>{nameOf(child)}</MenuItem>)}
-          </MenuSub>
-        );
-      })}
-    </>
-  );
-}
-/** A copy of an element beside it, named "<name> copy" ("copy 2"…), with the state it has now (kept and unkept). */
-function duplicate(id: string): string | undefined {
-  const entry = element(id);
-  const at = parentOf(id);
-  if (!entry || !at) return undefined;
-  const taken = new Set((folder(at)?.elements ?? []).map(nameOf));
-  let name = `${entry.name} copy`;
-  for (let n = 2; taken.has(name); n++) name = `${entry.name} copy ${n}`;
-  return addToFolder({ ...entry, name, state: { ...stateOf(id) } }, at);
-}
-
-/** A card's menu: Open in new tab, Duplicate, Add a copy to, Move to, Remove. Remove asks nothing first: its notice
- *  has Undo. */
+/** A card's context menu: the same rows as its More (frame-parts.tsx). */
 function CardMenu({ id }: { id: string }) {
-  const toaster = useToaster();
-  const open = <MenuItem icon={<OpenIcon />} onClick={() => go(locationOf(id), { newTab: true })}>Open in new tab</MenuItem>;
-  const entry = element(id);
-  if (!entry) return open;
-  const at = parentOf(id);
-  const copy = () => {
-    const made = duplicate(id);
-    if (!made) return;
-    const shown = toaster.show({
-      message: `${nameOf(made)} is in ${nameOf(at ?? "")}.`,
-      duration: 6000,
-      actions: <Button size="sm" variant="outline" tone="neutral" onClick={() => { toaster.dismiss(shown); go(locationOf(made)); }}>Open</Button>,
-    });
-  };
-  return (
-    <>
-      {open}
-      <MenuItem icon={<CopyIcon />} onClick={copy}>Duplicate</MenuItem>
-      <MenuSeparator />
-      <MenuSub label="Add a copy to"><FolderChoices act={to => addToFolder(entry, to)} /></MenuSub>
-      <MenuSub label="Move to"><FolderChoices except={at} act={to => moveTo(id, to)} /></MenuSub>
-      <MenuSeparator />
-      <MenuItem icon={<TrashIcon />} onClick={() => removeWithUndo(id)}>Remove</MenuItem>
-    </>
-  );
-
-  function removeWithUndo(target: string) {
-    const name = nameOf(target);
-    remove(target);
-    const shown = toaster.show({
-      message: `${name} removed.`,
-      duration: 8000,
-      actions: <Button size="sm" variant="outline" tone="neutral" onClick={() => { toaster.dismiss(shown); restore(target); }}>Undo</Button>,
-    });
-  }
+  const item = useLibrary(s => itemOf(id, s));
+  const context = useDraw();
+  if (isFolder(id)) return <FolderActions id={id} />;
+  return item ? <ElementActions item={item} context={context} /> : null;
 }
 function menuOf(target: HTMLElement): ReactNode {
   const id = target.dataset.libItem;
@@ -182,27 +129,6 @@ function menuOf(target: HTMLElement): ReactNode {
 /** A card's box: sized by its shape before anything draws (library-gallery.css `.lib-card`). */
 const box = (ratio: number, extra?: CSSProperties) => ({ "--_r": ratio, "--area-design-card-ratio": ratio, ...extra }) as CSSProperties;
 const pressKeys = (open: () => void) => (event: KeyboardEvent<HTMLElement>) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } };
-
-/**
- * Standalone (owner, 2026-11-29: "puts them in containers or puts them standalone on the page … whatever the item will be
- * will stretch to the max width or height"): Area's Asset card, containerless and with no inset, the thing alone in the
- * frame's place at its own shape, as large as the place allows; a mark, a glyph or a swatch near its true size, not
- * blown up to fill it. Its caption is the contained card's.
- */
-function Alone({ item, ratio, name, onOpen }: { item: ElementItem; ratio: number; name: ReactNode; onOpen: () => void }) {
-  const context = useDraw();
-  const shape = shapeOf(item, context);
-  return (
-    <AssetCard {...CARD_SCOPE} className="lib-alone" container="containerless" caption="outside" interactive name={name ?? undefined} headProps={CARD_CAPTION}
-      role="button" tabIndex={0} aria-label={item.name} onClick={onOpen} onKeyDown={pressKeys(onOpen)} frameProps={{ style: { aspectRatio: String(ratio) } }}>
-      <span className="lib-alone__slot">
-        <span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}>
-          <ElementFigure item={item} context={context} />
-        </span>
-      </span>
-    </AssetCard>
-  );
-}
 
 /* --- Frames ------------------------------------------------------------------------------------------------------ */
 
@@ -219,43 +145,135 @@ function colorAs(hex: string, format: string): string {
 }
 const FORMATS = [{ value: "hex", label: "HEX" }, { value: "rgb", label: "RGB" }, { value: "hsl", label: "HSL" }];
 
-/** The variants as a frame offers them: a Segmented for two or three short names, a dropdown for more. */
-function VariantPick({ name, names, value, onChange }: { name: string; names: readonly string[]; value: number; onChange: (index: number) => void }) {
+/** The variants as a frame offers them: a dropdown, as every frame's controls are (owner's container references,
+ *  2026-12-04: "Button ⌄" along the top). */
+function VariantPick({ name, names, value, onChange, ghost }: { name: string; names: readonly string[]; value: number; onChange: (index: number) => void; ghost?: boolean }) {
   if (names.length < 2) return null;
   const items = names.map((label, index) => ({ value: String(index), label }));
-  return names.length <= 3 && names.every(label => label.length <= 8)
-    ? <Segmented size="sm" aria-label={`${name} variant`} value={String(value)} onValueChange={next => onChange(Number(next))} items={items} />
-    : <CustomSelect variant="ghost" size="sm" aria-label={`${name} variant`} value={String(value)} onValueChange={next => onChange(Number(next))} items={items} />;
+  return <FramePick label={`${name} variant`} value={String(value)} onChange={next => onChange(Number(next))} items={items} ghost={ghost} />;
+}
+/** A frame's dropdown (the reference's "Button ⌄"): a small Button naming the choice, opening a Menu of the choices. Ghost
+ *  where the controls have a row of their own, soft where they lie over the design (frameGhost). */
+function FramePick({ label, value, onChange, items, ghost }: { label: string; value: string; onChange: (value: string) => void; items: ReadonlyArray<{ value: string; label: string }>; ghost?: boolean }) {
+  const shown = items.find(entry => entry.value === value)?.label ?? items[0]?.label;
+  return (
+    <Menu aria-label={label} trigger={<Button size="sm" variant={ghost ? "ghost" : "soft"} tone="neutral" trailingIcon={<ChevronDownIcon />} aria-label={`${label}: ${shown}`}>{shown}</Button>}>
+      {items.map(entry => <MenuItem key={entry.value} radio checked={entry.value === value} onClick={() => onChange(entry.value)}>{entry.label}</MenuItem>)}
+    </Menu>
+  );
+}
+const THEMES = [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }];
+const WEIGHTS = [{ value: "400", label: "Regular" }, { value: "500", label: "Medium" }, { value: "700", label: "Bold" }];
+
+/** How every frame in a view is drawn (the View menu): its container, whether its controls always show, and its shape: a
+ *  square frame, the room the rest of it under the head (`room` false), or a room at a ratio the frame hugs. */
+export interface FrameView { container: FolderContainer; controls: FolderControls; room: boolean; ratio: number }
+
+/** A design in a gallery is a picture (audit A4, 2026-12-05): its own buttons and fields take no pointer or focus, so a
+ *  click anywhere on a frame opens it; it is live on the canvas, where using it is the point. */
+const PICTURE = { inert: true } as const;
+
+/** Stops a control's click from opening the frame under it. */
+const inControl = (target: EventTarget) => Boolean((target as Element).closest("button, a, input, [role=combobox], [role=radio], [role=listbox], [role=option], [role=menu], [role=menuitem], [role=dialog], .lib-more"));
+
+/** The small container's controls over a picture or a colour: the frame's own plate (spec #f8f8f8), not the darker one
+ *  they take over the room's grey (owner's container references, 2026-12-05). */
+const OVER_MEDIA = "light-dark(#f8f8f8, var(--area-bg-component))"; /* spec */
+
+/** Its status (owner's container references, 2026-12-05: a badge after the name and its fact): In system or In
+ *  progress. Someone else's work (Discover's) has none. */
+function statusOfId(id: string): ReactNode {
+  if (isWithin(id, DISCOVER_ROOT)) return null;
+  const system = statusOf(id) === "system";
+  return <Badge variant="soft" size="sm" tone={system ? "success" : "info"}>{system ? "In system" : "In progress"}</Badge>;
 }
 
-/** A small round icon button for a frame's corner. */
-const FrameButton = ({ label, icon, onClick }: { label: string; icon: ReactNode; onClick: () => void }) =>
-  <Button size="sm" variant="soft" tone="neutral" iconOnly icon={icon} aria-label={label} title={label} onClick={event => { event.stopPropagation(); onClick(); }} />;
-
-/** Saves a picture under its name. */
-function download(src: string, name: string) {
-  const link = document.createElement("a");
-  link.href = src;
-  link.download = name;
-  link.click();
+/** What a frame's room holds, and how. */
+interface Room {
+  body: ReactNode;
+  /** The design fills the room (a picture, a set, a page), never placed. */
+  fill: boolean;
+  kind: "part" | "icon" | "color";
+  color?: string;
+  focus: "center" | "top" | "start" | "whole";
+  /** A picture or a colour under the small container's controls. */
+  media: boolean;
+  /** The room's own grey gives way to tiles of its own (a set, a collage). */
+  tiled: boolean;
+  /** A flat colour's value, in the format picked. */
+  value?: string;
 }
 
 /**
- * A frame in the file grid (owner, 2026-12-01: "frames all in 1:1 … controls will just be on hover"; 2026-12-03: "shouldnt
- * the text always be inside the frame?"): Design card's frame, its name and one fact inside along its foot (white over a
- * scrim on a picture, in the colour's own ink on a colour), its controls along its top on hover. What fills it follows what it is:
+ * What every kind puts in a frame's room (owner's container references, 2026-12-05). The big frame and the small one hold
+ * the same; the small one shrinks what it places rather than cropping it, and shows a page as a document's icon.
  *
- *   a colour      paints the whole frame; on hover, its value in a format to pick, and Copy
- *   a picture     covers the whole frame; on hover, a dark fade at its foot with its facts and Download
- *   a set         a collage of three, one large, edge to edge (Asset card's collage)
- *   a part        placed by the card at true size (a component, a sample, a ramp); on hover, its variants and the
- *                 stage's light or dark for a component
- *   a mark        placed at a whole multiple of its size; on hover, Copy SVG
- *   a screen      fills the frame whole; on hover, Open
- *
- * The controls are what each kind is used for (the Examples project shows one of every kind).
+ *   a set         its members in tiles, 3 × 3 (2 × 2 in the small room); a set of colours a collage of them
+ *   a colour      paints the room
+ *   a picture     covers the room
+ *   pictures      a collage: one large over two columns, one tall beside it, three under (one large over two, small)
+ *   a page        its own words from the room's top start, 8 in, in the mono face
+ *   a part        placed at its true size in the room's middle, 8 round it (4 in the small room)
+ *   a mark        at a whole multiple of its size
+ *   a screen      whole, 8 round it
  */
-function Framed({ item, onOpen }: { item: ElementItem; onOpen: () => void }) {
+function roomOf(drawn: ElementItem, picture: Picture, context: DrawContext, small: boolean, format: string): Room {
+  const kind = KIND.get(drawn.kind);
+  const base = { fill: true, kind: "part" as const, focus: "whole" as const, media: false, tiled: false };
+  const tiles = setOf(drawn);
+  if (tiles) {
+    if (tiles.every(tile => tile.paint)) return { ...base, body: <Collage cells={tiles.map(tile => <span key={tile.key} className="lib-collage__paint" title={tile.label} style={{ background: tile.paint }} />)} />, media: true, tiled: true };
+    return { ...base, body: <SetTiles tiles={tiles} />, tiled: true };
+  }
+  if (picture.type === "paint") {
+    if (picture.image) return { ...base, body: <span className="lib-framed__swatch" style={{ background: picture.image }} />, media: true };
+    return { ...base, body: null, fill: false, kind: "color", color: picture.color, media: true, value: colorAs(picture.color, format) };
+  }
+  if (picture.type === "image") {
+    return { ...base, media: Boolean(picture.src), body: picture.src ? <img className="lib-framed__image" src={picture.src} alt="" loading="lazy" /> : <span className="lib-framed__art"><ElementFigure item={drawn} context={context} /></span> };
+  }
+  if (picture.type === "group") {
+    const photos = picture.items.filter((entry): entry is string => typeof entry === "string");
+    if (photos.length >= 3) return { ...base, body: <Collage cells={photos.map((src, index) => <img key={index} src={src} alt="" loading="lazy" />)} />, media: true, tiled: true };
+    return { ...base, tiled: true, body: <SetTiles tiles={picture.items.map((entry, index) => typeof entry === "string" ? { key: String(index), label: "", node: <img className="lib-framed__image" src={entry} alt="" loading="lazy" /> } : { key: String(index), label: "", node: entry })} /> };
+  }
+  if (picture.type === "part" && kind?.contents === "page") {
+    // A document: its words in the big room; in the small one, a document's icon (the references' file mark, 48).
+    return { ...base, body: small ? <span className="lib-framed__doc"><DocumentIcon size={48} aria-hidden="true" /></span> : <span className="lib-framed__page">{picture.node}</span> };
+  }
+  // One fit rule (audit A3, 2026-12-05): true size when it fits, scaled to the room down to half, then cropped from its
+  // start. The small room shrinks it whole instead (the references draw the big room's design at its scale).
+  // A component stands on a card in the room (the references' Density slider): the surface it is used on, the room's
+  // width less 8 each side.
+  const node = kind?.group === "components" && drawn.kind === "component" ? <span className="lib-framed__specimen">{picture.node}</span> : picture.node;
+  if (picture.type === "part") return small ? { ...base, body: <MiniRoom>{node}</MiniRoom> } : { ...base, body: node, fill: false, focus: picture.focus ?? "start" };
+  if (picture.type === "cell") return { ...base, body: picture.node, fill: false, kind: "icon" };
+  // A screen or a phone: whole in the room, the mat round it.
+  const shape = shapeOf(drawn, context);
+  return {
+    ...base,
+    body: (
+      <span className="lib-framed__art lib-framed__art--whole"><span className="lib-alone__slot">
+        <span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}>
+          <ElementFigure item={drawn} context={context} />
+        </span>
+      </span></span>
+    ),
+  };
+}
+
+/**
+ * A frame (owner's container references, 2026-12-05; Design card's boxed frame): every element in one container.
+ *
+ *   big     the head along its top: the name, its fact (muted) and its status, then its dropdowns (a variant, a format, a
+ *           stage, a weight), Copy and More at the end; the room under it holds the design (roomOf)
+ *   small   the file explorer's container, 120 wide: the square room first, Copy and More over its top end, the name,
+ *           the fact and the status each on a line under it
+ *
+ * Copy puts it on the clipboard for a chat; More has Copy code, Documentation, Move to and Rename. A click anywhere else
+ * opens its page.
+ */
+function Framed({ item, onOpen, view, small = false }: { item: ElementItem; onOpen: () => void; view: FrameView; small?: boolean }) {
   const context = useDraw();
   const base = element(item.id);
   const variants = base?.variants ?? [];
@@ -270,148 +288,177 @@ function Framed({ item, onOpen }: { item: ElementItem; onOpen: () => void }) {
   }, [item, seed, weight]);
   const out = drawItem(drawn, context);
   const picture = out.picture;
-  const kind = KIND.get(item.kind);
-  const group = kind?.group;
-  const shape = shapeOf(drawn, context);
-  const names = variants.map(entry => entry.name.split(" / ").pop()!);
-  const pick = <VariantPick name={item.name} names={names} value={variant} onChange={setVariant} />;
-  const code = out.code?.text ?? "";
-  let start: ReactNode = names.length > 1 ? pick : undefined;
-  let end: ReactNode;
-  let value: string | undefined;
-  let ink: string | undefined;
-  let scrim = false;
-  let body: ReactNode;
-  let fill = true;
-  let color: string | undefined;
-  let designKind: "part" | "icon" | "color" = "part";
-  let focus: "center" | "top" | "start" | "whole" = "whole";
-  let ground: Record<string, unknown> | undefined;
-  let bleed = false;
-
-  if (picture.type === "paint") {
-    designKind = "color";
-    color = picture.color;
-    if (picture.image) ground = { style: { backgroundImage: picture.image } };
-    start = <CustomSelect variant="ghost" size="sm" aria-label={`${item.name} format`} value={format} onValueChange={setFormat} items={FORMATS} />;
-    // A gradient keeps its own fact (its angle); a flat colour shows its value in the format picked.
-    if (!picture.image) value = colorAs(picture.color, format);
-    ink = picture.ink;
-    end = <CopyButton size="sm" variant="soft" tone="neutral" value={value ?? code} label={value ? `Copy ${value}` : "Copy CSS"} />;
-  } else if (picture.type === "image") {
-    body = picture.src ? <img className="lib-framed__image" src={picture.src} alt="" loading="lazy" /> : <span className="lib-framed__art"><ElementFigure item={drawn} context={context} /></span>;
-    scrim = true;
-    if (picture.src) end = <FrameButton label="Download" icon={<DownloadIcon />} onClick={() => download(picture.src!, item.name)} />;
-  } else if (picture.type === "group") {
-    const three = picture.items.slice(0, 3);
-    body = <span className="lib-framed__collage">{three.map((entry, index) => typeof entry === "string"
-      ? <img key={index} src={entry} alt="" loading="lazy" />
-      : <span key={index} className="lib-framed__collage-cell">{entry}</span>)}</span>;
-    scrim = three.some(entry => typeof entry === "string");
-  } else if (picture.type === "part") {
-    // A ramp or a palette is a colour too: its steps fill the whole frame, edge to edge.
-    bleed = group === "color";
-    fill = bleed;
-    scrim = bleed; // its steps run under the name, so the name takes the scrim, as over a picture
-    focus = picture.focus ?? "center";
-    body = picture.node;
-    if (bleed && code) end = <CopyButton size="sm" variant="soft" tone="neutral" value={code} label="Copy tokens" />;
-    else if (group === "components") end = <FrameButton label={(dark ?? context.theme === "dark") ? "Light stage" : "Dark stage"} icon={(dark ?? context.theme === "dark") ? <SunIcon /> : <MoonIcon />} onClick={() => setDark(!(dark ?? context.theme === "dark"))} />;
-    else if (item.kind === "typeface") start = <CustomSelect variant="ghost" size="sm" aria-label={`${item.name} weight`} value={weight ?? "400"} onValueChange={setWeight} items={[{ value: "400", label: "Regular" }, { value: "500", label: "Medium" }, { value: "700", label: "Bold" }]} />;
-    else if (code) end = <CopyButton size="sm" variant="soft" tone="neutral" value={code} label={group === "type" ? "Copy CSS" : "Copy code"} />;
-  } else if (picture.type === "cell") {
-    fill = false;
-    designKind = "icon";
-    body = picture.node;
-    if (code) end = <CopyButton size="sm" variant="soft" tone="neutral" value={code} label="Copy SVG" />;
-  } else {
-    body = (
-      <span className="lib-framed__art"><span className="lib-alone__slot">
-        <span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}>
-          <ElementFigure item={drawn} context={context} />
-        </span>
-      </span></span>
-    );
-    end = <FrameButton label="Open" icon={<ExpandIcon />} onClick={onOpen} />;
+  const group = KIND.get(item.kind)?.group;
+  const room = roomOf(drawn, picture, context, small, format);
+  // The head's dropdowns (the references' "Button ⌄"): what each kind is used for. The small container has none.
+  const picks: ReactNode[] = [];
+  if (!small) {
+    const names = variants.map(entry => entry.name.split(" / ").pop()!);
+    if (names.length > 1) picks.push(<VariantPick key="variant" name={item.name} names={names} value={variant} onChange={setVariant} />);
+    if (room.kind === "color") picks.push(<FramePick key="format" label={`${item.name} format`} value={format} onChange={setFormat} items={FORMATS} />);
+    else if (group === "components" && picture.type === "part") picks.push(<FramePick key="stage" label={`${item.name} stage`} value={(dark ?? context.theme === "dark") ? "dark" : "light"} onChange={next => setDark(next === "dark")} items={THEMES} />);
+    else if (item.kind === "typeface") picks.push(<FramePick key="weight" label={`${item.name} weight`} value={weight ?? "400"} onChange={setWeight} items={WEIGHTS} />);
   }
-  // Words and files open to read; video and motion open to play.
-  if (group === "words" || group === "files") end = <FrameButton label="Open" icon={<OpenIcon />} onClick={onOpen} />;
-  if (item.kind === "video" || item.kind === "motion") end = <FrameButton label="Play" icon={<PlayIcon />} onClick={onOpen} />;
-  if ((item.kind === "logo" || item.kind === "app-icon") && code) end = <CopyButton size="sm" variant="soft" tone="neutral" value={code} label="Copy SVG" />;
-
+  // The menu's picture: drawn only while the menu is open (FrameMore), at a thumbnail's size.
+  const preview = <Thumbnail item={drawn} context={context} />;
+  const end = <><CopyForChatButton item={drawn} context={context} /><FrameMore item={drawn} context={context} preview={preview} onOpen={onOpen} /></>;
+  const style = {
+    "--area-design-card-ratio": small ? 1 : view.ratio,
+    ...(room.tiled ? { "--area-design-card-room-paint": "transparent" } : {}),
+    ...(small && room.media ? { "--area-design-card-tools-fill": OVER_MEDIA } : {}),
+  } as CSSProperties;
   return (
-    <DesignCard {...CARD_SCOPE} className={bleed ? "lib-framed lib-framed--bleed" : "lib-framed"} look="frame" groundProps={ground as Record<string, string> | undefined} caption="inside" reveal scrim={scrim} kind={designKind} color={color} fill={fill && designKind !== "color"}
-      focus={focus} name={item.name} detail={value ?? (out.detail || null)} interactive role="button" tabIndex={0} aria-label={item.name}
+    <DesignCard {...CARD_SCOPE} className={`lib-framed${small ? " lib-framed--small" : ""}`} look="frame" ground={view.container} room={small || view.room}
+      caption={small ? "stack" : "head"} reveal={view.controls === "hover"} kind={room.kind} color={room.color} fill={room.fill} focus={room.focus}
+      name={item.name} detail={room.value ?? out.detail ?? null} actions={statusOfId(item.id)} designProps={PICTURE}
+      interactive role="button" tabIndex={0} aria-label={item.name} style={style}
       data-area-theme={dark === null ? undefined : dark ? "dark" : "light"}
-      onClick={event => { if (!(event.target as Element).closest("button, a, [role=combobox], [role=radio], [role=listbox], [role=option]")) onOpen(); }}
+      onClick={event => { if (!inControl(event.target)) onOpen(); }}
       onKeyDown={event => { if (event.target === event.currentTarget) pressKeys(onOpen)(event); }}
-      controls={start} controlsEnd={end} captionProps={{ ...CARD_CAPTION, ...(ink ? { style: { color: ink } } : {}) } as unknown as Record<string, string>}>
-      {designKind === "color" ? null : body}
+      controls={picks.length ? <>{picks}</> : undefined} controlsEnd={end}>
+      {room.body}
     </DesignCard>
   );
 }
 
-/** A glyph's or a symbol's code point ("U+0041"): what a small frame names it by, since the letter is already in view. */
-const codePoint = (char: string) => `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")}`;
-
 /**
- * A small frame (owner, 2026-12-01: "small 1:1, 4 can fit in the same space as 1 default … only show the title on hover,
- * or for glyphs show the unicode"): Design card's frame at size sm, a quarter of a frame's room, for a mark (an icon, a
- * glyph, a symbol). An icon is placed at a whole multiple of its size; a glyph or a symbol at its true size, so every letter
- * shares one size whatever its width. Its name, or a glyph's code point, shows on hover
- * at its foot.
+ * A collage (owner's palette and project containers, 2026-12-05): five cells, one over two columns and two rows, one tall
+ * beside it, three under them; four, one over the whole width and two rows, three under it; in a small room one over two
+ * columns and two rows, two under it. 4 apart, each at the room's
+ * inner corner; a cell with nothing to show is the light tile.
  */
-function SmallFrame({ item, onOpen }: { item: ElementItem; onOpen: (newTab: boolean) => void }) {
-  const context = useDraw();
+function Collage({ cells }: { cells: readonly ReactNode[] }) {
+  // Four or fewer (the project reference): the first across the whole width over three; five (the palette): the first over
+  // two columns, the second down the third.
+  const count = cells.length <= 4 ? 4 : 5;
+  return (
+    <span className="lib-collage" role="presentation">
+      <span className="lib-collage__grid" data-count={count}>
+        {Array.from({ length: count }, (_, index) => cells[index] ?? <span key={`empty-${index}`} className="lib-collage__empty" />)}
+      </span>
+    </span>
+  );
+}
+
+/** The big frame's room (spec 282 × 254), the room a part is placed in at its true size. */
+const BIG_ROOM = { width: 282, height: 254 }; /* spec */
+/**
+ * A part in the small container's room (owner's container references, 2026-12-05): the big frame's room as it draws it,
+ * scaled down whole to the small room's width (about 0.39 at 110), so the small container is the big one in little, never
+ * a part re-fitted or cropped.
+ */
+function MiniRoom({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(0);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const fit = () => setScale(box.clientWidth / BIG_ROOM.width);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <span ref={ref} className="lib-mini">
+      <span className="lib-mini__room" style={{ inlineSize: BIG_ROOM.width, blockSize: BIG_ROOM.height, transform: `translate(-50%, -50%) scale(${scale})` }}>{children}</span>
+    </span>
+  );
+}
+
+/** The most tiles a set shows (its widest grid, 4 × 3). */
+const SET_MAX = 12;
+/**
+ * A set's tiles (owner, 2026-12-04: "responsive grids that adjust the number of cells … and also scale down the items
+ * inside to make sure they actually fit. 9 is a good amount"): up to twelve are drawn, and the room's own size picks the
+ * grid in CSS (container queries in library-gallery.css), so nothing is measured in script: 2 × 2 in a small room, 3 × 3
+ * (the references') from a tile's floor up, 4 × 3 in a wide room with space for it. A mark or a glyph stands in its tile
+ * at its own size (an icon 16, a glyph 24; the references), never past it.
+ */
+function SetTiles({ tiles }: { tiles: readonly SetTile[] }) {
+  const paint = tiles.every(tile => tile.paint);
+  return (
+    <span className="lib-set-box" role="presentation">
+      <span className="lib-set" data-set={paint ? "paint" : "mark"}>
+        {Array.from({ length: SET_MAX }, (_, index) => tiles[index]).map((tile, index) => tile
+          ? <span key={tile.key} className="lib-set__tile" title={tile.label} style={tile.paint ? { background: tile.paint } : undefined}>{tile.node}</span>
+          : <span key={`empty-${index}`} className="lib-set__tile" />)}
+      </span>
+    </span>
+  );
+}
+
+/** An element at a thumbnail's size, whole: a picture covers it, a mark or a part stands in it (the More menu's header). */
+function Thumbnail({ item, context }: { item: ElementItem; context: DrawContext }) {
+  const tiles = setOf(item);
+  if (tiles) return <span className="lib-thumbnail lib-thumbnail--fill"><SetTiles tiles={tiles} /></span>;
   const picture = drawItem(item, context).picture;
-  const mark = picture.type === "cell";
-  const char = item.state.char;
-  const label = (item.kind === "glyph" || item.kind === "emoji") && char ? codePoint(char) : item.name;
+  if (picture.type === "paint") return <span className="lib-thumbnail lib-thumbnail--fill" style={{ background: picture.image ?? picture.color }} />;
+  if (picture.type === "image" && picture.src) return <img className="lib-thumbnail lib-thumbnail--fill" src={picture.src} alt="" loading="lazy" />;
+  if (picture.type === "cell") return <span className="lib-thumbnail lib-thumbnail--mark">{picture.large ?? picture.node}</span>;
+  if (picture.type === "part" && KIND.get(item.kind)?.contents === "page") return <span className="lib-framed__page">{picture.node}</span>;
   const shape = shapeOf(item, context);
   return (
-    <DesignCard {...CARD_SCOPE} className="lib-small-frame" look="frame" size="sm" kind={mark && item.kind === "icon" ? "icon" : "part"} fill={!mark} reveal detail={null}
-      overlay={<span className="lib-small-frame__label">{label}</span>}
-      interactive role="button" tabIndex={0} aria-label={label === item.name ? item.name : `${item.name}, ${label}`} data-lib-item={item.id}
-      onClick={event => onOpen(wantsNewTab(event))} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(false); } }}>
-      {mark ? picture.node : (
-        <span className="lib-framed__art">
-          <span className="lib-alone__slot">
-            <span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}>
-              <ElementFigure item={item} context={context} />
-            </span>
-          </span>
-        </span>
-      )}
-    </DesignCard>
+    <span className="lib-thumbnail"><span className="lib-alone__slot">
+      <span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}>
+        <ElementFigure item={item} context={context} />
+      </span>
+    </span></span>
   );
 }
 
-/** Small frames: a set of marks, twice the frames' columns at the frames' gap, so four take one frame's room. */
-const SmallFrames = memo(function SmallFrames({ ids, cols }: { ids: readonly string[]; cols: number }) {
-  const items = useLibrary(s => ids.map(id => itemOf(id, s)!).filter(Boolean), shallow);
-  return (
-    <div className="lib-small-frames" style={{ "--_small-cols": cols * 2 } as CSSProperties}>
-      {items.map(item => <InView key={item.id} className="lib-small-frames__item"><SmallFrame item={item} onOpen={newTab => go(locationOf(item.id), { newTab })} /></InView>)}
-    </div>
-  );
-});
+/** A view's frames: Grid's a square frame by default, or a room at a shape's ratio under the head; Waterfall's each at its
+ *  content's own shape (the frame hugs it); Explorer's the small container. */
+const frameViewOf = (look: Look, ratio: number): FrameView =>
+  ({ container: look.container, controls: look.controls, room: look.mode === "flow" || (look.mode === "grid" && look.shape !== "frame"), ratio });
 
 /**
- * One element (owner, 2026-12-01): a frame in Grid (square) and Waterfall (its content's shape); in Explorer the thing
- * standalone with no frame, as a file manager shows a file. Its actions are the gallery's context menu (right-click, or
- * the keyboard's menu key): the card shows no More button.
+ * The extra small tile (owner's container references, 2026-12-05, "xs grid"): 48 square, the frame's faint edge and a 12
+ * corner, the thing alone in it: a colour paints it, a picture covers it, an icon at 16 and a glyph at 24 stand in its
+ * middle; anything else shows its kind's icon. Its name is its tooltip and accessible name.
+ */
+function XsTile({ id, name, item, folderCover, open }: { id: string; name: string; item?: ElementItem; folderCover?: string; open: () => void }) {
+  const context = useDraw();
+  let body: ReactNode = null;
+  let paint: string | undefined;
+  if (folderCover) body = <img src={folderCover} alt="" loading="lazy" />;
+  else if (!item) body = <FolderIcon aria-hidden="true" />;
+  else {
+    const picture = drawItem(item, context).picture;
+    const tiles = setOf(item);
+    if (picture.type === "paint") paint = picture.image ?? picture.color;
+    else if (picture.type === "image" && picture.src) body = <img src={picture.src} alt="" loading="lazy" />;
+    else if (tiles?.[0]?.paint) paint = tiles[0].paint;
+    else if (tiles?.[0]) body = tiles[0].node;
+    else if (picture.type === "cell") body = picture.node;
+    else body = iconOfId(id);
+  }
+  return (
+    <div className="lib-xs" data-paint={paint ? "" : undefined} style={paint ? { "--_xs-paint": paint } as CSSProperties : undefined}
+      role="button" tabIndex={0} aria-label={name} title={name} onClick={open} onKeyDown={pressKeys(open)}>
+      {body}
+    </div>
+  );
+}
+
+/**
+ * One element (owner, 2026-12-05): a frame in Grid and Waterfall, the small container in Explorer, a 48 tile at Extra
+ * small. Its actions are its More and the gallery's context menu (right-click, or the keyboard's menu key).
  */
 const Card = memo(function Card({ id, look, place }: { id: string; look: Look; place?: CSSProperties }) {
   const item = useLibrary(s => itemOf(id, s));
   const context = useDraw();
   const open = useMemo(() => () => { openElementFrom(document.querySelector(`[data-lib-item="${CSS.escape(id)}"] .lib-card__hit`)); go(locationOf(id)); }, [id]);
   if (!item) return null;
-  const ratio = shapedIn(look.mode) ? shapeOf(item, context).ratio : 1;
+  if (look.size === "xs") return <div className="lib-card lib-card--xs" data-lib-item={id} onClickCapture={newTabFirst} onAuxClick={newTabFirst}><InView className="lib-card__hit"><XsTile id={id} name={item.name} item={item} open={open} /></InView></div>;
+  const small = look.mode === "explorer";
+  const ratio = shapedIn(look.mode) ? shapeOf(item, context).ratio : RATIO[look.shape];
+  const view = frameViewOf(look, ratio);
   return (
-    <div className={`lib-card${look.mode === "flow" ? " lib-card--flow" : ""}`} data-lib-item={id} style={box(ratio, place)}
+    <div className={`lib-card${look.mode === "flow" ? " lib-card--flow" : ""}${view.room && !small ? " lib-card--room" : ""}`} data-lib-item={id} style={box(small ? 1 : ratio, place)}
       onClickCapture={newTabFirst} onAuxClick={newTabFirst}>
       <InView className="lib-card__hit">
-        {look.mode === "explorer" ? <Alone item={item} ratio={ratio} name={item.name} onOpen={open} /> : <Framed item={item} onOpen={open} />}
+        <Framed item={item} onOpen={open} view={view} small={small} />
       </InView>
     </div>
   );
@@ -486,13 +533,13 @@ export function mosaicOf(id: string, context: DrawContext, item: (id: string) =>
   return cells;
 }
 
-/** A folder's ratio: a collage at its own 3:2 where things take their own shape, else square. */
-const folderRatio = (look: Look) => look.folders === "collage" && shapedIn(look.mode) ? COLLAGE : 1;
+/** A folder's room where things take their own shape (Waterfall): the collage at 3:2. */
+const folderRatio = (look: Look) => shapedIn(look.mode) ? COLLAGE : RATIO[look.shape];
 
 /**
- * A folder (owner, 2026-12-01: "folders (collage view)"): in Grid and Waterfall a frame holding a collage of three of its
- * things, one large, edge to edge; in Explorer its cover or Area's folder figure (CoveredFolder). Its name and count are
- * under it.
+ * A folder (owner's project and thumbnail cover containers, 2026-12-05): the same frame as an element's, its name, its
+ * count and its status in the head, Copy and More at the end. Its room holds its cover when it has one (covering the room;
+ * whole across the small container's room), else a collage of its pictures, a set's tiles, or its first member.
  */
 const FolderCard = memo(function FolderCard({ id, look, place }: { id: string; look: Look; place?: CSSProperties }) {
   const version = useCatalogVersion();
@@ -500,20 +547,42 @@ const FolderCard = memo(function FolderCard({ id, look, place }: { id: string; l
   const context = useDraw();
   // A member's kept change (a color made darker) shows in the collage: it is redrawn when what is kept changes.
   const kept = useLibrary(s => s.kept);
-  const cells = useMemo(() => mosaicOf(id, context, child => itemOf(child)), [id, context, version, kept]); // eslint-disable-line react-hooks/exhaustive-deps
+  const coverItem = useLibrary(s => entry.cover ? itemOf(entry.cover.element, s) : undefined);
+  const small = look.mode === "explorer";
+  const ratio = small ? 1 : folderRatio(look);
+  const cover = useMemo(() => coverOf(id, context, child => itemOf(child)), [id, context, version, kept]); // eslint-disable-line react-hooks/exhaustive-deps
   const open = useMemo(() => () => go(locationOf(id)), [id]);
   const total = allIn(id).length;
-  if (look.mode === "explorer") return <CoveredFolder id={id} place={place} total={total} open={open} />;
-  const ratio = shapedIn(look.mode) ? COLLAGE : 1;
+  const coverPicture = coverItem ? drawItem(coverItem, context).picture : undefined;
+  const coverSrc = coverPicture?.type === "image" ? coverPicture.src : undefined;
+  if (look.size === "xs") return <div className="lib-card lib-card--xs" data-lib-item={id} onClickCapture={newTabFirst} onAuxClick={newTabFirst}><InView className="lib-card__hit"><XsTile id={id} name={entry.name} folderCover={coverSrc} open={open} /></InView></div>;
+  const view = frameViewOf(look, ratio);
+  let body: ReactNode;
+  let media = false, tiled = false;
+  if (coverSrc) {
+    // A thumbnail cover: it covers the big room; across the small square room it is whole, at the big room's shape.
+    body = small ? <span className="lib-framed__cover"><img src={coverSrc} alt="" loading="lazy" /></span> : <img className="lib-framed__image" src={coverSrc} alt="" loading="lazy" />;
+    media = !small;
+  } else {
+    body = <FolderCover cover={cover} />;
+    media = cover?.type === "collage";
+    tiled = cover?.type === "collage" || cover?.type === "tiles";
+  }
+  const collage = <FolderCover cover={cover} />;
+  const style = {
+    "--area-design-card-ratio": ratio,
+    ...(tiled ? { "--area-design-card-room-paint": "transparent" } : {}),
+    ...(small && media ? { "--area-design-card-tools-fill": OVER_MEDIA } : {}),
+  } as CSSProperties;
   return (
-    <div className={`lib-card lib-card--folder${look.mode === "flow" ? " lib-card--flow" : ""}`} data-lib-item={id} style={box(ratio, place)}
+    <div className={`lib-card lib-card--folder${look.mode === "flow" ? " lib-card--flow" : ""}${view.room && !small ? " lib-card--room" : ""}`} data-lib-item={id} style={box(ratio, place)}
       onClickCapture={newTabFirst} onAuxClick={newTabFirst}>
       <InView className="lib-card__hit">
-        <DesignCard {...CARD_SCOPE} className="lib-framed" look="frame" caption="inside" reveal fill scrim={cells.length > 0} name={entry.name} detail={count(total)}
-          interactive role="button" tabIndex={0} aria-label={`${entry.name}, ${count(total)}`} onClick={open} onKeyDown={pressKeys(open)}
-          captionProps={CARD_CAPTION as Record<string, string>}>
-          {cells.length ? <span className="lib-framed__collage">{cells.slice(0, 3).map((cell, index) => <span key={index} className="lib-framed__collage-cell">{cell}</span>)}</span>
-            : <span className="lib-framed__art lib-cover-cell"><span className="lib-folder-art"><Folder /></span></span>}
+        <DesignCard {...CARD_SCOPE} className={`lib-framed${small ? " lib-framed--small" : ""}`} look="frame" ground={view.container} room={small || view.room}
+          caption={small ? "stack" : "head"} reveal={view.controls === "hover"} fill name={entry.name} detail={count(total)} actions={statusOfId(id)}
+          controlsEnd={<><CopyFolderButton id={id} /><FolderMore id={id} preview={collage} /></>} style={style}
+          interactive role="button" tabIndex={0} aria-label={`${entry.name}, ${count(total)}`} onClick={event => { if (!inControl(event.target)) open(); }} onKeyDown={event => { if (event.target === event.currentTarget) pressKeys(open)(event); }}>
+          {body}
         </DesignCard>
       </InView>
     </div>
@@ -521,36 +590,56 @@ const FolderCard = memo(function FolderCard({ id, look, place }: { id: string; l
 });
 const count = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "element" : "elements"}`;
 
+/** What a folder's cover shows: its pictures as a collage, else a set's tiles. */
+type Cover = { type: "collage"; images: Array<string | ElementItem> } | { type: "tiles"; tiles: SetTile[] } | { type: "member"; item: ElementItem };
+/** How many of a folder's members the cover reads to decide (a library of thousands is never drawn whole for it). */
+const COVER_SCAN = 48;
+
 /**
- * A folder in the file grid (owner, 2026-12-01: "show folders and custom thumbnail covers either 1:1 AR or 16:9 AR …
- * everything will be centered like finder"): its cover, square or 16:9, or Area's folder figure, centred in the square
- * cell every frame takes, the name and its count under it at the start.
+ * A folder's cover (owner, 2026-12-04: "the color, type, and icon project cover pages should use these visual layouts …
+ * only use the collage layout for images so far"): one rule for every folder.
+ *
+ * - Pictures (most of what it holds is photos, or imagery: illustrations, renders, photos): a collage, a drawn picture
+ *   standing in its cell as its own frame draws it.
+ * - A set among what it holds (a palette, an icon set, a typeface's glyphs): that set's tiles, so Color shows its
+ *   scales, Type a face's glyphs and Icons the icon set.
+ * - Colours or marks alone (a hue's steps, an icon category): its members as a set's tiles.
+ * - Anything else (components, patterns, documents, foundations): its first member, drawn as that member's own frame
+ *   draws it, so a folder of parts never shrinks a dozen of them to unreadable tiles.
  */
-function CoveredFolder({ id, place, total, open }: { id: string; place?: CSSProperties; total: number; open: () => void }) {
-  const entry = folder(id)!;
-  const context = useDraw();
-  const coverItem = useLibrary(s => entry.cover ? itemOf(entry.cover.element, s) : undefined);
-  let art: ReactNode = <span className="lib-folder-art"><Folder /></span>;
-  if (entry.cover && coverItem) {
-    const picture = drawItem(coverItem, context).picture;
-    const shape = shapeOf(coverItem, context);
-    art = (
-      <span className="lib-cover" data-ratio={entry.cover.ratio}>
-        {picture.type === "image" && picture.src ? <img src={picture.src} alt="" loading="lazy" />
-          : picture.type === "paint" ? <span className="lib-framed__art" style={{ background: picture.image ?? picture.color }} />
-          : <span className="lib-framed__art"><span className="lib-alone__slot"><span className="lib-alone__shape" data-type={shape.type} style={{ "--_shape": shape.ratio, "--area-design-card-ratio": shape.ratio } as CSSProperties}><ElementFigure item={coverItem} context={context} /></span></span></span>}
-      </span>
-    );
+export function coverOf(id: string, context: DrawContext, item: (id: string) => ElementItem | undefined): Cover | undefined {
+  const members = allIn(id).slice(0, COVER_SCAN).map(child => item(child)).filter((member): member is ElementItem => Boolean(member));
+  if (!members.length) return undefined;
+  const pictures = members.map(member => ({ member, picture: drawItem(member, context).picture }));
+  const images = pictures.flatMap(({ picture }) => picture.type === "image" && picture.src ? [picture.src]
+    : picture.type === "group" ? picture.items.filter((entry): entry is string => typeof entry === "string") : []);
+  const photos = pictures.filter(({ picture }) => picture.type === "image" && picture.src).length;
+  if (images.length >= 3 && photos * 2 >= pictures.length) return { type: "collage", images: images.slice(0, 5) };
+  const imagery = pictures.filter(({ member }) => KIND.get(member.kind)?.group === "imagery");
+  if (imagery.length >= 3 && imagery.length * 2 >= pictures.length) {
+    return { type: "collage", images: imagery.slice(0, 5).map(({ member, picture }) => picture.type === "image" && picture.src ? picture.src : member) };
   }
+  for (const { member } of pictures) { const tiles = setOf(member); if (tiles) return { type: "tiles", tiles }; }
+  if (pictures.every(({ picture }) => picture.type === "paint" || picture.type === "cell")) {
+    return { type: "tiles", tiles: pictures.slice(0, 12).map(({ member, picture }) => picture.type === "paint"
+      ? { key: member.id, label: member.name, paint: picture.image ?? picture.color }
+      : { key: member.id, label: member.name, node: picture.type === "cell" ? picture.node : null }) };
+  }
+  return { type: "member", item: pictures[0]!.member };
+}
+
+/** A folder's cover in its room: the collage, the tiles across it as a set's (a set of colours as a collage of them), or
+ *  its first member; an empty folder shows the folder figure. */
+function FolderCover({ cover }: { cover: Cover | undefined }) {
+  const context = useDraw();
+  if (!cover) return <span className="lib-framed__art lib-cover-cell"><span className="lib-folder-art"><Folder /></span></span>;
+  if (cover.type === "member") return <Thumbnail item={cover.item} context={context} />;
+  if (cover.type === "tiles") return cover.tiles.every(tile => tile.paint)
+    ? <Collage cells={cover.tiles.map(tile => <span key={tile.key} className="lib-collage__paint" title={tile.label} style={{ background: tile.paint }} />)} />
+    : <SetTiles tiles={cover.tiles} />;
   return (
-    <div className="lib-card lib-card--folder" data-lib-item={id} style={box(1, place)} onClickCapture={newTabFirst} onAuxClick={newTabFirst}>
-      <InView className="lib-card__hit">
-        <AssetCard {...CARD_SCOPE} container="containerless" caption="outside" interactive name={<>{entry.name} <FeedCount count={total} /></>} headProps={CARD_CAPTION}
-          role="button" tabIndex={0} aria-label={`${entry.name}, ${count(total)}`} onClick={open} onKeyDown={pressKeys(open)} frameProps={{ style: { aspectRatio: "1" } }}>
-          <span className="lib-cover-cell">{art}</span>
-        </AssetCard>
-      </InView>
-    </div>
+    <Collage cells={cover.images.map((entry, index) => typeof entry === "string" ? <img key={index} src={entry} alt="" loading="lazy" />
+      : <span key={entry.id} className="lib-collage__cell"><Thumbnail item={entry} context={context} /></span>)} />
   );
 }
 
@@ -561,16 +650,9 @@ const pieceOf = (piece: Piece, look: Look, place?: CSSProperties) => piece.folde
   ? <FolderCard key={piece.id} id={piece.id} look={look} place={place} />
   : <Card key={piece.id} id={piece.id} look={look} place={place} />;
 
-/** Grid: even columns, square cards then 16:9 cards (a wide card never shares a row with a square one). */
+/** Grid: even columns, every frame one shape (owner, 2026-12-04: "dont have separate rows just 1 large grid"). */
 function GridLayout({ pieces, look }: { pieces: readonly Piece[]; look: Look }) {
-  const squares = pieces.filter(piece => piece.folder || !wideIn(look, piece.id));
-  const wides = pieces.filter(piece => !piece.folder && wideIn(look, piece.id));
-  return (
-    <>
-      {squares.length ? <div className="lib-grid">{squares.map(piece => pieceOf(piece, look))}</div> : null}
-      {wides.length ? <div className="lib-grid">{wides.map(piece => pieceOf(piece, look))}</div> : null}
-    </>
-  );
+  return <div className="lib-grid">{pieces.map(piece => pieceOf(piece, look))}</div>;
 }
 
 /**
@@ -589,7 +671,7 @@ export function placeFlow(ratios: readonly number[], cols: number): { places: CS
     y[c]! += 1 / ratio; k[c]! += 1;
     return place;
   });
-  const heights = y.map((sum, c) => `calc(var(--_col) * ${sum} + ${k[c]} * (var(--_caption) + var(--_gap)) - var(--_gap))`);
+  const heights = y.map((sum, c) => `calc(var(--_flow-col, var(--_col)) * ${sum} + ${k[c]} * (var(--_caption) + var(--_gap)) - var(--_gap))`);
   return { places, height: `max(0px, ${heights.join(", ")})` };
 }
 /** The columns a size gives a gallery's width (Flow at Medium for Discover). */
@@ -617,52 +699,12 @@ function FlowLayout({ pieces, cols, look }: { pieces: readonly Piece[]; cols: nu
 
 function Pieces({ look, pieces, cols }: { look: Look; pieces: readonly Piece[]; cols: number }) {
   if (!pieces.length) return null;
+  // Extra small is one grid of 48 tiles in every layout.
+  if (look.size === "xs") return <GridLayout pieces={pieces} look={look} />;
   switch (look.mode) {
     case "flow": return <FlowLayout pieces={pieces} cols={cols} look={look} />;
     default: return <GridLayout pieces={pieces} look={look} />;
   }
-}
-
-/** How many cards three rows hold in a view (Grid: its square rows first, then its 16:9 rows). */
-function limitOf(look: Look, pieces: readonly Piece[], cols: number): number {
-  if (look.mode !== "grid") return cols * ROWS;
-  const squares = pieces.filter(piece => piece.folder || !wideIn(look, piece.id)).length;
-  const squareRows = Math.ceil(squares / cols);
-  if (squareRows >= ROWS) return cols * ROWS; // the square grid comes first, so its first rows are the first pieces
-  return pieces.length; // fewer square rows: show every square and up to the rest of the rows of wides
-}
-function cut(look: Look, pieces: readonly Piece[], cols: number): Piece[] {
-  if (look.mode !== "grid") return pieces.slice(0, cols * ROWS);
-  const squares = pieces.filter(piece => piece.folder || !wideIn(look, piece.id));
-  const wides = pieces.filter(piece => !piece.folder && wideIn(look, piece.id));
-  const squareRows = Math.min(ROWS, Math.ceil(squares.length / cols));
-  return [...squares.slice(0, squareRows * cols), ...wides.slice(0, (ROWS - squareRows) * cols)];
-}
-
-/** One group: its heading with its plain count (and Show all), its cards, its cells. */
-function Group({ id, title, pieces, cells, look, size, measure, open, onOpen, limit }: {
-  id: string; title?: string; pieces: readonly Piece[]; cells: readonly string[]; look: Look; size: FolderSize; measure: Measure;
-  open: boolean; onOpen?: (open: boolean) => void; limit: boolean;
-}) {
-  const mode = look.mode;
-  const total = pieces.length + cells.length;
-  const cardsCut = limit && !open ? cut(look, pieces, measure.cols) : pieces;
-  const cellsCut = limit && !open ? cells.slice(0, Math.max(0, (ROWS - (cardsCut.length ? Math.ceil(cardsCut.length / measure.cols) : 0))) * measure.perRow) : cells;
-  const longer = cardsCut.length < pieces.length || cellsCut.length < cells.length || (limit && open && limitOf(look, pieces, measure.cols) < pieces.length);
-  return (
-    <section className="studio-section lib-group" id={`library-${id}`} aria-labelledby={title ? `library-${id}-title` : undefined}>
-      {title ? (
-        <div className="lib-group__head">
-          <SectionHeading className="studio-section-heading" titleId={`library-${id}-title`} {...feedScale()} title={<>{title} <FeedCount count={total} /></>} />
-          {longer && onOpen ? <Button variant="ghost" tone="neutral" size="sm" onClick={() => onOpen(!open)} aria-expanded={open}>{open ? "Show less" : `Show all ${total.toLocaleString("en-US")}`}</Button> : null}
-        </div>
-      ) : null}
-      <div className="el-group">
-        <Pieces look={look} pieces={cardsCut} cols={measure.cols} />
-        {cellsCut.length ? <SmallFrames ids={cellsCut} cols={measure.cols} /> : null}
-      </div>
-    </section>
-  );
 }
 
 const FolderFiles = memo(function FolderFiles({ id }: { id: string }) {
@@ -681,40 +723,20 @@ function filesTitle(ids: readonly string[]): string {
   return links === ids.length ? "Links" : links ? "Documents and links" : "Documents";
 }
 
-/** Waterfall, Grid, Row and Sheet: the folders, then the elements by kind group (or all in one), then the files. */
-function GalleryView({ id, look, size, grouped, measure }: { id: string; look: Look; size: FolderSize; grouped: boolean; measure: Measure }) {
+/**
+ * Waterfall, Grid and Explorer (owner, 2026-12-04: "just show 1 style container at once in the gallery. it should be all
+ * of them the same, dont have separate rows just 1 large grid"): the folders, then every element, marks too, in one grid
+ * of one container; then the files the folder carries.
+ */
+function GalleryView({ id, look, measure }: { id: string; look: Look; measure: Measure }) {
   const version = useCatalogVersion();
-  const [shown, setShown] = useState<ReadonlySet<string>>(new Set());
-  const groups = useMemo(() => {
+  const pieces = useMemo(() => {
     const entry = folder(id)!;
-    const folders: Piece[] = entry.folders.map(child => ({ id: child, folder: true }));
-    // In Grid with Frames every thing is one square frame, marks too, as a file grid shows every file at one size.
-    // Explorer shows every file at one size, marks too; Grid and Waterfall give marks the small frames.
-    const oneGrid = look.mode === "explorer";
-    const split = (ids: readonly string[]) => oneGrid ? { pieces: ids.map(child => ({ id: child, folder: false })), cells: [] as string[] }
-      : { pieces: ids.filter(child => !isCell(child)).map(child => ({ id: child, folder: false })), cells: ids.filter(isCell) };
-    if (!grouped) {
-      const all = split(entry.elements);
-      return [{ id: "all", title: undefined as string | undefined, pieces: [...folders, ...all.pieces], cells: all.cells }];
-    }
-    const byGroup = new Map<ElementGroup, string[]>();
-    for (const child of entry.elements) {
-      const group = kindOf(child)?.group;
-      if (group) byGroup.set(group, [...(byGroup.get(group) ?? []), child]);
-    }
-    return [
-      ...(folders.length ? [{ id: "folders", title: "Folders" as string | undefined, pieces: folders, cells: [] as string[] }] : []),
-      // The kinds' Files group is the folder's documents; "Files" is the heading of what the folder carries (FolderFiles).
-      ...GROUPS.filter(group => byGroup.has(group.id)).map(group => ({ id: group.id, title: (group.id === "files" ? filesTitle(byGroup.get(group.id)!) : group.name) as string | undefined, ...split(byGroup.get(group.id)!) })),
-    ];
-  }, [id, grouped, version, look.show, look.mode]); // eslint-disable-line react-hooks/exhaustive-deps
-  const limit = groups.length > 1;
+    return [...entry.folders.map(child => ({ id: child, folder: true })), ...entry.elements.map(child => ({ id: child, folder: false }))];
+  }, [id, version]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      {groups.map(group => (
-        <Group key={group.id} {...group} look={look} size={size} measure={measure} limit={limit} open={shown.has(group.id)}
-          onOpen={open => setShown(was => { const next = new Set(was); if (open) next.add(group.id); else next.delete(group.id); return next; })} />
-      ))}
+      {pieces.length ? <section className="studio-section lib-group" aria-label={nameOf(id)}><div className="el-group"><Pieces look={look} pieces={pieces} cols={measure.cols} /></div></section> : null}
       <FolderFiles id={id} />
     </>
   );
@@ -803,15 +825,41 @@ export const LibraryGallery = memo(function LibraryGallery({ id }: { id: string 
   // this pass, all of it inside the click's frame).
   const mode = useAfterPaint(useLibrary(s => s.folderView.mode));
   const size = useAfterPaint(useLibrary(s => s.folderView.size));
-  const grouped = useAfterPaint(useLibrary(s => s.folderView.grouped));
   // What a thing looks like is the view's (owner, 2026-12-01): frames in Grid and Waterfall, standalone in Explorer.
   const show: FolderShow = mode === "explorer" ? "standalone" : "frames";
-  const look = useMemo<Look>(() => ({ mode, show, folders: "collage", size }), [mode, show, size]);
+  const { container, shape: chosen, controls } = useLibrary(s => s.folderView, shallow);
+  // Automatic (owner's container references, 2026-12-05): a view that holds only folders gives them the thumbnail cover's
+  // frame (a room of 282 × 169 under the head); one with elements, the square frame (300 × 300).
+  const foldersOnly = useMemo(() => { const at = folder(id); return Boolean(at && at.folders.length && !at.elements.length); }, [id, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shape: Shape = chosen === "auto" ? (foldersOnly ? "cover" : "frame") : chosen;
+  const look = useMemo<Look>(() => ({ mode, show, folders: "collage", size, container, shape, controls }), [mode, show, size, container, shape, controls]);
   const [ref, measure] = useMeasure(size, mode);
   // A card opened by click or key unmounts with the folder it was in: focus would fall to the page's start. It lands on
   // the folder's view instead (never taken from a field or a control that has it).
+  // After the frame paints: a focus mid-commit forced a style recalculation of the new folder before its first frame.
   useEffect(() => {
-    if (document.activeElement === document.body || !document.activeElement) ref.current?.focus({ preventScroll: true });
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body || !document.activeElement) ref.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Back from an element (audit A6, 2026-12-05): its card is brought into view and the playground shrinks into it.
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const cards = ref.current?.querySelectorAll<HTMLElement>("[data-lib-item]") ?? [];
+        for (const card of cards) {
+          const from = takeLeaving(card.dataset.libItem!);
+          if (!from) continue;
+          card.scrollIntoView({ block: "nearest" });
+          const target = card.querySelector(".lib-card__hit") ?? card;
+          morph(target, from, "moderate");
+          (card.querySelector<HTMLElement>("[role=button]") ?? card).focus({ preventScroll: true });
+          break;
+        }
+      });
+    });
+    return () => cancelAnimationFrame(frame);
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   const entry = folder(id);
   const empty = !entry || (!entry.folders.length && !entry.elements.length);
@@ -823,13 +871,16 @@ export const LibraryGallery = memo(function LibraryGallery({ id }: { id: string 
         </Fragment>
       ) : (
         <ContextMenu className="lib-gallery__menu" itemSelector="[data-lib-item]" menuLabel="Element actions" menu={menuOf}>
-          {mode === "list" ? <ListView key={id} id={id} /> : <GalleryView key={id} id={id} look={look} size={size} grouped={grouped} measure={measure} />}
+          {mode === "list" ? <ListView key={id} id={id} /> : <GalleryView key={id} id={id} look={look} measure={measure} />}
         </ContextMenu>
-      ), [entry, empty, id, mode, look, size, grouped, measure, version]); // eslint-disable-line react-hooks/exhaustive-deps
+      ), [entry, empty, id, mode, look, measure, version]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={ref} className="studio-sections studio-feed lib-gallery" data-mode={mode} data-size={size} data-show={show} style={{ "--_cols": measure.cols } as CSSProperties}
+    <div ref={ref} className="studio-sections studio-feed lib-gallery" data-mode={mode} data-size={size} data-show={show}
+      data-room={mode === "flow" || (mode === "grid" && shape !== "frame") ? "" : undefined} data-controls={controls} style={{ "--_cols": measure.cols } as CSSProperties}
       tabIndex={-1} aria-label={entry?.name}>
       {content}
+      <FileReader />
+      <RenameHost />
     </div>
   );
 });

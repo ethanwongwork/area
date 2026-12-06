@@ -12,6 +12,7 @@ Use Node 22.18+, 24.x or 26+ and npm workspaces. Each worktree needs its own ins
 npm run build          # tokens → styles (parity, token refs) → react → icons
 npm run dev            # the desktop app in Electron, reloading on change
 npm run preview        # the same, plus the app in a browser at http://localhost:4400
+npm run app            # the browser alone at http://localhost:4400, production React (the app's real speed)
 npm run typecheck      # every workspace
 npm test               # token math, axes and the contrast gate
 ```

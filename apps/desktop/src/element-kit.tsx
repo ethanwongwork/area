@@ -74,7 +74,12 @@ export interface Drawing {
   /** The thing on its element page's stage when that is more than the card's picture (a document read whole); unset or
    *  undefined, the stage draws the picture. */
   stage?: (state: ElementState, context: DrawContext) => ReactNode;
+  /** A set's members as tiles (owner's set containers, 2026-12-04: a palette's colours, an icon set's icons, a face's
+   *  glyphs, nine in a 3 × 3 grid): what a gallery frame shows for a set. Unset, the frame shows the picture. */
+  set?: (state: ElementState) => SetTile[];
 }
+/** One member of a set: a colour paints its tile; anything else stands in it at its own size. */
+export interface SetTile { key: string; paint?: string; node?: ReactNode; label: string }
 
 /* --- Shared values ------------------------------------------------------------------------------------------------ */
 
@@ -166,15 +171,60 @@ export function Example() {
 const tokens = (lines: string[]) => ({ language: "css", text: `:root {\n${lines.map(line => `  ${line}`).join("\n")}\n}` });
 const markdown = (text: string) => ({ language: "markdown", text });
 
+/* The owner's own values (owner's container references, 2026-12-05): a colour by its hex, a palette of hexes, a page of
+   notes, a wordmark in a face. */
+/** The ink that reads on a colour (WCAG relative luminance against black and white). */
+const inkOn = (hex: string) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.179 ? "#000" : "#fff";
+};
+const HEX_COLOR: Drawing = {
+  initial: {},
+  picture: state => ({ type: "paint", color: state.hex!, ink: inkOn(state.hex!) }),
+  detail: state => state.hex!.toUpperCase(),
+  code: state => tokens([`--color-brand: ${state.hex!.toLowerCase()};`]),
+};
+const hexesOf = (state: ElementState) => state.colors!.split(",").map(hex => hex.trim()).filter(Boolean);
+const HEX_PALETTE: Drawing = {
+  initial: {},
+  picture: state => ({ type: "part", node: <span className="el-steps el-steps--palette">{hexesOf(state).map(hex => <span key={hex} style={{ background: hex }} />)}</span> }),
+  set: state => hexesOf(state).map(hex => ({ key: hex, paint: hex, label: hex.toUpperCase() })),
+  detail: state => `${hexesOf(state).length} colors`,
+  code: state => tokens(hexesOf(state).map((hex, index) => `--palette-${index + 1}: ${hex.toLowerCase()};`)),
+};
+/** Notes as markdown's list: "- " a point, "  - " a point under it. */
+function notesOf(text: string): ReactNode {
+  const points: Array<{ text: string; under: string[] }> = [];
+  for (const line of text.split("\n")) {
+    const under = /^\s+- /.test(line), words = line.replace(/^\s*- /, "");
+    if (under && points.length) points[points.length - 1]!.under.push(words);
+    else if (words.trim()) points.push({ text: words, under: [] });
+  }
+  return <ul className="el-notes">{points.map((point, index) => <li key={index}>{point.text}{point.under.length ? <ul>{point.under.map((words, at) => <li key={at}>{words}</li>)}</ul> : null}</li>)}</ul>;
+}
+const NOTES: Drawing = {
+  initial: {},
+  picture: state => ({ type: "part", focus: "top", node: <Page title={state.title!}>{notesOf(state.notes!)}</Page> }),
+  detail: () => "Markdown",
+  code: state => markdown(`# ${state.title}\n\n${state.notes}`),
+};
+const WORDMARK: Drawing = {
+  initial: {},
+  picture: state => ({ type: "part", node: <span className="el-wordmark" style={{ fontFamily: `"area-face-${state.face}", var(--area-font-serif, serif)`, color: state.ink, fontWeight: state.weight ? Number(state.weight) : undefined }}>{state.text}</span> }),
+  detail: () => "Wordmark",
+  code: state => ({ language: "html", text: `<span class="wordmark">${state.text}</span>` }),
+};
+
 export const DRAWINGS: Record<string, Drawing> = {
   // A scale's step ({ hue, level }), or a semantic role or series ({ token }, library/area-drawings.tsx).
-  color: either(state => Boolean(state.token), ROLE_COLOR, {
+  color: either(state => Boolean(state.hex), HEX_COLOR, either(state => Boolean(state.token), ROLE_COLOR, {
     initial: { hue: "blue", level: "500" },
     controls: [{ key: "hue", label: "Hue", type: "choice", options: hueOptions }, { key: "level", label: "Step", type: "range", min: 25, max: 975, step: 25 }],
     picture: state => { const entry = step(state.hue!, Number(state.level)); return { type: "paint", color: entry.hex, ink: entry.contrast.fg }; },
     detail: state => step(state.hue!, Number(state.level)).hex.toUpperCase(),
     code: state => tokens([`--area-${state.hue}-${step(state.hue!, Number(state.level)).level}: ${step(state.hue!, Number(state.level)).hex};`]),
-  }),
+  })),
   ramp: {
     initial: { hue: "blue" },
     controls: [{ key: "hue", label: "Hue", type: "choice", options: hueOptions }],
@@ -182,12 +232,12 @@ export const DRAWINGS: Record<string, Drawing> = {
     detail: state => `${scale(state.hue!).length} steps`,
     code: state => tokens(scale(state.hue!).map(entry => `--area-${state.hue}-${entry.level}: ${entry.hex};`)),
   },
-  palette: either(state => Boolean(state.set), PALETTE, {
+  palette: either(state => Boolean(state.colors), HEX_PALETTE, either(state => Boolean(state.set), PALETTE, {
     initial: {},
     picture: () => ({ type: "part", node: <span className="el-steps el-steps--palette">{["blue", "violet", "green", "orange", "neutral"].map(hue => <span key={hue} style={{ background: step(hue, 500).hex }} />)}</span> }),
     detail: () => "5 colors",
     code: () => tokens(["blue", "violet", "green", "orange", "neutral"].map(hue => `--palette-${hue}: ${step(hue, 500).hex};`)),
-  }),
+  })),
   gradient: {
     initial: { from: "blue", to: "violet", angle: "135" },
     controls: [{ key: "from", label: "From", type: "choice", options: hueOptions }, { key: "to", label: "To", type: "choice", options: hueOptions }, { key: "angle", label: "Angle", type: "range", min: 0, max: 360, step: 15, unit: "°" }],
@@ -287,14 +337,14 @@ export const DRAWINGS: Record<string, Drawing> = {
     detail: () => "Symbol",
     code: state => ({ language: "text", text: state.char! }),
   },
-  logo: {
+  logo: either(state => Boolean(state.text), WORDMARK, {
     initial: { layout: "lockup", tone: "ink" },
     controls: [{ key: "layout", label: "Layout", type: "choice", options: [{ value: "lockup", label: "Lockup" }, { value: "mark", label: "Mark" }, { value: "wordmark", label: "Wordmark" }] },
       { key: "tone", label: "Color", type: "choice", options: [{ value: "ink", label: "Ink" }, { value: "action", label: "Action" }] }],
     picture: state => ({ type: "part", node: <Logo layout={state.layout!} tone={state.tone!} /> }),
     detail: state => state.layout === "mark" ? "Mark" : state.layout === "wordmark" ? "Wordmark" : "Lockup",
     code: state => ({ language: "html", text: renderToStaticMarkup(<Logo layout={state.layout!} tone={state.tone!} />).replace(/></g, ">\n<") }),
-  },
+  }),
   "app-icon": {
     initial: { hue: "blue", corner: "22" },
     controls: [{ key: "hue", label: "Fill", type: "choice", options: hueOptions }, { key: "corner", label: "Corner", type: "range", min: 0, max: 48, step: 2, unit: "px" }],
@@ -411,13 +461,13 @@ export const DRAWINGS: Record<string, Drawing> = {
     code: () => ({ language: "json", text: `{\n  "save": "Save changes",\n  "cancel": "Cancel",\n  "empty": "Nothing yet"\n}` }),
   },
   // A system document ({ doc }).
-  guideline: either(isDocument, DOCUMENT, {
+  guideline: either(state => Boolean(state.notes), NOTES, either(isDocument, DOCUMENT, {
     initial: { body: "Use it for one action on the page. Name the action with a verb. Keep one primary action per group." },
     controls: [{ key: "body", label: "Words", type: "text", multiline: true }],
     picture: state => ({ type: "part", focus: "top", node: <Page title="Button"><p>{state.body}</p></Page> }),
     detail: () => "Markdown",
     code: state => markdown(`# Button\n\n${state.body}`),
-  }),
+  })),
   research: {
     initial: {},
     picture: () => ({ type: "part", focus: "top", node: <Page title="Measured"><dl className="el-copy">{[["Height", "32"], ["Corner", "10"], ["Label", "13 / 18"]].map(([key, text]) => <div key={key}><dt>{key}</dt><dd>{text}</dd></div>)}</dl></Page> }),
@@ -466,6 +516,7 @@ function either(when: (state: ElementState) => boolean, real: Drawing, sample: D
     code: state => pick(state).code(state),
     fill: (state, context) => pick(state).fill?.(state, context),
     stage: (state, context) => pick(state).stage?.(state, context),
+    set: state => pick(state).set?.(state) ?? [],
   };
 }
 const startOf = (drawing: Drawing, state: ElementState) => typeof drawing.initial === "function" ? drawing.initial(state) : drawing.initial;
@@ -517,6 +568,12 @@ export function drawItem(item: ElementItem, context: DrawContext) {
   const drawing = DRAWINGS[item.kind]!;
   const state = { ...startOf(drawing, item.state), ...item.state };
   return { kind: KIND.get(item.kind)!, picture: drawing.picture(state, context), detail: drawing.detail(state), code: drawing.code(state), controls: controlsOf(drawing, state), state };
+}
+/** A set's tiles (a palette's colours, an icon set's icons, a face's glyphs), when its kind draws one; else undefined. */
+export function setOf(item: ElementItem): SetTile[] | undefined {
+  const drawing = DRAWINGS[item.kind];
+  const tiles = drawing?.set?.({ ...startOf(drawing, item.state), ...item.state });
+  return tiles?.length ? tiles : undefined;
 }
 /** The item drawn to fill a box of any size, when its kind draws so (an Illustrations figure); else undefined. */
 export function fillOf(item: ElementItem, context: DrawContext): ReactNode {

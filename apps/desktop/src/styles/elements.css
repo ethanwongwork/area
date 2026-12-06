@@ -42,6 +42,8 @@
 
 /* Type: a face's two letters large, a style's words in its role, a ramp's names in theirs. */
 .el-typeface { font-size: 72px; line-height: 1; letter-spacing: -0.02em; } /* pick: the Typefaces page's card sample */
+.el-wordmark { font-size: 58.65px; line-height: 1; white-space: nowrap; } /* spec: the owner's wordmark, 189.5 wide (container references, 2026-12-05) */
+.el-set-glyph { font-size: var(--area-title-xl-size); line-height: 1; } /* a glyph in a set's tile (gallery set frames): the largest title size, 26 at type 13, as the references' glyphs */
 .el-sample { white-space: nowrap; }
 .el-ramp { display: grid; gap: var(--area-space-4); white-space: nowrap; }
 .el-char { font-size: 32px; line-height: 1; } /* pick: a typeface's Glyphs tab at 32 */

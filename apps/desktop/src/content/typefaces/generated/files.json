@@ -352,6 +352,10 @@
   "to": "fonts/noto-sans/noto-sans-latin-standard-italic.woff2"
  },
  {
+  "from": "apps/desktop/assets/fonts/area-serif/AreaSerif-Variable.woff2",
+  "to": "fonts/area-serif/AreaSerif-Variable.woff2"
+ },
+ {
   "from": "apps/desktop/assets/fonts/ronzino/Ronzino-Bold.woff2",
   "to": "fonts/ronzino/Ronzino-Bold.woff2"
  },

@@ -1,8 +1,9 @@
 /**
- * The tab bar under the header (plan decision 5): a trough the width of the Canvas holding the open tabs side by side
- * (Nav `selection="trough"`: hairlines between the tabs at rest, the current one a plate in the Canvas's color that
- * glides to the next), then a plus that opens a new tab at Home. Each tab shows where it is now (its kind's icon and
- * name) and its close on hover, focus or when current.
+ * The open tabs, in the header's one row (owner, 2026-12-04: "collapse everything into the top header and revert to the
+ * older tab style that hugged the content, had max characters before truncating, and was more like a web browser's
+ * tabs"): the app's own tabs (app-nav.tsx AppTabs, the same Nav and classes), each hugging its icon and name up to 170
+ * and cut there, then a plus that opens a new tab at Home. Each tab shows where it is now (its kind's icon and name) and
+ * its close on hover, focus or when current.
  *
  * Click selects; middle click, the close or Delete closes, and focus lands on the tab that becomes current; arrows move
  * between tabs (Nav); past the bar's room it scrolls, the current tab always brought into view. Each tab is its own
@@ -28,7 +29,7 @@ const OpenTab = memo(function OpenTab({ id }: { id: string }) {
   if (!at) return null;
   const name = nameOfLocation(at);
   return (
-    <NavItem data-tab={id} href={hashOfLocation(at)} current={current} icon={iconOfLocation(at)} aria-keyshortcuts="Delete"
+    <NavItem className="studio-tab el-tab" data-tab={id} href={hashOfLocation(at)} current={current} icon={iconOfLocation(at)} aria-keyshortcuts="Delete"
       onClick={event => { event.preventDefault(); selectTab(id); }}
       // The middle button's press would start the browser's autoscroll; its click closes, as a browser's tab.
       onMouseDown={event => { if (event.button === 1) event.preventDefault(); }}
@@ -60,8 +61,8 @@ export const LibraryTabs = memo(function LibraryTabs() {
     nav.current?.querySelector(`[data-tab="${current}"]`)?.closest(".area-nav__row")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [current, ids.length]);
   return (
-    <div className="el-tabs">
-      <Nav ref={nav} orientation="horizontal" selection="trough" aria-label="Open tabs" className="el-tabs__nav"
+    <div className="studio-titlebar__tabs el-tabs">
+      <Nav ref={nav} orientation="horizontal" aria-label="Open tabs" className="studio-titlebar__nav"
         // A mouse wheel's vertical turn scrolls the tabs sideways; a trackpad's own sideways scroll passes through.
         onWheel={event => { if (nav.current && Math.abs(event.deltaY) > Math.abs(event.deltaX)) nav.current.scrollLeft += event.deltaY; }}>
         {ids.map(id => <OpenTab key={id} id={id} />)}

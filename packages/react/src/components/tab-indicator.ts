@@ -1,5 +1,6 @@
 // Shared by Tabs and Code block's language tabs: the one indicator that slides to the chosen tab.
 import { useLayoutEffect } from "react";
+import { observeLayout } from "./after-layout.ts";
 /*
  * One indicator slides to the chosen tab (docs/MOTION.md, "Tabs / Segmented indicator"; Segmented's plate since
  * 2026-10-24, Radix's and Primer's underline): the list measures the selected tab and draws the bar under it
@@ -25,10 +26,7 @@ export function useTabIndicator(list: { current: HTMLElement | null }, buttons: 
       host.style.setProperty("--_ind-h", `${inner.height / factor}px`);
       host.setAttribute("data-indicator", "");
     };
-    place();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    observer?.observe(host);
-    for (const tab of buttons.current.values()) observer?.observe(tab);
-    return () => observer?.disconnect();
+    // At the next frame and on every resize, on the layout already done (after-layout.ts).
+    return observeLayout([host, ...buttons.current.values()], place);
   }, [selected, key]);
 }

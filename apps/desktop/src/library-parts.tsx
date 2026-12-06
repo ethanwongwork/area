@@ -109,20 +109,22 @@ function SubCard({ item, entry, context, shown, onShow }: { item: ElementItem; e
  * the chosen one's cards under them, grouped by axis when the variants have one. A click shows one on the stage; a
  * second click (or the stage's Back to current) shows the element again.
  */
-export function SubStrip({ item, subs, tab, onTab, shown, onShow, context, actions }: {
+export function SubStrip({ item, subs, tab, onTab, shown, onShow, context, actions, bar = true }: {
   item: ElementItem; subs: SubEntries; tab: SubId; onTab: (tab: SubId) => void; shown: string | null; onShow: (id: string | null) => void;
   context: DrawContext; actions?: ReactNode;
+  /** Its own row of tabs; off where another row already picks the tab (Full view's drawer). */
+  bar?: boolean;
 }) {
   const entries = subs[tab];
   const groups = useMemo(() => grouped(entries), [entries]);
   const named = groups.length > 1 || Boolean(groups[0]?.name);
   return (
     <section className="el-subs" aria-label="Variants, alternates and versions">
-      <div className="el-subs__bar">
+      {bar ? <div className="el-subs__bar">
         <Tabs size="sm" aria-label="Variants, alternates and versions" value={tab} onValueChange={next => onTab(next as SubId)}
           items={SUBS.map(entry => ({ value: entry.id, label: entry.name, trailing: <Count size="sm" count={subs[entry.id].length} max={999} /> }))} />
         {actions ? <span className="el-subs__actions">{actions}</span> : null}
-      </div>
+      </div> : actions ? <div className="el-subs__bar"><span className="el-subs__actions">{actions}</span></div> : null}
       {entries.length ? groups.map(group => (
         <div key={group.name} className="el-subs__group" role={named && group.name ? "group" : undefined} aria-label={named && group.name ? group.name : undefined}>
           {named && group.name ? <p className="el-subs__group-name">{group.name} <Count size="sm" count={group.entries.length} max={999} /></p> : null}
@@ -278,8 +280,9 @@ function ReaderBody({ file, context }: { file: ElementFile; context: DrawContext
 /* One reader is drawn however many file lists the page has (the element's page, a folder's, the panel's Files). */
 const readerHosts: symbol[] = [];
 
-/** The reader over the page: a Drawer from the end, wide enough to read in, closed by Escape, its close or the scrim. */
-function FileReader() {
+/** The reader over the page: a Drawer from the end, wide enough to read in, closed by Escape, its close or the scrim. A page
+ *  that opens files without a file list (the gallery's Documentation) draws one itself; only the first drawn shows. */
+export function FileReader() {
   const [host] = useState(() => Symbol("reader"));
   const [, redraw] = useState(0);
   useEffect(() => {

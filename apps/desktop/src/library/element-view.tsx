@@ -13,17 +13,17 @@
  * Full view (`elementView.full`) leaves the stage alone in the Canvas. Each part reads only its own slices of the store.
  */
 import { Component, cloneElement, createElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { Badge, Button, Code as InlineCode, CodeBlock, Menu, MenuItem, MenuLabel, Nav, NavItem, Segmented, Select, Table, TableCell, TableHeaderCell, Toolbar, Tooltip, useToaster } from "@area/react";
-import { AddIcon, ArrowLeftIcon, CheckIcon, CollapseIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, LinkIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
+import { Badge, Button, Code as InlineCode, CodeBlock, Count, Menu, MenuItem, MenuLabel, Nav, NavItem, Segmented, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
+import { AddIcon, SubtractIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CollapseIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, LinkIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
 import { MANIFESTS } from "@area/styles/manifest";
 // @ts-expect-error — the highlighter is authored in JavaScript.
 import { highlight } from "../content/highlight.mjs";
 import { Stage as FrameStage } from "../stage.tsx";
-import { CanvasSection, FEED_CODE, FEED_TABLE, STATUS } from "../tile.tsx";
+import { FEED_CODE, FEED_TABLE, STATUS } from "../tile.tsx";
 import { morph } from "../morph.ts";
 import { feedScale } from "../app-scale.ts";
 import { drawItem, initialState, stageOf, type DrawContext, type ElementItem, type ElementState, type Picture } from "../element-kit.tsx";
-import { KIND, SOURCES, type SubId } from "../element-kinds.ts";
+import { KIND, SOURCES, SUBS, type SubId } from "../element-kinds.ts";
 import { AddFileButton, FileRows, SubStrip, type SubEntries, type SubEntry } from "../library-parts.tsx";
 import { PATTERNS } from "../pages/examples.tsx";
 import { factsOf, stackOf, typefaceOf } from "../pages/typefaces.tsx";
@@ -464,14 +464,17 @@ function Live({ item, picture, scale }: { item: ElementItem; picture: Picture; s
 const themeOf = (context: DrawContext, flipped: boolean) => flipped ? (context.theme === "dark" ? "light" : "dark") : context.theme;
 
 /** Isolated: the element (or the sub-element shown) alone on the stage. */
-function Isolated({ staged, label, context, room }: { staged: ElementItem; label: ReactNode; context: DrawContext; room: number }) {
+function Isolated({ staged, label, context, room: whole, width, onWidth, onScale }: { staged: ElementItem; label: ReactNode; context: DrawContext; room: number; width: number | null; onWidth: (width: number | null) => void; onScale: (scale: number) => void }) {
   const picture = useMemo(() => drawItem(staged, context).picture, [staged, context]);
   // A kind that draws more on its page than on its card (a document, read whole) puts that on the stage instead.
   const own = useMemo(() => stageOf(staged, context), [staged, context]);
+  // A stage narrowed to a width (a preset or its edge) fits what it shows to that width.
+  const room = width === null ? whole : Math.min(whole, width - 2 * 32 - 2);
   const scale = useScale(own ? undefined : naturalWidth(staged, picture), room);
   useZoomKeys(scale, true);
+  useEffect(() => onScale(scale), [scale, onScale]);
   return (
-    <FrameStage label={label} zoom="1" replays={0}>
+    <FrameStage label={label} zoom="1" replays={0} width={width} onWidthChange={onWidth}>
       {own ? <div className="el-stage__thing" style={{ zoom: scale }}>{own}</div> : <Live item={staged} picture={picture} scale={scale} />}
     </FrameStage>
   );
@@ -567,7 +570,7 @@ function Code({ id, staged, context }: { id: string; staged: ElementItem; contex
 }
 
 /** The stage: Isolated, In context or Code, at the Canvas's width (all of it in Full view). */
-const ElementStage = memo(function ElementStage({ id, item, subs, flipped, screen, onNothing }: { id: string; item: ElementItem; subs: SubEntries; flipped: boolean; screen: number; onNothing: (count: number) => void }) {
+const ElementStage = memo(function ElementStage({ id, item, subs, flipped, screen, onNothing, width, onWidth, onScale }: { id: string; item: ElementItem; subs: SubEntries; flipped: boolean; screen: number; onNothing: (count: number) => void; width: number | null; onWidth: (width: number | null) => void; onScale: (scale: number) => void }) {
   const face = useLibrary(s => s.elementView.face);
   const shownId = useLibrary(s => s.elementView.shown);
   const base = useDraw();
@@ -582,7 +585,7 @@ const ElementStage = memo(function ElementStage({ id, item, subs, flipped, scree
       <div ref={holder} className="el-stage" data-area-theme={context.theme}>
         {face === "code" ? <Code id={id} staged={staged} context={context} />
           : face === "context" ? <InContext id={id} item={item} context={context} room={room} screen={screen} onIsolated={toIsolated} onNothing={onNothing} />
-          : <Isolated staged={staged} label={staged.name} context={context} room={room} />}
+          : <Isolated staged={staged} label={staged.name} context={context} room={room} width={width} onWidth={onWidth} onScale={onScale} />}
       </div>
     </div>
   );
@@ -649,8 +652,8 @@ const selectChanges = (id: string) => (s: LibraryState) => s.changes[id];
  * The page's one bar, under the header: its status, what the stage shows, what changed and what can be done. Changes
  * come first: Keep, Keep as alternate, Reset while a property differs from what is kept.
  */
-const ElementBar = memo(function ElementBar({ id, item, subs, flipped, onFlip, screen, onScreen }: {
-  id: string; item: ElementItem; subs: SubEntries; flipped: boolean; onFlip: () => void; screen: number; onScreen: (index: number) => void;
+const ElementBar = memo(function ElementBar({ id, item, subs, screen, onScreen }: {
+  id: string; item: ElementItem; subs: SubEntries; screen: number; onScreen: (index: number) => void;
 }) {
   useLibrary(s => s.catalogVersion);
   const changes = useLibrary(useMemo(() => selectChanges(id), [id]));
@@ -664,7 +667,6 @@ const ElementBar = memo(function ElementBar({ id, item, subs, flipped, onFlip, s
   const showingTab = showing ? tabOfSub(subs, showing.id) : undefined;
   const plan = useMemo(() => face === "context" ? contextOf(id, item) : null, [face, id, item]);
   const screens = plan?.screens ?? [];
-  const otherTheme = themeOf(context, !flipped) === "dark" ? "dark" : "light";
   return (
     <div className="el-bar" role="toolbar" aria-label={`${item.name}: status and actions`} {...feedScale()}>
       <span className="el-bar__start">
@@ -683,12 +685,6 @@ const ElementBar = memo(function ElementBar({ id, item, subs, flipped, onFlip, s
             {screens.map((entry, index) => <option key={entry.id} value={index}>{entry.label}</option>)}
           </Select>
         ) : null}
-        {face !== "code" ? (
-          <Tooltip side="bottom" describes={false} trigger={
-            <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={otherTheme === "dark" ? <MoonIcon /> : <SunIcon />}
-              aria-label={otherTheme === "dark" ? "Dark stage" : "Light stage"} aria-pressed={flipped} onClick={onFlip} />
-          }>{otherTheme === "dark" ? "Dark stage" : "Light stage"}</Tooltip>
-        ) : null}
         {changes ? <>
           <Button size="sm" variant="ghost" tone="neutral" onClick={() => reset(id)}>Reset</Button>
           <Button size="sm" variant="soft" tone="neutral" onClick={() => keepAsAlternate(id)}>Keep as alternate</Button>
@@ -706,28 +702,84 @@ const ElementBar = memo(function ElementBar({ id, item, subs, flipped, onFlip, s
 const onTab = (sub: SubId) => setElementView({ sub, shown: null });
 const onShow = (shown: string | null) => setElementView({ shown });
 
-/** Variants, Alternates and Versions; a click puts one on the stage. */
-const Subs = memo(function Subs({ id, item, subs }: { id: string; item: ElementItem; subs: SubEntries }) {
-  const tab = useLibrary(s => s.elementView.sub);
-  const shownId = useLibrary(s => s.elementView.shown);
-  const context = useDraw();
-  return (
-    <CanvasSection id="library-subs">
-      <SubStrip item={item} subs={subs} tab={tab} onTab={onTab} shown={shownId} onShow={onShow} context={context}
-        actions={tab === "alternates" ? <Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={() => keepAsAlternate(id)}>New alternate</Button> : null} />
-    </CanvasSection>
-  );
-});
-
-const ElementFiles = memo(function ElementFiles({ id }: { id: string }) {
+/** Its files, then Add file: the drawer's Files. */
+function FilesBody({ id }: { id: string }) {
   const files = useLibrary(s => filesOf(id, s));
   return (
-    <CanvasSection id="library-element-files" title="Files" count={files.length}>
-      <div className="studio-feed__column el-files-block">
-        {files.length ? <FileRows files={files} /> : <p className="el-subs__empty">No files yet. Guidelines, research, data and code kept here travel with it to every agent.</p>}
-        <span className="el-files-block__add"><AddFileButton owner={id} /></span>
+    <div className="studio-feed__column el-files-block">
+      {files.length ? <FileRows files={files} /> : <p className="el-subs__empty">No files yet. Guidelines, research, data and code kept here travel with it to every agent.</p>}
+      <span className="el-files-block__add"><AddFileButton owner={id} /></span>
+    </div>
+  );
+}
+
+/* --- Full view's drawer (owner, 2026-12-05: "full width+height with a small peek on the bottom with some tabs that show
+   the additional information") ------------------------------------------------------------------------------------- */
+
+type PeekTab = "overview" | SubId | "files";
+const isSubTab = (tab: PeekTab): tab is SubId => tab === "variants" || tab === "alternates" || tab === "versions";
+/** What may take Escape before the drawer does: something open over the page, or a field. */
+const TAKES_ESCAPE = '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
+/**
+ * Full view's foot: one row resting on the stage's bottom edge, the tabs of what is known about the element (Overview,
+ * Variants, Alternates, Versions, Files) at its start and the page's bar (status, changes, Keep) at its end. A tab opens
+ * the drawer under the stage, which gives it the room; the open tab, the chevron or Escape closes it. Everything the page shows under
+ * the stage outside Full view is here, so stepping into Full view hides nothing.
+ */
+const Peek = memo(function Peek({ id, item, subs, bar }: { id: string; item: ElementItem; subs: SubEntries; bar: ReactNode }) {
+  const sub = useLibrary(s => s.elementView.sub);
+  const shownId = useLibrary(s => s.elementView.shown);
+  const fileCount = useLibrary(s => filesOf(id, s).length);
+  const context = useDraw();
+  const [tab, setTab] = useState<PeekTab>("overview");
+  const [open, setOpen] = useState(false);
+  const shownTab: PeekTab = isSubTab(tab) ? sub : tab;
+  // Tabs reports every click, the chosen tab's too: a new tab opens the drawer on it, the open tab again closes it, and
+  // a closed drawer's chosen tab opens it.
+  const pick = (next: PeekTab) => {
+    if (next === shownTab) { setOpen(value => !value); return; }
+    setTab(next);
+    setOpen(true);
+    if (isSubTab(next)) setElementView({ sub: next, shown: null });
+  };
+  // Escape closes an open drawer before it leaves Full view (library-lab.tsx reads defaultPrevented).
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if ((event.target instanceof Element && event.target.closest(TAKES_ESCAPE)) || document.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
+      event.preventDefault();
+      setOpen(false);
+    };
+    addEventListener("keydown", close, true);
+    return () => removeEventListener("keydown", close, true);
+  }, [open]);
+  const items = useMemo(() => [
+    { value: "overview", label: "Overview" },
+    ...SUBS.map(entry => ({ value: entry.id, label: entry.name, trailing: <Count size="sm" count={subs[entry.id].length} max={999} /> })),
+    { value: "files", label: "Files", trailing: <Count size="sm" count={fileCount} max={999} /> },
+  ], [subs, fileCount]);
+  const body = !open ? null
+    : shownTab === "overview" ? <ElementInfo id={id} item={item} />
+    : shownTab === "files" ? <FilesBody id={id} />
+    : <SubStrip item={item} subs={subs} tab={shownTab} onTab={onTab} shown={shownId} onShow={onShow} context={context} bar={false}
+        actions={shownTab === "alternates" ? <Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={() => keepAsAlternate(id)}>New alternate</Button> : null} />;
+  return (
+    <section className="el-peek" data-open={open ? "" : undefined} aria-label={`${item.name}: details`} {...feedScale()}>
+      <div className="el-peek__tabs">
+        <Tabs size="sm" aria-label={`${item.name}: details`} activationMode="manual" value={shownTab} onValueChange={next => pick(next as PeekTab)} items={items}>
+          {body ? <div className="el-peek__body">{body}</div> : null}
+        </Tabs>
       </div>
-    </CanvasSection>
+      <span className="el-peek__end">
+        {bar}
+        <Tooltip side="top" describes={false} trigger={
+          <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={open ? <ChevronDownIcon /> : <ChevronUpIcon />}
+            aria-label={open ? "Hide details" : "Show details"} aria-expanded={open} onClick={() => setOpen(value => !value)} />
+        }>{open ? "Hide details" : "Show details"}</Tooltip>
+      </span>
+    </section>
   );
 });
 
@@ -749,26 +801,79 @@ export function openElementFrom(card: Element | null | undefined) { openingFrom 
 
 const FACE_ITEMS = [{ value: "isolated", label: "Preview" }, { value: "context", label: "In context" }, { value: "code", label: "Code" }];
 
-/** The playground's top row: back to the folder, what it shows (Preview, In context, Code), and Full view. */
-const PlayTop = memo(function PlayTop({ id }: { id: string }) {
+/** The canvas's width presets (audit A8, 2026-12-05): the Canvas's own width, then a desktop, a tablet and a phone. */
+const WIDTHS: ReadonlyArray<{ value: number | null; label: string }> = [
+  { value: null, label: "Fill" }, { value: 1280, label: "Desktop 1280" }, { value: 768, label: "Tablet 768" }, { value: 390, label: "Phone 390" },
+]; /* pick: examples.tsx's phone 390; common tablet and desktop breakpoints */
+const ZOOM_MENU = [0.5, 1, 2];
+
+/** Where an element is leaving to its card: the playground shrinks into it once the folder draws (gallery.tsx). */
+let leaving: { id: string; from: DOMRect } | null = null;
+/** The gallery takes the move for the card it just drew, once. */
+export function takeLeaving(id: string): DOMRect | null {
+  if (leaving?.id !== id) return null;
+  const from = leaving.from;
+  leaving = null;
+  return from;
+}
+/** Back to the folder, the playground shrinking into its card there. */
+export function backToFolder(id: string) {
+  const up = parentOf(id);
+  if (!up) return;
+  const play = document.querySelector(".el-detail .el-play");
+  leaving = play ? { id, from: play.getBoundingClientRect() } : null;
+  go(locationOf(up));
+}
+
+/**
+ * The canvas's toolbar (audit A7, A8, E3, 2026-12-05: one toolbar on the canvas it changes, with what the View menu held):
+ * back to the folder; what the stage shows (Preview, In context, Code); then the stage's width, its zoom (− the percent
+ * shown +, the percent a menu of Fit and steps), its own light or dark, Full view and Copy link.
+ */
+const PlayTop = memo(function PlayTop({ id, scale, width, onWidth, flipped, onFlip }: {
+  id: string; scale: number; width: number | null; onWidth: (width: number | null) => void; flipped: boolean; onFlip: () => void;
+}) {
   const face = useLibrary(s => s.elementView.face);
   const full = useLibrary(s => s.elementView.full);
+  const fit = useLibrary(s => s.elementView.fit);
+  const zoom = useLibrary(s => s.elementView.zoom);
+  const context = useDraw();
   const up = parentOf(id);
+  const otherTheme = themeOf(context, !flipped) === "dark" ? "dark" : "light";
+  const shown = fit ? scale : zoom;
+  const percent = `${Math.round(shown * 100)}%`;
+  const out = () => setElementView({ zoom: [...STEPS].reverse().find(step => step < shown - 0.001) ?? STEPS[0]! });
+  const into = () => setElementView({ zoom: STEPS.find(step => step > shown + 0.001) ?? STEPS.at(-1)! });
+  const widthLabel = WIDTHS.find(entry => entry.value === width)?.label ?? `${width}`;
+  const tip = (label: string, button: ReactElement) => <Tooltip side="bottom" describes={false} trigger={button}>{label}</Tooltip>;
   return (
-    <div className="el-play__top">
+    <div className="el-play__top" role="toolbar" aria-label="Canvas">
       <span className="el-play__start">
-        {up ? (
-          <Tooltip side="bottom" describes={false} trigger={
-            <Button size="sm" variant="soft" tone="neutral" iconOnly icon={<ArrowLeftIcon />} aria-label={`Back to ${nameOf(up)}`} onClick={() => go(locationOf(up))} />
-          }>{`Back to ${nameOf(up)}`}</Tooltip>
-        ) : null}
+        {up ? tip(`Back to ${nameOf(up)}`, <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<ArrowLeftIcon />} aria-label={`Back to ${nameOf(up)}`} onClick={() => backToFolder(id)} />) : null}
       </span>
       <Segmented size="sm" aria-label="Show" value={face} onValueChange={next => setElementView({ face: next as typeof face })} items={FACE_ITEMS} />
       <span className="el-play__end">
-        <Tooltip side="bottom" describes={false} trigger={
+        {face === "isolated" ? <>
+          <Menu aria-label="Stage width" align="end" tooltip="Stage width"
+            trigger={<Button size="sm" variant="ghost" tone="neutral" trailingIcon={<ChevronDownIcon />} aria-label={`Stage width: ${widthLabel}`}>{width === null ? "Fill" : `${width}`}</Button>}>
+            {WIDTHS.map(entry => <MenuItem key={entry.label} radio checked={entry.value === width} onClick={() => onWidth(entry.value)}>{entry.label}</MenuItem>)}
+            {width !== null && !WIDTHS.some(entry => entry.value === width) ? <MenuItem radio checked>{`${width}`}</MenuItem> : null}
+          </Menu>
+          <span className="el-play__zoom" role="group" aria-label="Zoom">
+            {tip("Zoom out", <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<SubtractIcon />} aria-label="Zoom out" aria-keyshortcuts="-" disabled={shown <= STEPS[0]! + 0.001} onClick={out} />)}
+            <Menu aria-label="Zoom" align="end" trigger={<Button size="sm" variant="ghost" tone="neutral" className="el-play__percent" aria-label={`Zoom: ${fit ? "Fit, " : ""}${percent}`}>{percent}</Button>}>
+              <MenuItem radio checked={fit} shortcut="⇧1" onClick={() => setElementView({ fit: true })}>Fit</MenuItem>
+              {ZOOM_MENU.map(step => <MenuItem key={step} radio checked={!fit && zoom === step} shortcut={step === 1 ? "⇧0" : undefined} onClick={() => setElementView({ zoom: step, fit: false })}>{`${step * 100}%`}</MenuItem>)}
+            </Menu>
+            {tip("Zoom in", <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<AddIcon />} aria-label="Zoom in" aria-keyshortcuts="+" disabled={shown >= STEPS.at(-1)! - 0.001} onClick={into} />)}
+          </span>
+        </> : null}
+        {face !== "code" ? tip(otherTheme === "dark" ? "Dark stage" : "Light stage",
+          <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={otherTheme === "dark" ? <MoonIcon /> : <SunIcon />}
+            aria-label={otherTheme === "dark" ? "Dark stage" : "Light stage"} aria-pressed={flipped} onClick={onFlip} />) : null}
+        {tip(full ? "Exit full view" : "Full view",
           <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={full ? <CollapseIcon /> : <ExpandIcon />} aria-label={full ? "Exit full view" : "Full view"}
-            aria-pressed={full} onClick={() => setElementView({ full: !full })} />
-        }>{full ? "Exit full view" : "Full view"}</Tooltip>
+            aria-keyshortcuts={full ? "Escape" : undefined} aria-pressed={full} onClick={() => setElementView({ full: !full })} />)}
         <CopyLink id={id} />
       </span>
     </div>
@@ -875,14 +980,18 @@ function ElementPage({ id, live }: { id: string; live: ElementItem }) {
     openingFrom = null;
     if (from) morph(play.current, from, "slow");
   }, [id]);
+  const [width, setWidth] = useState<number | null>(null);
+  const [scale, setScale] = useState(1);
+  const bar = <ElementBar id={id} item={item} subs={subs} screen={screen} onScreen={pick} />;
+  // The canvas (audit A5, 2026-12-05): opening an element is its playground, edge to edge in the Canvas, with the drawer
+  // of what is known about it under it. Full view only takes the Sidebar and the Inspector away (library-lab.tsx).
   return (
     <div ref={page} className="studio-sections studio-feed el-detail" data-full={full ? "" : undefined} tabIndex={-1} aria-label={item.name}>
       <section ref={play} className="el-play" data-area-ground="well" aria-label={`${item.name} playground`}>
-        <PlayTop id={id} />
-        <ElementStage id={id} item={item} subs={subs} flipped={flipped} screen={screen} onNothing={next} />
-        <div className="el-play__foot"><ElementBar id={id} item={item} subs={subs} flipped={flipped} onFlip={flip} screen={screen} onScreen={pick} /></div>
+        <PlayTop id={id} scale={scale} width={width} onWidth={setWidth} flipped={flipped} onFlip={flip} />
+        <ElementStage id={id} item={item} subs={subs} flipped={flipped} screen={screen} onNothing={next} width={width} onWidth={setWidth} onScale={setScale} />
       </section>
-      {full ? null : <><ElementInfo id={id} item={item} /><Subs id={id} item={item} subs={subs} /><ElementFiles id={id} /></>}
+      <Peek id={id} item={item} subs={subs} bar={bar} />
     </div>
   );
 }
