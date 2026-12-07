@@ -1,13 +1,8 @@
 /*
- * The Library's header and tab bar (src/library/header.tsx, src/library/tabs.tsx; library-plan.md decisions 4 and 5).
+ * The Library's controls (src/library/header.tsx), in the app's Canvas bar since 2026-12-05; its tab row went (the app's).
  */
 
-/* The header, the window's one row: the open tabs from the start, the view's controls at the end. The tabs give way
-   first (past their room they scroll); the controls never move. */
-.el-head { display: flex; flex: 1; align-items: center; gap: var(--area-space-12); min-inline-size: 0; }
+/* The controls, at the Canvas bar's end. */
 .el-head__end { display: flex; flex: none; align-items: center; gap: var(--area-space-4); margin-inline-start: auto; }
-/* The tabs: the app's own (app.css .studio-titlebar__tabs, .studio-tab; owner, 2026-12-04: "the older tab style that
-   hugged the content, had max characters before truncating"): each as wide as its icon and name, from 120 (room for
-   the close over a short name's end) to 170, cut there. */
 /* Full view leaves the bar out (Workspace canvasBar): the body takes the row the bar had, so it still fills and scrolls. */
 .studio-canvas:not(:has(> .studio-canvas__bar)) { grid-template-rows: auto minmax(0, 1fr); }

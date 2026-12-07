@@ -4,14 +4,31 @@
     {
       "name": "area",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "app"],
+      "runtimeArgs": [
+        "run",
+        "app"
+      ],
       "port": 4400
     },
     {
       "name": "area-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "preview", "--", "--no-electron"],
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--",
+        "--no-electron"
+      ],
       "port": 4400
+    },
+    {
+      "name": "area-redesign",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=4451 npm run preview -w @area/desktop -- --no-electron"
+      ],
+      "port": 4451
     }
   ]
 }

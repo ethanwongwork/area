@@ -1,31 +1,36 @@
 /**
  * Projects and Systems (owner, 2026-11-01: "what if the top header portion has home references projects and systems"):
- * two of the Sidebar's four places, each a tab of its own as References is, the workspace's projects or systems as
- * cards. A card selects (the Inspector shows it) and opens on a double-click, ⌘ in a tab of its own; New project and
- * New system are the bar's, Home's dialogs. The Sidebar lists the same under its rule (src/app-nav.tsx).
+ * two of the Sidebar's four places, each a tab of its own as References is. Since 2026-12-05 each is a gallery of the
+ * app's one card (src/gallery-card.tsx; owner: "the systems and projects pages should all be galleries too"): the name, its
+ * fact and status along the head, a dropdown, Copy and More at its end, the picture under them. A card opens on a click
+ * (⌘ in a tab of its own); More selects it for the Inspector, opens, or copies its link. New project and New system are
+ * the bar's, Home's dialogs. The Sidebar lists the same under its rule (src/app-nav.tsx).
  *
- *   ProjectsPage  #projects/<project>   each project drawn in the theme it uses, as Home's feed draws it
- *   SystemsPage   #systems/<system>     each system's chosen theme as published
+ *   ProjectsPage  #projects/<project>   each project drawn in the theme it uses, its pages in the dropdown
+ *   SystemsPage   #systems/<system>     each system's themes as published, one at a time in the dropdown
  */
-import { Button, EmptyState, PanelSection } from "@area/react";
-import { AddIcon } from "@area/icons";
+import { useState } from "react";
+import { Badge, Button, EmptyState, MenuItem, MenuSeparator, PanelSection } from "@area/react";
+import { AddIcon, LinkIcon, OpenIcon } from "@area/icons";
 import { canvasAttributes, useStudio, Workspace } from "../studio.tsx";
-import { CanvasSection, Tile, TileGrid } from "../tile.tsx";
-import { ViewControls } from "../view-controls.tsx";
 import { Facts } from "../facts.tsx";
 import { SHOWCASE, ScreenFigure } from "../setup-screen.tsx";
 import { ThemeScreen } from "../publish.tsx";
-import { activeTheme, asLive, liveOf, ORIGIN_LABEL, versionName } from "../systems.ts";
+import { activeTheme, asLive, liveOf, ORIGIN_LABEL, versionName, type System } from "../systems.ts";
 import { systemName } from "../places.ts";
+import { linkOf } from "../links.ts";
 import type { Project } from "../projects.ts";
+import { copyText, GalleryCard, GalleryControls, GalleryGrid, sorted, useGalleryView } from "../gallery-card.tsx";
 
-/** A card's least width: the project overview's (src/pages/project.tsx CARD_MIN). */
-const CARD_MIN = 300; /* pick */
+/** A screen's room: the window's 16:10, the shape a theme's showcase is drawn at. */
+const SCREEN = 16 / 10; /* pick */
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const time = (iso: string | undefined) => (iso ? Date.parse(iso) : 0) || 0;
 
 export function ProjectsPage() {
   const { projects, systems, item, select, navigate, theme } = useStudio();
   const chosen = projects.find(entry => entry.id === item) ?? null;
+  const view = useGalleryView("projects");
   const newProject = () => navigate({ page: "home", item: "new-project" });
   // A project's card draws the theme it uses, as its system publishes it (Home's projectScope).
   const scope = (entry: Project) => {
@@ -33,28 +38,26 @@ export function ProjectsPage() {
     const used = system ? asLive(system).themes.find(other => other.id === entry.theme) ?? activeTheme(asLive(system)) : null;
     return used ? { ...canvasAttributes(used.canvas, used.material), "data-area-theme": theme } : { "data-area-theme": theme };
   };
+  const shown = sorted(projects, view.sort, entry => entry.name, entry => time(entry.created));
   return (
     <Workspace
       canvasTitle="Projects"
-      canvasActions={<ViewControls><Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={newProject}>New project</Button></ViewControls>}
+      heading="Projects"
+      canvasActions={<GalleryControls view={view}><Button size="sm" variant="ghost" tone="neutral" iconOnly className="studio-bar-icon" icon={<AddIcon />} aria-label="New project" title="New project" onClick={newProject} /></GalleryControls>}
       canvas={
         <div className="studio-sections">
-          <CanvasSection id="projects" title="Projects" count={projects.length} lede="Where new things are made, each in one system's published look.">
-            {projects.length ? (
-              <TileGrid span="wide" cards min={CARD_MIN}>
-                {projects.map(entry => (
-                  <Tile key={entry.id} span="wide" stage="screen" inert label={entry.name} value={`${systemName(entry.system)}, ${plural(entry.pages.length, "page")}`}
-                    selected={chosen?.id === entry.id} onSelect={() => select(entry.id, { replace: true })}
-                    onOpen={how => navigate({ page: "project", project: entry.id }, { newTab: how?.newTab })}>
-                    <ScreenFigure className="studio-theme-card" hold={SHOWCASE} scope={scope(entry)} />
-                  </Tile>
-                ))}
-              </TileGrid>
-            ) : (
-              <EmptyState size="sm" title="No projects yet" description="A project makes new things in one system's published look."
-                actions={<Button size="sm" variant="soft" tone="neutral" onClick={newProject}>New project</Button>} />
-            )}
-          </CanvasSection>
+          {projects.length ? (
+            <GalleryGrid label="Projects" layout={view.layout} ratios={shown.map(() => SCREEN)}>
+              {shown.map(entry => (
+                <ProjectCard key={entry.id} project={entry} scope={scope(entry)} selected={chosen?.id === entry.id}
+                  onSelect={() => select(entry.id, { replace: true })}
+                  onOpen={how => navigate({ page: "project", project: entry.id }, how)} />
+              ))}
+            </GalleryGrid>
+          ) : (
+            <EmptyState size="sm" title="No projects yet" description="A project makes new things in one system's published look."
+              actions={<Button size="sm" variant="soft" tone="neutral" onClick={newProject}>New project</Button>} />
+          )}
         </div>
       }
       inspector={{
@@ -71,31 +74,48 @@ export function ProjectsPage() {
   );
 }
 
+/** A project's card: its name, its pages and the system it uses, its pages in the dropdown (one opens it there). */
+export function ProjectCard({ project, scope, selected, onSelect, onOpen }: { project: Project; scope: Record<string, string>; selected: boolean; onSelect: () => void; onOpen: (how: { newTab: boolean }) => void }) {
+  const { navigate } = useStudio();
+  return (
+    <GalleryCard name={project.name} detail={plural(project.pages.length, "page")} ratio={SCREEN} kind="screen" selected={selected}
+      status={<Badge variant="soft" size="sm" tone="neutral">{systemName(project.system)}</Badge>}
+      pick={project.pages.length > 1 ? { label: "Page", value: "", items: [{ value: "", label: "Overview" }, ...project.pages.map(page => ({ value: page.id, label: page.name }))],
+        onChange: page => navigate(page ? { page: "project-page", project: project.id, item: page } : { page: "project", project: project.id }) } : undefined}
+      onCopy={() => void copyText(`${project.name} (Area project): ${linkOf({ page: "project", project: project.id })}`)}
+      more={<>
+        <MenuItem icon={<OpenIcon />} onClick={() => onOpen({ newTab: false })}>Open</MenuItem>
+        <MenuItem onClick={() => onOpen({ newTab: true })}>Open in a new tab</MenuItem>
+        <MenuItem onClick={onSelect}>Show in the Inspector</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={<LinkIcon />} onClick={() => void copyText(linkOf({ page: "project", project: project.id }))}>Copy link</MenuItem>
+      </>}
+      onOpen={onOpen}>
+      <ScreenFigure className="studio-theme-card" hold={SHOWCASE} scope={scope} />
+    </GalleryCard>
+  );
+}
+
 export function SystemsPage() {
-  const { systems, item, select, navigate, theme } = useStudio();
+  const { systems, item, select, navigate } = useStudio();
   const chosen = systems.find(entry => entry.id === item) ?? null;
+  const view = useGalleryView("systems");
   const newSystem = () => navigate({ page: "home", item: "new" });
+  const shown = sorted(systems, view.sort, entry => entry.name, entry => time(liveOf(entry).at));
   return (
     <Workspace
       canvasTitle="Systems"
-      canvasActions={<ViewControls><Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={newSystem}>New system</Button></ViewControls>}
+      heading="Systems"
+      canvasActions={<GalleryControls view={view}><Button size="sm" variant="ghost" tone="neutral" iconOnly className="studio-bar-icon" icon={<AddIcon />} aria-label="New system" title="New system" onClick={newSystem} /></GalleryControls>}
       canvas={
         <div className="studio-sections">
-          <CanvasSection id="systems" title="Systems" count={systems.length} lede="Each a look and its rules, published in versions that projects use.">
-            <TileGrid span="wide" cards min={CARD_MIN}>
-              {systems.map(entry => {
-                const live = liveOf(entry);
-                return (
-                  <Tile key={entry.id} span="wide" stage="screen" inert label={entry.name} status="published"
-                    value="Live"
-                    selected={chosen?.id === entry.id} onSelect={() => select(entry.id, { replace: true })}
-                    onOpen={how => navigate({ page: "themes", system: entry.id }, { newTab: how?.newTab })}>
-                    <ThemeScreen theme={activeTheme(asLive(entry))} mode={theme} />
-                  </Tile>
-                );
-              })}
-            </TileGrid>
-          </CanvasSection>
+          <GalleryGrid label="Systems" layout={view.layout} ratios={shown.map(() => SCREEN)}>
+            {shown.map(entry => (
+              <SystemCard key={entry.id} system={entry} selected={chosen?.id === entry.id}
+                onSelect={() => select(entry.id, { replace: true })}
+                onOpen={how => navigate({ page: "themes", system: entry.id }, how)} />
+            ))}
+          </GalleryGrid>
         </div>
       }
       inspector={{
@@ -109,5 +129,29 @@ export function SystemsPage() {
         ),
       }}
     />
+  );
+}
+
+/** A system's card: its name, its live version and Live, its themes in the dropdown (the card draws the one chosen). */
+export function SystemCard({ system, selected, onSelect, onOpen }: { system: System; selected: boolean; onSelect: () => void; onOpen: (how: { newTab: boolean }) => void }) {
+  const { theme: mode } = useStudio();
+  const live = asLive(system);
+  const [themeId, setThemeId] = useState(activeTheme(live).id);
+  const drawn = live.themes.find(entry => entry.id === themeId) ?? activeTheme(live);
+  return (
+    <GalleryCard name={system.name} detail={`Version ${liveOf(system).version}`} ratio={SCREEN} kind="screen" selected={selected}
+      status={<Badge variant="soft" size="sm" tone="success">Live</Badge>}
+      pick={live.themes.length > 1 ? { label: "Theme", value: drawn.id, items: live.themes.map(entry => ({ value: entry.id, label: entry.name })), onChange: setThemeId } : undefined}
+      onCopy={() => void copyText(`${system.name} (Area system): ${linkOf({ page: "themes", system: system.id })}`)}
+      more={<>
+        <MenuItem icon={<OpenIcon />} onClick={() => onOpen({ newTab: false })}>Open</MenuItem>
+        <MenuItem onClick={() => onOpen({ newTab: true })}>Open in a new tab</MenuItem>
+        <MenuItem onClick={onSelect}>Show in the Inspector</MenuItem>
+        <MenuSeparator />
+        <MenuItem icon={<LinkIcon />} onClick={() => void copyText(linkOf({ page: "themes", system: system.id }))}>Copy link</MenuItem>
+      </>}
+      onOpen={onOpen}>
+      <ThemeScreen theme={drawn} mode={mode} />
+    </GalleryCard>
   );
 }

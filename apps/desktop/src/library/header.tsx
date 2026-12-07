@@ -1,7 +1,7 @@
 /**
- * The Canvas's header, the window's one row (owner, 2026-12-04: "collapse everything into the top header … simplify the
- * controls in the header … the add button can be just an add icon"): the open tabs from the start (tabs.tsx), and at the
- * end, in this order, the View menu, Add and the right panel's toggle, each one icon. Nothing else: where a tab is shows
+ * The Library's controls (owner, 2026-12-04: "simplify the controls in the header … the add button can be just an add
+ * icon"), in the app's Canvas bar since the Library joined the app's shell (2026-12-05; the Library's own tab row went):
+ * in this order, the View menu, Add and the right panel's toggle, each one icon. Nothing else: where a tab is shows
  * in its name and in the Sidebar's tree, so the breadcrumbs went.
  *
  *   Folder     View: Layout (Grid, Waterfall, Explorer, List), Size, then Shape, Container and Controls each a submenu;
@@ -16,7 +16,6 @@ import { memo, useState } from "react";
 import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "@area/react";
 import { AddIcon, DocumentAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon,  PanelRightIcon } from "@area/icons";
 import { ChromeButton, moveRegions } from "../studio.tsx";
-import { LibraryTabs } from "./tabs.tsx";
 import { appScale } from "../app-scale.ts";
 import { addNamedFile } from "../library-parts.tsx";
 import { NameDialog } from "../pages/home.tsx";
@@ -104,20 +103,20 @@ const selectFull = (s: LibraryState) => s.elementView.full && selectLocation(s).
  *  show the panel, and a toggle would have closed it (final pass, 2026-11-25). */
 const showPanel = () => moveRegions(() => openPanel());
 
-export const LibraryHeader = memo(function LibraryHeader() {
+/**
+ * The Library's controls in the app's Canvas bar (owner, 2026-12-05: the Library joined to the app; its own tab row went):
+ * on a folder the View menu and Add, then Show inspector while the panel is closed.
+ */
+export const LibraryActions = memo(function LibraryActions() {
   const place = useShownLocation().place;
   // The toggle follows the panel the Workspace shows (shown.tsx), so it never moves the controls ahead of the page.
   const panelShown = useShownPanel(useLibrary(selectPanelShown));
   const full = useLibrary(selectFull);
   return (
-    <div className="el-head">
-      {/* The tabs stay in Full view: the open element's name is always on screen (audit A5). */}
-      <LibraryTabs />
-      <span className="el-head__end" {...appScale()}>
-        {place === "folder" ? <FolderViewMenu /> : null}
-        <AddMenu />
-        {panelShown || full ? null : <ChromeButton label="Show inspector" icon={<PanelRightIcon />} onClick={showPanel} />}
-      </span>
-    </div>
+    <span className="el-head__end" {...appScale()}>
+      {place === "folder" ? <FolderViewMenu /> : null}
+      <AddMenu />
+      {panelShown || full ? null : <ChromeButton label="Show inspector" icon={<PanelRightIcon />} onClick={showPanel} />}
+    </span>
   );
 });

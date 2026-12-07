@@ -3,8 +3,9 @@
  * explorer for everything visual. The page only composes; each region is its own module under src/library/, and all
  * state is the store's (library/store.ts, "Store API" in the plan).
  *
- *   Sidebar    library/sidebar.tsx: Home, Discover, then the file tree
- *   Canvas     library/header.tsx (the path, the view's controls), library/tabs.tsx (the open tabs), then Home, Discover,
+ *   Sidebar    the app's (since 2026-12-05, the Library joined to the app): its places, then Library and Discover
+ *              (app-nav.tsx), then the file tree (library/sidebar.tsx LibraryTree) as the page's list
+ *   Canvas     the app's tabs; the bar: what is open as the title, library/header.tsx's controls; then Home, Discover,
  *              a folder (library/gallery.tsx) or an element (library/element-view.tsx)
  *   Inspector  library/panel.tsx: shown only when needed (Design, Files, Chat)
  *   Full view  an element's canvas alone: the Sidebar and the Inspector step away (Escape, or the canvas's Full view);
@@ -13,17 +14,17 @@
  * Location: #labs/library/<home | discover | id> (library/route.ts).
  */
 import { useEffect, useMemo } from "react";
-import { Workspace } from "../studio.tsx";
+import { SidebarList, useStudio, Workspace } from "../studio.tsx";
 import { nameOfLocation } from "../library/catalog.ts";
 import { LibraryDiscover } from "../library/discover.tsx";
 import { DrawProvider } from "../library/draw.tsx";
 import { backToFolder, LibraryElementView } from "../library/element-view.tsx";
 import { LibraryGallery } from "../library/gallery.tsx";
-import { LibraryHeader } from "../library/header.tsx";
+import { LibraryActions } from "../library/header.tsx";
 import { LibraryHome } from "../library/home.tsx";
 import { useLibraryPanel } from "../library/panel.tsx";
 import { useLibraryRoute } from "../library/route.ts";
-import { LibrarySidebar } from "../library/sidebar.tsx";
+import { LibraryTree } from "../library/sidebar.tsx";
 import { setElementView, useCatalogVersion, useLibrary, useLocation, type LibraryState } from "../library/store.ts";
 import { ShownLocation, useAfterPaint } from "../library/shown.tsx";
 
@@ -38,6 +39,7 @@ export function LibraryLabPage() {
 
 function LibraryLab() {
   useLibraryRoute();
+  const { query } = useStudio();
   useCatalogVersion();
   // The Canvas, its header and the right panel follow a move a frame after the tabs and the Sidebar: those paint first
   // (the tab's plate starts its glide, the row lights), then the Canvas draws what is open, which can take a few hundred
@@ -86,10 +88,11 @@ function LibraryLab() {
     <ShownLocation.Provider value={shown}>
     <Workspace
       canvasTitle={`Library: ${nameOfLocation(at)}`}
-      nav={<LibrarySidebar />}
-      navList
-      canvasHead={<LibraryHeader />}
-      canvasBar={false}
+      // In the app's shell (owner, 2026-12-05: "join them"): the app's places, Library and Discover, then the tree as the
+      // page's list; the app's tabs; the title and the controls in the Canvas bar, as Home's.
+      sidebar={<SidebarList><LibraryTree query={query} /></SidebarList>}
+      heading={at.place === "home" ? "Library" : nameOfLocation(at)}
+      canvasActions={<LibraryActions />}
       canvas={canvas}
       inspector={inspector}
       panels={!full}

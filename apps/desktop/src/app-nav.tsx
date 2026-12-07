@@ -18,14 +18,15 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, ConfirmDialog, ContextMenu, Count, Kbd, Menu, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, ScrollArea, SearchField, Spinner, Tooltip } from "@area/react";
-import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
-import { systemName, HOME_TAB, hrefOf, LIST_PAGES, projectName, REFERENCE_VIEWS, referenceView, resolve, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
+import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, CompassIcon, GridIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
+import { systemName, HOME_TAB, hrefOf, LIST_PAGES, REFERENCE_VIEWS, referenceView, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
 import { addExploration, addPage, deletePage, duplicatePage, renamePage, type Project, type ProjectPage } from "./projects.ts";
 import { NameDialog } from "./pages/home.tsx";
 import { readStored, writeStored } from "./storage.ts";
 import { activeTheme, versionName } from "./systems.ts";
-import { ChromeButton, SidebarList, useStudio, type Visit } from "./studio.tsx";
+import { ChromeButton, SidebarList, useStudio } from "./studio.tsx";
 import { StatusBadge } from "./tile.tsx";
+import { tabNameOfItem } from "./library/route.ts";
 import { useActivities, type Activity } from "./chat/activity.ts";
 import { useTechTools } from "./tech-tools.ts";
 
@@ -77,7 +78,7 @@ export function placeLabel(place: Place): string {
 }
 /** What a page's list holds, for its head's name and its filter's placeholder. */
 const LISTED: Partial<Record<PageId, string>> = { tokens: "tokens", color: "scales", typography: "typefaces and roles", icons: "icons", illustrations: "illustrations", components: "components", "project-page": "layers",
-  patterns: "patterns", references: "collections", materials: "bundles", tests: "tests" };
+  patterns: "patterns", references: "collections", materials: "bundles", tests: "tests", home: "library", library: "library" };
 
 /** Same section, whatever is chosen on it. New theme, and an old Foundations link, are under Themes. */
 const sectionOf = (place: Place) => place.page === "theme-setup" || place.page === "foundations" || place.page === "settings" ? "themes" : place.page;
@@ -109,7 +110,7 @@ export function AppTabs({ tabs, current, onSelect, onClose, onNew }: {
       // sideways scroll passes through.
       onWheel={event => { if (nav.current && Math.abs(event.deltaY) > Math.abs(event.deltaX)) nav.current.scrollLeft += event.deltaY; }}>
       {tabs.map(tab => {
-        const name = tabName(tab.place);
+        const name = tab.place.page === "library" ? tabNameOfItem(tab.place.item) : tabName(tab.place);
         // Home, always first: its icon alone in a square plate, never closed (Figma's file browser tab, 40 wide, the
         // icon centred). It names itself in a Tooltip with ⌘⇧H.
         if (tab.id === HOME_TAB) return (
@@ -124,7 +125,7 @@ export function AppTabs({ tabs, current, onSelect, onClose, onNew }: {
           <Tooltip key={tab.id} side="bottom" describes={false} open={named === tab.id} onOpenChange={next => setNamed(next && isCut(tab.id) ? tab.id : null)} trigger={
           <NavItem className="studio-tab" data-tab={tab.id} href={hrefOf(tab.place)} current={tab.id === current}
             // While its chat works, waits on an answer or has ended unseen, the tab's icon says so (chat/activity.ts).
-            icon={(activity => activity ? <ActivityMark activity={activity} /> : TAB_ICONS[tabKind(tab.place)])(activities.get(chatKeyOf(tab.place)))}
+            icon={(activity => activity ? <ActivityMark activity={activity} /> : (tab.place.page === "library" ? <FolderIcon /> : TAB_ICONS[tabKind(tab.place)]))(activities.get(chatKeyOf(tab.place)))}
             onClick={event => { event.preventDefault(); onSelect(tab.id); }}
             // A middle click closes a tab, as a browser's. The close shows on the current tab, on hover and on focus, and
             // always on touch (Nav revealActions; Tree view's rule, Cursor's and Figma's file tabs), over the name's end.
@@ -206,25 +207,6 @@ function useFolds() {
 /** A long run in the nav (a project's pages, its explorations) shows this many, then Show more. */
 const CAP = 5; /* spec: Cursor's SidebarPaginatedMenu maxVisible */
 
-/** The places opened lately, for Home's Recent (studio.tsx records each visit; Home's Continue reads the same). */
-const RECENT = 8; /* pick */
-const recentLabel = (place: Place) => {
-  const kind = tabKind(place);
-  const where = kind === "system" ? systemName(place.system) : kind === "project" ? projectName(place.project) : null;
-  return [where, placeLabel(place)].filter(Boolean).join(" › ");
-};
-function recentPlaces(): Place[] {
-  const saved = readStored<Visit[]>("recent", []);
-  // One row a name: two families in Components are one "Area › Components".
-  const seen = new Set<string>();
-  return (Array.isArray(saved) ? saved : []).flatMap(visit => {
-    const place = visit && typeof visit.hash === "string" ? resolve(visit.hash) : null;
-    if (!place || place.page === "home" || seen.has(recentLabel(place))) return [];
-    seen.add(recentLabel(place));
-    return [place];
-  }).slice(0, RECENT);
-}
-
 /**
  * The Sidebar's nav (owner, 2026-11-01: "what if the top header portion has home references projects and systems. then
  * there is a divider section and everything below that shows contextually what is supposed to be there"; research and
@@ -232,7 +214,7 @@ function recentPlaces(): Place[] {
  * sidebar holds its slots across Chat and Code, the one holding the current tab marked; then a rule; then, in one scroll,
  * what the tab holds:
  *
- *   Home        Recent: the places opened lately
+ *   Home        the projects, then the Library's tree (Home's list)
  *   References  Discover, Following and Saved, then the collections (References' list)
  *   Projects    every project, and New project (the Projects tab's cards say the same)
  *   Systems     every system, and New system
@@ -342,14 +324,24 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
 
   const context = (): ReactNode => {
     if (kind === "home") {
-      const recent = recentPlaces();
+      // Home's list (owner, 2026-12-05, the app's mock): the projects, as the work in hand; the Library's tree follows as
+      // Home's own list (pages/home.tsx). A long run shows 5, then Show more, as every list here.
       return (
-        <NavGroup label="Recent">
-          {recent.length ? recent.map(entry => (
-            <NavItem key={hrefOf(entry)} href={hrefOf(entry)} icon={TAB_ICONS[tabKind(entry)]} onClick={open(entry)}>{recentLabel(entry)}</NavItem>
-          )) : <p className="studio-muted studio-sidebar__empty">The places you open appear here.</p>}
+        <NavGroup label="Projects">
+          {projects.length ? capped("home/projects", projects, () => false, entry => (
+            <NavItem key={entry.id} href={hrefOf({ page: "project", project: entry.id })} icon={TAB_ICONS.project} onClick={open({ page: "project", project: entry.id })}>{entry.name}</NavItem>
+          )) : <NavItem href={hrefOf({ page: "home", item: "new-project" })} icon={<AddIcon />} onClick={open({ page: "home", item: "new-project" })}>New project</NavItem>}
         </NavGroup>
       );
+    }
+    if (place.page === "library") {
+      // The Library in the app's shell (owner, 2026-12-05): its own two places, then its tree as the page's list.
+      const at = place.item ?? "home";
+      const row = (item: string, label: string, icon: ReactNode) => {
+        const target: Place = { page: "library", item };
+        return <NavItem key={item} href={hrefOf(target)} icon={icon} current={at === item} onClick={open(target)}>{label}</NavItem>;
+      };
+      return <NavGroup label="Library">{row("home", "Overview", <GridIcon />)}{row("discover", "Discover", <CompassIcon />)}</NavGroup>;
     }
     if (kind === "references") {
       const view = referenceView(place.item);
@@ -464,8 +456,9 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
         <NavGroup>
           {placeRow({ page: "home" }, "Home", <HomeIcon />, ["home", "labs"])}
           {placeRow({ page: "references" }, "References", TAB_ICONS.references, ["references"])}
-          {placeRow({ page: "projects" }, "Projects", TAB_ICONS.project, ["projects", "project"])}
+          {/* Systems before Projects (owner, 2026-12-05, the app's mock): a project is made in a system. */}
           {placeRow({ page: "systems" }, "Systems", TAB_ICONS.system, ["systems", "system"])}
+          {placeRow({ page: "projects" }, "Projects", TAB_ICONS.project, ["projects", "project"])}
         </NavGroup>
       </Nav>
     </SidebarList>
