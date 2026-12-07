@@ -80,7 +80,16 @@ CUT_090 = 1.0                       # 0.90 (C4): the tail's cut across the strok
 # 0.90 (C5b): 288, solved again at C5's ladder (ring 66 / 64 / 53): tail white 139.8 against the mean 139.9 (289 left
 # 135.7 against 139.7; 287.5 141.9 / 139.9; 288.5 137.8 / 139.8). The mean itself fell 149.9 > 139.9: the ring and the
 # a's strokes are heavier at the new steps, so the white between them is narrower all round.
-TAIL_ANGLE, TAIL_R, TAIL_TURN = 303.0, 1.02, 3.0     # 0.91 (H2): 303, the opening to the foot about 25 degrees
+TAIL_ANGLE, TAIL_R, TAIL_TURN = 290.0, 1.02, 3.0     # 0.91 (H2): 303; 0.92 (H-C): 290, the opening >= 26 degrees in
+                                                     # every master (303 left 20 at the Regular's heavier ring)
+# 0.92 (H-C, build/r092/PLAN.md F7; G2 A10: the ring near monoline, 0.55 of the stem at the Bold, a thin ring round a
+# heavy a; the opening 22.8 degrees, 17.8 at the Bold; the Bold's a 0.04 of the width left): the ring's sides shares of
+# the master's capital stem, top and bottom a share of the sides' mean (the references' vertical stress: left 0.70 to
+# 1.04 of the stem, right 0.57 to 0.94); the a the letter's own contrast scaled; the tail cut earlier
+RING_L, RING_R = 0.90, 0.80         # the ring's left and right sides, of the capital stem (H's), every master
+RING_TB = 0.80                      # the ring's top and bottom, of the sides' mean
+A_W = 0.505                         # the a's bowl's left extreme to the stem's top right, of the ring's width: the a's ink
+                                    # (with its foot) 0.60 of the @'s
 CENTRE = 0.0                        # 0.91 (H2): the a's shift off the counter's middle, as a share of the sides' difference
 LIFT = 0.0                          # 0.90 (C4): the a centred on the ring (was 0.011 of its height over it; A3: references
                                     # -1.5 to +4.0 off the ring's centre, Crimson Pro +31)
@@ -118,6 +127,10 @@ A_OWN[78.0]["ah"] = AH_X * X_HEIGHT / (TOP - BOTTOM - 2 * REG_H)
 # jumped in size between the masters): each master's share is the Regular's times its reference share over theirs
 for _s in (55.0, 140.0):
     A_OWN[_s]["ah"] = A_OWN[78.0]["ah"] * SHARES[_s]["ah"] / SHARES[78.0]["ah"]
+# 0.92 (H-C): the Bold keeps the Regular's share (its ring 0.80 of the sides at top and bottom, its a grown by the
+# references' 0.597 reached the ring with its spur, and moved 45 to 72 left for clearance: off centre, the tail's
+# opening closed to 12-21 degrees)
+A_OWN[140.0]["ah"] = A_OWN[78.0]["ah"]
 # 0.84 pass 6, item 1a: the ring left the a's foot at the a's thin (44: the a's exit stroke, 65, was heavier than the
 # ring's right extreme, 59: a lump at 325 to 345 degrees), and swelled from there to the right extreme.
 # 0.90 (C4): the stem turns into the ring at its own width and is the ring's right side at the foot's lowest point (the
@@ -151,16 +164,18 @@ def _pts(g):
 def readings(font):
     """o's top (the hairline) and this master's a.ss03 (its points, stem, height and hairline)."""
     R = A.readings(font)
+    import ends as _EN
+    cap = _EN._stems(font)[1]
     a = _pts(font["a.ss03"])
     c0, c1 = a
     stem = c0[0][0] - c1[9][0]                    # the stem's right edge (node 0) less its left (the counter's 9)
     height = c0[5][1] - c0[11][1]                 # the bowl's outer top less its outer bottom
     hair = (c0[5][1] - c1[6][1] + c1[0][1] - c0[11][1]) / 2      # the bowl's top and bottom strokes
-    return {"h": R["h"], "stem": stem, "height": height, "hair": hair, "a": a}
+    return {"h": R["h"], "stem": stem, "height": height, "hair": hair, "a": a, "cap": cap}
 
 
 def _mix(R0, R1, t):
-    out = {k: R0[k] + (R1[k] - R0[k]) * t for k in ("h", "stem", "height", "hair")}
+    out = {k: R0[k] + (R1[k] - R0[k]) * t for k in ("h", "stem", "height", "hair", "cap")}
     out["a"] = [[(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2], p[3]) for p, q in zip(P, Q)]
                 for P, Q in zip(R0["a"], R1["a"])]
     return out
@@ -373,8 +388,11 @@ class Ring(A.Chain):
 #     beside it cut there, the two pieces either side one curve again, fitted on the sheared curve), and a curve whose
 #     tangent now passes upright (the counter running into the stem, the foot leaving it) takes a node there.
 SLANT = 10.0
-FOOT_IN = 3 * A.SOFT                # 0.91 (H2): the foot's inner turn at most three soft corners (its 100 degree turn under
-                                    # pathlint's 40-unit curve, so its upright extreme needs no node in any master)
+BRANCH_FLOOR = 1.0     # 0.92 (H-C2): the branch handle's least share of its length; 0 and 0.6 tried, each added a mid-Bold turn
+FOOT_IN = A.SOFT                    # 0.91 (H2): the foot's inner turn at most three soft corners (its 100 degree turn under
+                                    # pathlint's 40-unit curve, so its upright extreme needs no node in any master);
+                                    # 0.92 (H-C2): one soft corner, the Regular's, in every master (the Light's grew to 21:
+                                    # audit_axis turns at 307, "a corner's fillet grew to 20")
 WHITE_LR = 1.15                     # the whites beside the a over those above and below it (references 0.91 to 1.45)
 SPUR = None                         # read per master (spur_shares)
 
@@ -508,7 +526,7 @@ def ease(line, piece, nxt):
 
 
 # ------------------------------------------------------------------ the construction
-def construct(R, nudge=0.0):
+def construct(R, nudge=0.0, wide=None, drop=0.0):
     """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info).
     0.90 (C4): the a's joins, top and foot constructed from Area's parts (module docstring, last paragraph).
     0.91 (H2): the a slanted with its spur; the ring's right side the capital hairline; the tail to TAIL_ANGLE, thinning
@@ -516,19 +534,23 @@ def construct(R, nudge=0.0):
     sh = shares(R["stem"])
     h = R["h"]
     H = TOP - BOTTOM
-    tl, tr, tt, tb = LEFT * h, RIGHT * h, h, h
+    # 0.92 (H-C): the ring's sides RING_L / RING_R of the capital stem, top and bottom RING_TB of their mean
+    tl, tr = RING_L * R["cap"], RING_R * R["cap"]
+    tt = tb = RING_TB * (tl + tr) / 2
     kx = math.tan(math.radians(SLANT))
-    ah = sh["ah"] * (H - tt - tb)
-    athin = sh["athin"] * h
-    astem = sh["astem"] * R["stem"] / math.cos(math.radians(SLANT))   # level: across the slanted stem it is the step
-    k = (ah - athin) / (R["height"] - R["hair"])
+    ah = sh["ah"] * (H - tt - tb)                # the a's size a share of the ring's counter, as before
+    # 0.92 (H-C): the a is a.ss03 scaled whole, so its strokes keep the letter's contrast (0.91: its stem and thins set
+    # apart by the references' shares, near monoline at the Bold: 0.81 / 0.63 of the stem)
+    k = ah / R["height"]
+    athin = k * R["hair"]
+    astem = k * R["stem"] / math.cos(math.radians(SLANT))   # level: across the slanted stem it is the scaled stem
     dy = athin - k * R["hair"]
     # 0.91 (H2): the a's width solved so the whites beside it are WHITE_LR of those over and under it (0.90's stood
     # 1.26: 166 against 132): its bowl and stem drawn that much wider level (a_w = s k (w0 - stem) + the @'s stem)
     w0 = R["a"][0][0][0] - R["a"][0][8][0]
     white_tb = ((H - tt - tb) - ah) / 2
     Wd0 = ROUND * H
-    s_w = max(1.0, (Wd0 - tl - tr - 2 * WHITE_LR * white_tb - astem) / (k * (w0 - R["stem"])))
+    s_w = wide if wide is not None else max(1.0, (Wd0 - tl - tr - 2 * WHITE_LR * white_tb - astem) / (k * (w0 - R["stem"])))
     dx = astem - k * s_w * R["stem"]
     a = [[(q[0] * k * s_w, q[1] * k) + tuple(q[2:]) for q in P] for P in R["a"]]
     a = embolden(a, dx, dy)
@@ -539,7 +561,7 @@ def construct(R, nudge=0.0):
     white = (Wd - tl - tr - a_w) / 2
     cx, cy = Wd / 2, (TOP + BOTTOM) / 2
     ox = tl + white - c0[8][0] + CENTRE * (tr - tl) / 2 + nudge
-    oy = cy + LIFT * H - (c0[5][1] + c0[11][1]) / 2
+    oy = cy + LIFT * H - (c0[5][1] + c0[11][1]) / 2 - drop
     a = [[(q[0] + ox, q[1] + oy) + tuple(q[2:]) for q in P] for P in a]
     c0, c1 = a
     ym = (c0[5][1] + c0[11][1]) / 2               # the slant turns about the a's middle height
@@ -573,7 +595,9 @@ def construct(R, nudge=0.0):
 
     def branch(y):
         K = (xl, y)
-        h2 = (xl - lv[0], y - lv[1])
+        s_ = min(1.0, max(BRANCH_FLOOR, (y - Eb[1]) / lv[1])) if lv[1] > 0 else 1.0    # 0.92 (H-C2): the handle leaving the stem
+        h2 = (xl - lv[0] * s_, y - lv[1] * s_)        # never under the bowl's bottom (the Bold's crotch 23 over it: its
+                                                      # handle reached 28 under, a bump at the foot; turns at 600)
         return [K, h2, extreme_handle(Eb, h2, k_bot, K), Eb]
     y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * (astem * math.cos(math.radians(SLANT))), Eb[1] + 20, qt(10)[1] - 20)
     Kb = (xl, y_kb)
@@ -649,7 +673,9 @@ def construct(R, nudge=0.0):
     tt_ = math.radians(-TAIL_TURN)
     td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
     nt = (-td[1], td[0])
-    T2 = (T1[0] + nt[0] * CUT * h, T1[1] + nt[1] * CUT * h)
+    # 0.92 (H-C2): the tail thins to CUT of the ring's own bottom (H-C: of the hairline; the Bold's bottom, 101, ran
+    # to a 0.64-hairline cut, and its inner edge turned back under the bottom: audit_axis turns at 462, 546, 600)
+    T2 = (T1[0] + nt[0] * CUT * tb, T1[1] + nt[1] * CUT * tb)
     P = Ring([(Kb_, sD), (foot_, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
              ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
     P.tight = {2: 1.05}
@@ -686,6 +712,9 @@ def construct(R, nudge=0.0):
     ring_in = [A.bez(sg, t / 40) for sg in sQ2[2:] for t in range(41)]      # the ring's inside, past the foot
     info["clear"] = min(math.dist(p, q) for p in (top_r, Tl_) for q in ring_in)
     info["nudge"] = nudge
+    info["drop"] = drop
+    xa0 = min(min(A.bez(sg, t / 40)[0] for t in range(41)) for sg in (b0, b1))
+    info["a_across"] = (max(top_r[0], Tl_[0]) - xa0) / Wd
     return outer, counter, info
 
 
@@ -699,12 +728,44 @@ CLEAR = 0.43
 
 
 def construct_clear(R):
-    out = construct(R)
-    for _ in range(4):
-        want = CLEAR * R["h"]
-        if out[2]["clear"] >= want - 0.5:
+    # 0.92 (H-C): the a's width solved first, A_W of the ring's width (secant on its widening)
+    w0 = construct(R)[2]["a_wide"]
+    out = construct(R, wide=w0)
+    w1 = w0 * 0.95
+    o1 = construct(R, wide=w1)
+    for _ in range(8):
+        e0, e1 = out[2]["a_across"] - A_W, o1[2]["a_across"] - A_W
+        if abs(e1) < 5e-4 or abs(e1 - e0) < 1e-9:
             break
-        out = construct(R, out[2]["nudge"] - (want - out[2]["clear"]))
+        w0, w1, out = w1, w1 - e1 * (w1 - w0) / (e1 - e0), o1
+        o1 = construct(R, wide=w1)
+    wide = w1
+    out = o1
+    # 0.92 (H-C2): the ring stays round (ROUND): where the a at A_W would widen it (the Bold: 894 against 865, its
+    # whites beside the a under those over and under it), the a is as wide as the round ring holds
+    H_ = TOP - BOTTOM
+    if out[2]["width"] > ROUND * H_ + 0.5:
+        lo_w, hi_w = 0.5 * wide, wide
+        for _ in range(30):
+            mid = (lo_w + hi_w) / 2
+            lo_w, hi_w = (mid, hi_w) if construct(R, wide=mid)[2]["width"] <= ROUND * H_ + 0.5 else (lo_w, mid)
+        wide = lo_w
+        out = construct(R, wide=wide)
+    # 0.92 (H-C2, F19): where the spur's tip stands nearer the ring than CLEAR, the a moves down the least that clears
+    # it (secant on the drop), centred across and at A_W (H-C narrowed it: the Bold's a 0.51 of the width, its bottom
+    # crotch pressed onto the bowl, a bump at the foot); 0.91 moved it left
+    want = CLEAR * R["h"]
+    if out[2]["clear"] < want - 0.5:
+        d0, c0_ = 0.0, out[2]["clear"]
+        d1 = want - c0_
+        o1 = construct(R, wide=wide, drop=d1)
+        for _ in range(8):
+            c1_ = o1[2]["clear"]
+            if abs(c1_ - want) < 0.5 or abs(c1_ - c0_) < 1e-9:
+                break
+            d0, c0_, d1 = d1, c1_, d1 + (want - c1_) * (d1 - d0) / (c1_ - c0_)
+            o1 = construct(R, wide=wide, drop=d1)
+        out = o1
     return out
 
 
@@ -843,7 +904,7 @@ def note(info):
     tl, tr, tt, tb = info["ring"]
     return (f"ring left {tl:.0f} right {tr:.0f} top {tt:.0f} bottom {tb:.0f}, width {info['width']:.0f}; a x{info['k']:.3f}"
             f" stem {info['a_stem']:.0f} thin {info['a_thin']:.0f} height {info['a_h']:.0f} (+{info['dx']:.1f} level,"
-            f" +{info['dy']:.1f} upright, x{info['a_wide']:.3f} wide, top {info['clear']:.0f} off the ring, moved {info['nudge']:.0f}), white {info['white'][0]:.0f} / {info['white'][1]:.0f}")
+            f" +{info['dy']:.1f} upright, x{info['a_wide']:.3f} wide, top {info['clear']:.0f} off the ring, moved {info['nudge']:.0f}, down {info.get('drop', 0):.0f}), white {info['white'][0]:.0f} / {info['white'][1]:.0f}")
 
 
 def master(reg, font, sides, tm=None, layer=None, name="at"):
