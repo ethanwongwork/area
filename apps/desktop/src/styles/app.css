@@ -157,10 +157,11 @@
   .studio-workspace:not([data-sidebar]) { grid-template-columns: minmax(0, 1fr) auto; }
   .studio-workspace:not([data-inspector]) { grid-template-columns: auto minmax(0, 1fr); }
   .studio-workspace:not([data-sidebar]):not([data-inspector]) { grid-template-columns: minmax(0, 1fr); }
-  /* The Sidebar's ground: the chrome fill its Panel paints (panel.css, a flush Panel marked data-area-chrome), Area's
-     subtle step (owner, 2026-10-22: "use the option"; cursor-audit-2026-10-22.md item 4, after Notion's sidebar,
-     rgb(249,248,247) on a white page with a hairline at its edge). A Material makes it see-through (material.css). */
-  .studio-sidebar { --area-chrome-fill: var(--area-bg-subtle); }
+  /* The Sidebar's ground: the chrome fill its Panel paints (panel.css, a flush Panel marked data-area-chrome), the page's
+     own white since 2026-12-05 (owner: "i want all the panels to be a white fill"), so the three regions are one ground
+     and only the seams part them. It was Area's subtle step from 2026-10-22 (cursor-audit-2026-10-22.md item 4, after
+     Notion's sidebar). A Material makes it see-through (material.css). */
+  .studio-sidebar { --area-chrome-fill: var(--area-bg-page); }
   .studio-sidebar,
   .studio-lead,
   .studio-inspector {

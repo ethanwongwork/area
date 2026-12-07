@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { useStudio } from "../studio.tsx";
 import { ROOT, isElement, isFolder, nameOf, nameOfLocation, pathOf } from "./catalog.ts";
 import type { Location } from "./model.ts";
-import { back, forward, getLibrary, go, sameLocation, selectCanBack, selectCanForward, selectLocation, useLibrary, useLocation } from "./store.ts";
+import { back, forward, getLibrary, go, sameLocation, setTabOpener, selectCanBack, selectCanForward, selectLocation, useLibrary, useLocation } from "./store.ts";
 
 /** A location as the hash's item: "home", "discover" or the id. */
 export const itemOfLocation = (at: Location): string => at.place === "home" || at.place === "discover" ? at.place : at.id;
@@ -30,6 +30,11 @@ export function labelOfItem(item: string | undefined): string | undefined {
   const at = locationOfItem(item);
   if (!at) return undefined;
   return at.place === "home" || at.place === "discover" ? nameOfLocation(at) : pathOf(at.id).filter(id => id !== ROOT).map(nameOf).join(" › ");
+}
+/** An app tab's name and its Library place: Library for the Library's Home, else what is open (a folder, an element). */
+export function tabNameOfItem(item: string | undefined): string {
+  const at = locationOfItem(item);
+  return !at || at.place === "home" ? "Library" : nameOfLocation(at);
 }
 /** A location's hash. */
 export const hashOfLocation = (at: Location): string => `#labs/library/${encodeURIComponent(itemOfLocation(at))}`;
@@ -52,6 +57,11 @@ export function useLibraryRoute() {
     const now = itemOfLocation(selectLocation(getLibrary()));
     if (now !== item) navigate({ page: "library", item: now }, { replace: true });
   }, [at, item, navigate]);
+  // A new tab is the app's (the Library is in the app's shell): ⌘-click, a middle click, Open in new tab.
+  useEffect(() => {
+    setTabOpener(at => navigate({ page: "library", item: itemOfLocation(at) }, { newTab: true }));
+    return () => setTabOpener(null);
+  }, [navigate]);
   // The app's Back and Forward step through the current tab's history first, then the app's.
   useEffect(() => {
     setPageHistory({ canBack, canForward, step: by => (by < 0 ? back : forward)() });

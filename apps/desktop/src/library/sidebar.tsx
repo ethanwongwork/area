@@ -1,6 +1,6 @@
 /**
- * The Library's Sidebar (plan decision 3): the permanent nav (Home, Discover), the rule, then the file tree of every
- * folder, the elements in it and an element's variants as its layers. A row opens in the current tab; ⌘-click, a middle
+ * The Library's tree (plan decision 3), in the app's Sidebar since 2026-12-05 (the Library joined to the app; on Home under
+ * Projects, and as the Library tab's list): every folder, the elements in it and an element's variants as its layers. A row opens in the current tab; ⌘-click, a middle
  * click or the context menu's Open in new tab opens a new tab; the chevron alone folds and unfolds.
  *
  * Reads the store narrowly: the current place, the current row (an element, or the variant on its stage), the open
@@ -9,17 +9,14 @@
  * changed. A hover renders nothing: the plate is CSS, and a cut name's full text is set on the row as it is pointed at.
  */
 import { Fragment, memo, useEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Button, ContextMenu, Count, MenuItem, MenuSeparator, MenuSub, Nav, NavGroup, NavItem, ScrollArea, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
-import { CompassIcon, HomeIcon, MoveIcon, OpenIcon } from "@area/icons";
+import { Button, ContextMenu, Count, MenuItem, MenuSeparator, MenuSub, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
+import { MoveIcon, OpenIcon } from "@area/icons";
 import { KIND } from "../element-kinds.ts";
-import { SidebarList } from "../studio.tsx";
 import { ROOT, allIn, element, folder, isElement, locationOf, nameOf, parentOf, pathOf, topFolders } from "./catalog.ts";
 import { iconOfId } from "./kind-icons.tsx";
-import { linkProps, wantsNewTab } from "./route.ts";
+import { wantsNewTab } from "./route.ts";
 import { go, moveTo, selectLocation, setElementView, setExpanded, useCatalogVersion, useLibrary, type LibraryState } from "./store.ts";
 
-const HOME = { place: "home" } as const, DISCOVER = { place: "discover" } as const;
-const selectPlace = (s: LibraryState) => selectLocation(s).place;
 /** The tree's current row: the variant on the stage when one is shown, else the open folder or element. */
 const selectCurrentRow = (s: LibraryState) => {
   const at = selectLocation(s);
@@ -63,22 +60,21 @@ function treeOf(id: string): TreeViewNode {
   };
 }
 
+/**
+ * What a row opens in the Library, for a list outside it (the app's Home): a variant row puts its variant on its element's
+ * stage and names the element; any other row names itself.
+ */
+export function libraryItemOfRow(id: string): string {
+  const owner = variantOwner.get(id);
+  if (owner) setElementView({ sub: "variants", shown: id });
+  return owner ?? id;
+}
+
 /** Opens a row: a folder or an element, or an element with one of its variants on the stage. */
 function open(id: string, newTab = false) {
   const owner = variantOwner.get(id);
   go(locationOf(owner ?? id), { newTab });
   if (owner) setElementView({ sub: "variants", shown: id });
-}
-const activate = (id: string) => open(id);
-
-/** ⌘-click or a middle click on a tree row opens it in a new tab, before the tree's own click opens it here. */
-function onTreeClick(event: MouseEvent<HTMLElement>) {
-  if (!wantsNewTab(event)) return;
-  const row = (event.target as Element).closest<HTMLElement>("[data-tree-id]");
-  if (!row || (event.target as Element).closest(".area-tree-view__chevron")) return;
-  event.preventDefault();
-  event.stopPropagation();
-  open(row.dataset.treeId!, true);
 }
 
 /** A row whose name is cut gets its full name as it is pointed at; one that fits has none. DOM only: no render. */
@@ -110,7 +106,7 @@ function folderGroups(): string[][] {
  * Moves an element and says where, with Open (as Add to system and Add to do). The row leaves its folder, so focus goes to
  * the tree's own Tab stop (the current row) rather than to the page.
  */
-function moveElement(id: string, to: string, row: HTMLElement, toaster: ToasterApi) {
+function moveElement(id: string, to: string, row: HTMLElement, toaster: ToasterApi, onOpen: (id: string) => void) {
   const tree = row.closest<HTMLElement>('[role="tree"]');
   moveTo(id, to);
   requestAnimationFrame(() => tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus());
@@ -119,23 +115,23 @@ function moveElement(id: string, to: string, row: HTMLElement, toaster: ToasterA
     // Library's other notices (it stayed until closed: final pass, 2026-11-25).
     message: `Moved to ${pathOf(to).filter(entry => entry !== ROOT).map(nameOf).join(" › ")}`,
     duration: 6000,
-    actions: <Button size="sm" variant="outline" tone="neutral" onClick={() => { toaster.dismiss(shown); go(locationOf(id)); }}>Open</Button>,
+    actions: <Button size="sm" variant="outline" tone="neutral" onClick={() => { toaster.dismiss(shown); onOpen(id); }}>Open</Button>,
   });
 }
 
 /** The context menu of the row it opened on: Open in new tab, and for an element, Move to. */
-function rowMenu(row: HTMLElement, toaster: ToasterApi): ReactNode {
+function rowMenu(row: HTMLElement, toaster: ToasterApi, onOpen: (id: string, newTab?: boolean) => void = open): ReactNode {
   const id = row.dataset.treeId!;
   const movable = isElement(id);
   return <>
-    <MenuItem icon={<OpenIcon />} onClick={() => open(id, true)}>Open in new tab</MenuItem>
+    <MenuItem icon={<OpenIcon />} onClick={() => onOpen(id, true)}>Open in new tab</MenuItem>
     {movable ? (
       <MenuSub icon={<MoveIcon />} label="Move to">
         {folderGroups().map((group, index) => (
           <Fragment key={group[0]}>
             {index ? <MenuSeparator /> : null}
             {group.map(choice => (
-              <MenuItem key={choice} icon={iconOfId(choice)} disabled={parentOf(id) === choice} onClick={() => moveElement(id, choice, row, toaster)}>{nameOf(choice)}</MenuItem>
+              <MenuItem key={choice} icon={iconOfId(choice)} disabled={parentOf(id) === choice} onClick={() => moveElement(id, choice, row, toaster, onOpen)}>{nameOf(choice)}</MenuItem>
             ))}
           </Fragment>
         ))}
@@ -144,37 +140,48 @@ function rowMenu(row: HTMLElement, toaster: ToasterApi): ReactNode {
   </>;
 }
 
-const PlacesNav = memo(function PlacesNav() {
-  const place = useLibrary(selectPlace);
-  return (
-    <SidebarList>
-      <Nav aria-label="Library places">
-        <NavGroup>
-          <NavItem {...linkProps(HOME)} icon={<HomeIcon />} current={place === "home"}>Home</NavItem>
-          <NavItem {...linkProps(DISCOVER)} icon={<CompassIcon />} current={place === "discover"}>Discover</NavItem>
-        </NavGroup>
-      </Nav>
-    </SidebarList>
-  );
-});
+/**
+ * The Library's tree alone, without a scroller: the Library's own Sidebar holds it in one, and the app's Home lists it under
+ * Projects (owner, 2026-12-05: the mock's folders are the Library's tree), in the Sidebar's one scroll. `onOpen` is where a
+ * row goes; the Library's own opens it in its tabs. Folded and unfolded rows are the Library's, so both show the same tree.
+ */
+/** The rows whose name holds `query`, with the folders above them; every kept folder open. */
+function filtered(nodes: readonly TreeViewNode[], query: string, open: string[]): TreeViewNode[] {
+  const kept: TreeViewNode[] = [];
+  for (const node of nodes) {
+    const hit = String(node.label).toLowerCase().includes(query);
+    const children = node.children ? filtered(node.children, query, open) : undefined;
+    if (children?.length) { open.push(node.id); kept.push({ ...node, children }); }
+    else if (hit) kept.push({ ...node, children: undefined });
+  }
+  return kept;
+}
 
-const NO_TAB_STOP = { tabIndex: -1 } as const;
-
-const FileTree = memo(function FileTree() {
+export const LibraryTree = memo(function LibraryTree({ onOpen = open, label = "Library", query = "" }: {
+  onOpen?: (id: string, newTab?: boolean) => void; label?: string;
+  /** Shows only the rows whose name holds it, and the folders above them (the list head's filter). */
+  query?: string;
+}) {
   const version = useCatalogVersion();
   const toaster = useToaster();
   const currentRow = useLibrary(selectCurrentRow);
   const expanded = useLibrary(selectExpanded);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const items = useMemo(() => topFolders().map(treeOf), [version]);
-  const selected = useMemo(() => currentRow ? [currentRow] : [], [currentRow]);
+  const all = useMemo(() => topFolders().map(treeOf), [version]);
+  const needle = query.trim().toLowerCase();
+  const found = useMemo(() => { if (!needle) return null; const open: string[] = []; return { items: filtered(all, needle, open), open }; }, [all, needle]);
+  const items = found?.items ?? all;
+  // Away from the Library (Home), no row is current: the Library's open place isn't what the Canvas shows.
+  const inLibrary = onOpen === open;
+  const current = inLibrary ? currentRow : "";
+  const selected = useMemo(() => current ? [current] : [], [current]);
   const area = useRef<HTMLDivElement>(null);
   // The current row is brought into view when it changes (its folders are opened by the move itself, store `arrive`):
   // in the frame after the tree draws it, and only when it is out of view or under the pinned folders.
   useEffect(() => {
-    if (!currentRow) return;
+    if (!current) return;
     const frame = requestAnimationFrame(() => {
-      const row = area.current?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(currentRow)}"]`);
+      const row = area.current?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(current)}"]`);
       const viewport = area.current?.closest<HTMLElement>(".area-scroll-area__viewport") ?? area.current?.parentElement;
       if (!row || !viewport) return;
       const pins = area.current!.querySelector(".area-tree-view__pinned")?.childElementCount ?? 0;
@@ -182,25 +189,22 @@ const FileTree = memo(function FileTree() {
       if (box.top < view.top + pins * box.height || box.bottom > view.bottom) row.scrollIntoView({ block: "center" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [currentRow]);
+  }, [current]);
+  // ⌘-click or a middle click on a row opens it in a new tab, before the tree's own click opens it here.
+  const onNewTabClick = (event: MouseEvent<HTMLElement>) => {
+    if (!wantsNewTab(event)) return;
+    const row = (event.target as Element).closest<HTMLElement>("[data-tree-id]");
+    if (!row || (event.target as Element).closest(".area-tree-view__chevron")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onOpen(row.dataset.treeId!, true);
+  };
   return (
-    // The tree is its own Tab stop (one, at its current row) and scrolls with the arrows, so the scroller is not one more.
-    <ScrollArea className="studio-sidebar__scroll" viewportProps={NO_TAB_STOP}>
-      <ContextMenu menuLabel="Row actions" itemSelector='[role="treeitem"]' menu={item => rowMenu(item as HTMLElement, toaster)}>
-        <div ref={area} className="studio-sidebar__list studio-sidebar__workspace" onClickCapture={onTreeClick} onAuxClick={onTreeClick} onPointerOver={onTreePointerOver}>
-          <TreeView aria-label="Library" className="studio-sidebar__tree" stickyBranches items={items} currentId={currentRow || undefined} selectedIds={selected}
-            expandedIds={expanded} onExpandedChange={setExpanded} onActivate={activate} />
-        </div>
-      </ContextMenu>
-    </ScrollArea>
-  );
-});
-
-export const LibrarySidebar = memo(function LibrarySidebar() {
-  return (
-    <div className="studio-sidebar__split lib-sidebar">
-      <PlacesNav />
-      <FileTree />
-    </div>
+    <ContextMenu menuLabel="Row actions" itemSelector='[role="treeitem"]' menu={item => rowMenu(item as HTMLElement, toaster, onOpen)}>
+      <div ref={area} onClickCapture={onNewTabClick} onAuxClick={onNewTabClick} onPointerOver={onTreePointerOver}>
+        <TreeView aria-label={label} className="studio-sidebar__tree" stickyBranches items={items} currentId={current || undefined} selectedIds={selected}
+          expandedIds={found?.open ?? expanded} onExpandedChange={found ? undefined : setExpanded} onActivate={id => onOpen(id)} />
+      </div>
+    </ContextMenu>
   );
 });

@@ -387,10 +387,18 @@ function arrive(s: LibraryState, at: Location): LibraryState {
 }
 
 /**
+ * Where a new tab opens while the Library is in the app's shell (owner, 2026-12-05: the Library joined to the app): the
+ * app's own tab row (route.ts sets it), so ⌘-click opens an app tab. Unset, the Library keeps its own tabs (as before).
+ */
+let tabOpener: ((at: Location) => void) | null = null;
+export function setTabOpener(open: ((at: Location) => void) | null) { tabOpener = open; }
+
+/**
  * Opens a location: in the current tab as a new step of its history (the default), in place of the current step
  * (`replace`), or in a new tab after the current one (`newTab`, which becomes current).
  */
 export function go(at: Location, options: { newTab?: boolean; replace?: boolean } = {}) {
+  if (options.newTab && tabOpener) { tabOpener(at); return; }
   update(s => {
     const tab = selectCurrentTab(s);
     if (options.newTab) {
