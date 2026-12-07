@@ -1,8 +1,10 @@
 @layer area.components {
+  /* Public: --area-tree-view-row and --area-tree-view-row-gap, a host's own row height and the gap between rows (the desktop app's
+     Sidebar, 2026-12-07: 24 rows); the system's row and row gap by default. */
   .area-tree-view {
     display: flex;
     flex-direction: column;
-    gap: var(--area-ui-row-gap); /* 1 at every density */
+    gap: var(--area-tree-view-row-gap, var(--area-ui-row-gap)); /* 1 at every density */
     /* A row's own layers, under its parts (DESIGN_SYSTEM.md "Local stacking"): its reach and the guides' lines (::before)
        over its plate (::after). */
     --_layer-reach: -1;
@@ -36,7 +38,7 @@
     display: flex;
     align-items: center;
     gap: var(--_tree-gap);
-    block-size: var(--area-ui-row);
+    block-size: var(--area-tree-view-row, var(--area-ui-row));
     min-inline-size: 0;
     /*
      * spec: 8px start, as Nav and Notion. Each level indents by the chevron slot plus its
@@ -65,14 +67,14 @@
     border-radius: 0;
     isolation: isolate;
     content-visibility: auto;
-    contain-intrinsic-block-size: auto var(--area-ui-row);
-    overflow-clip-margin: var(--area-ui-row-gap);
+    contain-intrinsic-block-size: auto var(--area-tree-view-row, var(--area-ui-row));
+    overflow-clip-margin: var(--area-tree-view-row-gap, var(--area-ui-row-gap));
   }
   .area-tree-view [role="treeitem"]::before {
     content: "";
     position: absolute;
     inset-inline: 0;
-    inset-block: calc(-1 * var(--area-ui-row-gap)) 0;
+    inset-block: calc(-1 * var(--area-tree-view-row-gap, var(--area-ui-row-gap))) 0;
     z-index: var(--_layer-reach);
   }
   .area-tree-view [role="treeitem"]::after {
@@ -121,12 +123,12 @@
     display: flex;
     flex-direction: column;
     block-size: 0;
-    margin-block-end: calc(-1 * var(--area-ui-row-gap));
+    margin-block-end: calc(-1 * var(--area-tree-view-row-gap, var(--area-ui-row-gap)));
   }
   /* Each pin takes the rows' pitch, the row gap filled, so nothing shows between them. */
   .area-tree-view__pin {
     flex: none;
-    block-size: calc(var(--area-ui-row) + var(--area-ui-row-gap));
+    block-size: calc(var(--area-tree-view-row, var(--area-ui-row)) + var(--area-tree-view-row-gap, var(--area-ui-row-gap)));
     border-radius: 0;
     background-color: var(--area-tree-view-pin-fill, var(--area-chrome-bg, var(--area-bg-page)));
     cursor: pointer;
@@ -185,7 +187,7 @@
      compact, giving back the row's 8px end padding (owner 2026-10-01; was 4 at both). Actions
      are concentric with the row: its radius less that inset. */
   .area-tree-view__actions {
-    --_action-inset: calc((var(--area-ui-row) - var(--area-control-sm)) / 2);
+    --_action-inset: calc((var(--area-tree-view-row, var(--area-ui-row)) - var(--area-control-sm)) / 2);
     display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto;
     margin-inline-end: calc(var(--_action-inset) - var(--area-space-8));
   }
@@ -241,7 +243,7 @@
     line-height: var(--area-control-sm-leading);
   }
   .area-tree-view--sm [role="treeitem"] { block-size: var(--area-control-sm); contain-intrinsic-block-size: auto var(--area-control-sm); }
-  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--area-control-sm) + var(--area-ui-row-gap)); }
+  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--area-control-sm) + var(--area-tree-view-row-gap, var(--area-ui-row-gap))); }
   .area-tree-view--sm .area-tree-view__chevron svg { inline-size: var(--area-icon-xs); block-size: var(--area-icon-xs); --_glyph-cut: var(--area-type-icon-xs-cut); }
   /*
    * guides: a 1px line under each open branch, from its chevron's centre down its children, drawn in the lightest line

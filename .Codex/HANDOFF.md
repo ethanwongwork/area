@@ -1,6 +1,24 @@
 # Handoff
 
-## Current state (2026-11-29)
+## Current state (2026-12-07)
+- **Shell polish and speed (worktree component-polish-feel-7ac52a).** Record: `docs/research/shell-polish-2026-12-07/README.md`.
+  - Speed: `apps/desktop/src/token-freeze.ts` writes the root's long colour tokens back as resolved `light-dark()` colours
+    (a Button restyle 1.8 ms → 0.05 ms). It belongs in `@area/tokens`; not moved yet.
+  - Home is the Library's feed (Area's folders and the owner's boards, square frames); References opens the Library's
+    `references` folder (its old page, `pages/imagery.tsx`, and `pages/home-gallery.tsx` are unreachable, not deleted).
+  - Shell from the owner's mocks, then their notes the same day (three passes, measured table in the record): panels
+    280, bars 40 with every control 26 and 7 in; Sidebar nav rows 30, 2 apart, tree rows 26 touching, each ending in a
+    menu button; only the list scrolls and it has no heading (⌥⌘F filters); 8 around every stroke. Row sizes go through
+    Nav's and Tree view's public hooks, the open tabs' outline through Nav's paint hooks (specs not yet updated);
+    Inspector views and an element's tabs use the plain grey plate; nothing beside a card's or an element's name.
+    The Inspector's open state is the app's alone (library/panel.tsx).
+  - An element's page: stage edge to edge with its toolbar over it, a white panel under it, always open (Variants,
+    Alternates, Versions, Docs, Info, Code); no Canvas bar.
+  - Open: specs and Documentation for the new hooks; a Layers tab; what, if anything, goes beside a title.
+  - This worktree's node_modules is from October: `geist` was copied in by hand, `zod` is missing (one agent test fails
+    on the import). Run `npm install` before trusting the full suite.
+
+## Earlier state (2026-11-29)
 - 2026-12-01 (uncommitted, worktree area-serif-c-9ea0ff): Design card gained `look="frame"` (a flat well, `controls` and
   `controlsEnd` along its top, name and actions inside along its bottom) and `fill`. Labs › Frames (`#labs/frames`, every
   family in a frame: variant dropdown, Light/Dark, Copy code / Status / Variant count). Library: Show › Frames; an opened

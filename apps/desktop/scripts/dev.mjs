@@ -121,7 +121,8 @@ if (browser) {
       if (extname(path) && extname(path) !== ".html") { response.writeHead(404, { "cache-control": "no-store" }); response.end(); return; }
       file = join(dist, "index.html");
     }
-    response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
+    // js-profiling: lets the page sample its own main thread (`new Profiler(…)`), for measuring what a click costs.
+    response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", ...(file.endsWith("index.html") ? { "document-policy": "js-profiling" } : {}) });
     if (file.endsWith("index.html")) response.end(readFileSync(file, "utf8").replace("</body>", `${RELOAD}</body>`));
     else createReadStream(file).pipe(response);
   }).listen(port, "127.0.0.1", () => console.log(`Area desktop (browser) → http://localhost:${port}`));

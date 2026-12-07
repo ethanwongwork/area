@@ -21,13 +21,20 @@
 .studio-canvas__heading {
   margin: 0 auto 0 calc(var(--_canvas-margin) + var(--_text-inset) - (var(--_studio-head) - var(--area-control-sm)) / 2);
   overflow: hidden;
-  font-size: var(--area-ui-size);
+  /* The page title (owner's mock, 2026-12-07: 18 medium, measured; it was the surface title, 13). */
+  font-size: var(--area-title-sm-size);
   font-weight: var(--area-weight-medium);
   line-height: var(--area-control-sm);
+  letter-spacing: var(--area-title-sm-tracking, normal);
   color: var(--area-fg-default);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A titled page's bar (the mock, measured at 1920 × 1080): 56 from the tabs' seam to the first card, the title and the
+   controls centred in it, the controls ending on the page margin. The body starts at the bar's foot. */
+.studio-canvas:has(> .studio-canvas__bar > .studio-canvas__heading) { --_studio-bar: calc(var(--_canvas-margin) * 2 + var(--area-space-24)); }
+.studio-canvas:has(> .studio-canvas__bar > .studio-canvas__heading) > .studio-canvas__bar { padding-inline-end: var(--_canvas-margin); }
+.studio-canvas:has(> .studio-canvas__bar > .studio-canvas__heading) > .studio-canvas__body { padding-block-start: 0; }
 
 .studio-gallery__slot { display: grid; min-inline-size: 0; }
 

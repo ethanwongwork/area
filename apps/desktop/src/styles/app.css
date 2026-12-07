@@ -41,6 +41,9 @@
     --_studio-rule: var(--area-border-width) solid var(--area-border-decorative);
     /* The regions' headers on the window's top line (owner, 2026-10-30, Cursor's 40): Panel's window bar and Titlebar sm,
        the small control 7 from their top and bottom. */
+    /* 40 again (owner, 2026-12-07, after a day at the mock's 44: "you can adjust the height of navbars and title bars if
+       it makes the padding/alignment better/more dense"): at 40 the small control sits 7 from the top, the foot and the
+       sides, one inset all round; at 44 it sat 9 from the top and 7 from the sides. */
     --_studio-head: calc(var(--area-control-sm) + var(--area-space-16) - var(--area-space-2));
     /* The bar under the Canvas's tabs (its view options): a small control 5 from its top and foot, the inset of the
        address row under the tabs in Claude's browser pane (owner, 2026-10-31: "it looks really tall compared to the top
@@ -224,12 +227,70 @@
     inline-size: calc(83px - (var(--area-space-16) - var(--area-space-2)) / 2 - var(--area-space-4)); /* spec: 72 */
   }
 
-  /* --- The profile at the Sidebar's foot (owner, 2026-10-30: "a profile and setting control to the bottom left") ---- */
+  /*
+   * --- The chrome's rows and plates (owner's mock and notes, 2026-12-07; docs/research/shell-polish-2026-12-07) -------
+   * In the Sidebar a row's plate is 24 tall (the mock, measured), the places and a tab's rows 8 apart (a 32 pitch) and
+   * the tree's rows touching (a 24 pitch: "more dense heightwise", as a design tool's layers). The plates are light:
+   * #f8f8f8 under the pointer (the mock's plate) and a step firmer for the current row; in dark the same steps of the
+   * ink. Set on the app's own boxes inside the Sidebar, through Nav's and Tree view's public row hooks and the fills they read.
+   *
+   * The tabs (the open tabs, the Inspector's views, an element's panel) are "the outline + white fill": the current
+   * one on the page's own fill with a hairline, through Nav's and Tabs' public paint.
+   */
+  .studio-sidebar__split, .studio-profile {
+    /* The nav's rows are the system's own row with 2 between plates (owner, 2026-12-07: the gaps "look quite large"; the
+       reference sidebar's 30 rows 2 apart); the tree's a small control tall, so a row's menu button fits it exactly. */
+    --_side-row: var(--area-ui-row);
+    --area-nav-row-gap: var(--area-space-2);
+    --area-tree-view-row: var(--area-control-sm);
+    --area-tree-view-row-gap: 0px; /* spec: the mock's tree, rows on a 24 pitch */
+    --area-bg-component-hover: light-dark(#f8f8f8, color-mix(in srgb, var(--area-fg-default) 6%, transparent)); /* spec, light; pick, dark */
+    --area-bg-component-active: light-dark(#f3f3f3, color-mix(in srgb, var(--area-fg-default) 10%, transparent)); /* pick: a step past the hover */
+    --area-bg-component-pressed: light-dark(#eeeeee, color-mix(in srgb, var(--area-fg-default) 13%, transparent)); /* pick */
+  }
+  .studio-head {
+    --area-nav-current-fill: var(--area-bg-page);
+    --area-nav-current-edge: var(--area-border-subtle);
+    --area-tabs-plate-fill: var(--area-bg-page);
+    --area-tabs-plate-edge: var(--area-border-subtle);
+  }
+  /* One stroke under every region's header, the full width of its region (owner, 2026-12-07: "there should be strokes
+     dividing all the panels/headers/sections"): the Canvas's is its own; the Sidebar's and the Inspector's are drawn by
+     their regions over their Panels' bars, which draw none on a window's top line. */
+  .studio-head { box-shadow: inset 0 calc(var(--area-border-width) * -1) 0 var(--area-border-decorative); }
+  .studio-sidebar, .studio-inspector { position: relative; }
+  :is(.studio-sidebar, .studio-inspector)::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    block-size: var(--_studio-head);
+    box-sizing: border-box;
+    border-block-end: var(--area-border-width) solid var(--area-border-decorative);
+    pointer-events: none;
+  }
+
+  /* --- The profile at the Sidebar's foot (owner, 2026-10-30: "a profile and setting control to the bottom left") ----
+     A row of the nav (owner, 2026-12-07: "more dense/aligned with the nav items above ... a divider full width above
+     it"): the nav's 24 row, its picture where a row's icon is and its name on the rows' text column, Settings at the
+     row's end; one full-width stroke over it, 8 of air on each side. */
   .studio-profile {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: var(--area-space-8);
+    gap: var(--area-ui-cluster, var(--area-space-8));
     min-inline-size: 0;
+    block-size: var(--_side-row);
+    margin-block: calc(var(--area-space-6) * -1); /* Panel's foot inset, 14, to the sections' 8 */
+    padding-inline-start: calc(var(--area-ui-row-inset) - var(--area-space-2));
+  }
+  .studio-profile::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--_panel-inset, var(--area-space-16)) * -1);
+    inset-block-start: calc(var(--area-space-8) * -1);
+    border-block-start: var(--area-border-width) solid var(--area-border-decorative);
+    pointer-events: none;
   }
   .studio-profile__name {
     flex: 1;
@@ -264,8 +325,8 @@
      the icon opens, centred in the same row so the list never moves; its rows follow at the rows' own gap, as a Nav
      group's follow its heading. */
   .studio-page-list { position: relative; margin-block-start: calc(var(--area-ui-row-inset) + var(--area-space-8)); border-block-start: var(--area-border-width) solid transparent; }
-  .studio-page-list > .studio-sidebar__list:first-child { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--area-ui-row); align-items: center; padding-block-start: var(--area-space-8); margin-block-end: var(--area-ui-row-gap); }
-  .studio-page-list > .studio-sidebar__list + .studio-sidebar__list { padding-block-start: 0; }
+  .studio-page-list > .studio-page-list__head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--area-ui-row); align-items: center; padding-block-start: var(--area-space-8); margin-block-end: var(--area-ui-row-gap); }
+  .studio-page-list > .studio-sidebar__list:not(.studio-page-list__head) { padding-block-start: 0; }
   /* The Sidebar is its four places, held, then one scroll: what the tab holds, then the page's list (app-nav.tsx AppNav;
      owner, 2026-11-01: "the top header portion has home references projects and systems. then there is a divider section
      and everything below that shows contextually"; "is it better if its not separated … everything is just in an endless
@@ -297,13 +358,40 @@
   .studio-sidebar__scroll .studio-sidebar__workspace { margin-inline: var(--_panel-inset); }
   /* The context's first row sits 8 under the rule, the fade's 6 inside it. */
   .studio-sidebar__workspace { padding-block-start: var(--area-space-8); }
+  /* The tab's own rows, held between the places and the list (owner, 2026-12-07): 8 of air on each side, as the places. */
+  /* Every held section starts 8 under the stroke over it and ends 8 over the next (it was 3 under the header). */
+  .studio-sidebar__split > .studio-sidebar__list:first-child { padding-block-start: var(--area-space-8); }
+  .studio-sidebar__split > .studio-sidebar__context { flex: none; padding-block: var(--area-space-8); margin-block-end: 0; }
+  /* The list straight under a held section starts at the scroll's top: the section over it draws the rule. */
+  .studio-sidebar__workspace > .studio-page-list { margin-block-start: 0; border-block-start: 0; }
+  .studio-sidebar__scroll .studio-sidebar__workspace > .studio-page-list::before { content: none; }
+  .studio-sidebar__workspace:not(:has(.studio-page-list__head)) { --area-tree-view-sticky-top: var(--studio-pinned-name, 0px); }
+  .studio-sidebar__split > .studio-sidebar__context { position: relative; }
+  .studio-sidebar__split > .studio-sidebar__context::before {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--_panel-inset) * -1);
+    inset-block-end: 0;
+    border-block-end: var(--area-border-width) solid var(--area-border-decorative);
+    pointer-events: none;
+  }
   .studio-sidebar__empty { margin: 0; padding-inline: var(--area-space-8); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
-  .studio-sidebar__scroll .studio-page-list > .studio-sidebar__list:first-child {
+  .studio-sidebar__scroll .studio-page-list > .studio-page-list__head {
     position: sticky; inset-block-start: var(--studio-pinned-name, 0px); z-index: 1;
     margin-inline: calc((var(--area-ui-row-inset) - var(--area-space-2)) * -1); padding-inline: calc(var(--area-ui-row-inset) - var(--area-space-2));
     /* The gap under the head is its own, so rows don't show between it and the pinned branches. */
-    margin-block-end: 0; padding-block-end: var(--area-ui-row-gap);
+    margin-block-end: var(--area-space-4); padding-block-end: var(--area-space-8);
     background-color: var(--area-chrome-bg);
+  }
+  /* The held head is a section of its own (owner, 2026-12-07: "the sticky layers at the top should have a section with
+     a full width divider"): one stroke under it, out to the Sidebar's edges, as the one over it. */
+  .studio-sidebar__scroll .studio-page-list > .studio-page-list__head::after {
+    content: "";
+    position: absolute;
+    inset-inline: calc(var(--_panel-inset) * -1);
+    inset-block-end: 0;
+    border-block-end: var(--area-border-width) solid var(--area-border-decorative);
+    pointer-events: none;
   }
   /*
    * The pinned stack (owner picks r4-name and r4-path, 2026-11-01): the project's or system's name (Nav's sticky heading)
@@ -313,7 +401,7 @@
    */
   .studio-sidebar__workspace:has(.area-nav__label--sticky) { --studio-pinned-name: var(--area-ui-row); }
   .studio-sidebar__workspace {
-    --area-tree-view-sticky-top: calc(var(--studio-pinned-name, 0px) + var(--area-space-8) + var(--area-ui-row) + var(--area-ui-row-gap));
+    --area-tree-view-sticky-top: calc(var(--studio-pinned-name, 0px) + var(--area-space-8) + var(--area-ui-row) + var(--area-space-8));
   }
   .studio-sidebar__workspace .studio-page-list { margin-inline: calc(var(--area-ui-row-inset) - var(--area-space-2)); }
   .studio-sidebar__workspace > .studio-page-list { margin-inline: 0; }

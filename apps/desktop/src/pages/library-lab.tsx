@@ -15,13 +15,12 @@
  */
 import { useEffect, useMemo } from "react";
 import { SidebarList, useStudio, Workspace } from "../studio.tsx";
-import { nameOfLocation } from "../library/catalog.ts";
+import { FEED, nameOfLocation } from "../library/catalog.ts";
 import { LibraryDiscover } from "../library/discover.tsx";
 import { DrawProvider } from "../library/draw.tsx";
 import { backToFolder, LibraryElementView } from "../library/element-view.tsx";
 import { LibraryGallery } from "../library/gallery.tsx";
 import { LibraryActions } from "../library/header.tsx";
-import { LibraryHome } from "../library/home.tsx";
 import { useLibraryPanel } from "../library/panel.tsx";
 import { useLibraryRoute } from "../library/route.ts";
 import { LibraryTree } from "../library/sidebar.tsx";
@@ -78,7 +77,8 @@ function LibraryLab() {
     addEventListener("keydown", leave);
     return () => { removeEventListener("keydown", look, true); removeEventListener("keydown", leave); };
   }, [full, element]);
-  const canvas = at.place === "home" ? <LibraryHome />
+  // Home is the feed's gallery (route.ts): the Library's own Home (In progress, Folders) went with the sample folders.
+  const canvas = at.place === "home" ? <LibraryGallery id={FEED} />
     : at.place === "discover" ? <LibraryDiscover />
     // One gallery across folders (its content is keyed by the folder inside): remounting it removed the element that held
     // focus, which forced a style recalculation on every folder change (performance pass, 2026-12-04).
@@ -87,15 +87,17 @@ function LibraryLab() {
   return (
     <ShownLocation.Provider value={shown}>
     <Workspace
-      canvasTitle={`Library: ${nameOfLocation(at)}`}
+      canvasTitle={at.place === "folder" && at.id === FEED ? "Home" : nameOfLocation(at)}
       // In the app's shell (owner, 2026-12-05: "join them"): the app's places, Library and Discover, then the tree as the
       // page's list; the app's tabs; the title and the controls in the Canvas bar, as Home's.
       sidebar={<SidebarList><LibraryTree query={query} /></SidebarList>}
-      heading={at.place === "home" ? "Library" : nameOfLocation(at)}
+      heading={at.place === "home" ? "Area" : nameOfLocation(at)}
       canvasActions={<LibraryActions />}
       canvas={canvas}
       inspector={inspector}
       panels={!full}
+      // An element's page has no bar: its stage starts at the tabs' seam and carries its own toolbar (owner's mock, 2026-12-07).
+      canvasBar={at.place !== "element"}
     />
     </ShownLocation.Provider>
   );

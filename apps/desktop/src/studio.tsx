@@ -32,7 +32,6 @@ import { LibraryLabPage } from "./pages/library-lab.tsx";
 import { FramesLabPage } from "./pages/frames-lab.tsx";
 import { librarySelection } from "./library/panel.tsx";
 import { ChatLabPage } from "./pages/chat-lab.tsx";
-import { ImageryPage } from "./pages/imagery.tsx";
 import { TokensPage } from "./pages/tokens.tsx";
 import { FoundationPage } from "./pages/foundation.tsx";
 import { HistoryPage } from "./pages/history.tsx";
@@ -999,7 +998,7 @@ export function Studio() {
           place.page === "library" ? <LibraryLabPage /> :
           place.page === "frames" ? <FramesLabPage /> :
           place.page === "chat" ? <ChatLabPage /> :
-          place.page === "references" ? <ImageryPage /> : <ColorPage />
+          place.page === "references" ? <LibraryLabPage /> : <ColorPage />
         }</Fragment>
         </ShellContext.Provider>
       </div>
@@ -1082,15 +1081,15 @@ export function ChromeButton({ label, icon, keys, shortcut, onClick, pressed, di
  * its box, rounded up to the 4 grid (2026-10-22: 255 → 256 at 13/28, 366 → 368 at 16/36).
  */
 const WIDTHS = {
-  sidebar: { initial: 240, min: 200, max: 360 },
-  inspector: { initial: 256, min: 256, max: 500 },
+  sidebar: { initial: 280, min: 200, max: 360 }, /* owner, 2026-12-07: 280 by default, resizable smaller (the mock's 300 that morning) */
+  inspector: { initial: 280, min: 240, max: 500 }, /* owner, 2026-12-07: 280 by default */
 } as const;
 // Since 2026-10-30 its header holds its views and its toggle (the Titlebar held the toggle), and that row is the wider
 // need: the views at their natural width, the toggle, the bar's insets and a gap, measured per pair and rounded up to the 4
 // grid (13/32: 272 → 296); the larger of that and the controls' floor.
 const INSPECTOR_FLOOR: Record<string, number> = {
   "12/28": 268, "12/32": 284, "12/36": 284,
-  "13/28": 280, "13/32": 296, "13/36": 328,
+  "13/28": 240, "13/32": 240, "13/36": 280,
   "14/28": 304, "14/32": 324, "14/36": 352,
   "15/28": 348, "15/32": 348, "15/36": 376,
   "16/28": 360, "16/32": 360, "16/36": 388,
@@ -1103,7 +1102,7 @@ const INSPECTOR_FLOOR: Record<string, number> = {
  * docs/research/claude-code-ui-audit-2026-10-31.md), at type 13, scaled as the rest. A width dragged wider is kept; on
  * a page without a list the Sidebar goes back to its own width. Panel eases the change (MOTION.md, "Panel width").
  */
-const LIST_FLOOR = 288; /* spec: Claude's sidebar */
+const LIST_FLOOR = 200; /* owner, 2026-12-07: the panels resize smaller; it was Claude's 288, which held a list page's Sidebar wide */
 
 function usePanelWidth(panel: keyof typeof WIDTHS, type: string, density: string, floor?: number) {
   const limits = WIDTHS[panel];

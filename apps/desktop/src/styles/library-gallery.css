@@ -7,7 +7,7 @@
 
 .lib-gallery {
   container-type: inline-size;
-  --_gap: var(--area-space-12); /* PRODUCT_UI: cards 12 apart */
+  --_gap: var(--area-space-16); /* spec: the owner's mock, cards 16 apart (2026-12-07; 12 until then) */
   /* A card's caption under its frame (Design card): its control-sm row, 8 from the frame to the name's line less the
      row's own room above the line, so (control-sm + ui-leading) / 2 + 8: 28 at type 13, measured. */
   --_caption: calc((var(--area-control-sm) + var(--area-ui-leading)) / 2 + var(--area-space-8));
@@ -308,7 +308,7 @@
    Waterfall and Explorer the Canvas margin is the grid's own gap, 12, so the window's edge is one more gap between frames.
    Set on the whole Canvas, as the feed's gallery margin is (feed.css), so the bar's path keeps the same margin. */
 /* One page margin across the Library (audit A9, 2026-12-05): Home's feed takes the galleries' 12 too. */
-.studio-canvas:has(.lib-gallery:not([data-mode="list"]), .lib-feed) { --_canvas-margin: var(--area-space-12); }
+.studio-canvas:has(.lib-gallery:not([data-mode="list"]), .lib-feed) { --_canvas-margin: var(--area-space-16); } /* spec: the mock's 16, the gap's own */
 
 /*
  * Extra small (owner's container references, 2026-12-05, "xs grid"; gallery.tsx XsTile): 48 tiles, 8 apart, in every

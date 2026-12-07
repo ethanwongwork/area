@@ -127,7 +127,7 @@ export function SubStrip({ item, subs, tab, onTab, shown, onShow, context, actio
       </div> : actions ? <div className="el-subs__bar"><span className="el-subs__actions">{actions}</span></div> : null}
       {entries.length ? groups.map(group => (
         <div key={group.name} className="el-subs__group" role={named && group.name ? "group" : undefined} aria-label={named && group.name ? group.name : undefined}>
-          {named && group.name ? <p className="el-subs__group-name">{group.name} <Count size="sm" count={group.entries.length} max={999} /></p> : null}
+          {named && group.name ? <p className="el-subs__group-name">{group.name} {group.entries.length}</p> : null}
           <TileGrid span="wide" cards min={180}>
             {group.entries.map(entry => <SubCard key={entry.id} item={item} entry={entry} context={context} shown={shown === entry.id} onShow={onShow} />)}
           </TileGrid>
