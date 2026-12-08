@@ -12,6 +12,7 @@
  *
  * Full view (`elementView.full`) leaves the stage alone in the Canvas. Each part reads only its own slices of the store.
  */
+import { ChangedMark } from "./changed-mark.tsx";
 import { Component, cloneElement, createElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { Badge, Button, Code as InlineCode, CodeBlock, Count, Menu, MenuItem, MenuLabel, MenuSeparator, Nav, NavItem, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
 import { AddIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CollapseIcon, CopyIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, MoonIcon, MoreHorizontalIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
@@ -826,6 +827,7 @@ const PlayTop = memo(function PlayTop({ id, item, scale, width, onWidth, flipped
     <div className="el-play__top" role="toolbar" aria-label="Stage">
       <span className="el-play__start">
         <span className="el-play__name">{item.name}</span>
+        <ChangedMark id={id} />
         {/* No kind beside the name (owner, 2026-12-07: nothing in the slot next to a title unless it is needed); Info has it. */}
         {others ? null : (
           <Badge variant="soft" size="sm" tone={status === "system" ? "success" : STATUS.progress.tone}>{status === "system" ? "In system" : "In progress"}</Badge>

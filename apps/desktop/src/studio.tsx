@@ -28,7 +28,6 @@ import { ExamplesPage } from "./pages/examples.tsx";
 import { MaterialsPage } from "./pages/materials.tsx";
 import { FeedLabPage } from "./pages/feed-lab.tsx";
 import { ElementsLabPage } from "./pages/elements-lab.tsx";
-import { LibraryLabPage } from "./pages/library-lab.tsx";
 import { FramesLabPage } from "./pages/frames-lab.tsx";
 import { librarySelection } from "./library/panel.tsx";
 import { ChatLabPage } from "./pages/chat-lab.tsx";
@@ -968,9 +967,11 @@ export function Studio() {
             icon={panels.inspector ? <PanelRightFilledIcon /> : <PanelRightIcon />} onClick={() => togglePanel("inspector")} />,
         }}>
         {/* Keyed by tab, so a tab opens on its own page's state rather than the last tab's. Settings opens over the tab. */}
-        <Fragment key={settings ? "settings" : tab.id}>{
+        <Fragment key={settings ? "settings" : place.page === "home" || place.page === "library" || place.page === "references" ? "library" : tab.id}>{
           settings ? <SettingsPage section={settings} onSection={setSettings} /> :
-          place.page === "home" ? <HomePage /> :
+          // Home, the Library and References are one page, kept mounted between them (2026-12-07): opening a row on
+          // Home moved to the Library's place and rebuilt the Sidebar, so the tree lost its focus and its keys.
+          place.page === "home" || place.page === "library" || place.page === "references" ? <HomePage /> :
           place.page === "projects" ? <ProjectsPage /> :
           place.page === "systems" ? <SystemsPage /> :
           place.page === "themes" ? <ThemesPage /> :
@@ -995,10 +996,9 @@ export function Studio() {
           place.page === "tests" ? <ExamplesPage lab /> :
           place.page === "feed" ? <FeedLabPage /> :
           place.page === "elements" ? <ElementsLabPage /> :
-          place.page === "library" ? <LibraryLabPage /> :
           place.page === "frames" ? <FramesLabPage /> :
           place.page === "chat" ? <ChatLabPage /> :
-          place.page === "references" ? <LibraryLabPage /> : <ColorPage />
+          <ColorPage />
         }</Fragment>
         </ShellContext.Provider>
       </div>

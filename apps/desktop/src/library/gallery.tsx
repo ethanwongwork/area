@@ -27,6 +27,7 @@ import { feedScale } from "../app-scale.ts";
 import { drawItem, ElementFigure, fillOf, setOf, shapeOf, type DrawContext, type SetTile, type ElementItem, type Picture } from "../element-kit.tsx";
 import { KIND, SOURCES } from "../element-kinds.ts";
 import { FileReader, FileRows } from "../library-parts.tsx";
+import { ChangedMark } from "./changed-mark.tsx";
 import { FEED, allIn, element, folder, isFolder, isWithin, locationOf, nameOf } from "./catalog.ts";
 import { DISCOVER_ROOT } from "./catalog-discover.ts";
 import { useDraw } from "./draw.tsx";
@@ -310,7 +311,7 @@ function Framed({ item, onOpen, view, small = false }: { item: ElementItem; onOp
   return (
     <DesignCard {...CARD_SCOPE} className={`lib-framed${small ? " lib-framed--small" : ""}`} look="frame" ground={view.container} room={small || view.room}
       caption={small ? "stack" : "head"} reveal={view.controls === "hover"} kind={room.kind} color={room.color} fill={room.fill} focus={room.focus}
-      name={item.name} detail={null} actions={statusOfId(item.id)} designProps={PICTURE}
+      name={item.name} detail={<ChangedMark id={item.id} />} actions={statusOfId(item.id)} designProps={PICTURE}
       interactive role="button" tabIndex={0} aria-label={item.name} style={style}
       data-area-theme={dark === null ? undefined : dark ? "dark" : "light"}
       onClick={event => { if (!inControl(event.target)) onOpen(); }}

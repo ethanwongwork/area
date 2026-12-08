@@ -120,3 +120,26 @@ Measured in the app at type 13, 1440 wide, before and after.
 - Nothing sits beside a card's or an element's name; a count, where shown, is the number alone.
 
 Not done: specs and Documentation entries for the new Nav, Tabs and Tree view hooks.
+
+## Fourth pass: tested in the window (2026-12-07)
+
+Driven with `area-interaction-pass`'s `cdp.mjs` (real pointer and keys, 1512 × 884), long tasks and long animation
+frames read in the page.
+
+| What | Before | After |
+|---|---|---|
+| Open a component (Button, Checkbox) | 1.3–2.1 s blocked, 50 ms of it script | 50–150 ms |
+| One style pass over a component's page (528 elements, 81 scopes) | 500 ms | not re-measured the same way; see above |
+| One specimen card in a style pass | 55–85 ms | read once per kind |
+| Open a colour folder, again | not measured before | 54–63 ms |
+| Change a property in the Design panel | no long task | no long task |
+| Tree keys after clicking a row on Home | focus lost to the Canvas | arrows, Home, End, type-ahead, Enter |
+| Design panel at 254 wide | controls 256 wide, cut at the window's edge | fits |
+| A flag in the Design panel | 62 tall (label over Off / On) | one row with a switch |
+
+The scope freeze was verified by reading ten paint properties and both pseudo-elements of every Canvas element with it
+on and off: 581 and 1,716 elements, light and dark, no difference. Its first version read every scope as it mounted and
+made a colour folder take 36 s to open; it now reads only kinds that repeat, after the page is quiet, and keeps them.
+
+Not built, found here: rename, several selected, drag, delete and duplicate in the tree; scrub, token pickers, undo in
+the Design panel. The plan is in `.Codex/HANDOFF.md`.

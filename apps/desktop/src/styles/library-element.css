@@ -58,7 +58,9 @@
 .el-files { display: grid; gap: var(--area-space-4); }
 .el-files-block { display: grid; gap: var(--area-space-8); }
 .el-files-block__add { display: flex; }
-.el-controls { display: grid; gap: var(--area-space-12); }
+/* One column that may shrink: a four-way Segmented kept its own width and ran past a narrow panel (2026-12-07). */
+.el-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-space-12); }
+.el-controls > * { min-inline-size: 0; }
 .el-inspector-actions { display: flex; flex-wrap: wrap; gap: var(--area-space-8); margin-block-start: var(--area-space-16); }
 
 /* The reader: a document at reading size, code and tables at the UI's. */
@@ -127,7 +129,15 @@
 
 /* The Design view's change input: under the properties, the panel's own Composer, at the panel's foot while its
    properties scroll. */
-.el-inspector-chat { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: auto; padding: var(--area-space-8) var(--area-space-12); background: var(--area-bg-surface); }
+/* The change field is the panel's foot: on the panel's own fill out to its edges, one stroke over it, so the rows that
+   scroll under it never show beside or below it (2026-12-07). */
+.el-inspector-chat {
+  position: sticky; inset-block-end: calc(var(--_panel-inset, var(--area-space-16)) * -1); z-index: 1;
+  margin: auto calc(var(--_panel-inset, var(--area-space-16)) * -1) calc(var(--_panel-inset, var(--area-space-16)) * -1);
+  padding: var(--area-space-8);
+  background: var(--area-chrome-bg, var(--area-bg-page));
+  box-shadow: inset 0 var(--area-border-width) 0 var(--area-border-decorative);
+}
 
 /*
  * The page: the stage over the panel, three parts to two (the mock's 620 over 416 in a 1036 Canvas), filling the Canvas

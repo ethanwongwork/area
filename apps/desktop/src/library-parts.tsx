@@ -4,7 +4,7 @@
  * built from Area components and the Inspector's own rows (inspector-rows.tsx), so the Library reads as the rest of the app.
  */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AssetRow, Button, CodeBlock, Count, Drawer, EditableText, FilePage, Input, Segmented, Select, Table, Tabs, Textarea } from "@area/react";
+import { AssetRow, Button, CodeBlock, Count, Drawer, EditableText, FilePage, Input, Segmented, Select, Switch, Table, Tabs, Textarea } from "@area/react";
 import { AddIcon, CodeIcon, DocumentIcon, FolderIcon, ImageIcon, LayersIcon, LinkIcon, SparkleIcon, TagIcon } from "@area/icons";
 // @ts-expect-error — the highlighter is authored in JavaScript.
 import { highlight } from "./content/highlight.mjs";
@@ -32,6 +32,11 @@ export function ElementControls({ controls, state, onChange }: { controls: reado
     <div className="el-controls">
       {controls.map(control => {
         const value = state[control.key] ?? "";
+        // A flag is one row: its name, then a switch at the row's end (2026-12-07; it was a label over an Off / On pair,
+        // 62 tall each, so a Button's six flags filled the panel).
+        if (control.type === "choice" && control.options.length === 2 && control.options.every(option => option.value === "true" || option.value === "false")) {
+          return <Switch key={control.key} size="sm" label={control.label} labelPosition="start" fullWidth checked={value === "true"} onCheckedChange={on => onChange(control.key, String(on))} />;
+        }
         if (control.type === "choice") {
           return (
             <RowField key={control.key} label={control.label}>
