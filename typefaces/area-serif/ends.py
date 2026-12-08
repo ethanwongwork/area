@@ -1448,8 +1448,12 @@ def _lig_bad(lay, name):
     return int(abs(a[0] - b[0]) > 1) + int(abs(a[1] - c[1]) > 1)
 
 
-def guard_master(font, reg, before, layer=None):
-    """Glyphs in `before` ({name: points}) whose change adds any fault keep their old points. Returns notes."""
+def guard_master(font, reg, before, layer=None, stem=None):
+    """Glyphs in `before` ({name: points}) whose change adds any fault keep their old points. Returns notes.
+    C1 (G20): in a master (stem given, default layer) the faults also count the weight axis's thin and monotone
+    readings between the Regular and this master (audit_axis.sweep, as the axis audit reads them), a rebound between a
+    named terminal's neck and its ball grown over REBOUND_MAX (term_read), and the interpolation kinks the
+    interpolatable check reads between the Regular and this master (fontTools)."""
     lay = font.layers[layer] if layer else font.layers.defaultLayer
     hooks = K.hook_regions(reg, font) if layer is None else {}
     kept, held = [], []
@@ -1461,19 +1465,124 @@ def guard_master(font, reg, before, layer=None):
             continue
         def counts():
             g = lay[name]
-            return (_cc_count(lay, reg, name, hooks), _lint_count(g),
-                    _turn_count(reg, font, name),
-                    _lig_bad(lay, name))
+            c = (_cc_count(lay, reg, name, hooks), _lint_count(g),
+                 _turn_count(reg, font, name),
+                 _lig_bad(lay, name))
+            if stem is not None and layer is None:
+                c += (_thin_count(reg, font, name, stem), _interp_kinks(reg, lay, name))
+            return c
         c1 = counts()
+        r1 = _rebound(lay, name) if stem is not None and layer is None else None
         _set_pts(lay[name], old)
         c0 = counts()
-        if all(x1 <= x0 for x0, x1 in zip(c0, c1)):
+        r0 = _rebound(lay, name) if stem is not None and layer is None else None
+        grew = r0 is not None and r1 is not None and r1 > max(r0, 0.5) + REBOUND_MAX
+        if all(x1 <= x0 for x0, x1 in zip(c0, c1)) and not grew:
             _set_pts(lay[name], new)
             kept.append(name)
+            continue
+        # C1 (G20): a master solve refused whole is tried at a share of its move (3/4, 1/2, 1/4 of every point's
+        # way, whole units); the largest share that reads no fault more than the drawing before (and fewer, if any
+        # share does) is kept
+        part = None
+        if stem is not None and layer is None and name in PARTIAL_OK:
+            for k_ in (0.75, 0.5, 0.25):
+                mix = [[(int(round(a[0] + (b[0] - a[0]) * k_)), int(round(a[1] + (b[1] - a[1]) * k_))) + tuple(a[2:])
+                        for a, b in zip(A, Bp)] for A, Bp in zip(old, new)]
+                _set_pts(lay[name], mix)
+                ck = counts()
+                rk = _rebound(lay, name)
+                gk = r0 is not None and rk is not None and rk > max(r0, 0.5) + REBOUND_MAX
+                if all(x1 <= x0 for x0, x1 in zip(c0, ck)) and not gk and (part is None or sum(ck) < part[1]):
+                    part = (k_, sum(ck), mix, ck, rk)
+                    if sum(ck) < sum(c0):
+                        break
+            _set_pts(lay[name], old)
+        if part is not None:
+            _set_pts(lay[name], part[2])
+            PARTIAL[name] = part[0]
+            kept.append(f"{name} at {part[0]:.2f} of its move {c0}>{part[3]}" + (f" rebound {r0:.1f}>{part[4]:.1f}" if r0 is not None else ""))
+            continue
+        held.append(f"{name} {c0}>{c1}" + (f" rebound {r0:.1f}>{r1:.1f}" if grew else ""))
+        LAST_HELD.append(name)
+    part_ = [k for k in kept if " of its move" in k]
+    return [f"guard{' ' + layer if layer else ''}: kept {len(kept)}{' (' + '; '.join(part_) + ')' if part_ else ''}; "
+            f"held {', '.join(held) or 'none'}"]
+
+
+PARTIAL_OK = {"g", "gstroke", "J", "Jstroke"}   # C1 build 1: a share only for G20's g and the Jstroke kink (others held whole, as T1d)
+PARTIAL = {}        # C1: name -> the share of its master solve the guard kept (its holders take the same share)
+REBOUND_MAX = 2.0   # C1 (G20): a master's neck-to-ball rebound may not grow more than this (solve_named's own rule)
+_REG_VF = {}
+
+
+def _reg_vf(reg):
+    """The Regular as the variable font (and the axis audit) has it: struck glyphs as letter and strokes."""
+    if _REG_VF.get("id") != id(reg):
+        import overlap as OV
+        _REG_VF.clear()
+        _REG_VF["id"], _REG_VF["f"] = id(reg), OV.vf_source(reg)
+    return _REG_VF["f"]
+
+
+def _thin_count(reg, font, name, stem):
+    """C1 (G20): audit_axis's thin and monotone failures for one glyph between the Regular and this master."""
+    import audit_axis as AX
+    import bold as B
+    import weightaxis as W
+    rv = _reg_vf(reg)
+    if name not in rv or not rv[name].contours or name not in font:
+        return 0
+    fails = {k: [] for k in ("moved", "turns", "crossings", "counter", "drift", "symmetry", "mirror", "seam", "thin",
+                             "monotone", "composite")}
+    try:
+        if stem > B.REG_STEM:
+            v = B.vector(stem)
+            mids = font.layers["mid"] if "mid" in font.layers else {}
+            tm = (dict(B.axis_map(stem))[B.MID_WEIGHT] - B.REG_STEM) / (stem - B.REG_STEM)
+            ts = [(W.short(w), (st - B.REG_STEM) / (stem - B.REG_STEM)) for w, st in B.axis_map(stem, AX.STOPS)]
+            w_of = lambda t: W.short(round(W.weight(B.REG_STEM + t * (stem - B.REG_STEM), stem), 1))   # noqa: E731
+            AX.sweep([rv[name]], {name: font[name]}, {name: mids[name]} if name in mids else {}, ts, tm,
+                     lambda t: LD.TIP * (1 + (v["tip"] - 1) * t), fails, w_of=w_of)
         else:
-            held.append(f"{name} {c0}>{c1}")
-            LAST_HELD.append(name)
-    return [f"guard{' ' + layer if layer else ''}: kept {len(kept)}; held {', '.join(held) or 'none'}"]
+            lv = B.vector(B.LIGHT_STEM)
+            lts = [(w, (B.REG_STEM - st) / (B.REG_STEM - B.LIGHT_STEM)) for w, st in B.axis_map(B.STEM, AX.LIGHT_STOPS)]
+            w_of = lambda t: W.short(round(W.weight(B.REG_STEM - t * (B.REG_STEM - B.LIGHT_STEM)), 1))   # noqa: E731
+            AX.sweep([rv[name]], {name: font[name]}, {}, lts, 1, lambda t: LD.TIP * (1 + (lv["tip"] - 1) * t), fails,
+                     lighter=True, w_of=w_of)
+    except Exception:       # noqa: BLE001
+        return 0
+    return len(fails["thin"]) + len(fails["monotone"])
+
+
+def _interp_kinks(reg, lay, name):
+    """C1: the kinks fontTools' interpolatable check reads for one glyph between the Regular and this master (the
+    standing audit's interp.txt compares the UFOs so)."""
+    from fontTools.varLib import interpolatable as I
+    if name not in reg or name not in lay:
+        return 0
+    try:
+        return sum(1 for p in I.test_gen([reg.layers.defaultLayer, lay], glyphs=[name], names=["r", "m"],
+                                         ignore_missing=True) if p[1].get("type") == "kink")
+    except Exception:       # noqa: BLE001
+        return 0
+
+
+def _rebound(lay, name):
+    """C1 (G20): a named terminal's neck-to-ball rebound (term_read), or None."""
+    spec = TERM_SPECS.get(name)
+    if spec is None or name not in lay:
+        return None
+    G = _gl_pts(lay[name])
+    ci, tip = spec["ci"], spec["tip"]
+    if ci >= len(G) or tip >= len(G[ci]) or not G[ci][tip][2]:
+        return None
+    try:
+        stem, hair = class_metrics(lay, spec.get("klass", "lc"))
+        r = term_read(G, ci, tip, stem, hair, spec.get("walk", 3.5))
+    except Exception:       # noqa: BLE001
+        return None
+    return None if r is None else r["rebound"]
 
 
 CARRIED = {}       # T1d: base -> the glyphs a solve was carried to (arcs.carry), this master's pass
@@ -1504,7 +1613,29 @@ def master_pass(font, weight, stem, reg=None):
         notes += [f"T8{' mid' if layer else ''} " + x for x in
                   ball_joins(font, layer=layer, stem=st, names={g.name for g in lay if not MASTER_SKIP.match(g.name)})]
         if reg is not None:
-            notes += guard_master(font, reg, {n: P for n, P in before.items() if _tpts(lay[n]) != P}, layer)
+            PARTIAL.clear()
+            after_ = {n: _tpts(lay[n]) for n, P in before.items() if _tpts(lay[n]) != P}
+            notes += guard_master(font, reg, {n: P for n, P in before.items() if _tpts(lay[n]) != P}, layer,
+                                  stem=stem if layer is None else None)
+            for b_, k_ in PARTIAL.items():          # C1: the holders of a base kept at a share take that share too
+                mixed = []
+                for h_ in sorted(CARRIED.get(b_, ())):
+                    if h_ in after_ and h_ in before and h_ in lay:
+                        mix = [[(int(round(a[0] + (c[0] - a[0]) * k_)), int(round(a[1] + (c[1] - a[1]) * k_))) + tuple(a[2:])
+                                for a, c in zip(A, C)] for A, C in zip(before[h_], after_[h_])]
+                        _set_pts(lay[h_], mix)
+                        if h_ in LAST_HELD:
+                            LAST_HELD.remove(h_)
+                        mixed.append(h_)
+                notes.append(f"holders at {b_}'s share {k_:.2f}: {', '.join(mixed) or 'none'}")
+            # C1: a holder the guard refuses takes its base (and the base's other holders) back with it, so a holder
+            # never stands on a different drawing of its part than its base (Bold Jstroke's interpolation kink: J)
+            for b_, hs_ in list(CARRIED.items()):
+                if b_ not in LAST_HELD and any(h_ in LAST_HELD for h_ in hs_):
+                    LAST_HELD.append(b_)
+                    if b_ in before and b_ in lay and _tpts(lay[b_]) != before[b_]:
+                        _set_pts(lay[b_], before[b_])
+                    notes.append(f"base back with its held holder: {b_} ({', '.join(sorted(h_ for h_ in hs_ if h_ in LAST_HELD))})")
             back = []
             for b_ in list(LAST_HELD):
                 for h_ in sorted(CARRIED.get(b_, ())):

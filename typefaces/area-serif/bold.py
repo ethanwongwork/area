@@ -5531,6 +5531,36 @@ def master_ladder(v):
                 TIP=LD.TIP * tip_of(vv), NECK=LD.NECK * v["neck"])
 
 
+def fraction_bars_master(font, thin_diag):
+    """0.93 (C1, G21; 0.92 H-B's rule, ported): the fraction slash family (the fraction slash, % and ‰'s bars, every
+    ready-made fraction's bar) the master's thin diagonal across itself, as charset.FRACTION_BAR is the Regular's
+    (ladder THIN_DIAG): each level cut keeps its middle, its level width the across over the bar's own slope. The
+    engine carried it by the sign law (89 across at the Bold, 0.60 of the stem; the thin diagonal is 61). Returns a
+    log line."""
+    import charset as CS
+    names = ["fraction", "percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
+                                                      and any(c.baseGlyph.endswith("inferior") for c in g.components)]
+    done = []
+    for name in names:
+        if name not in font:
+            continue
+        for c in font[name].contours:
+            cut = CS._level_cut(c)
+            if not cut:
+                continue
+            lo, hi = cut
+            run = ((hi[0] + hi[1]) - (lo[0] + lo[1])) / 2 / max(hi[2] - lo[2], 1)
+            wh = round(thin_diag * math.hypot(1, run))
+            if max(abs(lo[1] - lo[0] - wh), abs(hi[1] - hi[0] - wh)) < 0.75:
+                continue
+            for p in c.points:                                 # each point with its nearest corner (a rounded
+                l, r, _ = lo if abs(p.y - lo[2]) < abs(p.y - hi[2]) else hi   # corner's points ride with it)
+                left = round((l + r) / 2 - wh / 2)
+                p.x = round(p.x + (left - l if abs(p.x - l) <= abs(p.x - r) else left + wh - r))
+            done.append(f"{name} {lo[1] - lo[0]:.1f} > {wh}")
+    return f"{len(done)} at {thin_diag:.1f} across ({', '.join(done)})"
+
+
 def master_constructions(reg, font, v):
     """Returns ([log lines], [names changed])."""
     import figs as FIGS
@@ -5596,6 +5626,7 @@ def master_constructions(reg, font, v):
             return "; ".join(jl)
         if "nine" in font:
             log.append("9: " + keep(["nine", "six"], nine))
+        log.append("fraction bars: " + fraction_bars_master(font, L["THIN_DIAG"]))   # 0.93 (C1, G21)
         log.append("K k: " + keep(["K", "k"], lambda: TH.K_k(font)))
         log.append("f: " + keep(["f"], lambda: TH.f_bar(font)))
         log.append("waists: " + keep(["B", "three"], lambda: TH.waists(font)))
@@ -7007,6 +7038,12 @@ def bold_font(reg, stem=STEM, **over):
     notes.append(f"handles back on one line at smooth nodes: {len(lined)} glyphs ({', '.join(lined)})")
     # 0.93 (T1): the ball joins (T8) and the named terminals (T10) on this master (ends.py), each glyph kept only where it adds no fault
     notes += _ENDS93.master_pass(font, 800 if stem >= REG_STEM else 300, stem, reg_new)
+    # 0.93 (C1): the curve tidy (tidy.py) on this master and its mid layer, handles only (no point added or taken
+    # away, so the masters keep the Regular's structure); each glyph kept where ends.guard_master reads no fault more
+    import tidy as _TIDY
+    notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX_BOLD if stem > REG_STEM else _TIDY.MOVE_MAX, stem=stem)
+    if layer is not None and len(layer) and stem > REG_STEM:
+        notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX, layer="mid")
     notes.append(marks_on_ink(reg, font, ink_moved))          # 0.89 (W3): marks on their letter's ink
     notes += fixed_advances(reg, font, layer)                 # 0.87 (W1): the fixed-width system, last
     for n_, d_ in adv_hold.items():                            # T1d (G16): ? and ¿ at the advance of the drawing before

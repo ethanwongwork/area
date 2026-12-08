@@ -2828,8 +2828,13 @@ FRACTION_BAR = round(56 * SUP_STEM_FIG / 62)   # 0.84 pass 5: in proportion to t
 # ready-made fraction's bar, % and ‰'s bars) takes the sign stroke across itself (it read 52.9 across at 65 level): the
 # level width that gives LD.SIGN across at the fraction slash's slope (508 run over 712 rise; the fractions' bars lean
 # within 0.3 degrees of it), so ½ and a built 1⁄2 carry one bar
+# 0.93 (C1, G21, the owner 2026-12-04: "the fraction line looks really dark/thick"; 0.92 H-B's rule, ported): the
+# family takes the thin diagonal across itself (LD.THIN_DIAG 48, 0.73 of the small figures' stem; it was the sign
+# stroke, 64, 0.97 of it). The references' bar is 0.61 to 0.62 of their small figures' stem (Crimson Pro, Crimson
+# Text, Libertinus). The slash, the division slash, the hyphen and the dashes keep the sign stroke. The masters carry
+# it by the thin diagonal's law (bold.fraction_bars_master: 41.5 / 61.1 at 300 / 800).
 FRACTION_RUN = 508 / 712
-FRACTION_BAR = round(LD.SIGN * math.hypot(1, FRACTION_RUN))
+FRACTION_BAR = round(LD.THIN_DIAG * math.hypot(1, FRACTION_RUN))
 
 
 def _level_cut(c):
@@ -3132,7 +3137,11 @@ def soft_skip(font):
     """Not this rule's: the letters and figures (normalize.soften_ends has them) and the small figures scaled from
     them, whose stems' feet are meetings with the baseline, not ends."""
     core = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") | set(FIGS)
-    return core | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
+    # 0.93 (C1, G21; 0.92 H-B): nor the fraction slash family (⁄, and the bar of % ‰ and every ready-made fraction: a
+    # glyph on an inferior figure). It stays a plain stroke of four corners, as audit_charset holds it; its cut (79
+    # level) stood past SOFT_FACE until the thin diagonal (59) brought it inside.
+    frac = {"fraction"} | {g.name for g in font if g.contours and any(c.baseGlyph.endswith("inferior") for c in g.components)}
+    return core | frac | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
 
 
 def _plain_ends(c, ink_ccw, face_max=None):
