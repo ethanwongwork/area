@@ -203,7 +203,7 @@
     .area-tree-view [role="treeitem"]:hover .area-tree-view__actions > * { opacity: 1; --_reveal: 0s; }
     /* A row's hidden actions take no room, so its name runs to the row's end until they show (2026-12-07: a menu
        button on every row cut every name 30 short). Pinned, focused and selected rows keep theirs. */
-    .area-tree-view [role="treeitem"]:not(:hover, :focus-visible, :focus-within, [aria-selected="true"]) .area-tree-view__actions:not(:has([data-pinned], [aria-expanded="true"])) { display: none; }
+    .area-tree-view [role="treeitem"]:not(:hover, :focus-visible, :focus-within, [aria-selected="true"]) .area-tree-view__actions:not(:has([data-pinned], [aria-expanded="true"])) { inline-size: 0; min-inline-size: 0; margin-inline: 0; overflow: hidden; } /* not display: none, so a key can still reach them */
   }
   .area-tree-view__check { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); inline-size: var(--area-icon-md); block-size: var(--area-icon-md); border: var(--area-stroke-width) solid var(--area-edge-control-hover); transition: var(--area-transition); border-radius: min(max(var(--area-radius-min), round(down, calc(var(--area-icon-md) * var(--area-radius-factor)), 2px)), round(down, calc(var(--area-icon-md) * 7 / 16), 2px)); font-size: var(--area-control-sm-text); line-height: 1; }
   /* The box's edge at rest is Checkbox's, the choice glyphs' `edge-control-hover` (audit S5; consistency pass
