@@ -556,7 +556,7 @@
    */
   :where(.area-panel, .area-titlebar, .area-command-palette__search, .area-board-column__header, .area-color-picker, .area-color-picker__header) {
     --_hb-rule: 0px;
-    --_hb-region-room: var(--area-region-room, calc((var(--area-space-16) - var(--area-space-2)) / 2)); /* the owner's 7 above and below; `--area-region-room` is an app's own (the desktop app's 9, a 44 bar: owner's mock, 2026-12-07) */
+    --_hb-region-room: calc((var(--area-space-16) - var(--area-space-2)) / 2); /* the owner's 7 above and below */
     --_hb-tool-room: var(--area-ui-cluster);
     --_hb-region: calc(var(--area-control-sm) + var(--_hb-region-room) * 2 + var(--_hb-rule));
     --_hb-tool: calc(var(--area-control-md) + var(--_hb-tool-room) * 2 + var(--_hb-rule));
