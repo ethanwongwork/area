@@ -14,7 +14,48 @@
     The Inspector's open state is the app's alone (library/panel.tsx).
   - An element's page: stage edge to edge with its toolbar over it, a white panel under it, always open (Variants,
     Alternates, Versions, Docs, Info, Code); no Canvas bar.
-  - Open: specs and Documentation for the new hooks; a Layers tab; what, if anything, goes beside a title.
+  - Beside a title: the changed mark only (owner, 2026-12-07; `library/changed-mark.tsx`), a dot while an element
+    differs from what is kept, on its page and its card.
+  - Fourth pass, tested in the real window over the DevTools protocol (record: the README's "Fourth pass"):
+    - Opening an element cost 1.3–2 s of style work (50 ms of script): each specimen card re-derives every colour
+      formula, 55–85 ms a card per style pass. `token-freeze.ts` now freezes scopes too: a kind of scope two elements
+      share (or one holding a screen) is read once, in a quiet moment, and kept between launches
+      (`localStorage.areaFrozenScopes`; `areaFreezeScopes = "0"` turns it off). After: 50–150 ms. Colours compared on
+      and off, light and dark, on a component's page and a colour folder: identical.
+    - Home, the Library and References are one mounted page (`studio.tsx`): opening a tree row on Home rebuilt the
+      Sidebar, so the tree lost focus and its keys. Arrows, Home, End, type-ahead and Enter now work after a click.
+    - Design panel: one column that shrinks (controls ran 30 past a 254 panel); flags are one-row switches; the
+      change field is the panel's foot on its own fill. Tree: a row's hidden menu button takes no room.
+
+### Plan: what the UI still needs (owner, 2026-12-07: "as robust and responsive as figmas")
+Ordered by what the owner will feel first. Each is a task of its own; none is built.
+
+**Layer tree**
+1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Not built: all three do nothing today.
+2. Row menu: add Rename, Duplicate, Delete (with an undo notice) and Copy link beside Open in new tab and Move to.
+3. Select several: Shift-click a run, ⌘-click to add (⌘-click opens a new tab today, so that moves to the menu and middle click); then Move and Delete act on all of them.
+4. Drag a row to move or reorder, with a line where it will land and folders opening under a held pointer. No drag today.
+5. Delete and Backspace remove the row after a confirm-free undo notice; ⌘D duplicates.
+6. The changed mark and In progress on the row's end, so the tree says what needs keeping.
+7. Tree and Canvas point at each other: hovering a row outlines its card, selecting a card selects its row.
+8. Real layers for an element (its parts), with show and hide; today an element's rows are its variants. Needs layer data.
+9. A visible way to filter (⌥⌘F is the only way since the heading went) and ⌥-click a chevron to open or close everything under it.
+10. Home stays marked current while an element is open in its tab; the row for where you are should be the tree's.
+
+**Design panel**
+1. Open on Design when an element opens (it stays on Agent if that was last).
+2. Short controls on one row, name left and control right, 28 tall; sections that fold (Layout, Fill, Stroke, Type, Effects) in a fixed order for every kind.
+3. Number fields: drag the name to scrub, arrows step, Shift steps by 10, the unit in the field.
+4. Colours as a swatch with the token's name; pick a token or a value; a mark on each changed property with its own reset.
+5. Undo and redo (⌘Z, ⇧⌘Z) for every change made here; Reset undoes all, as now.
+6. The panel's resize works by pointer and by arrow keys (tested); add double-click to go back to 280.
+
+**Speed and polish**
+1. Move the freeze into `@area/tokens` as built output (root and each scope kind), so nothing is read at run time. Today the first visit to each kind of page reads in the background, 0.5–1 s a kind, once per build and look.
+2. Shadows and other non-colour tokens are still formulas inside a scope.
+3. `npm install` in this worktree (367 font files and `zod` missing), then the 17 MB bundle.
+4. Main's CI is red from Design card (six checks), the behaviour suite and the rendered checks, before this work.
+5. Delete `pages/imagery.tsx` and `pages/home-gallery.tsx` (unreachable); write the specs and Documentation for the Nav, Tabs and Tree view hooks; Tabs keeps an empty panel under an element's tab row.
   - This worktree's node_modules is from October: `geist` was copied in by hand, `zod` is missing (one agent test fails
     on the import). Run `npm install` before trusting the full suite.
 

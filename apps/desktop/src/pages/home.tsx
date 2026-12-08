@@ -26,7 +26,9 @@ const WAYS: ReadonlyArray<{ origin: Exclude<SystemOrigin, "area">; title: string
 
 
 export function HomePage() {
-  const { item, select, navigate, systems, createSystem, createProject } = useStudio();
+  const { item: placeItem, place, select, navigate, systems, createSystem, createProject } = useStudio();
+  // The dialogs are Home's: in the Library the item is what is open, never a dialog's name.
+  const item = place.page === "home" ? placeItem : undefined;
   // New project's dialog: opened by the nav's New project row (#home/new-project).
   const [starting, setStarting] = useState(item === "new-project");
   useEffect(() => { if (item === "new-project") { setStarting(true); select("", { replace: true }); } }, [item]);
