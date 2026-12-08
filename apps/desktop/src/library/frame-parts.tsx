@@ -109,7 +109,7 @@ export function CopyForChatButton({ item, context, ghost }: { item: ElementItem;
 
 const FOLDER_KIND: Record<string, string> = { system: "System", project: "Project", campaign: "Campaign", board: "Collection", context: "Context", folder: "Folder" };
 /** How many things a folder holds, in words. */
-export const countOf = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "element" : "elements"}`;
+export const countOf = (n: number) => n.toLocaleString("en-US");
 
 /** A folder as a chat reads it: its name and kind, where it is, how much it holds, what is in it (its first 24) and a link. */
 export function folderChatText(id: string): string {

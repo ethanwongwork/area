@@ -29,6 +29,24 @@
         "PORT=4451 npm run preview -w @area/desktop -- --no-electron"
       ],
       "port": 4451
+    },
+    {
+      "name": "area-polish",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=4462 npm run preview -w @area/desktop -- --no-electron --production"
+      ],
+      "port": 4462
+    },
+    {
+      "name": "area-polish-profile",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "AREA_PROFILE=1 PORT=4463 npm run preview -w @area/desktop -- --no-electron --production"
+      ],
+      "port": 4463
     }
   ]
 }

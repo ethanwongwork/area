@@ -18,8 +18,8 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, ConfirmDialog, ContextMenu, Count, Kbd, Menu, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, ScrollArea, SearchField, Spinner, Tooltip } from "@area/react";
-import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, CompassIcon, GridIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
-import { systemName, HOME_TAB, hrefOf, LIST_PAGES, REFERENCE_VIEWS, referenceView, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
+import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
+import { systemName, HOME_TAB, hrefOf, LIST_PAGES, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
 import { addExploration, addPage, deletePage, duplicatePage, renamePage, type Project, type ProjectPage } from "./projects.ts";
 import { NameDialog } from "./pages/home.tsx";
 import { readStored, writeStored } from "./storage.ts";
@@ -323,34 +323,15 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
   )) : null;
 
   const context = (): ReactNode => {
-    if (kind === "home") {
+    if (kind === "home" || kind === "references" || place.page === "library") {
       // Home's list (owner, 2026-12-05, the app's mock): the projects, as the work in hand; the Library's tree follows as
-      // Home's own list (pages/home.tsx). A long run shows 5, then Show more, as every list here.
+      // the page's own list. An item opened from Home keeps the same Sidebar (owner's mock, 2026-12-07: the full view
+      // shows the places, Projects and the tree unchanged), so the Library's Overview and Discover rows went.
       return (
         <NavGroup label="Projects">
           {projects.length ? capped("home/projects", projects, () => false, entry => (
             <NavItem key={entry.id} href={hrefOf({ page: "project", project: entry.id })} icon={TAB_ICONS.project} onClick={open({ page: "project", project: entry.id })}>{entry.name}</NavItem>
           )) : <NavItem href={hrefOf({ page: "home", item: "new-project" })} icon={<AddIcon />} onClick={open({ page: "home", item: "new-project" })}>New project</NavItem>}
-        </NavGroup>
-      );
-    }
-    if (place.page === "library") {
-      // The Library in the app's shell (owner, 2026-12-05): its own two places, then its tree as the page's list.
-      const at = place.item ?? "home";
-      const row = (item: string, label: string, icon: ReactNode) => {
-        const target: Place = { page: "library", item };
-        return <NavItem key={item} href={hrefOf(target)} icon={icon} current={at === item} onClick={open(target)}>{label}</NavItem>;
-      };
-      return <NavGroup label="Library">{row("home", "Overview", <GridIcon />)}{row("discover", "Discover", <CompassIcon />)}</NavGroup>;
-    }
-    if (kind === "references") {
-      const view = referenceView(place.item);
-      return (
-        <NavGroup>
-          {REFERENCE_VIEWS.map(entry => {
-            const target: Place = { page: "references", item: entry.item };
-            return <NavItem key={entry.label} href={hrefOf(target)} onClick={open(target)} current={entry.item ? view === entry.item : !view}>{entry.label}</NavItem>;
-          })}
         </NavGroup>
       );
     }
@@ -450,6 +431,8 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
     <NavItem href={hrefOf(target)} icon={icon} current={holds.includes(kind)} onClick={open(target)}>{label}</NavItem>
   );
   const rows = context();
+  // A project's or a system's rows hold its list inside their group, so they scroll with it.
+  const grouped = kind === "project" || kind === "system";
   return (<>
     <SidebarList>
       <Nav aria-label="Places">
@@ -464,11 +447,14 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
     </SidebarList>
     {/* Under the rule, one scroll: what the tab holds, then the page's own list (owner, 2026-11-01: "is it better if its
         not separated … everything is just in an endless scroll?"). */}
+    {/* Elsewhere the tab's rows are held too, and only the page's list scrolls (owner, 2026-12-07: "the overflow scroll
+        should just be for the layer section in the left nav, not the text above it and the project"). */}
+    {rows && !grouped ? <div className="studio-sidebar__list studio-sidebar__context"><Nav ref={tree} aria-label={tabName(place)}>{rows}</Nav></div> : null}
     <ScrollArea className="studio-sidebar__scroll">
       <div className="studio-sidebar__list studio-sidebar__workspace">
-        {rows ? <Nav ref={tree} aria-label={kind === "project" ? openProject?.name : kind === "system" ? systemName(place.system) : tabName(place)}>{rows}</Nav> : null}
+        {rows && grouped ? <Nav ref={tree} aria-label={kind === "project" ? openProject?.name : systemName(place.system)}>{rows}</Nav> : null}
         {/* A project's or a system's list is inside its group, under its pinned name; the others' follow the rows. */}
-        {kind === "project" || kind === "system" ? null : list}
+        {grouped ? null : list}
       </div>
     </ScrollArea>
   </>);
@@ -491,7 +477,7 @@ export function PageList({ children }: { children: ReactNode }) {
   const head = useRef<HTMLDivElement>(null);
   const shown = filtering || query !== "";
   // Escape hands focus back to the icon that opened the field (the Tooltip's trigger holds its own ref).
-  const close = (focus: boolean) => { setFiltering(false); if (focus) requestAnimationFrame(() => head.current?.querySelector<HTMLElement>(".area-nav__actions button")?.focus()); };
+  const close = () => setFiltering(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "KeyF" || !event.altKey || !(event.metaKey || event.ctrlKey) || event.shiftKey) return;
@@ -503,20 +489,16 @@ export function PageList({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={head} className="studio-page-list">
-      <SidebarList>
-        {shown ? (
+      {/* No heading of its own (owner, 2026-12-07: "dont think it needs a separate search icon and "library" text in its
+          own section, it just takes up space"): the list starts under the rule; the filter shows while it is used (⌥⌘F). */}
+      {shown ? (
+        <div className="studio-sidebar__list studio-page-list__head">
           <SearchField size="sm" variant="soft" fullWidth className="studio-takeover__filter" value={query} onValueChange={setQuery} autoFocus
             placeholder={`Filter ${listed}`} aria-label={`Filter ${listed}`}
-            onBlur={() => { if (!query) close(false); }}
-            onKeyDown={event => { if (event.key === "Escape" && !event.currentTarget.value) { event.preventDefault(); close(true); } }} />
-        ) : (
-          <NavGroup className="studio-takeover__filter" label={listed.replace(/^./, letter => letter.toUpperCase())} role={undefined} aria-labelledby={undefined}
-            actions={<Tooltip side="bottom" describes={false} trigger={
-              <Button variant="ghost" tone="neutral" size="sm" iconOnly icon={<SearchIcon />} aria-label={`Filter ${listed}`}
-                aria-keyshortcuts="Alt+Meta+F" onClick={() => setFiltering(true)} />
-            }>Filter {listed} <Kbd keys={["⌥", "⌘", "F"]} size="sm" /></Tooltip>} />
-        )}
-      </SidebarList>
+            onBlur={() => { if (!query) close(); }}
+            onKeyDown={event => { if (event.key === "Escape" && !event.currentTarget.value) { event.preventDefault(); close(); } }} />
+        </div>
+      ) : null}
       {children}
     </div>
   );

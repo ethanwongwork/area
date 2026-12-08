@@ -25,13 +25,24 @@ export const AREA_ROOT = AREA.root;
 
 const CATALOGS: readonly Catalog[] = [AREA, EXAMPLES, ...SAMPLES];
 /**
+ * The top folders the tree shows (owner, 2026-12-07: "keep the content so far very simple, using only what i have provided
+ * from pinterest boards plus the current area design system"): Area and References. The sample folders (Examples, Project
+ * one, Campaign one, Context) stay in the catalog, so a kept link to one still opens, but no list shows them.
+ */
+const SHOWN_ROOTS: ReadonlySet<string> = new Set([AREA.root, "references"]);
+/**
+ * Home's feed (owner's mock, 2026-12-07: one gallery under "Area"): Area's folders, then the saved boards, as one folder
+ * no folder holds. It lists its members without becoming their parent: each stays in Area or References in the tree.
+ */
+export const FEED = "feed";
+/**
  * Catalogs outside the tree (Discover's work by others, catalog-discover.ts): their items open as element pages and
  * their root is a folder no folder holds, so the Sidebar's tree never lists them. Their root opens its own place.
  */
 const OUTSIDE: readonly Catalog[] = [DISCOVER];
 const BASE_FOLDERS = new Map<string, LibraryFolder>();
 const BASE_ELEMENTS = new Map<string, LibraryElement>();
-BASE_FOLDERS.set(ROOT, { id: ROOT, name: "Library", kind: "folder", folders: CATALOGS.map(catalog => catalog.root), elements: [], files: [] });
+BASE_FOLDERS.set(ROOT, { id: ROOT, name: "Library", kind: "folder", folders: CATALOGS.map(catalog => catalog.root).filter(root => SHOWN_ROOTS.has(root)), elements: [], files: [] });
 for (const catalog of [...CATALOGS, ...OUTSIDE]) {
   for (const folder of catalog.folders) {
     if (BASE_FOLDERS.has(folder.id) || BASE_ELEMENTS.has(folder.id)) { console.warn(`[library] duplicate id ${folder.id} (folder in ${catalog.root})`); continue; }
@@ -49,6 +60,14 @@ for (const [id, folder] of BASE_FOLDERS) {
   const elements = folder.elements.filter(child => BASE_ELEMENTS.has(child));
   if (folders.length !== folder.folders.length || elements.length !== folder.elements.length) BASE_FOLDERS.set(id, { ...folder, folders, elements });
 }
+
+/** Sets the feed from what Area and References hold now. Last in the map, so it is never read as a member's parent. */
+function setFeed() {
+  BASE_FOLDERS.delete(FEED);
+  const members = [...SHOWN_ROOTS].flatMap(root => BASE_FOLDERS.get(root)?.folders ?? []);
+  BASE_FOLDERS.set(FEED, { id: FEED, name: "Area", kind: "folder", folders: members, elements: [], files: [] });
+}
+setFeed();
 
 /* --- The tree with the overlay ------------------------------------------------------------------------------------ */
 
@@ -134,7 +153,6 @@ export function setOverlay(moved: Readonly<Record<string, string>>, added: Reado
 export interface Collection { id: string; name: string; pins: readonly { id: string; index: number; name: string; keywords: string[] }[] }
 /** Where the collections go: References, before its sample boards; its sample photographs give way to them. */
 const COLLECTIONS_IN = "references";
-const SAMPLE_PHOTOGRAPHY = "ref.photography";
 let collected = false;
 
 /**
@@ -160,7 +178,9 @@ export function setCollections(collections: readonly Collection[]): boolean {
     BASE_FOLDERS.set(id, { id, name: collection.name, kind: "board", folders: [], elements, files: [] });
     ids.push(id);
   }
-  BASE_FOLDERS.set(COLLECTIONS_IN, { ...holder, folders: [...ids, ...holder.folders.filter(child => child !== SAMPLE_PHOTOGRAPHY)] });
+  // The owner's boards alone (2026-12-07): the sample boards made up beside them are left out.
+  BASE_FOLDERS.set(COLLECTIONS_IN, { ...holder, folders: ids, elements: [] });
+  setFeed();
   tree = build(overlay.moved, overlay.added, overlay.made, overlay.removed);
   return true;
 }

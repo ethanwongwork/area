@@ -98,25 +98,16 @@ const AddMenu = memo(function AddMenu() {
 
 /* --- The header --------------------------------------------------------------------------------------------------- */
 
-const selectFull = (s: LibraryState) => s.elementView.full && selectLocation(s).place === "element";
-/** Show inspector always opens: the button follows the page a frame after a move, so in that frame the store may already
- *  show the panel, and a toggle would have closed it (final pass, 2026-11-25). */
-const showPanel = () => moveRegions(() => openPanel());
-
 /**
  * The Library's controls in the app's Canvas bar (owner, 2026-12-05: the Library joined to the app; its own tab row went):
- * on a folder the View menu and Add, then Show inspector while the panel is closed.
+ * on a folder the View menu, then Add. The Inspector's toggle is the app's, in the tab row (studio.tsx).
  */
 export const LibraryActions = memo(function LibraryActions() {
   const place = useShownLocation().place;
-  // The toggle follows the panel the Workspace shows (shown.tsx), so it never moves the controls ahead of the page.
-  const panelShown = useShownPanel(useLibrary(selectPanelShown));
-  const full = useLibrary(selectFull);
   return (
     <span className="el-head__end" {...appScale()}>
       {place === "folder" ? <FolderViewMenu /> : null}
       <AddMenu />
-      {panelShown || full ? null : <ChromeButton label="Show inspector" icon={<PanelRightIcon />} onClick={showPanel} />}
     </span>
   );
 });

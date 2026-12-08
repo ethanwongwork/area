@@ -9,10 +9,10 @@
  * changed. A hover renders nothing: the plate is CSS, and a cut name's full text is set on the row as it is pointed at.
  */
 import { Fragment, memo, useEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Button, ContextMenu, Count, MenuItem, MenuSeparator, MenuSub, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
-import { MoveIcon, OpenIcon } from "@area/icons";
+import { Button, ContextMenu, MenuItem, MenuSeparator, MenuSub, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
+import { MoreHorizontalIcon, MoveIcon, OpenIcon } from "@area/icons";
 import { KIND } from "../element-kinds.ts";
-import { ROOT, allIn, element, folder, isElement, locationOf, nameOf, parentOf, pathOf, topFolders } from "./catalog.ts";
+import { ROOT, element, folder, isElement, locationOf, nameOf, parentOf, pathOf, topFolders } from "./catalog.ts";
 import { iconOfId } from "./kind-icons.tsx";
 import { wantsNewTab } from "./route.ts";
 import { go, moveTo, selectLocation, setElementView, setExpanded, useCatalogVersion, useLibrary, type LibraryState } from "./store.ts";
@@ -49,13 +49,25 @@ function variantRows(id: string, icon: ReactNode): TreeViewNode[] | undefined {
   return rows.length ? rows : undefined;
 }
 
+/**
+ * A row's menu button (owner, 2026-12-07: "add some controls on the right side of the layer tree rows, like a 3 dot
+ * menu"): one shared element for every row, as the icons are. It opens the row's own context menu under itself, so a
+ * tree of thousands of rows holds one menu, not one each.
+ */
+function openRowMenu(event: MouseEvent<HTMLElement>) {
+  const box = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.closest('[role="treeitem"]')?.dispatchEvent(new globalThis.MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: box.left, clientY: box.bottom }));
+}
+const ROW_MENU = <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<MoreHorizontalIcon />} aria-label="Row actions" aria-haspopup="menu" tabIndex={-1} onClick={openRowMenu} />;
+
 function treeOf(id: string): TreeViewNode {
   const entry = folder(id)!;
   return {
-    id, label: entry.name, icon: iconOfId(id), trailing: <Count size="sm" count={allIn(id).length} max={9999} />,
+    // No counts (owner, 2026-12-07: "no need to show the counts for the layers panel"): a row is its icon and its name.
+    id, label: entry.name, icon: iconOfId(id), actions: ROW_MENU,
     children: [
       ...entry.folders.map(treeOf),
-      ...entry.elements.map(child => { const icon = iconOfId(child); return { id: child, label: nameOf(child), icon, children: variantRows(child, icon) }; }),
+      ...entry.elements.map(child => { const icon = iconOfId(child); return { id: child, label: nameOf(child), icon, actions: ROW_MENU, children: variantRows(child, icon) }; }),
     ],
   };
 }

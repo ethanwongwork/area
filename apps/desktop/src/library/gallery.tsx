@@ -27,7 +27,7 @@ import { feedScale } from "../app-scale.ts";
 import { drawItem, ElementFigure, fillOf, setOf, shapeOf, type DrawContext, type SetTile, type ElementItem, type Picture } from "../element-kit.tsx";
 import { KIND, SOURCES } from "../element-kinds.ts";
 import { FileReader, FileRows } from "../library-parts.tsx";
-import { allIn, element, folder, isFolder, isWithin, locationOf, nameOf } from "./catalog.ts";
+import { FEED, allIn, element, folder, isFolder, isWithin, locationOf, nameOf } from "./catalog.ts";
 import { DISCOVER_ROOT } from "./catalog-discover.ts";
 import { useDraw } from "./draw.tsx";
 import { openElementFrom, takeLeaving } from "./element-view.tsx";
@@ -43,11 +43,11 @@ import { CopyFolderButton, CopyForChatButton, ElementActions, FolderActions, Fol
 
 /** A column's least width a size: Medium holds the references' 300 square frame (four across a 1280 Canvas), Small and
  *  Large a step either side; Extra small is the 48 tile. */
-const COLUMN_MIN: Record<FolderSize, number> = { xs: 48, s: 220, m: 280, l: 360 }; /* pick: the 2026-12-05 references' 300 frame at Medium */
+const COLUMN_MIN: Record<FolderSize, number> = { xs: 48, s: 220, m: 260, l: 360 }; /* pick: the 2026-12-05 references' 300 frame at Medium */
 /** Explorer's small containers (owner's reference: 120 wide). */
 const EXPLORER_MIN: Record<FolderSize, number> = { xs: 48, s: 104, m: 120, l: 160 }; /* spec: the reference's 120 at Medium */
 /** The frames' gap (PRODUCT_UI: cards 12 apart). */
-const GAP = 12; /* mirrors library-gallery.css */
+const GAP = 16; /* mirrors library-gallery.css */
 /** Flow balances its columns by height; a caption's height relative to a card, for that only (the boxes are CSS). */
 const CAPTION = 32;
 /** A folder's collage where things take their own shape (Waterfall): one large square and a column of two beside it. */
@@ -310,7 +310,7 @@ function Framed({ item, onOpen, view, small = false }: { item: ElementItem; onOp
   return (
     <DesignCard {...CARD_SCOPE} className={`lib-framed${small ? " lib-framed--small" : ""}`} look="frame" ground={view.container} room={small || view.room}
       caption={small ? "stack" : "head"} reveal={view.controls === "hover"} kind={room.kind} color={room.color} fill={room.fill} focus={room.focus}
-      name={item.name} detail={room.value ?? out.detail ?? null} actions={statusOfId(item.id)} designProps={PICTURE}
+      name={item.name} detail={null} actions={statusOfId(item.id)} designProps={PICTURE}
       interactive role="button" tabIndex={0} aria-label={item.name} style={style}
       data-area-theme={dark === null ? undefined : dark ? "dark" : "light"}
       onClick={event => { if (!inControl(event.target)) onOpen(); }}
@@ -579,7 +579,7 @@ const FolderCard = memo(function FolderCard({ id, look, place }: { id: string; l
       onClickCapture={newTabFirst} onAuxClick={newTabFirst}>
       <InView className="lib-card__hit">
         <DesignCard {...CARD_SCOPE} className={`lib-framed${small ? " lib-framed--small" : ""}`} look="frame" ground={view.container} room={small || view.room}
-          caption={small ? "stack" : "head"} reveal={view.controls === "hover"} fill name={entry.name} detail={count(total)} actions={statusOfId(id)}
+          caption={small ? "stack" : "head"} reveal={view.controls === "hover"} fill name={entry.name} detail={null} actions={statusOfId(id)}
           controlsEnd={<><CopyFolderButton id={id} /><FolderMore id={id} preview={collage} /></>} style={style}
           interactive role="button" tabIndex={0} aria-label={`${entry.name}, ${count(total)}`} onClick={event => { if (!inControl(event.target)) open(); }} onKeyDown={event => { if (event.target === event.currentTarget) pressKeys(open)(event); }}>
           {body}
@@ -588,7 +588,8 @@ const FolderCard = memo(function FolderCard({ id, look, place }: { id: string; l
     </div>
   );
 });
-const count = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "element" : "elements"}`;
+/** A count is the number alone (owner, 2026-12-07: "i dont want it to say 188 elements, just 188"). */
+const count = (n: number) => n.toLocaleString("en-US");
 
 /** What a folder's cover shows: its pictures as a collage, else a set's tiles. */
 type Cover = { type: "collage"; images: Array<string | ElementItem> } | { type: "tiles"; tiles: SetTile[] } | { type: "member"; item: ElementItem };
@@ -831,7 +832,8 @@ export const LibraryGallery = memo(function LibraryGallery({ id }: { id: string 
   // Automatic (owner's container references, 2026-12-05): a view that holds only folders gives them the thumbnail cover's
   // frame (a room of 282 × 169 under the head); one with elements, the square frame (300 × 300).
   const foldersOnly = useMemo(() => { const at = folder(id); return Boolean(at && at.folders.length && !at.elements.length); }, [id, version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shape: Shape = chosen === "auto" ? (foldersOnly ? "cover" : "frame") : chosen;
+  // The feed (Home) is the owner's mock, 2026-12-07: every card the square frame, a folder's collage included.
+  const shape: Shape = chosen === "auto" ? (foldersOnly && id !== FEED ? "cover" : "frame") : chosen;
   const look = useMemo<Look>(() => ({ mode, show, folders: "collage", size, container, shape, controls }), [mode, show, size, container, shape, controls]);
   const [ref, measure] = useMeasure(size, mode);
   // A card opened by click or key unmounts with the folder it was in: focus would fall to the page's start. It lands on

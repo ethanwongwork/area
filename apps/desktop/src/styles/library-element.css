@@ -72,29 +72,45 @@
 .el-doc { box-sizing: border-box; inline-size: calc(var(--area-space-96) * 7.5); /* pick: 720, a reading column */ padding: var(--area-space-48); border-radius: var(--area-radius-10); background: var(--area-bg-page); box-shadow: 0 0 0 var(--area-stroke-width) var(--area-edge-cards), var(--area-shadow-2); color: var(--area-fg-default); }
 
 /*
- * The playground (owner, 2026-12-01: "the middle will just expand to be the editable/workable/playground frame, and below
- * will be the various data/information about that design item"): one large well in the frame look (Design card's
- * look="frame": no edge, the well tone, controls inside along its top and bottom), the element live in the middle. Its top
- * row is back, what it shows and the view's buttons; its foot is the page's bar (status, changes, Keep). It grows from
- * the card that opened it (morph.ts).
+ * The stage (owner's mock, 2026-12-07, measured at 1920 × 1080; docs/research/shell-polish-2026-12-07): the page's upper
+ * three fifths, the well's light grey edge to edge from the tabs' seam, no margin, corner or inset. Its toolbar lies over
+ * its top edge as a card's head does: a small control 5 from the top (its centre 18 down), the name 12 in, the controls
+ * ending 8 from the side. The element stands in the middle of the whole stage, under the toolbar. It grows from the card
+ * that opened it (morph.ts). It was a well with a toolbar row of its own (2026-12-01).
  */
 .el-play {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--area-space-8);
-  min-block-size: min(72dvh, 720px); /* pick: most of a 900 window under the header and tabs */
-  padding: var(--area-space-8);
-  border-radius: var(--area-radius-container);
-  background: var(--area-bg-well);
+  min-block-size: 0;
+  background: light-dark(#f8f8f8, var(--area-bg-well)); /* spec: the mock's stage, the cards' room */
 }
-.el-play__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--area-space-8); }
-.el-play__start, .el-play__end { display: flex; align-items: center; gap: var(--area-space-2); min-inline-size: 0; }
-.el-play__end { justify-content: flex-end; }
-.el-play__stage { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; min-block-size: 0; }
-/* In the well the stage draws no ground of its own: the playground is the ground. */
-.el-play .el-stage .studio-stage { background: transparent; box-shadow: none; border-color: transparent; }
-.el-play__foot { padding-inline: var(--area-space-4); }
-.el-detail > .el-play + * { margin-block-start: 0; }
+.el-play__top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--area-space-12);
+  box-sizing: border-box;
+  /* The header's own row: 40, the small control 7 from the top and the side (one inset all round), the name on the tab
+     labels' column under it. */
+  block-size: var(--_studio-head);
+  padding-inline: calc((var(--_studio-head) - var(--area-control-sm)) / 2);
+  /* The stage under the row's empty middle stays the stage's: only the words and the controls take the pointer. */
+  pointer-events: none;
+}
+.el-play__top > * { pointer-events: auto; }
+.el-play__start { display: flex; align-items: center; gap: var(--area-space-4); padding-inline-start: var(--_el-label); min-inline-size: 0; font-size: var(--area-ui-size); line-height: var(--area-control-sm); white-space: nowrap; }
+.el-play__name { overflow: hidden; color: var(--area-fg-default); text-overflow: ellipsis; }
+.el-play__kind { flex: none; color: var(--area-fg-muted); }
+.el-play__end { display: flex; flex: none; align-items: center; gap: var(--area-space-2); }
+.el-play__stage { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; min-block-size: 0; overflow: auto; }
+/* On the stage nothing draws a ground of its own: the stage is the ground. */
+.el-play .el-stage .studio-stage { margin-inline: auto; background: transparent; box-shadow: none; border-color: transparent; }
+.el-play .studio-stage__head { display: none; }
+.el-play__percent { font-variant-numeric: tabular-nums; }
 
 /* Under it: what it is, as a card on the page, then its sub-elements and files. */
 .el-info {
@@ -109,60 +125,37 @@
 .el-info__where { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
 .el-info__type { color: var(--area-fg-muted); font-family: var(--area-font-mono, ui-monospace, monospace); font-size: var(--area-text-sm-size, 12px); overflow-wrap: anywhere; }
 
-/* The Design view's change input: under the properties, the panel's own Composer. */
-.el-inspector-chat { padding: var(--area-space-8) var(--area-space-12); }
-/* The stage's own name row is the info card's title here, so the playground leaves it out. */
-.el-play .studio-stage__head { display: none; }
-/* The change input stays at the panel's foot while its properties scroll. */
-.el-inspector-chat { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: auto; background: var(--area-bg-surface); }
+/* The Design view's change input: under the properties, the panel's own Composer, at the panel's foot while its
+   properties scroll. */
+.el-inspector-chat { position: sticky; inset-block-end: 0; z-index: 1; margin-block-start: auto; padding: var(--area-space-8) var(--area-space-12); background: var(--area-bg-surface); }
 
 /*
- * The canvas (audit A5, 2026-12-05; owner, 2026-12-05: "full width+height with a small peek on the bottom with some
- * tabs"): opening an element is its playground, the whole Canvas edge to edge with no margin, corner or inset; the stage
- * centres in what the drawer's row leaves. The toolbar (back, Preview / In context / Code, width, zoom, stage, Full view)
- * is always shown: the canvas's tools are where it is tested. The drawer (element-view.tsx `Peek`) rests on the bottom
- * edge as one row: the tabs of what is known about it, then the page's bar; a tab opens it and the stage gives it the
- * room. Full view takes only the Sidebar and the Inspector away.
+ * The page: the stage over the panel, three parts to two (the mock's 620 over 416 in a 1036 Canvas), filling the Canvas
+ * with no margin. Full view takes only the Sidebar and the Inspector away (library-lab.tsx).
+ *
+ * The panel (element-view.tsx `Peek`): white, always open. Its tabs are plates on a row the tab bar's height (44 at type
+ * 13: the small control 9 from the top and the foot), 8 in, with one seam under the row; the page's bar (what changed,
+ * Keep, Add to system) sits at the row's end. Its body scrolls, 16 in.
  */
 .studio-canvas__body:has(> .el-detail) { padding: 0; overflow: hidden; }
-.el-detail { display: flex; flex-direction: column; gap: 0; block-size: 100%; }
-.el-detail .el-play { flex: 1 1 auto; min-block-size: 0; border-radius: 0; }
-.el-detail { --_peek-row: calc(var(--area-control-sm) + var(--area-space-8) * 2); /* pick: a small control and 8 above and below, as the Canvas header's row */ }
-/* The stage scrolls what is larger than it (a zoom past the room), inside the playground. */
-.el-detail .el-play__stage { overflow: auto; }
-/* A stage narrowed to a width (a preset or its edge) stands in the middle of the canvas. */
-.el-play .studio-stage { margin-inline: auto; }
-.el-play__zoom { display: inline-flex; align-items: center; }
-.el-play__percent { min-inline-size: calc(var(--area-control-sm) * 1.75); font-variant-numeric: tabular-nums; } /* pick: "100%" and "400%" keep one width */
-.el-peek {
-  position: relative;
-  flex: none;
-  display: grid;
-  background: var(--area-bg-surface);
-  box-shadow: 0 calc(var(--area-border-width) * -1) 0 var(--area-edge-cards);
-}
-/* The tabs fill the row's start; the bar and the chevron sit over its end, on the same line. */
-.el-peek { --_peek-end: calc(var(--area-space-96) * 5); /* pick: room at the row's end for the bar's widest actions */ }
-.el-peek__tabs { min-inline-size: 0; padding: var(--area-space-8) var(--_peek-end) 0 var(--area-space-12); }
-/* Closed, the row is the tabs alone (the chosen tab's empty panel is clipped away). */
-.el-peek:not([data-open]) .el-peek__tabs { box-sizing: border-box; block-size: var(--_peek-row); overflow: clip; }
-.el-peek__end {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+.el-detail { --_el-label: calc((var(--area-control-sm) - 1cap) / 2); /* a small plate's side inset (inset.css): the toolbar's name starts where the tabs' labels do */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); gap: 0; block-size: 100%; }
+.el-peek { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; background: var(--area-bg-page); border-block-start: var(--area-border-width) solid var(--area-border-decorative); }
+.el-peek__row {
   display: flex;
   align-items: center;
-  gap: var(--area-space-8);
-  block-size: var(--_peek-row);
-  padding-inline: var(--area-space-12) var(--area-space-8);
-}
-.el-peek__end > .el-bar { flex-wrap: nowrap; }
-.el-peek__body {
+  justify-content: space-between;
+  gap: var(--area-space-12);
   box-sizing: border-box;
-  block-size: min(45cqb, 45dvh); /* pick: under half the stage, so the design stays in view above it */
-  overflow: auto;
-  /* The panel takes the row's whole width back from the room kept for the bar. */
-  margin-inline-end: calc(var(--_peek-end) * -1 + var(--area-space-12));
-  padding: var(--area-space-16) var(--area-space-12) var(--area-space-24);
+  /* The header's row again: its plates 7 from the top, the foot and the sides, as the tabs over the stage. */
+  block-size: var(--_studio-head);
+  padding-inline: calc((var(--_studio-head) - var(--area-control-sm)) / 2);
+  box-shadow: inset 0 calc(var(--area-border-width) * -1) 0 var(--area-border-decorative);
 }
+/* The tabs keep their own height, centred in the row (they filled it and sat at its top: owner, 2026-12-07). */
+.el-peek__tabs { display: flex; flex: 0 1 auto; align-items: flex-start; /* Tabs keeps room under its list for a panel; the panel is the row below */ min-inline-size: 0; block-size: var(--area-control-sm); }
+.el-peek__end { display: flex; flex: none; align-items: center; gap: var(--area-space-8); }
+.el-peek__end > .el-bar { flex-wrap: nowrap; }
+.el-peek__body { box-sizing: border-box; min-block-size: 0; overflow: auto; padding: var(--area-space-16); }
+/* A tab's count is its label's own text, a step quieter, right after the name (owner, 2026-12-07). */
+.el-peek__count { color: var(--area-fg-muted); font: inherit; font-variant-numeric: tabular-nums; }
 .el-peek .el-info { padding: 0; box-shadow: none; }

@@ -13,8 +13,8 @@
  * Full view (`elementView.full`) leaves the stage alone in the Canvas. Each part reads only its own slices of the store.
  */
 import { Component, cloneElement, createElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { Badge, Button, Code as InlineCode, CodeBlock, Count, Menu, MenuItem, MenuLabel, Nav, NavItem, Segmented, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
-import { AddIcon, SubtractIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, CollapseIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, LinkIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
+import { Badge, Button, Code as InlineCode, CodeBlock, Count, Menu, MenuItem, MenuLabel, MenuSeparator, Nav, NavItem, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
+import { AddIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CollapseIcon, CopyIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, MoonIcon, MoreHorizontalIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
 import { MANIFESTS } from "@area/styles/manifest";
 // @ts-expect-error — the highlighter is authored in JavaScript.
 import { highlight } from "../content/highlight.mjs";
@@ -583,8 +583,7 @@ const ElementStage = memo(function ElementStage({ id, item, subs, flipped, scree
   return (
     <div id="library-element" className="el-play__stage">
       <div ref={holder} className="el-stage" data-area-theme={context.theme}>
-        {face === "code" ? <Code id={id} staged={staged} context={context} />
-          : face === "context" ? <InContext id={id} item={item} context={context} room={room} screen={screen} onIsolated={toIsolated} onNothing={onNothing} />
+        {face === "context" ? <InContext id={id} item={item} context={context} room={room} screen={screen} onIsolated={toIsolated} onNothing={onNothing} />
           : <Isolated staged={staged} label={staged.name} context={context} room={room} width={width} onWidth={onWidth} onScale={onScale} />}
       </div>
     </div>
@@ -661,7 +660,7 @@ const ElementBar = memo(function ElementBar({ id, item, subs, screen, onScreen }
   const shownId = useLibrary(s => s.elementView.shown);
   const context = useDraw();
   const status = statusOf(id);
-  // Someone else's work (Discover's): who made it, and Add to, never a status or Add to system.
+  // Someone else's work (Discover's): who made it, and Add to, never Add to system. The status is the toolbar's.
   const others = isWithin(id, DISCOVER_ROOT);
   const showing = findSub(subs, shownId);
   const showingTab = showing ? tabOfSub(subs, showing.id) : undefined;
@@ -670,11 +669,7 @@ const ElementBar = memo(function ElementBar({ id, item, subs, screen, onScreen }
   return (
     <div className="el-bar" role="toolbar" aria-label={`${item.name}: status and actions`} {...feedScale()}>
       <span className="el-bar__start">
-        {others ? <span className="el-bar__text">{element(id)?.by ? `By ${element(id)!.by}` : "Work by others"}</span> : (
-          <Badge variant="soft" size="sm" tone={status === "system" ? "success" : STATUS.progress.tone} icon={status === "system" ? STATUS.published.icon : STATUS.progress.icon}>
-            {status === "system" ? "In system" : "In progress"}
-          </Badge>
-        )}
+        {others ? <span className="el-bar__text">{element(id)?.by ? `By ${element(id)!.by}` : "Work by others"}</span> : null}
         {changes ? <span className="el-bar__text">{changedWords(item, changes, context)}</span>
           : showing && !showing.current ? <span className="el-bar__text">Showing {showing.name}</span> : null}
         {showing && !changes ? <Button size="sm" variant="ghost" tone="neutral" onClick={() => setElementView({ shown: null })}>Back to current</Button> : null}
@@ -713,72 +708,48 @@ function FilesBody({ id }: { id: string }) {
   );
 }
 
-/* --- Full view's drawer (owner, 2026-12-05: "full width+height with a small peek on the bottom with some tabs that show
-   the additional information") ------------------------------------------------------------------------------------- */
+/* --- The panel under the stage (owner's mock, 2026-12-07: a white panel under the stage, always open, its tabs on a
+   44 row with a seam under it; it was a drawer closed by default, 2026-12-05) ------------------------------------- */
 
-type PeekTab = "overview" | SubId | "files";
+type PeekTab = SubId | "docs" | "info" | "code";
 const isSubTab = (tab: PeekTab): tab is SubId => tab === "variants" || tab === "alternates" || tab === "versions";
-/** What may take Escape before the drawer does: something open over the page, or a field. */
-const TAKES_ESCAPE = '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 /**
- * Full view's foot: one row resting on the stage's bottom edge, the tabs of what is known about the element (Overview,
- * Variants, Alternates, Versions, Files) at its start and the page's bar (status, changes, Keep) at its end. A tab opens
- * the drawer under the stage, which gives it the room; the open tab, the chevron or Escape closes it. Everything the page shows under
- * the stage outside Full view is here, so stepping into Full view hides nothing.
+ * What is known about the element, under its stage: its variants, alternates and versions, its documents (the files kept
+ * with it), what it is and its properties, and its code. The page's bar (what changed, Keep, Add to system) sits at the
+ * tab row's end. Always open: the stage takes three parts of the page's height and this two.
  */
 const Peek = memo(function Peek({ id, item, subs, bar }: { id: string; item: ElementItem; subs: SubEntries; bar: ReactNode }) {
   const sub = useLibrary(s => s.elementView.sub);
   const shownId = useLibrary(s => s.elementView.shown);
-  const fileCount = useLibrary(s => filesOf(id, s).length);
   const context = useDraw();
-  const [tab, setTab] = useState<PeekTab>("overview");
-  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<PeekTab>(() => subs.variants.length ? "variants" : "info");
   const shownTab: PeekTab = isSubTab(tab) ? sub : tab;
-  // Tabs reports every click, the chosen tab's too: a new tab opens the drawer on it, the open tab again closes it, and
-  // a closed drawer's chosen tab opens it.
   const pick = (next: PeekTab) => {
-    if (next === shownTab) { setOpen(value => !value); return; }
     setTab(next);
-    setOpen(true);
     if (isSubTab(next)) setElementView({ sub: next, shown: null });
   };
-  // Escape closes an open drawer before it leaves Full view (library-lab.tsx reads defaultPrevented).
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if ((event.target instanceof Element && event.target.closest(TAKES_ESCAPE)) || document.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
-      event.preventDefault();
-      setOpen(false);
-    };
-    addEventListener("keydown", close, true);
-    return () => removeEventListener("keydown", close, true);
-  }, [open]);
+  // A count only where it says something (owner, 2026-12-07: counts are not needed everywhere): how many variants,
+  // alternates and versions there are, in the label's own text, right after the name.
   const items = useMemo(() => [
-    { value: "overview", label: "Overview" },
-    ...SUBS.map(entry => ({ value: entry.id, label: entry.name, trailing: <Count size="sm" count={subs[entry.id].length} max={999} /> })),
-    { value: "files", label: "Files", trailing: <Count size="sm" count={fileCount} max={999} /> },
-  ], [subs, fileCount]);
-  const body = !open ? null
-    : shownTab === "overview" ? <ElementInfo id={id} item={item} />
-    : shownTab === "files" ? <FilesBody id={id} />
+    ...SUBS.map(entry => ({ value: entry.id, label: subs[entry.id].length > 1 ? <>{entry.name} <span className="el-peek__count">{subs[entry.id].length}</span></> : entry.name })),
+    { value: "docs", label: "Docs" },
+    { value: "info", label: "Info" },
+    { value: "code", label: "Code" },
+  ], [subs]);
+  const body = shownTab === "info" ? <ElementInfo id={id} item={item} />
+    : shownTab === "docs" ? <FilesBody id={id} />
+    : shownTab === "code" ? <Code id={id} staged={item} context={context} />
     : <SubStrip item={item} subs={subs} tab={shownTab} onTab={onTab} shown={shownId} onShow={onShow} context={context} bar={false}
         actions={shownTab === "alternates" ? <Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={() => keepAsAlternate(id)}>New alternate</Button> : null} />;
   return (
-    <section className="el-peek" data-open={open ? "" : undefined} aria-label={`${item.name}: details`} {...feedScale()}>
-      <div className="el-peek__tabs">
-        <Tabs size="sm" aria-label={`${item.name}: details`} activationMode="manual" value={shownTab} onValueChange={next => pick(next as PeekTab)} items={items}>
-          {body ? <div className="el-peek__body">{body}</div> : null}
-        </Tabs>
+    <section className="el-peek" aria-label={`${item.name}: details`} {...feedScale()}>
+      {/* The row and the body are the app's own boxes, so the page lays them out without restyling Tabs. */}
+      <div className="el-peek__row">
+        <div className="el-peek__tabs"><Tabs size="sm" selection="plate" aria-label={`${item.name}: details`} value={shownTab} onValueChange={next => pick(next as PeekTab)} items={items} /></div>
+        <span className="el-peek__end">{bar}</span>
       </div>
-      <span className="el-peek__end">
-        {bar}
-        <Tooltip side="top" describes={false} trigger={
-          <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={open ? <ChevronDownIcon /> : <ChevronUpIcon />}
-            aria-label={open ? "Hide details" : "Show details"} aria-expanded={open} onClick={() => setOpen(value => !value)} />
-        }>{open ? "Hide details" : "Show details"}</Tooltip>
-      </span>
+      <div className="el-peek__body" role="region" aria-label={shownTab === "docs" ? "Docs" : shownTab === "info" ? "Info" : shownTab === "code" ? "Code" : SUBS.find(entry => entry.id === shownTab)?.name}>{body}</div>
     </section>
   );
 });
@@ -799,9 +770,9 @@ let openingFrom: DOMRect | null = null;
 /** A gallery card is opening its element: the playground will grow from this card's box. */
 export function openElementFrom(card: Element | null | undefined) { openingFrom = card ? card.getBoundingClientRect() : null; }
 
-const FACE_ITEMS = [{ value: "isolated", label: "Preview" }, { value: "context", label: "In context" }, { value: "code", label: "Code" }];
+const FACES: ReadonlyArray<{ value: "isolated" | "context"; label: string }> = [{ value: "isolated", label: "Preview" }, { value: "context", label: "In context" }];
 
-/** The canvas's width presets (audit A8, 2026-12-05): the Canvas's own width, then a desktop, a tablet and a phone. */
+/** The stage's width presets (audit A8, 2026-12-05): the Canvas's own width, then a desktop, a tablet and a phone. */
 const WIDTHS: ReadonlyArray<{ value: number | null; label: string }> = [
   { value: null, label: "Fill" }, { value: 1280, label: "Desktop 1280" }, { value: 768, label: "Tablet 768" }, { value: 390, label: "Phone 390" },
 ]; /* pick: examples.tsx's phone 390; common tablet and desktop breakpoints */
@@ -826,55 +797,72 @@ export function backToFolder(id: string) {
 }
 
 /**
- * The canvas's toolbar (audit A7, A8, E3, 2026-12-05: one toolbar on the canvas it changes, with what the View menu held):
- * back to the folder; what the stage shows (Preview, In context, Code); then the stage's width, its zoom (− the percent
- * shown +, the percent a menu of Fit and steps), its own light or dark, Full view and Copy link.
+ * The stage's toolbar, over its top edge (owner's mock, 2026-12-07, measured: a card's head made the page's): what the
+ * element is at its start, its name, its kind and its status; at its end what the stage shows (Preview or In context),
+ * its zoom, Full view, the stage's own light or dark, Copy link and More (back to its folder, the stage's width). Code is
+ * the panel's tab. It was a row of its own with back, a segmented control, a width menu and − % + (2026-12-05).
  */
-const PlayTop = memo(function PlayTop({ id, scale, width, onWidth, flipped, onFlip }: {
-  id: string; scale: number; width: number | null; onWidth: (width: number | null) => void; flipped: boolean; onFlip: () => void;
+const PlayTop = memo(function PlayTop({ id, item, scale, width, onWidth, flipped, onFlip }: {
+  id: string; item: ElementItem; scale: number; width: number | null; onWidth: (width: number | null) => void; flipped: boolean; onFlip: () => void;
 }) {
+  useLibrary(s => s.catalogVersion);
   const face = useLibrary(s => s.elementView.face);
   const full = useLibrary(s => s.elementView.full);
   const fit = useLibrary(s => s.elementView.fit);
   const zoom = useLibrary(s => s.elementView.zoom);
   const context = useDraw();
   const up = parentOf(id);
+  const kind = KIND.get(element(id)?.kind ?? "")?.name;
+  const status = statusOf(id);
+  const others = isWithin(id, DISCOVER_ROOT);
   const otherTheme = themeOf(context, !flipped) === "dark" ? "dark" : "light";
   const shown = fit ? scale : zoom;
   const percent = `${Math.round(shown * 100)}%`;
   const out = () => setElementView({ zoom: [...STEPS].reverse().find(step => step < shown - 0.001) ?? STEPS[0]! });
   const into = () => setElementView({ zoom: STEPS.find(step => step > shown + 0.001) ?? STEPS.at(-1)! });
-  const widthLabel = WIDTHS.find(entry => entry.value === width)?.label ?? `${width}`;
+  const inContext = face === "context";
   const tip = (label: string, button: ReactElement) => <Tooltip side="bottom" describes={false} trigger={button}>{label}</Tooltip>;
   return (
-    <div className="el-play__top" role="toolbar" aria-label="Canvas">
+    <div className="el-play__top" role="toolbar" aria-label="Stage">
       <span className="el-play__start">
-        {up ? tip(`Back to ${nameOf(up)}`, <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<ArrowLeftIcon />} aria-label={`Back to ${nameOf(up)}`} onClick={() => backToFolder(id)} />) : null}
+        <span className="el-play__name">{item.name}</span>
+        {/* No kind beside the name (owner, 2026-12-07: nothing in the slot next to a title unless it is needed); Info has it. */}
+        {others ? null : (
+          <Badge variant="soft" size="sm" tone={status === "system" ? "success" : STATUS.progress.tone}>{status === "system" ? "In system" : "In progress"}</Badge>
+        )}
       </span>
-      <Segmented size="sm" aria-label="Show" value={face} onValueChange={next => setElementView({ face: next as typeof face })} items={FACE_ITEMS} />
       <span className="el-play__end">
-        {face === "isolated" ? <>
-          <Menu aria-label="Stage width" align="end" tooltip="Stage width"
-            trigger={<Button size="sm" variant="ghost" tone="neutral" trailingIcon={<ChevronDownIcon />} aria-label={`Stage width: ${widthLabel}`}>{width === null ? "Fill" : `${width}`}</Button>}>
-            {WIDTHS.map(entry => <MenuItem key={entry.label} radio checked={entry.value === width} onClick={() => onWidth(entry.value)}>{entry.label}</MenuItem>)}
-            {width !== null && !WIDTHS.some(entry => entry.value === width) ? <MenuItem radio checked>{`${width}`}</MenuItem> : null}
+        <Menu aria-label="Show" align="end"
+          trigger={<Button size="sm" variant="ghost" tone="neutral" trailingIcon={<ChevronDownIcon />} aria-label={`Show: ${inContext ? "In context" : "Preview"}`}>{inContext ? "In context" : "Preview"}</Button>}>
+          {FACES.map(entry => <MenuItem key={entry.value} radio checked={inContext === (entry.value === "context")} onClick={() => setElementView({ face: entry.value })}>{entry.label}</MenuItem>)}
+        </Menu>
+        {inContext ? null : (
+          <Menu aria-label="Zoom" align="end"
+            trigger={<Button size="sm" variant="ghost" tone="neutral" className="el-play__percent" trailingIcon={<ChevronDownIcon />} aria-label={`Zoom: ${fit ? "Fit, " : ""}${percent}`}>{percent}</Button>}>
+            <MenuItem shortcut="+" disabled={shown >= STEPS.at(-1)! - 0.001} onClick={into}>Zoom in</MenuItem>
+            <MenuItem shortcut="−" disabled={shown <= STEPS[0]! + 0.001} onClick={out}>Zoom out</MenuItem>
+            <MenuSeparator />
+            <MenuItem radio checked={fit} shortcut="⇧1" onClick={() => setElementView({ fit: true })}>Fit</MenuItem>
+            {ZOOM_MENU.map(step => <MenuItem key={step} radio checked={!fit && zoom === step} shortcut={step === 1 ? "⇧0" : undefined} onClick={() => setElementView({ zoom: step, fit: false })}>{`${step * 100}%`}</MenuItem>)}
           </Menu>
-          <span className="el-play__zoom" role="group" aria-label="Zoom">
-            {tip("Zoom out", <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<SubtractIcon />} aria-label="Zoom out" aria-keyshortcuts="-" disabled={shown <= STEPS[0]! + 0.001} onClick={out} />)}
-            <Menu aria-label="Zoom" align="end" trigger={<Button size="sm" variant="ghost" tone="neutral" className="el-play__percent" aria-label={`Zoom: ${fit ? "Fit, " : ""}${percent}`}>{percent}</Button>}>
-              <MenuItem radio checked={fit} shortcut="⇧1" onClick={() => setElementView({ fit: true })}>Fit</MenuItem>
-              {ZOOM_MENU.map(step => <MenuItem key={step} radio checked={!fit && zoom === step} shortcut={step === 1 ? "⇧0" : undefined} onClick={() => setElementView({ zoom: step, fit: false })}>{`${step * 100}%`}</MenuItem>)}
-            </Menu>
-            {tip("Zoom in", <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<AddIcon />} aria-label="Zoom in" aria-keyshortcuts="+" disabled={shown >= STEPS.at(-1)! - 0.001} onClick={into} />)}
-          </span>
-        </> : null}
-        {face !== "code" ? tip(otherTheme === "dark" ? "Dark stage" : "Light stage",
-          <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={otherTheme === "dark" ? <MoonIcon /> : <SunIcon />}
-            aria-label={otherTheme === "dark" ? "Dark stage" : "Light stage"} aria-pressed={flipped} onClick={onFlip} />) : null}
+        )}
         {tip(full ? "Exit full view" : "Full view",
           <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={full ? <CollapseIcon /> : <ExpandIcon />} aria-label={full ? "Exit full view" : "Full view"}
             aria-keyshortcuts={full ? "Escape" : undefined} aria-pressed={full} onClick={() => setElementView({ full: !full })} />)}
+        {tip(otherTheme === "dark" ? "Dark stage" : "Light stage",
+          <Button size="sm" variant="ghost" tone="neutral" iconOnly icon={otherTheme === "dark" ? <MoonIcon /> : <SunIcon />}
+            aria-label={otherTheme === "dark" ? "Dark stage" : "Light stage"} aria-pressed={flipped} onClick={onFlip} />)}
         <CopyLink id={id} />
+        <Menu aria-label="More" align="end" tooltip="More"
+          trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<MoreHorizontalIcon />} aria-label="More" />}>
+          {up ? <MenuItem icon={<ArrowLeftIcon />} onClick={() => backToFolder(id)}>{`Back to ${nameOf(up)}`}</MenuItem> : null}
+          {inContext ? null : <>
+            {up ? <MenuSeparator /> : null}
+            <MenuLabel>Stage width</MenuLabel>
+            {WIDTHS.map(entry => <MenuItem key={entry.label} radio checked={entry.value === width} onClick={() => onWidth(entry.value)}>{entry.label}</MenuItem>)}
+            {width !== null && !WIDTHS.some(entry => entry.value === width) ? <MenuItem radio checked>{`${width}`}</MenuItem> : null}
+          </>}
+        </Menu>
       </span>
     </div>
   );
@@ -886,7 +874,7 @@ function CopyLink({ id }: { id: string }) {
     const link = `${location.origin}${location.pathname}#labs/library/${encodeURIComponent(id)}`;
     navigator.clipboard?.writeText(link).then(() => toaster.show({ message: "Link copied.", duration: 3000 }), () => toaster.show({ message: "Couldn't copy the link. Copy it from the address bar.", duration: 5000 }));
   };
-  return <Tooltip side="bottom" describes={false} trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<LinkIcon />} aria-label="Copy link" onClick={copy} />}>Copy link</Tooltip>;
+  return <Tooltip side="bottom" describes={false} trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<CopyIcon />} aria-label="Copy link" onClick={copy} />}>Copy link</Tooltip>;
 }
 
 /** One row of the properties table: its key, what it takes, its default and what it does. */
@@ -988,7 +976,7 @@ function ElementPage({ id, live }: { id: string; live: ElementItem }) {
   return (
     <div ref={page} className="studio-sections studio-feed el-detail" data-full={full ? "" : undefined} tabIndex={-1} aria-label={item.name}>
       <section ref={play} className="el-play" data-area-ground="well" aria-label={`${item.name} playground`}>
-        <PlayTop id={id} scale={scale} width={width} onWidth={setWidth} flipped={flipped} onFlip={flip} />
+        <PlayTop id={id} item={item} scale={scale} width={width} onWidth={setWidth} flipped={flipped} onFlip={flip} />
         <ElementStage id={id} item={item} subs={subs} flipped={flipped} screen={screen} onNothing={next} width={width} onWidth={setWidth} onScale={setScale} />
       </section>
       <Peek id={id} item={item} subs={subs} bar={bar} />

@@ -8,16 +8,20 @@
  */
 import { useEffect } from "react";
 import { useStudio } from "../studio.tsx";
-import { ROOT, isElement, isFolder, nameOf, nameOfLocation, pathOf } from "./catalog.ts";
+import { FEED, ROOT, isElement, isFolder, nameOf, nameOfLocation, pathOf } from "./catalog.ts";
 import type { Location } from "./model.ts";
 import { back, forward, getLibrary, go, sameLocation, setTabOpener, selectCanBack, selectCanForward, selectLocation, useLibrary, useLocation } from "./store.ts";
 
 /** A location as the hash's item: "home", "discover" or the id. */
+/** The folder of the owner's boards (catalog.ts), the app's References place. */
+const REFERENCES = "references";
 export const itemOfLocation = (at: Location): string => at.place === "home" || at.place === "discover" ? at.place : at.id;
 /** The location a hash item names, or null when it names nothing the Library has. */
 export function locationOfItem(item: string | undefined): Location | null {
   if (!item) return null;
-  if (item === "home" || item === "discover") return { place: item };
+  // Home is the feed (owner's mock, 2026-12-07: Home is one gallery); the Library's own Home page went.
+  if (item === "home") return { place: "folder", id: FEED };
+  if (item === "discover") return { place: item };
   if (isFolder(item)) return { place: "folder", id: item };
   if (isElement(item)) return { place: "element", id: item };
   return null;
@@ -42,7 +46,12 @@ export const hashOfLocation = (at: Location): string => `#labs/library/${encodeU
 /** Keeps the app's place and the Library's current tab in step, and hands the app's Back and Forward to the Library. */
 export function useLibraryRoute() {
   const { place, navigate, setPageHistory } = useStudio();
-  const item = place.page === "library" ? place.item : undefined;
+  // The app's Home is the Library's feed (owner's mock, 2026-12-07): its cards open in the Library's tab.
+  const home = place.page === "home";
+  // References is the Library's folder of the owner's boards (2026-12-07: one gallery for every page; its own page drew
+  // 36,920 elements and held the window for seconds).
+  const references = place.page === "references";
+  const item = place.page === "library" ? place.item : home ? FEED : references ? REFERENCES : undefined;
   const at = useLocation();
   const canBack = useLibrary(selectCanBack), canForward = useLibrary(selectCanForward);
 
@@ -55,8 +64,11 @@ export function useLibraryRoute() {
   // The Library → the app's place, in place of its current step.
   useEffect(() => {
     const now = itemOfLocation(selectLocation(getLibrary()));
-    if (now !== item) navigate({ page: "library", item: now }, { replace: true });
-  }, [at, item, navigate]);
+    if (now === item) return;
+    if (now === FEED || now === "home") navigate({ page: "home" });
+    else if (now === REFERENCES) navigate({ page: "references" });
+    else navigate({ page: "library", item: now }, { replace: !(home || references) });
+  }, [at, item, home, references, navigate]);
   // A new tab is the app's (the Library is in the app's shell): ⌘-click, a middle click, Open in new tab.
   useEffect(() => {
     setTabOpener(at => navigate({ page: "library", item: itemOfLocation(at) }, { newTab: true }));
