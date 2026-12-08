@@ -1398,6 +1398,10 @@ def normalize(font):
     import ends as ENDS
     for n_ in ENDS.regular(font):
         print("ends:", n_)
+    # 0.93 (T1, T1b): the named terminals redrawn in their regions (ends.named_terminals, T10), then every ball's join
+    # to its stroke at one curvature ramp, the pinch beside it eased (ends.ball_joins, T8)
+    for n_ in ENDS.regular_pass(font):
+        print("ends:", n_)
     print("symbols: section", SYMBOLS.section_regular(font))
     print("at: after economy", AT.regular(font))
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)

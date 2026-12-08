@@ -628,13 +628,25 @@ SEC_XT, SEC_XTI = 0.486, 0.53         # the arch's outer and inner top extremes 
 SEC_BALL_X, SEC_BALL_DROP = 0.944, 0.512   # the ball's outer side across the width ($ 0.944); its inner side under
                                            # the arch's inner edge, of the ball (0.512: at the Regular the lowest point
                                            # 0.34 of the way from the top to the middle, as drawn)
-SEC_CROTCH_DIR = 125.0                # the crotch's direction off the counter's upper-left end (degrees)
+SEC_CROTCH_DIR = 85.0                 # the crotch's direction off the counter's upper-left end (degrees; 0.91: 125)
 SEC_YR_UP = 0.25                      # the far side's outer extreme: share of the way from the counter's right extreme
                                       # up to the spine's middle
 SEC_SPINE_TILT = 25.0                 # the spine's direction at its middle (an inflection), degrees under level
 SEC_T_ARCH, SEC_T_SPINE = (0.47, 0.70), 0.60
 SEC_OUTER, SEC_INNER = 0.57, 0.60
 SEC_LIB = "area.section"
+# 0.93 (S1, G8): the § lighter and its junctions without the swell. A1 (build/r093/A1/section.json): the thickest
+# place 1.41 of S's at the Regular (references 0.89 to 0.99), the thins 1.08 of S's (0.77 to 0.93), the stroke swelling
+# to 1.6 of the spine where the spine meets each loop: the upper S's left side turned into its spine outside a 0.30
+# stem notch, the crotch beside the counter's end. Now: the strokes thinner by master (the round stroke SEC_THICK of
+# o's side, the necks and the arch SEC_THIN of o's top; the counter still on o's side, so its size is 0.91's); the
+# crotch along SEC_CROTCH_DIR 85 (was 125) from the counter's end, up into the turn, so the outer side turns in as the
+# inner does (the junction's widest circle 131 > 87 at the Regular); the upper white's inner turn no tighter than
+# SEC_PINCH of the ball (`SecChain.kcap`; A1 2.08 / 4.73 at 400 / 800); the spine's inflection handles on one line
+# (`_one_line`; they stood 1.04 degrees off). The ball, box, counter and the other shares are 0.91's.
+SEC_THICK = {58: 0.86, 82: 0.83, 146: 0.80}
+SEC_THIN = {58: 0.85, 82: 0.82, 146: 0.70}
+SEC_PINCH = 1.4
 
 
 def _sec_rot(p, c):
@@ -688,6 +700,11 @@ class SecChain(A.Chain):
                 ak = [abs(k) for k in ks]
                 dip = max(min(max(ak[:m + 1]), max(ak[m:])) - ak[m] for m in range(13)) / top_
                 out.append(20 * max(0.0, dip - 0.03))
+            for n, kc in getattr(self, "kcap", {}).items():
+                # 0.93 (S1): no turn round this node tighter than kc (the § upper white's inner turn: the pinch)
+                for i in (n - 1, n):
+                    km = max(abs(A.curvature(S[i], t / 24)) for t in range(25))
+                    out.append(60 * max(0.0, km / kc - 1))
             rng = list(range(1, len(self.nodes) - 1)) + ([len(self.nodes) - 1] if self.closed else [])
             for n in rng:
                 if not self.smooth[n % len(self.smooth)]:
@@ -710,7 +727,7 @@ class SecChain(A.Chain):
         return self.cost
 
 
-def _section1(r, h, d, W, neck_w):
+def _section1(r, h, d, W, neck_w, r_cnt=None):
     """One § at round stroke r, hairline h, ball d, ink width W, the crotch placed for a neck of neck_w: (outer
     segments, counter segments, info); the ink's left edge at x 0."""
     import numpy as np
@@ -722,7 +739,7 @@ def _section1(r, h, d, W, neck_w):
     # the counter gives way as the spines grow (towards the Bold); towards the Light it keeps the Regular's shape and
     # the spines come in (the bowls open). As it narrows its long sides take an ellipse's curvature (a superellipse
     # over 2 has none at its minor axis's ends: the Bold's narrow counter met 1.27 there)
-    a, b = SEC_CNT_LEN * W / 2, min(SEC_SPINE_OUT * W - r, SEC_CNT_MINOR * W / 2)
+    a, b = SEC_CNT_LEN * W / 2, min(SEC_SPINE_OUT * W - (r if r_cnt is None else r_cnt), SEC_CNT_MINOR * W / 2)
     p_ = 2 + (SEC_CNT_P - 2) * min(1.0, b / (SEC_CNT_MINOR * W / 2))
     th = math.radians(-SEC_TILT)
     u, v = (math.cos(th), math.sin(th)), (-math.sin(th), math.cos(th))
@@ -808,6 +825,8 @@ def _section1(r, h, d, W, neck_w):
                (DOL.BALL_APEX, DOL.BALL_SIDE), (SEC_INNER, SEC_INNER), (ta[0], ta[1]), (SEC_T_SPINE, SEC_T_SPINE),
                (SEC_T_SPINE, SEC_T_SPINE), (0.55, 0.55)]
     ch = SecChain(nodes, [False] + [True] * 9 + [False], targets, flips=(8,))
+    ch.kcap = {7: SEC_PINCH * 2 / d}                         # 0.93 (S1): the inner turn no tighter than SEC_PINCH of the
+                                                            # ball's (0.91: 2.08 at the Regular, 4.73 at the Bold)
     ch.free = {6: 0.10 * W}                                 # the arch's inner top may slide level (the ball and the
                                                             # left side's inner edge move it with the master's strokes)
     cost = ch.solve()
@@ -826,14 +845,30 @@ def _true_neck(outer, counter):
     return float(np.hypot(Cn[:, None, 0] - O[None, :, 0], Cn[:, None, 1] - O[None, :, 1]).min())
 
 
+def sec_law(v, r):
+    """A share given per master (keyed by the master's round stroke, o's side: 58 / 82 / 146), on the logarithm."""
+    if not isinstance(v, dict):
+        return v
+    ks = sorted(float(k) for k in v)
+    vv = {float(k): x for k, x in v.items()}
+    s = min(max(r, ks[0]), ks[-1])
+    for a, b in zip(ks, ks[1:]):
+        if a <= s <= b:
+            t = math.log(s / a) / math.log(b / a)
+            return vv[a] + (vv[b] - vv[a]) * t
+    return vv[ks[-1]]
+
+
 def section_construct(r, h, d, W):
     """The § at round stroke r, hairline h, ball d, ink width W: UFO point contours [outer, counter] and info. The
     crotch is placed so the true neck (counter to outline) is the hairline (secant steps)."""
     import loops as LP
     import curvecheck as K
+    r_cnt = r                                   # 0.93 (S1): the counter on the master's round stroke, as 0.91's
+    r, h = sec_law(SEC_THICK, r_cnt) * r, sec_law(SEC_THIN, r_cnt) * h     # the strokes lighter (SEC_THICK, SEC_THIN)
     nw = h
     for _ in range(4):
-        outer, counter, info = _section1(r, h, d, W, nw)
+        outer, counter, info = _section1(r, h, d, W, nw, r_cnt)
         got = _true_neck(outer, counter)
         if abs(got - h) < 0.3:
             break
@@ -854,7 +889,52 @@ def section_construct(r, h, d, W):
         A._round_handles(L_)
         ev[k_] = [tuple(q) for q in L_]
     b1, w1 = K.report("section", ev, yr)[:2]
-    return (ev if (len(b1), w1) < (len(b0), w0) else cs), info
+    out = ev if (len(b1), w1) < (len(b0), w0) else cs
+    # 0.93 (S1): whole units, then every smooth node between two curves with its two handles on one line (A1: the
+    # spine's inflection nodes 1.04 degrees off at (170, 147), (371, 434)); kept where curvecheck holds
+    rd = [[(round(q[0]), round(q[1]), q[2], q[3]) for q in P_] for P_ in out]
+    ln = [_one_line(P_) for P_ in rd]
+    bL, wL = K.report("section", ln, yr)[:2]
+    bR, wR = K.report("section", rd, yr)[:2]
+    return (ln if (len(bL), wL) <= (len(bR), wR) else rd), info
+
+
+def _one_line(P, worst=0.3):
+    """0.93 (S1): at each smooth node between two curves whose handles stand more than `worst` degrees off one line,
+    the shorter handle on the whole-unit point within 3 units of its place nearest the longer handle's line (then
+    nearest its own length)."""
+    P = [list(q) for q in P]
+    n = len(P)
+    for i, q in enumerate(P):
+        if not (q[2] and q[3]):
+            continue
+        a, b = P[i - 1], P[(i + 1) % n]
+        if a[2] is not None or b[2] is not None:
+            continue
+        ua, ub = (a[0] - q[0], a[1] - q[1]), (b[0] - q[0], b[1] - q[1])
+        la, lb = math.hypot(*ua), math.hypot(*ub)
+        if la < 1 or lb < 1:
+            continue
+        ang = math.degrees(math.acos(max(-1, min(1, -(ua[0] * ub[0] + ua[1] * ub[1]) / (la * lb)))))
+        if ang <= worst:
+            continue
+        lng, sh, L = (ua, b, lb) if la >= lb else (ub, a, la)
+        d = (-lng[0] / max(la, lb), -lng[1] / max(la, lb))
+        best = None
+        for dx in range(-3, 4):
+            for dy in range(-3, 4):
+                c = (round(sh[0]) + dx, round(sh[1]) + dy)
+                v = (c[0] - q[0], c[1] - q[1])
+                lv = math.hypot(*v)
+                if lv < 1 or v[0] * d[0] + v[1] * d[1] <= 0:
+                    continue
+                off = abs(math.degrees(math.asin(max(-1, min(1, (v[0] * d[1] - v[1] * d[0]) / lv)))))
+                key = (off, abs(lv - L))
+                if best is None or key < best[0]:
+                    best = (key, c)
+        if best and best[0][0] < ang:
+            sh[0], sh[1] = best[1]
+    return [tuple(q) for q in P]
 
 
 def section_readings(font):
