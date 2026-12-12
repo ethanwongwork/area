@@ -267,3 +267,14 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
   - The references' copy (Title, Metadata, Badge, Button) is Figma's placeholder: the Library shows each element's own
     name, fact and status (In system, success; In progress, info), and a dropdown only where the kind has a choice.
 
+
+## Rule pass, 2026-12-12
+
+The boxed frames (2026-12-05) failed six system rules; each is fixed with no change at the defaults.
+
+- The reveal's hover half sits under `@media (hover: hover)`; `:focus-within` stays outside it.
+- The status badge's corner reads `--area-radius-small` (6 at the default Corner), so it follows the Corner setting.
+- The stack's words take `--area-text-xs-leading` (14 at the default type), so they follow the Type setting.
+- The header's least room between words and controls is `--area-ui-cluster` (8 at Default, 6 at Compact). The 8
+  between the head, the room and the words holds at every density, as the mat does.
+- The two literal colours and the 0.8 opacity now state their reasons on their lines.
