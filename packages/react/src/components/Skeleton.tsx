@@ -2,6 +2,7 @@ import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { forwardRef } from "react";
 import { skeletonVariants } from "../variants.ts";
+import { inertProp } from "./react-versions.ts";
 import { type LoadingDelay, useLoadingDelay } from "./loading-delay.ts";
 import type { Div } from "./shared.ts";
 export interface SkeletonProps extends Div {
@@ -33,7 +34,7 @@ export const Skeleton = /* @__PURE__ */ forwardRef<HTMLDivElement, SkeletonProps
   if (children !== undefined && children !== null && children !== false) {
     if (!loading) return <>{children}</>;
     return (
-      <div ref={ref} aria-hidden="true" inert className={skeletonVariants({ shape, static: still, wrap: true }, className)} {...waiting} {...rest}>
+      <div ref={ref} aria-hidden="true" {...inertProp()} className={skeletonVariants({ shape, static: still, wrap: true }, className)} {...waiting} {...rest}>
         {children}
       </div>
     );

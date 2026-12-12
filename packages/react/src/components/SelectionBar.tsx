@@ -6,7 +6,8 @@
 // announcer, including zero). When the selection clears, or an action that held focus goes away, focus goes back to
 // where it was before it entered the bar (or to `onFocusReturn`), never to the page's top. Leaving the bar, or moving
 // into a dialog an action opened, ends that: focus is the dialog's to return.
-import { forwardRef, useEffect, useLayoutEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { selectionBarVariants } from "../variants.ts";
 import { Button } from "./Button.tsx";

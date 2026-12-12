@@ -8,7 +8,8 @@
  * (`computePosition`) plus a hook that re-runs it while the overlay is open. The side it
  * returns drives the arrow and the motion's origin.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { RefObject } from "react";
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
@@ -172,6 +173,23 @@ export function watchOpenSource() {
   }, { capture: true });
 }
 watchOpenSource();
+
+/**
+ * Listens for a popover's `toggle` event. React 19 delivers `onToggle` from any element; React 18 only from
+ * `<details>`, so a popover's open and close would never reach it there (quality 2026-12-11, R2). The listener is
+ * native, and calls the latest handler.
+ */
+export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (event: ToggleEvent) => void) {
+  const latest = useRef(handler);
+  latest.current = handler;
+  useEffect(() => {
+    const element = node.current;
+    if (!element) return;
+    const listener = (event: Event) => latest.current(event as ToggleEvent);
+    element.addEventListener("toggle", listener);
+    return () => element.removeEventListener("toggle", listener);
+  }, [node]);
+}
 
 /**
  * Keeps a native popover in step with `open`, and reports light dismiss (outside press,

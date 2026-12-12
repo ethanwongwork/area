@@ -1,9 +1,14 @@
 /* ---------------------------------------------------------------------------
  * Geist Sans and Geist Mono.
  *
- * Self-hosted from jsDelivr rather than Google Fonts. The Google build is subset to
- * 288 glyphs with every stylistic set stripped -- including ss11, which is the one
- * vercel.com itself enables. The npm build carries all 975.
+ * Shipped in the package (audit S2, 2026-12-11): scripts/build.mjs copies the two
+ * variable woff2 files and their OFL licence from the `geist` npm package into
+ * dist/fonts/geist/, and the URLs below are relative to dist/area.css, so the
+ * stylesheet needs no third-party request and works offline and under a strict CSP
+ * (`font-src 'self'`). A bundler that follows url() (Vite, webpack, esbuild with a
+ * file loader) emits them with the CSS. The npm build, not Google Fonts': Google's
+ * is subset to 288 glyphs with every stylistic set stripped -- including ss11, which
+ * is the one vercel.com itself enables. The npm build carries all 975.
  *
  * The fallback face is metric-adjusted. Geist's own metrics are unitsPerEm 1000,
  * cap-height 710, x-height 530, giving a natural line-height of 1.30. Without the
@@ -16,7 +21,7 @@
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url("https://cdn.jsdelivr.net/npm/geist@1.7.2/dist/fonts/geist-sans/Geist-Variable.woff2")
+    src: url("./fonts/geist/Geist-Variable.woff2")
       format("woff2");
   }
 
@@ -25,7 +30,7 @@
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
-    src: url("https://cdn.jsdelivr.net/npm/geist@1.7.2/dist/fonts/geist-mono/GeistMono-Variable.woff2")
+    src: url("./fonts/geist/GeistMono-Variable.woff2")
       format("woff2");
   }
 

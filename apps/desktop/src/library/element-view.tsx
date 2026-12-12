@@ -37,6 +37,7 @@ import { DISCOVER_ROOT } from "./catalog-discover.ts";
 import { addedTo, FolderRows, useAddTo } from "./discover.tsx";
 import { useDraw } from "./draw.tsx";
 import { useAfterPaint } from "./shown.tsx";
+import { CodeBody, DocsBody, familyOfElement, InfoBody, LayersBody, shownVariant } from "./element-facts.tsx";
 import type { LibraryElement } from "./model.ts";
 import {
   alternatesOf, filesOf, go, itemOf, keep, keepAsAlternate, makeCurrent, moveTo, reset, setElementView, statusOf,
@@ -695,7 +696,7 @@ const ElementBar = memo(function ElementBar({ id, item, subs, screen, onScreen }
 
 /* --- Under the stage ---------------------------------------------------------------------------------------------- */
 
-const onTab = (sub: SubId) => setElementView({ sub, shown: null });
+const onTab = (sub: SubId) => setElementView({ sub });
 const onShow = (shown: string | null) => setElementView({ shown });
 
 /** Its files, then Add file: the drawer's Files. */
@@ -712,45 +713,52 @@ function FilesBody({ id }: { id: string }) {
 /* --- The panel under the stage (owner's mock, 2026-12-07: a white panel under the stage, always open, its tabs on a
    44 row with a seam under it; it was a drawer closed by default, 2026-12-05) ------------------------------------- */
 
-type PeekTab = SubId | "docs" | "info" | "code";
-const isSubTab = (tab: PeekTab): tab is SubId => tab === "variants" || tab === "alternates" || tab === "versions";
+type PeekTab = "layers" | "docs" | "variants" | "history" | "info" | "code";
+const PEEK_NAMES: Record<PeekTab, string> = { layers: "Layers", docs: "Docs", variants: "Variants", history: "History", info: "Info", code: "Code" };
 
 /**
- * What is known about the element, under its stage: its variants, alternates and versions, its documents (the files kept
- * with it), what it is and its properties, and its code. The page's bar (what changed, Keep, Add to system) sits at the
- * tab row's end. Always open: the stage takes three parts of the page's height and this two.
+ * What is known about the element, under its stage (owner's mock and note, 2026-12-08: Layers, Docs, Variants, History,
+ * Info, Code; "this should provide all the context as much as possible"): the shown variant among its siblings and the
+ * components nearest it; its documentation and files; its variants and alternates; its versions; what it is, its props,
+ * tokens and measurements; and its code (element-facts.tsx). The variant on the stage stays while the tabs change, so
+ * every tab reads about what is shown. The page's bar (what changed, Keep, Add to system) sits at the tab row's end.
+ * Always open: the stage takes three parts of the page's height and this two.
  */
 const Peek = memo(function Peek({ id, item, subs, bar }: { id: string; item: ElementItem; subs: SubEntries; bar: ReactNode }) {
-  const sub = useLibrary(s => s.elementView.sub);
   const shownId = useLibrary(s => s.elementView.shown);
   const context = useDraw();
-  const [tab, setTab] = useState<PeekTab>(() => subs.variants.length ? "variants" : "info");
-  const shownTab: PeekTab = isSubTab(tab) ? sub : tab;
-  const pick = (next: PeekTab) => {
-    setTab(next);
-    if (isSubTab(next)) setElementView({ sub: next, shown: null });
-  };
-  // A count only where it says something (owner, 2026-12-07: counts are not needed everywhere): how many variants,
-  // alternates and versions there are, in the label's own text, right after the name.
-  const items = useMemo(() => [
-    ...SUBS.map(entry => ({ value: entry.id, label: subs[entry.id].length > 1 ? <>{entry.name} <span className="el-peek__count">{subs[entry.id].length}</span></> : entry.name })),
-    { value: "docs", label: "Docs" },
-    { value: "info", label: "Info" },
-    { value: "code", label: "Code" },
-  ], [subs]);
-  const body = shownTab === "info" ? <ElementInfo id={id} item={item} />
-    : shownTab === "docs" ? <FilesBody id={id} />
-    : shownTab === "code" ? <Code id={id} staged={item} context={context} />
-    : <SubStrip item={item} subs={subs} tab={shownTab} onTab={onTab} shown={shownId} onShow={onShow} context={context} bar={false}
-        actions={shownTab === "alternates" ? <Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={() => keepAsAlternate(id)}>New alternate</Button> : null} />;
+  const [tab, setTab] = useState<PeekTab>(() => subs.variants.length > 1 ? "variants" : "info");
+  const family = useMemo(() => familyOfElement(id, item), [id, item]);
+  const variant = shownVariant(subs, shownId);
+  // The code and the facts are the shown variant's, as the stage's.
+  const staged = useMemo<ElementItem>(() => { const showing = findSub(subs, shownId); return showing ? { ...item, state: showing.state } : item; }, [item, subs, shownId]);
+  // A count only where it says something (owner, 2026-12-07: counts are not needed everywhere): how many variants and
+  // versions there are, in the label's own text, right after the name.
+  const items = useMemo(() => (Object.keys(PEEK_NAMES) as PeekTab[]).map(value => {
+    const count = value === "variants" ? subs.variants.length : value === "history" ? subs.versions.length : 0;
+    return { value, label: count > 1 ? <>{PEEK_NAMES[value]} <span className="el-peek__count">{count}</span></> : PEEK_NAMES[value] };
+  }), [subs]);
+  const strip = (which: SubId, actions?: ReactNode) => <SubStrip item={item} subs={subs} tab={which} onTab={onTab} shown={shownId} onShow={onShow} context={context} bar={false} actions={actions} />;
+  const body = tab === "layers" ? <LayersBody id={id} item={item} subs={subs} shown={shownId} onShow={onShow} context={context} />
+    : tab === "docs" ? <DocsBody family={family} files={<FilesBody id={id} />} />
+    : tab === "info" ? <><ElementInfo id={id} item={item} family={Boolean(family)} />{family ? <InfoBody family={family} variant={variant} item={staged} /> : null}</>
+    : tab === "code" ? <CodeBody family={family} usage={<Code id={id} staged={staged} context={context} />} />
+    : tab === "history" ? strip("versions")
+    : <>
+        {strip("variants")}
+        <div className="el-peek__more" role="group" aria-label="Alternates">
+          <p className="el-subs__group-name">Alternates{subs.alternates.length ? ` ${subs.alternates.length}` : ""}</p>
+          {strip("alternates", <Button size="sm" variant="ghost" tone="neutral" icon={<AddIcon />} onClick={() => keepAsAlternate(id)}>New alternate</Button>)}
+        </div>
+      </>;
   return (
     <section className="el-peek" aria-label={`${item.name}: details`} {...feedScale()}>
       {/* The row and the body are the app's own boxes, so the page lays them out without restyling Tabs. */}
       <div className="el-peek__row">
-        <div className="el-peek__tabs"><Tabs size="sm" selection="plate" aria-label={`${item.name}: details`} value={shownTab} onValueChange={next => pick(next as PeekTab)} items={items} /></div>
+        <div className="el-peek__tabs"><Tabs size="sm" selection="plate" aria-label={`${item.name}: details`} value={tab} onValueChange={next => setTab(next as PeekTab)} items={items} /></div>
         <span className="el-peek__end">{bar}</span>
       </div>
-      <div className="el-peek__body" role="region" aria-label={shownTab === "docs" ? "Docs" : shownTab === "info" ? "Info" : shownTab === "code" ? "Code" : SUBS.find(entry => entry.id === shownTab)?.name}>{body}</div>
+      <div className="el-peek__body" role="region" aria-label={PEEK_NAMES[tab]} data-tab={tab}>{body}</div>
     </section>
   );
 });
@@ -914,9 +922,9 @@ function aboutOf(id: string, item: ElementItem): string {
 }
 
 /** Under the playground: its name, what it is, its properties, then its variants, alternates and versions, then its files. */
-const ElementInfo = memo(function ElementInfo({ id, item }: { id: string; item: ElementItem }) {
+const ElementInfo = memo(function ElementInfo({ id, item, family = false }: { id: string; item: ElementItem; /** A component: its props are the family's own tables under this (element-facts.tsx). */ family?: boolean }) {
   const context = useDraw();
-  const rows = useMemo(() => propRows(id, item, context), [id, item, context]);
+  const rows = useMemo(() => family ? [] : propRows(id, item, context), [id, item, context, family]);
   const where = pathOf(id).slice(1, -1).map(nameOf).join(" › ");
   return (
     <section className="el-info" aria-label={`About ${item.name}`} {...feedScale()}>

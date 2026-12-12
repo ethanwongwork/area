@@ -1,8 +1,10 @@
+import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { Children, forwardRef, isValidElement, useLayoutEffect, useRef, useState } from "react";
+import { Children, forwardRef, isValidElement, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, tableVariants } from "../variants.ts";
 import { Skeleton } from "./Skeleton.tsx";
@@ -57,7 +59,7 @@ export type TableSort = "ascending" | "descending" | "none";
  * the whole row's hover plate keeps its promise (audit F-23 A).
  */
 export const TableLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function TableLink({ className, ...rest }, ref) {
-  return <a ref={ref} className={cx("area-table__link", className)} {...rest} />;
+  return <LinkAnchor ref={ref} className={cx("area-table__link", className)} {...rest} />;
 });
 
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {

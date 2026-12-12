@@ -221,3 +221,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   title (6 / 8 / 10). The marker is a mark (18 at type 13 at every density).
 - The marker's corner is the mark recipe's chip corner (inset.css, "One mark"; Kbd's keycap), not a copy of Kbd's old
   formula: 6 at Corner 10, square at Corner 0, at most half its height.
+
+## Motion pass, 2026-12-09
+
+- A step's plate, drawn by `::before` behind the marker and the words, gives under a pointer press by a Button's amount; the marker and the words are not in it, so they keep their size (`give.css`; docs/MOTION.md, "Feedback").

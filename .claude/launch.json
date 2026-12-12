@@ -47,6 +47,15 @@
         "AREA_PROFILE=1 PORT=4463 npm run preview -w @area/desktop -- --no-electron --production"
       ],
       "port": 4463
+    },
+    {
+      "name": "area-motion",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=4471 npm run preview -w @area/desktop -- --no-electron"
+      ],
+      "port": 4471
     }
   ]
 }

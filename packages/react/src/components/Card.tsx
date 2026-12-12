@@ -1,3 +1,4 @@
+import { LinkAnchor } from "./link-component.tsx";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
@@ -105,7 +106,7 @@ export const CardLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHTML
   { className, ...rest },
   ref,
 ) {
-  return <a ref={ref} className={cx("area-card__link", className)} {...rest} />;
+  return <LinkAnchor ref={ref} className={cx("area-card__link", className)} {...rest} />;
 });
 
 /** A short list of points; lead each item with a 16px icon. */
@@ -117,7 +118,7 @@ export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHT
   { className, ...rest },
   ref,
 ) {
-  return <a ref={ref} className={cx("area-card__action", className)} {...rest} />;
+  return <LinkAnchor ref={ref} className={cx("area-card__action", className)} {...rest} />;
 });
 
 /** A row of items that scrolls sideways with scroll snap; each child is an `<li>`. Name it with `aria-label`. */

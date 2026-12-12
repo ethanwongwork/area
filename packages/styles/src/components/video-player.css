@@ -93,8 +93,8 @@
     border: 0;
     border-radius: var(--area-radius-full);
     cursor: pointer;
-    /* Hover in at once, out on fast (MOTION.md, Hover). */
-    transition: opacity var(--area-fade-fast) var(--area-ease-effects), box-shadow var(--area-duration-fast) var(--area-ease-effects);
+    /* Hover in at once, out on quick (MOTION.md, Hover). */
+    transition: opacity var(--area-fade-fast) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects);
   }
   .area-video-player__start > svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
   .area-video-player__start:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }

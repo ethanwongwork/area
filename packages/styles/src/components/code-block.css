@@ -287,7 +287,7 @@
   .area-code-block__linenumber {
     color: inherit;
     border-radius: var(--area-radius-small);
-    transition: text-decoration-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: text-decoration-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) {
     .area-code-block__linenumber:hover { text-decoration-color: currentColor; transition-duration: var(--area-hover-in); }
@@ -475,7 +475,7 @@
     /* A label on a transparent control takes 400; 500 is for labels on fills. */
     font-weight: var(--area-weight-regular);
     cursor: pointer;
-    transition: var(--area-transition), text-decoration-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: var(--area-transition), text-decoration-color var(--area-duration-quick) var(--area-ease-effects);
     user-select: none;
   }
 

@@ -1,0 +1,26 @@
+/*
+ * The give for the small plate buttons a family draws itself (docs/MOTION.md, "Feedback", "Press"; motion pass
+ * 2026-12-08). A Button gives under a pointer press, by size; a dismiss or an action a component draws as its own
+ * button looked the same and did not. They take Button's small give on the same clocks: the plate gives, the glyph keeps
+ * its size (plan A5.6), never for a key press, and 1 at Feedback Off and under reduced motion. Each part's own
+ * transition carries `scale` on fast, ease-out (the release), and its `:active` the press-in arrival.
+ *
+ * The plates with words (2026-12-09): Pagination's pages, Citation's pill, the table's group toggle and Board's Add new
+ * give the same way. Their words sit in an element of their own (`__label`, `__add-label`), since a bare text node
+ * would scale with the plate. The current page and a footnote citation, which draw no press plate, do not give.
+ *
+ * Not here, by rule: a list's rows and a picker's cells (their highlight lands at once), menu triggers, inputs, and the
+ * Number field's steps, which sit flush in the field and repeat while held.
+ */
+@layer area.components {
+  :is(.area-badge__dismiss, .area-tag__dismiss, .area-chip__dismiss, .area-input__action-button:not([aria-haspopup]), .area-command-palette__back, .area-pagination__page:not([aria-current="page"]), .area-citation:not(.area-citation--footnote), .area-table__group-toggle):active:not(:disabled, [aria-disabled="true"], :focus-visible) { scale: var(--area-feedback-scale-sm); }
+  :where(.area-badge__dismiss, .area-tag__dismiss, .area-chip__dismiss, .area-input__action-button, .area-command-palette__back, .area-pagination__page, .area-citation, .area-table__group-toggle, .area-board-column__add) > * { transition: scale var(--area-duration-fast) var(--area-ease-out); }
+  :is(.area-badge__dismiss, .area-tag__dismiss, .area-chip__dismiss, .area-input__action-button:not([aria-haspopup]), .area-command-palette__back, .area-pagination__page:not([aria-current="page"]), .area-citation:not(.area-citation--footnote), .area-table__group-toggle):active:not(:disabled, [aria-disabled="true"], :focus-visible) > * { scale: calc(1 / var(--area-feedback-scale-sm)); transition-duration: var(--area-press-in); }
+  /* Attachment's remove is a glass plate drawn by ::before, so the plate alone gives and the glyph needs no inverse. */
+  .area-attachment__dismiss:active:not(:focus-visible)::before { scale: var(--area-feedback-scale-sm); transition-duration: var(--area-press-in); }
+  /* A Stepper's step draws its plate the same way, behind the marker and the words: a Button's own amount. */
+  .area-stepper-step__button:active:not(:focus-visible)::before { scale: var(--area-feedback-scale); transition-duration: var(--area-press-in); }
+  /* Board's Add new fills its column, so it takes the wide amount, as a full-width Button. */
+  .area-board-column__add:active:not(:focus-visible) { scale: var(--area-feedback-scale-wide); }
+  .area-board-column__add:active:not(:focus-visible) > * { scale: calc(1 / var(--area-feedback-scale-wide)); transition-duration: var(--area-press-in); }
+}

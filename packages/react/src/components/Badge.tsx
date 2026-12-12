@@ -1,5 +1,6 @@
 "use client";
 
+import { LinkAnchor } from "./link-component.tsx";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode, Ref, RefAttributes } from "react";
@@ -84,7 +85,7 @@ export const Badge = forwardRef<HTMLSpanElement | HTMLAnchorElement, BadgeProps>
       {onDismiss ? <button type="button" className="area-badge__dismiss" aria-label={dismissLabel} onClick={onDismiss}><Glyph name="dismiss" size={12} /></button> : null}
     </>,
   };
-  return as === "a" ? <a {...props as AnchorHTMLAttributes<HTMLAnchorElement>} ref={ref as Ref<HTMLAnchorElement>} /> : <span {...props as HTMLAttributes<HTMLSpanElement>} ref={ref as Ref<HTMLSpanElement>} />;
+  return as === "a" ? <LinkAnchor {...props as AnchorHTMLAttributes<HTMLAnchorElement>} ref={ref as Ref<HTMLAnchorElement>} /> : <span {...props as HTMLAttributes<HTMLSpanElement>} ref={ref as Ref<HTMLSpanElement>} />;
 }) as {
   (props: LinkProps & RefAttributes<HTMLAnchorElement>): ReactNode;
   (props: SpanProps & RefAttributes<HTMLSpanElement>): ReactNode;

@@ -5,15 +5,8 @@ import { Glyph } from "./Glyph.tsx";
 import { AnchoredPopover } from "./Overlays.tsx";
 import { assignRef } from "./overlay.ts";
 import type { OverlayAlign } from "./overlay.ts";
-import {
-  createContext,
-  forwardRef,
-  useContext,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, forwardRef, useContext, useId, useMemo, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, ReactNode, Ref, RefObject } from "react";
 import { cx, popoverVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";

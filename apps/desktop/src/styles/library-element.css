@@ -169,3 +169,9 @@
 /* A tab's count is its label's own text, a step quieter, right after the name (owner, 2026-12-07). */
 .el-peek__count { color: var(--area-fg-muted); font: inherit; font-variant-numeric: tabular-nums; }
 .el-peek .el-info { padding: 0; box-shadow: none; }
+
+/* The panel's fuller tabs (element-facts.tsx, 2026-12-08): the family's tables in the panel's one column, their sections
+   the feed's step apart; Alternates a section under Variants. */
+.el-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_canvas-section, var(--area-space-32)); max-inline-size: 960px; /* pick: the Canvas's reading column for tables */ }
+.el-peek__more { display: grid; gap: var(--area-space-8); margin-block-start: var(--area-space-24); }
+.el-peek .el-info + .el-facts { margin-block-start: var(--area-space-24); }

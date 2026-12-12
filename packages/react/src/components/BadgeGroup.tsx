@@ -6,6 +6,7 @@ import type { MANIFESTS, VariantProps } from "../variants.ts";
 import { Popover } from "./Popover.tsx";
 import { OVERLAY_PADDING, POPOVER_OFFSET } from "./Overlays.tsx";
 import { useAnchoredPosition } from "./overlay.ts";
+import { popoverTargetProp } from "./react-versions.ts";
 export interface BadgeGroupProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * `inline` (default): the badges wrap onto more lines, the "+N" after the visible ones. `overlay`: one line kept,
@@ -95,7 +96,7 @@ export const BadgeGroup = forwardRef<HTMLDivElement, BadgeGroupProps>(function B
   }, [hidden]);
   return <div {...rest} ref={root} className={badgeGroupVariants({ overflow }, className)} style={style}>
     {items.slice(0, count).map((item, index) => <span className="area-badge-group__item" key={index}>{item}</span>)}
-    <button ref={trigger} type="button" className={badgeVariants({ size }, "area-badge-group__overflow-trigger")} popoverTarget={id} hidden={!hidden} aria-label={`${overflowLabel}, ${hidden} more`}><span className="area-badge__label">+{hidden || items.length}</span></button>
+    <button ref={trigger} type="button" className={badgeVariants({ size }, "area-badge-group__overflow-trigger")} {...popoverTargetProp(id)} hidden={!hidden} aria-label={`${overflowLabel}, ${hidden} more`}><span className="area-badge__label">+{hidden || items.length}</span></button>
     <Popover ref={popup} id={id} popover="auto" role="group" tabIndex={-1} autoFocus className={cx("area-badge-group__overflow-content")} aria-label={overflowLabel}>
       {items.slice(count).map((item, index) => <span className="area-badge-group__item" key={count + index}>{item}</span>)}
     </Popover>

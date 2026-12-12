@@ -84,7 +84,10 @@
     user-select: none;
     transition: var(--area-transition);
   }
-  /* Motion (docs/MOTION.md, "Hover plate"): the plate lands at once and fades out on fast. */
+  /* The number in its own box, so the plate gives under a press and the number keeps its size (give.css; an inline
+     box takes no scale). */
+  .area-pagination__label { display: inline-block; }
+  /* Motion (docs/MOTION.md, "Hover plate"): the plate lands at once and fades out on quick. */
   @media (hover: hover) {
     .area-pagination__page:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); }
   }

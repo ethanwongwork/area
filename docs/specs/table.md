@@ -405,3 +405,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## System status step C, 2026-11-18 (shared sources)
 
 Bare z-index 2 and 3 became named local layers. Nothing moved.
+
+## Motion pass, 2026-12-09
+
+- A group's toggle gives under a pointer press as a small Button does; its chevron, name and count keep their size (`give.css`; docs/MOTION.md, "Feedback"). Rows stay still, as every list's rows.

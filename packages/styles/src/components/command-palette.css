@@ -138,7 +138,7 @@
     background: transparent;
     color: var(--area-fg-muted);
     cursor: pointer;
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), scale var(--area-duration-fast) var(--area-ease-out);
   }
   .area-command-palette__back > svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
   @media (hover: hover) { .area-command-palette__back:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }

@@ -42,8 +42,13 @@
     overflow-wrap: break-word;
   }
 
-  /* Area draws its own focus ring; the UA default would double up. */
-  :focus-visible {
+  /* Area draws its own focus ring on its own elements; the UA default would double up there.
+     Scoped (audit S1, 2026-12-11): only an element carrying an Area class, and the one part Area styles
+     without a class of its own (the <a> in Alert's link slot), lose the browser's ring. A page's own
+     buttons, links and fields keep it. Zero specificity, as the page-wide rule had, so each component's
+     own :focus-visible rule still wins. Held by tests/behaviour/suites/reset.test.mjs, which Tabs through
+     the families and fails on any part showing the browser's ring. */
+  :where([class^="area-"], [class*=" area-"], .area-alert__link a):focus-visible {
     outline: none;
   }
 }

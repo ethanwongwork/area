@@ -10,7 +10,8 @@
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { transform } from "esbuild";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -52,5 +53,25 @@ if (/^@import/m.test(css)) {
 mkdirSync(join(root, "dist"), { recursive: true });
 writeFileSync(join(root, "dist", "area.css"), css, "utf8");
 
-const kb = (Buffer.byteLength(css, "utf8") / 1024).toFixed(1);
-console.log(`\n  @area/styles\n\n  dist/area.css ${kb.padStart(10)} kB   (${seen.size} files)\n`);
+// The minified copy (audit C7.2, 2026-12-11): the same rules, whitespace and comments gone. No target is given, so
+// esbuild lowers nothing: @layer, @scope, @property, nesting, light-dark() and text-box pass through as written.
+const min = await transform(css, { loader: "css", minify: true, logLevel: "silent" });
+if (min.warnings.length) throw new Error(min.warnings.map(w => w.text).join("\n"));
+writeFileSync(join(root, "dist", "area.min.css"), min.code, "utf8");
+
+// Geist ships in the package (audit S2, 2026-12-11): fonts.css names these files relative to dist/area.css, so the
+// stylesheet makes no third-party request. Only the two variable faces, and the OFL licence that travels with them.
+// `geist` exports no package.json; its root is one up from the entry (dist/font.js).
+const geist = resolve(dirname(require.resolve("geist/font")), "..");
+const fonts = join(root, "dist", "fonts", "geist");
+mkdirSync(fonts, { recursive: true });
+copyFileSync(join(geist, "dist/fonts/geist-sans/Geist-Variable.woff2"), join(fonts, "Geist-Variable.woff2"));
+copyFileSync(join(geist, "dist/fonts/geist-mono/GeistMono-Variable.woff2"), join(fonts, "GeistMono-Variable.woff2"));
+copyFileSync(join(geist, "LICENSE.txt"), join(fonts, "LICENSE.txt"));
+if (/url\(\s*["']?https?:/i.test(css)) throw new Error("A remote url() reached dist/area.css; ship the file in the package.");
+
+const size = text => {
+  const bytes = Buffer.from(text, "utf8");
+  return `${(bytes.length / 1024).toFixed(1).padStart(10)} kB  ${(gzipSync(bytes).length / 1024).toFixed(1).padStart(8)} kB gzip`;
+};
+console.log(`\n  @area/styles\n\n  dist/area.css     ${size(css)}   (${seen.size} files)\n  dist/area.min.css ${size(min.code)}\n`);

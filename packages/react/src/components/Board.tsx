@@ -1,5 +1,6 @@
 // Board: columns of cards, each column a coloured group with a title, a count Badge, header actions and an
 // "Add new" row; cards are links with optional properties and hover actions. docs/specs/board.md.
+import { LinkAnchor } from "./link-component.tsx";
 import { forwardRef, useId } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -48,7 +49,7 @@ export const BoardColumn = /* @__PURE__ */ forwardRef<HTMLElement, BoardColumnPr
         <div className="area-board-column__footer">
           <button type="button" className="area-board-column__add" onClick={onAdd}>
             <span className="area-board-column__add-icon" aria-hidden="true"><Glyph name="add" /></span>
-            {addLabel}
+            <span className="area-board-column__add-label">{addLabel}</span>
           </button>
         </div>
       ) : null)}
@@ -76,7 +77,7 @@ export const BoardCard = /* @__PURE__ */ forwardRef<HTMLAnchorElement, BoardCard
     <li className={cx("area-board-card", className)}>
       <div className="area-board-card__heading">
         {icon ? <span className="area-board-card__icon" aria-hidden="true">{icon}</span> : null}
-        <a ref={ref} className="area-board-card__title" {...rest}>{title}</a>
+        <LinkAnchor ref={ref} className="area-board-card__title" {...rest}>{title}</LinkAnchor>
       </div>
       {children ? <div className="area-board-card__properties">{children}</div> : null}
       {actions ? <div className="area-board-card__actions">{actions}</div> : null}

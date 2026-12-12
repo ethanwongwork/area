@@ -1,5 +1,6 @@
 // Pagination: moves between the pages of a long list. Previous and Next are ghost Buttons; the page
 // numbers are options in a set with the current one plated. Spec: docs/specs/pagination.md.
+import { LinkAnchor } from "./link-component.tsx";
 import { forwardRef, useState } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { buttonVariants, cx, paginationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -111,7 +112,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     };
     return <li className={paginationVariants.element("item")}>
       {getHref
-        ? <a {...props} href={disabled ? undefined : getHref(target)} rel={direction === "previous" ? "prev" : "next"}>{content}</a>
+        ? <LinkAnchor {...props} href={disabled ? undefined : getHref(target)} rel={direction === "previous" ? "prev" : "next"}>{content}</LinkAnchor>
         : <button {...props} type="button">{content}</button>}
     </li>;
   };
@@ -123,8 +124,9 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
       "aria-current": n === current ? "page" as const : undefined,
       onClick: (event: MouseEvent<HTMLElement>) => go(n, event),
     };
+    const number = <span className={paginationVariants.element("label")}>{n}</span>;
     return <li key={n} className={paginationVariants.element("item")}>
-      {getHref ? <a {...props} href={getHref(n)}>{n}</a> : <button {...props} type="button">{n}</button>}
+      {getHref ? <LinkAnchor {...props} href={getHref(n)}>{number}</LinkAnchor> : <button {...props} type="button">{number}</button>}
     </li>;
   };
 

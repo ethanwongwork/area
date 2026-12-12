@@ -42,7 +42,7 @@
     letter-spacing: inherit;
     text-align: inherit;
     /* Motion (docs/MOTION.md, "Hover plate"): the underline lands at once and fades on fast. */
-    transition: text-decoration-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: text-decoration-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) {
     .area-link:hover { text-decoration-color: var(--_line-hover); transition-duration: var(--area-hover-in); }

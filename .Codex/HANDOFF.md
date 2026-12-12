@@ -1,6 +1,31 @@
 # Handoff
 
-## Current state (2026-12-07)
+## Current state (2026-12-11)
+- **Library quality audit and technical fixes (worktree motion-component-consistency-890d07, uncommitted).** Record:
+  `docs/research/quality-2026-12-11/README.md` (inventory, technical, interaction, the owner's mocks measured).
+  - Built (owner: "Technical fixes"): `"use client"` added by the React build by rule (`scripts/client-directives.mjs`);
+    the focus reset reaches only Area's elements; Geist ships in the package, no CDN; `area.min.css`; React 18.3 held by
+    `npm run test:react18` (`tests/react18`); `LinkProvider` for routers (`link-component.tsx`, 13 families).
+  - Open: eight app-only elements now show the browser's focus ring (listed in the stylesheet worker's report: terminal
+    output, icon catalog cells, plain links, demo areas); `check:playgrounds` fails on Count's overflow demo (untouched
+    files); Design card's six tests; the interaction findings, the inventory candidates and the mock adjustments wait
+    for the owner's picks. `PLAN.md` at the root is a working file.
+
+## Earlier state (2026-12-08)
+- **Motion pass and the element page's tabs (worktree motion-component-consistency-890d07, uncommitted).** Record:
+  `docs/research/motion-2026-12-08/README.md` (bencho, Affect UI and React Bits measured; the audit; the tabs).
+  - Hand-written hover plates, underlines and pressed fills leave on `quick` (thirty had stayed on `fast`); the small
+    plate buttons a family draws (Badge, Tag, Chip and Attachment remove, Input's action, the palette's back) give as a
+    small Button does (`packages/styles/src/give.css`). Both in MOTION.md, cohesion tests and the behaviour motion suite.
+  - An element's panel is Layers, Docs, Variants (with Alternates), History, Info, Code
+    (`apps/desktop/src/library/element-facts.tsx`); a component's tabs reuse family-tabs.tsx and specs-tab.tsx, and Docs
+    has a Motion table read off the stylesheet. The variant on the stage stays while the tabs change.
+  - 2026-12-09: the plates with words give too (Pagination's pages and Board's Add new got a label element; Citation,
+    the table's group toggle and a Stepper step needed rules only).
+  - Open: bencho's icon-plate scale-in, overshoot and staggered rise stay undecided settings; the owner
+    has not reviewed the tabs. The React tests still fail Design card's six checks (two in cohesion), as on this branch's base.
+
+## Earlier state (2026-12-07)
 - **Shell polish and speed (worktree component-polish-feel-7ac52a).** Record: `docs/research/shell-polish-2026-12-07/README.md`.
   - Speed: `apps/desktop/src/token-freeze.ts` writes the root's long colour tokens back as resolved `light-dark()` colours
     (a Button restyle 1.8 ms → 0.05 ms). It belongs in `@area/tokens`; not moved yet.

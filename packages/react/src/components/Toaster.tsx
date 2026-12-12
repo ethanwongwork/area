@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../variants.ts";

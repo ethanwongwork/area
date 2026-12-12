@@ -76,7 +76,7 @@
     inset: calc(var(--area-space-4) * -1);
     z-index: -1;
     border-radius: var(--area-radius-control-sm);
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), scale var(--area-duration-fast) var(--area-ease-out);
   }
   @media (hover: hover) {
     .area-stepper-step__button:hover::before { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); }
