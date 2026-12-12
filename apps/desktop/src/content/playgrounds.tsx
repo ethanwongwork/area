@@ -161,7 +161,7 @@ export const PLAYGROUNDS: Record<string, Playground> = {
     name: "Count",
     component: Count as unknown as ComponentType<Record<string, unknown>>,
     controls: controlsOf(MANIFESTS.count, { choices: ["variant", "size"], text: { count: 12 }, switches: [] }),
-    tiles: { "content-singleDigit": { variant: "soft", count: "3" }, "content-overflow": { variant: "soft", count: "125" } },
+    tiles: { "content-singleDigit": { variant: "soft", count: "3" }, "content-overflow": { count: "125" } },
   },
   input: {
     name: "Input",
