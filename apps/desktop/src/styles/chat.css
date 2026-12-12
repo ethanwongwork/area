@@ -161,3 +161,7 @@
   .studio-terminal__prompt { color: var(--area-fg-muted); font-family: var(--area-font-mono); }
   .studio-terminal__field { flex: 1; min-inline-size: 0; }
 }
+
+  /* Under the composer: Project and Variation (studio.tsx AgentScope), ghost menus 4 apart as the header's, their plates
+     on the composer's edge so the words line up with its text. */
+  .studio-agent-scope { display: flex; flex-wrap: wrap; align-items: center; gap: var(--area-space-4); margin-block-start: var(--area-space-4); }

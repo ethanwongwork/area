@@ -15,6 +15,33 @@ const root: LibraryFolder = { id: "examples", name: "Examples", kind: "project",
 const folders: LibraryFolder[] = [root];
 const elements: LibraryElement[] = [];
 
+/*
+ * The owner's container references (2026-12-05, "use the exact content that is in them"): one element of each container
+ * the references draw, first in the folder, with the references' own values (the colour, the palette's five, the icons,
+ * the changelog, the slider, the wordmark) and the references' pictures from the owner's saved board (`image`, an index
+ * of it). Two have no picture on the board and stand in with one of its own: the illustration and the cover.
+ */
+const CONTAINERS: Array<[string, string, string, Record<string, string>]> = [
+  ["ex.c.component", "component", "Slider", { family: "slider", tile: "end-labels", demo: "SliderEndLabelsBar", "prop.label": "Density" }],
+  ["ex.c.color", "color", "Steel blue", { hex: "#5C97B9" }],
+  ["ex.c.doc", "guideline", "Changelog", { title: "0.83", notes: [
+    "- Fix buffer over-read for Zip64 extra fields",
+    "- Support sync flushes (Z_SYNC_FLUSH in zlib)",
+    "  - Allows for immediate decompression of all pushed bytes",
+    "  - Enables DEFLATE stream concatenation",
+    "- Fix zip/zipSync when using cross-realm Uint8Array",
+    "- Improve Zip64 support for streamed or undersized archives",
+  ].join("\n") }],
+  ["ex.c.glyphs", "typeface", "Area Serif", { face: "area-serif" }],
+  ["ex.c.icons", "icon-set", "Everyday", { icons: "signature,move,gamepad,leaf,car,wallet,usb,save,megaphone" }],
+  ["ex.c.illustration", "illustration", "Classroom", { image: "26" }],
+  ["ex.c.image", "photo", "Hand", { image: "107" }],
+  ["ex.c.misc", "logo", "Wordmark", { text: "area™", face: "area-serif", ink: "#003e8f", weight: "600" }],
+  ["ex.c.palette", "palette", "Harbour", { colors: "#5C97B9,#E3DFDE,#F54C48,#59B7F6,#AFECB7" }],
+  ["ex.c.ui", "screen", "Workspace", {}],
+];
+for (const [id, kind, name, state] of CONTAINERS) { elements.push({ id, kind, name, state, files: [] }); root.elements.push(id); }
+
 for (const group of GROUPS) {
   const kinds = KINDS.filter(kind => kind.group === group.id);
   if (!kinds.length) continue;
@@ -39,6 +66,15 @@ const sub = (id: string, name: string, cover: LibraryFolder["cover"], items: Arr
   folders.push(entry);
   root.folders.push(id);
 };
+/* The references' project (a collage of its four pictures) and thumbnail cover (a picture of its own over its room). */
+sub("ex.c.project", "Project", undefined, [
+  ["ex.c.project.1", "photo", "Wave", { image: "10" }], ["ex.c.project.2", "photo", "Gummo", { image: "184" }],
+  ["ex.c.project.3", "photo", "Umbrellas", { image: "47" }], ["ex.c.project.4", "photo", "Card", { image: "97" }],
+]);
+sub("ex.c.cover", "Cover", { element: "ex.c.cover.1", ratio: "wide" }, [
+  ["ex.c.cover.1", "photo", "Arches", { image: "575" }], ["ex.c.cover.2", "photo", "Wave", { image: "10" }],
+  ["ex.c.cover.3", "photo", "Hand", { image: "107" }],
+]);
 sub("ex.f.photos", "Photography", { element: "ex.f.photos.1", ratio: "wide" }, [
   ["ex.f.photos.1", "photo", "Studio", { image: "3" }], ["ex.f.photos.2", "photo", "Field", { image: "7" }],
   ["ex.f.photos.3", "photo", "Detail", { image: "11" }], ["ex.f.photos.4", "photo", "Portrait", { image: "19" }],

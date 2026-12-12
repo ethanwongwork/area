@@ -64,30 +64,24 @@ const NO_VIEWS: InspectorViews = {};
 const selectViews = (s: LibraryState): InspectorViews => { const place = selectLocation(s).place; return place === "element" ? ELEMENT_VIEWS : place === "folder" ? FOLDER_VIEWS : NO_VIEWS; };
 const isPanelView = (view: string): view is PanelView => view === "design" || view === "files" || view === "chat";
 
-/** The `inspector` to hand Workspace: the views while the panel shows, undefined (no right panel) otherwise. */
+/**
+ * The `inspector` to hand Workspace: this place's views, always. Whether the Inspector shows is the app's alone (its
+ * toggle, ⌥⌘B; owner, 2026-12-07: "the open and close panels dont really work"). Until then the store kept a second
+ * open state that closed on every move and reopened for an element with properties, so the app's toggle and the
+ * store's undid each other. `openPanel(view)` (a Chat action) still shows it, on that view.
+ */
 export function useLibraryPanel(): InspectorViews | undefined {
-  const shown = useLibrary(selectPanelShown);
+  const open = useLibrary(s => s.panel.open);
   const view = useLibrary(s => s.panel.view);
   const views = useLibrary(selectViews);
   const { inspector, showInspector, inspectorView, setInspectorView } = useStudio();
-
-  // The owner flipped the app's Inspector (its toggle in the panel, ⌥⌘B): the panel follows, from where it stands now.
-  // First, so a close is the store's before the next effect asks whether to show it.
-  const ours = useRef(false);
-  const was = useRef(inspector);
+  // An action asked for the panel (openPanel): the app's Inspector shows, on the view it named.
+  const asked = useRef(open);
   useEffect(() => {
-    if (was.current === inspector) return;
-    was.current = inspector;
-    if (ours.current) { ours.current = false; return; }
-    if (selectPanelShown(getLibrary())) closePanel(); else openPanel();
-  }, [inspector]);
-  // The store wants it shown: the app's Inspector shows (a change we make, not the owner's).
-  useEffect(() => {
-    if (!inspector && selectPanelShown(getLibrary())) { ours.current = true; showInspector(); }
-  }, [shown, inspector, showInspector]);
-  // One view: the store's goes to the app on open; the owner's choice in the panel comes back.
-  useEffect(() => { if (shown && inspectorView !== view) setInspectorView(view); }, [shown, view]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (open && !asked.current) { if (!inspector) showInspector(); if (inspectorView !== view) setInspectorView(view); }
+    asked.current = open;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The owner's choice of view in the panel is the store's too (what the next openPanel() returns to).
   useEffect(() => { if (isPanelView(inspectorView)) setPanelView(inspectorView); }, [inspectorView]);
-
-  return shown ? views : undefined;
+  return views;
 }

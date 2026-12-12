@@ -55,15 +55,22 @@ export function markBuilt() {
 
 /** The typeface library's font files (src/content/typefaces/generated/files.json, scripts/typefaces.mjs) into dist/fonts,
  *  where styles/typefaces.css points. Copied once: a file already there is the same file. */
+const missing = new Set();
+let warned = false;
 function copyFonts() {
   const list = join(root, "src/content/typefaces/generated/files.json");
   if (!existsSync(list)) return;
   for (const { from, to } of JSON.parse(readFileSync(list, "utf8"))) {
     const target = join(dist, to);
     if (existsSync(target)) continue;
+    // A font whose package is not installed (a worktree with older node_modules) is left out, said once per build: it
+    // stopped the dev server on every stylesheet change (2026-12-07), and the face falls back as CSS says.
+    const source = join(repo, from);
+    if (!existsSync(source)) { missing.add(from); continue; }
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(join(repo, from), target);
+    copyFileSync(source, target);
   }
+  if (missing.size && !warned) { warned = true; console.warn(`Fonts not installed, left out (run npm install): ${[...missing].slice(0, 3).join(", ")}${missing.size > 3 ? ` and ${missing.size - 3} more` : ""}`); }
 }
 
 export const options = ({ production }) => ({
@@ -74,7 +81,8 @@ export const options = ({ production }) => ({
   platform: "browser",
   target: "chrome130",
   jsx: "automatic",
-  minify: production,
+  // AREA_PROFILE=1 keeps names in a production build, so a profile of it can be read.
+  minify: production && !process.env.AREA_PROFILE,
   sourcemap: production ? false : "inline",
   define: { "process.env.NODE_ENV": JSON.stringify(production ? "production" : "development") },
   logLevel: "warning",

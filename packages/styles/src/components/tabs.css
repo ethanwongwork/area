@@ -241,7 +241,9 @@
   @media (hover: hover) {
     .area-tabs--plate .area-tabs__tab:hover:not([data-disabled]):not([data-selected]) { background-color: var(--area-bg-component-hover); }
   }
-  .area-tabs--plate .area-tabs__tab[data-selected] { background-color: var(--area-bg-component-active); }
+  /* The plate's paint is public (owner, 2026-12-07: the desktop app's tabs are "the outline + white fill"):
+     --area-tabs-plate-fill, and --area-tabs-plate-edge, a hairline inside the plate, none by default. */
+  .area-tabs--plate .area-tabs__tab[data-selected] { background-color: var(--area-tabs-plate-fill, var(--area-bg-component-active)); box-shadow: inset 0 0 0 var(--area-border-width) var(--area-tabs-plate-edge, transparent); }
   .area-tabs--plate .area-tabs__tab:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
   /* The sliding plate: the list's indicator takes the selected tab's whole box and corner, behind the labels, as
      Segmented's plate does (segmented.css). */
@@ -253,11 +255,12 @@
     inline-size: var(--_ind-w);
     block-size: var(--_ind-h);
     border-radius: var(--_tab-radius);
-    background-color: var(--area-bg-component-active);
+    background-color: var(--area-tabs-plate-fill, var(--area-bg-component-active));
+    box-shadow: inset 0 0 0 var(--area-border-width) var(--area-tabs-plate-edge, transparent);
     translate: var(--_ind-x) var(--_ind-y);
   }
   .area-tabs--plate .area-tabs__list[data-indicator] > .area-tabs__tab { z-index: 1; }
-  .area-tabs--plate .area-tabs__list[data-indicator] > .area-tabs__tab[data-selected]:not(:active) { background-color: transparent; }
+  .area-tabs--plate .area-tabs__list[data-indicator] > .area-tabs__tab[data-selected]:not(:active) { background-color: transparent; box-shadow: none; }
   /* A plate carries its own room, so the focus ring is the plate's edge, drawn inside it as a Nav row's, and the list
      needs no room before its first tab: the first plate stands on the content's edge. */
   .area-tabs--plate .area-tabs__tab:focus-visible::before { inset: 0; border-radius: var(--_tab-radius); }

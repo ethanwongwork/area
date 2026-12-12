@@ -4,6 +4,7 @@
  *   npm run dev -w @area/desktop              Electron window, reloading on change
  *   npm run preview -w @area/desktop          the same, plus the app in a browser (http://localhost:4400)
  *   … --no-electron                           the browser alone (CI, a machine without a display)
+ *   … --production                            React's production build (how the app should be judged for speed)
  *
  * The Electron window always shows this checkout (owner, 2026-10-12: "make sure the electron is
  * always updated and reloaded"):
@@ -33,7 +34,10 @@ const run = (command, args, cwd) => new Promise((resolveRun, reject) => {
 
 if (!packagesBuilt()) await run("npm", ["run", "build"], repo);
 // The API tab's rows, generated from the manifest and the React props (scripts/api-rows.mjs).
-const config = options({ production: false });
+// --production: React's production build, minified, no inline source map (owner, 2026-12-04: "overall the experience is
+// pretty laggy"; development React renders several times slower, which is not what the owner should judge the app by).
+const production = process.argv.includes("--production");
+const config = options({ production });
 // The bundle's reload waits for esbuild to finish writing it (end callbacks run once the output is on disk): a reload on
 // the first change event under dist/ fetched a half-written app.js (60 MB with its source map), which the page reported
 // as "Uncaught SyntaxError: Invalid or unexpected token" (2026-11-25).
@@ -117,7 +121,8 @@ if (browser) {
       if (extname(path) && extname(path) !== ".html") { response.writeHead(404, { "cache-control": "no-store" }); response.end(); return; }
       file = join(dist, "index.html");
     }
-    response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" });
+    // js-profiling: lets the page sample its own main thread (`new Profiler(…)`), for measuring what a click costs.
+    response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store", ...(file.endsWith("index.html") ? { "document-policy": "js-profiling" } : {}) });
     if (file.endsWith("index.html")) response.end(readFileSync(file, "utf8").replace("</body>", `${RELOAD}</body>`));
     else createReadStream(file).pipe(response);
   }).listen(port, "127.0.0.1", () => console.log(`Area desktop (browser) → http://localhost:${port}`));

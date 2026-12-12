@@ -15,8 +15,8 @@
  */
 import { flushSync } from "react-dom";
 import { createContext, Fragment, isValidElement, useCallback, useContext, useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type Ref } from "react";
-import { Avatar, Button, Count, Kbd, Nav, NavGroup, NavItem, Panel, Titlebar, Toaster, Tooltip, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
-import { ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, PanelLeftFilledIcon, PanelLeftIcon, PanelRightFilledIcon, PanelRightIcon, SettingsIcon } from "@area/icons";
+import { Avatar, Button, Count, Kbd, Menu, MenuItem, Nav, NavGroup, NavItem, Panel, Titlebar, Toaster, Tooltip, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
+import { ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, ChevronDownIcon, PanelLeftFilledIcon, PanelLeftIcon, PanelRightFilledIcon, PanelRightIcon, SettingsIcon } from "@area/icons";
 import { DEPTH_LEVER_AXES, GALLERY_CONTROLS, type GalleryControl } from "./gallery/controls.ts";
 import { ComponentsPage } from "./pages/components.tsx";
 import { TypographyPage } from "./pages/typography.tsx";
@@ -28,11 +28,9 @@ import { ExamplesPage } from "./pages/examples.tsx";
 import { MaterialsPage } from "./pages/materials.tsx";
 import { FeedLabPage } from "./pages/feed-lab.tsx";
 import { ElementsLabPage } from "./pages/elements-lab.tsx";
-import { LibraryLabPage } from "./pages/library-lab.tsx";
 import { FramesLabPage } from "./pages/frames-lab.tsx";
 import { librarySelection } from "./library/panel.tsx";
 import { ChatLabPage } from "./pages/chat-lab.tsx";
-import { ImageryPage } from "./pages/imagery.tsx";
 import { TokensPage } from "./pages/tokens.tsx";
 import { FoundationPage } from "./pages/foundation.tsx";
 import { HistoryPage } from "./pages/history.tsx";
@@ -969,9 +967,11 @@ export function Studio() {
             icon={panels.inspector ? <PanelRightFilledIcon /> : <PanelRightIcon />} onClick={() => togglePanel("inspector")} />,
         }}>
         {/* Keyed by tab, so a tab opens on its own page's state rather than the last tab's. Settings opens over the tab. */}
-        <Fragment key={settings ? "settings" : tab.id}>{
+        <Fragment key={settings ? "settings" : place.page === "home" || place.page === "library" || place.page === "references" ? "library" : tab.id}>{
           settings ? <SettingsPage section={settings} onSection={setSettings} /> :
-          place.page === "home" ? <HomePage /> :
+          // Home, the Library and References are one page, kept mounted between them (2026-12-07): opening a row on
+          // Home moved to the Library's place and rebuilt the Sidebar, so the tree lost its focus and its keys.
+          place.page === "home" || place.page === "library" || place.page === "references" ? <HomePage /> :
           place.page === "projects" ? <ProjectsPage /> :
           place.page === "systems" ? <SystemsPage /> :
           place.page === "themes" ? <ThemesPage /> :
@@ -996,10 +996,9 @@ export function Studio() {
           place.page === "tests" ? <ExamplesPage lab /> :
           place.page === "feed" ? <FeedLabPage /> :
           place.page === "elements" ? <ElementsLabPage /> :
-          place.page === "library" ? <LibraryLabPage /> :
           place.page === "frames" ? <FramesLabPage /> :
           place.page === "chat" ? <ChatLabPage /> :
-          place.page === "references" ? <ImageryPage /> : <ColorPage />
+          <ColorPage />
         }</Fragment>
         </ShellContext.Provider>
       </div>
@@ -1082,15 +1081,15 @@ export function ChromeButton({ label, icon, keys, shortcut, onClick, pressed, di
  * its box, rounded up to the 4 grid (2026-10-22: 255 → 256 at 13/28, 366 → 368 at 16/36).
  */
 const WIDTHS = {
-  sidebar: { initial: 240, min: 200, max: 360 },
-  inspector: { initial: 256, min: 256, max: 500 },
+  sidebar: { initial: 280, min: 200, max: 360 }, /* owner, 2026-12-07: 280 by default, resizable smaller (the mock's 300 that morning) */
+  inspector: { initial: 280, min: 240, max: 500 }, /* owner, 2026-12-07: 280 by default */
 } as const;
 // Since 2026-10-30 its header holds its views and its toggle (the Titlebar held the toggle), and that row is the wider
 // need: the views at their natural width, the toggle, the bar's insets and a gap, measured per pair and rounded up to the 4
 // grid (13/32: 272 → 296); the larger of that and the controls' floor.
 const INSPECTOR_FLOOR: Record<string, number> = {
   "12/28": 268, "12/32": 284, "12/36": 284,
-  "13/28": 280, "13/32": 296, "13/36": 328,
+  "13/28": 240, "13/32": 240, "13/36": 280,
   "14/28": 304, "14/32": 324, "14/36": 352,
   "15/28": 348, "15/32": 348, "15/36": 376,
   "16/28": 360, "16/32": 360, "16/36": 388,
@@ -1103,7 +1102,7 @@ const INSPECTOR_FLOOR: Record<string, number> = {
  * docs/research/claude-code-ui-audit-2026-10-31.md), at type 13, scaled as the rest. A width dragged wider is kept; on
  * a page without a list the Sidebar goes back to its own width. Panel eases the change (MOTION.md, "Panel width").
  */
-const LIST_FLOOR = 288; /* spec: Claude's sidebar */
+const LIST_FLOOR = 200; /* owner, 2026-12-07: the panels resize smaller; it was Claude's 288, which held a list page's Sidebar wide */
 
 function usePanelWidth(panel: keyof typeof WIDTHS, type: string, density: string, floor?: number) {
   const limits = WIDTHS[panel];
@@ -1145,6 +1144,11 @@ export interface WorkspaceProps {
   canvasTitle: string;
   /** The Canvas's header: filters and the view's options (src/view-controls.tsx). */
   canvasActions?: ReactNode;
+  /**
+   * A title drawn at the Canvas bar's start, for a gallery page (owner, 2026-12-05: the app's mock names the page, "Area",
+   * at the bar's start, its filter and view at the end; the 2026-10-14 no-title rule stays for every other page).
+   */
+  heading?: ReactNode;
   canvas: ReactNode;
   /**
    * The Inspector: its three views (InspectorViews), or one body with no views (a lab tab). Every page has Design (what is
@@ -1231,7 +1235,7 @@ function keepSpecimenLinks(event: ReactMouseEvent<HTMLElement>) {
  * little under it. The Sidebar and Inspector inset their content by Panel's md inset (14, 18 at Comfortable), the Canvas
  * by its feed margin (src/styles/app.css).
  */
-export function Workspace({ sidebar, nav, navList, canvasHead, lead, canvasLead, canvasTitle, canvasActions, canvas, inspector, inspectorFooter, canvasRef, canvasScope, canvasPicks = true, panels = true, canvasBar = true }: WorkspaceProps) {
+export function Workspace({ sidebar, nav, navList, canvasHead, lead, canvasLead, canvasTitle, canvasActions, heading, canvas, inspector, inspectorFooter, canvasRef, canvasScope, canvasPicks = true, panels = true, canvasBar = true }: WorkspaceProps) {
   const studio = useStudio();
   const shell = useContext(ShellContext)!;
   const showSidebar = panels && studio.sidebar, showInspector = panels && studio.inspector && inspector !== undefined;
@@ -1305,7 +1309,7 @@ export function Workspace({ sidebar, nav, navList, canvasHead, lead, canvasLead,
           {!lead && !showSidebar ? <>{panels ? shell.sidebarToggle : null}{shell.search}{shell.history}</> : null}
           {canvasHead ?? shell.tabs}
         </Titlebar>
-        {canvasBar ? <header className="studio-canvas__bar">{canvasLead}{canvasActions}<PublishControls /></header> : null}
+        {canvasBar ? <header className="studio-canvas__bar">{heading ? <h1 className="studio-canvas__heading">{heading}</h1> : null}{canvasLead}{canvasActions}<PublishControls /></header> : null}
         <div ref={canvasRef} className="studio-canvas__body" {...axes} onClick={keepSpecimenLinks}><SpecimenScopeContext.Provider value={specimens}><InheritedScaleContext.Provider value={bodyScale}><RegionBoundary name="This view" reset={hrefOf(studio.place)}>{canvas}</RegionBoundary></InheritedScaleContext.Provider></SpecimenScopeContext.Provider></div>
       </main>
       {showInspector ? (
@@ -1330,14 +1334,16 @@ export type InspectorView = "theme" | "design" | "files" | "code" | "chat";
 export type InspectorViews = Partial<Record<Exclude<InspectorView, "chat">, ReactNode>>;
 /** Chat is the app's, not a tab's: every tab offers it, last (src/chat/chat.tsx; owner, 2026-10-18). */
 const INSPECTOR_VIEWS: ReadonlyArray<{ id: InspectorView; label: string }> = [
+  // Agent first (owner, 2026-12-05, the app's mock: "Agent  Design  Code"): the chat that prepares work is what every
+  // tab has, so it leads; it was Chat, last, from 2026-10-18.
+  { id: "chat", label: "Agent" },
+  { id: "design", label: "Design" },
+  { id: "code", label: "Code" },
+  // Theme and Files only where a page has them (a system's pages, the Library), after the three every tab can show.
   // Theme, as the tab (owner, 2026-10-20; Language 2026-10-19 to 20): the tab and the Inspector use one word.
   { id: "theme", label: "Theme" },
-  { id: "design", label: "Design" },
-  // Files, where what is chosen carries guidelines, research, data and code (Labs › Library, owner 2026-11-23: "each design
-  // visual can have documents, research, data, code, guidelines").
+  // Files, where what is chosen carries guidelines, research, data and code (Labs › Library, owner 2026-11-23).
   { id: "files", label: "Files" },
-  { id: "code", label: "Code" },
-  { id: "chat", label: "Chat" },
 ];
 const isViews = (value: ReactNode | InspectorViews): value is InspectorViews =>
   value !== null && typeof value === "object" && !isValidElement(value) && !Array.isArray(value) && !(Symbol.iterator in value);
@@ -1358,7 +1364,7 @@ function InspectorPanel({ views, width, end, designFooter }: { views: InspectorV
   return (
     // A bare bar: no rule under the views (owner, 2026-10-22; cursor-audit-2026-10-22.md item 4), as the Canvas header.
     <Panel flush={!floating} bareBar windowBar resizable="start" aria-label="Inspector" {...width} viewportRef={scroller}
-      bareFooter={chat} footer={chat ? <ChatComposer scroller={scroller} /> : shown?.id === "design" && designFooter ? designFooter : undefined} action={<>
+      bareFooter={chat} footer={chat ? <><ChatComposer scroller={scroller} /><AgentScope /></> : shown?.id === "design" && designFooter ? designFooter : undefined} action={<>
         <Nav orientation="horizontal" aria-label="Inspector views" className="studio-inspector__views">
           {offered.map(entry => (
             <NavItem key={entry.id} href={`#${entry.id}`} current={entry.id === shown?.id}
@@ -1375,6 +1381,54 @@ function InspectorPanel({ views, width, end, designFooter }: { views: InspectorV
       <Fragment key={shown?.id}>{chat ? <RegionBoundary name="The chat"><ChatTranscript scroller={scroller} /></RegionBoundary>
         : shown ? <RegionBoundary name="This view" reset={hrefOf(place)}><InspectorView>{views[shown.id as Exclude<InspectorView, "chat">]}</InspectorView></RegionBoundary> : null}</Fragment>
     </Panel>
+  );
+}
+
+/**
+ * Under the Agent's composer (owner, 2026-12-05, the app's mock: "Project ⌄  Variation ⌄"): where the agent works and on
+ * which variation of it. A chat belongs to its place (owner, 2026-11-10), so Project names the open tab's project or
+ * system (Area on Home and References) and choosing another opens its tab, whose chat it is. Variation is a project's
+ * explorations (Main is its own pages) or a system's themes; elsewhere there is nothing to vary and it is left out.
+ */
+function AgentScope() {
+  const { place, projects, systems, openProject, workingSystem, navigate, chooseTheme } = useStudio();
+  const kind = tabKind(place);
+  const projectNow = kind === "project" ? openProject : null;
+  const systemNow = kind === "system" ? workingSystem : null;
+  const where = projectNow ? `project:${projectNow.id}` : systemNow ? `system:${systemNow.id}` : "area";
+  const places = [
+    { value: "area", label: "Area" },
+    ...projects.map(entry => ({ value: `project:${entry.id}`, label: entry.name })),
+    ...systems.map(entry => ({ value: `system:${entry.id}`, label: entry.name })),
+  ];
+  const go = (value: string) => {
+    const [type, id] = value.split(":");
+    if (type === "project" && id) navigate({ page: "project", project: id });
+    else if (type === "system" && id) navigate({ page: "themes", system: id });
+    else navigate({ page: "home" });
+  };
+  const variations = projectNow ? [{ value: "", label: "Main" }, ...projectNow.explorations.map(entry => ({ value: entry.id, label: entry.name }))]
+    : systemNow ? systemNow.themes.map(entry => ({ value: entry.id, label: entry.name })) : [];
+  const variation = projectNow ? (place.page === "exploration" ? place.item ?? "" : "") : systemNow?.theme ?? "";
+  const vary = (value: string) => {
+    if (projectNow) navigate(value ? { page: "exploration", project: projectNow.id, item: value } : { page: "project", project: projectNow.id });
+    else chooseTheme(value);
+  };
+  return (
+    <div className="studio-agent-scope" role="group" aria-label="Where the agent works">
+      <ScopePick label="Project" value={where} items={places} onChange={go} />
+      {variations.length ? <ScopePick label="Variation" value={variation} items={variations} onChange={vary} /> : null}
+    </div>
+  );
+}
+
+function ScopePick({ label, value, items, onChange }: { label: string; value: string; items: ReadonlyArray<{ value: string; label: string }>; onChange: (value: string) => void }) {
+  const shown = items.find(entry => entry.value === value)?.label ?? label;
+  return (
+    <Menu aria-label={label} side="top" align="start" tooltip={label}
+      trigger={<Button variant="ghost" tone="neutral" size="sm" trailingIcon={<ChevronDownIcon />} aria-label={`${label}: ${shown}`}>{shown}</Button>}>
+      {items.map(entry => <MenuItem key={entry.value} radio checked={entry.value === value} onClick={() => onChange(entry.value)}>{entry.label}</MenuItem>)}
+    </Menu>
   );
 }
 

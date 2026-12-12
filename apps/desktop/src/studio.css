@@ -30,6 +30,7 @@
 @import url("styles/library-sidebar.css") layer(studio);
 @import url("styles/library-header.css") layer(studio);
 @import url("styles/library-gallery.css") layer(studio);
+@import url("styles/gallery.css") layer(studio);
 @import url("styles/frames.css") layer(studio);
 @import url("styles/library-element.css") layer(studio);
 @import url("styles/library-home.css") layer(studio);

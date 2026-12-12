@@ -17,7 +17,7 @@
  *
  * Nothing here runs until a card renders. Code that is costly to make (an icon's SVG markup) is made when read.
  */
-import { Component, createElement, type ComponentType, type CSSProperties, type ReactNode } from "react";
+import { cloneElement, Component, createElement, isValidElement, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Button, Card, CardDescription, CardTitle } from "@area/react";
 import * as APPROVED from "@area/icons";
@@ -42,7 +42,7 @@ import { TOKEN_BY_NAME, TOKEN_LIST, type Token } from "../token-catalog.ts";
 import { materialAttributes } from "../material.ts";
 import { familyOf, familyTiles, SYSTEM_DOCUMENTS, type FamilyTile } from "./area-build.ts";
 import { textOf } from "./area-files.ts";
-import { MotionDemo, type Drawing, type ElementControl, type ElementState } from "../element-kit.tsx";
+import { MotionDemo, type Drawing, type ElementControl, type ElementState, type SetTile } from "../element-kit.tsx";
 
 /* --- Shared ------------------------------------------------------------------------------------------------------- */
 
@@ -53,13 +53,29 @@ function lazyCode(language: string, make: () => string): { language: string; tex
   let text: string | undefined;
   return { language, get text() { return (text ??= make()); } };
 }
-/** A token's value as the app resolves it now, else its definition. */
+/**
+ * A token's value as the app resolves it now, else its definition. Read once and kept until the root's attributes or the
+ * document's stylesheets change: a live read during a render forced a whole-document style recalculation, 250 ms a read
+ * mid-commit on a folder of tokens (performance pass, 2026-12-04).
+ */
+const LIVE = new Map<string, string>();
+let watching = false;
+function watchRoot() {
+  if (watching || typeof MutationObserver !== "function" || typeof document === "undefined") return;
+  watching = true;
+  const forget = () => LIVE.clear();
+  new MutationObserver(forget).observe(document.documentElement, { attributes: true });
+  new MutationObserver(forget).observe(document.head, { childList: true, subtree: true, characterData: true });
+}
 function valueOf(token: string): string {
+  const kept = LIVE.get(token);
+  if (kept !== undefined) return kept || (TOKEN_BY_NAME.get(token)?.definition ?? "");
+  let live = "";
   try {
-    const live = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue(token).trim() : "";
-    if (live) return live;
+    if (typeof document !== "undefined") { watchRoot(); live = getComputedStyle(document.documentElement).getPropertyValue(token).trim(); }
   } catch { /* no document */ }
-  return TOKEN_BY_NAME.get(token)?.definition ?? "";
+  LIVE.set(token, live);
+  return live || (TOKEN_BY_NAME.get(token)?.definition ?? "");
 }
 const tokenCode = (token: string) => ({ language: "css", text: `:root {\n  ${token}: ${TOKEN_BY_NAME.get(token)?.definition ?? valueOf(token)};\n}` });
 
@@ -109,6 +125,9 @@ export const PALETTE: Drawing = {
         : SCALES.map(scale => <span key={scale.id} style={{ background: stepAt(scale.id, 500).hex }} />)}
     </span>
   ) }),
+  set: state => state.set === "series"
+    ? SERIES.slice(0, 12).map((entry, index) => ({ key: String(index), paint: `var(--area-series-${index + 1})`, label: entry.name }))
+    : SCALES.slice(0, 12).map(scale => ({ key: scale.id, paint: stepAt(scale.id, 500).hex, label: `${scale.id} 500` })),
   detail: state => state.set === "series" ? `${SERIES.length} series` : `${SCALES.length} scales`,
   code: state => state.set === "series"
     ? { language: "css", text: `:root {\n${SERIES.map((entry, index) => `  --area-series-${index + 1}: var(--area-${entry.family}-${entry.step});`).join("\n")}\n}` }
@@ -125,6 +144,13 @@ export const TYPEFACE: Drawing = {
   picture: state => {
     const face = typefaceOf(state.face)!;
     return { type: "part", node: <span className="el-typeface" style={{ fontFamily: stackOf(face, factsOf(face, undefined)), fontWeight: state.weight ? Number(state.weight) : undefined, fontStyle: state.style }}>{state.sample}</span> };
+  },
+  // A face's glyphs (the owner's glyph set): a letter of each shape, a figure and marks, in the face.
+  set: state => {
+    const face = typefaceOf(state.face)!;
+    const family = stackOf(face, factsOf(face, undefined));
+    const weight = state.weight ? Number(state.weight) : undefined;
+    return [..."&aKF5m!{gQ7?"].map((char): SetTile => ({ key: char, label: char, node: <span className="el-set-glyph" style={{ fontFamily: family, fontWeight: weight }}>{char}</span> }));
   },
   detail: state => {
     const face = typefaceOf(state.face)!;
@@ -236,12 +262,18 @@ export const ICON: Drawing = {
   detail: state => iconOf(state).meta.status === "approved" ? "Approved" : "In review",
   code: state => { const { Icon } = iconOf(state); return lazyCode("svg", () => renderToStaticMarkup(<Icon size={16} aria-hidden="true" />)); },
 };
-/** The whole set: four of its icons, and its count. */
+/** The whole set: four of its icons, and its count; its tiles (`set`) twelve of them, or the ones its state names. */
+const SET_ICONS = ["home", "search", "folder", "sparkle", "settings", "calendar", "image", "document", ...ICON_META.map(meta => meta.name)]
+  .filter((name, index, all) => ICON_BY_NAME.has(name) && all.indexOf(name) === index).slice(0, 12);
 export const ICON_SET: Drawing = {
   initial: { style: "outline" },
   controls: [{ key: "style", label: "Style", type: "choice", options: [{ value: "outline", label: "Outline" }, { value: "filled", label: "Filled" }] }],
   picture: state => ({ type: "group", items: ["home", "search", "folder", "sparkle"].map(name => { const { Icon } = iconOf({ icon: name, style: state.style! }); return <span key={name} className="el-mosaic-mark"><Icon size={48} aria-hidden="true" /></span>; }) }),
-  detail: () => `${ICON_META.length} icons`,
+  // The set's first nine of the everyday icons, each at its native size (20).
+  // Its icons (`icons`, the owner's own pick) or the everyday ones, each at its native size (16; owner's container
+  // references, 2026-12-05).
+  set: state => (state.icons ? state.icons.split(",") : SET_ICONS).filter(name => ICON_BY_NAME.has(name)).map(name => { const { Icon } = iconOf({ icon: name, style: state.style! }); return { key: name, node: <Icon size={16} aria-hidden="true" />, label: name }; }),
+  detail: state => `${state.icons ? state.icons.split(",").length : ICON_META.length} icons`,
   code: () => ({ language: "tsx", text: `import { HomeIcon, SearchIcon, FolderIcon, SparkleIcon } from "@area/icons";` }),
 };
 
@@ -294,6 +326,8 @@ const controlOf = (control: PlaygroundControl): ElementControl => control.kind =
 /** A family's tile, live. */
 export const COMPONENT: Drawing = {
   initial: state => {
+    // A demo by name starts from its own props, not its family tile's.
+    if (state.demo) return {};
     const tile = state.family ? tileOf(state) : undefined;
     const start = tile ? startOf(state.family!, tile) : null;
     return start ? asState(start.from) : {};
@@ -304,6 +338,13 @@ export const COMPONENT: Drawing = {
     return start ? start.playground.controls.filter(control => control.kind !== "text" || control.prop === "children").map(controlOf) : [];
   },
   picture: state => {
+    // A demo by name with props of its own (`demo`, `prop.*`; the owner's container references, 2026-12-05: the bar
+    // slider with end labels, named Density): the demo's element with those props.
+    if (state.demo && DEMOS[state.demo]) {
+      const made = (DEMOS[state.demo] as () => ReactNode)();
+      const props = Object.fromEntries(Object.entries(state).filter(([key]) => key.startsWith(KEY)).map(([key, value]) => [key.slice(KEY.length), value]));
+      return { type: "part", node: <Boundary>{isValidElement(made) ? cloneElement(made, props) : made}</Boundary> };
+    }
     const tile = tileOf(state);
     if (!tile) return { type: "part", node: null };
     const start = startOf(state.family!, tile);

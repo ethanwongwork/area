@@ -139,7 +139,7 @@ function createWindow() {
       if (now === null || now === seen) return;
       seen = now;
       clearTimeout(timer);
-      timer = setTimeout(() => { window.webContents.reloadIgnoringCache(); console.log(`[electron] reloaded ${new Date().toLocaleTimeString()}`); }, 50);
+      timer = setTimeout(() => { if (window.isDestroyed()) return; window.webContents.reloadIgnoringCache(); console.log(`[electron] reloaded ${new Date().toLocaleTimeString()}`); }, 50);
     });
   }
   return window;

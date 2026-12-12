@@ -17,10 +17,12 @@
  * current.
  * ------------------------------------------------------------------------- */
 @layer area.components {
+  /* Public: --area-nav-row and --area-nav-row-gap, a host's own row height and the gap between rows (the desktop app's
+     Sidebar, 2026-12-07: 24 rows); the system's row and row gap by default. */
   .area-nav {
     display: flex;
     flex-direction: column;
-    gap: var(--area-ui-row-gap); /* 1 at every density */
+    gap: var(--area-nav-row-gap, var(--area-ui-row-gap)); /* 1 at every density */
     min-inline-size: 0;
     /* spec: 240, the width of Figma's file-browser sidebar (224px rows, 8px inset); Notion's
        rows are 254. */
@@ -50,7 +52,7 @@
   .area-nav__group {
     display: flex;
     flex-direction: column;
-    gap: var(--area-ui-row-gap); /* 1 at every density */
+    gap: var(--area-nav-row-gap, var(--area-ui-row-gap)); /* 1 at every density */
     min-inline-size: 0;
   }
 
@@ -95,7 +97,7 @@
   .area-nav__label {
     display: flex;
     align-items: center;
-    block-size: var(--area-ui-row);
+    block-size: var(--area-nav-row, var(--area-ui-row));
     padding-inline: var(--area-ui-row-inset);
     color: var(--area-fg-muted);
     font-size: var(--area-ui-size);
@@ -138,12 +140,12 @@
     .area-nav__chevron { opacity: 0; }
     .area-nav__label:hover .area-nav__chevron { opacity: 1; transition-duration: 0s; }
   }
-  .area-nav__items { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); min-inline-size: 0; }
+  .area-nav__items { display: flex; flex-direction: column; gap: var(--area-nav-row-gap, var(--area-ui-row-gap)); min-inline-size: 0; }
   .area-nav__items[hidden] { display: none; }
   /* The heading's actions: a row's, a nested square 4 in from the row's end (the row rule below), over the button. */
   .area-nav__label {
     --_nav-action-inset: var(--area-space-4); /* spec */
-    --_nav-action: calc(var(--_nav-row-height, var(--area-ui-row)) - var(--_nav-action-inset) * 2); /* spec */
+    --_nav-action: calc(var(--_nav-row-height, var(--area-nav-row, var(--area-ui-row))) - var(--_nav-action-inset) * 2); /* spec */
   }
   .area-nav__label > .area-nav__actions { position: relative; z-index: 1; margin-inline-start: auto; }
   /*
@@ -177,13 +179,13 @@
     display: flex;
     align-items: center;
     min-inline-size: 0;
-    block-size: var(--area-ui-row);
+    block-size: var(--area-nav-row, var(--area-ui-row));
     padding-inline: var(--area-ui-row-inset);
     border: 0;
     /* Capped against the row's own height; see button.css. */
     border-radius: min(
       var(--area-radius-row),
-      max(var(--area-radius-min), round(down, calc(var(--area-ui-row) * var(--area-radius-factor)), 2px))
+      max(var(--area-radius-min), round(down, calc(var(--area-nav-row, var(--area-ui-row)) * var(--area-radius-factor)), 2px))
     );
     background: transparent;
     /* spec: ChatGPT's rows are the default ink (rgb 13, chatgpt--sidebar-top-group); the
@@ -247,10 +249,14 @@
    * Current. The foreground goes to full strength and the plate fills. Hover changes
    * only the plate, keeping each label stable under the pointer.
    */
+  /* The current plate's paint is public (owner, 2026-12-07: the desktop app's tabs are "the outline + white fill"):
+     --area-nav-current-fill, and --area-nav-current-edge, a hairline inside the plate, none by default. */
   .area-nav__item[aria-current]:not([aria-current="false"]) {
-    background-color: var(--area-bg-component-active);
+    background-color: var(--area-nav-current-fill, var(--area-bg-component-active));
+    box-shadow: inset 0 0 0 var(--area-border-width) var(--area-nav-current-edge, transparent);
     color: var(--area-fg-default);
   }
+  .area-nav__row > .area-nav__item[aria-current]:not([aria-current="false"]) { box-shadow: none; }
 
   /*
    * Motion (docs/MOTION.md, "List highlight"; docs/specs/nav.md; plan A5.3, 2026-11-11): a highlight moving through the
@@ -395,7 +401,7 @@
     /* The row's own height and corner: a row's, unless a container sets its items smaller (Titlebar: the small control,
        titlebar.css), so the action stays 4 in on every side of the plate it sits in (owner, 2026-10-29: "make sure
        that the inset spacing around the close button is the same distance to the backplate"). */
-    --_nav-action: calc(var(--_nav-row-height, var(--area-ui-row)) - var(--_nav-action-inset) * 2); /* spec */
+    --_nav-action: calc(var(--_nav-row-height, var(--area-nav-row, var(--area-ui-row))) - var(--_nav-action-inset) * 2); /* spec */
     display: flex;
     align-items: center;
     min-inline-size: 0;
@@ -405,7 +411,7 @@
   }
   @media (hover: hover) { .area-nav__row:has(> .area-nav__item:not([data-disabled], [data-inactive], [aria-current]:not([aria-current="false"]))):hover { background: var(--area-bg-component-hover); } }
   /* Any current value (page, location, step) marks the row, as it marks the item (audit D-29). */
-  .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])) { background: var(--area-bg-component-active); }
+  .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])) { background: var(--area-nav-current-fill, var(--area-bg-component-active)); box-shadow: inset 0 0 0 var(--area-border-width) var(--area-nav-current-edge, transparent); }
   .area-nav--marker .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])) { background: transparent; }
   .area-nav .area-nav__row > .area-nav__item { background: transparent; }
   /* Pressed, restated after the row's hover: that rule's :has() outranks the press above, so a held row showed only
@@ -425,7 +431,7 @@
     position: absolute;
     inset-inline: 0;
     inset-block-start: 100%;
-    block-size: var(--area-ui-row-gap);
+    block-size: var(--area-nav-row-gap, var(--area-ui-row-gap));
   }
   /* A horizontal row hugs its item and never shrinks, as a horizontal item does: past its room the Nav scrolls. */
   .area-nav--horizontal .area-nav__row { flex: 0 0 auto; }
@@ -522,10 +528,10 @@
    */
   .area-nav--trough {
     --_trough-inset: var(--area-space-2); /* spec: Segmented's track inset */
-    --_nav-row-height: calc(var(--area-ui-row) - var(--_trough-inset) * 2);
+    --_nav-row-height: calc(var(--area-nav-row, var(--area-ui-row)) - var(--_trough-inset) * 2);
     --_nav-row-radius: var(--area-radius-control-sm);
-    --_tab-min: calc(var(--area-ui-row) * 5); /* pick: 140 at the app's 13 Compact, "Components" and its close whole */
-    --_tab-max: calc(var(--area-ui-row) * 8); /* pick: 224, a long name whole before it fades */
+    --_tab-min: calc(var(--area-nav-row, var(--area-ui-row)) * 5); /* pick: 140 at the app's 13 Compact, "Components" and its close whole */
+    --_tab-max: calc(var(--area-nav-row, var(--area-ui-row)) * 8); /* pick: 224, a long name whole before it fades */
     --_plate-bg: var(--area-bg-page); /* the ground the trough sits on: the selected document is the page */
     --_plate-edge: var(--area-edge-selected);
     --_plate-shadow: var(--area-shadow-control);

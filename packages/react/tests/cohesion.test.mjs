@@ -565,21 +565,24 @@ test('state indicators follow the state settings: focus offsets and selected str
   }
 });
 
+// The row gap, or a family's public row-gap hook whose default is the row gap (Nav, Tree view; 2026-12-07).
+const ROW_GAP = String.raw`(?:var\(--area-(?:nav|tree-view)-row-gap, var\(--area-ui-row-gap\)\)|var\(--area-ui-row-gap\))`;
+const ROW_GAP_STACK = new RegExp(String.raw`gap:\s*${ROW_GAP}`);
 test('stacked row plates sit one fixed break apart at every density (owner 2026-10-21)', () => {
   // A hovered row must never run into the current one, so the break between plates is a constant, not density spacing.
   const tokens = readFileSync(new URL('../../tokens/src/emit/base.ts', import.meta.url), 'utf8');
   assert.match(tokens, /\[`\$\{PREFIX\}ui-row-gap`\]: "1px"/);
   for (const family of ['area-nav', 'area-nav__group', 'area-list-box__options', 'area-command-palette__group', 'area-combobox__group', 'area-custom-select__group']) {
-    const rule = rules.find(r => r.selector.split(',').some(s => s.trim() === `.${family}`) && /gap:\s*var\(--area-ui-row-gap\)/.test(r.body));
+    const rule = rules.find(r => r.selector.split(',').some(s => s.trim() === `.${family}`) && ROW_GAP_STACK.test(r.body));
     assert.ok(rule, `.${family} stacks its rows ui-row-gap apart`);
   }
   // Tree view stacks its rows by the same gap, and each row reaches up over the gap above it (2026-11-25), so the pointer
   // never falls between rows; its paint clip reaches the gap, so a row that skips its parts off screen keeps the reach.
-  const tree = rules.find(r => r.selector.trim() === '.area-tree-view' && /gap:\s*var\(--area-ui-row-gap\)/.test(r.body));
+  const tree = rules.find(r => r.selector.trim() === '.area-tree-view' && ROW_GAP_STACK.test(r.body));
   assert.ok(tree, '.area-tree-view stacks its rows ui-row-gap apart');
-  const reach = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]::before' && /inset-block:\s*calc\(-1 \* var\(--area-ui-row-gap\)\) 0/.test(r.body));
+  const reach = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]::before' && new RegExp(String.raw`inset-block:\s*calc\(-1 \* ${ROW_GAP}\) 0`).test(r.body));
   assert.ok(reach, '.area-tree-view rows reach over the ui-row-gap above them');
-  const clip = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]' && /overflow-clip-margin:\s*var\(--area-ui-row-gap\)/.test(r.body));
+  const clip = rules.find(r => r.selector.trim() === '.area-tree-view [role="treeitem"]' && new RegExp(String.raw`overflow-clip-margin:\s*${ROW_GAP}`).test(r.body));
   assert.ok(clip, '.area-tree-view rows keep their reach inside their paint clip');
 });
 

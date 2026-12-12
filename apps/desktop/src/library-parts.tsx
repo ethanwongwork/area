@@ -4,7 +4,7 @@
  * built from Area components and the Inspector's own rows (inspector-rows.tsx), so the Library reads as the rest of the app.
  */
 import { Fragment, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { AssetRow, Button, CodeBlock, Count, Drawer, EditableText, FilePage, Input, Segmented, Select, Table, Tabs, Textarea } from "@area/react";
+import { AssetRow, Button, CodeBlock, Count, Drawer, EditableText, FilePage, Input, Segmented, Select, Switch, Table, Tabs, Textarea } from "@area/react";
 import { AddIcon, CodeIcon, DocumentIcon, FolderIcon, ImageIcon, LayersIcon, LinkIcon, SparkleIcon, TagIcon } from "@area/icons";
 // @ts-expect-error — the highlighter is authored in JavaScript.
 import { highlight } from "./content/highlight.mjs";
@@ -32,6 +32,11 @@ export function ElementControls({ controls, state, onChange }: { controls: reado
     <div className="el-controls">
       {controls.map(control => {
         const value = state[control.key] ?? "";
+        // A flag is one row: its name, then a switch at the row's end (2026-12-07; it was a label over an Off / On pair,
+        // 62 tall each, so a Button's six flags filled the panel).
+        if (control.type === "choice" && control.options.length === 2 && control.options.every(option => option.value === "true" || option.value === "false")) {
+          return <Switch key={control.key} size="sm" label={control.label} labelPosition="start" fullWidth checked={value === "true"} onCheckedChange={on => onChange(control.key, String(on))} />;
+        }
         if (control.type === "choice") {
           return (
             <RowField key={control.key} label={control.label}>
@@ -109,23 +114,25 @@ function SubCard({ item, entry, context, shown, onShow }: { item: ElementItem; e
  * the chosen one's cards under them, grouped by axis when the variants have one. A click shows one on the stage; a
  * second click (or the stage's Back to current) shows the element again.
  */
-export function SubStrip({ item, subs, tab, onTab, shown, onShow, context, actions }: {
+export function SubStrip({ item, subs, tab, onTab, shown, onShow, context, actions, bar = true }: {
   item: ElementItem; subs: SubEntries; tab: SubId; onTab: (tab: SubId) => void; shown: string | null; onShow: (id: string | null) => void;
   context: DrawContext; actions?: ReactNode;
+  /** Its own row of tabs; off where another row already picks the tab (Full view's drawer). */
+  bar?: boolean;
 }) {
   const entries = subs[tab];
   const groups = useMemo(() => grouped(entries), [entries]);
   const named = groups.length > 1 || Boolean(groups[0]?.name);
   return (
     <section className="el-subs" aria-label="Variants, alternates and versions">
-      <div className="el-subs__bar">
+      {bar ? <div className="el-subs__bar">
         <Tabs size="sm" aria-label="Variants, alternates and versions" value={tab} onValueChange={next => onTab(next as SubId)}
           items={SUBS.map(entry => ({ value: entry.id, label: entry.name, trailing: <Count size="sm" count={subs[entry.id].length} max={999} /> }))} />
         {actions ? <span className="el-subs__actions">{actions}</span> : null}
-      </div>
+      </div> : actions ? <div className="el-subs__bar"><span className="el-subs__actions">{actions}</span></div> : null}
       {entries.length ? groups.map(group => (
         <div key={group.name} className="el-subs__group" role={named && group.name ? "group" : undefined} aria-label={named && group.name ? group.name : undefined}>
-          {named && group.name ? <p className="el-subs__group-name">{group.name} <Count size="sm" count={group.entries.length} max={999} /></p> : null}
+          {named && group.name ? <p className="el-subs__group-name">{group.name} {group.entries.length}</p> : null}
           <TileGrid span="wide" cards min={180}>
             {group.entries.map(entry => <SubCard key={entry.id} item={item} entry={entry} context={context} shown={shown === entry.id} onShow={onShow} />)}
           </TileGrid>
@@ -278,8 +285,9 @@ function ReaderBody({ file, context }: { file: ElementFile; context: DrawContext
 /* One reader is drawn however many file lists the page has (the element's page, a folder's, the panel's Files). */
 const readerHosts: symbol[] = [];
 
-/** The reader over the page: a Drawer from the end, wide enough to read in, closed by Escape, its close or the scrim. */
-function FileReader() {
+/** The reader over the page: a Drawer from the end, wide enough to read in, closed by Escape, its close or the scrim. A page
+ *  that opens files without a file list (the gallery's Documentation) draws one itself; only the first drawn shows. */
+export function FileReader() {
   const [host] = useState(() => Symbol("reader"));
   const [, redraw] = useState(0);
   useEffect(() => {

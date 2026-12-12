@@ -1,11 +1,4 @@
-/*
- * The Library's Sidebar (src/library/sidebar.tsx; library-plan.md decision 3): the permanent nav, the rule, the tree. It is
- * the app Sidebar's held-nav-then-scroll split (app.css .studio-sidebar__split).
- */
-.lib-sidebar { min-inline-size: 0; }
-/* The tree has no list head above it in its scroll, so its open branches pin at the scroll's top (app.css sets room for a
-   page list's head on every workspace list). */
-.lib-sidebar .studio-sidebar__workspace { --area-tree-view-sticky-top: 0px; }
+/* The Library's tree (src/library/sidebar.tsx) sits in the app Sidebar's list since 2026-12-05, under its list head. */
 
 /*
  * Kind icons (src/library/kind-icons.tsx): one hue a kind group, in the hue's ink (`hue-<hue>-text`, Tag's words). The

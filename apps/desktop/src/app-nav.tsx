@@ -19,13 +19,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, ConfirmDialog, ContextMenu, Count, Kbd, Menu, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, ScrollArea, SearchField, Spinner, Tooltip } from "@area/react";
 import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
-import { systemName, HOME_TAB, hrefOf, LIST_PAGES, projectName, REFERENCE_VIEWS, referenceView, resolve, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
+import { systemName, HOME_TAB, hrefOf, LIST_PAGES, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
 import { addExploration, addPage, deletePage, duplicatePage, renamePage, type Project, type ProjectPage } from "./projects.ts";
 import { NameDialog } from "./pages/home.tsx";
 import { readStored, writeStored } from "./storage.ts";
 import { activeTheme, versionName } from "./systems.ts";
-import { ChromeButton, SidebarList, useStudio, type Visit } from "./studio.tsx";
+import { ChromeButton, SidebarList, useStudio } from "./studio.tsx";
 import { StatusBadge } from "./tile.tsx";
+import { tabNameOfItem } from "./library/route.ts";
 import { useActivities, type Activity } from "./chat/activity.ts";
 import { useTechTools } from "./tech-tools.ts";
 
@@ -77,7 +78,7 @@ export function placeLabel(place: Place): string {
 }
 /** What a page's list holds, for its head's name and its filter's placeholder. */
 const LISTED: Partial<Record<PageId, string>> = { tokens: "tokens", color: "scales", typography: "typefaces and roles", icons: "icons", illustrations: "illustrations", components: "components", "project-page": "layers",
-  patterns: "patterns", references: "collections", materials: "bundles", tests: "tests" };
+  patterns: "patterns", references: "collections", materials: "bundles", tests: "tests", home: "library", library: "library" };
 
 /** Same section, whatever is chosen on it. New theme, and an old Foundations link, are under Themes. */
 const sectionOf = (place: Place) => place.page === "theme-setup" || place.page === "foundations" || place.page === "settings" ? "themes" : place.page;
@@ -109,7 +110,7 @@ export function AppTabs({ tabs, current, onSelect, onClose, onNew }: {
       // sideways scroll passes through.
       onWheel={event => { if (nav.current && Math.abs(event.deltaY) > Math.abs(event.deltaX)) nav.current.scrollLeft += event.deltaY; }}>
       {tabs.map(tab => {
-        const name = tabName(tab.place);
+        const name = tab.place.page === "library" ? tabNameOfItem(tab.place.item) : tabName(tab.place);
         // Home, always first: its icon alone in a square plate, never closed (Figma's file browser tab, 40 wide, the
         // icon centred). It names itself in a Tooltip with ⌘⇧H.
         if (tab.id === HOME_TAB) return (
@@ -124,7 +125,7 @@ export function AppTabs({ tabs, current, onSelect, onClose, onNew }: {
           <Tooltip key={tab.id} side="bottom" describes={false} open={named === tab.id} onOpenChange={next => setNamed(next && isCut(tab.id) ? tab.id : null)} trigger={
           <NavItem className="studio-tab" data-tab={tab.id} href={hrefOf(tab.place)} current={tab.id === current}
             // While its chat works, waits on an answer or has ended unseen, the tab's icon says so (chat/activity.ts).
-            icon={(activity => activity ? <ActivityMark activity={activity} /> : TAB_ICONS[tabKind(tab.place)])(activities.get(chatKeyOf(tab.place)))}
+            icon={(activity => activity ? <ActivityMark activity={activity} /> : (tab.place.page === "library" ? <FolderIcon /> : TAB_ICONS[tabKind(tab.place)]))(activities.get(chatKeyOf(tab.place)))}
             onClick={event => { event.preventDefault(); onSelect(tab.id); }}
             // A middle click closes a tab, as a browser's. The close shows on the current tab, on hover and on focus, and
             // always on touch (Nav revealActions; Tree view's rule, Cursor's and Figma's file tabs), over the name's end.
@@ -206,25 +207,6 @@ function useFolds() {
 /** A long run in the nav (a project's pages, its explorations) shows this many, then Show more. */
 const CAP = 5; /* spec: Cursor's SidebarPaginatedMenu maxVisible */
 
-/** The places opened lately, for Home's Recent (studio.tsx records each visit; Home's Continue reads the same). */
-const RECENT = 8; /* pick */
-const recentLabel = (place: Place) => {
-  const kind = tabKind(place);
-  const where = kind === "system" ? systemName(place.system) : kind === "project" ? projectName(place.project) : null;
-  return [where, placeLabel(place)].filter(Boolean).join(" › ");
-};
-function recentPlaces(): Place[] {
-  const saved = readStored<Visit[]>("recent", []);
-  // One row a name: two families in Components are one "Area › Components".
-  const seen = new Set<string>();
-  return (Array.isArray(saved) ? saved : []).flatMap(visit => {
-    const place = visit && typeof visit.hash === "string" ? resolve(visit.hash) : null;
-    if (!place || place.page === "home" || seen.has(recentLabel(place))) return [];
-    seen.add(recentLabel(place));
-    return [place];
-  }).slice(0, RECENT);
-}
-
 /**
  * The Sidebar's nav (owner, 2026-11-01: "what if the top header portion has home references projects and systems. then
  * there is a divider section and everything below that shows contextually what is supposed to be there"; research and
@@ -232,7 +214,7 @@ function recentPlaces(): Place[] {
  * sidebar holds its slots across Chat and Code, the one holding the current tab marked; then a rule; then, in one scroll,
  * what the tab holds:
  *
- *   Home        Recent: the places opened lately
+ *   Home        the projects, then the Library's tree (Home's list)
  *   References  Discover, Following and Saved, then the collections (References' list)
  *   Projects    every project, and New project (the Projects tab's cards say the same)
  *   Systems     every system, and New system
@@ -341,24 +323,15 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
   )) : null;
 
   const context = (): ReactNode => {
-    if (kind === "home") {
-      const recent = recentPlaces();
+    if (kind === "home" || kind === "references" || place.page === "library") {
+      // Home's list (owner, 2026-12-05, the app's mock): the projects, as the work in hand; the Library's tree follows as
+      // the page's own list. An item opened from Home keeps the same Sidebar (owner's mock, 2026-12-07: the full view
+      // shows the places, Projects and the tree unchanged), so the Library's Overview and Discover rows went.
       return (
-        <NavGroup label="Recent">
-          {recent.length ? recent.map(entry => (
-            <NavItem key={hrefOf(entry)} href={hrefOf(entry)} icon={TAB_ICONS[tabKind(entry)]} onClick={open(entry)}>{recentLabel(entry)}</NavItem>
-          )) : <p className="studio-muted studio-sidebar__empty">The places you open appear here.</p>}
-        </NavGroup>
-      );
-    }
-    if (kind === "references") {
-      const view = referenceView(place.item);
-      return (
-        <NavGroup>
-          {REFERENCE_VIEWS.map(entry => {
-            const target: Place = { page: "references", item: entry.item };
-            return <NavItem key={entry.label} href={hrefOf(target)} onClick={open(target)} current={entry.item ? view === entry.item : !view}>{entry.label}</NavItem>;
-          })}
+        <NavGroup label="Projects">
+          {projects.length ? capped("home/projects", projects, () => false, entry => (
+            <NavItem key={entry.id} href={hrefOf({ page: "project", project: entry.id })} icon={TAB_ICONS.project} onClick={open({ page: "project", project: entry.id })}>{entry.name}</NavItem>
+          )) : <NavItem href={hrefOf({ page: "home", item: "new-project" })} icon={<AddIcon />} onClick={open({ page: "home", item: "new-project" })}>New project</NavItem>}
         </NavGroup>
       );
     }
@@ -458,24 +431,30 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
     <NavItem href={hrefOf(target)} icon={icon} current={holds.includes(kind)} onClick={open(target)}>{label}</NavItem>
   );
   const rows = context();
+  // A project's or a system's rows hold its list inside their group, so they scroll with it.
+  const grouped = kind === "project" || kind === "system";
   return (<>
     <SidebarList>
       <Nav aria-label="Places">
         <NavGroup>
           {placeRow({ page: "home" }, "Home", <HomeIcon />, ["home", "labs"])}
           {placeRow({ page: "references" }, "References", TAB_ICONS.references, ["references"])}
-          {placeRow({ page: "projects" }, "Projects", TAB_ICONS.project, ["projects", "project"])}
+          {/* Systems before Projects (owner, 2026-12-05, the app's mock): a project is made in a system. */}
           {placeRow({ page: "systems" }, "Systems", TAB_ICONS.system, ["systems", "system"])}
+          {placeRow({ page: "projects" }, "Projects", TAB_ICONS.project, ["projects", "project"])}
         </NavGroup>
       </Nav>
     </SidebarList>
     {/* Under the rule, one scroll: what the tab holds, then the page's own list (owner, 2026-11-01: "is it better if its
         not separated … everything is just in an endless scroll?"). */}
+    {/* Elsewhere the tab's rows are held too, and only the page's list scrolls (owner, 2026-12-07: "the overflow scroll
+        should just be for the layer section in the left nav, not the text above it and the project"). */}
+    {rows && !grouped ? <div className="studio-sidebar__list studio-sidebar__context"><Nav ref={tree} aria-label={tabName(place)}>{rows}</Nav></div> : null}
     <ScrollArea className="studio-sidebar__scroll">
       <div className="studio-sidebar__list studio-sidebar__workspace">
-        {rows ? <Nav ref={tree} aria-label={kind === "project" ? openProject?.name : kind === "system" ? systemName(place.system) : tabName(place)}>{rows}</Nav> : null}
+        {rows && grouped ? <Nav ref={tree} aria-label={kind === "project" ? openProject?.name : systemName(place.system)}>{rows}</Nav> : null}
         {/* A project's or a system's list is inside its group, under its pinned name; the others' follow the rows. */}
-        {kind === "project" || kind === "system" ? null : list}
+        {grouped ? null : list}
       </div>
     </ScrollArea>
   </>);
@@ -498,7 +477,7 @@ export function PageList({ children }: { children: ReactNode }) {
   const head = useRef<HTMLDivElement>(null);
   const shown = filtering || query !== "";
   // Escape hands focus back to the icon that opened the field (the Tooltip's trigger holds its own ref).
-  const close = (focus: boolean) => { setFiltering(false); if (focus) requestAnimationFrame(() => head.current?.querySelector<HTMLElement>(".area-nav__actions button")?.focus()); };
+  const close = () => setFiltering(false);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.code !== "KeyF" || !event.altKey || !(event.metaKey || event.ctrlKey) || event.shiftKey) return;
@@ -510,20 +489,16 @@ export function PageList({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={head} className="studio-page-list">
-      <SidebarList>
-        {shown ? (
+      {/* No heading of its own (owner, 2026-12-07: "dont think it needs a separate search icon and "library" text in its
+          own section, it just takes up space"): the list starts under the rule; the filter shows while it is used (⌥⌘F). */}
+      {shown ? (
+        <div className="studio-sidebar__list studio-page-list__head">
           <SearchField size="sm" variant="soft" fullWidth className="studio-takeover__filter" value={query} onValueChange={setQuery} autoFocus
             placeholder={`Filter ${listed}`} aria-label={`Filter ${listed}`}
-            onBlur={() => { if (!query) close(false); }}
-            onKeyDown={event => { if (event.key === "Escape" && !event.currentTarget.value) { event.preventDefault(); close(true); } }} />
-        ) : (
-          <NavGroup className="studio-takeover__filter" label={listed.replace(/^./, letter => letter.toUpperCase())} role={undefined} aria-labelledby={undefined}
-            actions={<Tooltip side="bottom" describes={false} trigger={
-              <Button variant="ghost" tone="neutral" size="sm" iconOnly icon={<SearchIcon />} aria-label={`Filter ${listed}`}
-                aria-keyshortcuts="Alt+Meta+F" onClick={() => setFiltering(true)} />
-            }>Filter {listed} <Kbd keys={["⌥", "⌘", "F"]} size="sm" /></Tooltip>} />
-        )}
-      </SidebarList>
+            onBlur={() => { if (!query) close(); }}
+            onKeyDown={event => { if (event.key === "Escape" && !event.currentTarget.value) { event.preventDefault(); close(); } }} />
+        </div>
+      ) : null}
       {children}
     </div>
   );

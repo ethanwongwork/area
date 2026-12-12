@@ -27,14 +27,16 @@
  * Electron serves the library as area-brand://library/ (electron/main.cjs); the browser preview as /__brand/
  * (scripts/dev.mjs). Location: #references/<collection>, #references/<collection>/<image> for the design viewer.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AssetGrid, AssetGridItem, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Code, ColorSwatch, Count, EmptyState, PanelSection, Select, Spinner, Table, TableCell } from "@area/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MenuItem, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, Code, ColorSwatch, Count, EmptyState, PanelSection, Spinner, Table, TableCell } from "@area/react";
 import { GridIcon, OpenIcon } from "@area/icons";
+import { Collage, copyText, GalleryCard, GalleryGrid } from "../gallery-card.tsx";
+import { linkOf } from "../links.ts";
 import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
 import { appScale } from "../app-scale.ts";
 import { hrefOf, referenceView } from "../places.ts";
-import { CanvasSection, CARD_SCOPE, COLLECTION_CARD, COLLECTION_MIN, collectionName, FEED_TABLE, imageCard } from "../tile.tsx";
-import { GALLERY_MODES, GALLERY_RATIOS, useViewOption, ViewControls, ViewFilter, ViewLead, ViewSwitch, type GalleryMode, type GalleryRatio } from "../view-controls.tsx";
+import { CanvasSection, FEED_TABLE } from "../tile.tsx";
+import { useViewOption, ViewControls, ViewLead, ViewSwitch, type GalleryMode } from "../view-controls.tsx";
 import { useDesignViewer } from "../design-viewer.tsx";
 import { openDesign, useCardArrival } from "../morph.ts";
 import { CanvasSettings } from "../canvas-settings.tsx";
@@ -54,13 +56,10 @@ const BASE = typeof window !== "undefined" && window.areaDesktop ? "area-brand:/
 export const url = (path: string) => BASE + path;
 /* A pin's title, else Pinterest's description of it ("A poster with …"), else where it came from. */
 export const nameOf = (item: BrandItem) => item.title || (item.alt ? item.alt[0]!.toUpperCase() + item.alt.slice(1) : "") || item.source || "Untitled";
+/** A picture's shape, within 1:2 and 2:1 so a waterfall stays readable. */
+export const shapeOf = (item: BrandItem) => Math.min(2, Math.max(0.5, item.width && item.height ? item.width / item.height : 1));
 const kindLabel = (item: BrandItem) => item.kind === "jpeg" ? "JPG" : item.kind.toUpperCase();
 
-/* Card sizes: a column's least width (the Asset grid's --area-asset-card-size). Medium is the default, four across a 1440
-   window with both panels (owner, 2026-10-24: "smaller tho to fit more columns", then "the min width for the images can
-   be slightly larger"; was 160 / 224 / 320, then 120 / 160 / 240). */
-const SIZES = { small: 144, medium: 192, large: 288 } as const; /* pick */
-type Size = keyof typeof SIZES;
 
 /** The Library's file (library.json), read once; Home shows its groups as boards. */
 /** The one read every page shares: Home, a project page and References each ask, and the file is several hundred rows. */
@@ -86,9 +85,9 @@ export function ImageryPage() {
   // Discover and Following are views of their own; anything else is Saved's: a collection, and an image in it.
   const view = referenceView(item);
   const [folderId, openedId] = view ? [] : (item ?? "").split("/");
-  const [size, setSize] = useViewOption<Size>("brand:size", "medium", ["small", "medium", "large"]);
-  const [mode, setMode] = useViewOption<GalleryMode>("brand:mode", "grid", GALLERY_MODES);
-  const [ratio, setRatio] = useViewOption<GalleryRatio>("brand:ratio", "landscape", GALLERY_RATIOS.map(entry => entry.value));
+  // Waterfall first (owner, 2026-12-05: "the references page should be a waterfall?"): each picture whole at its own shape.
+  // A new key, so the old saved Grid doesn't hold the new default back.
+  const [mode, setMode] = useViewOption<GalleryMode>("references:mode", "waterfall", ["waterfall", "grid", "list"]);
   const [chosen, setChosen] = useState<string | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
 
@@ -165,19 +164,24 @@ export function ImageryPage() {
       </tbody>
     </Table>
   ) : (
-    <AssetGrid aria-label={label} value={chosen} onValueChange={setChosen} onOpen={id => { const entry = entries.find(e => e.id === id); if (entry) openImage(entry); }}
-      layout={mode === "waterfall" ? "waterfall" : "grid"} className="studio-images" {...CARD_SCOPE}
-      style={{ "--area-asset-card-size": `${SIZES[size]}px` } as CSSProperties}>
+    // The app's one card (src/gallery-card.tsx, owner 2026-12-05): the name, its source and the collection along the head,
+    // the picture whole under it; Waterfall at each picture's own shape, Grid at the grid's one.
+    <GalleryGrid label={label} layout={mode === "grid" ? "grid" : "waterfall"} ratios={entries.map(shapeOf)}>
       {entries.map(entry => (
-        <AssetGridItem key={entry.id} value={entry.id} name={nameOf(entry)} media={url(entry.thumb)} container="basic" caption="outside"
-          // Its own shape in one footprint (Grid, after Are.na), packed into columns (Waterfall) or cropped to one ratio
-          // (Fixed ratio): owner, 2026-11-01. Until then the grid's rows were each image's own height, tops aligned.
-          {...imageCard(mode, ratio, entry.width, entry.height)}
-          frameProps={{ "data-design": `image:${entry.id}` }}
-          // ⌘ with the double-click opens the image in a tab of its own (owner's pick, 2026-10-31).
-          onDoubleClick={event => { if (event.metaKey || event.ctrlKey) { event.preventDefault(); navigate({ page: "references", item: `${entry.folder}/${entry.id}` }, { newTab: true }); } }} />
+        <GalleryCard key={entry.id} name={nameOf(entry)} detail={entry.source || kindLabel(entry)} ratio={shapeOf(entry)} kind="fill"
+          selected={entry.id === chosen}
+          onCopy={() => void copyText(`${nameOf(entry)} (Area reference): ${linkOf({ page: "references", item: `${entry.folder}/${entry.id}` })}`)}
+          more={<>
+            <MenuItem icon={<OpenIcon />} onClick={() => openImage(entry)}>Open</MenuItem>
+            <MenuItem onClick={() => navigate({ page: "references", item: `${entry.folder}/${entry.id}` }, { newTab: true })}>Open in a new tab</MenuItem>
+            <MenuItem onClick={() => setChosen(entry.id)}>Show in the Inspector</MenuItem>
+            {entry.link ? <MenuItem onClick={() => window.open(entry.link, "_blank")}>Open the source</MenuItem> : null}
+          </>}
+          onOpen={how => how.newTab ? navigate({ page: "references", item: `${entry.folder}/${entry.id}` }, { newTab: true }) : openImage(entry)}>
+          <img className="studio-gallery-card__image" src={url(entry.thumb)} alt="" loading="lazy" decoding="async" data-design={`image:${entry.id}`} style={{ background: entry.color }} />
+        </GalleryCard>
       ))}
-    </AssetGrid>
+    </GalleryGrid>
   );
 
   let body;
@@ -192,15 +196,23 @@ export function ImageryPage() {
   ) : <EmptyState title="Nothing found" description={`Nothing matches “${query}”.`} />;
   else body = <div className="studio-sections">
     <CanvasSection id="brand-groups" title="Collections" count={folders.length}>
-      <AssetGrid aria-label="Collections" value={chosen} onValueChange={setChosen} onOpen={openFolder} {...CARD_SCOPE}
-        style={{ "--area-asset-card-size": `${COLLECTION_MIN}px` } as CSSProperties}>
-        {folders.map(entry => (
-          // A collection in the grid: the square card, its first four square, 2 × 2 (owner, 2026-11-01). It was the
-          // layered 2 × 2 at 5:4 (2026-10-24), then a strip for a day.
-          <AssetGridItem key={entry.id} value={entry.id} textValue={entry.name} name={collectionName(entry.name, byFolder.get(entry.id)?.length ?? 0)} {...COLLECTION_CARD}
-            group={(byFolder.get(entry.id) ?? []).slice(0, 4).map(asset => url(asset.thumb))} />
-        ))}
-      </AssetGrid>
+      <GalleryGrid label="Collections">
+        {folders.map(entry => {
+          const pictures = byFolder.get(entry.id) ?? [];
+          return (
+            <GalleryCard key={entry.id} name={entry.name} detail={`${pictures.length} references`} kind="fill" selected={entry.id === chosen}
+              onCopy={() => void copyText(`${entry.name} (Area collection): ${linkOf({ page: "references", item: entry.id })}`)}
+              more={<>
+                <MenuItem icon={<OpenIcon />} onClick={() => openFolder(entry.id)}>Open</MenuItem>
+                <MenuItem onClick={() => navigate({ page: "references", item: entry.id }, { newTab: true })}>Open in a new tab</MenuItem>
+                <MenuItem onClick={() => setChosen(entry.id)}>Show in the Inspector</MenuItem>
+              </>}
+              onOpen={how => how.newTab ? navigate({ page: "references", item: entry.id }, { newTab: true }) : openFolder(entry.id)}>
+              <Collage cells={pictures.slice(0, 4).map(asset => <img key={asset.id} src={url(asset.thumb)} alt="" loading="lazy" />)} />
+            </GalleryCard>
+          );
+        })}
+      </GalleryGrid>
     </CanvasSection>
     {/* Everything saved, newest first as the library keeps it, whichever collection holds it. */}
     <CanvasSection id="brand-saved" title="All saved" count={total}>{imageGrid(library.items, "All saved")}</CanvasSection>
@@ -222,13 +234,7 @@ export function ImageryPage() {
       canvasActions={
         <ViewControls>
           {opened ? viewer.controls : view ? null : <>
-            <Select size="sm" variant="soft" aria-label="Card size" value={size} onChange={event => setSize(event.currentTarget.value as Size)}>
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
-            </Select>
-            {mode === "fixed" ? <ViewFilter label="Ratio" value={ratio} onChange={setRatio} options={GALLERY_RATIOS} /> : null}
-            <ViewSwitch waterfall fixed value={mode} onChange={setMode} />
+            <ViewSwitch waterfall value={mode} onChange={setMode} />
           </>}
         </ViewControls>
       }

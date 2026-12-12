@@ -16,6 +16,7 @@
     "lint:manifest": "npm run lint:manifest -w @area/styles",
     "dev": "npm run dev -w @area/desktop",
     "preview": "npm run preview -w @area/desktop",
+    "app": "npm run preview -w @area/desktop -- --no-electron --production",
     "dev:docs": "npm run dev -w @area/docs",
     "clean": "rm -rf packages/*/dist apps/*/dist",
     "audit": "npm run audit -w @area/docs",
