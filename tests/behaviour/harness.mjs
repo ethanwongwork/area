@@ -349,7 +349,8 @@ export class Page {
   async reload(query = "") {
     this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 };
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
-    await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 5000 });
+    // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
+    await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });
     await this.frames();
   }
   get clock() {
