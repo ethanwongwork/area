@@ -21,6 +21,7 @@ Proportions of new and rebuilt parts are measured on Georgia Pro and Serrif (`do
 here is Area's own: its letters' points, or geometry written below."""
 import itertools
 import math
+import re
 
 import pathops
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -2827,8 +2828,13 @@ FRACTION_BAR = round(56 * SUP_STEM_FIG / 62)   # 0.84 pass 5: in proportion to t
 # ready-made fraction's bar, % and ‰'s bars) takes the sign stroke across itself (it read 52.9 across at 65 level): the
 # level width that gives LD.SIGN across at the fraction slash's slope (508 run over 712 rise; the fractions' bars lean
 # within 0.3 degrees of it), so ½ and a built 1⁄2 carry one bar
+# 0.93 (C1, G21, the owner 2026-12-04: "the fraction line looks really dark/thick"; 0.92 H-B's rule, ported): the
+# family takes the thin diagonal across itself (LD.THIN_DIAG 48, 0.73 of the small figures' stem; it was the sign
+# stroke, 64, 0.97 of it). The references' bar is 0.61 to 0.62 of their small figures' stem (Crimson Pro, Crimson
+# Text, Libertinus). The slash, the division slash, the hyphen and the dashes keep the sign stroke. The masters carry
+# it by the thin diagonal's law (bold.fraction_bars_master: 41.5 / 61.1 at 300 / 800).
 FRACTION_RUN = 508 / 712
-FRACTION_BAR = round(LD.SIGN * math.hypot(1, FRACTION_RUN))
+FRACTION_BAR = round(LD.THIN_DIAG * math.hypot(1, FRACTION_RUN))
 
 
 def _level_cut(c):
@@ -3131,7 +3137,11 @@ def soft_skip(font):
     """Not this rule's: the letters and figures (normalize.soften_ends has them) and the small figures scaled from
     them, whose stems' feet are meetings with the baseline, not ends."""
     core = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ") | set(FIGS)
-    return core | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
+    # 0.93 (C1, G21; 0.92 H-B): nor the fraction slash family (⁄, and the bar of % ‰ and every ready-made fraction: a
+    # glyph on an inferior figure). It stays a plain stroke of four corners, as audit_charset holds it; its cut (79
+    # level) stood past SOFT_FACE until the thin diagonal (59) brought it inside.
+    frac = {"fraction"} | {g.name for g in font if g.contours and any(c.baseGlyph.endswith("inferior") for c in g.components)}
+    return core | frac | {g.name for g in font if g.name.endswith(("superior", "inferior")) or g.name.split(".")[0] in core}
 
 
 def _plain_ends(c, ink_ccw, face_max=None):
@@ -4243,7 +4253,60 @@ def fractions(font):
         if line not in t and anchor in t:
             t = t.replace(anchor, anchor + "\n" + line, 1)
     font.features.text = t
+    frac_feature(font)
     return made
+
+
+# 0.92 (H-B, B6): frac turned "12/34" into "1 two-thirds 4": the feature held only the ready-made fractions' ligatures,
+# "sub a [slash fraction] b by ...", and those took any figure pair round a slash. Now the ready-made fraction is taken
+# only where one figure stands on each side (no figure before or after), and every other run of figures round a slash
+# is built: the slash between figures becomes the fraction slash, the figures before it the superiors (the
+# numerators; the ready-made fractions' own) and the figures after it the inferiors (the denominators). "1/2" > the
+# half; "12/34" > 1 2 superior, the fraction slash, 3 4 inferior; "1/100" > 1 superior, the slash, 1 0 0 inferior.
+FRAC_LIG = re.compile(r"\tsub (\w+) \[slash fraction\] (\w+) by (\w+);")
+
+
+def frac_feature(font):
+    """Rewrites the frac feature as above from its ligature lines. Returns the number of ready-made fractions."""
+    t = font.features.text
+    a = t.find("feature frac {")
+    b = t.find("} frac;", a)
+    if a < 0 or b < 0:
+        return 0
+    ligs = FRAC_LIG.findall(t[a:b])
+    if not ligs:
+        return 0
+    figs = " ".join(FIGS)
+    sups = " ".join(f + "superior" for f in FIGS)
+    infs = " ".join(f + "inferior" for f in FIGS)
+    head = "\n".join([
+        "# 0.92 (H-B): frac (charset.frac_feature)",
+        f"@FRAC_FIG = [{figs}];",
+        f"@FRAC_SUP = [{sups}];",
+        f"@FRAC_INF = [{infs}];",
+        "lookup FRAC_MADE_LIGS {",
+        *[f"\tsub {x} [slash fraction] {y} by {z};" for x, y, z in ligs],
+        "} FRAC_MADE_LIGS;",
+        "", ""])
+    body = "\n".join([
+        "feature frac {",
+        "\tlookup FRAC_MADE {",
+        "\t\tignore sub @FRAC_FIG @FRAC_FIG' [slash fraction]' @FRAC_FIG';",
+        "\t\tignore sub @FRAC_FIG' [slash fraction]' @FRAC_FIG' @FRAC_FIG;",
+        "\t\tsub @FRAC_FIG' lookup FRAC_MADE_LIGS [slash fraction]' @FRAC_FIG';",
+        "\t} FRAC_MADE;",
+        "\tlookup FRAC_BAR {",
+        "\t\tsub @FRAC_FIG slash' @FRAC_FIG by fraction;",
+        "\t} FRAC_BAR;",
+        "\tlookup FRAC_NUMR {",
+        "\t\trsub @FRAC_FIG' [fraction @FRAC_SUP] by @FRAC_SUP;",
+        "\t} FRAC_NUMR;",
+        "\tlookup FRAC_DNOM {",
+        "\t\tsub [fraction @FRAC_INF] @FRAC_FIG' by @FRAC_INF;",
+        "\t} FRAC_DNOM;",
+        "} frac;"])
+    font.features.text = t[:a] + head + body + t[b + len("} frac;"):]
+    return len(ligs)
 
 
 # The figures of a fraction and its bar. 0.47 made the small figures larger (0.42 to 0.54 of the figure height) and

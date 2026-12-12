@@ -1243,6 +1243,7 @@ def normalize(font):
     print("figs: 1's flag", FIGS_.one_flag(font))         # 0.86 (pass C, fixlist 6.11): level from the tip, one curvature
     print("figs: feet", FIGS_.fig_feet(font))             # 0.86 (pass C, fixlist 3.7): the 1's and 4's foot on the stem
     print("figs: 8's waist", FIGS_.eight_through(font))   # 0.90 (C1): each waist edge one curve through the crossing
+    print("figs: 5's upright", FIGS_.five_upright(font))  # 0.92 (H-B): the upright the figures' hairline across, then
     print("figs: 5's join", FIGS_.five_join(font))        # 0.90 (C1): the bowl a branch off the upright, the heel one corner
     # hair.spines (0.84, pass 2, strokes 3): withdrawn. Handle lengths and node moves alone gave S one swell at 93.4
     # but broke the curvature at the bowls' counter extremes (14.9 at (457, 159), 4.1 at (147, 570)); holding those,
@@ -1397,8 +1398,15 @@ def normalize(font):
     import ends as ENDS
     for n_ in ENDS.regular(font):
         print("ends:", n_)
+    # 0.93 (T1, T1b): the named terminals redrawn in their regions (ends.named_terminals, T10), then every ball's join
+    # to its stroke at one curvature ramp, the pinch beside it eased (ends.ball_joins, T8)
+    for n_ in ENDS.regular_pass(font):
+        print("ends:", n_)
     print("symbols: section", SYMBOLS.section_regular(font))
     print("at: after economy", AT.regular(font))
+    import tidy as TIDY                               # 0.93 (C1): the curve tidy, last of the outline rules: A1's faults
+    for n_ in TIDY.regular(font, skip=set(ENDS.PASS_BEFORE) | set(ENDS.PASS_ADV)):   # mended by the least move; the
+        print("tidy:", n_)                            # ends pass's glyphs keep their point structure (G16)
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))

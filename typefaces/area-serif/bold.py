@@ -5531,6 +5531,36 @@ def master_ladder(v):
                 TIP=LD.TIP * tip_of(vv), NECK=LD.NECK * v["neck"])
 
 
+def fraction_bars_master(font, thin_diag):
+    """0.93 (C1, G21; 0.92 H-B's rule, ported): the fraction slash family (the fraction slash, % and ‰'s bars, every
+    ready-made fraction's bar) the master's thin diagonal across itself, as charset.FRACTION_BAR is the Regular's
+    (ladder THIN_DIAG): each level cut keeps its middle, its level width the across over the bar's own slope. The
+    engine carried it by the sign law (89 across at the Bold, 0.60 of the stem; the thin diagonal is 61). Returns a
+    log line."""
+    import charset as CS
+    names = ["fraction", "percent", "perthousand"] + [g.name for g in font if g.components and len(g.contours) == 1
+                                                      and any(c.baseGlyph.endswith("inferior") for c in g.components)]
+    done = []
+    for name in names:
+        if name not in font:
+            continue
+        for c in font[name].contours:
+            cut = CS._level_cut(c)
+            if not cut:
+                continue
+            lo, hi = cut
+            run = ((hi[0] + hi[1]) - (lo[0] + lo[1])) / 2 / max(hi[2] - lo[2], 1)
+            wh = round(thin_diag * math.hypot(1, run))
+            if max(abs(lo[1] - lo[0] - wh), abs(hi[1] - hi[0] - wh)) < 0.75:
+                continue
+            for p in c.points:                                 # each point with its nearest corner (a rounded
+                l, r, _ = lo if abs(p.y - lo[2]) < abs(p.y - hi[2]) else hi   # corner's points ride with it)
+                left = round((l + r) / 2 - wh / 2)
+                p.x = round(p.x + (left - l if abs(p.x - l) <= abs(p.x - r) else left + wh - r))
+            done.append(f"{name} {lo[1] - lo[0]:.1f} > {wh}")
+    return f"{len(done)} at {thin_diag:.1f} across ({', '.join(done)})"
+
+
 def master_constructions(reg, font, v):
     """Returns ([log lines], [names changed])."""
     import figs as FIGS
@@ -5565,7 +5595,8 @@ def master_constructions(reg, font, v):
             setattr(LD, k, L[k])
         PARTS.NECK_BRANCH = L["NECK"]
         TH.K_STEPS = {"K": (L["CAP_THIN_DIAG"], None), "k": (L["THIN_DIAG"], L["THICK_DIAG"])}
-        log.append("5: " + keep(["five"], lambda: FIGS.five_join(font)))
+        # 0.92 (H-B): the 5's upright the master's CAP_HAIR across before its join is solved (figs.five_upright)
+        log.append("5: " + keep(["five"], lambda: [FIGS.five_upright(font), FIGS.five_join(font)]))
         FIGS.EIGHT_PAD[0] = True
         try:
             log.append("8: " + keep(["eight"], lambda: FIGS.eight_through(font)))
@@ -5595,6 +5626,7 @@ def master_constructions(reg, font, v):
             return "; ".join(jl)
         if "nine" in font:
             log.append("9: " + keep(["nine", "six"], nine))
+        log.append("fraction bars: " + fraction_bars_master(font, L["THIN_DIAG"]))   # 0.93 (C1, G21)
         log.append("K k: " + keep(["K", "k"], lambda: TH.K_k(font)))
         log.append("f: " + keep(["f"], lambda: TH.f_bar(font)))
         log.append("waists: " + keep(["B", "three"], lambda: TH.waists(font)))
@@ -5610,6 +5642,15 @@ def bold_font(reg, stem=STEM, **over):
     import copy
     from ufoLib2.objects import Point
     v = vector(stem, **over)
+    # 0.93 (T1d, G16): every glyph the Regular's ends pass redrew (ends.PASS_BEFORE) is drawn here from its drawing
+    # before the pass, so the master is the baseline's everywhere; master_pass (below) then solves its terminal region
+    # alone. The whole engine runs on that Regular; the Regular itself (reg_new) is what the masters interpolate with.
+    import ends as _ENDS93
+    reg_new = reg
+    _ENDS93.MASTER_INIT.clear()
+    if _ENDS93.PASS_BEFORE:
+        reg = _ENDS93.before_font(reg_new)
+    adv_hold = {}                                              # ? and ¿: drawn from the new drawing, advance held
     font = copy.deepcopy(reg)
     reports, notes, maps = {}, [], {}
     import arms as ARMS
@@ -5697,6 +5738,27 @@ def bold_font(reg, stem=STEM, **over):
             shift = round(r0 + dl - b0)
             out = [[(x + shift, y, t, s_) for x, y, t, s_ in P] for P in out]
             w = held or round(b1 + shift + (g.width - r1) + dr)
+            def _chain(gx):                                     # T1d: this loop's drawing of another Regular drawing
+                ob_, wb_, rb_ = glyph_bold(gx, v)
+                ob_, rb_ = kin_parts(reg, gx, ob_, rb_, v)
+                ob_, rb_ = symmetric(gx, ob_, rb_)
+                if gx.unicodes and _ud_cat(gx.unicodes[0]) == "P":
+                    ob_, _dw = dot_white(glyph_contours(gx), ob_, v)
+                rb0, rb1 = _zone_edges(glyph_contours(gx), gx.name)
+                bb0, bb1 = _zone_edges(ob_, gx.name)
+                dlb, drb, heldb = side_change(gx.name, v, rb0, rb1, bb0, bb1, gx.width)
+                shb = round(rb0 + dlb - bb0)
+                return [[(x + shb, y) + tuple(q) for x, y, *q in P] for P in ob_], heldb or round(bb1 + shb + (gx.width - rb1) + drb)
+            if g.name in _ENDS93.PASS_ADV:                     # T1d (G16): the advance the drawing before gives
+                g_b = copy.deepcopy(g)
+                _ENDS93._set_pts(g_b, _ENDS93._before_pts(g.name, _ENDS93._tpts(g)))
+                adv_hold[g.name] = _chain(g_b)[1] - w
+            sp_ = _ENDS93.TERM_SPECS.get(g.name, {}).get("m_800" if stem >= REG_STEM else "m_300", {})
+            if g.name in _ENDS93.PASS_BEFORE and sp_.get("init_new") and g.name in reg_new:
+                on_, _wn = _chain(reg_new[g.name])             # T1d (G19): where the engine draws the redrawn region
+                if [len(P) for P in on_] == [len(P) for P in out]:
+                    _ENDS93.MASTER_INIT[g.name] = [[(a_[0] - b_[0], a_[1] - b_[1]) for a_, b_ in zip(A_, B_)]
+                                                   for A_, B_ in zip(on_, out)]
             for key in ("X",):
                 if rep.get(key):
                     rep[key] = {k: x + shift for k, x in rep[key].items()}
@@ -6974,8 +7036,20 @@ def bold_font(reg, stem=STEM, **over):
                 c.points = [Point(x, y, t, smooth=s_) for x, y, t, s_ in N_]
             lined.append(f"{g.name}{' (mid)' if lay is layer else ''} {sum(a != b for P_, Q_ in zip(old_, new_) for a, b in zip(P_, Q_))}")
     notes.append(f"handles back on one line at smooth nodes: {len(lined)} glyphs ({', '.join(lined)})")
+    # 0.93 (T1): the ball joins (T8) and the named terminals (T10) on this master (ends.py), each glyph kept only where it adds no fault
+    notes += _ENDS93.master_pass(font, 800 if stem >= REG_STEM else 300, stem, reg_new)
+    # 0.93 (C1): the curve tidy (tidy.py) on this master and its mid layer, handles only (no point added or taken
+    # away, so the masters keep the Regular's structure); each glyph kept where ends.guard_master reads no fault more
+    import tidy as _TIDY
+    notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX_BOLD if stem > REG_STEM else _TIDY.MOVE_MAX, stem=stem)
+    if layer is not None and len(layer) and stem > REG_STEM:
+        notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX, layer="mid")
     notes.append(marks_on_ink(reg, font, ink_moved))          # 0.89 (W3): marks on their letter's ink
     notes += fixed_advances(reg, font, layer)                 # 0.87 (W1): the fixed-width system, last
+    for n_, d_ in adv_hold.items():                            # T1d (G16): ? and ¿ at the advance of the drawing before
+        if d_ and n_ in font:
+            font[n_].width += d_
+            notes.append(f"{n_}: advance held at the drawing before's ({d_:+d})")
     # Kerning: the Regular's pairs and groups, unchanged (a pair keeps its designed fit; both masters share one set
     # of groups), then the Regular's own collision pass on the Bold's ink: no pair closer than spacing.MIN_GAP.
     import spacing as SPACING

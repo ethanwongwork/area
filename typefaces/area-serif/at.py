@@ -109,6 +109,9 @@ SHARES = {55.0: {"ah": 0.545, "athin": 1.18, "astem": 0.984, "wh": 0.941},
 # The Light's thin takes the same share (1.0: the Light's a 37 against the references' 43.7), so the a's thin does
 # not stand heavier in the Light than in the Regular (audit_rays)
 A_OWN = {55.0: {"athin": 1.0}, 140.0: {}, 78.0: {"athin": LD.HAIR / REG_H, "astem": LD.THICK_DIAG / REG_STEM}}
+# 0.93 (S1, G7): the Bold's a stem 0.83 of the stem (the references' 0.778 thinned a.ss03's 142 by 27 level against 13
+# upright at its 0.97: the counter 0.57 wide over high against a.ss03's 0.52)
+A_OWN[140.0]["astem"] = 0.83
 # 0.90 (C4): the a's height 0.95 of the x-height at the Regular (A3's reading of the references 0.94 to 1.04; Area's
 # was 0.90 with the foot's dive counted, the bowl alone 0.835): as a share of the ring's counter (779)
 AH_X, X_HEIGHT = 0.95, 520.0
@@ -372,11 +375,41 @@ class Ring(A.Chain):
 #     node that was an upright extreme is not one after it: each slides to the slanted bowl's true extreme (the curve
 #     beside it cut there, the two pieces either side one curve again, fitted on the sheared curve), and a curve whose
 #     tangent now passes upright (the counter running into the stem, the foot leaving it) takes a node there.
-SLANT = 10.0
-FOOT_IN = 3 * A.SOFT                # 0.91 (H2): the foot's inner turn at most three soft corners (its 100 degree turn under
+SLANT = 0.0                         # 0.93 (S1, G7; the owner: "the @ doesnt look anything like the actual alternate a. i
+                                    # dont like how its slanted so much"): upright (0.91 to 0.92: 10). At 0 the slant's
+                                    # steps (slide, split_x, ease, ease_off) are not run: the a is a.ss03 node for node
+FOOT_IN = 3 * A.SOFT               # 0.91 (H2): the foot's inner turn at most three soft corners (its 100 degree turn under
                                     # pathlint's 40-unit curve, so its upright extreme needs no node in any master)
 WHITE_LR = 1.15                     # the whites beside the a over those above and below it (references 0.91 to 1.45)
+WIDEN = False                       # 0.93 (S1, G7): the a is not drawn wider to meet WHITE_LR (0.91: x1.10 at the Regular,
+                                    # its counter 0.77 wide over high against a.ss03's 0.65: "a leaning o with a stem");
+                                    # it keeps a.ss03's proportions and the side whites take the ring's width
 SPUR = None                         # read per master (spur_shares)
+# 0.93 (S1, G7): the strokes from the a, not from the ring's steps. The a's stem the references' share of the stem as
+# before (THICK_DIAG at the Regular); its thins at a.ss03's own contrast in this master (a.ss03's stem over its
+# hairline: 1.22 / 1.47 / 2.18 at 300 / 400 / 800; 0.91's thins were the ring's hairline, the Bold's a 1.38); the
+# ring's left side STEM_RING under the a's stem, so the a and the ring are one weight; the ring's top and bottom its
+# left over RING_C (an O's upright stress, gentle: 0.91's 66 / 53 = 1.25 read nearly monoline); its right side and the
+# foot 0.91's shares of the left; the tail's cut 0.91's share of the top. The a's size stays 0.91's (its height a share
+# of the counter at the master's hairline)
+STEM_RING = 1.07
+BRANCH_OWN = True                   # the bottom crotch a.ss03's own (construct)
+FOOT_OWN = True                     # the foot's inner turn a.ss03's own (construct)
+RING_C = {55.0: 1.35, 78.0: 1.5, 140.0: 1.5}    # the Light's 1.35: its letters' contrast is 1.22, its ring top 37 (1.5
+                                                # put it at 34, under every Light hairline)
+RIGHT_LEFT = LD.CAP_HAIR / LD.SMALL_STEM        # 58 / 66, 0.91's right over left
+FOOT_RIGHT = LD.SIGN / LD.CAP_HAIR              # 64 / 58, 0.91's foot over the right side
+CUT_TOP = LD.THIN_DIAG / LD.HAIR                # 48 / 53, 0.91's cut over the top
+
+
+def ring_c(stem):
+    ks = sorted(RING_C)
+    s = min(max(stem, ks[0]), ks[-1])
+    for a, b in zip(ks, ks[1:]):
+        if a <= s <= b:
+            t = math.log(s / a) / math.log(b / a)
+            return RING_C[a] + (RING_C[b] - RING_C[a]) * t
+    return RING_C[ks[-1]]
 
 
 def spur_shares(a):
@@ -507,6 +540,33 @@ def ease(line, piece, nxt):
     return (L0, L0, Ln, Ln), (Ln, p1, p2, X)
 
 
+def fair_join(seg, kE):
+    """0.93 (S1): the spur's base round to the bowl's top extreme (seg ends at the extreme, level): its two handle
+    lengths, near their drawn ones, the least change that leaves no flat place inside it (|k| falling and rising
+    again: the Bold's dipped to 0.39 of its ends) and the extreme within 1.15 of the bowl's own curvature kE."""
+    import numpy as np
+    p0, p1, p2, p3 = seg
+    u1 = A.unit((p1[0] - p0[0], p1[1] - p0[1]))
+    u2 = A.unit((p2[0] - p3[0], p2[1] - p3[1]))
+    l1, l2 = math.dist(p0, p1), math.dist(p3, p2)
+    best = None
+    for s1 in np.linspace(0.6, 1.4, 33):
+        for s2 in np.linspace(0.8, 2.0, 49):
+            q = (p0, (p0[0] + u1[0] * l1 * s1, p0[1] + u1[1] * l1 * s1), (p3[0] + u2[0] * l2 * s2, p3[1] + u2[1] * l2 * s2), p3)
+            if (q[2][0] - q[1][0]) * (p3[0] - p0[0]) < 0:          # handles crossed
+                continue
+            sk = [A.curvature(q, t / 40) for t in range(41)]
+            ks = [abs(x) for x in sk]
+            top_ = max(ks) or 1e-9
+            dip = max(min(max(ks[:m + 1]), max(ks[m:])) - ks[m] for m in range(41)) / top_
+            infl = min(max(sk), -min(sk)) > 1e-7
+            r = max(ks[-1], kE) / max(min(ks[-1], kE), 1e-9)
+            key = (infl or dip > 0.02, max(0.0, r - 1.15), abs(s1 - 1) + abs(s2 - 1))
+            if best is None or key < best[0]:
+                best = (key, q)
+    return best[1]
+
+
 # ------------------------------------------------------------------ the construction
 def construct(R, nudge=0.0):
     """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info).
@@ -516,11 +576,14 @@ def construct(R, nudge=0.0):
     sh = shares(R["stem"])
     h = R["h"]
     H = TOP - BOTTOM
-    tl, tr, tt, tb = LEFT * h, RIGHT * h, h, h
+    upright = abs(SLANT) < 1e-9
     kx = math.tan(math.radians(SLANT))
-    ah = sh["ah"] * (H - tt - tb)
-    athin = sh["athin"] * h
+    ah = sh["ah"] * (H - 2 * h)                   # 0.93 (S1): the a's size 0.91's (on the hairline, not the new top)
     astem = sh["astem"] * R["stem"] / math.cos(math.radians(SLANT))   # level: across the slanted stem it is the step
+    athin = astem * R["hair"] / R["stem"]         # 0.93 (S1): a.ss03's contrast (0.91: sh["athin"] * h)
+    tl = astem * math.cos(math.radians(SLANT)) / STEM_RING
+    tt = tb = tl / ring_c(R["stem"])
+    tr = RIGHT_LEFT * tl
     k = (ah - athin) / (R["height"] - R["hair"])
     dy = athin - k * R["hair"]
     # 0.91 (H2): the a's width solved so the whites beside it are WHITE_LR of those over and under it (0.90's stood
@@ -528,14 +591,15 @@ def construct(R, nudge=0.0):
     w0 = R["a"][0][0][0] - R["a"][0][8][0]
     white_tb = ((H - tt - tb) - ah) / 2
     Wd0 = ROUND * H
-    s_w = max(1.0, (Wd0 - tl - tr - 2 * WHITE_LR * white_tb - astem) / (k * (w0 - R["stem"])))
+    s_w = max(1.0, (Wd0 - tl - tr - 2 * WHITE_LR * white_tb - astem) / (k * (w0 - R["stem"]))) if WIDEN else 1.0
     dx = astem - k * s_w * R["stem"]
     a = [[(q[0] * k * s_w, q[1] * k) + tuple(q[2:]) for q in P] for P in R["a"]]
     a = embolden(a, dx, dy)
     c0 = a[0]
     a_w = c0[0][0] - c0[8][0]                    # bowl's left extreme to the stem's right edge (at the a's middle: the
     white = ((H - tt - tb) - ah) / 2              # slant turns about it, so the a's ink there stays centred)
-    Wd = max(tl + white + a_w + white + tr, ROUND * H)
+    Wd = max(tl + white + a_w + white + tr, ROUND * H) if not upright else ROUND * H    # 0.93 (S1): the ring's size
+                                                                                     # fixed (the Bold's a, 4 over)
     white = (Wd - tl - tr - a_w) / 2
     cx, cy = Wd / 2, (TOP + BOTTOM) / 2
     ox = tl + white - c0[8][0] + CENTRE * (tr - tl) / 2 + nudge
@@ -567,6 +631,8 @@ def construct(R, nudge=0.0):
     k_top = abs(A.curvature(bowl_l[0], 0.0))
     h2t = (Sb[0] + sp_d[0] * sp_l * math.dist(Sb, Et), Sb[1] + sp_d[1] * sp_l * math.dist(Sb, Et))
     seg_top = (Sb, h2t, extreme_handle(Et, h2t, k_top, Sb), Et)
+    if upright:
+        seg_top = fair_join(seg_top, k_top)
     # ---- the bottom crotch: a branch (C4)
     near_bot = (qt(10), qt(11), qt(12), qt(0))
     k_bot = abs(A.curvature(bowl_l[1], 1.0))
@@ -575,20 +641,37 @@ def construct(R, nudge=0.0):
         K = (xl, y)
         h2 = (xl - lv[0], y - lv[1])
         return [K, h2, extreme_handle(Eb, h2, k_bot, K), Eb]
-    y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * (astem * math.cos(math.radians(SLANT))), Eb[1] + 20, qt(10)[1] - 20)
+    if BRANCH_OWN:
+        # 0.93 (S1, G7): the bottom crotch a.ss03's own: its height over the bowl's outer bottom, its handle and the
+        # bottom's handle, scaled with the a (the solved branch put the Bold's handle 16 under the bowl: an inflection)
+        a0_ = R["a"][0]
+        y_kb = Eb[1] + k * (a0_[14][1] - a0_[11][1])
+        h2_ = (xl + k * (a0_[13][0] - a0_[14][0]), y_kb + k * (a0_[13][1] - a0_[14][1]))
+        sb_ = [(xl, y_kb), h2_, extreme_handle(Eb, h2_, k_bot, (xl, y_kb)), Eb]   # the extreme's handle at the bowl's
+                                                                                    # curvature (parts.bowl)
+    else:
+        y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * (astem * math.cos(math.radians(SLANT))), Eb[1] + 20, qt(10)[1] - 20)
+        sb_ = branch(y_kb)
     Kb = (xl, y_kb)
-    sb_ = branch(y_kb)
     seg_bot = (sb_[3], sb_[2], sb_[1], sb_[0])
     # ---- the foot (C4): two quarters on one centre, from the stem to the foot's lowest point level with the bowl's
-    wf_ = FOOT * h                                 # bottom; built upright, slanted with the a
+    wf_ = FOOT_RIGHT * tr                          # bottom; built upright, slanted with the a (0.93: 0.91's share of the
+                                                   # right side, FOOT * h before)
     r_in = min(max((y_kb - Eb[1]) - wf_, A.SOFT), FOOT_IN)
+    r_up = r_in
+    if FOOT_OWN:
+        # 0.93 (S1, G7): the foot's inner turn a.ss03's own (from the stem's edge at its node 27 round to the foot's
+        # inner bottom at 24, scaled with the a: 49 across and 102 up at the Regular), not a soft corner (0.91: 7 to 21,
+        # the white between the stem and the ring pinched to a point at its bottom)
+        a0_ = R["a"][0]
+        r_in, r_up = k * (a0_[24][0] - a0_[27][0]), k * (a0_[27][1] - a0_[24][1])
     foot = (xr + r_in, Eb[1])
     fi = (foot[0], foot[1] + wf_)
-    ys = fi[1] + r_in
+    ys = fi[1] + r_up
     # ---- the slant: every part of the a
     shs = lambda sg: tuple(S(p) for p in sg)                               # noqa: E731
     seg_top, seg_bot = shs(seg_top), shs(seg_bot)
-    b0, b1 = slide(shs(bowl_l[0]), shs(bowl_l[1]))
+    b0, b1 = slide(shs(bowl_l[0]), shs(bowl_l[1])) if not upright else bowl_l
     Kb_, foot_, fi_, Sb_, Tl_ = S(Kb), S(foot), S(fi), S(Sb), S(Tl)
     top_r, ys_ = S((xr, yt)), S((xr, ys))
     sD = Sd(D)
@@ -601,20 +684,20 @@ def construct(R, nudge=0.0):
         kd, sg = cseg[i]
         return kd == "C" and cseg[(i + 1) % len(cseg)][0] == "C" and abs(_tan(sg, True)[0] - Sd(U)[0] * math.copysign(1, _tan(sg, True)[1])) < 0.02
     for i in range(len(cseg)):
-        if upright_at(i):
+        if upright_at(i) and not upright:
             j = (i + 1) % len(cseg)
             s1, s2 = slide(cseg[i][1], cseg[j][1])
             cseg[i], cseg[j] = ("C", s1), ("C", s2)
     out_c = []
     for kd, sg in cseg:
-        if kd == "C":
+        if kd == "C" and not upright:
             for p_ in split_x(sg):
                 out_c.append(("C", p_))
         else:
             out_c.append((kd, sg))
     # the straight (the stem's edge) into the curve that turns through the counter's right extreme: eased
     rv = lambda sg: (sg[3], sg[2], sg[1], sg[0])                           # noqa: E731
-    n_ = len(out_c)
+    n_ = len(out_c) if not upright else 0         # 0.93 (S1): upright, the counter is a.ss03's (no eases)
     for i in range(n_):
         kd, sg = out_c[i]
         if kd != "L":
@@ -649,13 +732,15 @@ def construct(R, nudge=0.0):
     tt_ = math.radians(-TAIL_TURN)
     td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
     nt = (-td[1], td[0])
-    T2 = (T1[0] + nt[0] * CUT * h, T1[1] + nt[1] * CUT * h)
+    T2 = (T1[0] + nt[0] * CUT_TOP * tt, T1[1] + nt[1] * CUT_TOP * tt)     # 0.93 (S1): on the ring's top (CUT * h)
     P = Ring([(Kb_, sD), (foot_, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
              ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
     P.tight = {2: 1.05}
     Q = Ring([(top_r, sD), (ys_, sD), (fi_, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
              ["L"] + ["C"] * 6, [False, True, True, True, True, True, True, False], IN_T)
     Q.tight = {3: 1.1, 6: 1.05}
+    if upright:
+        Q.mono = {6: 1}                           # 0.93 (S1): the inner edge into the tail only tightens (no flat between the masters)
     P.solve()
     for qi, pi in ((3, 2), (4, 3), (5, 4)):
         ra, rb = P._reach(pi)
@@ -664,7 +749,8 @@ def construct(R, nudge=0.0):
         Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
     Q.solve()
     sP, sQ = P.segs(), Q.segs()
-    sP = split_x(sP[0]) + list(sP[1:])            # the foot's outside leaves the slanted stem: a node where it is upright
+    if not upright:
+        sP = split_x(sP[0]) + list(sP[1:])        # the foot's outside leaves the slanted stem: a node where it is upright
     qkinds = list(Q.kinds)
     sQ2, qk2 = [], []
     for kd, sg in zip(qkinds, sQ):

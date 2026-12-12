@@ -3826,7 +3826,7 @@ lowest-contrast of them and is now further from them, by the owner's pick.
 | Q's tail | start 59 at 400 (the share asks 67); 55 > 30 at 300 by the rays | figs.q_tail reads the drawn node; a merge adds a flat place |
 | case acute and grave at the Bold | turn at 472; the mark law flattens their stroke (lower edge 15.5 against 26.6 degrees), case acute -6.2 % under the law | needs the mark law's angle, not a defect pass |
 | kinks at 300 | 12 (0.89: 3): R and its composites, s_p (both the quadratic conversion), e's corner nodes by design | the UFO nodes are within 0.24 degrees |
-| § at 800 | crotches shallow, reads dense; Light thin at 300 (47 > 24, the lower terminal's end) (0.91: superseded, the § rebuilt from one half; the Bold still dense, see 0.91) | the necks held to the tip law; owner's eye |
+| § at 800 | crotches shallow, reads dense; Light thin at 300 (47 > 24, the lower terminal's end) (0.91: superseded, the § rebuilt from one half; the Bold still dense, see 0.91; 0.92: the chain rebuilt, Bold gray 1.30 of S, two small pockets at its hooks) | the necks held to the tip law; owner's eye |
 | others | ß (own drawing), j's tail into its ball, w's right bracket, Ƴ ƴ, Ⱥ (two real counters), oneinferior turn, Khook's crotch, small 5 9 at the Bold, ring_acutecomb in the masters on the engine's reading | listed in the pass reports |
 
 For the owner's eye (the review page, "What changed in 0.90", group 8, with keep / go back / change buttons): the 5's
@@ -3899,17 +3899,17 @@ downloads). Folders: `build/r091/` (`PLAN.md` the plan and decision log E1-E12; 
 
 | Item | Aim | Reached |
 |---|---|---|
-| § gray (over H) | 1.30 | 1.494 (300 1.510, 800 1.459) |
+| § gray (over H) | 1.30 | 1.494 (300 1.510, 800 1.459) (0.92: superseded, the § chain rebuilt; over S 1.06 / 1.19 / 1.30, floor 1.04-1.31, see "Refinement round (0.92)") |
 | @ gray (over H) | 1.146 | 1.167 |
-| @ tail opening | about 25 degrees | 18.5 (the foot joins the ring at 322, not 328) |
+| @ tail opening | about 25 degrees | 18.5 (the foot joins the ring at 322, not 328) (0.92: superseded, 42.8 / 36.0 / 18.8 at 300 / 400 / 800; the Bold open, see 0.92) |
 | a's upper quarters | 0.84 / 0.82 | 0.817 / 0.801 |
 | a's outer left extreme | 0.39 of the bowl's height | 0.413 (inside the references' 0.39-0.43) |
 | B's lower bowl outer corner | 0.70 | 0.733 (the side band binds) |
 | B's waist quarters | 0.70 / 0.69 | 0.687 / 0.669 |
 | a's outer shoulder ease | 0.45 | 0.58 (one cubic cannot be this square and ease so at its level end) |
-| hanging ball | 88 (the round end) | 81 (the Bold y) |
-| r's ball | 94.2 (88 x 1.07) | 98.2 (its arm runs straight from the join into the ball) |
-| hanging spread at 300 | 2% | 4.3% (ɋ low) |
+| hanging ball | 88 (the round end) | 81 (the Bold y) (0.92: superseded, one hook and ball per master, 74.5 / 81 / 113.4, c f j y J on it; see 0.92) |
+| r's ball | 94.2 (88 x 1.07) | 98.2 (its arm runs straight from the join into the ball) (0.92: superseded, the unit x 1.07, 87.0 at 400, 121.3 at 800; its drawing not yet the unit's) |
+| hanging spread at 300 | 2% | 4.3% (ɋ low) (0.92: superseded, ball sizes within 1.2% in every master) |
 | tail ends' pathlint | 64 warnings | 69 (soft corners at the cut re-flagged smooth by the build) |
 
 ### Open
@@ -3937,3 +3937,284 @@ tails and ends, each 0.90 beside 0.91 and over it at 400 and other weights, rows
 at 400 and 800, and keep / go back / change buttons; then "Not done this round"), then "What changed in 0.90" as it was
 (its live text moved to the families holding 0.90 and 0.89), then the earlier sections. `page_082.py` names one nav link
 per section in the intro. The page before it is kept as `area-serif-evaluation-090.html`. Local only.
+
+## Refinement round (0.92): tails and ends, figures and the fraction bar, the § and the @ (4 to 6 December 2026)
+
+**Withdrawn (owner, 7 December): every 0.92 change but the 5 was rejected.** 0.93 went back to 0.91's drawings and kept
+only the 5's upright and the `frac` fix; withdrawn: the hook and ball unit (f j y J c, r's ball), J's narrower width and
+its kerning, the a / t cut lean 15, the 2 / 6 / 8 / 9 weight rules, the § chain and the @ ring. The fraction bar came
+back alone in 0.93 as its own pick. The section below is the record of what 0.92 was.
+
+The owner (4 December): "the j, y, f, J, t, a characters tails and ends arent super smooth or consistent, the thick to thin
+transitions dont look smooth or visually consistent. the 5 looks a bit thin on the left side. do another pass on the number
+set and cross reference them with other serif examples to make sure the thickness and shape is correct. optically, some of
+the characters look thicker/darker than other characters. the fraction line looks really dark/thick. the section and @ icons
+look a bit off." And: "try to be more detailed and focused and just concentrate on designing a small set of glyphs and
+trying to make those super consistent, smooth, cohesive, and optically balanced. also make sure there is an open source
+serif typeface reference that you can directly analyze the points and bezier curves". In plain words: one way of ending a
+tail, with an even thick-to-thin; a heavier 5's upright; figures checked for weight against open-source references; a
+lighter fraction bar; a better § and @; a small fixed set done thoroughly, read against an open-source face at the level
+of its nodes and handles.
+
+Scope was fixed (F1): (A) j y f J t a tails and ends (c and r follow as family); (B) the default figures 0-9, the fraction
+bar and the made fractions' darkness; (C) the § and the @. Composites follow their bases; nothing else moved. Run by a
+conductor as in 0.91: two read-only diagnoses (G1 tails, G2 figures, fraction, §, @), then one engine writer at a time
+(H-A, H-A2, H-A3 tails; H-B, H-B2 figures; H-C, H-C2 signs), then this record (R). Every change is at its constructing
+rule. The point reference (F2) was Crimson Pro (OFL, variable, installed), read at the node and handle level, with
+Libertinus and Crimson Text (OFL) as second opinions: ratios were taken (thickness profile along the stroke, curvature
+profile, node placement, handle shares, ball shape, growth), never coordinates; reference dumps stay under `build/`. No
+downloads. Every design pass had to show a visible difference at 48 px and prove smoothness with curvature combs (F4,
+0.91's lesson). Folders: `build/r092/` (`PLAN.md` the plan and decision log F1-F20; each pass `report.txt`, `meas/`,
+`renders/`, `snap/`); final build `build/r092/R/snap/` (three master UFOs, the static Regular, the variable font; Version
+0.920).
+
+### What was measured (G1, G2)
+
+- Tails (G1, 0.91 at 400 unless named). Two ball constructions: c, a's top and f ended in a true half circle (aspect
+  1.06-1.14), j y J r in a hanging teardrop; every reference uses one egg (aspect 1.12-1.41, least radius 0.59-0.91 of
+  half the ball). Necks 0.52-0.66 of the stem (references 0.35-0.51; as hairlines a median 0.82). Two growth rates from
+  neck to ball: j y r about 0.3-0.6 per unit of arc, c a J 0.09-0.18 (references 0.32-0.61, Libertinus' median 0.39). J
+  swelled and dipped between neck and ball (three turns in its profile; the Light J had no neck). y had a notch where its
+  ball met the tail's inside (radius 9.5; Bold 4.7). c a f stepped in curvature where the stroke's inside met the ball
+  (|dk| 2.5 to 11.4 per stem). a's exit tightened into a beak (radius 130 > 55 to the cut; the cut 34 degrees off square);
+  t's foot was flat-bottomed with two curvature humps. The masters lost the Regular's smoothness at nodes (Bold r 3.91,
+  t 3.99). The references' quadratic nodes step more than Area's at nodes, so they are no model for continuity there
+  (Area's own curvecheck 1.25 is).
+- Figures (G2). The references' every stroke holds its share of the stem from 300 to 800; Area's 6/9 spine did not
+  (1.70 / 1.13 / 0.53 of the stem at 300 / 400 / 800) nor the 8's (1.54 / 0.94 / 0.57). The 5's upright 37 at 400 (0.64
+  of the figure hairline 58; the references 1.0-1.37 of theirs). The 2's diagonal 0.87 of the stem (references
+  0.53-0.67). The fraction bar 64 (SIGN), the references 0.61-0.62 of the small figures' stem; ½ 0.98 of the figures'
+  gray (references 0.76-0.86).
+- § and @ (G2). § gray 1.30 / 1.35 / 1.46 of S's (references 1.15-1.31), crotch merges 1.49 stem, balls 1.02 stem, a slit
+  counter (0.30 of the sign); @ ring even-weight (no stress), light at the Bold, opening 22.8 degrees (Bold 17.8;
+  references 23-41), its Bold a left of centre.
+
+### The passes
+
+| Pass | What | Before > after |
+|---|---|---|
+| G1 G2 | read-only: the measures above, against the three OFL faces; proposals per master | |
+| H-A | T8 one ball construction (`ends.ball_terminals`, five nodes, an egg: far-end radius 0.36 B, aspect 1.2) and T9 cuts (a's exit one curvature, t's foot one sweep, `CUT_LEAN` 34 > 15), every master | ball sizes within 1.2% (were 0.91-1.08). **Not accepted**: slight at 48 px (j and y kept their depth and reach); J's inner contour kinked; curvecheck 0/1/0 > 6/8/8; pathlint 69 > 77; two audit errors (cent not on the new c; r's neck 33 < 39) |
+| H-A2 | shape first (F8): f's hook solved once per master (`hook_solve`: neck 0.82 of o's hairline, egg ball, taper over at least 1.6 stems, growth 0.39 x (S/78)^0.25); j = f's hook turned half round; J = the hook at cap scale (x 1.103); c and y take f's unit (`unit_on`) | j, J, y plainly changed at 48 px; Regular audits clean. **Build not accepted**: curvecheck Bold 1 > 6, Light 0 > 1; thin 12 > 18; J's hook too narrow for a capital (its reach moved 92 right) |
+| H-A3 | finishing (F9-F12): Bold refit (`HOOK_REFIT`); y on the unit in the masters (`UNIT_REACH` 0.4 B); r's ball refit to unit x 1.07; J's arc widened to 0.75 of 0.91's reach, its whites kept (`J_ARC`, `J_REACH`, `keep_whites`); T9 again in the masters for a.ss03 and t; the masters' straighten guard compares faults by place and kind | curvecheck 0/1/0, pathlint 0/69, hooks 0/12/3 (all as 0.91); j y J c f within 0.018 B of one ball window; Bold y notch 0.352 stem; J advance 533 > 452 (Bold 612 > 511, Light 500 > 427). Accepted with open items |
+| H-B | figures (F6): 5's upright = CAP_HAIR (`figs.five_upright`); 6/9 spine one share of CAP_STEM (`nine_spine`), 8's (`eight_spine`); the 2's diagonal to the references' share (`two_diagonal`); the fraction slash family across = THIN_DIAG (`charset.FRACTION_BAR`, `bold.fraction_bars_master`); `frac` rewritten (12/34 > ¹²⁄₃₄) | 5 upright 0.64 > 1.0 of the hairline; 6/9 spine 1.70 / 1.13 / 0.53 > 1.11 / 1.13 / 1.11; bar 49.7 / 64.3 / 88.7 > 41.5 / 48.0 / 61.1. Misses: the 2 too light (-13% / -8% at 300 / 400), Bold 6/9 +7% and wider (638 > 683), Light thin faults 7 > 11 |
+| H-B2 | the 2 by gray (F14, `figs.two_by_gray`); Bold 6/9 at 0.91's width, the spine through the counter only (F15, `NINE_OUTER` 0, `bold.NINE_GRAY` 3.5%); small 2 6 8 9 follow in the masters (`SMALL_FOLLOW`); Light 8's crossings floored (`figs.eight_cross`) | the 2 THICK_DIAG 74 at 400, gray -2 / -2 / 0%; Bold 6/9 advance 638, spine 0.83 of the stem (gray +3.5% cap); thin Bold 10, Light 7. Accepted |
+| H-C | § (`symbols.py`: tilt 45, counter 0.84 x 0.54, T8 ball) and @ (`at.py`: ring 0.90 / 0.80 stem, top and bottom 0.80 of the sides, tail to 290 degrees) | Regular § opener and lighter, @ stressed and wider open. **Not accepted**: § spine 0.65-0.79 of S's, Light curled ball and pinched spine, Bold sharp crotch, § nodes over 1.25, @ new turns at 307 and 462, Bold a 0.51 W with a bump at its foot |
+| H-C2 | the § chain rebuilt (F17): the spine follows the counter's tilt (`SEC_TILT` 48, inflection `SEC_SPINE_TILT` 10), counter `SEC_CNT_H` 0.37 of the sign, ends c's T8 unit (`SEC_UNIT`), round stroke `SEC_SPINE` 0.78 of S's, the Regular's points serving every master (`section_master`); the @'s a moved down for clearance (not narrowed), `FOOT_IN` one SOFT, `BRANCH_FLOOR` 1.0 | § gray 1.06 / 1.19 / 1.30 of S's, counter 0.371, balls 0.81 stem, no node over 1.25, rays and crossings clean. @ opening 42.8 / 36.0 / 18.8 degrees; ring sides 0.80 of the stem, top and bottom 0.79 of the sides. Accepted with open items (F20) |
+| R | J's kerning pairs only (F13), version 0.92 (`version.py`), one full build, this record, the skill, the review page | identity against H-C2: J's kerning and the version only (below) |
+
+### Rules now in force (per master: 300 / 400 / 800, stems 55 / 78 / 140)
+
+- **One hook and ball (T8, `ends.py`).** f's hook is solved once per master: neck `NECK_SHARE` 0.82 of the master's
+  hairline, ball B (`BALL_AT`) 74.5 / 81 / 113.4, an egg (`BT_PHI` 26 degrees, `BT_E` 0.08: along over across 1.2;
+  handle shares `BT_L3B` 0.2339, `BT_L4A` 0.352 in every instance), growth 0.39 x (S/78)^0.25 = 0.36 / 0.39 / 0.45,
+  taper from the full stroke to the neck over at least `HOOK_TAPER` 1.6 stems, no smooth node over 1.18 in the solve.
+  j is f's hook turned half round; c and y end in f's unit (neck and ball), joined by their own connectors (no turn
+  tighter than 0.35 stem across, `UNIT_KMAX`); r's ball is the unit x `R_SHARE` 1.07 (87 at 400, 121.3 at 800);
+  a's top keeps the old solve at the unit's size (the unit was refused in every master). Check: from the neck round the
+  ball to the neck's other side within 0.05 B of f's (F10); the stroke before the neck monotone (S5).
+- **J's reach (F11).** J takes the unit at cap scale (x 1.103 at 400), its arc widened so the ball's left extreme sits at
+  `J_ARC` 0.75 of 0.91's reach from the stem's inside (`J_REACH` 322 / 325 / 332, read 242 / 244 / 249); its side whites
+  are kept at 0.91's (LSB / RSB 10/37, 10/36, 9/33), so the advance follows: 427 / 452 / 511 (was 500 / 533 / 612).
+- **Cut ends (T9).** a's exit one curvature into the cut, t's foot one sweep with no flat bottom; both cuts `CUT` = TIP
+  37 across, leaning `CUT_LEAN` 15 degrees (was 34); run again in the masters for a.ss03 and t only (`T9_MASTER`).
+- **5's upright** = the figure hairline CAP_HAIR across itself, constant from flag to heel: 49 / 58 / 73 (was 32 / 37 /
+  47) (`figs.five_upright`).
+- **Spine shares.** The 6 and 9's spine (the 9's right side, the 6 the 9 turned) holds one share of CAP_STEM in every
+  master, 1.11-1.13, met through the counter only; in the Bold it stops where the 9 reads 3.5% over the figures' median
+  gray (`NINE_GRAY`), 0.83 of the stem, the advance held at 638. The 8's spine 0.97 / 0.94 / 0.94 of the stem by
+  construction (`eight_spine`, `eight_through`); the Light 8's crossings no thinner than the Regular's share
+  (`eight_cross`). The small 2 6 8 9 follow their figures' moves in the masters.
+- **The 2 by gray** (`figs.two_by_gray`). The 2's diagonal is the ladder step that puts the 2 within 3% of the figures'
+  median gray (`TWO_GRAY`), never under CAP_HAIR + 4: THICK_DIAG 74 at 400; in the masters the engine's 2 raised or
+  lowered by gray (Light 64.4 > 67.4). Gray -2 / -2 / 0%.
+- **The fraction bar on THIN_DIAG.** ⁄, every ready-made fraction's bar and % ‰'s bars are the thin diagonal across
+  (`charset.FRACTION_BAR` = THIN_DIAG x hypot(1, run)): 41.5 / 48 / 61.1 (was 49.7 / 64.3 / 88.7), a plain four-corner
+  stroke. ½ 0.90 / 0.86 / 0.84 of the figures' gray (references 0.76-0.86). `frac` sets 12/34 as ¹²⁄₃₄ and leaves 1956.
+- **The § chain** (`symbols.section_construct`). One chain: the spine follows the counter's tilt (48 degrees), inflecting
+  at 10 degrees; counter 0.37 of the sign's height; the round stroke 0.78 of S's spine; the two ends c's T8 unit (balls
+  0.81-0.82 of the stem); nodes held to 1.25 by a local handle search (`_unit_fix`); one set of shares in every master.
+  **Gray floor (F19):** § over S 1.04-1.31 (a sign no darker than its S is fine); read 1.06 / 1.19 / 1.30.
+- **The @ ring** (`at.py`). Stressed: sides 0.90 / 0.80 of the cap stem asked, read 0.80 in every master (the right
+  side's cap held); top and bottom `RING_TB` 0.80 of the sides; the opening 42.8 / 36.0 / 18.8 degrees (asked >= 26);
+  the a moved down for clearance rather than narrowed; the Bold a may be 0.55 of the width (F18; reads 0.513).
+
+### Tried and dropped
+
+- H-A's first T8: one ball size everywhere but j and y keeping their old depth and reach, so the nub and notch stayed;
+  the eye saw almost nothing at 48 px. Dropped for H-A2's "shape first": one hook drawn once and turned.
+- y at j's depth (`Y_DEPTH` -233, F5): thinned the tail to 6-21 units and folded at the Bold; left off
+  (`AREA_Y_DEPTH`).
+- H-A2's J: the hook at cap scale alone was too narrow for a capital (reach 92 units right); widened in H-A3.
+- A full kerning regeneration (H-A3): `fit.py kern` moved 796 of 785 pairs and dropped the masters section, so the
+  file's baseline was stale; F13 re-kerns J only.
+- H-B's 2 at the references' share (0.64 of the stem): read -13% / -8% at 300 / 400; the 2 is set by gray instead (F14).
+  H-B's Bold 6/9 spine split half to the outer side: widened the 9 638 > 683; through the counter only (F15).
+- H-C's first §: constants on the old chain (tilt 45, spine tilt 24): no constant reached the spine (0.65-0.79 of S's),
+  the Light ball curled, the Bold crotch went sharp. H-C's @ narrowed the Bold a for clearance (0.51 W, a bump at the
+  foot); H-C2 moves the a down instead. Clamping the @'s branch handle (0 or 0.6) cured the Bold foot's bump but added a
+  mid-Bold turn each time.
+
+### J's kerning (pass R, F13)
+
+J's advance fell 533 > 452 (Bold 612 > 511, Light 500 > 427) with its whites kept, so its pairs read 8-34 units loose
+(H-A3 `meas/fit-pairs-8.txt`). Only the keys with J on either side were re-fitted, by the project's own fit
+(`build/r092/R/tools/jkern.py`; `R/meas-kern.txt`): the Regular by `fit.py measure` on H-C2's Regular and `fit.py kern`'s
+rule against the kerning as built (a pair moves when outside both references by 8 or more; a key takes its pairs' mean);
+the masters by `weights.master_fit` (300 / 700) on H-C2's built Light and Bold after adding what the Regular's moves carry
+by `spacing.transfer`, the moves added to the stored change. Every non-J entry of `fit_kerning.json`, and its masters
+section, is kept as it was.
+
+| | Keys moved | Change |
+|---|---|---|
+| Regular (`pairs`) | 26 (18 changed, 8 added; 785 > 793) | all tighter, -4 to -17, mean 9.3 (’J -17, ‘J -16, gJ -14, xJ -15) |
+| Light (`masters`) | 3 (1 added; 256 > 257) | -5 to -9 |
+| Bold (`masters`) | 13 (9 added; 519 > 528) | -23 to +21 (comma J +13 and period J +21 opened; A K R S J tightened 14-23) |
+
+On the new build: Regular pairs with J off both references by 8 or more 30 > 1 (’J, which shares its key with ”J); non-J
+347 = 347. Masters: J keys the fit would still move, Light 10 > 0, Bold 24 > 4 (A K R L before J: the masters' collision
+floor and the turn clamp at the Regular reset them). IJ and LJ set their J from the I J / L J kerning, so they narrow with
+it (Regular 800 > 791, 1094 > 1084). The kerning audit passes (0 fail); pairs under the floor at 600 / 800 892 > 934 and
+1818 > 1855, every new one with J (`R/meas-kern-floor.txt`).
+
+### Accepted short of target
+
+| Item | Aim | Reached |
+|---|---|---|
+| a's top, r's ball | on the unit's drawing | the unit's size only (the unit refused in every master for a; r on its held solve) |
+| a's exit against t's foot | within 2% at 0.35 stem from the end | 7% apart (0.455 / 0.488 stem at 400) |
+| Bold f's taper | 1.6 stems | 1.58 |
+| J at 300 | nodes <= 1.25 | one node 1.29 |
+| Light 8 gray | +16 to +26% (references) | +29% |
+| the 2 against the 5 | not lighter | lighter at 300 / 400 (-2 against +5 / +1) |
+| ¼ ¾ | 0.76-0.86 of the figures' gray | 0.91 / 0.97 at 400 (SMALL_STEM, the owner's: F16) |
+| § spine | 0.85 of S's (G2), 0.80 asked | 0.81 / 0.78 / 0.74 by raster (skeleton 0.80 / 0.81) |
+| § Light merge | <= 1.10 stem | 1.11 |
+| @ ring sides | 0.90 / 0.80 of the stem | 0.80 / 0.80 |
+| Bold @ | a 0.55 W, opening >= 26 degrees | 0.513 W, 18.8 degrees |
+
+### Open
+
+- Tails: a's top and r's ball not on the unit's drawing (size only); a's exit against t's foot 7% apart (T9 `exit_shape`);
+  the Bold f's taper 1.58; J's node at 300 1.29; audit_axis thin 16 against 12 allowed (a.ss03 33 at 800, f_f_t,
+  ordfeminine, qhooktail, all from the hook change); Bold r's arm root neck 42 (0.65 of the hairline); about 18 master
+  glyphs keep handles up to 6.4 units off one line from the stricter straighten guard (H-A3 `meas/collateral.txt`).
+- Kerning: only J's pairs re-measured; the rest of `fit_kerning.json` (pairs and the masters section) is 0.81's
+  baseline, which the H-A3 regeneration showed stale (796 pairs would move; the masters' fit would move 102 Light and 290
+  Bold keys on today's outlines). A full kerning pass is its own round.
+- Figures: the Light 8 +29%; the 2 lighter than the 5 at 300 / 400; the 5 +5% at 300 and -5% at 800 (unmoved; the median
+  shifted); ¼ ¾ 0.91 / 0.97 (F16, SMALL_STEM held); the Bold 9's spine 0.83 of the stem, not 1.11.
+- Signs: the @ gains an inflection on its ring along the axis (350 / 363 on the Light side, 555 / 600 on the Bold side);
+  the Bold @'s foot has a flat node and a bump, its a 0.51 W, its opening 18.8; Light thin 8 against 7 (the § at
+  300-325); the § spine 0.78 / 0.74 of S's at 400 / 800 by raster; the Light § merge 1.11; two small pockets at the Bold
+  §'s hooks.
+- Still open from 0.91: ƒ ʋ ƴ ɠ outside the hook; the cedilla and ogonek as one end form; ? and ʔ against J's ball; the
+  Bold @'s a left (now centred, but narrow); bold.py's exact-pair drop; a's neck read against the curve it faces for
+  every glyph; s against S; 3 against 5; g's lower loop; the slashed zero's oval; Ʋ ɥ u node jumps; and 0.90's list.
+
+### Version and the review page (pass R)
+
+`version.py` `BUILD` 0.91 > 0.92. One full build (41 minutes, `build/r092/R/logs/full1.log`, 0 fallbacks, varLib
+built), copied to `build/r092/R/snap/`. Identity against `build/r092/HC2/snap/` (`R/tools/identity.py`, `R/identity.txt`):
+in all three masters the outlines are identical except IJ and LJ (their J placed by the J kerning); kerning differs only in
+keys with J (Regular 45, Light 50, Bold 53; none without J); groups and features identical; `fontinfo` `versionMinor` 910 >
+920. The audits (`build/r092/R/tools/audits.sh`, r091/H2's with H-C2 as the base, into `R/audit/final`) equal H-C2's in
+every file except the kerning counts above: pathlint 0 / 69, charset 0, parts 0, curvecheck 0 / 1 / 0, hooks 0 / 12 / 3,
+interp 62, axis and rays identical; the type audit's findings the same, IJ's and Ǉ's nodes moved with the J. The review
+page `build/pages082/area-serif-evaluation.html` ("Area Serif 0.92 review") is made by
+`docs/research/serif-typeface-2026-11-10/tools/run_page_092.sh`: the type tester with 0.92, 0.91 and 0.90, then "What
+changed in 0.92" (`p092_changes.py`: three cards, tails and ends / figures and the fraction bar / the § and the @, each 0.91
+beside 0.92 and over it, rows at 300, 400 and 800, a 48 px line of live text (the figures' with fractions on), and keep / go
+back / change buttons; then "Still open"), then "What changed in 0.91" as it was (regenerated by `p091_changes.py` without
+its own kept section, its live text moved to the families holding 0.91 and 0.90), then the earlier sections. The page
+before it is kept as `area-serif-evaluation-091.html`. Local only.
+
+## Refinement round (0.93): back to 0.91, smooth ends, the @ on the alternate a, a lighter §, a curve tidy (7 to 9 December 2026)
+
+The owner (7 December), on 0.92: every change but the 5 rejected. "§ looks terrible. the @ doesnt look anything like the
+actual alternate a. i dont like how its slanted so much either. the tails and ends need a smooth, rounded, curved, even
+thick and thin, consistent shape pass ... its 90% of the way there ... fine tune the curves ... verify the curves and
+points for each glyph ... no need to make drastic changes." In plain words: go back to 0.91, keep the 5, and fine-tune:
+the ends smooth and even, the @ the alternate a upright, the § better than both, every glyph's points checked.
+
+Method: audit first (G2, G3). 0.91's engine was restored with 0.92's 5 and `frac` fix (P0, P1); a fresh independent
+audit (A1: `build/r093/A1/typeaudit.py` over every glyph at 300 / 350 / 400 / 600 / 800 with plates and curvature combs,
+`A1/ends.py` over every ball, tail, ear and cut, the @ and § measured against a.ss03 and S) gave a triaged fix list;
+then one writer at a time, each change a move of an existing drawing's points (no construction replaced unless the
+audit showed the part could not be fixed in place): T1 to T1d tails and ends, S1 the @ and §, C1 the curve tidy, R1
+this build, record and page. References measured only (Crimson Pro, Crimson Text, Libertinus, installed OFL; no
+downloads, no outlines kept). Folders: `build/r093/` (`PLAN.md` the plan and decisions G1-G21, each pass
+`report.txt`); final build `build/r093/R1/snap/` (Version 0.930).
+
+### What changed (400 unless named; 0.91 > 0.93)
+
+| Part | What | Numbers |
+|---|---|---|
+| Ball joins (T8) | at each ball's two side nodes the handles slide along their own lines (no node moves) so the curvature across the join is within 1.40 and the stroke's turn ramps into the ball's; every ball and its holders, every master, guarded | f's turn beside the ball 2.93 > 2.22 times the ball's own (Light 2.33 > 1.96, Bold 4.07 > 3.32); Bold j 2.60 > 1.84 |
+| Named terminals (T10) | y, g's ear and 2 redrawn inside their terminal region (up to 25 units, tip 10, ball +-2), solved on the terminal's reading; y follows j's inner curve, then an audit pass | y 4.46 > 1.41 (neck 0.91 > 0.97, max move 23), Light y 5.65 > 1.36; g's ear neck 0.71 > 0.95, pinch 1.51 > 1.22, Bold ear 3.86 > 1.3; 2's neck 0.84 > 0.97 (move 19), Light 0.87 > 0.97 |
+| Masters (G16, G20) | every master of a redrawn glyph drawn from the Regular before the pass, then only its terminal region solved; the guard refuses any added fault (curvecheck, pathlint, axis turn or thin, interpolation kink, rebound > 2) | advances of every glyph outside the fraction family equal 0.91's in all masters |
+| ? and ¿ | the ball's bottom node 4 under its top, so the weight engine reads it as a ball | ball 97.7 at every weight > 83 / 97.7 / 134 |
+| @ (S1) | the inner a is a.ss03's own drawing, upright, unwidened; strokes from the a; the ring O-like (left/top 1.5) | deviation from a.ss03 13 / 11 / 8 > 0.8 / 0.5 / 2.0 % of the bowl height; slant 10 > 0 degrees; Bold contrast 1.38 > 2.18 (a.ss03 2.18); size, advance, bbox unchanged |
+| § (S1) | 0.91's form, strokes by share of o; crotch along 85 degrees (was 125); inner turn capped | gray over S 1.18 / 1.22 / 1.31 > 1.03 / 1.04 / 1.09; thins over S 1.02 / 1.08 / 1.21 > 0.87 / 0.91 / 0.89; pinch 1.39 / 2.08 / 4.73 > 1.39 / 1.36 / 1.31; kinks out |
+| Curve tidy (C1, `tidy.py`) | the last outline rule: handles, extremes, kinks, axes, G2 breaks at named sites, the Regular's flats as lines; outline within 2 (Bold 3), bounds held | typeaudit, target kinds against 0.91: 116 / 126 / 131 places fixed at 300 / 400 / 800, none new from the tidy (new: the @ foot 1 u, the kept 5 1.7 u, Bold g ear flat x 9, VF 400 y kink 0.83 degrees x 12) |
+| Fraction bar (G21) | THIN_DIAG across (0.92's rule, alone) | 49.7 / 64.3 / 88.7 > 41.3 / 48 / 61.0; ¼ 645 > 641, ¾ 663 > 659, ‰ 1002 > 992 |
+
+### Audits (0.91 = `build/r091/I/audit/i`, 0.93 = `build/r093/R1/audit/r`)
+
+0.91 (`build/r091/I/audit/i`) against 0.93 (`build/r093/R1/audit/r`); every requirement met.
+
+| audit | requirement | 0.91 | 0.93 |
+|---|---|---|---|
+| pathlint | 0 errors | 0 error, 69 warning | 0 error, 50 warning |
+| charset | 0 | 0 error | 0 error |
+| parts | 0 | 0 error | 0 error |
+| kerning | pass | pass | pass |
+| curvecheck Regular | no worse than 0.91 | pass (0 faults) | pass (0 faults) |
+| curvecheck Light | no worse than 0.91 | pass (0 faults) | pass (0 faults) |
+| curvecheck Bold | no worse than 0.91 | FAIL (1 faults) | FAIL (1 faults) |
+| hooks Regular | no worse | pass (0 faults) | pass (0 faults) |
+| hooks Light | no worse | FAIL (3 faults) | FAIL (3 faults) |
+| hooks Bold | no worse | FAIL (12 faults) | FAIL (11 faults) |
+| audit_bold Bold | no new miss | 5 missed | 4 missed |
+| audit_bold Light | no new miss | 0 missed | 0 missed |
+| audit_axis Bold side turns | <= 5 glyphs | 5 glyphs | 5 glyphs |
+| audit_axis Bold side crossings | none | ok | ok |
+| audit_axis Bold side thin | no worse (12 Bold / 7 Light) | 12 glyphs | 12 glyphs |
+| audit_axis Light side turns | <= 5 glyphs | ok | ok |
+| audit_axis Light side crossings | none | ok | ok |
+| audit_axis Light side thin | no worse (12 Bold / 7 Light) | 7 glyphs | 6 glyphs |
+| interpolatable, not compatible | as 0.91 | 62 | 62 |
+
+### Left, with reasons
+
+- r's neck (0.73 of the hairline): it is the branch's true neck, held by `parts.py` at 39 (a shared part); every solve
+  reaching 0.95 read 50 there. r keeps 0.91's join (G17).
+- f at 2.22 (target 1.5): getting further lowers one end of the ball off level, which the weight engine reads as an
+  upright stroke (audit_bold 88 > 75) and as a hook in every f ligature.
+- six, nine, eng, cedilla, florin: their Regular solves (2.08 > 1.39, 1.44 > 1.30, 1.98 > 1.40, 1.62 > 1.46) moved the
+  Bold engine far more (6 / 9 a rebound of 19, ŋ's ball 113 > 128, ƒ's advance 718 > 686); 0.91's in all weights.
+- Bold y, Bold 2, Bold fi f_j f_f_j ȷ: no master solve passed the guard; 0.91's Bold.
+- Bold g's ear underside reads level (typeaudit: one flat curve on g, gstroke and their 8 composites at 800, from C1).
+  R1 build 1 bowed it (near node and handles down 2, guarded): the flat cleared and the ear only thickened, but the
+  ear's turn beside the ball tightened 2.44 > 3.16 (A1's reading), so build 2 went back to C1's ear.
+- ?'s shape: only its ball follows weight (length over width 0.93 Regular, 0.82 Bold).
+- Figure grays (G21): Light 6 / 9 1.20 and 8 1.34 of the median figure, Bold 2 1.136 and 0 1.132; listed, not changed
+  (0.92's figure weights were rejected).
+- b / p left sidebearings 27 / 30 against n's 41 (G12, a spacing pass).
+- §: thickest 0.98 / 1.00 of S's at 300 / 400 (target 0.95: the balls are as wide as S's thickest), a junction swell
+  1.16 to 1.60 of the spine (the form's crotch), Bold thick angle 122 (toward 135 only by a re-pose).
+- @: 4 segments per master at tension 0.31 to 0.95 (the spur's top, the tail's inner edge, the branch); Light ring
+  left / top 1.38 (1.5 put its top under every Light hairline).
+- The 29 glyphs the tidy could not touch (their masters move past the limit when their Regular changes): second,
+  minute, s_p, s_t, oe, uni2326, uni232B, Qhooktail, eth, AE, d, dcroat, dong, germandbls, Khook, rtail, Rtail,
+  Nhookleft, thook, tretroflexhook, Tretroflexhook, zero.zero, one.ss01, t, tbar, Esh, l.ss04, lslash.ss04, fl.ss04.
+  Fixing them needs master-side tidy rules.
+
+### Open decisions for the owner
+
+- The fraction bar: keep THIN_DIAG (lighter, the fraction family a few units narrower) or revert to 0.91's SIGN 64.
+- r's neck against the branch-neck part; f's tilted ball; the § balls (smaller, or not counted in "thickest").
+
+### Version, build and the review page (R1)
+
+Version 0.930 in the name table. Final full build (R1, build 2; build 1 carried the reverted ear trial): 0 glyphs on a fallback in the Light and the Bold, the variable font built (`build/r093/R1/full2.log`); snapshot `build/r093/R1/snap`. Against 0.91 (`build/r093/R1/identity.txt`): Regular 90 glyphs changed (largest point move 43, §), Light 78 (34, §), Bold 102 (51, §); advances changed only in ¼ 645 > 641, ‰ 1002 > 992, ¾ 663 > 659, the fraction slash (Light 23 > 33, Bold 57 > 43) and the kept 5 (Light 534 > 535, its superior and inferior 1 unit). `fit_kerning.json` untouched; every kerning pair that moved involves a changed glyph, except 5 Bold pairs moved 1 unit by the Bold rule from the new y and 2. Typeaudit diff `build/r093/R1/typeaudit_diff.md`; ends before and after `build/r093/R1/ends_before_after.md`. Review page `build/pages082/area-serif-evaluation.html` (4.68 MB; the 0.92 page kept as `area-serif-evaluation-092.html`), made by `tools/run_page_093.sh` and `tools/p093_changes.py`; screenshots in `build/r093/R1/page/`.

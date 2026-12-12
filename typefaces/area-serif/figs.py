@@ -2249,6 +2249,40 @@ def eight_through(font, name="eight"):
 FIVE_JOIN = True
 
 
+# 0.92 (H-B, the owner: "the 5 looks a bit thin on the left side"): the 5's upright, from under the flag to the crotch,
+# is the figures' hairline across itself (ladder CAP_HAIR) in every master. It read 37 / 32 / 47 at 400 / 300 / 800
+# (0.64 of the hairline, the thinnest stroke of the set but the 3's waist); every reference makes it at least its
+# hairline (Crimson Pro 1.1, Crimson Text 1.0, Libertinus 1.37 of it; build/r092/G2/findings.txt A3). The inner edge
+# moves level (the outer edge, the flag and the heel stay), so the bowl's crotch and heel are solved afresh by
+# five_join, which runs after it (the Regular, and each master at its own CAP_HAIR in bold.master_constructions).
+def five_upright(font, name="five"):
+    """The 5's upright CAP_HAIR across (above). Returns a log line."""
+    import ladder as LD
+    if name not in font:
+        return f"{name}: none"
+    g = font[name]
+    P = [list(q) for q in _pts(g)[0]]
+    n = len(P)
+    lines = [(i, (i + 1) % n) for i in range(n) if P[i][2] and P[(i + 1) % n][2] == "line"
+             and abs(P[(i + 1) % n][1] - P[i][1]) > 150 and abs(P[(i + 1) % n][0] - P[i][0]) > 10]
+    if len(lines) != 2:
+        return f"{name}: {len(lines)} slanted edges; unchanged"
+    outer = min(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    inner = max(lines, key=lambda e: P[e[0]][0] + P[e[1]][0])
+    (ax, ay), (bx, by) = sorted((P[outer[0]][:2], P[outer[1]][:2]), key=lambda q: q[1])
+    ux = (bx - ax) / (by - ay)                                              # the outer edge's lean, x per unit up
+    lo_, hi_ = sorted((P[inner[0]][:2], P[inner[1]][:2]), key=lambda q: q[1])
+    ym = (lo_[1] + hi_[1]) / 2
+    xi = lo_[0] + (hi_[0] - lo_[0]) * (ym - lo_[1]) / (hi_[1] - lo_[1])
+    across = (xi - (ax + ux * (ym - ay))) / math.hypot(1, ux)
+    dx = round((LD.CAP_HAIR - across) * math.hypot(1, ux))
+    if dx == 0:
+        return f"{name}: upright {across:.1f} across (CAP_HAIR {LD.CAP_HAIR:.1f}); unchanged"
+    for i in inner:
+        g.contours[0].points[i].x += dx
+    return f"{name}: upright {across:.1f} > {across + dx / math.hypot(1, ux):.1f} across (CAP_HAIR {LD.CAP_HAIR:.1f}), inner edge {dx:+d}"
+
+
 def five_join(font, name="five"):
     import numpy as np
     import derive as D
