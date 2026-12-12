@@ -92,7 +92,8 @@ export default {
     practices: [
       ["Do", "Place a Count right after its owner's label: a nav row, a tab, a filter or a group heading."],
       ["Do", "Beside a status Badge, give the Count the Badge's size: the two share one height, text size, shape and text side, and differ only in paint and weight."],
-      ["Do", "Use plain by default; use soft where the row's hover or selected fill would swallow plain ink."],
+      ["Do", "Use plain for a count of things: the rows in a tree, the items in a section, a tab or a group. It is a muted number with no plate, and stays readable on a hovered or selected row."],
+      ["Do", "Use soft only for a count that asks for attention: unread, new, errors."],
       ["Do", "Pass label with the words the owner lacks (\"unread\"), so a screen reader hears \"Inbox 3 unread\"."],
       ["Do", "Set showZero={false} where a zero says nothing; a zero Count then renders nothing."],
       ["Don't", "Color a Count to warn. It has no tones; use Indicator or Badge for urgency."],
@@ -100,7 +101,7 @@ export default {
     ],
     // Spec: Anatomy.
     parts: {
-      root: "An inline span holding the formatted number (max+ above max): a pill by default, as Badge, with its text the marks' side from the edge; at least as wide as it is tall, and one character drops its sides, so one digit is a circle.",
+      root: "An inline span holding the number (max+ above max). Plain: the digits alone, no sides. Soft: a pill, its text the marks' side from the edge; one digit is a circle.",
       label: "Visually hidden words after the number, read by screen readers only.",
     },
     aria: [],

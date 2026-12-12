@@ -1,3 +1,4 @@
+import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -178,13 +179,13 @@ export const ChipLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ChipLinkPr
   ref,
 ) {
   return (
-    <a ref={ref} className={chipVariants({ kind: "suggestion", size, link: treatment === "underline", linkIcon: treatment === "icon", pill: pill === true, rounded: pill === false }, className)} {...rest}>
+    <LinkAnchor ref={ref} className={chipVariants({ kind: "suggestion", size, link: treatment === "underline", linkIcon: treatment === "icon", pill: pill === true, rounded: pill === false }, className)} {...rest}>
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}
       {image ? <span className="area-chip__image"><img src={image} alt={imageAlt ?? ""} /></span> : null}
       {icon ? <span className="area-chip__icon" aria-hidden="true">{icon}</span> : null}
       <span className="area-chip__label">{children}</span>
       {treatment === "icon" && trailingIcon ? <span className="area-chip__trailing-icon" aria-hidden="true">{trailingIcon}</span> : null}
-    </a>
+    </LinkAnchor>
   );
 });
 

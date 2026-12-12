@@ -99,7 +99,13 @@ The app changes this needed, all small:
 - The Inspector gained a Files view.
 - Tile gained a plain `detail` and a painted `image`.
 
-## Not done
+## The second pass (2026-11-25)
+
+The Library was rebuilt as a file explorer for all of Area: see [library-plan.md](library-plan.md), "Result". The
+sections above describe the first draft; where they differ (Grid or List only, a click opening a new tab, the Inspector
+always shown, 55 sample items), the plan's Result is current.
+
+## Not done (first draft)
 
 - The data lives in the page and resets on reload.
 - Add, Open on a file, and Chat acting on the Library are not wired.

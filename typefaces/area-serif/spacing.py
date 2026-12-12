@@ -183,6 +183,7 @@ def space(font):
             g.width = font[bases[0]].width if len(bases) == 1 else old_width[g.name] + adv
             for a in g.anchors:
                 a.x += base_dx or 0
+    nested_advances(font, old_width)
     for name in ("space", "uni00A0", "nbspace"):
         if name in font:
             font[name].width = WORD_SPACE
@@ -312,7 +313,8 @@ def run(font):
 #    which looked at letters, figures and 18 punctuation marks, looks at all of them (an accent under f's hood, j's
 #    tail under a bracket, a caron beside a tall letter).
 FAMILY_EDGE = 5
-NO_COLLISION = {0x2044, 0x2215}       # the fraction slashes reach into their neighbours on purpose
+NO_COLLISION = {0x2044}       # the fraction slash reaches into its small-figure neighbours on purpose (0.86 pass F: ∕
+#                                is fitted as the slash now, and is kept clear of its neighbours as the slash is)
 CORE = set(LOWER + UPPER)
 
 
@@ -798,6 +800,58 @@ def kern_master(reg, master, style, codepoints, fit_fn=None, reg_shapes=None, ba
                 opened=len(opened), dots=dots, opened_pairs=opened, between=between)
 
 
+# 0.89 (W78): a pair's kerning never turns along the axis by less than the fit can tell. Each master's kerning is the
+# Regular's carried by the rule (transfer) and its same-weight fit, each master on its own, rounded to the unit; where
+# the Light and the Bold both stand on the same side of the Regular (757 of 10,750 keys in the census, quoteleft t
+# -28 / 0 / -24), the value turns at 400. A turn whose smaller step is under KERN_MIN (8, fit.py's own step: a pair
+# moves only when off both references by this much) is under the fit's noise: the master nearer the Regular takes the
+# Regular's value, and the collision passes run again on that master (a pair the floor needs opens again, so a turn
+# that remains is the floor's, not the fit's). A turn of KERN_MIN or more is measured and stays.
+KERN_TURN = KERN_MIN
+
+
+def _key_value(f, k):
+    """The value a font gives a kerning key: its own, or what its classes give the key's pair (_class_value)."""
+    if k in f.kerning:
+        return f.kerning[k]
+    if any(s.startswith("public.") and s not in f.groups for s in k):
+        return 0
+    return _class_value(f, k)
+
+
+def monotone(reg, masters, codepoints, reg_shapes=None):
+    """Light and Bold (masters: {style: font}) kerning keys that turn at the Regular by less than KERN_TURN take the
+    Regular's value in the master nearer it; that master's collision passes run again. Returns a report dict."""
+    if "Light" not in masters or "Bold" not in masters:
+        return dict(clamped=0)
+    L_, B_ = masters["Light"], masters["Bold"]
+    keys = sorted(set(L_.kerning) | set(B_.kerning))
+    clamped = {"Light": [], "Bold": []}
+    for k in keys:
+        l, r, b = _key_value(L_, k), _key_value(reg, k), _key_value(B_, k)
+        if (l - r) * (b - r) <= 0 or min(abs(l - r), abs(b - r)) >= KERN_TURN:
+            continue
+        st = "Light" if abs(l - r) < abs(b - r) or (abs(l - r) == abs(b - r) and l < r) else "Bold"
+        m = masters[st]
+        clamped[st].append((k, m.kerning.get(k), r))
+        m.kerning[k] = r
+    out = dict(clamped={s: len(v) for s, v in clamped.items()}, reopened={}, between={})
+    import bold as B
+    stems = dict(B.axis_map(B.STEM, B.LIGHT_WEIGHTS + B.WEIGHTS))
+    for st in ("Light", "Bold"):
+        if not clamped[st]:
+            continue
+        m = masters[st]
+        oR, oM = Optical(reg), Optical(m)
+        s = {"ll": oM.white("n", "n") / oR.white("n", "n")}
+        opened = open_master(m, codepoints, master_floor(s), alternates_of(m))
+        f_dots_master(m, s["ll"])
+        bt = open_between(reg, m, st, codepoints, stems.__getitem__, reg_shapes)
+        out["reopened"][st] = len(opened)
+        out["between"][st] = len(bt["opened"])
+    return out
+
+
 def equalize(fonts):
     """One set of keys in every master: a key a master lacks takes the value its own classes give that pair."""
     from fontTools.ufoLib.kerning import lookupKerningValue
@@ -973,12 +1027,39 @@ def _symmetric(font, g):
     return max(d) <= SYMMETRY_TOL
 
 
-def symmetric_sides(font):
+# 0.86 (pass D, fixlist 4.1): the Catalan dot (periodcentered.loclCAT) stands between two l's and is spaced by them:
+# once hair.dots has set it (the white either side of it in l·l equal: l's own sides are 36 / 35), the second pass
+# (before finish) leaves it; the first pass, on the drawn oval, gives it its advance (226 > 227) as before
+SIDES_FROM_NEIGHBOURS = ("periodcentered.loclCAT",)
+
+
+# 0.86 (pass D, fixlist 5.1): a composite built on a composite (Ǿ ǿ: Ø ø, then the acute) takes its base's advance,
+# as an accented letter takes its letter's. Spacing carried one level only: Ø ø took O o's (770 / 596) and Ǿ ǿ kept
+# the derived 875 / 640 (and 595 beside ø's 596 after the equal sides). Only the advance: its marks keep the places
+# the mark rules give them (carrying the base's shift to Ǿ's acute as well put it 12 further left; it already stands
+# 18 left of Ó's, a fault of its own, held: follow_rebuilt moves Ø's marks with Ø's ink, which its rebuilt slash moves)
+def nested_advances(font, old_width):
+    def _depth(name, seen=()):
+        g = font[name]
+        if not g.components or name in seen:
+            return 0
+        return 1 + max(_depth(c.baseGlyph, seen + (name,)) for c in g.components if c.baseGlyph in font)
+    for g in sorted(font, key=lambda g: _depth(g.name)):
+        if not g.components or g.contours:
+            continue
+        b = g.components[0].baseGlyph
+        if b in font and font[b].components and g.components[0].transformation[4] == 0 \
+                and all(any(a.name.startswith("_") for a in font[c.baseGlyph].anchors) for c in g.components[1:]) \
+                and old_width.get(g.name) == old_width.get(b) and g.width != font[b].width:
+            g.width = font[b].width
+
+
+def symmetric_sides(font, skip=()):
     import math
     import charset as C
     moved = {}
     for g in font:
-        if g.components or not g.contours or g.width <= 0 or not _symmetric(font, g):
+        if g.components or not g.contours or g.width <= 0 or g.name in skip or not _symmetric(font, g):
             continue
         b = C.bounds(C.gp(font, g.name))
         lsb, rsb = b[0], g.width - b[2]
@@ -995,6 +1076,7 @@ def symmetric_sides(font):
             a.x += dl
         g.width += dl + dr
         moved[g.name] = (dl, dl + dr, f"{lsb:g}/{rsb:g}>{lsb + dl:g}/{rsb + dr:g}")
+    old_width = {g.name: g.width for g in font}
     for g in font:
         if not g.components:
             continue
@@ -1017,4 +1099,5 @@ def symmetric_sides(font):
             for a in g.anchors:
                 a.x += dl
             g.width += dw
+    nested_advances(font, old_width)
     return [f"{n} {v[2]}" for n, v in sorted(moved.items())]

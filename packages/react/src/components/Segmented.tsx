@@ -3,11 +3,13 @@ import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MANIFESTS } from "../variants.ts";
 import { assignRef } from "./overlay.ts";
-import { forwardRef, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useContext, useEffect, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { segmentedVariants } from "../variants.ts";
 import { Tooltip } from "./Tooltip.tsx";
 import { type Div, NO_ITEMS } from "./shared.ts";
+import { observeLayout } from "./after-layout.ts";
 /* --- Segmented control ---------------------------------------------------- */
 
 export interface SegmentedProps extends Omit<Div, "onChange" | "onSelect" | "defaultValue"> {
@@ -83,6 +85,10 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
   // than jumping. Until it has measured (and in static markup) each option paints its own plate, as before.
   const track = useRef<HTMLDivElement | null>(null);
   const selectedValue = entry && entry.value === value ? entry.value : undefined;
+  // The options by value: a parent that passes a new array each render (`items={[...list]}`) keeps the same buttons, so
+  // the plate is measured and the observer made again only when the set of options changes, not on every render (each
+  // measure forced a layout inside the commit, once per Segmented on the page: performance pass, 2026-11-25).
+  const optionKey = options.map(option => option.value).join("\u0000");
   useLayoutEffect(() => {
     const host = track.current;
     if (!host) return;
@@ -97,12 +103,10 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
       host.style.setProperty("--_plate-w", `${inner.width / factor}px`);
       host.setAttribute("data-plate", "");
     };
-    place();
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(place) : null;
-    observer?.observe(host);
-    for (const button of buttons.current.values()) observer?.observe(button);
-    return () => observer?.disconnect();
-  }, [selectedValue, options]);
+    // At the next frame and on every resize, on the layout already done (after-layout.ts): placed here it forced the
+    // page's layout inside the commit (807 ms over a library walk, 2026-12-04).
+    return observeLayout([host, ...buttons.current.values()], place);
+  }, [selectedValue, optionKey]);
   return (
     <div
       ref={node => { track.current = node; assignRef(ref, node); }}

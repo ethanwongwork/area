@@ -5,7 +5,7 @@
  * Demos name images relative to the page ("images/david-tee.jpg"): Electron loads it from file://, where
  * "/images" is the disk's root.
  */
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { demoFiles, extractSnippets } from "./snippets.mjs";
@@ -35,21 +35,44 @@ export function copyStatic() {
   // The figures' screen layouts (arrangement only), for the Illustrations page (src/pages/illustrations.tsx).
   copyFileSync(figureScreensCss, join(dist, "styles/figure-screens.css"));
   copyFileSync(areaCss, join(dist, "area.css"));
+  // area.css names Geist beside it (./fonts/geist/, audit S2): the package ships the two variable faces.
+  cpSync(join(dirname(areaCss), "fonts"), join(dist, "fonts"), { recursive: true });
   cpSync(images, join(dist, "images"), { recursive: true });
   copyFonts();
 }
 
+/**
+ * The development build's done-marker (2026-11-25): dev.mjs writes `dist/.built` last, once a build has finished writing a
+ * whole, error-free bundle (or a page or stylesheet copy has finished), and the Electron window (electron/main.cjs) reloads
+ * only when it changes. A reload on the raw change events under dist/ could load a half-written app.js (60 MB with its
+ * source map), and a failed build (esbuild removes app.js) left a blank window. Its content is a count, so every write
+ * differs from the last.
+ */
+export const BUILT_MARKER = ".built";
+let builds = 0;
+export function markBuilt() {
+  mkdirSync(dist, { recursive: true });
+  writeFileSync(join(dist, BUILT_MARKER), `${Date.now()} ${++builds}\n`);
+}
+
 /** The typeface library's font files (src/content/typefaces/generated/files.json, scripts/typefaces.mjs) into dist/fonts,
  *  where styles/typefaces.css points. Copied once: a file already there is the same file. */
+const missing = new Set();
+let warned = false;
 function copyFonts() {
   const list = join(root, "src/content/typefaces/generated/files.json");
   if (!existsSync(list)) return;
   for (const { from, to } of JSON.parse(readFileSync(list, "utf8"))) {
     const target = join(dist, to);
     if (existsSync(target)) continue;
+    // A font whose package is not installed (a worktree with older node_modules) is left out, said once per build: it
+    // stopped the dev server on every stylesheet change (2026-12-07), and the face falls back as CSS says.
+    const source = join(repo, from);
+    if (!existsSync(source)) { missing.add(from); continue; }
     mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(join(repo, from), target);
+    copyFileSync(source, target);
   }
+  if (missing.size && !warned) { warned = true; console.warn(`Fonts not installed, left out (run npm install): ${[...missing].slice(0, 3).join(", ")}${missing.size > 3 ? ` and ${missing.size - 3} more` : ""}`); }
 }
 
 export const options = ({ production }) => ({
@@ -60,7 +83,8 @@ export const options = ({ production }) => ({
   platform: "browser",
   target: "chrome130",
   jsx: "automatic",
-  minify: production,
+  // AREA_PROFILE=1 keeps names in a production build, so a profile of it can be read.
+  minify: production && !process.env.AREA_PROFILE,
   sourcemap: production ? false : "inline",
   define: { "process.env.NODE_ENV": JSON.stringify(production ? "production" : "development") },
   logLevel: "warning",

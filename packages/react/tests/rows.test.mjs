@@ -124,7 +124,8 @@ test('one row table: rows share the glyph edge, gap, ink, separator, group break
   }
   // Plates are ui-row-gap apart by gap, never by margin.
   assert.match(bodyOf('.area-select option'), /margin-block:\s*var\(--area-ui-row-gap\) 0/);
-  for (const list of ['.area-menu', '.area-nav__group', '.area-tree-view', '.area-list-box']) assert.match(bodyOf(list), /gap:\s*var\(--area-ui-row-gap\)/, `${list} stacks its plates by gap`);
+  // Nav and Tree view read it through their public row-gap hooks, whose default it is (2026-12-07).
+  for (const list of ['.area-menu', '.area-nav__group', '.area-tree-view', '.area-list-box']) assert.match(bodyOf(list), /gap:\s*(?:var\(--area-(?:nav|tree-view)-row-gap, var\(--area-ui-row-gap\)\)|var\(--area-ui-row-gap\))/, `${list} stacks its plates by gap`);
   // Separators: one room, their ends on the plates' edges; Nav's and Menu's own rules no longer set it.
   const room = /round\(nearest, calc\(var\(--area-space-6\) - 1px \* var\(--area-ui-dense\)\), 1px\)/;
   assert.match(bodyOf('.area-menu__separator'), room);

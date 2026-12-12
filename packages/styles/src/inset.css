@@ -613,13 +613,12 @@
   .area-nav__item:has(> .area-nav__trailing > .area-kbd--sm:last-child) { --_box-end: var(--area-mark-label-sm); }
   /* A soft Count is a plate, so it ends as far from the row's end as it sits from the top, as a
      Badge does. A plain Count has no plate: its digits are what the eye reads, so they end on
-     the row's glyph edge, mirroring where the label starts (8 at both densities). It drops
-     its gutter and minimum width so the box is the ink (owner 2026-10-01: the digits sat 17
+     the row's glyph edge, mirroring where the label starts (8 at both densities). Its box is the ink
+     (count.css drops a plain count's sides everywhere since 2026-11-25; owner 2026-10-01: the digits sat 17
      from the end against a label 8 in). */
   .area-nav__item:has(> .area-nav__trailing > .area-count--soft:last-child) { --_box-end: var(--area-mark-label-md); }
   .area-nav__item:has(> .area-nav__trailing > .area-count--soft.area-count--sm:last-child) { --_box-end: var(--area-mark-label-sm); }
   .area-nav__item:has(> .area-nav__trailing > .area-count--plain:last-child) { --_box-end: var(--_box-icon); }
-  .area-nav__trailing > .area-count--plain:last-child { min-inline-size: 0; padding-inline: 0; }
 
 
   /*
@@ -676,7 +675,9 @@
   }
   .area-split-button:not(.area-split-button--ghost) > .area-split-button__trigger:dir(rtl)::after { inset: 50% 0 auto auto; }
   .area-nav__actions > .area-button { --_hit-inline: calc(100% + var(--area-space-2)); --_hit-block: var(--area-space-24); }
-  .area-nav__actions > .area-button:only-child { --_hit-inline: var(--area-space-24); }
+  /* A lone action takes 24 across. "Lone" counts actions, not elements: a Tooltip or Menu wrapping the action puts its
+     surface beside it in the DOM, which broke :only-child (the app's tab close, 22 across, 2026-11-25). */
+  .area-nav__actions:not(:has(> .area-button ~ .area-button)) > .area-button { --_hit-inline: var(--area-space-24); }
   .area-color-swatch-picker__cell { --_hit-block: var(--area-space-24); }
   .area-step__row { --_hit-inline: 100%; --_hit-block: var(--area-space-24); }
   .area-step--group .area-step__items .area-step__row { --_hit-block: calc(100% + var(--area-space-4)); }

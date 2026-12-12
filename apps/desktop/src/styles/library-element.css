@@ -1,0 +1,177 @@
+/*
+ * An element's page and its Design view (src/library/element-view.tsx, src/library/inspector-design.tsx,
+ * src/library-parts.tsx; library-plan.md decisions 8 and 9).
+ */
+
+/* The page: the bar, the stage, then what is under it, the feed's section gap apart. The bar sits closer to the stage it
+   speaks for: the cards' 12, not a section's gap. */
+.el-detail > .el-bar + .studio-section { margin-block-start: calc(var(--area-space-12) - var(--_canvas-section)); }
+
+
+/* The bar: status, what the stage shows and what changed at its start; the stage's controls and the actions at its end.
+   It wraps at a narrow Canvas rather than clip (diagnosis 4: New alternate was cut 39 past the Canvas at 900). */
+.el-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--area-space-8); min-block-size: var(--area-control-sm); }
+.el-bar__start, .el-bar__end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--area-space-8); min-inline-size: 0; }
+.el-bar__end { margin-inline-start: auto; }
+.el-bar__text { color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+
+/* The stage's holder carries the stage's own light or dark; the stage itself is stage.tsx's frame. */
+.el-stage { min-inline-size: 0; color: var(--area-fg-default); }
+.el-stage .studio-stage { background: var(--area-bg-stripe); }
+.el-stage__count { color: var(--area-fg-muted); }
+/* What the stage shows, at its true size (or the zoom); `zoom` scales its layout, so the frame scrolls when it is larger. */
+.el-stage__thing { flex: none; display: flex; align-items: center; justify-content: center; max-inline-size: none; }
+.el-stage__screen { overflow: clip; border-radius: var(--area-radius-10); box-shadow: var(--area-shadow-2); }
+.el-stage__screen > * { inline-size: 100%; }
+.el-stage__image { display: block; max-inline-size: min(100%, calc(var(--area-space-96) * 10)); /* pick: 960, a picture at reading size */ border-radius: var(--area-radius-10); }
+.el-stage__group { display: grid; grid-template-columns: repeat(4, var(--area-space-96)); gap: var(--area-space-12); }
+.el-stage__group > img, .el-stage__member { display: grid; place-items: center; inline-size: var(--area-space-96); block-size: var(--area-space-96); border-radius: var(--area-radius-10); object-fit: cover; background: var(--area-bg-subtle); }
+.el-stage__note { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+.el-stage__empty { display: grid; justify-items: center; gap: var(--area-space-12); padding: var(--area-space-48) var(--area-space-16); border: var(--area-stroke-width) dashed var(--area-border-subtle); border-radius: var(--_tile-radius); text-align: center; }
+
+/* A color alone: a large swatch, its name in its own ink. */
+.el-swatch { display: flex; align-items: flex-end; box-sizing: border-box; inline-size: calc(var(--area-space-80) * 4); block-size: calc(var(--area-space-80) * 2.5); /* pick: 320 × 200 */ padding: var(--area-space-16); border-radius: var(--_tile-radius); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring, transparent); }
+.el-swatch__name { font-size: var(--area-ui-size); line-height: var(--area-ui-leading); font-variant-numeric: tabular-nums; }
+
+/* In context: the screen, and over it one quiet outline an instance. The outlines are drawn from the instances' boxes and
+   never take the pointer, so the screen stays usable under them. */
+.el-context { position: relative; display: grid; justify-items: center; min-inline-size: 0; }
+.el-context__screen { overflow: clip; border-radius: var(--area-radius-10); box-shadow: var(--area-shadow-2); background: var(--area-bg-page); }
+.el-context__screen > * { inline-size: 100%; }
+.el-context__marks { position: absolute; inset: 0; pointer-events: none; }
+.el-context__mark { position: absolute; border-radius: var(--area-radius-4); outline: 1.5px solid var(--area-accent-border-strong); /* pick: between the hairline and the focus ring */ outline-offset: var(--area-space-2); }
+/* A composed context (an icon's nav and toolbar, a logo's header): Area's own parts on a page of their own. */
+.el-context-kit { display: grid; gap: var(--area-space-24); inline-size: calc(var(--area-space-80) * 4); /* pick: 320, a sidebar's width */ padding: var(--area-space-16); }
+.el-context-kit--header { display: flex; align-items: center; gap: var(--area-space-24); inline-size: calc(var(--area-space-96) * 8); /* pick: 768, a header's row */ }
+.el-context-kit__logo { display: inline-flex; flex: none; }
+.el-context-kit__links { flex: 1; }
+
+/* Sub-elements: one row of tabs (and New alternate), then the cards, grouped by axis when they have one. */
+.el-subs { display: grid; gap: var(--area-space-16); }
+.el-subs__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--area-space-8) var(--area-space-12); min-inline-size: 0; }
+.el-subs__actions { display: flex; flex-wrap: wrap; gap: var(--area-space-4); margin-inline-start: auto; }
+.el-subs__group { display: grid; gap: var(--area-space-8); min-inline-size: 0; }
+.el-subs__group-name { margin: 0; margin-inline-start: var(--_text-inset); color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+.el-subs__empty { margin: 0; margin-inline-start: var(--_text-inset); color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+
+/* Files: rows, then Add file. */
+.el-files { display: grid; gap: var(--area-space-4); }
+.el-files-block { display: grid; gap: var(--area-space-8); }
+.el-files-block__add { display: flex; }
+/* One column that may shrink: a four-way Segmented kept its own width and ran past a narrow panel (2026-12-07). */
+.el-controls { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-space-12); }
+.el-controls > * { min-inline-size: 0; }
+.el-inspector-actions { display: flex; flex-wrap: wrap; gap: var(--area-space-8); margin-block-start: var(--area-space-16); }
+
+/* The reader: a document at reading size, code and tables at the UI's. */
+.el-reader__note { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+.el-reader__path { font-family: var(--area-font-mono); font-size: var(--area-text-sm-size); overflow-wrap: anywhere; }
+.el-subs__card { display: grid; min-inline-size: 0; content-visibility: auto; contain-intrinsic-size: auto 280px; /* pick: a card and its caption, as the gallery's */ }
+
+/* A document on the stage: the page itself, at reading width, from its top (a stage centres a short thing; a document is
+   read from its start). */
+.el-stage__thing:has(> .el-doc) { align-self: flex-start; justify-content: flex-start; }
+.el-doc { box-sizing: border-box; inline-size: calc(var(--area-space-96) * 7.5); /* pick: 720, a reading column */ padding: var(--area-space-48); border-radius: var(--area-radius-10); background: var(--area-bg-page); box-shadow: 0 0 0 var(--area-stroke-width) var(--area-edge-cards), var(--area-shadow-2); color: var(--area-fg-default); }
+
+/*
+ * The stage (owner's mock, 2026-12-07, measured at 1920 × 1080; docs/research/shell-polish-2026-12-07): the page's upper
+ * three fifths, the well's light grey edge to edge from the tabs' seam, no margin, corner or inset. Its toolbar lies over
+ * its top edge as a card's head does: a small control 5 from the top (its centre 18 down), the name 12 in, the controls
+ * ending 8 from the side. The element stands in the middle of the whole stage, under the toolbar. It grows from the card
+ * that opened it (morph.ts). It was a well with a toolbar row of its own (2026-12-01).
+ */
+.el-play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  background: light-dark(#f8f8f8, var(--area-bg-well)); /* spec: the mock's stage, the cards' room */
+}
+.el-play__top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--area-space-12);
+  box-sizing: border-box;
+  /* The header's own row: 40, the small control 7 from the top and the side (one inset all round), the name on the tab
+     labels' column under it. */
+  block-size: var(--_studio-head);
+  padding-inline: calc((var(--_studio-head) - var(--area-control-sm)) / 2);
+  /* The stage under the row's empty middle stays the stage's: only the words and the controls take the pointer. */
+  pointer-events: none;
+}
+.el-play__top > * { pointer-events: auto; }
+.el-play__start { display: flex; align-items: center; gap: var(--area-space-4); padding-inline-start: var(--_el-label); min-inline-size: 0; font-size: var(--area-ui-size); line-height: var(--area-control-sm); white-space: nowrap; }
+.el-play__name { overflow: hidden; color: var(--area-fg-default); text-overflow: ellipsis; }
+.el-play__kind { flex: none; color: var(--area-fg-muted); }
+.el-play__end { display: flex; flex: none; align-items: center; gap: var(--area-space-2); }
+.el-play__stage { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; min-block-size: 0; overflow: auto; }
+/* On the stage nothing draws a ground of its own: the stage is the ground. */
+.el-play .el-stage .studio-stage { margin-inline: auto; background: transparent; box-shadow: none; border-color: transparent; }
+.el-play .studio-stage__head { display: none; }
+.el-play__percent { font-variant-numeric: tabular-nums; }
+
+/* Under it: what it is, as a card on the page, then its sub-elements and files. */
+.el-info {
+  display: grid;
+  gap: var(--area-space-12);
+  padding: var(--area-space-24);
+  border-radius: var(--area-radius-container);
+  box-shadow: inset 0 0 0 var(--area-border-width) var(--area-edge-cards);
+}
+.el-info__title { margin: 0; font-size: var(--area-title-md-size, 16px); line-height: var(--area-title-md-leading, 22px); font-weight: 500; }
+.el-info__about { margin: 0; max-inline-size: 68ch; color: var(--area-fg-default); font-size: var(--area-text-lg-size, 15px); line-height: var(--area-text-lg-leading, 22px); }
+.el-info__where { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
+.el-info__type { color: var(--area-fg-muted); font-family: var(--area-font-mono, ui-monospace, monospace); font-size: var(--area-text-sm-size, 12px); overflow-wrap: anywhere; }
+
+/* The Design view's change input: under the properties, the panel's own Composer, at the panel's foot while its
+   properties scroll. */
+/* The change field is the panel's foot: on the panel's own fill out to its edges, one stroke over it, so the rows that
+   scroll under it never show beside or below it (2026-12-07). */
+.el-inspector-chat {
+  position: sticky; inset-block-end: calc(var(--_panel-inset, var(--area-space-16)) * -1); z-index: 1;
+  margin: auto calc(var(--_panel-inset, var(--area-space-16)) * -1) calc(var(--_panel-inset, var(--area-space-16)) * -1);
+  padding: var(--area-space-8);
+  background: var(--area-chrome-bg, var(--area-bg-page));
+  box-shadow: inset 0 var(--area-border-width) 0 var(--area-border-decorative);
+}
+
+/*
+ * The page: the stage over the panel, three parts to two (the mock's 620 over 416 in a 1036 Canvas), filling the Canvas
+ * with no margin. Full view takes only the Sidebar and the Inspector away (library-lab.tsx).
+ *
+ * The panel (element-view.tsx `Peek`): white, always open. Its tabs are plates on a row the tab bar's height (44 at type
+ * 13: the small control 9 from the top and the foot), 8 in, with one seam under the row; the page's bar (what changed,
+ * Keep, Add to system) sits at the row's end. Its body scrolls, 16 in.
+ */
+.studio-canvas__body:has(> .el-detail) { padding: 0; overflow: hidden; }
+.el-detail { --_el-label: calc((var(--area-control-sm) - 1cap) / 2); /* a small plate's side inset (inset.css): the toolbar's name starts where the tabs' labels do */ display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); gap: 0; block-size: 100%; }
+.el-peek { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; background: var(--area-bg-page); border-block-start: var(--area-border-width) solid var(--area-border-decorative); }
+.el-peek__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--area-space-12);
+  box-sizing: border-box;
+  /* The header's row again: its plates 7 from the top, the foot and the sides, as the tabs over the stage. */
+  block-size: var(--_studio-head);
+  padding-inline: calc((var(--_studio-head) - var(--area-control-sm)) / 2);
+  box-shadow: inset 0 calc(var(--area-border-width) * -1) 0 var(--area-border-decorative);
+}
+/* The tabs keep their own height, centred in the row (they filled it and sat at its top: owner, 2026-12-07). */
+.el-peek__tabs { display: flex; flex: 0 1 auto; align-items: flex-start; /* Tabs keeps room under its list for a panel; the panel is the row below */ min-inline-size: 0; block-size: var(--area-control-sm); }
+.el-peek__end { display: flex; flex: none; align-items: center; gap: var(--area-space-8); }
+.el-peek__end > .el-bar { flex-wrap: nowrap; }
+.el-peek__body { box-sizing: border-box; min-block-size: 0; overflow: auto; padding: var(--area-space-16); }
+/* A tab's count is its label's own text, a step quieter, right after the name (owner, 2026-12-07). */
+.el-peek__count { color: var(--area-fg-muted); font: inherit; font-variant-numeric: tabular-nums; }
+.el-peek .el-info { padding: 0; box-shadow: none; }
+
+/* The panel's fuller tabs (element-facts.tsx, 2026-12-08): the family's tables in the panel's one column, their sections
+   the feed's step apart; Alternates a section under Variants. */
+.el-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_canvas-section, var(--area-space-32)); max-inline-size: 960px; /* pick: the Canvas's reading column for tables */ }
+.el-peek__more { display: grid; gap: var(--area-space-8); margin-block-start: var(--area-space-24); }
+.el-peek .el-info + .el-facts { margin-block-start: var(--area-space-24); }

@@ -161,3 +161,7 @@ the attachment stands with the buttons it sits beside, so it stays on theirs.
 ## System status step C, 2026-11-18 (shared sources)
 
 The glass literals moved to the shared media glass recipe, and the head's 6 gap to `gap-md` (off the density waiting list). Nothing moved at the defaults.
+
+## Motion pass, 2026-12-08
+
+- The remove button's glass plate gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).

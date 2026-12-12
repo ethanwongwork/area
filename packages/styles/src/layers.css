@@ -344,6 +344,10 @@
    * This layer comes after the tokens', so on the scope itself the pointer wins over the re-derived page fill, and it
    * reads the scope's own re-derived ground fills. cohesion.test.mjs keeps the settings and grounds equal to the lists
    * above and to the registry.
+   *
+   * Each setting is its own `:where()` (performance pass, 2026-11-25): a selector list inside one `:where()` cannot be
+   * filed under its attribute, so every element on the page tried all seven lists (about 40µs an element, 6× a plain
+   * element's style); one `:where()` per attribute matches the same elements at the same zero specificity.
    */
   @scope (.area-toggletip, .area-panel, .area-table-wrapper, .area-board-card, .area-file-upload,
     .area-settings-group--surface > .area-settings-group__rows, .area-description-list--surface, .area-file-upload-item,
@@ -354,20 +358,17 @@
     .area-asset-card--overlay.area-asset-card--group > .area-asset-card__head > .area-asset-card__actions,
     .area-asset-card--overlay.area-asset-card--screen > .area-asset-card__head > .area-asset-card__actions,
     .area-asset-card__badge, [data-area-ground="raised"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-raised);
       --area-bg-component-hover: var(--area-bg-component-raised-hover);
       --area-bg-component-active: var(--area-bg-component-raised-active);
@@ -382,20 +383,17 @@
   @scope (.area-dialog, .area-drawer, .area-menu, .area-popover, .area-hover-card, .area-toast, .area-command-palette, .area-color-picker,
     .area-calendar:not(.area-calendar--plain), .area-calendar--surface, .area-toolbar--surface, .area-selection-bar--floating, .area-titlebar--floating,
     .area-menu__search-surface, [data-area-ground="float"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-float);
       --area-bg-component-hover: var(--area-bg-component-float-hover);
       --area-bg-component-active: var(--area-bg-component-float-active);
@@ -408,20 +406,17 @@
     }
   }
   @scope (.area-titlebar:not(.area-titlebar--floating), .area-panel--flush, .area-asset-card__frame, [data-area-ground="page"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-page);
       --area-bg-component-hover: var(--area-bg-component-page-hover);
       --area-bg-component-active: var(--area-bg-component-page-active);
@@ -434,20 +429,17 @@
     }
   }
   @scope (.area-card, [data-area-ground="card"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-card);
       --area-bg-component-hover: var(--area-bg-component-card-hover);
       --area-bg-component-active: var(--area-bg-component-card-active);
@@ -460,20 +452,17 @@
     }
   }
   @scope (.area-asset-card:not(.area-asset-card--containerless, .area-asset-card--raised), .area-design-card__ground, [data-area-ground="tile"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-tile);
       --area-bg-component-hover: var(--area-bg-component-tile-hover);
       --area-bg-component-active: var(--area-bg-component-tile-active);
@@ -487,20 +476,17 @@
   }
   @scope (.area-surface--soft, .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual,
     [data-area-ground="recessed"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-recessed);
       --area-bg-component-hover: var(--area-bg-component-recessed-hover);
       --area-bg-component-active: var(--area-bg-component-recessed-active);
@@ -513,20 +499,17 @@
     }
   }
   @scope (.area-table th, [data-area-ground="well"]) {
-    :where(
-    [data-area-theme], [data-area-neutral], [data-area-tint-hue], [data-area-tint-hue-dark], [data-area-colours], [data-area-tint-light], [data-area-tint-dark],
-    [data-area-ink-tint], [data-area-accent], [data-area-accent-strength], [data-area-solid-light],
-    [data-area-solid-dark], [data-area-label-tint], [data-area-status-colours], [data-area-tone-tint], [data-area-tone-contrast], [data-area-series-lightness], [data-area-regular-weight], [data-area-action],
-    [data-area-selection], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
-    [data-area-layers-dark], [data-area-card-tone-light], [data-area-card-tone-dark], [data-area-type],
-    [data-area-density], [data-area-radius], [data-area-surface], [data-area-shadow-rest], [data-area-elevation],
-    [data-area-stroke], [data-area-stroke-cards], [data-area-stroke-blocks], [data-area-stroke-callouts], [data-area-stroke-floating], [data-area-stroke-regions], [data-area-stroke-dividers], [data-area-stroke-fields], [data-area-stroke-buttons], [data-area-stroke-options], [data-area-stroke-tracks], [data-area-stroke-tags], [data-area-stroke-media],
-    [data-area-shadow-resting], [data-area-shadow-hover], [data-area-shadow-field],
-    [data-area-shadow-size], [data-area-shadow-softness], [data-area-shadow-light], [data-area-shadow-color],
-    [data-area-focus-ring], [data-area-stroke-hover], [data-area-selected-stroke], [data-area-selected-tint],
-    [data-area-fill-hover], [data-area-fill-selected], [data-area-fill-pressed], [data-area-danger-hover],
-    [data-area-motion], [data-area-easing], [data-area-feedback], [data-area-ui], [data-area-contrast]
-    ) {
+    :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
+    :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
+    :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
+    :where([data-area-action]), :where([data-area-selection]), :where([data-area-ground-light]), :where([data-area-ground-dark]), :where([data-area-layers-light]), :where([data-area-layers-dark]),
+    :where([data-area-card-tone-light]), :where([data-area-card-tone-dark]), :where([data-area-type]), :where([data-area-density]), :where([data-area-radius]), :where([data-area-surface]),
+    :where([data-area-shadow-rest]), :where([data-area-elevation]), :where([data-area-stroke]), :where([data-area-stroke-cards]), :where([data-area-stroke-blocks]), :where([data-area-stroke-callouts]),
+    :where([data-area-stroke-floating]), :where([data-area-stroke-regions]), :where([data-area-stroke-dividers]), :where([data-area-stroke-fields]), :where([data-area-stroke-buttons]), :where([data-area-stroke-options]),
+    :where([data-area-stroke-tracks]), :where([data-area-stroke-tags]), :where([data-area-stroke-media]), :where([data-area-shadow-resting]), :where([data-area-shadow-hover]), :where([data-area-shadow-field]),
+    :where([data-area-shadow-size]), :where([data-area-shadow-softness]), :where([data-area-shadow-light]), :where([data-area-shadow-color]), :where([data-area-focus-ring]), :where([data-area-stroke-hover]),
+    :where([data-area-selected-stroke]), :where([data-area-selected-tint]), :where([data-area-fill-hover]), :where([data-area-fill-selected]), :where([data-area-fill-pressed]), :where([data-area-danger-hover]),
+    :where([data-area-motion]), :where([data-area-easing]), :where([data-area-feedback]), :where([data-area-ui]), :where([data-area-contrast]) {
       --area-bg-component: var(--area-bg-component-well);
       --area-bg-component-hover: var(--area-bg-component-well-hover);
       --area-bg-component-active: var(--area-bg-component-well-active);

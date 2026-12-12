@@ -158,7 +158,7 @@ const Doc = () => (
       <Avatar size="lg" shape="square" fallback={<DocumentIcon />} aria-label="Page" />
       <T k="page">Title</T>
       <DescriptionList layout="columns" className="sx-props">
-        <DescriptionListItem term="Label" icon={<CircleDashedIcon />}><Tag size="sm">Label</Tag></DescriptionListItem>
+        <DescriptionListItem term="Label" icon={<CircleDashedIcon />}><Tag size="md">Label</Tag></DescriptionListItem>
         <DescriptionListItem term="Label" icon={<CalendarIcon />}><Timestamp dateTime="2026-10-21">Value</Timestamp></DescriptionListItem>
         <DescriptionListItem term="Label" icon={<FlagIcon />}><AvatarGroup size="sm"><Avatar fallback="DT" aria-label="David Tee" /><Avatar fallback="T1" aria-label="Team one" /></AvatarGroup></DescriptionListItem>
       </DescriptionList>
@@ -182,7 +182,7 @@ const Database = () => (
       <Table size="sm">
         <thead><tr><th>Label</th><th>Label</th><th>Label</th><th>Label</th><th /></tr></thead>
         <tbody>{ITEMS.concat(["Item seven", "Item eight"]).map((t, i) => (
-          <tr key={t}><td>{t}</td><td><Tag tone={STATUS[i % 3][1]} size="sm">{STATUS[i % 3][0]}</Tag></td>
+          <tr key={t}><td>{t}</td><td><Tag tone={STATUS[i % 3][1]} size="md">{STATUS[i % 3][0]}</Tag></td>
             <td><Row gap={6}><Avatar size="sm" fallback={i % 2 ? `T${(i % 3) + 1}` : "DT"} aria-label="Person" /><T>{i % 2 ? `Team ${["one", "two", "three"][i % 3]}` : "David Tee"}</T></Row></td>
             <td>Value</td><td><Checkbox aria-label={t} defaultChecked={i === 2} /></td></tr>))}</tbody>
       </Table>
@@ -196,11 +196,11 @@ const Board = () => (
     <PageHeader left={<Title />} actions={<DbActions />} tabs={["One", "Two", "Three"]} tabValue="two" />
     <div className="sx-board">{STATUS.map(([l, tone], c) => (
       <Surface key={c} variant="soft" className="sx-boardcol">
-        <Row gap={6}><Tag tone={tone} size="sm">{l}</Tag><Count count={[4, 3, 2][c]} /><span className="sx-grow" /><Icon label="Add" icon={<AddIcon />} /></Row>
+        <Row gap={6}><Tag tone={tone} size="md">{l}</Tag><Count count={[4, 3, 2][c]} /><span className="sx-grow" /><Icon label="Add" icon={<AddIcon />} /></Row>
         {[0, 1, 2, 3].slice(0, [4, 3, 2][c]).map(i => (
           <Card key={i} size="sm" data-st={c === 1 && i === 0 ? "lift" : c === 0 && i === 1 ? "selected" : undefined}><CardContent>
             <CardTitle>{ITEMS[i]}</CardTitle>
-            <Row gap={4} style={{ marginTop: 6 }}><Tag size="sm">Label</Tag><span className="sx-grow" />{i % 2 === 0 ? <AvatarGroup size="sm"><Avatar fallback="DT" aria-label="David Tee" /><Avatar fallback="T1" aria-label="Team one" /></AvatarGroup> : <Timestamp dateTime="2026-10-21">Value</Timestamp>}</Row>
+            <Row gap={4} style={{ marginTop: 6 }}><Tag size="md">Label</Tag><span className="sx-grow" />{i % 2 === 0 ? <AvatarGroup size="sm"><Avatar fallback="DT" aria-label="David Tee" /><Avatar fallback="T1" aria-label="Team one" /></AvatarGroup> : <Timestamp dateTime="2026-10-21">Value</Timestamp>}</Row>
           </CardContent></Card>))}
       </Surface>))}</div>
     <Menu style={{ right: 16, top: 70, width: 190 }} />
@@ -233,7 +233,7 @@ const Editor = () => (
 const Issue = ({ id, title, tag, who, st }) => (
   <div className="sx-issue" data-st={st}>
     <Checkbox aria-label={title} /><T k="sm" className="sx-issue__id">{id}</T><CircleDashedIcon /><T className="sx-grow">{title}</T>
-    {tag ? <Tag size="sm">Label</Tag> : null}<Avatar size="sm" fallback={who} aria-label="Assignee" /><T k="sm">Value</T>
+    {tag ? <Tag size="md">Label</Tag> : null}<Avatar size="sm" fallback={who} aria-label="Assignee" /><T k="sm">Value</T>
   </div>
 );
 const Issues = () => (
@@ -560,7 +560,7 @@ const IsoBadges = () => (
     {/* A full grid, every cell filled and the same size, spaced out (owner, 2026-10-24). */}
     <div className="sx-vgrid sx-vgrid--full">
       <Badge>Badge</Badge><Badge variant="solid">Badge</Badge><Badge variant="outline">Badge</Badge><Badge variant="color" tone="info">Badge</Badge>
-      <Badge dot tone="success">Badge</Badge><Badge variant="color" tone="danger">Badge</Badge><Tag size="sm">Tag</Tag><Count count={12} variant="soft" />
+      <Badge dot tone="success">Badge</Badge><Badge variant="color" tone="danger">Badge</Badge><Tag size="md">Tag</Tag><Count count={12} variant="soft" />
       <Chip>Chip</Chip><Chip defaultSelected>Chip</Chip><Kbd keys={["cmd", "K"]} /><AvatarGroup size="sm"><Avatar fallback="DT" aria-label="David Tee" /><Avatar fallback="T1" aria-label="Team one" /><Avatar fallback="T2" aria-label="Team two" /></AvatarGroup>
     </div>
   </Iso>

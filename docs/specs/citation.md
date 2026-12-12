@@ -194,3 +194,7 @@ The hued inks read the hue role table (`--area-hue-<hue>-<role>`, packages/token
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+## Motion pass, 2026-12-09
+
+- The pill gives under a pointer press as a small Button does; its favicon, label and count keep their size (`give.css`; docs/MOTION.md, "Feedback"). A footnote, which draws no plate, stays still.

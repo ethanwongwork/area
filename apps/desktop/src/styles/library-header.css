@@ -1,0 +1,8 @@
+/*
+ * The Library's controls (src/library/header.tsx), in the app's Canvas bar since 2026-12-05; its tab row went (the app's).
+ */
+
+/* The controls, at the Canvas bar's end. */
+.el-head__end { display: flex; flex: none; align-items: center; gap: var(--area-space-4); margin-inline-start: auto; }
+/* Full view leaves the bar out (Workspace canvasBar): the body takes the row the bar had, so it still fills and scrolls. */
+.studio-canvas:not(:has(> .studio-canvas__bar)) { grid-template-rows: auto minmax(0, 1fr); }

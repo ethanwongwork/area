@@ -9,6 +9,8 @@
   "exports": {
     ".": "./dist/area.css",
     "./area.css": "./dist/area.css",
+    "./area.min.css": "./dist/area.min.css",
+    "./fonts/*": "./dist/fonts/*",
     "./manifest": {
       "types": "./dist/modules/manifest.d.ts",
       "import": "./dist/modules/manifest.js",
@@ -25,7 +27,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^5.7.0",
-    "@area/tokens": "*"
+    "@area/tokens": "*",
+    "geist": "^1.9.0",
+    "typescript": "^5.7.0"
   }
 }

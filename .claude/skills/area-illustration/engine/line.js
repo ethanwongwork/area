@@ -74,6 +74,12 @@ export function markLines(root, ground) {
     behind.set(el, out);
     return out;
   };
+  // Every read first, every write after (2026-11-25): a write inside the loop (a border's width, a class) made each next
+  // getComputedStyle and getBoundingClientRect restyle and lay out the figure again, a forced layout per part, seconds
+  // for a screen. Boxes are now all read as the figure is laid out plainly, before any mark changes it.
+  const writes = [];
+  const add = (el, name) => writes.push(() => el.classList.add(name));
+  const prop = (el, name, value) => writes.push(() => el.style.setProperty(name, value));
   const box0 = root.getBoundingClientRect();
   const zoom = parseFloat(getComputedStyle(root).zoom) || 1;
   for (const el of root.querySelectorAll("*")) {
@@ -87,44 +93,45 @@ export function markLines(root, ground) {
     const fill = bg[3] > 0.02 ? over(bg, under) : null;
     const contrast = fill ? Math.abs(lum(fill) - lum(under)) : 0;
     const sides = ["Top", "Right", "Bottom", "Left"].filter((s) => parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== "none" && rgba(c[`border${s}Color`])[3] > 0.05);
-    for (const s of sides) el.style.setProperty(`border-${s.toLowerCase()}-width`, "var(--af-line)");
-    if (el.matches(PICTURE)) { picture(root, el, box0, zoom); continue; }
+    for (const s of sides) prop(el, `border-${s.toLowerCase()}-width`, "var(--af-line)");
+    if (el.matches(PICTURE)) { const drawn = picture(root, el, box0, zoom); if (drawn) writes.push(drawn); continue; }
     // Marks drawn as pseudo-elements (a tab's current bar, a status dot, a check's tick box): a small or thin one is ink,
     // any other is drawn by its edges alone (abstract.css clears pseudo fills).
     for (const at of ["before", "after"]) {
       const p = getComputedStyle(el, `::${at}`);
       if (p.content === "none" || p.display === "none" || rgba(p.backgroundColor)[3] < 0.05) continue;
       const pw = parseFloat(p.width) || 0, ph = parseFloat(p.height) || 0;
-      if ((pw && pw <= 8.5 && ph && ph <= 8.5) || (ph && ph <= 3) || (pw && pw <= 3)) el.classList.add(`af-ink-${at}`);
+      if ((pw && pw <= 8.5 && ph && ph <= 8.5) || (ph && ph <= 3) || (pw && pw <= 3)) add(el, `af-ink-${at}`);
     }
     if (el.matches("svg")) continue;
     const shadow = c.boxShadow !== "none" && !/^(rgba\(0, 0, 0, 0\)|transparent)/.test(c.boxShadow);
     // What a style may give back: the part's own fill (in colour, or as its grey), how far it stands from what is
     // behind it, and its own shadow. A raised layer is lifted by a style's shadow.
     const outer = shadow && lifts(c.boxShadow);
-    if (outer || (el.matches(RAISED) && w >= 60 && h >= 24)) { el.classList.add("af-raise"); if (shadow) el.style.setProperty("--af-sh", c.boxShadow); }
+    if (outer || (el.matches(RAISED) && w >= 60 && h >= 24)) { add(el, "af-raise"); if (shadow) prop(el, "--af-sh", c.boxShadow); }
     if (fill && contrast > 0.012) {
-      el.classList.add("af-f");
-      el.style.setProperty("--af-c", c.backgroundColor);
-      el.style.setProperty("--af-g", grey(fill));
-      el.style.setProperty("--af-k", Math.min(1, contrast * 3).toFixed(3));
-    } else if (sides.length === 4 && w * h >= 400) el.classList.add("af-s");
+      add(el, "af-f");
+      prop(el, "--af-c", c.backgroundColor);
+      prop(el, "--af-g", grey(fill));
+      prop(el, "--af-k", Math.min(1, contrast * 3).toFixed(3));
+    } else if (sides.length === 4 && w * h >= 400) add(el, "af-s");
     const paints = (fill && contrast > 0.012) || c.backgroundImage !== "none" && !/^url/.test(c.backgroundImage) || shadow;
     if (!paints) continue;
-    if (w <= 8.5 && h <= 8.5 && !el.firstElementChild) { el.classList.add("af-dot"); continue; }
+    if (w <= 8.5 && h <= 8.5 && !el.firstElementChild) { add(el, "af-dot"); continue; }
     // A 1px rule drawn as a fill (a separator, a divider): keep it a line.
-    if ((h <= 2 || w <= 2) && fill) { el.classList.add("af-rule"); continue; }
-    if (sides.length < 4) el.classList.add("af-e");
+    if ((h <= 2 || w <= 2) && fill) { add(el, "af-rule"); continue; }
+    if (sides.length < 4) add(el, "af-e");
     // The tone marks what is on or primary, a control's size; a large strong fill (a device's bezel, a dark panel) is
     // drawn by its edge alone, so a screen never goes grey.
-    if (fill && contrast > 0.28 && w * h <= 360 * 64) el.classList.add("af-tone");
+    if (fill && contrast > 0.28 && w * h <= 360 * 64) add(el, "af-tone");
   }
   // Headings: words set large or heavy are outlined at the cap height; the rest are rules.
   const body = parseFloat(getComputedStyle(root).fontSize) || 14;
   for (const t of root.querySelectorAll(".tx:not(.tx--p)")) {
     const c = getComputedStyle(t), size = parseFloat(c.fontSize), weight = parseFloat(c.fontWeight);
-    if (size >= Math.max(17, body * 1.2) || (weight >= 600 && size >= 15)) t.classList.add("tx--h");
+    if (size >= Math.max(17, body * 1.2) || (weight >= 600 && size >= 15)) add(t, "tx--h");
   }
+  for (const write of writes) write();
 }
 
 /* A picture: an outlined box with a cross corner to corner, laid over it in the figure's own coordinates. */
@@ -132,6 +139,8 @@ function picture(root, el, box0, zoom) {
   const r = el.getBoundingClientRect(), c = getComputedStyle(el);
   const x = (r.left - box0.left) / zoom, y = (r.top - box0.top) / zoom, w = r.width / zoom, h = r.height / zoom;
   if (w < 4 || h < 4) return;
+  // Drawn after every part is read (markLines' writes).
+  return () => {
   const o = document.createElement("div");
   o.className = "af-pic";
   Object.assign(o.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, borderRadius: c.borderRadius });
@@ -140,4 +149,5 @@ function picture(root, el, box0, zoom) {
     + `<svg class="af-pic__glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="2"/><path d="M3 18l5.5-6 4 4 3-3L21 18"/></svg>`;
   el.classList.add("af-picd");
   root.append(o);
+  };
 }

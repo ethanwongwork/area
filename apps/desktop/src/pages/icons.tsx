@@ -29,6 +29,7 @@ import { openDesign, useCardArrival } from "../morph.ts";
 import { Facts } from "../facts.tsx";
 import { CodeWell, Preview, Selection } from "../inspector.tsx";
 import { matches } from "../search.ts";
+import { sentenceName } from "../names.ts";
 import { readStored, writeStored } from "../storage.ts";
 import { ArrangeMenu, groupBy, PinButton, PinMenu, sortBy, useArrangement, usePins } from "../organize.tsx";
 
@@ -47,7 +48,6 @@ const statusOf = (name: string) => { const entry = BY_NAME.get(name); return ent
 const IconStatus = ({ name }: { name: string }) => statusOf(name) === "approved"
   ? <StatusBadge size="sm" status="published">Approved</StatusBadge>
   : <StatusBadge size="sm" status="review">In review</StatusBadge>;
-const titleCase = (name: string) => name.split("-").map(word => word[0]!.toUpperCase() + word.slice(1)).join(" ");
 /* The package's record of each icon: its export names, and the names that draw the same icon. */
 const META = new Map(ICON_META.map(entry => [entry.name, entry]));
 const ALIASES = new Map<string, string[]>();
@@ -109,7 +109,7 @@ function IconCell({ entry, style, size }: { entry: Entry; style: Mode; size: num
     return node ? standaloneSvg(node, entry.name) : "";
   };
   return (
-    <GlyphCell value={entry.name} label={titleCase(entry.name)} data={{ "data-icon": entry.name }} design={`icon:${entry.name}`}
+    <GlyphCell value={entry.name} label={sentenceName(entry.name)} data={{ "data-icon": entry.name }} design={`icon:${entry.name}`}
       card={() => ({
         name: entry.name,
         meta: CATEGORY_OF.get(entry.name)?.name,
@@ -182,7 +182,7 @@ export function IconsPage() {
   const viewed = opened ?? BY_NAME.get(wall[0] ?? "") ?? BY_NAME.values().next().value!;
   const Viewed = style === "filled" ? viewed.Filled : viewed.Icon;
   const viewer = useDesignViewer({
-    active: Boolean(opened), design: `icon:${viewed.name}`, label: titleCase(viewed.name), width: GRID, height: GRID, appMode: theme,
+    active: Boolean(opened), design: `icon:${viewed.name}`, label: sentenceName(viewed.name), width: GRID, height: GRID, appMode: theme,
     frame: "bare", maxFit: 24, max: 64, pixelGrid: true,
     render: mode => <Specimen className="studio-viewer__design studio-viewer__design--icon" data-area-theme={mode}><Viewed size={GRID} aria-hidden="true" /></Specimen>,
     back: { label: `Back to ${view?.name ?? "All icons"}`, onBack: () => { setSelected(viewed.name); select(view?.slug ?? ""); } },
@@ -223,13 +223,13 @@ export function IconsPage() {
             { id: "pinned", label: "Pinned", items: pinned.map(name => {
               const entry = BY_NAME.get(name)!;
               const Glyph = style === "filled" ? entry.Filled : entry.Icon;
-              return { id: `pin:${name}`, label: titleCase(name), icon: <Glyph size={16} aria-hidden="true" /> };
+              return { id: `pin:${name}`, label: sentenceName(name), icon: <Glyph size={16} aria-hidden="true" /> };
             }) },
             { id: "categories", label: "Categories", items: (arrangement.sort === "name" ? sortBy(listed, section => section.name, arrangement.descending) : arrangement.descending ? [...listed].reverse() : listed)
               .map(section => ({ id: section.slug, label: section.name, trailing: <Count count={section.shown.length} /> })) },
           ]} />
       </PinMenu></SidebarList>}
-      canvasTitle={opened ? titleCase(opened.name) : view ? view.name : "All icons"}
+      canvasTitle={opened ? sentenceName(opened.name) : view ? view.name : "All icons"}
       canvasRef={canvas}
       canvasLead={opened ? <ViewLead>{viewer.lead}</ViewLead> : undefined}
       canvasActions={opened ? (
@@ -300,10 +300,10 @@ export function IconsPage() {
         theme: <CanvasSettings axes={["type", "density"]} />,
         design: icon && Draw ? (
           <>
-            <Selection preview={<Preview ref={preview} label={titleCase(icon.name)}><Draw size={PREVIEW} aria-hidden="true" /></Preview>}>
+            <Selection preview={<Preview ref={preview} label={sentenceName(icon.name)}><Draw size={PREVIEW} aria-hidden="true" /></Preview>}>
               <Button variant="outline" size="sm" fullWidth icon={<DownloadIcon />} onClick={() => download(svg(), icon.name)}>Download</Button>
             </Selection>
-            <PanelSection heading="Icon" actions={<PinButton name={titleCase(icon.name)} pinned={pins.has(icon.name)} onToggle={() => pins.toggle(icon.name)} />}>
+            <PanelSection heading="Icon" actions={<PinButton name={sentenceName(icon.name)} pinned={pins.has(icon.name)} onToggle={() => pins.toggle(icon.name)} />}>
               <Facts label="Icon" items={[
                 aliases.length ? [meta?.aliasOf ? "Same as" : "Also", aliases.join(", ")] : null,
                 category ? ["Category", category.name] : null,

@@ -51,8 +51,13 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 | | `icon` | An icon at whole multiples, 1× to 4×, so its pixels stay whole |
 | | `color` | A colour painting the card, with the swatch ring |
 | `aspect` | `square` (default), `wide` (16:9) | A screen is wide unless set. Asset card's `wide` is 2:1 and its 16:9 is `screen`; `screen` can't be an aspect here (it is a layout, one class), so the two meet when Asset card retires (system gaps C8, 2026-11-07) |
-| `focus` (prop) | `center` (default), `top`, `start` | Where a held part is kept when the card crops it |
+| `focus` (prop) | `center` (default), `top`, `start`, `whole` | Where a held part is kept when the card crops it; `whole` never holds and crops it: the part shrinks to fit, as a screen does (an element's variants, Library, 2026-11-25) |
 | `interactive` | boolean | The card is a control: hover lifts, focus rings, a press drops |
+| `bare` | boolean | No container: no edge, fill or lift; the design alone and always whole (a part or a phone placed by the screen rule). A gallery's Plain view (Library, 2026-11-25). A colour keeps its paint |
+| `look` | `card` (default), `frame` | A frame: controls along its top, its title (a fact only when needed) in a row of the controls' height along its foot, the design between (2026-12-01; title row 2026-12-04) |
+| `ground` | `well` (default), `surface`, `plain` | A frame's paint: a light well (the tile's grey); the raised surface with the faint edge; or nothing, its faint edge shown on hover when interactive (2026-12-04) |
+| `caption` | `below`, `inside` (a frame's default), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
+| `room` | boolean | A frame's aspect (or `--area-design-card-ratio`) is its room's, between the rows, and the frame hugs the room and its rows: a 1:1, 16:9 or content-shaped picture under the controls (2026-12-04) |
 
 ## Anatomy
 
@@ -60,6 +65,9 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - ground: the container (corner `radius-container`, 16 at the default Corner 10; tile tone, card edge, lift). It clips what runs past it.
 - design: the design's box at true size, positioned by a transform.
 - caption: the name on the ground's edge, the detail (true size by default, muted, tabular figures), the actions at the end.
+- header (`caption="head"`): the title (name, detail, actions) and the tools (controls, end controls) in one row over the room.
+- title, tools: the header's two ends; in `stack` the tools lie over the room's top end, 4 in.
+- room (boxed frames): the design's box inside the mat, its own paint (`--area-design-card-room-paint`) and inner corner.
 
 ## Decisions
 
@@ -161,3 +169,112 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 ## Selection paint (plan B7.6), 2026-11-14
 
 - The selected edge reads the shared recipe (`--_selected-edge`, selection.css); same paint.
+
+
+### 2026-11-25 · Bare and the ratio hook (Library gallery)
+
+- `bare`: the Library's Plain view shows each design with no frame (owner, 2026-11-25: "offset containers or centered/no containers"). With no frame there is nothing to crop at, so a part or a phone is placed whole by the screen rule.
+- `--area-design-card-ratio`: the ground's ratio in place of the aspect's, so the Flow view shows each design at its own shape. Both hooks (and Asset card's corner) are reset on the design box, so a host's hook reaches its own card and never a card drawn inside it.
+
+### 2026-11-25 · The whole focus (Library element page)
+
+- `focus="whole"`: a part is never held at 50% and cropped; it shrinks to fit the card whole, in the part's own tenth margin. The Library's element page shows each variant this way (final pass, 2026-11-25: "a variant must be seen whole"), so a wide part (a toolbar, a filter bar) is never cut sideways to a blank stretch of itself beside its siblings. The gallery's Grid keeps the held-and-cropped rule.
+
+- 2026-12-01: **Frame look and fill** (owner: "a feed of every single component in a frame … a dropdown menu in the top
+  left and potentially the right, the name … on the bottom left, and a badge/information/control/button on the bottom
+  right … considering updating the design to this for all the design items and just calling them frames"). `look`
+  ("card" | "frame"): a frame is a flat well (`bg-well`, marked `data-area-ground="well"` so its controls step from it),
+  no edge and no lift, its corner the one drawn round controls at the mat (`--_fr-around`). New slots `controls` and
+  `controlsEnd` sit along its top at the mat; the name (muted) and `actions` sit along its bottom, inside. The design is
+  placed between the two rows. New boolean `fill`: the design fills the room between the rows instead of being placed
+  (a swatch, a picture, a mark drawn to its room). Used by Labs › Frames and the Library's Show › Frames. No gallery
+  demo tile yet; not owner-reviewed.
+- 2026-12-01: **Small frame** (`size="sm"`; owner: "the smaller frame … specifically for icons, glyphs, small
+  illustrations"): a frame for a mark in a dense grid; the mat a step in (6), the corner a small control's plus the mat, the
+  name in the small text style. The Library draws its icons, glyphs and symbols in it under Show › Frames (72, 104 or 136
+  wide at Small, Medium and Large), the name inside from Medium up.
+- 2026-12-01: **File grid frames** (owner: "frames all in 1:1 … centered like finder, the caption will be outside/below
+  left aligned and controls will just be on hover"; "images should be full frame, use the collage and add a subtle dark
+  gradient … on hover for the text"; "color should also be full screen"). New variant `caption` ("below" | "inside"; a
+  frame's default is inside), new booleans `reveal` (controls and overlay show on hover and focus only, hidden only where
+  there is hover) and `scrim` (a half-black fade under the overlay, white words, for media), and a new `overlay` slot (a
+  frame's bottom row over the design). A colour in a frame paints the whole frame. The Library's Grid in Frames is all
+  square; per-kind controls are in apps/desktop/src/library/gallery.tsx `Framed`.
+- 2026-12-03: **Name inside, a faint edge** (owner: "increase the corner radius rounding and add a subtle stroke to each
+  frame … shouldnt the text always be inside the frame?"). A frame draws the faint border (`border-faint`) at its edge. The
+  Library's frames keep their name and fact inside along the foot: over a picture, a collage or a colour's steps the
+  caption spans the foot over a scrim in white; over a colour, in the colour's own ink. A name inside always keeps its
+  room under a placed design, even when the controls are revealed on hover. The Library's corners grew to the container
+  corner at Small, 1.25× at Medium and 1.5× at Large (16, 20, 24 at the default Corner).
+- 2026-12-04: **Containers from the owner's references** (owner: "ive added designs as pngs from figma for all the types
+  of containers … use area components and type styles, but style/design them like these references"; 44 PNGs: frames at
+  square, 1:1, 16:9 and hug, bordered and plain; the small explorer container; icon tiles 32 to 64; the More dropdown).
+  Measured from the 2× PNGs (scratch decoder, no screenshots read by eye): the edge is 1 of `#f0f0f0` on white, the
+  controls (`#f6f6f6` soft fill, about 22 tall) sit 8 in from the edge, the picture sits 8 under the controls and 8 over
+  the caption, 8 in each side, at the concentric corner; the caption is one text line, the name in the default ink, the
+  fact muted 9 after it, a Badge sm at the end, 8 over the bottom edge. Built on Area's values: the mat (`--_fr-mat`, 8),
+  `control-sm`, the UI text line, `border-faint`, Badge sm, soft Button. Changes:
+  - New variant `ground` (`well` default, `surface`, `plain`); plain draws its faint edge on hover and on keyboard focus
+    when interactive (the small container's hover in the references).
+  - New boolean `room` and element `room`: the aspect is the room's and the frame hugs it; the rows are in flow (controls,
+    room, caption) with the mat round and between them; React places the design in the measured room.
+  - New caption value `stack`: name, fact and actions each on a line, the actions a text line tall, 4 under.
+  - A frame's name is in the default ink (it was muted), starts at the mat (it started under the first control's label),
+    and its caption row is a text line tall (it was `control-sm`).
+  - A filled design between visible rows keeps the mat from each row (it ran into them) and takes the concentric corner
+    (`--_dc-inner`, the frame's corner less the mat).
+  - Controls at the end keep their size; the start's dropdowns give way first.
+  - New public hook `--area-design-card-room-paint`: a room painted as a tile under the design (the Library's Explorer
+    on Well).
+  The Library uses them in Grid (Square frame, 1:1 picture, 16:9 picture), Waterfall (hug), Explorer (the small
+  container) and for marks (ground only). Guidelines: docs/research/containers-2026-12-04/README.md. Not owner-reviewed.
+- 2026-12-04 (second pass): **The frame as the references measure it** (owner: "make sure the spacing, corner radius,
+  card color, etc are all referencing the images. the concentric corner radius should be correct too. make the container
+  colors lighter … the title in the bottom left of the frame and that whole row should have some extra horizontal padding
+  and a row around it. if metadata is not necessary, dont include it just have the title and use a regular weight").
+  Re-measured from the 2× PNGs: the frame's corner 15 to 16 on its outer edge, the small button's corner 8 and its height
+  24, the mat 8 from the edge's inside, the picture 8 from the rows with a corner of 7 to 8. Changes:
+  - The mat is 8 at every density (`--area-space-8`, spec); it was the frame recipe's, 7 at Compact.
+  - The corner is concentric with the frame's own controls: the small control's corner plus the mat, 8 + 8 = 16 (it was
+    the medium control's, `--_fr-around`); a filled or roomed picture takes the corner less the mat, 8.
+  - The foot is a row of the controls' height (`control-sm`) and its title is inset from the row's ends as a small
+    button's label is, (control-sm − 1cap) / 2 rounded, 8 at type 13, so it stands under the first control's label.
+  - The title is in the regular weight (`--area-weight-regular`); it was the item name's strong.
+  - Well paints the tile's grey (`bg-tile`), a step lighter than `bg-well`. Surface already matched the references
+    (white, `#f0f0f0` edge, `#f6f6f6` controls) and stays.
+  The Library shows the title alone (a flat colour keeps its value); the status Badge left the foot.
+- 2026-12-04 (third pass): **Room size** (owner: "it might be worth it to have the top control row only be available on
+  hover and to overlap the content frame … for docs … icons, typography"). New public hook
+  `--area-design-card-room-size`: the room's height, set by a host whose frames share one height. A revealed frame with
+  a room (controls over it on hover) then takes the controls' row and the mat under it into its room, so it stands as
+  tall as its neighbours that keep the row. The Library's overlay frames (a document, a mark, a type sample) use it.
+- 2026-12-05: **Boxed frames** (owner's container references, `~/Downloads/containers 3`, "redesign these exactly as they
+  appear"). Measured from the 2× PNGs, halved:
+  - Big frame 300 × 300: white, a 1 `#f0f0f0` edge, corner 16, mat 8, gap 8. Header 20: name 13 `#000` 4 in, fact 13
+    `#6d6d6d`, Badge 14 tall (corner 6, 4 in, 11, `#b4ffbe` on `#259b35`, matched to green-150 for the fill), 4 apart;
+    the dropdown 61 × 20 (12 regular, 4 / 2 in, chevron 16), Copy and More 20 × 20 (icon 16, corner 8, `#f8f8f8`, no
+    edge), 4 apart. Room from y 37, 282 × 254, corner 8, `#f8f8f8`.
+  - Small frame 120 × 178: corner 12, a 1 edge, mat 4, square room 110 (corner 8); Copy and More over the room's top end, 4
+    in, `#e8e8e8` over the room's grey and `#f8f8f8` over a picture or a colour (`--area-design-card-tools-fill`); under
+    the room, 8, the name and the fact 12 / 14 each, 4, the status, the caption's 4 and the mat's 4. Text 9 from the edge.
+  - Built as `caption="head"` and a boxed `stack`: the frame lays out its own rows in flow (flex column), the room takes
+    what is left (`flex: 1`) or its ratio (`room`), and the design is placed inside the room with the room's mat as its
+    margin (`placeDesign`'s new `kept`). Nested Button and Badge take the measured sizes from design-card.css (as Alert,
+    Card and Panel size their nested Buttons); the Button gained no size.
+  - New public hooks: `--area-design-card-tools-fill` (the header's and the stacked tools' fill) and
+    `--area-design-card-margin` (a host's own margin round a placed design, in place of the layout's tenth or twentieth:
+    the Library sets it on a screen whose frame already keeps a mat, so the screen stands 8 in as the reference's).
+  - The references' copy (Title, Metadata, Badge, Button) is Figma's placeholder: the Library shows each element's own
+    name, fact and status (In system, success; In progress, info), and a dropdown only where the kind has a choice.
+
+
+## Rule pass, 2026-12-12
+
+The boxed frames (2026-12-05) failed six system rules; each is fixed with no change at the defaults.
+
+- The reveal's hover half sits under `@media (hover: hover)`; `:focus-within` stays outside it.
+- The status badge's corner reads `--area-radius-small` (6 at the default Corner), so it follows the Corner setting.
+- The stack's words take `--area-text-xs-leading` (14 at the default type), so they follow the Type setting.
+- The header's least room between words and controls is `--area-ui-cluster` (8 at Default, 6 at Compact). The 8
+  between the head, the room and the words holds at every density, as the mat does.
+- The two literal colours and the 0.8 opacity now state their reasons on their lines.

@@ -147,3 +147,10 @@ Open question: none new.
 
 - **Row table (B2.1).** Menu's rows: text-only rows on the glyph edge (8), muted icons, separators on the plates' edges (menu.md).
 - 2026-11-14 · system evaluation B6.1, B6.3 · Menu's surface (popup.css): no visible change at the defaults; the corner is the overlay corner equation (Corner 2: 4, was 2).
+
+## Opening on the press, 2026-11-25
+
+Where the browser fires `contextmenu` on the press (macOS), the menu opened with its rounded corner at the pointer, so the
+release landed just outside it and the popover's light dismiss closed it before it was seen (found on the Library tree's
+rows; reproduced with real pointer events over the DevTools protocol). The menu now waits for that button's release before
+it opens; on the release (Windows) or from the keyboard it opens at once, as before.

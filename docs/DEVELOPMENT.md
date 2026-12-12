@@ -12,6 +12,7 @@ Use Node 22.18+, 24.x or 26+ and npm workspaces. Each worktree needs its own ins
 npm run build          # tokens → styles (parity, token refs) → react → icons
 npm run dev            # the desktop app in Electron, reloading on change
 npm run preview        # the same, plus the app in a browser at http://localhost:4400
+npm run app            # the browser alone at http://localhost:4400, production React (the app's real speed)
 npm run typecheck      # every workspace
 npm test               # token math, axes and the contrast gate
 ```
@@ -41,16 +42,18 @@ npm test               # token math, axes and the contrast gate
 | App CSS (`apps/desktop/src/studio.css`, `src/styles/`) | `npm run check:app-css -w @area/desktop` (rule 13: no app rule restyles an Area component) |
 | Component CSS, manifest, React | `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
 | Tokens, colour, focus, state paint | `npm test` (includes the cross-setting sweeps in `packages/tokens/src/sweeps/`) and `node packages/tokens/src/contrast/report.ts` (exits non-zero on a failure). Never lower a floor or add a waiver to pass |
-| Package exports | `npm run test:consumer` after a build |
+| React that reads refs, writes `inert` or `popoverTarget`, listens for `toggle`, or uses any React API newer than 18.3 (the peer range is `^18.3 \|\| ^19`) | `npm run build -w @area/react`, `npm run test:react18`: renders every export on React 18.3 and on 19 and compares, then the `react18` behaviour suite opens a Menu, Popover, Tooltip, Dialog and Context menu on 18. React 18.3 installs into `tests/react18/node_modules` on first use, apart from the workspace's 19. A difference between the majors goes through one helper in `packages/react/src/components/react-versions.ts` (`childRef`, `inertProp`, `popoverTargetProp`), `useToggleEvent` (overlay.ts) or `layout-effect.ts`, never a per-file branch |
+| Package exports | `npm run test:consumer` after a build (it also bundles `area.css` and expects the two Geist files from the package, never a CDN) |
+| The stylesheet's delivery (reset scope, fonts, `area.min.css`) | `npm run build -w @area/styles`, `node --test packages/react/tests/stylesheet-delivery.test.mjs`, `npm run test:behaviour -- reset` |
 | Icons | The `area-icon-construction` skill's gate; `npm run test:icons` |
 | App chat code | `npm run test:desktop` |
 | Output (`packages/output`), or anything it reads (axes, component CSS, React sources) | `npm run test:output` (after a build), `npm run typecheck`; `npm run fidelity -w @area/output` after a change to the axes, base or component CSS (the written CSS must paint exactly what Area paints; `AREA_SYSTEM_FILE=<system.json>` adds a saved system) |
 
-Behaviour (keys, focus, pointer, typeahead, forms, modals, hit targets): build, then `npm run test:behaviour` (or `-- menu|list|forms|modal|hit`). Suites drive real components in headless Edge with real input; `gap("<plan item>", …)` marks a known gap and fails once it is fixed: unmark it in the same change. See tests/behaviour/README.md.
+Behaviour (keys, focus, pointer, typeahead, forms, modals, hit targets): build, then `npm run test:behaviour` (or `-- menu|list|forms|modal|hit|reset`). Suites drive real components in headless Edge with real input; `gap("<plan item>", …)` marks a known gap and fails once it is fixed: unmark it in the same change. See tests/behaviour/README.md.
 
 Rendered lengths, corners, marks, header bars, the dark floating edge and the gallery's tiles: build the app, then `npm run check:rendered` (see Rendered checks below).
 
-**Full sweep before a pull request:** `npm run build && npm run typecheck && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
+**Full sweep before a pull request:** `npm run build && npm run typecheck && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:react18 && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
 
 ## Continuous integration
 

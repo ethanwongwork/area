@@ -161,6 +161,9 @@ export interface TileProps {
   value?: ReactNode;
   /** The value as a status (done, in review, draft or not started): its badge colour-coded with its mark (`STATUS`). */
   status?: Status;
+  /** A Design card's one fact after the name, plain and muted (its detail), in place of its true size (Labs › Elements:
+   *  every element card says one thing about itself, 2026-11-23). */
+  detail?: ReactNode;
   span: TileSpan;
   stage: TileStage;
   selected?: boolean;
@@ -186,8 +189,9 @@ export interface TileProps {
   "data-name"?: string;
   /** The design the tile opens in the design viewer: its frame grows into the viewer and takes it back (src/morph.ts). */
   "data-design"?: string;
-  /** The frame painted as its visual: a colour and the ink that reads on it. */
-  paint?: { background: string; color: string };
+  /** The frame painted as its visual: a colour and the ink that reads on it, and on a Design card an image over the colour
+   *  (a gradient, a texture's tile) that paints the whole ground as the colour does. */
+  paint?: { background: string; color: string; image?: string };
   /** A painted tile's name: on the colour, in its ink (the default), or under the card as every other card's. */
   paintLabel?: "inside" | "below";
   /** The frame as a setting's own scope (data-area-* attributes): it takes the setting and paints its subtle ground. */
@@ -225,6 +229,9 @@ export interface TileProps {
   design?: DesignLayout | false;
   /** Where a part held at 50% is kept when its card crops it (Design card's `focus`). */
   focus?: DesignFocus;
+  /** A Design card tile with no container (Design card's `bare`): the design alone on the page, always whole (the Library's
+   *  Plain view). */
+  bare?: boolean;
   children?: ReactNode;
 }
 
@@ -255,25 +262,30 @@ export function Tile(props: TileProps) {
  * Area's Design card (Components): the same handlers and caption as an Asset card tile, the design placed by the card. A
  * screen tile's ScreenFigure is laid out at its true 1920 × 1080 and the card shows it whole in a twentieth's margin.
  */
-function DesignTile({ label, value, status, design, focus, stage, selected, onSelect, onOpen, actions, openOnClick, id, "aria-label": ariaLabel, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, paint, scope, stageScope, inert, shape, children: own }: TileProps & { design: DesignLayout }) {
+function DesignTile({ label, value, status, detail, design, focus, stage, selected, onSelect, onOpen, actions, openOnClick, id, "aria-label": ariaLabel, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, paint, scope, stageScope, inert, shape, bare, children: own }: TileProps & { design: DesignLayout }) {
   // The specimen takes the open system's defaults (src/inventory.tsx): a Default tile draws the system's choice.
   const children = own == null ? own : <LibrarySpecimens>{own}</LibrarySpecimens>;
   const { chrome } = useStudio();
   const specimen = { ...cardRestored(chrome.canvas), ...specimenScope(), ...stageScope };
   const badge = value != null && value !== "" ? status ? <StatusBadge status={status}>{value}</StatusBadge> : <Badge variant="soft" tone="neutral" className="gallery-tile__badge">{value}</Badge> : undefined;
   const screen = design === "screen";
-  const groundProps = { className: "studio-design", "data-design": dataDesign, "data-area-ground": scope ? "recessed" : undefined, ...scope } as Record<string, string | undefined>;
+  const groundProps = { className: "studio-design", "data-design": dataDesign, "data-area-ground": scope ? "recessed" : undefined, ...scope,
+    // The image goes to the ground as its style (Design card's groundProps are its element's attributes).
+    ...(paint?.image ? { style: { backgroundImage: paint.image } } : {}) } as unknown as Record<string, string | undefined>;
   const card = {
     ...CARD_SCOPE, id, "aria-label": ariaLabel, "data-key": dataKey, "data-name": dataName, "data-stage": stage,
-    name: label, detail: badge, actions, layout: design, focus, color: paint?.background, selected,
+    name: label, detail: badge ?? detail, actions, layout: design, focus, color: paint?.background, selected, bare,
     aspect: shape === "square" ? "square" as const : shape === "wide" || screen ? "wide" as const : "square" as const,
     designWidth: screen ? SCREEN.w : undefined, designHeight: screen ? SCREEN.h : undefined,
     groundProps, designProps: { ...specimen, inert: inert || undefined } as Record<string, string | undefined>,
     captionProps: { className: "gallery-tile__caption", ...feedScaleWithin(groundProps) } as Record<string, string | undefined>,
   };
+  // A host that holds a selection (`selected` set: a picker, a sub-card shown) makes the card a toggle, its state as
+  // aria-pressed; without one, `onSelect` is the card's action (it opens what it names) and the card is a plain button
+  // named by its label, never announced as pressed.
   if (inert && onSelect) {
     return (
-      <DesignCard {...card} className="studio-design-card" interactive role="button" tabIndex={0} aria-pressed={selected ?? false} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
+      <DesignCard {...card} className="studio-design-card" interactive role="button" tabIndex={0} aria-pressed={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}>{children}</DesignCard>
     );
   }
@@ -339,10 +351,11 @@ function AssetTile({ label, value, status, paintLabel = "inside", span, stage, s
     return <AssetGridItem value={option} className="gallery-asset" textValue={typeof label === "string" ? label : undefined} {...shared}>{body}</AssetGridItem>;
   }
   // A tile whose stage is inert has nothing inside to focus, so the tile itself is the control: a
-  // Tab stop that Enter or Space selects, its state as aria-pressed (product UI rule 5).
+  // Tab stop that Enter or Space selects, its state as aria-pressed (product UI rule 5). Only a host that holds a selection
+  // (`selected` set) gets aria-pressed; without one the card is a plain button that does `onSelect` (see DesignTile).
   if (inert && onSelect) {
     return (
-      <AssetCard {...shared} className="gallery-asset" interactive role="button" tabIndex={0} aria-pressed={selected ?? false} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
+      <AssetCard {...shared} className="gallery-asset" interactive role="button" tabIndex={0} aria-pressed={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}>
         {body}
       </AssetCard>
@@ -380,12 +393,13 @@ export function TileGrid({ span, cards, waterfall, min, className, children }: {
 }
 
 /**
- * A count after a label in the feed (owner, 2026-11-01: one count everywhere, "i like the updated counts in badges"):
- * Area's Count, soft and small, overhanging the label's line equally above and below (styles/canvas.css .studio-count),
- * so a title or a card name sits where it would without one. It was the muted number alone.
+ * A count after a label in the feed: Area's Count, plain and small (a count of things is a muted number, no plate:
+ * owner, 2026-11-25, "counts maybe dont need a badge backplate"; it was soft from 2026-11-01, "one count everywhere"),
+ * overhanging the label's line equally above and below (styles/canvas.css .studio-count), so a title or a card name
+ * sits where it would without one.
  */
 export function FeedCount({ count }: { count: number }) {
-  return <span className="studio-count"><Count variant="soft" size="sm" count={count} max={9999} /></span>;
+  return <span className="studio-count"><Count size="sm" count={count} max={9999} /></span>;
 }
 
 /**

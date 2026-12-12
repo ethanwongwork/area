@@ -29,6 +29,111 @@
   globe-clock island). Review page https://claude.ai/artifact/64RxnhuMxkoAYG4JmaEK5N (verdicts in `verdicts`, picks in
   `picks`), data rebuilt, not republished. Open for the owner: the + mark's place (12,12 vs 11.5 / 12.5), one T part,
   the pen part, moodboard's ink pin, folder-user, PLAN.md "For the owner" (npm scope, shipping review icons, naming).
+## Current state (2026-12-11)
+- **Library quality audit and technical fixes (worktree motion-component-consistency-890d07, uncommitted).** Record:
+  `docs/research/quality-2026-12-11/README.md` (inventory, technical, interaction, the owner's mocks measured).
+  - Built (owner: "Technical fixes"): `"use client"` added by the React build by rule (`scripts/client-directives.mjs`);
+    the focus reset reaches only Area's elements; Geist ships in the package, no CDN; `area.min.css`; React 18.3 held by
+    `npm run test:react18` (`tests/react18`); `LinkProvider` for routers (`link-component.tsx`, 13 families).
+  - Open: eight app-only elements now show the browser's focus ring (listed in the stylesheet worker's report: terminal
+    output, icon catalog cells, plain links, demo areas); `check:playgrounds` fails on Count's overflow demo (untouched
+    files); Design card's six tests; the interaction findings, the inventory candidates and the mock adjustments wait
+    for the owner's picks. `PLAN.md` at the root is a working file.
+
+## Earlier state (2026-12-08)
+- **Motion pass and the element page's tabs (worktree motion-component-consistency-890d07, uncommitted).** Record:
+  `docs/research/motion-2026-12-08/README.md` (bencho, Affect UI and React Bits measured; the audit; the tabs).
+  - Hand-written hover plates, underlines and pressed fills leave on `quick` (thirty had stayed on `fast`); the small
+    plate buttons a family draws (Badge, Tag, Chip and Attachment remove, Input's action, the palette's back) give as a
+    small Button does (`packages/styles/src/give.css`). Both in MOTION.md, cohesion tests and the behaviour motion suite.
+  - An element's panel is Layers, Docs, Variants (with Alternates), History, Info, Code
+    (`apps/desktop/src/library/element-facts.tsx`); a component's tabs reuse family-tabs.tsx and specs-tab.tsx, and Docs
+    has a Motion table read off the stylesheet. The variant on the stage stays while the tabs change.
+  - 2026-12-09: the plates with words give too (Pagination's pages and Board's Add new got a label element; Citation,
+    the table's group toggle and a Stepper step needed rules only).
+  - Open: bencho's icon-plate scale-in, overshoot and staggered rise stay undecided settings; the owner
+    has not reviewed the tabs. The React tests still fail Design card's six checks (two in cohesion), as on this branch's base.
+
+## Earlier state (2026-12-07)
+- **Shell polish and speed (worktree component-polish-feel-7ac52a).** Record: `docs/research/shell-polish-2026-12-07/README.md`.
+  - Speed: `apps/desktop/src/token-freeze.ts` writes the root's long colour tokens back as resolved `light-dark()` colours
+    (a Button restyle 1.8 ms → 0.05 ms). It belongs in `@area/tokens`; not moved yet.
+  - Home is the Library's feed (Area's folders and the owner's boards, square frames); References opens the Library's
+    `references` folder (its old page, `pages/imagery.tsx`, and `pages/home-gallery.tsx` are unreachable, not deleted).
+  - Shell from the owner's mocks, then their notes the same day (three passes, measured table in the record): panels
+    280, bars 40 with every control 26 and 7 in; Sidebar nav rows 30, 2 apart, tree rows 26 touching, each ending in a
+    menu button; only the list scrolls and it has no heading (⌥⌘F filters); 8 around every stroke. Row sizes go through
+    Nav's and Tree view's public hooks, the open tabs' outline through Nav's paint hooks (specs not yet updated);
+    Inspector views and an element's tabs use the plain grey plate; nothing beside a card's or an element's name.
+    The Inspector's open state is the app's alone (library/panel.tsx).
+  - An element's page: stage edge to edge with its toolbar over it, a white panel under it, always open (Variants,
+    Alternates, Versions, Docs, Info, Code); no Canvas bar.
+  - Beside a title: the changed mark only (owner, 2026-12-07; `library/changed-mark.tsx`), a dot while an element
+    differs from what is kept, on its page and its card.
+  - Fourth pass, tested in the real window over the DevTools protocol (record: the README's "Fourth pass"):
+    - Opening an element cost 1.3–2 s of style work (50 ms of script): each specimen card re-derives every colour
+      formula, 55–85 ms a card per style pass. `token-freeze.ts` now freezes scopes too: a kind of scope two elements
+      share (or one holding a screen) is read once, in a quiet moment, and kept between launches
+      (`localStorage.areaFrozenScopes`; `areaFreezeScopes = "0"` turns it off). After: 50–150 ms. Colours compared on
+      and off, light and dark, on a component's page and a colour folder: identical.
+    - Home, the Library and References are one mounted page (`studio.tsx`): opening a tree row on Home rebuilt the
+      Sidebar, so the tree lost focus and its keys. Arrows, Home, End, type-ahead and Enter now work after a click.
+    - Design panel: one column that shrinks (controls ran 30 past a 254 panel); flags are one-row switches; the
+      change field is the panel's foot on its own fill. Tree: a row's hidden menu button takes no room.
+
+### Plan: what the UI still needs (owner, 2026-12-07: "as robust and responsive as figmas")
+Ordered by what the owner will feel first. Each is a task of its own; none is built.
+
+**Layer tree**
+1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Not built: all three do nothing today.
+2. Row menu: add Rename, Duplicate, Delete (with an undo notice) and Copy link beside Open in new tab and Move to.
+3. Select several: Shift-click a run, ⌘-click to add (⌘-click opens a new tab today, so that moves to the menu and middle click); then Move and Delete act on all of them.
+4. Drag a row to move or reorder, with a line where it will land and folders opening under a held pointer. No drag today.
+5. Delete and Backspace remove the row after a confirm-free undo notice; ⌘D duplicates.
+6. The changed mark and In progress on the row's end, so the tree says what needs keeping.
+7. Tree and Canvas point at each other: hovering a row outlines its card, selecting a card selects its row.
+8. Real layers for an element (its parts), with show and hide; today an element's rows are its variants. Needs layer data.
+9. A visible way to filter (⌥⌘F is the only way since the heading went) and ⌥-click a chevron to open or close everything under it.
+10. Home stays marked current while an element is open in its tab; the row for where you are should be the tree's.
+
+**Design panel**
+1. Open on Design when an element opens (it stays on Agent if that was last).
+2. Short controls on one row, name left and control right, 28 tall; sections that fold (Layout, Fill, Stroke, Type, Effects) in a fixed order for every kind.
+3. Number fields: drag the name to scrub, arrows step, Shift steps by 10, the unit in the field.
+4. Colours as a swatch with the token's name; pick a token or a value; a mark on each changed property with its own reset.
+5. Undo and redo (⌘Z, ⇧⌘Z) for every change made here; Reset undoes all, as now.
+6. The panel's resize works by pointer and by arrow keys (tested); add double-click to go back to 280.
+
+**Speed and polish**
+1. Move the freeze into `@area/tokens` as built output (root and each scope kind), so nothing is read at run time. Today the first visit to each kind of page reads in the background, 0.5–1 s a kind, once per build and look.
+2. Shadows and other non-colour tokens are still formulas inside a scope.
+3. `npm install` in this worktree (367 font files and `zod` missing), then the 17 MB bundle.
+4. Main's CI is red from Design card (six checks), the behaviour suite and the rendered checks, before this work.
+5. Delete `pages/imagery.tsx` and `pages/home-gallery.tsx` (unreachable); write the specs and Documentation for the Nav, Tabs and Tree view hooks; Tabs keeps an empty panel under an element's tab row.
+  - This worktree's node_modules is from October: `geist` was copied in by hand, `zod` is missing (one agent test fails
+    on the import). Run `npm install` before trusting the full suite.
+
+## Earlier state (2026-11-29)
+- 2026-12-01 (uncommitted, worktree area-serif-c-9ea0ff): Design card gained `look="frame"` (a flat well, `controls` and
+  `controlsEnd` along its top, name and actions inside along its bottom) and `fill`. Labs › Frames (`#labs/frames`, every
+  family in a frame: variant dropdown, Light/Dark, Copy code / Status / Variant count). Library: Show › Frames; an opened
+  element is now a playground well (back, Preview / In context / Code, Full view, Copy link; the bar at its foot) that
+  grows from its card, an info card under it (description, properties table), and a change input at the Design panel's
+  foot that sends to Chat. Examples (a project beside Area, every kind) and Design card size="sm" (small frames); Show defaults to Frames; List view: plate, Kind, File chip, Variants chips. Localhost now on 4440 (browser only). Views (2026-12-01 reorganised): Grid (square frames, marks in quarter-size small frames named on hover, glyphs by code point), Waterfall (frames at content shape), Explorer (standalone, folders by cover), List; no More button, right-click menu; Show/Corners/Folders settings removed. Earlier: Grid in Frames: every element a square frame, caption below, controls on hover per kind (Framed), colours and pictures full frame, sets as collages with a scrim; folders take a cover (LibraryFolder.cover, square or 16:9) or the folder figure, centred like Finder. Launches start blank (no tabs restored). Old app archived in ~/Desktop/area-archive/app-2026-11-29.
+- **Library gallery from the containers page (same worktree, 2026-11-29, uncommitted).** The app now runs as a plain
+  localhost (`npm run preview -w @area/desktop -- --no-electron`, launch entry `desktop-browser`, port 4420). The gallery's
+  views are Waterfall, Grid, Row, Sheet (a set with no names) and List; the View menu adds Show (In containers /
+  Standalone, which replaced Plain), Corners (Rounded / Square) and Folders (Collage / Folder / Stack). Captions are one
+  row, a folder's count after its name, More under the frame. Asset card gained `mosaic="collage"` (spec updated, no demo
+  tile yet). Not reviewed by the owner; containers page artifact DMvzBCM46WWQHDqFM2DfyP is the reference.
+- **The Library, second pass (worktree `area-serif-c-9ea0ff`, branch `claude/area-ide-companion-layer-5d20c3`,
+  2026-11-25, uncommitted; the brief itself merged as PR #246).** Labs › Library is a file explorer for all of Area
+  (2,067 elements read from the app's sources): Home and Discover above a tree with colored kind icons, a header and a
+  tab trough (`selection="trough"` on Nav), a gallery in four views and three sizes, an element page with a live stage,
+  In context, Keep and Add to system. Count is plain for a count of things. The record, the decisions, the measured
+  performance and what is not done are in `docs/research/companion-layer-2026-11-22/library-plan.md` ("Result").
+  Open: clicks still take 80–250 ms to paint because every element inherits about 3,000 custom properties (the token
+  follow-up); the owner has not reviewed any of it.
 - **System status and plan step A (worktree `variable-serif-typeface-df1f42`, branch
   `claude/design-system-refinement-c3351f`, 2026-11-19, uncommitted).** `docs/research/system-status-2026-11-18/README.md`
   is the evaluation (status, the 62 settings and what fails when they move, components against the settings, what open

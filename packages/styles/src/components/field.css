@@ -64,8 +64,10 @@
     white-space: nowrap;
   }
   .area-field__count[data-full] { color: var(--area-fg-default); }
-  /* The count ends where the control ends: a Field holding a contained control (not full width) hugs it. */
-  .area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__count):not(:has(> [class*="--full-width"])) { inline-size: fit-content; max-inline-size: 100%; }
+  /* The count ends where the control ends: a Field holding a contained control (not full width) hugs it. Every family's
+     full-width class by name (the cohesion test keeps the list whole), not `[class*="--full-width"]`: a class-substring
+     test inside `:has()` made every class change anywhere restyle every Field's subtree (performance round two). */
+  .area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__count):not(:has(> :is(.area-button--full-width, .area-button-group--full-width, .area-color-field--full-width, .area-combobox--full-width, .area-custom-select--full-width, .area-date-picker--full-width, .area-input--full-width, .area-input-group--full-width, .area-number-field--full-width, .area-segmented--full-width, .area-select--full-width, .area-switch--full-width, .area-tag-picker--full-width, .area-textarea--full-width, .area-toggle-group--full-width, .area-toolbar--full-width))) { inline-size: fit-content; max-inline-size: 100%; }
   .area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__description + .area-field__count) > .area-field__count { margin-block-start: calc(-1 * (var(--area-text-sm-leading) + var(--area-ui-stack))); }
   .area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__description + .area-field__count) > .area-field__description { padding-inline-end: calc(9ch + var(--area-space-8)); }
 

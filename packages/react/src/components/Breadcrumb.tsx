@@ -1,3 +1,4 @@
+import { LinkAnchor } from "./link-component.tsx";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { cx } from "../variants.ts";
@@ -29,7 +30,7 @@ export const BreadcrumbItem = forwardRef<HTMLLIElement, HTMLAttributes<HTMLLIEle
 export const BreadcrumbLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function BreadcrumbLink(
   { className, ...rest }, ref,
 ) {
-  return <a ref={ref} className={cx("area-breadcrumb__link", className)} {...rest} />;
+  return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest} />;
 });
 
 export const BreadcrumbPage = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(function BreadcrumbPage(
@@ -63,5 +64,5 @@ export const BreadcrumbEllipsis = forwardRef<HTMLElement, BreadcrumbEllipsisProp
   if (!items?.length) return <span ref={ref as Ref<HTMLSpanElement>} role="img" aria-label={ariaLabel} className={cx("area-breadcrumb__ellipsis", className)} {...rest}><Glyph name="more" /></span>;
   const trigger = <button ref={ref as Ref<HTMLButtonElement>} type="button" aria-label={ariaLabel} className={cx("area-breadcrumb__ellipsis", className)} {...rest}><Glyph name="more" /></button>;
   // Rows are links, so a page opens like any other crumb (middle-click, a new tab, the router's own anchor).
-  return <Menu trigger={trigger}>{items.map((item, index) => <a key={`${index}:${item.href}`} role="menuitem" href={item.href} className="area-menu__item"><span className="area-menu__text">{item.label}</span></a>)}</Menu>;
+  return <Menu trigger={trigger}>{items.map((item, index) => <LinkAnchor key={`${index}:${item.href}`} role="menuitem" href={item.href} className="area-menu__item"><span className="area-menu__text">{item.label}</span></LinkAnchor>)}</Menu>;
 });

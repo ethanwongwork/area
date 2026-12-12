@@ -7,7 +7,8 @@
  * number formatting is Indicator's. See docs/specs/count.md.
  *
  * Two axes set private properties that the base rule consumes:
- *   variant  plain (Notion's board counts: no plate) or soft (Primer's CounterLabel);
+ *   variant  plain (Notion's board counts: no plate; a count of things) or soft (Primer's CounterLabel; a count that
+ *            asks for attention: unread, new, errors);
  *   size     sm / md, the mark ladder's sm and md (14 / 18 at type 13, at every density).
  * A count and a status badge on one line share one height, text, shape and text side (owner, 2026-11-07; DESIGN_SYSTEM.md,
  * "Marks on one line"; docs/research/count-badge-2026-11-07).
@@ -66,9 +67,18 @@
   }
 
   /* Variant. A plain count is ink only (Notion's board groups: no plate, the heading's muted
-     ink). A soft count sits on a translucent plate, so it stays visible on a hovered or
-     selected row plate as well as on the page. */
-  .area-count--plain { --_count-plate: transparent; --_count-weight: var(--area-weight-regular); }
+     ink), the system's count of things: rows in a tree, items in a section, a tab or a group (owner, 2026-11-25:
+     "counts maybe dont need a badge backplate"). It has no plate, so it has no sides and no minimum width: the box is
+     its digits, which end on the row's inset at a row's end and follow the label by the composition's gap alone, the
+     same for 3 and for 125 (its sides were invisible room, 4 at sm and 6 at md, that set one digit apart from two; Nav
+     dropped them for its own rows on 2026-10-01). A soft count sits on a translucent plate, for a count that asks for
+     attention (unread, new, errors), and stays visible on a hovered or selected row plate as well as on the page. */
+  .area-count--plain {
+    --_count-plate: transparent;
+    --_count-weight: var(--area-weight-regular);
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
   .area-count--soft {
     /* spec: Primer's CounterLabel fill, neutral 8 at 12% (#f0 on white): 6% black; dark takes
        10% white to register on the dark page. */
@@ -92,7 +102,8 @@
   }
 
   /* One character: no sides, so the count is as wide as it is tall, a circle as a pill and a square with corners (Ant's
-     one-character count; GitLab's, Fluent's and Material's are circles too). React sets data-single. */
+     one-character count; GitLab's, Fluent's and Material's are circles too). React sets data-single. A plain count has
+     no sides at any length (above). */
   .area-count[data-single] { padding-inline: 0; }
 
   /* The text a screen reader hears after the number ("3 unread"). */

@@ -40,7 +40,8 @@ TARGET_CAP_STEM = 90     # H stem
 TARGET_CONTRAST = 1.8    # o thick / hairline: text-size screen serifs 1.5-1.9 (Serrif 2.9, Georgia 2.7)
 SX = 1.0                 # no narrowing (owner: not too condensed); n advance / x-height comes out at 1.28
 BALL_GROWTH = 1.15       # ball terminals: screen serifs carry c terminals of 1.0-1.9 stems (was 0.92)
-TARGET_TIP = 30          # serif tip, every serif the same (Serrif 26, Georgia Pro 36, Libre Baskerville 38); 27 to 0.32,
+import ladder as _LD
+TARGET_TIP = _LD.TIP     # 0.90 (C5): ladder.TIP (30 until 0.89); serif tip, every serif the same (Serrif 26, Georgia Pro 36, Libre Baskerville 38); 27 to 0.32,
                          # then blunter (owner, 2026-11-12: Georgia Pro's serifs are "not as sharp"): 0.37 of the stem, its ratio
 BRACKET_FOOT = 0.80      # foot bracket height, in stems: Serrif 0.86, Georgia Pro 0.78 (was 1.34: stems curved too far)
 # Bracket curve shape, as shares of its legs (cubic handles): Serrif's n foot bracket measures about 0.45 up the stem

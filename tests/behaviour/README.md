@@ -24,6 +24,8 @@ npm run test:behaviour -- menu --test-name-pattern=typeahead
 - `suite.mjs`: `behaviour(fixture, ({ it, gap }) => …)` over `node:test`, one browser per suite, a fresh page per test.
 - `fixtures/<suite>.jsx`: the page a suite drives. `suites/<suite>.test.mjs`: the assertions.
 - `hit-probe.mjs`: the in-page 24 px target probe.
+- `fixtures/react18*.jsx` are bundled against React 18.3 (`tests/react18/node_modules`, installed on first use) instead
+  of the workspace's 19; `npm run test:react18` runs the `react18` suite after its server render.
 
 **Time.** Pages run on a fixture clock: `Date.now` and every `setTimeout` / `setInterval` of 50 ms or more are
 virtual and move only on `page.clock.tick(ms)`. A typeahead window or a tooltip delay is asserted at an exact

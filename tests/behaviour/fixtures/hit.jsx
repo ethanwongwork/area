@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import {
   Theme, Button, InputAction, Input, NumberField, Chip, Nav, NavItem, SplitButton, MenuItem, Segmented, ToggleGroup, ToggleGroupItem,
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbEllipsis, BreadcrumbSeparator, BreadcrumbPage, ColorSwatchPicker,
-  Step, Tag, Badge, Toggletip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast,
+  Step, Tag, Badge, Toggletip, Tooltip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast,
 } from "@area/react";
 import "@area/styles/area.css";
 
@@ -15,7 +15,9 @@ const FAMILIES = {
   "input": <Input size="sm" aria-label="Find" trailingAction={<InputAction icon={icon} tooltip="Clear" />} />,
   "number-field": <NumberField size="sm" aria-label="Width" defaultValue={4} steppers />,
   "chip": <Chip size="sm" onDismiss={() => {}} dismissLabel="Remove Design">Design</Chip>,
-  "nav": <Nav aria-label="Pages"><NavItem href="#a" actions={<Button size="sm" variant="ghost" iconOnly icon={icon} aria-label="Add page" />} revealActions={false}>Overview</NavItem></Nav>,
+  "nav": <Nav aria-label="Pages"><NavItem href="#a" actions={<Button size="sm" variant="ghost" iconOnly icon={icon} aria-label="Add page" />} revealActions={false}>Overview</NavItem>
+    {/* A lone action named by a Tooltip, as the app's tab close: the Tooltip's surface sits beside it in the DOM. */}
+    <NavItem href="#b" actions={<Tooltip side="bottom" describes={false} trigger={<Button size="sm" variant="ghost" iconOnly icon={icon} aria-label="Close tab" />}>Close tab</Tooltip>} revealActions={false}>Tab</NavItem></Nav>,
   "split-button": <SplitButton size="sm" iconOnly icon={icon} menuLabel="More" menu={<MenuItem>Option</MenuItem>}>Add</SplitButton>,
   "segmented": <Segmented size="sm" label="View" items={[{ value: "a", label: "Day" }, { value: "b", label: "Week" }, { value: "c", label: "Month" }]} defaultValue="a" />,
   "toggle-group": <ToggleGroup size="sm" aria-label="Style"><ToggleGroupItem value="b">Bold</ToggleGroupItem><ToggleGroupItem value="i">Italic</ToggleGroupItem></ToggleGroup>,

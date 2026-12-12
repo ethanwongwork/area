@@ -40,7 +40,7 @@ FIG = "0123456789"
 ASCENDERS = "bdfhkltij"
 DESC = "gjpqy"
 AFTER_F = ")]}?!*'\"‘’“”"
-NO = {0x2044, 0x2215}
+NO = {0x2044}               # 0.86 (pass F): ∕ is fitted as the slash and audited as it is
 
 
 class Flat(BasePen):

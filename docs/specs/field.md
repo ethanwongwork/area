@@ -202,3 +202,9 @@ Textarea is already `round()`ed; no transforms. Open question: none.
 - The label gap is the one rule: a label over its control `ui-stack`; Slider's top label now takes it (it was 2); a Panel caption the panel's `ui-stack − 2`.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Count hug selector, 2026-11-25 (performance round two)
+
+The rule that lets a Field with a count hug a contained control names every family's full-width class
+(`:not(:has(> :is(.area-button--full-width, …)))`) instead of `[class*="--full-width"]`, which made every class change re-test
+it. Same matches for every Area control; cohesion.test.mjs fails when a family gains a `--full-width` class the list lacks.

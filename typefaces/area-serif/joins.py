@@ -18,7 +18,8 @@ FLARE_LEN = 1.50                # an arm's flare, in the glyph's own stems, meas
 FLARE_K = (0.60, 0.25)          # handle shares along the arm and along the beak's face: 0.65 / 0.55 until 0.46
 CORNER = 0.50                   # the fillet where a lower arm leaves its stem, in stems each way
 CORNER_K = 0.56
-END_MIN = 30                    # no flat-cut end thinner than the serif tip
+import ladder as _LD
+END_MIN = _LD.TIP               # 0.90 (C5): ladder.TIP; no flat-cut end thinner than the serif tip
 
 
 def segs(c):
@@ -176,7 +177,7 @@ def barb_tops(font, names="CGS", cap=712):
     return done
 
 
-TIP = 30                        # a serif tip's thickness (derive.TARGET_TIP)
+TIP = _LD.TIP                   # 0.90 (C5): ladder.TIP; a serif tip's thickness (derive.TARGET_TIP)
 
 
 def brackets_rest(font, names):
@@ -281,8 +282,33 @@ def flatter_flags(font, names=FLAGS, xh=520):
                 for p in group:
                     if p.y < T.y - 9:
                         p.y += lift
-            done.append(f"{name} {math.degrees(math.atan2(rise, run)):.1f} +{up}")
+            done.append(f"{name} {math.degrees(math.atan2(rise, run)):.1f} +{up}{tip_corner(T, C, group)}")
     return done
+
+
+# The flag's tip (0.86, pass E, fixlist 6.14). soften_ends rounds the tip's corner on 7 before the flag turns to 8
+# degrees; the arc's handle at the tip (3 units, a unit or less across) then meets the flag's face at 10 to 19
+# degrees. On whole units no 3-unit handle lies on a face rising 1 in 7.1 (the nearest, (3, 1), bends 10.4 degrees,
+# (3, 0) 8.0 the other way; on the line, (7, 1) runs past the tip's upright face), so the node is what the drawing
+# has, a corner (as t's top and z's beak, whose arcs meet their curves 7.4 and 2.0 degrees off and are corners).
+# The outline does not move; only the node's kind is declared.
+TIP_HANDLE = 8                   # a soft corner's handle is under this (clean.CURVE_MIN_HANDLE: a fillet's)
+
+
+def tip_corner(T, C, group):
+    if not T.smooth:
+        return ""
+    h = next((p for p in group[1:2] if p.type is None), None)        # the arc's handle at the tip
+    if h is None:
+        return ""
+    v1, v2 = (T.x - C.x, T.y - C.y), (h.x - T.x, h.y - T.y)
+    if math.hypot(*v2) >= TIP_HANDLE:
+        return ""
+    bend = abs(math.degrees(math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1])))
+    if bend <= 1:
+        return ""
+    T.smooth = False
+    return f", tip a corner ({bend:.1f} degrees)"
 
 
 # One height (0.51; owner: "align them"). The head serif's corner sat at 1.00 of the x-height on n and m, 0.99 on p
@@ -302,6 +328,7 @@ def level_flags(font, names=FLAG_LEVEL, xh=520):
                 for p in group + [C]:
                     p.y += up
                 done.append(f"{name} +{up}")
+            tip_corner(T, C, group)
     return done
 
 
@@ -337,6 +364,8 @@ def u_flags(font, xh=520):
         A.y = C.y
         for q, p in zip(mine, group):
             q.x, q.y = p.x - xi + xu, p.y
+            if p.type:
+                q.smooth = p.smooth              # 0.86 (pass E): point for point, the tip's kind too
         done.append(f"u head on the stem at {xu}: top {was[1]}-{was[0]} > {B.y}-{A.y}")
     return done or ["u: no head found"]
 

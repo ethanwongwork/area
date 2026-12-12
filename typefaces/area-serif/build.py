@@ -175,6 +175,13 @@ def kern_masters(reg, masters, reg_shapes=None):
                       f"f before a dot {len(rep['dots'])}; at {rep['between']['weight']} (floor {rep['between']['floor']:.1f}) "
                       f"{len(rep['between']['opened'])} more: {', '.join(f'{a} {b}' for a, b, *_ in rep['between']['opened'][:12])}")
         print(out[style])
+    # 0.89 (W78): no key turns along the axis by less than the fit can tell (spacing.monotone, KERN_TURN)
+    mono = SPACING.monotone(reg, {s: m for s, (m, _w) in masters.items()}, CHARSET.COVERAGE, reg_shapes)
+    print(f"kerning: turns under {SPACING.KERN_TURN} units at the Regular to its value: {mono}")
+    for style in out:
+        if style in mono.get("clamped", {}):
+            out[style] += (f"; {mono['clamped'][style]} keys turning at the Regular by under {SPACING.KERN_TURN} take its "
+                           f"value, {mono['reopened'].get(style, 0)} reopened, {mono['between'].get(style, 0)} between")
     if fit_fn:
         path = os.path.join(HERE, SPACING.FIT)
         data = json.load(open(path))

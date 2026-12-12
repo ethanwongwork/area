@@ -81,9 +81,13 @@ It sets how a control answers the pointer, on top of Speed and Easing: hover's a
 | Subtle (default) | 0.65 × fast (≈91ms) | 0.65 × fast (≈91ms) | 0.96 · 0.97 · 0.975 · 0.985 | bencho 0.96 / 0.985 in 90ms; Linear's site 0.97; Raycast 0.98; Emil Kowalski 0.97 |
 | Pronounced | 1.15 × fast (≈160ms) | 0.65 × fast | 0.94 · 0.95 · 0.96 · 0.975 | bencho's 160ms hover plates |
 
-Never given: inputs, Switch, Checkbox, Radio, Slider (its knob lifts instead, Recipes), Tabs, Segmented options, menu triggers (`aria-haspopup`), a key
+Never given: inputs, a list's rows and a picker's cells, Number field's steps (flush in the field, repeating while held), Switch, Checkbox, Radio, Slider (its knob lifts instead, Recipes), Tabs, Segmented options, menu triggers (`aria-haspopup`), a key
 press (`:focus-visible`), disabled and loading controls. Given: Button (by size; full width the wide amount), Chip
-(small), choice cards and linked Cards (wide). Library-wide the give stays at or under 4% (Geist, Radix Themes and
+(small), the small plate buttons a family draws itself (Badge's, Tag's and Chip's remove, Attachment's remove, Input's
+action, the Command palette's back; `give.css`, 2026-12-08: they looked like a small Button and did not give), the plates
+with words (Pagination's pages, Citation's pill, the table's group toggle; Board's Add new by the wide amount; a Stepper
+step's plate by a Button's; 2026-12-09: the words sit in an element of their own, so they keep their size; the current
+page and a footnote citation draw no press plate and stay still), choice cards and linked Cards (wide). Library-wide the give stays at or under 4% (Geist, Radix Themes and
 shadcn don't scale at all).
 
 ## Roles
@@ -109,7 +113,7 @@ measures them in a browser).
 
 | Interaction | Enter | Leave | Properties | Notes |
 |---|---|---|---|---|
-| Hover plate / colour | `hover-in` ease-effects | `quick` ease-effects | colours only | a standalone control: `:hover { transition-duration: var(--area-hover-in) }` under `@media (hover: hover)`: ≈91ms at Feedback Subtle, 0 at Off; the leave 70 at Speed 210 (plan A5.5, 2026-11-11; it was 140) |
+| Hover plate / colour | `hover-in` ease-effects | `quick` ease-effects | colours only | a standalone control: `:hover { transition-duration: var(--area-hover-in) }` under `@media (hover: hover)`: ≈91ms at Feedback Subtle, 0 at Off; the leave 70 at Speed 210 (plan A5.5, 2026-11-11; it was 140). Every fill, underline and ink a family writes by hand leaves on `quick` too (2026-12-08: thirty across 24 stylesheets had stayed on `fast`; `cohesion.test.mjs`). A card's edge keeps `fast` beside its lift, a selection ring `fast` |
 | List highlight (Menu and every list on its rows: Context menu, List box, Custom select, Combobox, Command palette; the native Select's options; Nav; Tree view) | instant | instant | — | a highlight moving through a list lands and leaves at once, under the pointer and the keys alike, so no plate trails behind the pointer (plan A5.3, 2026-11-11; until then it faded in over `hover-in` and out over `fast`). The row has no transition; its own marks (a check, a chevron, revealed actions) keep theirs |
 | Lift (linked Card, gallery tiles) | `fast` ease-out | `base` ease-in | `box-shadow` to the lift shadow (Elevation's `lift` role, shadow8 at half the float's weight; owner, 2026-10-18: the float shadow read "too drastic") | the edge stays; a press drops the lift at once; Elevation 0 steps the edge instead (owner, 2026-10-18; Notion's linked card fades its shadow in 150 / out 200, `docs/research/card-hover-2026-10-18.md`). A selected gallery tile is one line, its own edge in the selection colour, crossfading on `fast` ease-out both ways and lifting like the rest (owner, 2026-10-18: the 2px stroke read thick and landed at once) |
 | Press | `press-in` ease-out | `fast` ease-out (a spring under Easing Spring) | colours + `scale` of the plate to the give | `:active { transition-duration: var(--area-press-in) }`; the give only for a pointer press (Feedback, above). The plate gives, the label does not (plan A5.6, owner 2026-11-11): Button and Chip scale their box (its fill, edge and shadow) and hand each part inside the inverse scale on the same clocks, so the label and icons keep their size and pixels; Split button, Button group and Toggle group take it from Button. Until 2026-11-11 the whole control, label included, scaled |

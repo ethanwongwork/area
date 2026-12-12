@@ -20,8 +20,8 @@ export interface CountProps extends Omit<HTMLAttributes<HTMLSpanElement>, "child
    */
   label?: ReactNode;
   /**
-   * `plain` (default): the number in ink only. `soft`: on a translucent plate, so it stays visible on a hovered or
-   * selected row.
+   * `plain` (default): the number in muted ink, no plate and no sides, for a count of things (rows, items in a section,
+   * a tab or a group). `soft`: on a translucent plate, for a count that asks for attention (unread, new, errors).
    */
   variant?: CountVariants["variant"];
   /** The height and type: `md` (default) or `sm`. */

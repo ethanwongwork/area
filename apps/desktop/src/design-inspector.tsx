@@ -261,7 +261,7 @@ export function ChangeLog({ project, page, layer, onOpen, screenFile }: ChangeLo
   return (
     <section className="studio-design__log" aria-label="Changes">
       <div className="studio-design__log-head">
-        <h3 className="studio-design__log-title">Changes {pending.length ? <Count variant="soft" size="sm" count={pending.length} /> : null}</h3>
+        <h3 className="studio-design__log-title">Changes {pending.length ? <Count size="sm" count={pending.length} /> : null}</h3>
         {sent ? <Button size="sm" variant="ghost" tone="neutral" onClick={() => updateProject(project.id, clearSent)}>{`Clear ${sent} sent`}</Button> : null}
       </div>
       {pending.length ? (

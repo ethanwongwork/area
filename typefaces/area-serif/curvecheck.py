@@ -348,6 +348,47 @@ def glyph_points(font, name):
     return [[(p.x, p.y, p.type, p.smooth) for p in c.points] for c in font[name].contours]
 
 
+# 0.91 (H1, R2): a counter's shoulder eases into its stem. The joins read by the arcs' own finders (arcs.shoulders:
+# a counter's quarter from its top into the stem's straight, u turned half round; arcs.floor_corner: B D's foot, the
+# corner quarter at both straights and the curve leaving the floor's straight). Each join's curvature over the
+# curve's tightest at most EASE, in every master (a tightening: these joins were not read before).
+SHOULDERS = ("a", "n", "h", "m", "u")
+MASTER_EASE = 0.06
+FEET = ("B", "D")
+
+
+
+def shoulder_eases(name, contours):
+    import arcs as AR
+    cs = [[list(q) for q in P] for P in contours]
+    turned = name in AR.TURNED
+    if turned:
+        AR._turn(cs, 520)
+    ori = AR._orient(cs)
+    out = []
+    for P in cs:
+        if name in SHOULDERS:
+            for _k, idx, le in AR.shoulders(P, 520, True, ori):
+                node = idx[3 - le]
+                xy = P[node][:2] if not turned else [-P[node][0], 520 - P[node][1]]
+                out.append((node, tuple(xy), AR.ease_at(P, idx, 3 - le)))
+        if name in FEET:
+            fc = AR.floor_corner(P)
+            if fc is None:
+                continue
+            f, idx, _other = fc
+            for e in (0, 3):
+                out.append((idx[e], tuple(P[idx[e]][:2]), AR.ease_at(P, idx, e)))
+            for kind, j in AR.segs(P):
+                if kind == "L" and f in j:
+                    nf = j[0] if j[1] == f else j[1]
+                    for kind2, q in AR.segs(P):
+                        if kind2 == "C" and nf in (q[0], q[3]) and q != idx:
+                            e = 0 if q[0] == nf else 3
+                            out.append((nf, tuple(P[nf][:2]), AR.ease_at(P, q, e)))
+    return out
+
+
 def main(path=UFO, hooks_only=False):
     import ufoLib2
     font = ufoLib2.Font.open(path)
@@ -371,6 +412,19 @@ def main(path=UFO, hooks_only=False):
     # They are first drawings (outside charset.COVERAGE): the Regular's own faults are listed, and a master fails only
     # on a fault the Regular does not have at the same node or curve (one the weight engine made).
     if not hooks_only:
+        sh = []
+        # the masters follow the Regular's joins through bold.py: the Bold's foot corner reads 0.49 / 0.50 in 0.91
+        # (H1; the Regular 0.35 / 0.43, H2's 1.00), so a master is held to EASE + MASTER_EASE (open: bold.py's foot)
+        lim = EASE if "Regular" in os.path.basename(str(path)) else round(EASE + MASTER_EASE, 2)
+        for name in SHOULDERS + FEET:
+            if name in font:
+                for node, xy, e in shoulder_eases(name, glyph_points(font, name)):
+                    if e > lim:
+                        sh.append(f"{name} node {node} {tuple(round(v) for v in xy)}: a counter's join eases at {e:.2f} (limit {lim})")
+        print(f"counter joins (shoulders into their stems, B D's foot corner): {len(sh)} over {lim}")
+        for b in sh:
+            print("   ", b)
+        fails += sh
         print(f"curve continuity: {'pass' if not fails else 'FAIL'} ({len(fails)} faults)")
         return 1 if fails else 0
     reg = font if os.path.abspath(path) == os.path.abspath(UFO) else ufoLib2.Font.open(UFO)

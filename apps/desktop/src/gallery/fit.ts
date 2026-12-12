@@ -241,8 +241,18 @@ const fit = (room: Box, size: Box, max: number) => Math.min(max, room.w / Math.m
 function roomOf(view: HTMLElement, hugs = false): Box & { outer: number; padBlock: number } {
   const style = getComputedStyle(view);
   const padBlock = parseFloat(style.paddingBlockStart) + parseFloat(style.paddingBlockEnd);
+  /*
+   * The view's width as laid out, fractions kept (2026-12-12): clientWidth rounds down, and a card a third of a pixel
+   * wider (245.33 in a 1440 window's grid) gave a room of 221 to a stage drawn 221.33 wide, so a specimen at its stage's
+   * start (a vertical Slider) was measured 0.15% too wide and drawn at 0.999, never 1. clientWidth stays the fallback
+   * where an ancestor transforms the view (its box then differs from its layout width).
+   */
+  const box = view.getBoundingClientRect().width;
+  const borders = parseFloat(style.borderInlineStartWidth) + parseFloat(style.borderInlineEndWidth);
+  // Only where nothing but rounding sets the two apart: no transform, and no scrollbar inside the borders.
+  const inner = Math.abs(box - view.offsetWidth) < 1 && view.offsetWidth - borders - view.clientWidth < 1 ? box - borders : view.clientWidth;
   return {
-    w: view.clientWidth - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd),
+    w: inner - parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd),
     h: hugs ? view.clientWidth * HUG_MAX - padBlock - HUG_ROOM * 2 : view.clientHeight - padBlock,
     outer: view.clientWidth,
     padBlock,
@@ -265,6 +275,9 @@ function placeWaterfall(tiles: Tile[]) {
   items.forEach((item, index) => { item.style.gridRowEnd = `span ${Math.ceil(heights[index]! + gaps.get(item.parentElement!)!)}`; });
   for (const grid of grids) grid.setAttribute("data-placed", "");
 }
+
+/** At an exact zoom, the widest card each grid has needed at that zoom (see the card minimum in fitTiles). */
+const NEEDS = new WeakMap<HTMLElement, { zoom: number; need: number }>();
 
 /** Fits every tile in the canvas and keeps fitting them as they resize; returns the cleanup. */
 export function fitTiles(canvas: HTMLElement): () => void {
@@ -394,8 +407,21 @@ export function fitTiles(canvas: HTMLElement): () => void {
       const need = entry.natural * exact + parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd) + frame;
       grids.set(grid, Math.max(grids.get(grid) ?? 0, need));
     }
-    // --_card-min is multiplied by the zoom (canvas.css, .studio-grid--cards), so it is written over it.
-    for (const [grid, need] of grids) grid.style.setProperty("--_card-min", `max(260px, ${Math.ceil(need / exact)}px)`);
+    /*
+     * A grid's minimum only grows at a zoom, never shrinks back to the specimens it holds now (2026-12-12). A closed
+     * Overview section shows as many cards as its row holds (pages/components.tsx, FamilySection), so its minimum decides
+     * which specimens it holds: four narrow cards took a wide one's minimum, which left room for one card, whose own
+     * narrow minimum made room for four again, and the section was fitted again every frame without end. At zoom 100%
+     * the Overview's main thread was never idle (each pass works out the style of the whole page, about half a second),
+     * so the rendered checks' pages stopped answering on the CI runner.
+     */
+    for (const [grid, need] of grids) {
+      const held = NEEDS.get(grid);
+      const most = held?.zoom === exact ? Math.max(held.need, need) : need;
+      NEEDS.set(grid, { zoom: exact, need: most });
+      // --_card-min is multiplied by the zoom (canvas.css, .studio-grid--cards), so it is written over it.
+      grid.style.setProperty("--_card-min", `max(260px, ${Math.ceil(most / exact)}px)`);
+    }
   }
 
   // Scale follows the specimen and its tile: on first fit, and whenever either changes size

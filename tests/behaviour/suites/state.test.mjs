@@ -22,16 +22,39 @@ const still = [{ name: "prefers-reduced-motion", value: "reduce" }];
 const lum = ({ r, g, b }) => [r, g, b].map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-async function forced(page, selector, states) {
+/*
+ * The paints of one plate on every ground (`selectors`, one per ground) in each of `states` in turn, the state forced on
+ * those plates alone, every other plate at rest; then their forced state is cleared. Each forced state makes the page work
+ * out its style again, about 20 ms over Area's whole stylesheet whatever it changes (a class change costs a tenth of a
+ * millisecond), and that pass is what the sweep costs. So the four grounds' copies, in separate grounds where one's state
+ * cannot reach another's paint, change together and are read together; each state is read once however many pairs name
+ * it; and the nodes are looked up once a page (DOM.getDocument works out style too). No frame wait: __paint and __ink
+ * read computed style, which getComputedStyle brings up to date at once (reduced motion leaves no transition to wait out).
+ * Until 2026-12-12 each pair forced, read and cleared each state on each plate on its own, after a frame: about 20 s a
+ * test on a laptop and past the 30 s test limit on the CI runner (every run since the job began, 2026-11-19). The paints
+ * read the same either way (all 1,024 steps of the four tests compared, 2026-12-12).
+ */
+async function nodesOf(page, selectors) {
   const { root } = await page.send("DOM.getDocument", { depth: 0 });
-  const { nodeId } = await page.send("DOM.querySelector", { nodeId: root.nodeId, selector });
-  must(nodeId, `${selector} is on the page`);
-  await page.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: states });
-  await page.frames(1);
-  const paint = await page.eval(s => window.__paint(s), selector);
-  paint.ink = await page.eval(s => window.__ink(s), selector);
-  await page.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: [] });
-  return paint;
+  const nodes = new Map();
+  for (const selector of selectors) {
+    const { nodeId } = await page.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    must(nodeId, `${selector} is on the page`);
+    nodes.set(selector, nodeId);
+  }
+  return nodes;
+}
+
+async function forced(page, nodes, selectors, states) {
+  const force = state => Promise.all(selectors.map(selector => page.send("CSS.forcePseudoState", { nodeId: nodes.get(selector), forcedPseudoClasses: state })));
+  const paints = new Map();
+  for (const state of states) {
+    if (state.length || paints.size) await force(state);
+    const read = await page.eval(list => list.map(s => ({ ...window.__paint(s), ink: window.__ink(s) })), selectors);
+    selectors.forEach((selector, index) => paints.set(`${selector} ${state.join("+")}`, read[index]));
+  }
+  await force([]);
+  return paints;
 }
 
 const GROUNDS = ["page", "surface", "float", "recessed"];
@@ -102,9 +125,17 @@ behaviour("state", ({ it }) => {
         await page.reload(query);
         await media(page, still);
         await page.send("CSS.enable");
+        const nodes = await nodesOf(page, GROUNDS.flatMap(ground => PAIRS.map(([name]) => `#${ground}-${name}`)));
+        const read = new Map();
+        for (const name of new Set(PAIRS.map(([name]) => name))) {
+          // Rest first (no force), then hover, then press: the states this plate's pairs name.
+          const named = PAIRS.filter(([n]) => n === name).flatMap(([, a, b]) => [a.join("+"), b.join("+")]);
+          const states = [[], ["hover"], ["hover", "active"]].filter(state => named.includes(state.join("+")));
+          for (const [key, paint] of await forced(page, nodes, GROUNDS.map(ground => `#${ground}-${name}`), states)) read.set(key, paint);
+        }
         for (const ground of GROUNDS) for (const [name, a, b] of PAIRS) {
           const selector = `#${ground}-${name}`;
-          const before = await forced(page, selector, a), after = await forced(page, selector, b);
+          const before = read.get(`${selector} ${a.join("+")}`), after = read.get(`${selector} ${b.join("+")}`);
           const step = ratio(before, after);
           // The words keep 4.5:1 on the pressed plate (CONTRAST.md: a state never changes a label's class).
           assert.ok(ratio(after, after.ink) >= 4.5, `${selector}'s words are ${ratio(after, after.ink).toFixed(2)}:1 pressed at ${query}`);
@@ -114,6 +145,7 @@ behaviour("state", ({ it }) => {
         }
       }
       console.log(`closest step (${theme}, ${selection}): ${closest.step.toFixed(3)}:1, ${closest.selector} ${closest.a} → ${closest.b} at ${closest.query}`);
-    });
+      // Ten reloads and every plate on every ground: 21 seconds on a desk machine, past 30 on a CI runner.
+    }, { timeout: 120000 });
   }
 });

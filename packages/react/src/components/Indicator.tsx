@@ -4,6 +4,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { indicatorVariants, indicatorAnchorVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Presence, type PresenceProps } from "./Presence.tsx";
 import { formatCount, normalizeCount } from "./count-format.ts";
+import { inertProp } from "./react-versions.ts";
 export interface IndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   /** The number it shows; without one it is a dot. */
   count?: number;
@@ -70,7 +71,7 @@ export const IndicatorAnchor = forwardRef<HTMLSpanElement, IndicatorAnchorProps>
   { indicator, placement, overlap = "rectangular", offset, invisible, inset = false, children, className, style, ...rest }, ref,
 ) {
   return <span {...rest} ref={ref} className={indicatorAnchorVariants({ placement, overlap, inset }, className)} style={{ ...style, ...(offset ? { "--area-indicator-anchor-offset": offset } : {}) } as CSSProperties} data-invisible={invisible ? "" : undefined}>
-    {children}<span className="area-indicator-anchor__indicator" aria-hidden="true" inert>{indicator}</span>
+    {children}<span className="area-indicator-anchor__indicator" aria-hidden="true" {...inertProp()}>{indicator}</span>
   </span>;
 });
 

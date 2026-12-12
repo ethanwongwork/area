@@ -2,6 +2,7 @@
 // an underline. Spec: docs/specs/link.md.
 // `as="button"` is the same text for a place with no address (a step in a flow, the rest of a list, a row a
 // reference names): a native button, so it is pressed with Space and Enter and never claims to be a URL.
+import { LinkAnchor } from "./link-component.tsx";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref, RefAttributes } from "react";
@@ -51,7 +52,7 @@ export const Link = forwardRef<HTMLAnchorElement | HTMLButtonElement, LinkProps>
   }
   const { as: _, variant: __, ink: ___, external, newTabLabel = "(opens in a new tab)", className, children, target, rel, ...rest } = props;
   return (
-    <a
+    <LinkAnchor
       ref={ref as Ref<HTMLAnchorElement>}
       className={linkVariants({ variant, ink }, className)}
       target={target ?? (external ? "_blank" : undefined)}
@@ -63,7 +64,7 @@ export const Link = forwardRef<HTMLAnchorElement | HTMLButtonElement, LinkProps>
         <span className="area-sr-only">{` ${newTabLabel}`}</span>
         <span className={linkVariants.element("icon")} aria-hidden="true"><Glyph name="open" size={12} /></span>
       </> : null}
-    </a>
+    </LinkAnchor>
   );
 }) as {
   (props: ButtonForm & RefAttributes<HTMLButtonElement>): ReactNode;

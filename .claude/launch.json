@@ -2,73 +2,60 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "desktop",
+      "name": "area",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "app"
+      ],
+      "port": 4400
+    },
+    {
+      "name": "area-dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",
         "preview",
-        "-w",
-        "@area/desktop"
-      ],
-      "port": 4400,
-      "autoPort": true
-    },
-    {
-      "name": "desktop-dist",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4410",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "apps/desktop/dist"
-      ],
-      "port": 4410
-    },
-    {
-      "name": "desktop-browser",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
         "--",
         "--no-electron"
       ],
-      "port": 4420
+      "port": 4400
     },
     {
-      "name": "component-review",
-      "runtimeExecutable": "python3",
+      "name": "area-redesign",
+      "runtimeExecutable": "sh",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4430",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "apps/docs/.cache/component-review-51"
+        "-c",
+        "PORT=4451 npm run preview -w @area/desktop -- --no-electron"
       ],
-      "port": 4430
+      "port": 4451
     },
     {
-      "name": "desktop-browser-4421",
-      "runtimeExecutable": "npm",
+      "name": "area-polish",
+      "runtimeExecutable": "sh",
       "runtimeArgs": [
-        "run",
-        "preview",
-        "-w",
-        "@area/desktop",
-        "--",
-        "--no-electron"
+        "-c",
+        "PORT=4462 npm run preview -w @area/desktop -- --no-electron --production"
       ],
-      "port": 4421,
-      "env": {
-        "PORT": "4421"
-      }
+      "port": 4462
+    },
+    {
+      "name": "area-polish-profile",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "AREA_PROFILE=1 PORT=4463 npm run preview -w @area/desktop -- --no-electron --production"
+      ],
+      "port": 4463
+    },
+    {
+      "name": "area-motion",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=4471 npm run preview -w @area/desktop -- --no-electron"
+      ],
+      "port": 4471
     }
   ]
 }

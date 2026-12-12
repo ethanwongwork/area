@@ -5,9 +5,11 @@
 // of cards (one Tab stop, arrows in two dimensions, typeahead) that also opens the focused card on Enter or a double
 // click, as FileGrid; as a waterfall its cards hug their assets in columns, each dropped into the shortest. Spec:
 // docs/specs/asset-card.md.
-import { createContext, forwardRef, useContext, useLayoutEffect, useRef, isValidElement } from "react";
+import { createContext, forwardRef, useContext, useRef, isValidElement } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { assetCardVariants, assetGridVariants } from "../variants.ts";
+import { inertProp } from "./react-versions.ts";
 import type { MANIFESTS, VariantProps } from "../variants.ts";
 import { ListBox, ListBoxItem, type ListBoxProps, type ListBoxItemProps } from "./ListBox.tsx";
 
@@ -39,7 +41,9 @@ export interface AssetCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
    * four leave cells empty. Set, it replaces `media` and `color`.
    */
   group?: Array<ReactNode | string>;
-  /** A group's layout. grid (the default): the first four 2 × 2. strip: a row of up to eight at their own ratios, the
+  /** A group's layout. grid (the default): the first four 2 × 2. collage: the first three apart, one large at the start
+   *  and two stacked beside it, each its own rounded picture (with `container="containerless"`, nothing round them).
+   *  strip: a row of up to eight at their own ratios, the
    *  frame's height, running on past the card's end. Both as far apart as from the card's edge. */
   mosaic?: VariantProps<typeof MANIFESTS.assetCard>["mosaic"];
   /** Selected: the card's edge in the selection colour. In an AssetGrid the grid sets it. */
@@ -105,7 +109,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
     fit = "natural", mediaRatio, children, frameProps, headProps, captionProps, className, style, ...rest }, ref,
 ) {
   const layout = group ? "group" : color !== undefined && children === undefined ? "color" : typeof media === "string" && children === undefined ? "image" : "asset";
-  const cells = group ? (mosaic === "strip" ? group.slice(0, STRIP) : [0, 1, 2, 3].map(index => group[index])) : [];
+  const cells = group ? (mosaic === "strip" ? group.slice(0, STRIP) : (mosaic === "collage" ? [0, 1, 2] : [0, 1, 2, 3]).map(index => group[index])) : [];
   const ratio = layout === "image" && fit === "contain" && mediaRatio ? { "--_media-ratio": mediaRatio } : undefined;
   const { className: frameClass, ...frameRest } = frameProps ?? {};
   const { className: headClass, ...headRest } = headProps ?? captionProps ?? {};
@@ -126,7 +130,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
           <div className={assetCardVariants.element("mosaic")} aria-hidden="true">
             {cells.map((cell, index) => (
               <span key={index} className={assetCardVariants.element("cell")}>
-                {typeof cell === "string" ? image(cell, "") : cell != null ? <span className={assetCardVariants.element("thumb")} inert>{cell}</span> : null}
+                {typeof cell === "string" ? image(cell, "") : cell != null ? <span className={assetCardVariants.element("thumb")} {...inertProp()}>{cell}</span> : null}
               </span>
             ))}
           </div>

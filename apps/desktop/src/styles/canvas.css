@@ -110,7 +110,7 @@
      baseline to its tiles. A lede follows its title at one line's spacing (8), as prose does. */
   /* A section's title (and lede) is Area's SectionHeading (app-shell.css, 2026-10-15); the Canvas margin follows it. */
   .studio-section-heading { margin-block-end: var(--_canvas-heading); margin-inline-start: var(--_text-inset); }
-  /* A count after a label (tile.tsx FeedCount, 2026-11-01): Count soft sm, centred on the label's cap, overhanging it
+  /* A count after a label (tile.tsx FeedCount, 2026-11-01): Count sm (plain since 2026-11-25), centred on the label's cap, overhanging it
      equally above and below, so a cap-trimmed title or card name keeps its place with or without one. Its baseline is its
      bottom edge (an inline block that clips), set half the count's height less half the cap under the label's baseline;
      its margin box is the cap alone, so the line never grows. It was `vertical-align: middle`, the x-height's centre, and
@@ -417,18 +417,40 @@
     cursor: ew-resize;
     touch-action: none;
   }
+  /* A grip, not a scrollbar's thumb (audit A8, 2026-12-05): a raised pill with two ridges, standing on the edge. */
   .studio-stage__handle::after {
     content: "";
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: var(--area-space-2);
-    inline-size: var(--area-space-4);
+    inset-inline-end: calc(var(--area-space-8) / 2 - 4px);
+    inline-size: 8px; /* pick: two 1 px ridges 2 apart in a 1 px edge */
     block-size: var(--area-space-32);
+    box-sizing: border-box;
     border-radius: var(--area-radius-full);
-    background: var(--area-border-hover);
+    background:
+      linear-gradient(to right, transparent 2px, var(--area-fg-subtle) 2px 3px, transparent 3px 4px, var(--area-fg-subtle) 4px 5px, transparent 5px) center / 100% 40% no-repeat,
+      var(--area-bg-surface);
+    box-shadow: 0 0 0 var(--area-border-width) var(--area-edge-cards);
     opacity: 0;
     translate: 0 -50%;
     transition: opacity var(--area-duration-fast) var(--area-ease-out);
+  }
+  .studio-stage__handle[data-narrowed]::after { opacity: 1; }
+  /* The width, beside the grip while the Stage is narrower than the Canvas. */
+  .studio-stage__width {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: calc(var(--area-space-8) + var(--area-space-4));
+    translate: 0 -50%;
+    padding: 0 var(--area-space-4);
+    border-radius: var(--area-radius-control-sm);
+    background: var(--area-bg-surface);
+    box-shadow: 0 0 0 var(--area-border-width) var(--area-edge-cards);
+    font: var(--area-weight-regular) var(--area-text-sm-size) / var(--area-text-sm-leading) var(--area-font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--area-fg-muted);
+    white-space: nowrap;
+    pointer-events: none;
   }
   @media (hover: hover) {
     .studio-stage:hover > .studio-stage__handle::after { opacity: 1; transition-duration: 0s; }

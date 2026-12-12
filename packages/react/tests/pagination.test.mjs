@@ -20,7 +20,7 @@ test("a navigation landmark of page buttons with one current page", () => {
   assert.match(html, /^<nav aria-label="Pagination" class="area-pagination area-pagination--pages area-pagination--md">/);
   assert.match(html, /<ul class="area-pagination__list">/);
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
-  assert.match(html, /<button class="area-pagination__page" aria-label="Page 5" aria-current="page" type="button">5<\/button>/);
+  assert.match(html, /<button class="area-pagination__page" aria-label="Page 5" aria-current="page" type="button"><span class="area-pagination__label">5<\/span><\/button>/);
   assert.equal((html.match(/area-pagination__ellipsis/g) ?? []).length, 2);
   assert.match(html, /<li class="area-pagination__item" aria-hidden="true">/);
 });
@@ -44,8 +44,8 @@ test("compact shows the status between chevron-only steps", () => {
 
 test("getHref makes every item a link; the disabled step has no address", () => {
   const html = render(h(Pagination, { pageCount: 3, page: 3, getHref: page => `/results?page=${page}` }));
-  assert.match(html, /<a class="area-pagination__page" aria-label="Page 2" href="\/results\?page=2">2<\/a>/);
-  assert.match(html, /<a class="area-pagination__page" aria-label="Page 3" aria-current="page" href="\/results\?page=3">3<\/a>/);
+  assert.match(html, /<a class="area-pagination__page" aria-label="Page 2" href="\/results\?page=2"><span class="area-pagination__label">2<\/span><\/a>/);
+  assert.match(html, /<a class="area-pagination__page" aria-label="Page 3" aria-current="page" href="\/results\?page=3"><span class="area-pagination__label">3<\/span><\/a>/);
   assert.match(html, /rel="prev"/);
   assert.match(html, /<a class="[^"]*area-pagination__step" aria-disabled="true" data-disabled="" rel="next">/);
 });

@@ -1,8 +1,14 @@
 @layer area.components {
+  /* Public: --area-tree-view-row and --area-tree-view-row-gap, a host's own row height and the gap between rows (the desktop app's
+     Sidebar, 2026-12-07: 24 rows); the system's row and row gap by default. */
   .area-tree-view {
     display: flex;
     flex-direction: column;
-    gap: var(--area-ui-row-gap); /* 1 at every density */
+    gap: var(--area-tree-view-row-gap, var(--area-ui-row-gap)); /* 1 at every density */
+    /* A row's own layers, under its parts (DESIGN_SYSTEM.md "Local stacking"): its reach and the guides' lines (::before)
+       over its plate (::after). */
+    --_layer-reach: -1;
+    --_layer-plate: -2;
     min-inline-size: 0;
     inline-size: min(100%, calc(var(--area-space-96) * 3 + var(--area-control-md)));
     max-inline-size: 100%;
@@ -32,7 +38,7 @@
     display: flex;
     align-items: center;
     gap: var(--_tree-gap);
-    block-size: var(--area-ui-row);
+    block-size: var(--area-tree-view-row, var(--area-ui-row));
     min-inline-size: 0;
     /*
      * spec: 8px start, as Nav and Notion. Each level indents by the chevron slot plus its
@@ -45,15 +51,50 @@
     outline: none;
     user-select: none;
   }
+  /* A navigation tree's row opens what it names, as a Nav row does, so it shows the same pointer (2026-11-25: the tree's
+     rows showed the arrow beside Nav's pointer in one Sidebar). A checkbox tree's row is a choice and keeps the arrow. */
+  .area-tree-view--navigation [role="treeitem"]:not([data-disabled]) { cursor: pointer; }
+  /*
+   * The row and its plate (2026-11-25). The rows stand ui-row-gap apart (the list's gap, as every row family), the plate
+   * is drawn on ::after, and each row's ::before reaches up over the gap above it, under its parts, so the pointer moving
+   * down a list is always over a row and the plate never drops out between two (Nav's rows do the same with a foot,
+   * nav.css). Each row can skip styling and drawing its parts while it is out of view (`content-visibility: auto`): a tree
+   * of thousands of open rows restyles only the rows on screen when a branch opens; its paint clip reaches the gap
+   * (`overflow-clip-margin`) so the reach is not clipped. Every state sets the plate's fill, `--_tree-plate`; the ring is
+   * the plate's outline.
+   */
+  .area-tree-view [role="treeitem"] {
+    border-radius: 0;
+    isolation: isolate;
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--area-tree-view-row, var(--area-ui-row));
+    overflow-clip-margin: var(--area-tree-view-row-gap, var(--area-ui-row-gap));
+  }
+  .area-tree-view [role="treeitem"]::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--area-tree-view-row-gap, var(--area-ui-row-gap))) 0;
+    z-index: var(--_layer-reach);
+  }
+  .area-tree-view [role="treeitem"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: var(--_layer-plate);
+    border-radius: var(--area-radius-row);
+    background-color: var(--_tree-plate, transparent);
+    pointer-events: none;
+  }
 
  /* A selected or current row keeps its plate under the pointer (DESIGN_SYSTEM.md, row plates). */
-  @media (hover: hover) { .area-tree-view [role="treeitem"]:hover:not([data-disabled], [aria-current="page"], [aria-selected="true"]) { background-color: var(--area-bg-component-hover); } }
+  @media (hover: hover) { .area-tree-view [role="treeitem"]:hover:not([data-disabled], [aria-current="page"], [aria-selected="true"]) { --_tree-plate: var(--area-bg-component-hover); } }
   .area-tree-view [role="treeitem"][aria-selected="true"],
-  .area-tree-view [role="treeitem"][aria-current="page"] { background-color: var(--_tree-selection); color: var(--area-fg-default); }
+  .area-tree-view [role="treeitem"][aria-current="page"] { --_tree-plate: var(--_tree-selection); color: var(--area-fg-default); }
   /* Selection when the tree isn't focused (components audit V15, 2026-11-07; DESIGN_SYSTEM.md "Shared state paint"): the
      selected row steps back to the hover plate, so the focused list reads as the active one. The current page is where
      you are, not a selection, and keeps its plate. Checkbox trees already select on the rest fill. */
-  .area-tree-view--navigation:not(:focus-within) [role="treeitem"][aria-selected="true"]:not([aria-current="page"]) { background-color: var(--area-bg-component-hover); }
+  .area-tree-view--navigation:not(:focus-within) [role="treeitem"][aria-selected="true"]:not([aria-current="page"]) { --_tree-plate: var(--area-bg-component-hover); }
   /*
    * Motion (docs/MOTION.md, "List highlight"; docs/specs/tree-view.md; plan A5.3, 2026-11-11): a row's plate lands and
    * leaves at once (hover, press, selected, current), so the row has no transition; until 2026-11-11 it faded out over
@@ -62,10 +103,10 @@
   /* Pressed (product UI rule 3, docs/PRODUCT_UI.md; DESIGN_SYSTEM.md "Shared state paint"): the row
      takes the pressed fill while held, one step firmer than selected, landing at once like the hover; a selected or
      current row presses too (plan B7.2). */
-  .area-tree-view [role="treeitem"]:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
+  .area-tree-view [role="treeitem"]:active:not([data-disabled]) { --_tree-plate: var(--area-bg-component-pressed); }
   /* The current row is marked by fill and ink alone; the edge marker was removed (owner, pass 3). */
   /* Inset ring, as Nav and Tabs (audit S11b). */
-  .area-tree-view [role="treeitem"]:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-tree-view [role="treeitem"]:focus-visible::after { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   /* Disabled rows dim as a whole, icon and chevron included, as Nav, Menu and Tabs rows do (audit D-5). */
   .area-tree-view [role="treeitem"][data-disabled] { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
   /*
@@ -82,12 +123,12 @@
     display: flex;
     flex-direction: column;
     block-size: 0;
-    margin-block-end: calc(-1 * var(--area-ui-row-gap));
+    margin-block-end: calc(-1 * var(--area-tree-view-row-gap, var(--area-ui-row-gap)));
   }
   /* Each pin takes the rows' pitch, the row gap filled, so nothing shows between them. */
   .area-tree-view__pin {
     flex: none;
-    block-size: calc(var(--area-ui-row) + var(--area-ui-row-gap));
+    block-size: calc(var(--area-tree-view-row, var(--area-ui-row)) + var(--area-tree-view-row-gap, var(--area-ui-row-gap)));
     border-radius: 0;
     background-color: var(--area-tree-view-pin-fill, var(--area-chrome-bg, var(--area-bg-page)));
     cursor: pointer;
@@ -146,7 +187,7 @@
      compact, giving back the row's 8px end padding (owner 2026-10-01; was 4 at both). Actions
      are concentric with the row: its radius less that inset. */
   .area-tree-view__actions {
-    --_action-inset: calc((var(--area-ui-row) - var(--area-control-sm)) / 2);
+    --_action-inset: calc((var(--area-tree-view-row, var(--area-ui-row)) - var(--area-control-sm)) / 2);
     display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto;
     margin-inline-end: calc(var(--_action-inset) - var(--area-space-8));
   }
@@ -160,6 +201,9 @@
   @media (hover: hover) {
     .area-tree-view__actions > * { opacity: 0; }
     .area-tree-view [role="treeitem"]:hover .area-tree-view__actions > * { opacity: 1; --_reveal: 0s; }
+    /* A row's hidden actions take no room, so its name runs to the row's end until they show (2026-12-07: a menu
+       button on every row cut every name 30 short). Pinned, focused and selected rows keep theirs. */
+    .area-tree-view [role="treeitem"]:not(:hover, :focus-visible, :focus-within, [aria-selected="true"]) .area-tree-view__actions:not(:has([data-pinned], [aria-expanded="true"])) { inline-size: 0; min-inline-size: 0; margin-inline: 0; overflow: hidden; } /* not display: none, so a key can still reach them */
   }
   .area-tree-view__check { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); inline-size: var(--area-icon-md); block-size: var(--area-icon-md); border: var(--area-stroke-width) solid var(--area-edge-control-hover); transition: var(--area-transition); border-radius: min(max(var(--area-radius-min), round(down, calc(var(--area-icon-md) * var(--area-radius-factor)), 2px)), round(down, calc(var(--area-icon-md) * 7 / 16), 2px)); font-size: var(--area-control-sm-text); line-height: 1; }
   /* The box's edge at rest is Checkbox's, the choice glyphs' `edge-control-hover` (audit S5; consistency pass
@@ -201,8 +245,8 @@
     font-size: var(--area-control-sm-text);
     line-height: var(--area-control-sm-leading);
   }
-  .area-tree-view--sm [role="treeitem"] { block-size: var(--area-control-sm); }
-  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--area-control-sm) + var(--area-ui-row-gap)); }
+  .area-tree-view--sm [role="treeitem"] { block-size: var(--area-control-sm); contain-intrinsic-block-size: auto var(--area-control-sm); }
+  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--area-control-sm) + var(--area-tree-view-row-gap, var(--area-ui-row-gap))); }
   .area-tree-view--sm .area-tree-view__chevron svg { inline-size: var(--area-icon-xs); block-size: var(--area-icon-xs); --_glyph-cut: var(--area-type-icon-xs-cut); }
   /*
    * guides: a 1px line under each open branch, from its chevron's centre down its children, drawn in the lightest line
@@ -210,17 +254,16 @@
    * holds focus, landing at once and leaving on `fast`. Each row draws one line per ancestor in its indent, reaching
    * through the gap above it so the lines run unbroken. Outside the text, so it never sits under a label.
    */
+  /* The lines are drawn on the row's reach (::before, above), which runs through the gap above the row, so they run
+     unbroken; across the indent only, from the first chevron's centre. */
   .area-tree-view--guides [role="treeitem"]::before {
-    content: "";
-    position: absolute;
-    inset-block: calc(-1 * var(--area-ui-row-gap)) 0;
-    inset-inline-start: round(down, calc(var(--_tree-start) + var(--_tree-chevron) / 2 - 0.5px), 1px);
-    inline-size: calc(var(--_tree-depth) * var(--_tree-step));
     background-image: repeating-linear-gradient(to right, var(--area-edge-dividers) 0 var(--area-stroke-width), transparent var(--area-stroke-width) var(--_tree-step));
-    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: calc(var(--_tree-depth) * var(--_tree-step)) 100%;
+    background-position: round(down, calc(var(--_tree-start) + var(--_tree-chevron) / 2 - 0.5px), 1px) 0;
     transition: opacity var(--area-fade-fast) var(--area-ease-effects);
   }
-  .area-tree-view--guides [role="treeitem"]:dir(rtl)::before { background-image: repeating-linear-gradient(to left, var(--area-edge-dividers) 0 var(--area-stroke-width), transparent var(--area-stroke-width) var(--_tree-step)); }
+  .area-tree-view--guides [role="treeitem"]:dir(rtl)::before { background-image: repeating-linear-gradient(to left, var(--area-edge-dividers) 0 var(--area-stroke-width), transparent var(--area-stroke-width) var(--_tree-step)); background-position: right round(down, calc(var(--_tree-start) + var(--_tree-chevron) / 2 - 0.5px), 1px) top 0; }
   .area-tree-view--guides:focus-within [role="treeitem"]::before { opacity: 1; transition-duration: 0s; }
   /* Hidden only where there is hover (plan B7.11): a touch screen always draws the guides. */
   @media (hover: hover) {
@@ -267,4 +310,8 @@
   .area-tree-view__unseen + .area-tree-view__status,
   .area-tree-view__unseen + .area-tree-view__actions { margin-inline-start: 0; }
   @media (forced-colors: active) { .area-tree-view__unseen { background-color: CanvasText; } }
+  /* The plate is the row's ::after (2026-11-25), drawn over the row's own fill: in forced colours a selected or current
+     row's plate is the system selection colour too (forced-colors.css paints the row Highlight with HighlightText; the
+     plate kept its authored grey over it, so the name was white on light grey). */
+  @media (forced-colors: active) { .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"])::after { background-color: Highlight; } }
 }

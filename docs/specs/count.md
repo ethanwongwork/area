@@ -12,6 +12,9 @@ form), Nav trailing slot, Tabs trailing slot
 
 ## Job and boundaries
 
+**The rule (owner, 2026-11-25).** A count of things is plain: the rows in a tree, the items in a section, a tab or a
+group, a heading's count. A count that asks for attention keeps its plate (`soft`): unread, new, errors, files waiting.
+
 Count shows how many items the element it sits in holds, beside that element's label: a nav
 row, a tab, a filter, a board group heading. It has no meaning alone; a screen reader reads it
 as part of its owner's name. It is not a Badge (which labels content and has tone, dot and icon
@@ -22,8 +25,8 @@ default).
 
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
-| variant | plain (default) | Ink only | Notion's board group counts (`indicator/notion--board-group-count`, `notion--board-group-tag`); shadcn SidebarMenuBadge |
-| variant | soft | Neutral translucent plate | Primer CounterLabel (`primer--counter-label-secondary`), Untitled tabs, Polaris tabs |
+| variant | plain (default) | Ink only, no sides: a count of things (rows in a tree, items in a section, a tab or a group) | Notion's board group counts (`indicator/notion--board-group-count`, `notion--board-group-tag`); shadcn SidebarMenuBadge; the owner's references, 2026-11-25 (a group heading's count alone at the far end, "Show All (251)") |
+| variant | soft | Neutral translucent plate: a count that asks for attention (unread, new, errors) | Primer CounterLabel (`primer--counter-label-secondary`), Untitled tabs, Polaris tabs |
 | size | sm 16, md 20 (default) | Badge's sm and md heights | Fluent small 16 / medium 20, Notion 20, shadcn 20, Primer 18 |
 | content | overflow (`max+`), zero hidden, screen-reader label | Indicator's formatting; Primer's hidden "(12)" text | Fluent CounterBadge `overflowCount`, Spectrum 99+ |
 
@@ -44,12 +47,15 @@ coupling to the owner (see Decisions).
 ## Anatomy
 
 ```
-span.area-count   inline-flex, min-width = height, pill, plate, ink, 12/16 tabular
+span.area-count   inline-flex, min-width = height (soft), pill, plate (soft), ink, 11/14 tabular
   "12"            the formatted number (max+ above max)
   span.area-count__label   visually hidden words after the number ("unread")
 ```
 
-Inset: 0 border (the edge is drawn inside) + gutter (h − 6) / 2 + 0: 6 at md 18, 4 at sm 14 (type 13), the
+Plain (since 2026-11-25): no sides and no minimum width; the box is the digits, as tall as the mark ladder's rung, so
+they end on a row's inset and follow a label by the composition's gap alone, one digit or three.
+
+Soft inset: 0 border (the edge is drawn inside) + gutter (h − 6) / 2 + 0: 6 at md 18, 4 at sm 14 (type 13), the
 marks' text side shared with Badge (2026-11-07). One character (`data-single`) has no gutter, so one digit is a
 circle as a pill (min-width = height). The digits' cap centres in the plate on Badge's whole-pixel baseline,
 `edge + round((h − 2 · edge + 1cap) / 2)` from the top (11 at sm 14, type 13), so a Count and a Badge of one height
@@ -88,14 +94,16 @@ keeps the same fill and ink on the current tab (`primer--underline-nav-counter--
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
 | height md / sm | 20 / 16 | Notion 20; Fluent 20 / 16; Badge md / sm | Primer 18 sits off Area's inline scale |
-| gutter md / sm | (h − 6) / 2: 6 / 4 at type 13 (18 / 14); 0 for one character | Badge (one text side for marks on one line, 2026-11-07); GitLab and Fluent 6 on 20; Ant 0 for one character | Was (h − 8) / 2, 5 / 3 at type 13: tighter than any count or badge surveyed (docs/research/count-badge-2026-11-07) |
-| min-width | = height | Fluent, Spectrum, Indicator (circle for one digit) | — |
+| gutter, plain | 0; min-width 0 | Nav's plain trailing count (inset.css, owner 2026-10-01); the owner, 2026-11-25 | Was soft's sides, invisible: in a Tree view row a plain count's digits ended 6 short of a soft one's (268 vs 274 on a 280 row end, type 13 Compact) |
+| gutter md / sm (soft) | (h − 6) / 2: 6 / 4 at type 13 (18 / 14); 0 for one character | Badge (one text side for marks on one line, 2026-11-07); GitLab and Fluent 6 on 20; Ant 0 for one character | Was (h − 8) / 2, 5 / 3 at type 13: tighter than any count or badge surveyed (docs/research/count-badge-2026-11-07) |
+| min-width (soft) | = height | Fluent, Spectrum, Indicator (circle for one digit) | — |
 | radius | full (pill), the Pills list's default again since 2026-11-07 | Badge (one shape for marks on one line); Primer, GitLab, Fluent, Material, Ant, Spectrum, Carbon counts | Off the list 2026-11-01 to 11-07 (owner: "id prefer if counts were not pills"); a count beside a pill status then read as another family |
 | text | 12/16 (`control-xs`) | Primer 12, Fluent medium 12, shadcn 12; Badge md | Notion sets its count in its 14px heading text; Area keeps the count a step below the label, as Badge |
 | weight | 400, plain and soft (soft was 500 until 2026-11-01) | Owner 2026-11-01: a count's digits at 500 read larger than the regular label beside them; Notion 400 | Primer 600 |
 | numerals | tabular | shadcn, Chakra, Indicator | — |
 | plain ink | `fg-muted` #646464 | Notion's neutral count rgb(95, 94, 89) (muted heading ink); Nav trailing ink | — |
-| soft plate | `light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))` /* spec */ | Primer 12% of neutral 8 = #f0 on white = 6% black | Translucent so it stays visible on the hover and selected row plates (#f3 / active); dark 10% white, not measured |
+| soft plate | `light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))` /* spec */ | Primer 12% of neutral 8 = #f0 on white = 6% black | Translucent so it stays visible on the hover and selected row plates (#f3 / active); dark 10% white, not measured. Not needed for readability: plain `fg-muted` holds its floor on the selected plate (2026-11-25, below) |
+| which variant | plain for a count of things; soft for a count that asks for attention | Owner, 2026-11-25 | From 2026-11-01 to 11-25 the app drew every count after a label soft sm ("one count everywhere") |
 | soft ink | `fg-muted` | Badge neutral soft (muted metadata) | Primer uses default ink |
 | owner state | ink fixed on hover and selection | Nav's rule (`nav.css:207`: trailing annotations stay muted on the current row); Primer keeps paint on the current tab | Polaris and Untitled switch tone on the selected tab; not adopted |
 | overflow | `max+`, max 99 | Fluent, Spectrum; shared helper `count-format.ts` with Indicator | — |
@@ -170,6 +178,7 @@ Linear and GitHub swap the digits in place.
 - 2026-10-07 · owner: make interactions professional, intentional, subtle; components look pixelated → static, no change.
 - 2026-10-12 · owner, 2026-10-12: "go with your recommendations" (consistency pass) → the soft plate reads `bg-mark` (O5: one role for a literal written in several families; same paint). (docs/research/consistency-audit-2026-10-12.md)
 - 2026-10-12 · type size and density split (owner) → `mark-label-*` follow the small-text line plus the density's room (`emit/base.ts`). `docs/research/ui-size-scale-2026-10-12.md`.
+- 2026-11-25 · owner: "counts maybe dont need a badge backplate" → a count of things is plain, attention keeps soft; plain has no sides (review note below).
 
 ## Review note, 2026-10-22 (round 69)
 
@@ -221,3 +230,24 @@ Linear and GitHub swap the digits in place.
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+## Review note, 2026-11-25 (plain for a count of things)
+
+- **Owner:** "counts maybe dont need a badge backplate. can you update the count component?" (from the Library lab,
+  where a folder's count sat on a pill and a section heading's on a circle; the references show a group heading's
+  count as a plain muted number at the far end, and "Show All (251)").
+- **The rule:** a count of things is plain; a count that asks for attention (unread, new, errors) keeps its plate.
+- **What changed:** plain Count drops its sides and minimum width everywhere (`count.css`; Nav had done it for its
+  own rows since 2026-10-01, so that rule left `inset.css`). The app's counts of things are plain: section and card
+  counts (`tile.tsx` FeedCount, so every Canvas heading), the Sidebar's tree rows (All, groups, Tokens, Imagery),
+  a page's layers and a project's versions (`app-nav.tsx`), Design's Changes heading, the badge catalogue's Count row,
+  and Tabs' and Count's own nav, tabs, overflow and zero-hidden demos. Soft stays on: the Inspector's Code view
+  (files waiting), the examples' Inbox and Problems counts, and the soft, rounded, single-digit and label tiles.
+- **Measured (type 13 Compact, Electron capture):** text 11/14 400 tabular, `fg-muted` (oklch 0.502 light, 0.785
+  dark) under a 13/400 row label (0.277 / 0.949) and a 16/500 section title. In a Tree view row the digits now end
+  at 274 on a 280 row end, the row's inset, for one digit or four (were 270 soft sm, 268 plain md). In a heading the
+  digits start 5.9 after the title's last glyph (one space and 2), centred on its cap (count centre 113.67, title
+  line centre 113.61). Contrast of plain ink: light rest 5.56, hover 4.99, selected 4.77; dark rest 10.55, hover
+  8.36, selected 7.42. Plain is readable on every row state, so no plate is needed for that.
+- **Supersedes:** the 2026-11-01 note's "the desktop app draws every count that follows a label as Count soft sm"
+  for counts of things. The 2026-11-07 shape decisions (pill, text side, one digit a circle) stand for soft.

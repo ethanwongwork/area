@@ -111,6 +111,40 @@ behaviour("motion", ({ it }) => {
     }
   });
 
+  it("a small plate button a family draws gives as Button does; its glyph keeps its size (Tag's remove)", async page => {
+    const plate = "#press-tag .area-tag__dismiss", glyph = `${plate} > svg`;
+    await page.hover(plate); await page.settle();
+    const rest = await page.rect(plate), before = await page.rect(glyph);
+    await page.down();
+    const frames = await page.eval((b, l) => new Promise(r => { const out = []; const t0 = performance.now(); const f = () => { out.push({ plate: document.querySelector(b).getBoundingClientRect().width, glyph: document.querySelector(l).getBoundingClientRect().width }); performance.now() - t0 < 300 ? requestAnimationFrame(f) : r(out); }; f(); }), plate, glyph);
+    await page.up(); await page.settle();
+    const least = Math.min(...frames.map(f => f.plate)), widths = frames.map(f => f.glyph);
+    assert.ok(least < rest.width - 0.3, `the plate did not give: ${least} of ${rest.width}`);
+    assert.ok(Math.max(...widths) - Math.min(...widths) < 0.1, `the glyph resized: ${Math.min(...widths)}–${Math.max(...widths)} (rest ${before.width})`);
+    assert.equal((await page.rect(plate)).width, rest.width, "the plate did not come back to rest");
+  });
+
+  it("a plate with words gives and the words keep their size; the current page stays still (Pagination)", async page => {
+    const plate = '#press-pages .area-pagination__page[aria-label="Page 4"]', words = `${plate} > .area-pagination__label`;
+    const watch = (b, l) => new Promise(r => { const out = []; const t0 = performance.now(); const f = () => { out.push({ plate: document.querySelector(b).getBoundingClientRect().width, words: document.querySelector(l).getBoundingClientRect().width }); performance.now() - t0 < 300 ? requestAnimationFrame(f) : r(out); }; f(); });
+    await page.hover(plate); await page.settle();
+    const rest = await page.rect(plate);
+    await page.down();
+    const frames = await page.eval(watch, plate, words);
+    await page.up(); await page.settle();
+    const least = Math.min(...frames.map(f => f.plate)), widths = frames.map(f => f.words);
+    assert.ok(least < rest.width - 0.3, `the plate did not give: ${least} of ${rest.width}`);
+    assert.ok(Math.max(...widths) - Math.min(...widths) < 0.1, `the number resized: ${Math.min(...widths)}–${Math.max(...widths)}`);
+    assert.equal((await page.rect(plate)).width, rest.width, "the plate did not come back to rest");
+    const current = '#press-pages .area-pagination__page[aria-current="page"]';
+    await page.hover(current); await page.settle();
+    const still = await page.rect(current);
+    await page.down();
+    const held = await page.eval(watch, current, `${current} > .area-pagination__label`);
+    await page.up(); await page.settle();
+    assert.ok(Math.min(...held.map(f => f.plate)) > still.width - 0.05, "the current page gave");
+  });
+
   it("reduced motion: nothing moves, the fades stay", async page => {
     await reduced(page);
     try {

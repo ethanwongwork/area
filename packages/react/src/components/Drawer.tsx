@@ -62,7 +62,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     const node = modal.current;
     if (!node || typeof node.showModal !== "function") return;
     if (isModal) {
-      const release = open ? lockPageScroll() : undefined; // before showModal(), as Dialog's
+      const release = open ? lockPageScroll(node) : undefined; // before showModal(), as Dialog's
       if (open && !node.open) { node.showModal(); focusInitial(node.firstElementChild as HTMLElement | null); }
       if (!open && node.open) node.close();
       return release;

@@ -44,7 +44,8 @@ import math
 
 import numpy as np
 
-THIN = 39.0                 # balance.THIN_LOW
+import ladder as _LD
+THIN = float(_LD.THIN_DIAG)   # balance.THIN_LOW (0.90, C5: by name)
 BALL_D = 88.0               # joins.round_ends2's ball, the round ends' part
 DEPTH = -233                # the descender's round line (j g)
 BALL_TOP = -97              # j's and y's ball top (kept)

@@ -56,8 +56,8 @@ svg .vt-b{fill:none;stroke:var(--ref);stroke-width:1.4;vector-effect:non-scaling
 /* live whole set */
 .p82live{--fa:"Area Serif now";--fb:"Area Serif 082";--wga:400;--wgb:400;--e4a:400;--e7a:700;--e4b:400;--e7b:700}
 .p82live[data-mode="r82"]{--fa:"Area Serif 082"}
-.p82live[data-mode="before"]{--fa:"Area Serif 081"}
-.p82live[data-mode="ov81"]{--fb:"Area Serif 081"}
+.p82live[data-mode="before"]{--fa:"Area Serif before"}
+.p82live[data-mode="ov81"]{--fb:"Area Serif before"}
 .p82live[data-mode="v080"]{--fa:"Area Serif 080"}
 .p82live[data-mode="ov80"]{--fb:"Area Serif 080"}
 .p82live .la,.p82live .lb{font-family:var(--fa),"Adobe NotDef",serif;font-variation-settings:"wght" var(--wga);font-kerning:normal}
@@ -146,9 +146,11 @@ svg .vt-b{fill:none;stroke:var(--ref);stroke-width:1.4;vector-effect:non-scaling
 <header class="p83top">
   <span class="eyebrow">Area Serif · review page · build __AFTER__ (__AFTERSNAP__)</span>
   <h1>Area Serif __AFTER__</h1>
-  <p>The Regular pass. You asked for more consistency, cohesion, clarity, smoothness and evenness across the whole set, with the Regular settled first. So the work below was designed and judged at 400; the other weights follow by the existing rules and will be tuned after. The 0.82 round stays below it.</p>
+  <p>__LEDE__</p>
 </header>
-<nav class="p82nav" aria-label="Sections"><a href="#c-sec-83">What changed in __AFTER__</a><a href="#c-sec-82">0.82, item by item</a><a href="#wholeset">Whole set</a><a href="#weightscale">Weight scale</a><a href="#balance">Growth balance</a><a href="#changed-081">0.81, in words</a><a href="#findings">Findings (base page)</a></nav>
+<nav class="p82nav" aria-label="Sections">__TESTERNAV____INTRONAV__<a href="#c-sec-83">What changed in __AFTER__</a><a href="#c-sec-82">0.82, item by item</a><a href="#wholeset">Whole set</a><a href="#weightscale">Weight scale</a><a href="#balance">Growth balance</a><a href="#changed-081">0.81, in words</a><a href="#findings">Findings (base page)</a></nav>
+<!--__TESTER__-->
+<!--__INTRO__-->
 
 <section id="changed-082">
   <div class="sec-head">
@@ -288,7 +290,7 @@ function glyphLabel(g){ const c=P.ch[g]; return (c&&c!==g&&c.length<=2)?c+'  '+g
 /* ---------- 0.82 cards ---------- */
 const SEV={high:'Largest',medium:'Visible at display sizes',low:'Minor'};
 const STL=(c)=>{ const v=c.ver||P.after; return {fixed:'Fixed in '+v,part:'Partly fixed in '+v,open:'Still open'}[c.status]; };
-const SECS={'83':['c-sec-83','What changed in '+P.after+': the Regular first','The Regular (400) is being settled first; the weights come after. Every number below was measured on the Regular unless a card says otherwise, on '+P.refSnap+'. The drawings: this build ('+P.afterSnap+') filled grey, 0.82 as a red line, at 400; where a card shows 300 and 800, those are the Light and ExtraBold as the existing rules build them, not tuned.'],
+const SECS={'83':['c-sec-83','What changed in '+(P.cardsLabel||P.after)+': the Regular first','The Regular (400) is being settled first; the weights come after. Every number below was measured on the Regular unless a card says otherwise, on '+P.refSnap+'. The drawings: this build ('+P.afterSnap+') filled grey, 0.82 as a red line, at 400; where a card shows 300 and 800, those are the Light and ExtraBold as the existing rules build them, not tuned.'],
   '82':['c-sec-82','0.82: owner round 8, item by item','As written for 0.82. The drawings here are 0.82 over '+P.before+', so they show what that round did, not the '+P.after+' changes above.'],
   '82open':['c-sec-82o','Left open after 0.82, as written then','Some of these have since moved in '+P.after+' (the cards above say which).']};
 let cFilter=LS.get('cf')||'all';
@@ -443,7 +445,7 @@ const V=(function(){
 window.P82V=V;
 
 /* ---------- whole set ---------- */
-const FAM={now:'Area Serif now',r82:'Area Serif 082',before:'Area Serif 081',v080:'Area Serif 080'};
+const FAM={now:'Area Serif now',r82:'Area Serif 082',before:'Area Serif before',v080:'Area Serif 080'};
 const HAS82=P.k82==='r82';
 const WMODES=[['now','This build ('+P.after+')']].concat(HAS82?[['r82',P.r82]]:[],[['before',P.before],['v080','0.80']],HAS82?[['ov82','Over '+P.r82]]:[],[['ov81','Over '+P.before],['ov80','Over 0.80']]);
 const live=$q('#ws-live');

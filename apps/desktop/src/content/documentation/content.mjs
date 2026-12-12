@@ -279,6 +279,7 @@ export default {
       footer: "The row under the cards: the Add new row when you pass onAdd, or your own footer in its place.",
       add: "The Add new button: full width, start-aligned, a card's size, muted in neutral and in the color's ink otherwise.",
       "add-icon": "The add glyph before the Add new label, hidden from assistive tech.",
+      "add-label": "The Add new words. They keep their size while the button's plate gives under a press.",
     },
     // Spec: Behavior and accessibility; source: native anchors and buttons.
     keyboard: [
@@ -350,24 +351,32 @@ export default {
     practices: [
       ["Do", "Pass the design at its true size and let the card place it: never scale, pad or centre it yourself."],
       ["Do", "Pick the kind by what the design is: part for a control, a component, a pattern or a type line; screen for a window; phone for a phone; icon for an icon; color for a colour."],
-      ["Do", "Give a part that would be cropped its focus: top for a menu or a palette, start for a type line."],
+      ["Do", "Give a part that would be cropped its focus: top for a menu or a palette, start for a type line; whole where each design must be seen entire beside its siblings (an element's variants), so it shrinks to fit rather than crop."],
       ["Do", "Give a screen its true size with designWidth and designHeight (1920 × 1080), so it is laid out as it is used and shown whole."],
       ["Do", "Leave the detail to show the true size; pass a colour's value or a status in its place, or null for nothing."],
       ["Do", "Open the design in Full view from the card: the same ground grows to the viewer, with Full view's 48 margin."],
       ["Do", "Give a setting's option its scope on the whole card or on designProps, so the design is drawn under it."],
+      ["Do", "Set bare for a gallery's view without frames: the design stands alone on the page, always whole, with no edge, fill or lift; a colour keeps its paint."],
+      ["Do", "Use look frame for a gallery of things to work with: dropdowns for the variant and stage at the top start, Copy and More at the top end, the title along the foot; add a fact only when the thing needs it, such as a colour's value."],
+      ["Do", "Pick the frame's ground by the page: surface where frames sit on a plain page, plain where the grid itself is the structure (the edge shows on hover), well for a quiet gallery."],
+      ["Do", "Set room when the shape belongs to the picture (a 1:1 or 16:9 picture, or the content's own shape in a waterfall): the frame then hugs the picture and its rows."],
+      ["Do", "Use caption stack for a file explorer's small containers: the title under a square room, the controls on hover."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
+      ["Don't", "Rely on the card's hover lift or selected edge when it is bare: there is no ground to show them, so the host shows hover and selection on its own slot (the Library's Plain view tints the slot)."],
       ["Don't", "Show a part past 100% in a gallery: the card never enlarges a design, and Full view zooms it."],
       ["Don't", "Set interactive without making the card a control: give it a role, a tab stop and aria-pressed yourself."],
     ],
     // Spec: Anatomy; source: DesignCard.tsx.
     parts: {
       root: "The card: the ground with its caption under it, 4 apart.",
-      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge, its lift on hover; it clips what runs past it.",
+      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge, its lift on hover; it clips what runs past it. With bare it draws nothing and clips nothing.",
       design: "The design's box at its true size, placed by its kind's rule as a transform, so it stays live DOM at every scale.",
       caption: "The row under the ground: the name's line 8 under it, on its edge, the detail, the controls at the end.",
       name: "The design's name, the item name every picture card shares: the UI text, strong, one line, then an ellipsis.",
       detail: "The true size by default, muted, in tabular figures; or a colour's value or a status.",
       actions: "Controls at the caption's end, ending on the ground's edge.",
+      controls: "A frame's top row: dropdowns at the start, icon buttons (Copy, More) at the end, at the mat from the edge. Its foot is a row of the same height, the title inset as a button's label.",
+      room: "With room: the box between a frame's rows at the frame's aspect; the design is placed or fills it at the concentric corner.",
     },
     // Spec: States; source: DesignCardProps.selected.
     states: {

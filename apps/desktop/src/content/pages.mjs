@@ -18,9 +18,9 @@ export const COMPONENT_PAGES = [
   {
     slug: "count", name: "Count", manifest: "count", imports: "Count",
     examples: [
-      {id: "default", title: "Default", demo: "GalleryCount", note: "A number beside its owner's label: a nav row, a tab, a filter, a group heading. Plain by default, as Notion's board counts."},
+      {id: "default", title: "Default", demo: "GalleryCount", note: "A number beside its owner's label: a nav row, a tab, a filter, a group heading. Plain, a muted number with no plate, for every count of things."},
       {id: "rounded", title: "Rounded", demo: "GalleryCountRounded", note: "pill={false}: the corner follows the radius setting instead of a pill, square at Sharp."},
-      {id: "soft", title: "Soft", demo: "GalleryCountSoft", note: "On a translucent plate (Primer's CounterLabel), so it stays visible on a hovered or selected row."},
+      {id: "soft", title: "Soft", demo: "GalleryCountSoft", note: "On a translucent plate, for a count that asks for attention: unread, new, errors."},
       {id: "overflow", title: "Overflow", demo: "GalleryCountOverflow", note: "Above max the count reads max+, formatted as Indicator's count."},
       {id: "nav", title: "In a nav", demo: "GalleryCountNav", note: "The count keeps its muted ink on the current row: it annotates the row rather than naming it."},
       {id: "tabs", title: "In tabs", demo: "GalleryCountTabs"},
@@ -1802,6 +1802,12 @@ export const COMPONENT_PAGES = [
         title: "Horizontal",
         note: "Use the orientation prop to lay the same markup along the inline axis. It scrolls rather than wraps, so the chrome cannot change height.",
         demo: "NavHorizontal",
+      },
+      {
+        id: "trough",
+        title: "Trough",
+        note: "Open documents under a header: one trough, hairlines between the tabs at rest, the current tab a plate in the page's color that glides to the next.",
+        demo: "NavTrough",
       },
       { id: "separator", title: "Separator", demo: "NavSeparated" },
       {

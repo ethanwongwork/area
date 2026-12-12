@@ -1,9 +1,12 @@
-import { forwardRef, useId } from "react";
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
+import { LinkAnchor } from "./link-component.tsx";
+import { forwardRef, useId, useRef } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
+import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredTooltip } from "./Overlays.tsx";
-import { useOpenState } from "./overlay.ts";
+import { assignRef, useOpenState } from "./overlay.ts";
+import { measureSoon, observeLayout } from "./after-layout.ts";
 
 /**
  * Site navigation, vertical or horizontal.
@@ -16,18 +19,70 @@ import { useOpenState } from "./overlay.ts";
 export interface NavProps extends HTMLAttributes<HTMLElement> {
   /** The axis. Vertical is the sidebar case and the default. */
   orientation?: "vertical" | VariantProps<typeof MANIFESTS.nav>["orientation"];
-  /** Renders the current location as a compact rail instead of a filled plate. */
+  /**
+   * How the current location is marked. A filled plate by default; `marker`, a compact rail; `trough` (horizontal), a
+   * strip of open documents: the items share a trough, a hairline between those at rest, and the current one is a
+   * plate in the ground's own color that glides to the next current item, as Segmented's plate does.
+   */
   selection?: VariantProps<typeof MANIFESTS.nav>["selection"];
 }
 
+/** The current item's box in a trough: its row when it has actions, else the item itself. */
+const CURRENT = ':scope > .area-nav__item[aria-current]:not([aria-current="false"]), :scope > .area-nav__row > .area-nav__item[aria-current]:not([aria-current="false"])';
+
 export const Nav = /* @__PURE__ */ forwardRef<HTMLElement, NavProps>(function Nav(
-  { orientation = "vertical", selection, className, children, ...rest },
+  { orientation = "vertical", selection, className, children, onKeyDown, ...rest },
   ref,
 ) {
+  // A trough's plate (docs/specs/nav.md, "Trough"): measured once the current item is known, and again whenever an item
+  // becomes current, is added or removed, or changes size, so it glides there (`data-plate`, `--_plate-x`, `--_plate-w`).
+  // Until it has measured (and in static markup) the current row paints its own plate.
+  const own = useRef<HTMLElement | null>(null);
+  const trough = selection === "trough";
+  useLayoutEffect(() => {
+    const host = own.current;
+    if (!trough || !host) return;
+    const place = () => {
+      const item = host.querySelector<HTMLElement>(CURRENT);
+      const box = item?.parentElement?.classList.contains("area-nav__row") ? item.parentElement : item;
+      if (!box) { host.removeAttribute("data-plate"); return; }
+      const outer = host.getBoundingClientRect(), inner = box.getBoundingClientRect();
+      // In the trough's own pixels, whatever scale or zoom it is drawn at, and in its scrolled content's coordinates.
+      const laidOut = host.offsetWidth;
+      const factor = laidOut ? outer.width / laidOut : 1;
+      host.style.setProperty("--_plate-x", `${(inner.left - outer.left) / factor - host.clientLeft + host.scrollLeft}px`);
+      host.style.setProperty("--_plate-w", `${inner.width / factor}px`);
+      host.setAttribute("data-plate", "");
+    };
+    // Measured at the next frame, first and on every resize or change inside the trough, with the layout already done
+    // (after-layout.ts): measured at once, it forced the whole page's layout inside the click that made the change (114 ms
+    // on the Library's card open, final pass 2026-11-25).
+    let stop = observeLayout([host, ...host.children], place);
+    const changes = typeof MutationObserver === "function" ? new MutationObserver(() => { stop(); stop = observeLayout([host, ...host.children], place); measureSoon(place); }) : null;
+    changes?.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+    return () => { stop(); changes?.disconnect(); };
+  }, [trough]);
+  // In a trough the arrow keys move between the items (Home and End to the ends), as a strip of tabs does; Tab still
+  // stops on each.
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(event);
+    if (!trough || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    const items = [...event.currentTarget.querySelectorAll<HTMLElement>(".area-nav__item:not([data-disabled])")];
+    const at = items.findIndex(item => item === document.activeElement);
+    if (at < 0) return;
+    event.preventDefault();
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const step = (event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
+    const next = event.key === "Home" ? items[0] : event.key === "End" ? items[items.length - 1] : items[Math.min(items.length - 1, Math.max(0, at + step))];
+    next?.focus();
+    next?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  };
   return (
     <nav
-      ref={ref}
+      ref={node => { own.current = node; assignRef(ref, node); }}
       className={navVariants({ orientation, selection }, className)}
+      onKeyDown={trough ? keys : onKeyDown}
       {...rest}
     >
       {children}
@@ -130,7 +185,7 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
   const inactive = Boolean(inactiveProp) && !disabled;
   const unavailable = disabled || inactive;
   const anchor = (
-    <a
+    <LinkAnchor
       ref={ref}
       className={cx("area-nav__item", className)}
       // `aria-current="page"` is what the CSS selects on, so an item cannot be styled
@@ -158,7 +213,7 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
       ) : null}
       {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text">{children}</span>}
       {trailing ? <span className="area-nav__trailing">{trailing}</span> : null}
-    </a>
+    </LinkAnchor>
   );
   // The reason shows on hover and focus and describes the item, as an Area Tooltip does.
   const link = inactive && inactiveText != null && inactiveText !== false

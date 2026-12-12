@@ -1,7 +1,9 @@
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { contextMenuVariants } from "../variants.ts";
 import { Menu } from "./Menu.tsx";
+import { useToggleEvent } from "./overlay.ts";
 
 export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "content"> {
   /**
@@ -147,8 +149,14 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     // A keyboard-opened context menu reports no pointer: anchor it to the focused element.
     const keyboard = event.clientX === 0 && event.clientY === 0 || event.nativeEvent.button === -1;
     const target = event.target as HTMLElement;
-    setPoint(keyboard ? anchorAt(target) : { x: event.clientX, y: event.clientY, keyboard });
-    onOpenChange?.(true);
+    const at = keyboard ? anchorAt(target) : { x: event.clientX, y: event.clientY, keyboard };
+    const show = () => { setPoint(at); onOpenChange?.(true); };
+    // Where the menu opens on the press (macOS), it waits for the release: the menu opens with its rounded corner at
+    // the pointer, so the release lands just outside it and the popover's light dismiss closed it at once (2026-11-25,
+    // the Library's tree). Where it opens on the release (Windows) or from the keyboard, it opens now.
+    if (!keyboard && event.nativeEvent.buttons) {
+      window.addEventListener("pointerup", () => setTimeout(show), { once: true, capture: true });
+    } else show();
   };
 
   // Shift+F10 and the Menu key open it from the keyboard on every platform (some browsers only
@@ -167,12 +175,14 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     onOpenChange?.(true);
   };
 
+  // A light dismiss (an outside press) closes the popover itself; the menu then lets go of its point.
+  useToggleEvent(menuRef, event => { if (event.newState === "closed" && point) close(false); });
+
   return <div ref={node => { area.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }} className={contextMenuVariants({}, className)} onContextMenu={open} onKeyDown={openFromKeyboard} {...rest}>
     {children}
     <Menu ref={menuRef} popover="auto" aria-label={menuLabel ?? labelProp ?? "Context menu"} tabIndex={-1} className="area-context-menu__menu"
       // Its rows exist only while it is open, so a closed menu holds no empty row.
       emptyText={point || leaving ? undefined : null}
-      onToggle={event => { if ((event.nativeEvent as ToggleEvent).newState === "closed" && point) close(false); }}
       onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); menuRef.current?.hidePopover(); close(true); } else if (event.key === "Tab") { event.preventDefault(); menuRef.current?.hidePopover(); close(true); } }}
       onClick={event => {
         const item = (event.target as HTMLElement).closest('[role^="menuitem"]');

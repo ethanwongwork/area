@@ -669,6 +669,24 @@ JUMPS = {
 }
 
 
+# 0.88 (T4): a repair never at the stroke's cost. The span's rebuild may square a counter's corner: on ª (a scaled and
+# lightened, its bowl-to-stem neck already held at 17.5 in pass T2) the a's bowl-side rule (even.SIDE) changed the
+# drawing the repair starts from, the repair then cleared a jump and took the neck to 14.4. A repair whose least
+# stroke width along the curves either side of its node (latin.width_along) falls by more than THIN_GIVE is left.
+THIN_GIVE = 0.5          # units: the whole-unit rounding of a node and its handles
+
+
+def _least_near(cs, ci, xy):
+    P = cs[ci]
+    i = find_node(P, xy, snap=40)
+    if i is None:
+        return float("inf")
+    on = _on(P)
+    k = on.index(i)
+    ws = width_along(cs, ci, on[k - 1], on[(k + 1) % len(on)])
+    return min((w for _x, _y, w in ws), default=float("inf"))
+
+
 def jumps(font, names=None):
     out = []
     for name, places in JUMPS.items():
@@ -692,7 +710,10 @@ def jumps(font, names=None):
             i = find_node(W, xy, snap=40)
             import curvecheck as K
             r = next((q[5] for q in K.nodes(W, (-3000, 3000)) if q[0] == i), None)
-            if j1 < j0 and c1 <= c0:
+            thin0, thin1 = _least_near(cs, ci, xy), _least_near(trial, ci, xy)
+            if j1 < j0 and c1 <= c0 and thin1 < thin0 - THIN_GIVE:
+                out.append(f"{name} {xy}: left (jumps {j0} > {j1}, but the stroke beside it {thin0:.1f} > {thin1:.1f})")
+            elif j1 < j0 and c1 <= c0:
                 cs = trial
                 out.append(f"{name} {xy}: jumps {j0} > {j1}, {dev:.1f} units")
             else:
@@ -913,7 +934,8 @@ def swells(font, names=None):
 #   glyph: [(a point on the edge to move, the x it takes as an offset from the kept edge's x, kept edge x)]
 STEM_EDGES = {
     # ɽ (rtail, 125 > 127) withdrawn: the Bold's hook took a curvature fault at node 31 (1.41) in the full build
-    "hhook": [((111, 540), +1, 191)], "phook": [((118, 540), +1, 198)],
+    # ɦ ƥ (0.86, pass A): their leaning edges are made upright by charset.ext_lowercase now (STEM_LEAN), so this
+    # second move would take the stem to 76: left out
     "dhook": [((461, 303), +1, 542)], "ghook": [((461, 303), +1, 542)],
 }
 
@@ -1003,6 +1025,7 @@ def smooth_curve(P, i0, max_change=0.35):
     """One cubic (from on-curve i0) with a flat place or an inflection inside it (curvecheck): its two handle lengths,
     least change, until it has neither and its end nodes read no worse than before (or under 1.25)."""
     import curvecheck as K
+    import clean as CLEAN
     n = len(P)
     i1 = (i0 + 3) % n
 
@@ -1022,8 +1045,10 @@ def smooth_curve(P, i0, max_change=0.35):
         for s2 in steps:
             Q = list(P)
             for h, nd, s in (((i0 + 1) % n, i0, s1), ((i0 + 2) % n, i1, s2)):
-                Q[h] = (round(P[nd][0] + (P[h][0] - P[nd][0]) * (1 + s)), round(P[nd][1] + (P[h][1] - P[nd][1]) * (1 + s)),
-                        None, False)
+                # 0.86 (pass E, fixlist 6.9): the whole unit on the handle's own line (`clean._on_line`), so a smooth
+                # end keeps its handles on one line (rounded alone, r's (326, 447) bent 2.7 degrees)
+                Q[h] = CLEAN._on_line(P[nd][:2], P[h][:2], (P[nd][0] + (P[h][0] - P[nd][0]) * (1 + s),
+                                                             P[nd][1] + (P[h][1] - P[nd][1]) * (1 + s))) + (None, False)
             if faults(Q) or any(ratio(Q, i) > r0[i] + 1e-6 for i in (i0, i1)):
                 continue
             c = abs(s1) + abs(s2)
@@ -1069,12 +1094,18 @@ def _wave(ak):
     return best / max(max(ak), 1e-12)
 
 
+R_NECK_TOL = 0.3      # 0.88 (T1): the branch family's band, 32 +/- 0.3 (was 0.5 under n's reading)
+
+
 def r_branch(font, names=("r", "rstroke")):
     import curvecheck as K
     out = []
+    import parts as PARTS
     nP = _pts(font["n"])[0]
     nc, no, ns = _branch(nP, 189)
-    want = _neck(nP, nc, ns)
+    # 0.88 (thick088 pass T1): the family's neck, not n's reading: n's crotch is on a whole unit, so n reads 31.7
+    # against parts.NECK_BRANCH 32, and r took 0.5 under n's (31.5). r now reads within R_NECK_TOL of NECK_BRANCH
+    want = max(_neck(nP, nc, ns), PARTS.NECK_BRANCH)
     for name in names:
         if name not in font:
             continue
@@ -1097,6 +1128,11 @@ def r_branch(font, names=("r", "rstroke")):
             return next((x[5] for x in K.nodes(Q, (-3000, 3000)) if x[0] == s and x[5]), 1.0)
         r_top = top_ratio(P)
         best = None
+        import clean as CLEAN                    # 0.86 (pass E, fixlist 6.9): a handle at a smooth node takes the whole
+        #                                          unit on its own line (`clean._on_line`), not the nearest: rounded alone,
+        #                                          the crotch curve's handle at (326, 447) bent the node 2.7 degrees
+        def along(node, u, L):
+            return CLEAN._on_line(node, (node[0] + u[0] * 100, node[1] + u[1] * 100), (node[0] + u[0] * L, node[1] + u[1] * L))
         ht = (s + 1) % n                         # the outer curve's handle at the arm's top
         Lt = math.dist(P[s][:2], P[ht][:2])
         ut = _unit((P[ht][0] - P[s][0], P[ht][1] - P[s][1]))
@@ -1105,13 +1141,13 @@ def r_branch(font, names=("r", "rstroke")):
             for a in range(int(L1), int(L1) + 40, 3):
                 for b in range(int(L2) - 20, int(L2) + 6, 2):
                     Q = list(P)
-                    Q[ht] = (round(P[s][0] + ut[0] * e), round(P[s][1] + ut[1] * e), None, False)
+                    Q[ht] = along(P[s], ut, e) + (None, False)
                     Q[o] = (P[o][0], P[o][1] + dy, P[o][2], P[o][3])
                     ho = (o - 1) % n                 # its handle with it: the branch leaves by (53, 64) (parts.check)
                     Q[ho] = (P[ho][0], P[ho][1] + dy, None, False)
                     Q[h1] = (round(P[c][0] + u1[0] * a), round(P[c][1] + u1[1] * a), None, False)
-                    Q[h2] = (round(P[top][0] + u2[0] * b), round(P[top][1] + u2[1] * b), None, False)
-                    if _neck(Q, c, s) < want - 0.5 or top_ratio(Q) > r_top + 1e-6:
+                    Q[h2] = along(P[top], u2, b) + (None, False)
+                    if _neck(Q, c, s) < want - R_NECK_TOL or top_ratio(Q) > r_top + 1e-6:
                         continue
                     seg = ("C", tuple(Q[(c + d) % n][:2] for d in range(4)))
                     if _wave([abs(K.curvature(seg, 0.02 + 0.96 * t / 60)) for t in range(61)]) > 0.15:
