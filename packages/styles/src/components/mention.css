@@ -46,7 +46,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
     /* Motion (MOTION.md, "Hover plate"): a hover lands at once and fades on fast. */
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects), text-decoration-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), text-decoration-color var(--area-duration-quick) var(--area-ease-effects);
   }
   /* A link or a button: text you can press, so the pointer says so; a button keeps the sentence's line. */
   .area-mention:is(a, button) { cursor: pointer; }

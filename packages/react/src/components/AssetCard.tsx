@@ -5,9 +5,11 @@
 // of cards (one Tab stop, arrows in two dimensions, typeahead) that also opens the focused card on Enter or a double
 // click, as FileGrid; as a waterfall its cards hug their assets in columns, each dropped into the shortest. Spec:
 // docs/specs/asset-card.md.
-import { createContext, forwardRef, useContext, useLayoutEffect, useRef, isValidElement } from "react";
+import { createContext, forwardRef, useContext, useRef, isValidElement } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { assetCardVariants, assetGridVariants } from "../variants.ts";
+import { inertProp } from "./react-versions.ts";
 import type { MANIFESTS, VariantProps } from "../variants.ts";
 import { ListBox, ListBoxItem, type ListBoxProps, type ListBoxItemProps } from "./ListBox.tsx";
 
@@ -128,7 +130,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
           <div className={assetCardVariants.element("mosaic")} aria-hidden="true">
             {cells.map((cell, index) => (
               <span key={index} className={assetCardVariants.element("cell")}>
-                {typeof cell === "string" ? image(cell, "") : cell != null ? <span className={assetCardVariants.element("thumb")} inert>{cell}</span> : null}
+                {typeof cell === "string" ? image(cell, "") : cell != null ? <span className={assetCardVariants.element("thumb")} {...inertProp()}>{cell}</span> : null}
               </span>
             ))}
           </div>

@@ -1,5 +1,6 @@
 // Reference list: a text's sources, as ChatGPT lists them under an answer (publisher, linked title, what it covers),
 // numbered with the numbers flush with the text above (Substack, Notion); a note can end with a link back. docs/specs/reference-list.md.
+import { LinkAnchor } from "./link-component.tsx";
 import { Fragment, forwardRef, useId } from "react";
 import type { HTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { cx, referenceListVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -74,10 +75,10 @@ export const ReferenceListItem = /* @__PURE__ */ forwardRef<HTMLLIElement, Refer
       {backlinks.length ? (
         <span className={referenceListVariants.element("backlinks")}>
           {backlinks.map((target, index) => (
-            <a key={target} className={referenceListVariants.element("backlink")} href={`#${target}`} aria-label={backlinkLabel(index + 1, backlinks.length)}>
+            <LinkAnchor key={target} className={referenceListVariants.element("backlink")} href={`#${target}`} aria-label={backlinkLabel(index + 1, backlinks.length)}>
               <Glyph name="return" size={12} />
               {index ? <span className={referenceListVariants.element("count")} aria-hidden="true">{index + 1}</span> : null}
-            </a>
+            </LinkAnchor>
           ))}
         </span>
       ) : null}

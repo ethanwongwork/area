@@ -1,5 +1,5 @@
 // Shared by Tabs and Code block's language tabs: the one indicator that slides to the chosen tab.
-import { useLayoutEffect } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import { observeLayout } from "./after-layout.ts";
 /*
  * One indicator slides to the chosen tab (docs/MOTION.md, "Tabs / Segmented indicator"; Segmented's plate since

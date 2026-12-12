@@ -2,7 +2,7 @@
 //   node build.mjs [out-dir] [--only id,id]  → <out-dir>/index.html (+ area.css): every screen, vignette and component
 //   family (its tile filled with its specimens), in Bars, light and dark. Serve the folder and open it in the app's
 //   browser pane (SKILL.md, "Look"). Needs `npm run build` first, for Area's CSS and the packages' dist.
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -57,6 +57,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const fidelity = args.includes("--fidelity") ? args[args.indexOf("--fidelity") + 1] : "bars";
   mkdirSync(dir, { recursive: true });
   copyFileSync(AREA_CSS, join(dir, "area.css"));
+  cpSync(join(REPO, "packages/styles/dist/fonts"), join(dir, "fonts"), { recursive: true }); // area.css names Geist beside it
   const figures = await renderFigures();
   if (figures.errors.length) console.warn(figures.errors.join("\n"));
   const { css, js } = assets();

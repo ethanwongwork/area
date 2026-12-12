@@ -18,6 +18,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { installReact18 } from "../react18/install.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
@@ -66,14 +67,29 @@ const PAGE = (title, css) => `<!doctype html><html lang="en"><head><meta charset
 const BASE_CSS = `html{scrollbar-width:auto}::-webkit-scrollbar{width:15px;height:15px;background:#eee}::-webkit-scrollbar-thumb{background:#999}
 body{margin:0;padding:24px;font:13px system-ui}#root{display:flex;flex-direction:column;align-items:flex-start;gap:16px}`;
 
+// A fixture named react18*.jsx is bundled against React 18.3 (tests/react18/node_modules, installed on first use)
+// instead of the workspace's 19: every react and react-dom import resolves there, Area's built
+// modules' included (quality 2026-12-11, R2).
+const REACT_18 = join(repo, "tests/react18");
+const react18 = {
+  name: "react18",
+  setup(b) {
+    b.onResolve({ filter: /^react(-dom)?(\/|$)/ }, args => args.pluginData === "react18" ? undefined
+      : b.resolve(args.path, { resolveDir: REACT_18, kind: args.kind, pluginData: "react18" }));
+  },
+};
+
 /** Bundles fixtures/<name>.jsx against the built packages; returns { js, css }. */
 export async function bundle(name) {
   const entry = join(here, "fixtures", `${name}.jsx`);
   if (!existsSync(join(repo, "packages/react/dist/modules/index.js")) || !existsSync(join(repo, "packages/styles/dist/area.css")))
     throw new Error("Build the packages first: npm run build");
+  const on18 = name.startsWith("react18");
+  if (on18) installReact18();
   const result = await build({
+    plugins: on18 ? [react18] : [],
     entryPoints: [entry], bundle: true, write: false, format: "esm", platform: "browser", outdir: "/out",
-    jsx: "automatic", loader: { ".jsx": "jsx" }, define: { "process.env.NODE_ENV": '"production"' },
+    jsx: "automatic", loader: { ".jsx": "jsx", ".woff2": "dataurl" }, // Geist ships beside area.css (dist/fonts) define: { "process.env.NODE_ENV": '"production"' },
     absWorkingDir: repo, logLevel: "silent", legalComments: "none",
   });
   let js = result.outputFiles.find(f => f.path.endsWith(".js")).text;
@@ -333,7 +349,8 @@ export class Page {
   async reload(query = "") {
     this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 };
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
-    await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 5000 });
+    // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
+    await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });
     await this.frames();
   }
   get clock() {

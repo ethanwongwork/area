@@ -331,3 +331,7 @@ Since 2026-10-17 the underline offset is Link's 0.08em, close under the text (li
 ## Selection paint (plan B7.4), 2026-11-14
 
 - Input chip presses at `bg-mark-pressed` (15.4% / 24% at the default Pressed fill, now moving with it).
+
+## Motion pass, 2026-12-08
+
+- Chip's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).

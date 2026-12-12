@@ -276,3 +276,18 @@ The hued inks read the hue role table (`--area-hue-<hue>-<role>`, packages/token
 - **What changed:** the underline reads `underline-offset` (0.08em), one token for every underline (plan A9.10); no visible change.
 - **Why:** the system evaluation's type rules (docs/research/system-evaluation-2026-11-11, section 5, A9), owner-approved
   2026-11-11; the rules are in DESIGN_SYSTEM.md ("Ink and weight", "Size and shape", "Text pairs") and the type skill.
+
+### 2026-12-11 · Router links (quality 2026-12-11, A1)
+
+- **What changed:** Link's anchor form, and every other part that navigates, draws its anchor through one `LinkAnchor`
+  (`components/link-component.tsx`). `<LinkProvider component={NextLink}>` (or a small wrapper for React Router's `to`)
+  makes an in-app address render the router's link with exactly the props `<a>` gets, so a click changes the page
+  without a reload. Without a provider the markup is unchanged.
+- **Stays `<a>`:** `external` and any `target` other than `_self`, `download`, an address with a scheme or host
+  (`https:`, `mailto:`, `tel:`, `//`), a `#` place on the page, and no address. The rule is `opensOutsideApp`, one
+  helper for every family.
+- **Boundary kept:** no `render` or `asChild` prop; the `as="button"` form is unchanged. `linkVariants` still styles an
+  anchor Area doesn't draw.
+- **Verification:** packages/react/tests/link-provider.test.mjs (every navigating part, plain and routed, refs),
+  tests/react18 (`LinkProvider+router`), tests/behaviour suite `router` (a Nav item and a Breadcrumb link navigate
+  through the router without a reload). Docs: ARCHITECTURE.md, "Links and routers".

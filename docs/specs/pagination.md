@@ -267,3 +267,7 @@ Pages press at `bg-component-pressed`, one step past selected (Notion presses at
 ## System status step C, 2026-11-18 (shared sources)
 
 Its density holdout took `gap-md`; off the waiting list. Nothing moved at the defaults.
+
+## Motion pass, 2026-12-09
+
+- A page gives under a pointer press as a small Button does, and its number keeps its size: the number sits in `__label`, an inline-block, since a bare text node would scale with the plate (`give.css`; docs/MOTION.md, "Feedback"). The current page, which goes nowhere, stays still. The number's place is unchanged (measured: the same box with and without the element).

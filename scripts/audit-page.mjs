@@ -142,8 +142,8 @@ ${body}<script>
 ${script}</script>
 `;
 
-// The artifact CSP blocks jsDelivr fonts; Geist comes from Google Fonts instead.
-const css = readFileSync(`${ROOT}packages/styles/dist/area.css`, "utf8").replace(/@font-face\s*\{[^}]*cdn\.jsdelivr\.net[^}]*\}/g, "");
+// The page is published without area.css's font files (dist/fonts); Geist comes from Google Fonts instead.
+const css = readFileSync(`${ROOT}packages/styles/dist/area.css`, "utf8").replace(/@font-face\s*\{[^}]*url\("\.\/fonts\/[^}]*\}/g, "");
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/index.html`, html);
 writeFileSync(`${OUT}/area.css`, css);

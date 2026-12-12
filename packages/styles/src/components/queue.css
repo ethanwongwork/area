@@ -52,7 +52,7 @@
     border-radius: var(--area-radius-row);
     --_row-plate: transparent;
     background-color: var(--_row-plate);
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-queue__item:hover { --_row-plate: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-queue__item:focus-within { --_row-plate: var(--area-bg-component-hover); transition-duration: 0s; }

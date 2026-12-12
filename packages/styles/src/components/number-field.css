@@ -90,9 +90,9 @@
     color: var(--area-input-icon);
     cursor: pointer;
     touch-action: manipulation;
-    /* The plate appears at once on hover and press and fades on fast (docs/MOTION.md, 2026-10-07;
+    /* The plate appears at once on hover and press and fades on quick (docs/MOTION.md, "Hover plate"; fast until 2026-12-08;
        was instant both ways), as Input's action. A held press keeps the pressed plate. */
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
     user-select: none;
   }
   @media (hover: hover) { .area-number-field__step:hover { transition-duration: var(--area-hover-in); } }

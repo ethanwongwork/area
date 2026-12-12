@@ -7,6 +7,7 @@ import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.t
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { assignRef, clearToolbar, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { popoverTargetProp } from "./react-versions.ts";
 
 export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClick" | "children"> {
   /**
@@ -144,7 +145,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
           12 line rather than a 16 line shrunk by 0.75 (docs/MOTION.md, Crispness 4). */}
       <Button {...roving} ref={trigger} className="area-split-button__trigger" variant={variant} tone={tone} size={size} iconOnly
         icon={<Glyph name="chevron-down" size={iconOnly ? 12 : 16} />} aria-label={menuLabel} aria-haspopup="menu" aria-expanded={open}
-        aria-controls={menuId} disabled={triggerDisabled} popoverTarget={menuId} onKeyDown={onTriggerKeyDown} />
+        aria-controls={menuId} disabled={triggerDisabled} {...popoverTargetProp(menuId)} onKeyDown={onTriggerKeyDown} />
       <Menu ref={popup} id={menuId} popover="auto" aria-label={menuLabel}
         className="area-split-button__menu" onKeyDown={onMenuKeyDown}
         // An inactive row (aria-disabled, components audit V2) does nothing and keeps the menu open.

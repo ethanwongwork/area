@@ -104,9 +104,9 @@
   }
 
   /* The hover plate paints the cells, so the transition belongs on them; selection paints the row.
-     Both land at once and fade out on fast (docs/MOTION.md, "Hover plate", "Selected"). */
+     Both arrive on the Feedback clock and fade out on quick (docs/MOTION.md, "Hover plate", "Selected"). */
   .area-table tbody :is(tr, td) {
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-table--interactive tbody tr:hover td { transition-duration: var(--area-hover-in); } }
 
@@ -221,7 +221,7 @@
   .area-table--flush.area-table--interactive tbody tr:active td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
   .area-table--flush.area-table--interactive tbody tr:active td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
   /* The overhang fades with the fill (docs/MOTION.md, "Hover plate"). */
-  .area-table--flush tbody td { transition: background-color var(--area-duration-fast) var(--area-ease-effects), box-shadow var(--area-duration-fast) var(--area-ease-effects); }
+  .area-table--flush tbody td { transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects); }
 
   /* Baseline: every cell in a row lines up on its first line's baseline (inset.css, first-line
      alignment), for rows whose cells are set at different sizes, such as a type specimen beside
@@ -333,7 +333,7 @@
     font: inherit;
     font-weight: var(--area-weight-strong);
     cursor: pointer;
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), scale var(--area-duration-fast) var(--area-ease-out);
   }
   @media (hover: hover) { .area-table__group-toggle:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-table__group-toggle:active { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }

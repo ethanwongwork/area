@@ -108,6 +108,19 @@ function SubCard({ item, entry, context, shown, onShow }: { item: ElementItem; e
   );
 }
 
+/** A named row of sub-elements as cards, outside the strip (the element page's Layers: the shown variant among its
+ *  siblings). A click shows one on the stage; `marked` is the one the stage shows now. */
+export function SubGroup({ title, item, entries, context, marked, onShow }: { title: string; item: ElementItem; entries: readonly SubEntry[]; context: DrawContext; marked: string | null; onShow: (id: string | null) => void }) {
+  return (
+    <div className="el-subs__group" role="group" aria-label={title}>
+      <p className="el-subs__group-name">{title} {entries.length}</p>
+      <TileGrid span="wide" cards min={180}>
+        {entries.map(entry => <SubCard key={entry.id} item={item} entry={entry} context={context} shown={marked === entry.id} onShow={onShow} />)}
+      </TileGrid>
+    </div>
+  );
+}
+
 /**
  * An element's sub-elements under its stage (owner, 2026-11-23: "these elements can contain subelements inside them that
  * are different versions or alternate designs"): Variants, Alternates and Versions as one row of Tabs with plain counts,

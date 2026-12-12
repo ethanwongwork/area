@@ -155,6 +155,19 @@ const TILES = new Map(FAMILIES.map(family => [family.slug, tilesOf(family)]));
 /** A family's gallery tiles in group order (its first is its Default), for pictures elsewhere (Publish's library pairs). */
 export const familyTiles = (slug: string): readonly Tile[] => TILES.get(slug) ?? [];
 const statusOf = (family: Family) => componentStatus(family.slug) as Status;
+/** A family as its tabs read it (family-tabs.tsx), for any page that shows them (the Library's element page). */
+export function familyInfo(slug: string): FamilyInfo | undefined {
+  const family = FAMILIES.find(entry => entry.slug === slug);
+  if (!family) return undefined;
+  const status = statusOf(family);
+  return {
+    slug: family.slug, name: family.name, imports: importsOf(family), manifest: manifestOf(family) as FamilyManifest | undefined, api: family.api,
+    status: { label: STATUS_LABEL[status], status: STATUS_MARK[status] },
+    demos: TILES.get(family.slug)!.map(entry => ({ label: entry.label, code: SNIPPETS[entry.demo] })),
+  };
+}
+/** A family's name by its slug, for the tabs' links to other families. */
+export const familyName = (slug: string) => FAMILIES.find(entry => entry.slug === slug)?.name;
 /** A family's tiles in their groups, in SPECIMEN_GROUPS order. */
 const groupsOf = (tiles: Tile[]) => (SPECIMEN_GROUPS as string[]).map(group => [group, tiles.filter(entry => entry.group === group)] as const).filter(([, list]) => list.length);
 
@@ -399,13 +412,7 @@ function FamilyPreview({ family, tiles, tile, config, derived, hasProperties, on
 function FamilyPage({ family, tab, onTab, overview, onOpenFamily }: {
   family: Family; tab: FamilyTab; onTab: (tab: FamilyTab) => void; overview: ReactNode; onOpenFamily: (slug: string) => void;
 }) {
-  const status = statusOf(family);
-  const info: FamilyInfo = {
-    slug: family.slug, name: family.name, imports: importsOf(family), manifest: manifestOf(family) as FamilyManifest | undefined, api: family.api,
-    status: { label: STATUS_LABEL[status], status: STATUS_MARK[status] },
-    demos: TILES.get(family.slug)!.map(entry => ({ label: entry.label, code: SNIPPETS[entry.demo] })),
-  };
-  const familyName = (slug: string) => FAMILIES.find(entry => entry.slug === slug)?.name;
+  const info = familyInfo(family.slug)!;
   // The tab list is app chrome at the app's scale; the Overview panel takes the Canvas's type and density back, so
   // the Stage and tiles preview the Inspector's settings as they did before the tabs.
   const canvas = useStudio().shown.canvas;

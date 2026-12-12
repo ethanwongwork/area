@@ -279,6 +279,7 @@ export default {
       footer: "The row under the cards: the Add new row when you pass onAdd, or your own footer in its place.",
       add: "The Add new button: full width, start-aligned, a card's size, muted in neutral and in the color's ink otherwise.",
       "add-icon": "The add glyph before the Add new label, hidden from assistive tech.",
+      "add-label": "The Add new words. They keep their size while the button's plate gives under a press.",
     },
     // Spec: Behavior and accessibility; source: native anchors and buttons.
     keyboard: [

@@ -4,6 +4,7 @@
 // The Composer is a native textarea, so a draft can't hold a component: a pick from the Composer menu's @ list writes the
 // mention's words ("@David Tee") into the draft and the app keeps what was picked; `withMentions` turns those words back
 // into Mentions when the message is shown.
+import { LinkAnchor } from "./link-component.tsx";
 import { Fragment, createElement, forwardRef } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { mentionVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -57,7 +58,9 @@ export const Mention = /* @__PURE__ */ forwardRef<HTMLElement, MentionProps>(fun
   </>;
   const common = { ...rest, ref, className: mentionVariants({ variant, kind }, className), "data-due": due ? "" : undefined };
   if (href !== undefined) {
-    return createElement("a", { ...(common as AnchorHTMLAttributes<HTMLAnchorElement>), href, target, rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined), onClick }, content);
+    // One object, so a server-rendered Mention without onClick stays a server module (scripts/client-directives.mjs).
+    const link: AnchorHTMLAttributes<HTMLAnchorElement> = { ...(common as AnchorHTMLAttributes<HTMLAnchorElement>), href, target, rel: rel ?? (target === "_blank" ? "noopener noreferrer" : undefined), onClick };
+    return <LinkAnchor {...link}>{content}</LinkAnchor>;
   }
   if (onClick) {
     return createElement("button", { ...(common as ButtonHTMLAttributes<HTMLButtonElement>), type: "button", onClick, disabled }, content);

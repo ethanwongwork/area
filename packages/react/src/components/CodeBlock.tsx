@@ -1,3 +1,4 @@
+import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { CopyButton } from "./CopyButton.tsx";
@@ -267,7 +268,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
                     {mark ? <span className="area-code-block__marker">{mark === "added" ? "+" : "-"}</span> : null}
                     {linkLines
                       // Out of the tab order, so a long block isn't a tab stop per line (audit G-21).
-                      ? <a className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={`Line ${number}`} tabIndex={-1}>{number}</a>
+                      ? <LinkAnchor className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={`Line ${number}`} tabIndex={-1}>{number}</LinkAnchor>
                       : lineNumbers ? <span className="area-code-block__linenumber" aria-hidden="true">{number}</span> : null}
                   </span>
                 ) : null}

@@ -6,7 +6,8 @@
 // Job and boundaries). The plot is SVG drawn at its box's measured size (a ResizeObserver), so text never scales. The
 // marks follow the data views system (apps/desktop/src/data-views.tsx). Assistive tech reads a visually hidden Table of
 // the same data; the plot is one tab stop whose arrow keys walk x and say each value through the shared announcer.
-import { forwardRef, useId, useLayoutEffect, useMemo, useState } from "react";
+import { forwardRef, useId, useMemo, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { chartVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { announce } from "./announce.ts";

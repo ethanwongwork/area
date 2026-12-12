@@ -1,7 +1,8 @@
 // Splitter: two regions side by side or stacked, with a handle between them that resizes them. Spec:
 // docs/specs/splitter.md (components audit N6, 2026-11-07). The handle is the WAI window splitter (role="separator",
 // focusable, aria-valuenow/min/max, aria-controls the pane it sizes); its paint is shared with Panel's resizable edge.
-import { Children, forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, forwardRef, useId, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { splitterVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 

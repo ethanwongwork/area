@@ -1,4 +1,6 @@
-import { forwardRef, useId, useLayoutEffect, useRef } from "react";
+import { LinkAnchor } from "./link-component.tsx";
+import { forwardRef, useId, useRef } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -183,7 +185,7 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
   const inactive = Boolean(inactiveProp) && !disabled;
   const unavailable = disabled || inactive;
   const anchor = (
-    <a
+    <LinkAnchor
       ref={ref}
       className={cx("area-nav__item", className)}
       // `aria-current="page"` is what the CSS selects on, so an item cannot be styled
@@ -211,7 +213,7 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
       ) : null}
       {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text">{children}</span>}
       {trailing ? <span className="area-nav__trailing">{trailing}</span> : null}
-    </a>
+    </LinkAnchor>
   );
   // The reason shows on hover and focus and describes the item, as an Area Tooltip does.
   const link = inactive && inactiveText != null && inactiveText !== false

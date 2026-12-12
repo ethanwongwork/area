@@ -106,7 +106,7 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-approval__option:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   /* One indicator per row (plan A6.2): the inset ring alone, as Nav; the plate is hover's. */
@@ -220,7 +220,7 @@
     /* The answer's plate, as a row's (a soft field's paint), the picture on it as on a mat 4 in. */
     background-color: var(--area-input-bg-soft);
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-input-edge-soft);
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-approval__tile:has(> .area-approval__option:hover) { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-approval__tile:has(> .area-approval__option:focus-visible) {

@@ -11,6 +11,7 @@ export default {
     practices: [
       ["Do", "Mark the current page with current. It sets aria-current=\"page\", which also draws the plate, so an item can't look current without being announced as current."],
       ["Do", "Give each Nav an aria-label. A sidebar and a top bar are two navigation landmarks that sound the same without one."],
+      ["Do", "Wrap the app in LinkProvider with your router's link, so items change pages without reloading."],
       ["Do", "Use vertical with labelled NavGroups for a sidebar, and horizontal for a few top-level routes; a horizontal Nav scrolls rather than wraps."],
       ["Do", "Put row commands in actions, beside the link; set revealActions to show them only on hover or focus, without moving the text."],
       ["Do", "Use selection=\"marker\" for a quiet outline, where a filled plate on the current row would be too heavy."],
@@ -131,6 +132,7 @@ export default {
     practices: [
       ["Do", "Link every ancestor with BreadcrumbLink and end with BreadcrumbPage, the current page, which is not a link."],
       ["Do", "Collapse a long path with BreadcrumbEllipsis and pass the hidden pages as items, so the ellipsis opens a Menu of them."],
+      ["Do", "Wrap the app in LinkProvider with your router's link, so links and hidden pages change pages without reloading."],
       ["Do", "Put a BreadcrumbSeparator between items; it is hidden from assistive tech and mirrors in right-to-left text."],
       ["Do", "Set nowrap where the trail must stay on one line, as in a bar of one fixed height; the current page is cut with an ellipsis first."],
       ["Do", "Keep the default name \"Breadcrumb\", or pass aria-label in your product's language."],
@@ -175,7 +177,7 @@ export default {
     // Spec: Variants, Behavior and accessibility; pages.mjs notes; source: Pagination.tsx JSDoc.
     practices: [
       ["Do", "Use the pages layout under a table or result list, and compact (\"Page 2 of 10\") in a narrow column."],
-      ["Do", "Pass getHref when pages have addresses: every item becomes a link that opens in a new tab and works without script."],
+      ["Do", "Pass getHref when pages have addresses: every item becomes a link that opens in a new tab and works without script. Inside LinkProvider they go through your router."],
       ["Do", "Match size to the controls beside it; sm, md and lg are Button's heights."],
       ["Do", "Turn stepLabels off in a dense table footer; the chevrons stay, and Previous and Next stay for assistive tech."],
       ["Do", "Pass labels to translate the landmark, the steps, each page's name and the compact status."],
@@ -188,6 +190,7 @@ export default {
       list: "The row of items: Previous, the pages or the compact status, then Next.",
       item: "One list item holding a step, a page, an ellipsis or the status.",
       page: "A page number, a button (or a link with getHref) named \"Page n\". The current page takes the selected plate and ignores hover.",
+      label: "The number inside a page. It keeps its size while the page's plate gives under a press.",
       ellipsis: "Marks a skipped run of pages; hidden from assistive tech. The row keeps the same number of items as the page moves.",
       status: "The compact layout's \"Page 2 of 10\", announced politely when it changes.",
       value: "A number in the compact status, emphasised.",
