@@ -29,8 +29,12 @@ for(const c of ['area-button--neutral','area-nav--marker','area-select--lg','are
 assert.ok(!html.includes('__toolbar'));
 const cssPath=import.meta.resolve('@area/styles/area.css');
 const css=await readFile(new URL(cssPath),'utf8');assert.ok(!/@import\s/.test(css));assert.ok(css.includes('--area-accent-solid'));
-const browser=await build({stdin:{contents:`import {createElement} from 'react'; import {createRoot} from 'react-dom/client'; import {Button,Theme} from '@area/react'; import '@area/styles/area.css'; createRoot(document.getElementById('root')).render(createElement(Theme,{value:{accent:'green',action:'accent'}},createElement(Button,{},'Save')));`,resolveDir:process.cwd(),loader:'js'},bundle:true,platform:'browser',format:'esm',write:false,outfile:'out/app.js',metafile:true,minify:true});
+const browser=await build({stdin:{contents:`import {createElement} from 'react'; import {createRoot} from 'react-dom/client'; import {Button,Theme} from '@area/react'; import '@area/styles/area.css'; createRoot(document.getElementById('root')).render(createElement(Theme,{value:{accent:'green',action:'accent'}},createElement(Button,{},'Save')));`,resolveDir:process.cwd(),loader:'js'},bundle:true,platform:'browser',format:'esm',write:false,outfile:'out/app.js',metafile:true,minify:true,loader:{'.woff2':'file'}});
 assert.ok(browser.outputFiles.some(f=>f.path.endsWith('.css')&&f.text.includes('--area-accent-solid')),'CSS survives tree shaking');
+// Geist ships in the package (audit S2): the bundler follows area.css's url() to the two woff2 files, never a CDN.
+assert.ok(!/jsdelivr|https?:\/\/[^)]*\.woff2/.test(css),'area.css loads no font from a CDN');
+assert.equal(browser.outputFiles.filter(f=>f.path.endsWith('.woff2')).length,2,'the bundler emits Geist and Geist Mono from the package');
+assert.ok(!/@import\s/.test(await readFile(new URL(import.meta.resolve('@area/styles/area.min.css')),'utf8')),'area.min.css is exported and whole');
 assert.ok(browser.outputFiles.some(f=>f.path.endsWith('.js')));
 const helpers=await build({stdin:{contents:`export {buttonVariants} from '@area/react/variants';`,resolveDir:process.cwd()},bundle:true,platform:'browser',format:'esm',write:false,metafile:true,minify:true});
 assert.ok(!Object.keys(helpers.metafile.inputs).some(p=>p.includes('node_modules/react/')),'helpers have no React dependency');

@@ -86,7 +86,7 @@
        reads the same value, so it matches the row in every state. */
     --_row-plate: transparent;
     background-color: var(--_row-plate);
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-edit-summary__file:hover { --_row-plate: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-edit-summary__file:focus-within { --_row-plate: var(--area-bg-component-hover); transition-duration: 0s; }
@@ -192,7 +192,7 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-edit-summary__code-toggle:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-edit-summary__code-toggle:active { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }

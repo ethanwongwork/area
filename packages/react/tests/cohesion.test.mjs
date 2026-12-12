@@ -1211,6 +1211,52 @@ test('a press gives on the plate; the label stays at its size (plan A5.6)', () =
   }
 });
 
+test('a hover plate, an underline and a pressed fill leave on quick (docs/MOTION.md, "Hover plate"; plan A5.5; motion pass 2026-12-08)', () => {
+  // A5.5 moved the shared transition's colours to a third of Speed; thirty hand-written plates stayed on fast (140 at
+  // the default, twice Button's leave). Fills, underlines and ink leave on quick everywhere. A card's edge keeps fast
+  // beside its lift ("Lift"), and a selection ring is a box-shadow ("Selected").
+  for (const { selector, body } of rules) {
+    const slow = body.match(/(?:^|[;,\s])(background-color|background|text-decoration-color|color) var\(--area-duration-fast\) var\(--area-ease-effects\)/);
+    assert.equal(slow, null, `${selector} leaves its ${slow?.[1]} on fast; read --area-duration-quick`);
+  }
+});
+
+test('the small plate buttons a family draws give as Button does (give.css; motion pass 2026-12-08)', () => {
+  const parts = ['.area-badge__dismiss', '.area-tag__dismiss', '.area-chip__dismiss', '.area-input__action-button', '.area-command-palette__back'];
+  const give = rules.find(({ selector, body }) => selector.startsWith(':is(.area-badge__dismiss') && /:active/.test(selector) && !/>\s*\*$/.test(selector) && /scale:\s*var\(--area-feedback-scale-sm\)/.test(body));
+  assert.ok(give, 'the shared give rule is gone');
+  assert.match(give.selector, /:focus-visible/, 'a key press gives');
+  const inverse = ruleFor(`${give.selector} > *`)?.body ?? '';
+  assert.ok(inverse.includes('scale: calc(1 / var(--area-feedback-scale-sm))'), 'the glyph scales with the plate');
+  assert.match(inverse, /transition-duration:\s*var\(--area-press-in\)/, "the glyph's inverse scale is not on the press's clock");
+  for (const part of parts) {
+    assert.ok(give.selector.includes(part), `${part} does not give`);
+    // The release: the part's own transition carries scale on fast, ease-out, and its press arrives on press-in.
+    assert.ok(rules.some(rule => selectorList(rule.selector).includes(part) && /scale var\(--area-duration-fast\) var\(--area-ease-out\)/.test(rule.body)), `${part} has no scale in its transition, so the give snaps back`);
+    assert.ok(rules.some(rule => rule.selector.includes(`${part}:`) && /:active/.test(rule.selector) && /transition-duration:\s*var\(--area-press-in\)/.test(rule.body)), `${part}'s press does not arrive on press-in`);
+  }
+});
+
+test('the plates with words give too, and the words keep their size (give.css; 2026-12-09)', async () => {
+  const give = rules.find(({ selector, body }) => selector.startsWith(':is(.area-badge__dismiss') && /:active/.test(selector) && !/>\s*\*$/.test(selector) && /scale:\s*var\(--area-feedback-scale-sm\)/.test(body));
+  // The current page and a footnote draw no press plate, so they stay still.
+  for (const part of ['.area-pagination__page:not([aria-current="page"])', '.area-citation:not(.area-citation--footnote)', '.area-table__group-toggle']) assert.ok(give.selector.includes(part), `${part} does not give`);
+  const wide = ruleFor('.area-board-column__add:active:not(:focus-visible)')?.body ?? '';
+  assert.match(wide, /scale:\s*var\(--area-feedback-scale-wide\)/, "Board's Add new fills its column: the wide amount");
+  assert.ok((ruleFor('.area-board-column__add:active:not(:focus-visible) > *')?.body ?? '').includes('scale: calc(1 / var(--area-feedback-scale-wide))'), "Board's Add new scales its words");
+  assert.match(ruleFor('.area-stepper-step__button:active:not(:focus-visible)::before')?.body ?? '', /scale:\s*var\(--area-feedback-scale\)/, "a Stepper step's plate does not give");
+  for (const part of ['.area-pagination__page', '.area-citation', '.area-table__group-toggle', '.area-board-column__add', '.area-stepper-step__button::before']) {
+    assert.ok(rules.some(rule => selectorList(rule.selector).includes(part) && /scale var\(--area-duration-fast\) var\(--area-ease-out\)|transition:\s*var\(--area-transition\)/.test(rule.body)), `${part} has no scale in its transition, so the give snaps back`);
+  }
+  // A bare text node would scale with its plate: the words are an element, in the markup React writes.
+  const { createElement: h } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { Pagination, BoardColumn } = await import('../dist/modules/index.js');
+  assert.match(renderToStaticMarkup(h(Pagination, { pageCount: 5, page: 2 })), /<button class="area-pagination__page"[^>]*><span class="area-pagination__label">1<\/span><\/button>/);
+  assert.match(renderToStaticMarkup(h(BoardColumn, { title: 'To do', onAdd() {} })), /<span class="area-board-column__add-label">[^<]+<\/span><\/button>/);
+  assert.match(ruleFor('.area-pagination__label')?.body ?? '', /display:\s*inline-block/, 'an inline box takes no scale');
+});
+
 test('Progress moves its fill by a transform, never by its width (plan A5.7)', () => {
   const bar = ruleFor('.area-progress__bar')?.body ?? '';
   const transition = bar.match(/transition:\s*([^;]+)/)?.[1] ?? '';

@@ -676,7 +676,7 @@ export default {
       ["Do", "Leave ink as inherit so the link takes the text's own ink and size; use muted for secondary links in metadata and footers."],
       ["Do", "Use action or blue when links must stand out from the text, and a hue only to name a color, never a status."],
       ["Do", "Set external for another site: it opens a new tab, shows the external mark and says so to assistive tech."],
-      ["Do", "Use linkVariants to give a router's own anchor the same classes."],
+      ["Do", "Wrap the app in LinkProvider with your router's link, so every Area link to a page in the app goes through it; new-tab, download, other-site and same-page links stay plain."],
       ["Do", "Use as=\"button\" for a place with no address: the rest of a list, a step, a row another row names. It is the same text as a native button."],
       ["Don't", "Use a Link to run an action that changes something; use a Button."],
       ["Don't", "Disable an anchor; a destination that can't be reached is plain text. Only the button form takes disabled."],

@@ -1,9 +1,11 @@
-import { cloneElement, forwardRef, useEffect, useId, useLayoutEffect, useRef } from "react";
+import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, ReactElement, Ref } from "react";
 import { popoverVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { assignRef, useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign } from "./overlay.ts";
 import { OVERLAY_PADDING, POPOVER_OFFSET } from "./Overlays.tsx";
 import { HOVER_CARD } from "./timing.ts";
+import { childRef } from "./react-versions.ts";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -87,7 +89,7 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(function Hov
     if (typeof ref === "function") ref(element); else if (ref) ref.current = element;
   };
   const triggerProps = trigger.props as Record<string, ((...args: unknown[]) => void) | undefined>;
-  const theirRef = (trigger.props as { ref?: Ref<HTMLElement> }).ref;
+  const theirRef = childRef<HTMLElement>(trigger);
   return <>
     {cloneElement(trigger, {
       ref: (element: HTMLElement | null) => { anchor.current = element; assignRef(theirRef as never, element); },

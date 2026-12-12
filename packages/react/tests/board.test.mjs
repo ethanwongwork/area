@@ -18,7 +18,7 @@ test("the add row with onAdd, neutral by default; card icon, properties and acti
     h(BoardCard, { href: "/b", title: "Plan", icon: h("svg"), actions: h("button", null, "More") }, h("span", null, "Oct 14"))));
   assert.match(html, /class="area-board-column area-board-column--neutral"/);
   assert.match(html, /<div class="area-board-column__footer"><button type="button" class="area-board-column__add"><span class="area-board-column__add-icon" aria-hidden="true"><svg [^>]*data-area-glyph="add"/);
-  assert.match(html, /<\/span>Add new<\/button><\/div><\/section>$/);
+  assert.match(html, /<\/span><span class="area-board-column__add-label">Add new<\/span><\/button><\/div><\/section>$/);
   assert.match(html, /<span class="area-board-card__icon" aria-hidden="true"><svg><\/svg><\/span>/);
   assert.match(html, /<div class="area-board-card__properties"><span>Oct 14<\/span><\/div><div class="area-board-card__actions"><button>More<\/button><\/div>/);
 });

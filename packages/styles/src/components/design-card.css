@@ -172,8 +172,8 @@
   .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows them. */
   @media (hover: hover) { .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 0; } }
-  .area-design-card--reveal:focus-within :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
   @media (hover: hover) { .area-design-card--reveal:hover :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; } }
+  .area-design-card--reveal:focus-within :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
   .area-design-card--frame.area-design-card--below .area-design-card__name { color: inherit; }
   .area-design-card__controls {
     position: absolute;
@@ -218,7 +218,7 @@
     border-end-end-radius: inherit;
   }
   .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* spec: the owner's pick, the fact a step under the name in the same ink */
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) .area-design-card__detail { opacity: 0.8; } /* spec: a pick, the fact a step under the name in the same ink; no ink role exists over a picture or a colour */
 
   /* A frame's ground (owner's container references, 2026-12-04): well, the flat well (above); surface, the raised
      surface with the faint edge, a container that reads on any page; plain, no paint and no edge, the design and its rows
@@ -310,12 +310,12 @@
      step darker (spec #e8e8e8), so they read on the grey; over a picture or a colour the host gives them the frame's. */
   .area-design-card--frame.area-design-card--stack {
     --_row: var(--area-space-4); /* spec: 4 in (the references' 5 at 1×, the edge included) */
-    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#e8e8e8, var(--area-bg-component-hover))); /* spec: the references' plate on the well, a step under the well's #f8f8f8 that no light role equals */
+    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#e8e8e8, var(--area-bg-component-hover))); /* spec: the plate a step darker than the room's #f8f8f8 well; no light role equals it */
   }
   .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground {
     display: flex;
     flex-direction: column;
-    gap: var(--area-ui-cluster); /* spec: 8 between the head and the room, and the room and the words (ui-cluster, 8 at the defaults) */
+    gap: var(--area-space-8); /* spec: 8 between the head and the room, and the room and the words, at every density, as the mat is */
     padding: var(--_row);
   }
   .area-design-card--frame.area-design-card--room:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { aspect-ratio: auto; }
@@ -345,7 +345,7 @@
     flex: none;
     align-items: center;
     justify-content: space-between;
-    gap: var(--area-ui-cluster); /* 8 at the defaults */
+    gap: var(--area-ui-cluster); /* the least room between the words and the controls: 8 at Default, as the references */
     min-inline-size: 0;
     block-size: var(--_tool-h);
   }
@@ -387,13 +387,13 @@
 
   /* The status (spec: the references' badge, 14 tall, a 6 corner, 4 in, regular; success in the bright green tint). */
   :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge.area-badge {
-    --_badge-radius: var(--area-radius-small); /* spec: 6 (radius-small, 6 at the defaults) */
+    --_badge-radius: var(--area-radius-small); /* spec: 6, the smallest control's corner at the default Corner */
     padding-inline: var(--area-space-4);
     font-weight: var(--area-weight-regular);
   }
   :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--success.area-badge--soft {
     --_surface: light-dark(var(--area-green-150), var(--area-success-surface)); /* spec #b4ffbe, Area's green 150 #b5fac0 */
-    --_tone-fg: light-dark(#259b35, var(--area-fg-success)); /* spec: the references' green on the bright tint; no success role equals it */
+    --_tone-fg: light-dark(#259b35, var(--area-fg-success)); /* spec: the references' green on the bright tint; fg-success is darker */
   }
   :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--info.area-badge--soft {
     --_surface: light-dark(var(--area-blue-150), var(--area-info-surface)); /* pick: the same step of blue */
@@ -410,7 +410,7 @@
     block-size: auto;
     padding: 0 var(--area-space-4) var(--area-space-4); /* spec: 9 from the frame's edge; 8 under the status */
     font-size: var(--area-text-sm-size);
-    line-height: var(--area-text-xs-leading); /* spec: 14 (text-xs-leading, 14 at the defaults) */
+    line-height: var(--area-text-xs-leading); /* spec: 14 at the default type */
   }
   .area-design-card--frame.area-design-card--stack .area-design-card__caption > .area-design-card__name { inline-size: 100%; }
   .area-design-card--frame.area-design-card--stack .area-design-card__caption > .area-design-card__detail { max-inline-size: 100%; }
@@ -419,6 +419,6 @@
   /* Reveal in a boxed frame: only the controls wait for hover or focus; the words and the room stay. */
   .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
   @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { opacity: 0; } }
-  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):focus-within .area-design-card__tools { opacity: 1; }
   @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):hover .area-design-card__tools { opacity: 1; } }
+  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):focus-within .area-design-card__tools { opacity: 1; }
 }

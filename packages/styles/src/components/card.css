@@ -654,7 +654,7 @@
     text-decoration-color: currentColor; /* spec: Link's line, the link's own ink (link.md, review round 2) */
     text-decoration-thickness: var(--area-stroke-width);
     text-underline-offset: var(--area-underline-offset); /* Link's offset, close under the text (link.md, 2026-10-17; a token since plan A9.10) */
-    transition: text-decoration-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: text-decoration-color var(--area-duration-quick) var(--area-ease-effects);
   }
   @media (hover: hover) { .area-card__action:hover { text-decoration-color: currentColor; transition-duration: var(--area-hover-in); } }
   .area-card__action:focus-visible { text-decoration-color: currentColor; transition-duration: 0s; }

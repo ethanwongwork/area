@@ -35,6 +35,8 @@ export function copyStatic() {
   // The figures' screen layouts (arrangement only), for the Illustrations page (src/pages/illustrations.tsx).
   copyFileSync(figureScreensCss, join(dist, "styles/figure-screens.css"));
   copyFileSync(areaCss, join(dist, "area.css"));
+  // area.css names Geist beside it (./fonts/geist/, audit S2): the package ships the two variable faces.
+  cpSync(join(dirname(areaCss), "fonts"), join(dist, "fonts"), { recursive: true });
   cpSync(images, join(dist, "images"), { recursive: true });
   copyFonts();
 }

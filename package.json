@@ -23,6 +23,7 @@
     "test:preview": "npm run test -w @area/docs",
     "test:consumer": "node scripts/check-consumer.mjs",
     "test:behaviour": "node tests/behaviour/run.mjs",
+    "test:react18": "node tests/react18/run.mjs",
     "test:switch": "node --test packages/react/tests/switch.test.mjs",
     "test:slider": "node --test packages/react/tests/slider.test.mjs",
     "test:input-field": "node --test packages/react/tests/input-field.test.mjs",

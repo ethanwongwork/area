@@ -297,7 +297,7 @@
     block-size: round(nearest, calc(1cap + var(--area-space-4)), 2px); /* spec: cap + 4, even */
     border-radius: var(--area-radius-full);
     background-color: transparent;
-    transition: background-color var(--area-duration-fast) var(--area-ease-effects);
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   .area-nav--marker .area-nav__item[aria-current]:not([aria-current="false"])::before {
     /* The Selection role's ink (DESIGN_SYSTEM.md, "Emphasis roles"): the current label's ink

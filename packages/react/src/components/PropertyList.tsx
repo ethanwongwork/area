@@ -1,4 +1,5 @@
-import { Children, createContext, forwardRef, isValidElement, useContext, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, createContext, forwardRef, isValidElement, useContext, useId, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { propertyListVariants } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";

@@ -248,3 +248,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## Selection paint (plan B7.4), 2026-11-14
 
 - The neutral add row presses at `bg-pressed-track` (was #00000013 in light).
+
+## Motion pass, 2026-12-09
+
+- Add new gives under a pointer press by the wide amount, as a full-width Button, and its words keep their size: they sit in `__add-label` (`give.css`; docs/MOTION.md, "Feedback"). Its place is unchanged.

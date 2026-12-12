@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Tag, type TagColor, type TagTone } from "./Tag.tsx";

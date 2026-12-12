@@ -346,7 +346,7 @@ export const pagination = {
   block: "area-pagination",
   description: "Moves between the pages of a long list or result set.",
   variants: { layout: ["pages", "compact"], size: ["sm", "md", "lg"] },
-  elements: ["list", "item", "page", "ellipsis", "status", "value", "step"],
+  elements: ["list", "item", "page", "label", "ellipsis", "status", "value", "step"],
   defaults: { layout: "pages", size: "md" },
 } as const satisfies ComponentManifest;
 
@@ -1170,7 +1170,7 @@ export const boardColumn = {
   block: "area-board-column",
   description: "One group of a board: a coloured header with a count over a list of cards and an add row.",
   variants: { color: ["neutral", "gray", "brown", "orange", "yellow", "green", "blue", "purple", "pink", "red"] },
-  elements: ["header", "title", "count", "actions", "cards", "footer", "add", "add-icon"],
+  elements: ["header", "title", "count", "actions", "cards", "footer", "add", "add-icon", "add-label"],
   defaults: { color: "neutral" },
 } as const satisfies ComponentManifest;
 

@@ -46,7 +46,7 @@
   /* Hover paints the shared row plate (owner, review round 8: "not very clear that the text is editable,
      no hover state"), so the text reads as something you can act on; the ink stays. Figma's layer rows and
      file name take a hover plate; Notion's title doesn't, which is why it read as plain text. */
-  .area-editable-text__preview { transition: background-color var(--area-duration-fast) var(--area-ease-effects); }
+  .area-editable-text__preview { transition: background-color var(--area-duration-quick) var(--area-ease-effects); }
   @media (hover: hover) {
     .area-editable-text:not([data-editing], [data-disabled]) .area-editable-text__preview:hover { background-color: var(--area-bg-hover); transition-duration: var(--area-hover-in); }
   }

@@ -145,6 +145,7 @@ behaviour("state", ({ it }) => {
         }
       }
       console.log(`closest step (${theme}, ${selection}): ${closest.step.toFixed(3)}:1, ${closest.selector} ${closest.a} → ${closest.b} at ${closest.query}`);
-    });
+      // Ten reloads and every plate on every ground: 21 seconds on a desk machine, past 30 on a CI runner.
+    }, { timeout: 120000 });
   }
 });

@@ -332,3 +332,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ## Selection paint (plan B7.4), 2026-11-14
 
 - The default plate reads `hue-neutral-bg` (the same values, no longer a literal).
+
+## Motion pass, 2026-12-08
+
+- Tag's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).

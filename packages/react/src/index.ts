@@ -86,6 +86,7 @@ export { ToggleGroup, ToggleGroupItem, type ToggleGroupProps, type ToggleGroupIt
 export { EmptyState, type EmptyStateProps } from "./components/EmptyState.tsx";
 export { ScrollArea, type ScrollAreaProps } from "./components/ScrollArea.tsx";
 export { Link, linkVariants, type LinkProps } from "./components/Link.tsx";
+export { LinkProvider, useLinkComponent, type LinkProviderProps, type LinkComponent, type LinkComponentProps } from "./components/link-component.tsx";
 export { Toggletip, type ToggletipProps } from "./components/Toggletip.tsx";
 export { Pagination, paginationRange, type PaginationProps, type PaginationLabels, type PaginationItem } from "./components/Pagination.tsx";
 export { Composer, ComposerAttach, ComposerMic, ComposerNote, type ComposerAttachProps, type ComposerMicProps, type ComposerProps } from "./components/Composer.tsx";

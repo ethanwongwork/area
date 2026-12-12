@@ -8,6 +8,7 @@ import { Button } from "./Button.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { APPEAR_GUARD } from "./timing.ts";
 import { composing } from "./composing.ts";
+import { inertProp } from "./react-versions.ts";
 
 export interface ApprovalOption {
   value: string;
@@ -195,7 +196,7 @@ export const Approval = forwardRef<HTMLElement, ApprovalProps>(function Approval
           // button covers the tile, so the whole tile is the hit target, and the tile wears the row's plate.
           return option.visual != null ? (
             <div key={option.value} className="area-approval__tile">
-              <span className="area-approval__visual" aria-hidden="true" inert>{option.visual}</span>
+              <span className="area-approval__visual" aria-hidden="true" {...inertProp()}>{option.visual}</span>
               {button}
             </div>
           ) : button;

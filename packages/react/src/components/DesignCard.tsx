@@ -3,7 +3,8 @@
 // hold 50% and crop, phones stand, the name below). The design is laid out at its own size, measured, and placed with a
 // transform, so it stays live DOM at every scale: what a person zooms in Full view is the design itself. `placeDesign`
 // is the rule, exported so a host's Full view places the same way. Spec: docs/specs/design-card.md.
-import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import { flushSync } from "react-dom";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { designCardVariants } from "../variants.ts";

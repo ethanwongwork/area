@@ -8,6 +8,7 @@ import type { FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as Re
 import { assignRef, clearToolbar, useAnchoredPosition, useHoverIntent, useNativePopover, useOpenState } from "./overlay.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
 import { TOOLTIP, TYPEAHEAD } from "./timing.ts";
+import { childRef, popoverTargetProp } from "./react-versions.ts";
 
 /*
  * spec: docs/specs/overlay.md, "Decisions". Menus and tooltips sit 4px from their trigger
@@ -55,7 +56,7 @@ const compose = <E,>(theirs: unknown, ours: (event: E) => void) => (event: E) =>
 
 function useTriggerRef(trigger: ReactNode) {
   const node = useRef<HTMLElement | null>(null);
-  const theirs = isValidElement(trigger) ? (trigger as Trigger).props.ref : undefined;
+  const theirs = isValidElement(trigger) ? childRef<HTMLElement>(trigger) : undefined;
   const ref = (value: HTMLElement | null) => { node.current = value; assignRef(theirs as never, value); };
   return [node, ref] as const;
 }
@@ -96,7 +97,7 @@ export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenCh
       "aria-expanded": open,
       "aria-controls": id,
       "aria-haspopup": "dialog",
-      popoverTarget: id,
+      ...popoverTargetProp(id),
       onClick: compose(t.props.onClick, toggleOnClick(setOpen, open)),
     }) : trigger}
     {/* A non-modal dialog, as the trigger's aria-haspopup announces. */}
@@ -180,7 +181,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
       "aria-expanded": open,
       "aria-controls": id,
       onPointerDown: compose(t.props.onPointerDown, (event: ReactPointerEvent) => { if (event.pointerType === "mouse") entry.current = "surface"; }),
-      popoverTarget: id,
+      ...popoverTargetProp(id),
       onClick: compose(t.props.onClick, toggleOnClick(setOpen, open)),
       onKeyDown: compose(t.props.onKeyDown, (event: ReactKeyboardEvent) => {
         if (["Enter", " ", "ArrowDown"].includes(event.key)) { entry.current = "first"; }

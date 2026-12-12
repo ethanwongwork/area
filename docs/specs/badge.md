@@ -804,3 +804,7 @@ Optical centre: the label sits a quarter of the cap–x-height gap above the cap
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+## Motion pass, 2026-12-08
+
+- Badge's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).

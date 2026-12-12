@@ -90,7 +90,7 @@ files:
 
 | File | Job |
 |---|---|
-| `reset.css`, `fonts.css`, `base.css` | Reset, Geist (pinned), body type, `::selection`, Glyph stroke widths, `data-area-switching` (no transitions while a setting changes), `.area-sr-only` |
+| `reset.css`, `fonts.css`, `base.css` | Reset (its `:focus-visible { outline: none }` reaches only elements with an Area class, so a page's own buttons and links keep the browser's ring; audit S1, `tests/behaviour/suites/reset.test.mjs`), Geist (the two variable woff2 files and their OFL licence copied from the `geist` package into `dist/fonts/geist/` at build and named relative to `area.css`: no CDN request, works offline and under `font-src 'self'`), body type, `::selection`, Glyph stroke widths, `data-area-switching` (no transitions while a setting changes), `.area-sr-only` |
 | `layers.css` | Every component that paints a ground (raised, recessed or page) points the control-fill tokens at it, so a field on a Card fills from the Card and a button on a recessed head plates from the head; `cohesion.test.mjs` fails an undeclared ground |
 | `inset.css` | The shared inset contract: `--_inset-start/end` from box height, border and cap height for Button, Input, Menu item, Badge and others |
 | `selection.css` | The shared selection paint: the selected edge a chosen tile or swatch draws (`--_selected-border` in, `--_selected-edge` and `--_selected-ring` out), and the ink scope under a chosen row |
@@ -107,6 +107,12 @@ both draw, and the corner of a list opened from a field), before `popover.css` a
 `menu.css`; `overlay.css` (Popover, Menu and Tooltip opened in the top layer), after
 `toast.css`. `surface.css` holds 3 blocks: Surface, and the corner it reads from Card and
 Panel. `check:docs` keeps these counts true.
+
+`scripts/build.mjs` inlines every import into `dist/area.css` (the readable stylesheet) and writes `dist/area.min.css`
+beside it (esbuild's minifier with no target, so `@layer`, `@scope`, `@property`, `light-dark()` and `text-box` pass
+through; it drops empty rules and joins adjacent rules with the same body). Both are exported (`@area/styles/area.css`,
+`@area/styles/area.min.css`), as are the fonts (`@area/styles/fonts/*`). A bundler follows the fonts' `url()`: esbuild
+needs a loader for `.woff2` (`file` or `dataurl`); Vite and webpack handle it by default.
 
 ### The component CSS pattern
 
@@ -235,6 +241,40 @@ Shared behaviour:
   (Checkbox and Radio's props), which `index.ts` doesn't export, and `loading-delay.ts`
   (Skeleton, Spinner, Table and Message), whose `LoadingDelay` and `useLoadingDelay` are public.
 
+**Links and routers** (quality 2026-12-11, A1). Every part that navigates (Link, Nav item, Breadcrumb link and
+hidden pages, Pagination with `getHref`, Card link and action, Board card, Chip link, Citation, Mention, Badge as a link,
+Table link, Table of contents, Code block line links, Reference list backlinks) draws its anchor through one client
+leaf, `LinkAnchor` in `components/link-component.tsx`. `LinkProvider` sets the component it renders for an address
+inside the app; without one it is `<a>` and the markup is unchanged:
+
+```tsx
+import NextLink from "next/link";             // Next.js: takes href, anchor props and a ref as it is
+<LinkProvider component={NextLink}>{app}</LinkProvider>
+
+// React Router and TanStack Router take `to`, so give them a small client wrapper:
+const RouterLink = forwardRef<HTMLAnchorElement, LinkComponentProps>(({ href, ...rest }, ref) => <Link ref={ref} to={href} {...rest} />);
+<LinkProvider component={RouterLink}>{app}</LinkProvider>
+```
+
+The component gets exactly what `<a>` would: `href`, `ref`, `className`, ARIA and `data-*` attributes, handlers,
+children. One rule, `opensOutsideApp`, keeps a plain `<a>` for no address (a disabled or inactive link), `download`,
+a `target` other than `_self`, an address with a scheme or host (`https:`, `mailto:`, `tel:`, `//…`; a full URL to the
+same origin too, since a server render can't know the origin) and a place on the page (`#…`). `useLinkComponent()`
+reads the provider for an app's own parts. Parts render `LinkAnchor` as a tag and never read the context themselves,
+so only `link-component.js` became a client module; Breadcrumb, Citation, Mention and Reference list stay server
+modules. In a Server Components app, pass the router's link (itself a client component) or a wrapper in a client
+module.
+
+**Server components.** The build (`scripts/build-modules.mjs . --client-directives`) keeps one output module per
+source file and adds `"use client"` by rule (`scripts/client-directives.mjs`), so no source file needs it by hand:
+a module gets it when it calls a hook other than the four React's server build exports (`useId`, `useMemo`,
+`useCallback`, `useDebugValue`), creates a context, declares a class, reads a browser global, sets an `on…` handler
+or passes a function as a JSX prop, or uses something from a client module as a value rather than a JSX tag. A
+directive already in the source is kept once. The entry `index.js` only re-exports, so it stays unmarked and its pure
+exports (variants, helpers, presentational families such as Stack, Kbd, Separator) stay server-side.
+`use-client.test.mjs` checks the rule against the sources, and imports and renders every unmarked module under
+`--conditions=react-server` with client modules stubbed as client references.
+
 **Tests** (`packages/react/tests/*.test.mjs`, `node:test`, against `dist/`, so build first):
 
 - one file per family for markup, ARIA, ref and prop forwarding;
@@ -270,7 +310,7 @@ Electron's Node strip types); no dependencies.
 
 ## The app (`apps/desktop`)
 
-`scripts/renderer.mjs` bundles `src/main.tsx` with esbuild and copies `area.css`. It
+`scripts/renderer.mjs` bundles `src/main.tsx` with esbuild and copies `area.css` and its `fonts/`. It
 provides two virtual modules, and `build.mjs` and `dev.mjs` add a third:
 
 - `virtual:demo-snippets`: the source text of every `export const GalleryX = () => (…)` in

@@ -10,7 +10,8 @@
 // all are chosen). A click toggles a row in the list; in a grid (files, assets) it chooses that one alone, as a file
 // browser does, Cmd or Ctrl+click toggles it and Shift+click adds the run from the last one clicked.
 // Spec: docs/specs/list-box.md.
-import { createContext, forwardRef, useCallback, useContext, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createContext, forwardRef, useCallback, useContext, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx } from "../variants.ts";
 import type { MANIFESTS, VariantProps } from "../variants.ts";
