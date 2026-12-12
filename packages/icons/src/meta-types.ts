@@ -12,8 +12,15 @@ export interface IconMeta {
   keyline: "square" | "circle" | "horizontal" | "vertical";
   /** How the filled variant is made: solid bodies, or the outline at a heavier weight. */
   fill: "solid" | "weight";
-  /** The owner's review status. Only approved icons are in the main entry; the rest are in `@area/icons/review`. */
+  /** The owner's review status. Approved icons, and redrawn ones (`redrawn`), are in the main entry; the rest are in
+   *  `@area/icons/review`. */
   status: "approved" | "review" | "revising";
+  /** An approved drawing back in review only because it was redrawn (sources/batches.json `redraws`): it stays in the
+   *  main entry while the redraw is reviewed. */
+  redrawn?: true;
+  /** A deprecated name (README, "Versions, deprecation and credits"): the icon that replaces it and the version that
+   *  deprecated it; removed at the next major. No icon is deprecated yet. */
+  deprecated?: { by: string; since: string };
   /** The review batch the drawing belongs to. */
   batch: string | null;
   /** A turn or mirror of another icon's drawing. */

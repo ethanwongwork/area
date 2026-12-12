@@ -7,6 +7,8 @@ box is under MIN on its long side (a lock, a clip, a badge) keep their radius: t
 
   python3 docs/research/icon-cohesion-2026-10-31/tools/reradius.py OLD NEW name,name… [--min 6] [--dry]
   SRC_DIR=folder runs it on a copy of the sources (the less-round demo).
+  --short-min X / --short-max X: only parts whose own box's short side is ≥ X / < X (outline system, 2026-12-03);
+  --closed-only: skip open paths (a piece of a larger frame has a small box of its own).
 """
 import os, re, sys
 
@@ -41,11 +43,19 @@ def ends(cmds):
 def write(cmds):
     return "".join(c + (" ".join(fmt(v) for v in a)) for c, a in cmds)
 
+SHORT_MIN = float(sys.argv[sys.argv.index("--short-min") + 1]) if "--short-min" in sys.argv else 0
+SHORT_MAX = float(sys.argv[sys.argv.index("--short-max") + 1]) if "--short-max" in sys.argv else 1e9
+def short_ok(w, h): return SHORT_MIN <= min(w, h) < SHORT_MAX
+
 def reradius(d, old, new, minlong):
     cmds = parse(d)
     pts = ends(cmds)
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     if max(max(xs) - min(xs), max(ys) - min(ys)) < minlong: return d, 0
+    if not short_ok(max(xs) - min(xs), max(ys) - min(ys)): return d, 0
+    if "--closed-only" in sys.argv and not any(c == "Z" for c, _ in cmds): return d, 0
+    # A stadium or a circle is a round form, not a cornered part: its radius is half its short side.
+    if any(c == "Z" for c, _ in cmds) and min(max(xs) - min(xs), max(ys) - min(ys)) < 2 * old + 0.5: return d, 0
     changed = 0
     for k, (c, a) in enumerate(cmds):
         if c != "A" or k == 0 or abs(a[0] - old) > 1e-6 or abs(a[1] - old) > 1e-6: continue
@@ -76,7 +86,8 @@ def reradius(d, old, new, minlong):
     return write(cmds), changed
 
 if __name__ == "__main__":
-    args = [x for x in sys.argv[1:] if not x.startswith("--")]
+    skip = {i + 1 for i, x in enumerate(sys.argv) if x in ("--min", "--short-min", "--short-max")}
+    args = [x for i, x in enumerate(sys.argv) if i and i not in skip and not x.startswith("--")]
     old, new, names = float(args[0]), float(args[1]), args[2].split(",")
     minlong = float(sys.argv[sys.argv.index("--min") + 1]) if "--min" in sys.argv else 6
     for n in names:
@@ -88,7 +99,8 @@ if __name__ == "__main__":
         def rect(m):
             global total
             a = m.group(0); w, h = float(re.search(r'width="([\d.]+)"', a).group(1)), float(re.search(r'height="([\d.]+)"', a).group(1))
-            if max(w, h) < minlong: return a
+            if max(w, h) < minlong or not short_ok(w, h): return a
+            if min(w, h) < 2 * old + 0.5: return a
             r = re.search(r'rx="([\d.]+)"', a)
             if r and abs(float(r.group(1)) - old) < 1e-6: total += 4; return a.replace(r.group(0), f'rx="{fmt(new)}"')
             return a

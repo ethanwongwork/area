@@ -483,8 +483,8 @@
     "huge": "NotificationOff01",
     "sf": "bell.slash"
   },
-  "bell-plus": {
-    "lucide": "bell-plus",
+  "bell-add": {
+    "lucide": "bell-add",
     "huge": "BellPlus"
   },
   "bell-ring": {
@@ -767,10 +767,10 @@
     "lucide": "calendar-sync",
     "huge": "CalendarSync"
   },
-  "calendar-x": {
+  "calendar-dismiss": {
     "fluent": "calendar_cancel",
-    "lucide": "calendar-x",
-    "phosphor": "calendar-x",
+    "lucide": "calendar-dismiss",
+    "phosphor": "calendar-dismiss",
     "huge": "CalendarX"
   },
   "call": {
@@ -982,7 +982,7 @@
     "huge": "BubbleChatSpark",
     "sf": "bubbles.and.sparkles"
   },
-  "chat-warning": {
+  "chat-alert": {
     "fluent": "chat_warning",
     "lucide": "message-square-warning",
     "huge": "MessageCircleWarning",
@@ -1513,9 +1513,9 @@
     "lucide": "database-search",
     "huge": "DatabaseSearch"
   },
-  "database-zap": {
+  "database-flash": {
     "fluent": "database_lightning",
-    "lucide": "database-zap",
+    "lucide": "database-flash",
     "huge": "DatabaseZap"
   },
   "debug-step-over": {
@@ -1624,8 +1624,8 @@
   },
   "document-dismiss": {
     "fluent": "document_dismiss",
-    "lucide": "file-x",
-    "phosphor": "file-x",
+    "lucide": "file-dismiss",
+    "phosphor": "file-dismiss",
     "huge": "FileX"
   },
   "document-remove": {
@@ -1765,9 +1765,9 @@
     "phosphor": "file-code",
     "huge": "FileCode"
   },
-  "file-cog": {
+  "file-settings": {
     "fluent": "document_settings",
-    "lucide": "file-cog",
+    "lucide": "file-settings",
     "huge": "FileCog",
     "sf": "doc.badge.gearshape"
   },
@@ -1856,15 +1856,15 @@
     "phosphor": "file-video",
     "huge": "FilePlay"
   },
-  "file-warning": {
+  "file-alert": {
     "fluent": "document_error",
     "lucide": "file-exclamation-point",
     "huge": "FileExclamationPoint"
   },
-  "file-x": {
+  "file-dismiss": {
     "fluent": "document_dismiss",
-    "lucide": "file-x",
-    "phosphor": "file-x",
+    "lucide": "file-dismiss",
+    "phosphor": "file-dismiss",
     "huge": "FileX"
   },
   "file-zip": {
@@ -2005,8 +2005,8 @@
     "lucide": "folder-code",
     "huge": "FolderCode"
   },
-  "folder-cog": {
-    "lucide": "folder-cog",
+  "folder-settings": {
+    "lucide": "folder-settings",
     "huge": "FolderCog",
     "sf": "folder.badge.gearshape"
   },
@@ -2155,8 +2155,8 @@
     "huge": "GitBranch",
     "sf": "arrow.triangle.branch"
   },
-  "git-branch-plus": {
-    "lucide": "git-branch-plus",
+  "git-branch-add": {
+    "lucide": "git-branch-add",
     "huge": "GitBranchPlus"
   },
   "git-commit": {
@@ -2238,7 +2238,7 @@
     "huge": "GridView",
     "sf": "square.grid.2x2"
   },
-  "grid-plus": {
+  "grid-add": {
     "lucide": "grid-2x2-plus",
     "huge": "Grid2x2Plus"
   },
@@ -2449,9 +2449,9 @@
     "huge": "ImageNotFound01",
     "sf": "photo.badge.exclamationmark"
   },
-  "image-plus": {
+  "image-add": {
     "fluent": "image_add",
-    "lucide": "image-plus",
+    "lucide": "image-add",
     "huge": "ImageAdd01",
     "sf": "photo.badge.plus"
   },
@@ -2688,8 +2688,8 @@
     "huge": "ListFilter",
     "sf": "line.3.horizontal.decrease"
   },
-  "list-minus": {
-    "lucide": "list-minus",
+  "list-remove": {
+    "lucide": "list-remove",
     "huge": "ListMinus",
     "sf": "text.badge.minus"
   },
@@ -2700,10 +2700,10 @@
     "huge": "LeftToRightListNumber",
     "sf": "list.number"
   },
-  "list-plus": {
+  "list-add": {
     "fluent": "text_bullet_list_add",
-    "lucide": "list-plus",
-    "phosphor": "list-plus",
+    "lucide": "list-add",
+    "phosphor": "list-add",
     "huge": "ListPlus",
     "sf": "text.badge.plus"
   },
@@ -2714,9 +2714,9 @@
     "huge": "ListTree",
     "sf": "list.bullet.indent"
   },
-  "list-x": {
+  "list-dismiss": {
     "fluent": "text_bullet_list_dismiss",
-    "lucide": "list-x",
+    "lucide": "list-dismiss",
     "huge": "ListX",
     "sf": "text.badge.xmark"
   },
@@ -2812,15 +2812,15 @@
     "huge": "MailOpen",
     "sf": "envelope.open"
   },
-  "mail-plus": {
+  "mail-add": {
     "fluent": "mail_add",
-    "lucide": "mail-plus",
+    "lucide": "mail-add",
     "huge": "MailAdd01",
     "sf": "envelope.badge.plus"
   },
-  "mail-warning": {
+  "mail-alert": {
     "fluent": "mail_warning",
-    "lucide": "mail-warning",
+    "lucide": "mail-alert",
     "huge": "MailWarning"
   },
   "map": {
@@ -2918,8 +2918,8 @@
     "huge": "MinusSign",
     "sf": "minus"
   },
-  "monitor-cog": {
-    "lucide": "monitor-cog",
+  "monitor-settings": {
+    "lucide": "monitor-settings",
     "huge": "ComputerSettings"
   },
   "monitor-off": {
@@ -3365,7 +3365,7 @@
     "lucide": "user-star",
     "huge": "UserStar01"
   },
-  "person-x": {
+  "person-dismiss": {
     "fluent": "person_delete",
     "lucide": "user-x",
     "huge": "UserX",
@@ -3827,8 +3827,8 @@
     "huge": "ServerStack01",
     "sf": "server.rack"
   },
-  "server-cog": {
-    "lucide": "server-cog",
+  "server-settings": {
+    "lucide": "server-settings",
     "huge": "ServerCog"
   },
   "settings": {
@@ -3883,9 +3883,9 @@
     "huge": "SecurityCheck",
     "sf": "checkmark.shield"
   },
-  "shield-cog": {
+  "shield-settings": {
     "fluent": "shield_settings",
-    "lucide": "shield-cog",
+    "lucide": "shield-settings",
     "huge": "ShieldCog"
   },
   "shield-lock": {
@@ -3900,10 +3900,10 @@
     "huge": "ShieldOff",
     "sf": "shield.slash"
   },
-  "shield-plus": {
+  "shield-add": {
     "fluent": "shield_add",
-    "lucide": "shield-plus",
-    "phosphor": "shield-plus",
+    "lucide": "shield-add",
+    "phosphor": "shield-add",
     "huge": "ShieldPlus"
   },
   "shield-user": {
@@ -3912,9 +3912,9 @@
     "huge": "ShieldUser",
     "sf": "person.2.shield"
   },
-  "shield-x": {
+  "shield-dismiss": {
     "fluent": "shield_dismiss",
-    "lucide": "shield-x",
+    "lucide": "shield-dismiss",
     "huge": "ShieldX",
     "sf": "xmark.shield"
   },
@@ -4018,7 +4018,7 @@
     "huge": "Smile",
     "sf": "face.smiling"
   },
-  "smile-plus": {
+  "smile-add": {
     "fluent": "emoji_add",
     "lucide": "face-slightly-smiling-plus",
     "huge": "SmilePlus"
@@ -4174,9 +4174,9 @@
     "lucide": "square-menu",
     "sf": "list.bullet.rectangle"
   },
-  "square-minus": {
+  "square-remove": {
     "fluent": "subtract_square",
-    "lucide": "square-minus",
+    "lucide": "square-remove",
     "phosphor": "minus-square",
     "huge": "SquareMinus",
     "sf": "minus.square"
@@ -4186,9 +4186,9 @@
     "huge": "SquareMousePointer",
     "sf": "cursorarrow.square"
   },
-  "square-plus": {
+  "square-add": {
     "fluent": "add_square",
-    "lucide": "square-plus",
+    "lucide": "square-add",
     "phosphor": "plus-square",
     "huge": "AddSquare",
     "sf": "plus.square"
@@ -4227,9 +4227,9 @@
     "phosphor": "textbox",
     "huge": "InputText"
   },
-  "square-x": {
+  "square-dismiss": {
     "fluent": "dismiss_square",
-    "lucide": "square-x",
+    "lucide": "square-dismiss",
     "phosphor": "x-square",
     "huge": "CancelSquare",
     "sf": "xmark.square"
@@ -4401,9 +4401,9 @@
     "huge": "Tag01",
     "sf": "tag"
   },
-  "tag-plus": {
+  "tag-add": {
     "fluent": "tag_add",
-    "lucide": "tag-plus"
+    "lucide": "tag-add"
   },
   "tags": {
     "fluent": "tag_multiple",
@@ -4873,9 +4873,9 @@
     "huge": "Wrench01",
     "sf": "wrench.adjustable"
   },
-  "zap-off": {
+  "flash-off": {
     "fluent": "flash_off",
-    "lucide": "zap-off",
+    "lucide": "flash-off",
     "phosphor": "lightning-slash",
     "huge": "FlashOff",
     "sf": "bolt.slash"

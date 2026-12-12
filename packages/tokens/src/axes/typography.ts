@@ -61,5 +61,5 @@ export const GEIST_TOKENS = {
    */
   "weight-heading": "var(--area-wght-600)",
   /** Line weight of Area-drawn icons, matched to this face's 14px regular stem (docs/specs/icons.md). */
-  "weight-icon": "1.125px",
+  "weight-icon": "1.0625px",
 };

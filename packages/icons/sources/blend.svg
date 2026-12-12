@@ -1,5 +1,6 @@
 <svg data-set="area-pilot" data-keyline="circle" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="6.25" cy="9.75" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="9.75" cy="6.25" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="fill" d="M5.557 5.557A4.25 4.25 0 0 0 10.443 10.443A4.25 4.25 0 0 0 5.557 5.557Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle data-filled="solid" cx="6.25" cy="9.75" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle data-filled="solid" cx="9.75" cy="6.25" r="4.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="inset" data-over="1" data-band="outer" d="M2 9.75A4.25 4.25 0 1 0 10.5 9.75A4.25 4.25 0 1 0 2 9.75Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="inset" data-over="0" data-band="outer" d="M5.5 6.25A4.25 4.25 0 1 0 14 6.25A4.25 4.25 0 1 0 5.5 6.25Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

@@ -8,11 +8,15 @@
 //   --only names --emit file.tsx  also write just those icons' components to file.tsx (a private
 //                     preview for parallel drawing; src/pilot-icons.tsx is untouched)
 //   --package   lint, then write only @area/icons' generated sources (packages/icons/src/generated)
+//   --filled-json file [--sizes 16,24]  lint, then write each icon's filled path only
+//   --model-json file  lint, then write the icons' models for filled-geometry.mjs only (a quick rerun of the derivation)
 // Construction rules: docs/specs/icons.md. Sources are stroked centre-line drawings on a
-// 16px grid; the generated component takes the stroke width as a prop.
+// 16px grid; the generated outline component takes the stroke width as a prop. The filled component is closed geometry
+// (filled-geometry.mjs; docs/research/icon-audit-2026-11-26/filled3/RULES.md): one path per master size.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { filledPath } from "./filled-geometry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), REPO = join(ROOT, "../..");
 const SRC = join(ROOT, "sources");
@@ -27,7 +31,8 @@ const GLYPHS_OUT = join(REPO, "packages/react/src/components/glyphs.ts");
 const PACKAGE_GLYPHS = { "add": ["add"], "arrow-up": ["arrow-up"], "check": ["check"], "check-inset": ["status-available", 1], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
 const LIVE = [1.5, 14.5];      // stroke centrelines stay inside this box (ink 0.94–15.06 at 1.125px)
 const LIVE_FILL = [1, 15];     // filled shapes (dots) stay inside this box
-const WEIGHT = 1.125;          // --area-weight-icon; keylines and gaps are judged at this weight
+const WEIGHT = 1.0625;         // --area-weight-icon at 16 and the default type 13 (owner, 2026-12-09: 1.0625 for now; 1.125 at type 14 before, 1.045 at 13)
+const LINT_WEIGHT = 1.125;     // keylines and gaps are still judged at the heavier line, so every drawing holds at both
 const SOURCE_STROKE = "1.25";  // sources are authored at the heaviest compared weight
 // Cursor's optical keylines at 16px, as ink boxes centred on 8,8 (docs/specs/icons.md).
 const KEYLINES = { square: [13, 13], circle: [14, 14], horizontal: [14, 11], vertical: [11, 14] };
@@ -42,7 +47,10 @@ const KEYLINES = { square: [13, 13], circle: [14, 14], horizontal: [14, 11], ver
 // standard (1.625–1.75 read the same). The overlap cut stays 1.125 everywhere.
 // Floor (owner, 2026-11-01): the detail step read as clumped lines at 16 and is retired; no gap is narrower than the
 // line. data-floor="kept" records an owner construction that keeps the old detail step until the owner rules on it.
-const GAPS = { tight: [1.125, 1.75], standard: [1.75, 2.0] };
+// Outline system of 2026-12-03: one floor, 2.5 between centre-lines (1.375 of ink at the shipped line), and no
+// forbidden band above it. "tight" (1.125 to 1.375) is the old floor, still accepted until every family has been
+// redrawn; the rollout's census counts what is left under 1.375.
+const GAPS = { tight: [1.125, 1.375], standard: [1.375, Infinity] };
 const DETAIL_GAP = [0.875, 1.125];
 const OPEN = 2.5;
 const CLOSE_GAP = 0.875;      // data-gap="close": 2 between centre-lines at 1.125, the one step under tight
@@ -51,7 +59,7 @@ const JOIN = 0.1;              // closer than this (centre-lines) counts as a jo
 // tight; every other enclosed pocket is standard or larger.
 // Detail (owner, 2026-09-28): any pocket as wide as the detail gap (0.875) passes, so small rings
 // (paw's toes, git's nodes) can stay outlined instead of becoming dots.
-const COUNTERS = { tight: [1.5, 1.75], standard: [1.75, Infinity] };
+const COUNTERS = { tight: [1.375, 1.75], standard: [1.75, Infinity] };   // 1.375: a counter 2.5 across between centre-lines
 const DETAIL_COUNTERS = { detail: [0.875, 1.25], small: [1.25, 1.5] };
 // Filled variant (docs/specs/icons.md, "Filled"): each shape declares its role. solid fills
 // the shape inside its outline edge; knockout cuts the stroke out of the solids at the icon
@@ -75,6 +83,11 @@ const DETAIL_COUNTERS = { detail: [0.875, 1.25], small: [1.25, 1.5] };
 //   filled variant every detail over a solid is negative space. Where it runs out through the
 //   silhouette's edge it leaves a notch; the part beyond the edge is not drawn.
 // Line glyphs (no solid shape) fill by weight: every stroke at FILLED_WEIGHT_RATIO.
+// A corner mark over a solid's edge (a lens, lock, plus, check, cog) keeps HEAD's treatment (filled4, 2026-12-02): its
+//   lines stay ink with a filled-only halo copy, a closed mark is a solid with data-halo, a lens's inside is a gap.
+//   data-bite (rounds 2–3's own-shape and bay cuts) is retired.
+const RETIRED_BITE = "data-bite is retired: a corner mark takes a halo (a line) or data-halo (a solid), as HEAD's person-search and person-lock (filled4/SUMMARY.md)";
+// Every role becomes geometry in filled-geometry.mjs (stroke expansion and boolean operations), written as one path.
 const FILLED_ROLES = ["inset", "solid", "knockout", "hole", "cut", "gap", "line", "fill", "stroke", "halo"];
 const SOLID_ROLES = ["solid", "fill"];
 const FILLED_WEIGHT_RATIO = 4 / 3;
@@ -86,8 +99,10 @@ const SIZE_CURVE = 0.45;             // line ∝ size^0.45: Cursor's 1.25px at 1
 // gaps grew); at size^0.74 the gaps open far less than the size^0.45 curve did: 48 → 2.25px (whole: 2.7), 96 → 3.75 (5.4).
 const SIZE_CURVE_MAX = 24;
 const SIZE_CURVE_LARGE = 0.74;
-const BOLD = WEIGHT * FILLED_WEIGHT_RATIO;
+const BOLD = LINT_WEIGHT * FILLED_WEIGHT_RATIO;
 const BOLD_GAP_MIN = 0.875;          // detail round (owner, 2026-09-28): the detail step survives the filled line (was 1.0, Cursor's floor)
+// The shared slash's filled gap (M0.909 -0.682L16.909 15.318, or the copy below the slash): filled-geometry.mjs draws it
+// as the slash shifted one line across it, so it stays flush with the slash at every size.
 const RASTER = 8;              // samples per px for the counter check
 const onGrid = (v, step) => Math.abs(v / step - Math.round(v / step)) < 1e-6;
 const ONLY = (i => i >= 0 ? new Set(process.argv[i + 1].split(",")) : null)(process.argv.indexOf("--only"));
@@ -188,7 +203,7 @@ const insideRings = (rings, x, y) => {
 };
 // How each drawn element puts down ink, for the raster checks: a stroke by distance to its
 // centre-line, a dot by radius, a filled path or rect by its inside (bold, stroke-weight).
-const inkShapes = elements => elements.map(el => el.stroked ? { pts: el.samples, pad: WEIGHT / 2 }
+const inkShapes = elements => elements.map(el => el.stroked ? { pts: el.samples, pad: LINT_WEIGHT / 2 }
   : el.tag === "circle" ? { pts: [[Number(el.attrs.cx), Number(el.attrs.cy)]], pad: Number(el.attrs.r) }
   : { pts: el.samples, pad: 0, rings: el.rings ?? [el.samples] });
 const inkDistance = ({ pts, pad, rings }, x, y) => {
@@ -207,7 +222,7 @@ const ACUTE = 45;   // (60 before the detail round, owner 2026-09-28) straight j
 // Filled line glyphs draw at BOLD, which grows each round cap by (BOLD − WEIGHT) / 2. Free
 // ends (touching nothing else) retract by that amount along their straight end segment, so
 // the visible length and every gap stay exactly as in the outline.
-const RETRACT = (BOLD - WEIGHT) / 2;
+const RETRACT = (BOLD - LINT_WEIGHT) / 2;
 function retractFreeEnds(d, others) {
   if (/[Zz]/.test(d)) return d;
   return d.match(/M[^M]*/g).map((sub, index, subs) => {
@@ -351,7 +366,8 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
       const { stroke, "stroke-width": _w, "stroke-linecap": cap, "stroke-linejoin": _j, "data-filled": filled, "data-clip": clip, ...rest } = a;
       // A fill keeps its samples (for the knockout check); gaps and counters skip filled-only shapes.
       // A gap with stroke="none" and fill="currentColor" is cut out whole (a hub, a hole's visible part).
-      elements.push({ tag, attrs: rest, stroked: stroke !== "none", butt: cap === "butt", clip: clip?.split(/\s+/).map(Number), samples: filled === "fill" ? parsePath(name, a.d).samples : [], filled, filledOnly: true });
+      if (a["data-bite"] !== undefined || a["data-bite-to"] !== undefined) fail(name, RETIRED_BITE);
+      elements.push({ tag, attrs: rest, stroked: stroke !== "none", butt: cap === "butt", clip: clip?.split(/\s+/).map(Number), samples: filled === "fill" ? parsePath(name, a.d).samples : [], rings: filled === "fill" ? parsePath(name, a.d).rings : undefined, filled, filledOnly: true });
       continue;
     }
     if (stroked) {
@@ -401,7 +417,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
         fail(name, `${stroked ? "centreline" : "fill"} at ${r2(px)},${r2(py)} leaves the ${lo}–${hi} drawing area`); break;
       }
     }
-    const pad = stroked ? WEIGHT / 2 : 0;
+    const pad = stroked ? LINT_WEIGHT / 2 : 0;
     for (const [px, py] of points) { ink[0] = Math.min(ink[0], px - pad); ink[1] = Math.min(ink[1], py - pad); ink[2] = Math.max(ink[2], px + pad); ink[3] = Math.max(ink[3], py + pad); }
     const { stroke, "stroke-width": _w, "stroke-linecap": _c, "stroke-linejoin": _j, "data-filled": filled, ...rest } = a;
     if (filled && !FILLED_ROLES.includes(filled)) fail(name, `data-filled must be one of ${FILLED_ROLES.join(", ")}`);
@@ -424,6 +440,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
       if (!parts.length || parts.includes(null)) fail(name, "a cut must be a path that starts and ends with straight segments");
       else cutD = parts.join("");
     }
+    if (a["data-bite"] !== undefined || a["data-bite-to"] !== undefined) fail(name, RETIRED_BITE);
     elements.push({ tag, attrs: rest, stroked, samples, rings, filled, cutD });
   }
   // A knockout that reaches a solid's edge runs out through it, square, as a cut does: its
@@ -459,8 +476,8 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
   // solid would vanish from the filled variant entirely.
   const solids = elements.filter(el => SOLID_ROLES.includes(el.filled));
   const insideSolid = ([x, y]) => solids.some(el => {
-    if (el.tag === "circle") return Math.hypot(x - Number(el.attrs.cx), y - Number(el.attrs.cy)) <= Number(el.attrs.r) + WEIGHT / 2 + 0.05;
-    if (el.samples.some(([px, py]) => Math.hypot(px - x, py - y) <= WEIGHT / 2 + 0.05)) return true;
+    if (el.tag === "circle") return Math.hypot(x - Number(el.attrs.cx), y - Number(el.attrs.cy)) <= Number(el.attrs.r) + LINT_WEIGHT / 2 + 0.05;
+    if (el.samples.some(([px, py]) => Math.hypot(px - x, py - y) <= LINT_WEIGHT / 2 + 0.05)) return true;
     let inside = false; const pts = el.samples;   // even-odd over the sampled outline
     for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
       const [xi, yi] = pts[i], [xj, yj] = pts[j];
@@ -470,13 +487,13 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
   });
   if (strict) for (const el of elements.filter(e => e.filled === "knockout"))
     if (!el.samples.some(insideSolid)) fail(name, "a knockout lies outside every solid; it would vanish when filled");
-  // Dots come in three sizes (docs/specs/icons.md, "Shared parts"): ⌀2 for a dot that is the
-  // icon or one of its marks, ⌀1.5 for a dot with a stem (the i, the !, the ?), and ⌀1.125, the line's
-  // own weight, for a detail set inside a shape (keys, windows, eyes; owner, 2026-11-01, cohesion pass).
+  // Dots come in three sizes (outline system, 2026-12-03; docs/research/icon-system-2026-12-03/SYSTEM.md): ⌀2 for a
+  // dot that is the icon or one of its marks, ⌀1.75 for a dot with a stem (the i, the !, the ?), and ⌀1.5 for a
+  // detail set inside a shape (keys, windows, eyes). The line-weight dot (⌀1.125, 2026-11-01) is retired.
   // data-dot="free" records an owner-approved exception (quote's marks, rocket's window).
   if (root["data-dot"] === "free") for (const el of elements) if (el.tag === "circle") el.freeDot = true;
   if (strict && root["data-dot"] !== "free") for (const el of elements.filter(e => e.tag === "circle" && !e.stroked))
-    if (!["1", "0.75", "0.5625"].includes(el.attrs.r)) fail(name, `a dot is r 1 (⌀2), r 0.75 (⌀1.5, with a stem) or r 0.5625 (⌀1.125, a detail), not r ${el.attrs.r}`);
+    if (!["1", "0.875", "0.75"].includes(el.attrs.r)) fail(name, `a dot is r 1 (⌀2, a mark), r 0.875 (⌀1.75, with a stem) or r 0.75 (⌀1.5, a detail), not r ${el.attrs.r}`);
   // Off states share one slash (M2 2L14 14). data-off="own" records an owner-chosen form
   // (eye-off is a closed eye, volume-off a speaker with a ×, as Fluent's mute).
   if (strict && name.endsWith("-off") && root["data-off"] !== "own" && !elements.some(el => /M2 2L14 14\b/.test(el.attrs.d ?? "")))
@@ -491,7 +508,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
   }
   // Gaps: separate shapes either join or sit on the gap scale (measured ink to ink).
   const gaps = [];
-  const pads = drawn.map(el => el.stroked ? WEIGHT / 2 : 0);
+  const pads = drawn.map(el => el.stroked ? LINT_WEIGHT / 2 : 0);
   // In a filled line glyph every stroke is drawn at BOLD; gaps must survive it. Beside solids,
   // strokes keep the icon weight (Fluent's filled paint bucket, align left, delete).
   const lineGlyph = !elements.some(el => SOLID_ROLES.includes(el.filled));
@@ -510,7 +527,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
     if (root["data-gap"] === "slash" && [drawn[p], drawn[q]].some(el => el.attrs?.d === "M2 2L14 14")) continue;
     // A detail dot (⌀1.125, the line's weight) keeps the place a ⌀1.5 dot had: its gaps are measured
     // from that ⌀1.5 placement, so shrinking the dot to the line moved no key, window or eye (owner, 2026-11-01).
-    const place = el => !el.stroked && el.tag === "circle" && el.attrs.r === "0.5625" ? 0.1875 : 0;
+    const place = () => 0;  // the ⌀1.125 detail dot is retired (2026-12-03): a detail dot is ⌀1.5 and measured as drawn
     const g = d - pads[p] - pads[q] - place(drawn[p]) - place(drawn[q]);
     if (g <= 0) continue;  // the inks overlap: a join, not a gap
     // Outline-only lines are not drawn in the filled variant, so they have no filled gap.
@@ -527,7 +544,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
     const aligned = root["data-gap"] === "aligned" && g > GAPS.standard[1] && g < OPEN;
     // The ⌀1.5 dot under a !, i or ? stem sits 0.94 below it (owner, 2026-10-03), the one gap under the line; an icon
     // marked data-floor="kept" keeps the retired detail step on an owner construction until the owner rules on it.
-    const stemDot = [drawn[p], drawn[q]].some(el => !el.stroked && el.tag === "circle" && el.attrs.r === "0.75");
+    const stemDot = [drawn[p], drawn[q]].some(el => !el.stroked && el.tag === "circle" && ["0.875", "0.75"].includes(el.attrs.r));   // 0.75: stem dots not yet redrawn (rollout round 2)
     const kept = root["data-floor"] === "kept" || stemDot;
     const step = Object.entries(GAPS).find(([, [lo, hi]]) => g >= lo - 1e-3 && g <= hi + 1e-6)?.[0] ?? (g >= OPEN ? "open" : close ? "close" : aligned ? "aligned" : kept && g >= DETAIL_GAP[0] - 1e-6 && g <= DETAIL_GAP[1] + 1e-6 ? "detail" : null);
     gaps.push(`${r2(g)}${step ? " " + step : ""}`);
@@ -568,6 +585,9 @@ const icons = load(SRC, { strict: true }).flatMap(icon => [icon, ...icon.rotatio
   if (![90, 180, 270].includes(rotate)) { fail(icon.name, `derivation ${spec} must be 90, 180, 270, flipx, flipy or transpose`); return null; }
   return { ...icon, name, rotate, derivedFrom: icon.name, keyline: rotate === 180 ? icon.keyline : SWAP[icon.keyline] ?? icon.keyline };
 }).filter(Boolean)]).sort((a, b) => a.name.localeCompare(b.name));
+// A turn of an alias is an alias of the same turn of its base's alias (move-vertical: arrow-up-down, not
+// arrow-left-right); with no such turn it is no alias.
+for (const icon of icons) if (icon.derivedFrom && icon.aliasOf) icon.aliasOf = icons.find(o => o.derivedFrom === icon.aliasOf && o.rotate === icon.rotate && o.flip === icon.flip)?.name;
 // Candidates under review (docs/specs/icons.md): linted with the same rules, findings shown
 // on the gallery's exploration sheet instead of failing the build.
 const EXPLORE_SRC = join(SRC, "explore");
@@ -668,20 +688,38 @@ if (process.argv.includes("--report") || ONLY) for (const icon of icons.filter(i
     (under > UNDER ? `  ⚠ ${under} under its keyline` : ""));
 }
 const EMIT = (i => i >= 0 ? process.argv[i + 1] : null)(process.argv.indexOf("--emit"));
+// --filled-json file [--sizes 16,24]: each icon's filled path at those sizes, for the filled audit's diffs and sheets;
+// writes nothing else.
+// --model-json file: the icons' models for filled-geometry.mjs (roles, cut and run-out paths, bold paths), for a quick
+// rerun of the filled derivation without the lint (docs/research/icon-audit-2026-11-26/filled3/engine/run.mjs).
+const MODEL_JSON = (i => i >= 0 ? process.argv[i + 1] : null)(process.argv.indexOf("--model-json"));
+if (MODEL_JSON) {
+  writeFileSync(MODEL_JSON, JSON.stringify(icons.map(({ name, rotate, flip, derivedFrom, elements }) => ({ name, rotate, flip, derivedFrom,
+    elements: elements.map(({ samples, rings, boldSamples, points, ...el }) => el) }))));
+  console.log(`wrote ${MODEL_JSON} (${icons.length} icons)`);
+  process.exit(0);
+}
+const FILLED_JSON = (i => i >= 0 ? process.argv[i + 1] : null)(process.argv.indexOf("--filled-json"));
+if (FILLED_JSON) {
+  const sizes = ((i => i >= 0 ? process.argv[i + 1] : "16")(process.argv.indexOf("--sizes"))).split(",").map(Number);
+  const out = {};
+  for (const icon of icons) out[icon.name] = Object.fromEntries(sizes.map(s => {
+    const w = WEIGHT * Math.pow(Math.min(s, 24) / 16, SIZE_CURVE - 1) * (s > 24 ? Math.pow(s / 24, SIZE_CURVE_LARGE - 1) : 1);
+    const done = filledPath(icon, { w, weight: WEIGHT, WEIGHT });
+    return [s, { d: done.d }];
+  }));
+  writeFileSync(FILLED_JSON, JSON.stringify(out));
+  console.log(`wrote ${FILLED_JSON} (${icons.length} icons at ${sizes.join(", ")})`);
+  process.exit(0);
+}
 if (process.argv.includes("--check") || (ONLY && !EMIT)) process.exit(0);
 
 const camel = s => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 const STROKE = `style={{ strokeWidth: sw(weight, size) }} strokeLinecap="round" strokeLinejoin="round"`;
-const STROKE_BOLD = `style={{ strokeWidth: sw(weight, size, ${FILLED_WEIGHT_RATIO.toFixed(4)}) }} strokeLinecap="round" strokeLinejoin="round"`;
-const STROKE_CUT = `style={{ strokeWidth: sw(weight, size) }} strokeLinecap="butt" strokeLinejoin="miter"`;
-// A halo cuts the solids back round a line in front of them by one icon weight each side
-// (Fluent's thunderstorm bolt): three weights wide, round, under the line drawn on top.
-const STROKE_HALO = `style={{ strokeWidth: haloWidth(weight, size) }} strokeLinecap="round" strokeLinejoin="round"`;
-const STROKE_HALO_EDGE = `style={{ strokeWidth: sw(weight, size, 2) }} strokeLinecap="round" strokeLinejoin="round"`;
 // Filled: every line, drawn as ink or as negative space (knockouts, cuts, gaps, halos), follows the
 // size curve, so the space in a filled icon is the outline's line at every size (owner, 2026-10-06).
 const jsx = (el, paint) => {
-  const { "data-shift": shift, "data-part": _part, "data-halo": _halo, "data-ends": _ends, ...attrs } = { ...el.attrs, ...paint?.attrs };
+  const { "data-shift": shift, "data-part": _part, "data-halo": _halo, "data-ends": _ends, "data-bite": _bite, "data-bite-to": _biteTo, ...attrs } = { ...el.attrs, ...paint?.attrs };
   const props = Object.entries(attrs).map(([k, v]) => `${camel(k)}="${v}"`);
   if (paint?.stroke ?? el.stroked) {
     let style = paint?.strokeStyle ?? STROKE;
@@ -729,74 +767,34 @@ const turn12 = (icon, lines) => {
   return transform ? [`<g transform="${transform}">`, ...lines.map(l => "  " + l), `</g>`] : lines;
 };
 const hasFilled = () => true;  // every icon has a filled variant: solids, or a heavier line
-const boldDot = el => ({ ...el, attrs: { ...el.attrs, r: String(Number(el.attrs.r) + (BOLD - WEIGHT) / 2) } });
-// Solids keep their stroke, so the filled silhouette has the outline's exact outer edge.
-const filledBody = icon => {
-  const outline = icon.elements.filter(el => !el.filledOnly);
-  const lineGlyph = !icon.elements.some(el => SOLID_ROLES.includes(el.filled));
-  // A line glyph fills by weight: every stroke at BOLD, dots grown by the same amount.
-  const bold = el => jsx(el, { strokeStyle: STROKE_BOLD, ...(el.boldD ? { attrs: { d: el.boldD } } : {}) });
-  if (lineGlyph) return [...outline.filter(el => el.filled !== "line"), ...icon.elements.filter(el => el.filled === "stroke")]
-    .map(el => el.stroked ? bold(el) : jsx(el.tag === "circle" ? boldDot(el) : el));
-  // Solids and the lines beside them follow the size curve, as the outline does, so the filled
-  // variant's edges and lines are the outline's weight at every size (owner, 2026-10-04: "why is the
-  // filled [drawn with] thicker strokes at the largest sizes"). Gaps follow the curve too (2026-10-06).
-  const solid = icon.elements.filter(el => SOLID_ROLES.includes(el.filled)).map(el => jsx(el, { attrs: { fill: "currentColor" }, stroke: el.stroked, strokeStyle: STROKE }));
-  // Halos part a line (`halo`) or a solid in front (`data-halo`: a clock or gear on a page, a
-  // notification dot, a front coin or figure) from the solids behind by one line weight, flush with
-  // the part's edge at every size (2026-10-06; it was the outline's fixed 2.25, 1.5× the line above
-  // 24px). In the mask: the black halos, then
-  // the data-halo solids restored in white (so a halo round a gear's teeth never cuts the gear),
-  // then every other cut (a solid's own knockouts still cut it).
-  const fronts = icon.elements.filter(el => SOLID_ROLES.includes(el.filled) && el.attrs["data-halo"] !== undefined);
-  // An unstroked front (a notification dot, a badge) has its edge on the path itself: its halo is
-  // two weights wide on that edge and it is restored without a stroke.
-  const frontCuts = [
-    ...fronts.map(el => jsx(el, { attrs: { fill: "none" }, stroke: true, color: "black", strokeStyle: el.stroked ? STROKE_HALO : STROKE_HALO_EDGE })),
-    ...icon.elements.filter(el => el.filled === "halo").map(el => jsx(el, { attrs: { fill: "none" }, stroke: true, color: "black", strokeStyle: STROKE_HALO })),
-    ...fronts.map(el => el.stroked ? jsx(el, { attrs: { fill: "white" }, stroke: true, color: "white", strokeStyle: STROKE }) : jsx(el, { attrs: { fill: "white" }, stroke: false })),
-  ];
-  const cuts = frontCuts.concat(icon.elements.filter(el => ["knockout", "inset", "hole", "cut", "gap"].includes(el.filled)).map(el =>
-    ["knockout", "inset"].includes(el.filled) ? jsx(el, { attrs: { fill: "none" }, stroke: true, color: "black" })
-    : el.filled === "hole" || (el.filled === "gap" && !el.stroked) ? jsx(el, { attrs: { fill: "black" }, stroke: false })
-    : jsx(el, { attrs: { fill: "none", ...(el.cutD ? { d: el.cutD } : {}) }, stroke: true, color: "black", strokeStyle: STROKE_CUT }))
-    .concat(icon.elements.filter(el => el.exitD).map(el => jsx({ tag: "path", attrs: { d: el.exitD } }, { attrs: { fill: "none" }, stroke: true, color: "black", strokeStyle: STROKE_CUT }))));
-  // Unmarked strokes beside solids stay strokes at the icon weight: the solids carry the
-  // emphasis, so the lines keep the outline's exact length and gaps (Fluent's filled cuts).
-  const plain = icon.elements.filter(el => !el.filled).map(el => jsx(el, { strokeStyle: STROKE }));
-  // A filled-only `stroke` in an icon with solids is ink drawn over the solids at the outline's
-  // curve weight: the part of an arrow outside a box or cloud, whose inside part is a knockout.
-  // stroke-linecap="butt" ends it flush on the solid's edge, where the knockout takes over.
-  // data-clip="x0 y0 x1 y1" keeps only the part inside that box (the tip of an arrow below a
-  // cloud's foot, cut flush along the silhouette).
-  const inkEls = icon.elements.filter(el => el.filled === "stroke");
-  const clips = inkEls.map((el, i) => el.clip ? `<clipPath id={id + "-c${i}"}><rect x="${el.clip[0]}" y="${el.clip[1]}" width="${el.clip[2] - el.clip[0]}" height="${el.clip[3] - el.clip[1]}" /></clipPath>` : null).filter(Boolean);
-  const inks = inkEls.map((el, i) => { const line = jsx(el, { strokeStyle: el.butt ? STROKE_CUT : STROKE }); return el.clip ? line.replace(" />", ` clipPath={\`url(#\${id}-c${i})\`} />`) : line; });
-  if (!cuts.length) return [...solid, ...plain, ...inks];
-  return [
-    ...clips,
-    `<mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">`,
-    `  <rect width="16" height="16" fill="white" />`,
-    ...cuts.map(c => "  " + c),
-    `</mask>`,
-    `<g mask={\`url(#\${id})\`}>`,
-    ...solid.map(c => "  " + c),
-    `</g>`,
-    ...plain,
-    ...inks,
-  ];
+// The filled variant is closed geometry (filled3/RULES.md, rule 1): filled-geometry.mjs derives it from the roles and
+// writes each master as ONE nonzero path, no mask, clip path, stroke or id. The line inside it (edges, gaps, knockouts)
+// is fixed by the geometry, so each icon carries one master per line width (MASTER_W) and draws the one nearest the
+// rendered line (filledPaths): with a numeric weight one path; with the token line (the Type size's
+// --area-weight-icon) the masters the five type sizes need, each shown by an opacity switch on --area-type-step.
+const MASTER_SIZES = [12, 16, 20, 24];
+const sizeFactorOf = size => size <= SIZE_CURVE_MAX ? Math.pow(size / 16, SIZE_CURVE - 1) : Math.pow(SIZE_CURVE_MAX / 16, SIZE_CURVE - 1) * Math.pow(size / SIZE_CURVE_MAX, SIZE_CURVE_LARGE - 1);
+// The filled masters by line width (drawing units): the four the raw SVGs are (Area's 1.125 line at 12, 16, 20, 24), then
+// five more so every line the Stroke weight can take, --area-weight-icon at each Type size (12 → 16: 0.964 → 1.286px)
+// times the size curve at 12, 16, 20, 24 or the icon slot, has a master within 3.3% (0.79 and 0.855: 20–24 px at type
+// 12–13; 1.055: the slot at types 13 and 15; 1.215: 16 px at type 15 and 12 px at 13; 1.40: 12 px at 15). Measured on
+// the raster in tests/icons.test.mjs.
+const MASTER_W = [...MASTER_SIZES.map(s => WEIGHT * sizeFactorOf(s)), 0.79, 0.995, 1.15, 1.325, 1.43];   // 2026-12-09, for the 1.0625-at-13 ladder (0.981 → 1.308): every needed line within 2.7% (0.79, 0.855, 1.055, 1.215, 1.40 before)
+// --area-weight-icon and the line factors per Type size (packages/tokens/src/axes/type-size.ts; a test checks them)
+const TYPE_WEIGHT = [12, 13, 14, 15, 16].map(base => Number((WEIGHT * base / 13).toFixed(4)));
+const TYPE_ICON_LINE = [1, 1, 1, 0.8846, 0.8846], TYPE_XS_CUT = [1, 1, 1, 1, 0];
+const masterCache = new Map();
+const filledMasters = icon => {
+  if (!masterCache.has(icon.name)) masterCache.set(icon.name, MASTER_W.map(w => {
+    const t = performance.now(), d = filledPath(icon, { w, weight: WEIGHT, WEIGHT }).d;
+    // a guard (craft w1 saw a stalled run): an icon's derivation takes milliseconds; one over 20 s names itself
+    if (performance.now() - t > 20000) console.error(`generate.mjs: ${icon.name}'s filled path at line ${w} took ${((performance.now() - t) / 1000).toFixed(1)} s`);
+    return d;
+  }));
+  return masterCache.get(icon.name);
 };
-// The shared slash's gap is the one cut that must stay flush with a line drawn over
-// the fill: it is emitted as the slash itself, shifted one line weight up and right at render
-// time (\`slashGap\`), so a thinner line at 32px opens no strip of fill beside the slash.
-// SLASH_GAP_BELOW is the same gap on the slash's lower-left side, for an icon whose upper-right
-// side would leave a strip thinner than a line (unpin: the pin's right neck and flare).
-const SLASH_GAP = "M0.909 -0.682L16.909 15.318", SLASH_GAP_BELOW = "M-0.682 0.909L15.318 16.909";
-const filledUniform = (icon, lines) => lines.map(line => [[SLASH_GAP, ""], [SLASH_GAP_BELOW, ", -1"]].reduce((l, [d, side]) => l.includes(`d="${d}"`)
-  ? l.replace(`d="${d}"`, `d="M-1 -1L17 17"`).replace("style={{ strokeWidth: sw(weight, size) }}", `{...slashGap(weight, size${side})}`)
-  : l, line));
 // The size curve, stroke helpers and mask ids every component shares (pilot-icons.tsx and @area/icons).
-const RUNTIME = `/** weight: line in CSS px at 16px (overrides --area-weight-icon). size: rendered size in px;
+const RUNTIME = `/** weight: line in CSS px at 16px (overrides --area-weight-icon, which falls back to ${WEIGHT}px without Area's CSS). size: rendered size in px;
  *  the line then follows the size curve instead of scaling with the drawing. title: the icon's
  *  accessible name, for an icon that means something on its own (an icon beside its own text stays
  *  decorative). mirrored: true flips the drawing, false keeps it; left out, an icon tied to reading
@@ -813,21 +811,21 @@ export const sw = (weight: number | undefined, size: number | undefined, ratio =
   const k = ratio * sizeFactor(size);
   if (weight !== undefined) return weight * k;
   // The token line at 12 is the xs icon slot's (16px at type 16): the 12px factor applies where the slot is 12.
-  if (size === 12) return \`calc(var(--area-weight-icon) * \${ratio.toFixed(4)} * (1 + \${(sizeFactor12 - 1).toFixed(4)} * var(--_glyph-cut, var(--area-type-icon-xs-cut, 1))))\`;
+  if (size === 12) return \`calc(var(--area-weight-icon, ${WEIGHT}px) * \${ratio.toFixed(4)} * (1 + \${(sizeFactor12 - 1).toFixed(4)} * var(--_glyph-cut, var(--area-type-icon-xs-cut, 1))))\`;
   // An icon at its default size fills its component's icon slot: the type axis's --area-type-icon-line puts the line on
   // the size curve where that slot is 20 (types 15 and 16), so a 16px drawing scaled to 20 doesn't scale its line too.
-  if (size === undefined) return \`calc(var(--area-weight-icon) * \${k === 1 ? "" : k.toFixed(4) + " * "}var(--area-type-icon-line, 1))\`;
-  return k === 1 ? "var(--area-weight-icon)" : \`calc(var(--area-weight-icon) * \${k.toFixed(4)})\`;
+  if (size === undefined) return \`calc(var(--area-weight-icon, ${WEIGHT}px) * \${k === 1 ? "" : k.toFixed(4) + " * "}var(--area-type-icon-line, 1))\`;
+  return k === 1 ? "var(--area-weight-icon, ${WEIGHT}px)" : \`calc(var(--area-weight-icon, ${WEIGHT}px) * \${k.toFixed(4)})\`;
 };
 const sizeFactor12 = sizeFactor(12);
 /** A 12px cut's line in its own units (one unit is a pixel at 12): the size curve's line at 12, ${CUT_LINE.toFixed(4)}× the
  *  16px line (docs/specs/icons.md, "12px cuts"). */
-export const sw12 = (weight: number | undefined) => weight !== undefined ? weight * ${CUT_LINE.toFixed(4)} : "calc(var(--area-weight-icon) * ${CUT_LINE.toFixed(4)})";
+export const sw12 = (weight: number | undefined) => weight !== undefined ? weight * ${CUT_LINE.toFixed(4)} : "calc(var(--area-weight-icon, ${WEIGHT}px) * ${CUT_LINE.toFixed(4)})";
 /** Which drawing an icon with a 12px cut shows at size 12 (token line): the cut where the xs icon slot is 12, from a
  *  component's --_glyph-cut or the type axis's --area-type-icon-xs-cut; without Area's styles, the cut. */
 export const cutOpacity = (cut: boolean) => cut ? "var(--_glyph-cut, var(--area-type-icon-xs-cut, 1))" : "calc(1 - var(--_glyph-cut, var(--area-type-icon-xs-cut, 1)))";
 /** A 10px cut's line in its own units (one unit is a pixel at 10): ${CUT_LINE10.toFixed(4)}× the 16px line ("10px cuts"). */
-export const sw10 = (weight: number | undefined) => weight !== undefined ? weight * ${CUT_LINE10.toFixed(4)} : "calc(var(--area-weight-icon) * ${CUT_LINE10.toFixed(4)})";
+export const sw10 = (weight: number | undefined) => weight !== undefined ? weight * ${CUT_LINE10.toFixed(4)} : "calc(var(--area-weight-icon, ${WEIGHT}px) * ${CUT_LINE10.toFixed(4)})";
 /** An icon with a 10px cut, at size 12 (token line): the 10px cut shows where a mark's slot is 10 (a component's
  *  --_glyph-cut10, 1 in Compact's 14px marks); the other drawings give way to it there. */
 export const cut10Opacity = (layer: 16 | 12 | 10, has12: boolean) => {
@@ -836,32 +834,33 @@ export const cut10Opacity = (layer: 16 | 12 | 10, has12: boolean) => {
   if (layer === 12) return \`calc(\${c12} * (1 - \${c10}))\`;
   return has12 ? \`calc((1 - \${c12}) * (1 - \${c10}))\` : \`calc(1 - \${c10})\`;
 };
-/** A halo's width: the line and one line of space on each side, so the cut round a part in front is
- *  the line's own weight at every size (owner, 2026-10-06: the overlap cut's fixed 2.25 grew to 1.5×
- *  the line above 24px). */
-export const haloWidth = (weight: number | undefined, size: number | undefined) => sw(weight, size, 3);
 /** data-shift: a line moved by (dx, dy) × (the 16px weight − the rendered weight). Returns the line's
- *  stroke props, as slashGap does: a numeric weight shifts by the SVG transform attribute in user
+ *  stroke props: a numeric weight shifts by the SVG transform attribute in user
  *  units, the token weight by a CSS transform computed from the token. */
 export const lineShift = (weight: number | undefined, size: number | undefined, dx: number, dy: number) => {
   const w = sw(weight, size), d = 1 - sizeFactor(size);
   if (!d) return { style: { strokeWidth: w } };
   if (weight !== undefined) return { style: { strokeWidth: w }, transform: \`translate(\${(weight * d * dx).toFixed(4)} \${(weight * d * dy).toFixed(4)})\` };
-  const t = (k: number) => \`calc(var(--area-weight-icon) * \${(d * k).toFixed(4)})\`;
+  const t = (k: number) => \`calc(var(--area-weight-icon, ${WEIGHT}px) * \${(d * k).toFixed(4)})\`;
   return { style: { strokeWidth: w, transform: \`translate(\${t(dx)}, \${t(dy)})\` } };
 };
-/** The slash's filled gap: the slash shifted one line weight across it (centre to centre).
- *  Returns the slash's stroke props. A numeric weight is drawing units like the path, so the
- *  shift is the SVG transform attribute in user units; the token weight is a CSS length, so
- *  its shift is a CSS transform computed from the token. */
-export const slashGap = (weight: number | undefined, size: number | undefined, side = 1) => {
-  const w = sw(weight, size);
-  if (typeof w === "number") {
-    const t = side * w * Math.SQRT1_2;
-    return { style: { strokeWidth: w }, transform: \`translate(\${t.toFixed(4)} \${(-t).toFixed(4)})\` };
-  }
-  const t = \`calc(\${w.startsWith("calc") ? w.slice(5, -1) : w} * \${(side * 0.7071).toFixed(4)})\`;
-  return { style: { strokeWidth: w, transform: \`translate(\${t}, calc(-1 * \${t}))\` } };
+/** The filled drawing: one closed path per line width (FILLED_W: Area's line at 12, 16, 20 and 24, then the lines the
+ *  Type size's --area-weight-icon reaches), the one nearest the drawn line shown. With a numeric weight the line is
+ *  known: one path. With the token line it depends on the type size the scope sets, which a component cannot read
+ *  without layout, so every master some type size needs is drawn and each is shown by an opacity switch on
+ *  --area-type-step (0–4, from @area/styles; 2, Area's 1.125px line, without it). */
+export const FILLED_W = ${JSON.stringify(MASTER_W.map(v => Number(v.toFixed(4))))} as const;
+const TYPE_WEIGHT = ${JSON.stringify(TYPE_WEIGHT)}, TYPE_ICON_LINE = ${JSON.stringify(TYPE_ICON_LINE)}, TYPE_XS_CUT = ${JSON.stringify(TYPE_XS_CUT)};
+const nearestW = (line: number) => { let at = 0; for (let i = 1; i < FILLED_W.length; i++) if (Math.abs(FILLED_W[i]! - line) < Math.abs(FILLED_W[at]! - line)) at = i; return at; };
+/** The line a filled icon draws at a type size step with the token weight (as sw() and the slot's --area-type-icon-line). */
+export const tokenLine = (step: number, size: number | undefined) => TYPE_WEIGHT[step]! * (size === undefined ? TYPE_ICON_LINE[step]! : size === 12 ? 1 + ${(sizeFactorOf(12) - 1).toFixed(4)} * TYPE_XS_CUT[step]! : sizeFactor(size));
+export const filledPaths = (d: readonly string[], weight: number | undefined, size: number | undefined): { d: string; style?: { opacity: string } }[] => {
+  if (weight !== undefined) return [{ d: d[nearestW(weight * sizeFactor(size))]! }];
+  const steps = new Map<number, number[]>();
+  for (let step = 0; step < TYPE_WEIGHT.length; step++) { const at = nearestW(tokenLine(step, size)); steps.set(at, [...(steps.get(at) ?? []), step]); }
+  if (steps.size === 1) return [{ d: d[[...steps.keys()][0]!]! }];
+  const shown = (step: number) => \`max(0, 1 - max(var(--area-type-step, 2) - \${step}, \${step} - var(--area-type-step, 2)))\`;
+  return [...steps].map(([at, list]) => ({ d: d[at]!, style: { opacity: \`calc(\${list.map(shown).join(" + ")})\` } }));
 };
 const base = { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none" } as const;
 /** The root svg's props. Decorative (aria-hidden) unless named by title, aria-label or aria-labelledby,
@@ -880,7 +879,6 @@ export const root = (size: number | undefined, { title, mirrored, style, ...prop
     ...props,
   };
 };
-const useMaskId = () => "area-icon-" + useId().replace(/[^A-Za-z0-9-]/g, "");
 
 `;
 // Icons tied to reading direction (sources/rtl.json): they mirror in right-to-left text.
@@ -930,28 +928,32 @@ const iconSource = (icon, name = component(icon)) => {
     </g>
   </svg>
 ) : `;
-  return `export const ${name}Icon = ({ weight, size, ...props }: PilotIconProps) => ${explicit10}${explicit12}${slot}(
+  // forwardRef, so a ref reaches the svg in React 18.3 as in 19; every drawing branch carries it.
+  return (`export const ${name}Icon = forwardRef<SVGSVGElement, PilotIconProps>(function ${name}Icon({ weight, size, ...props }, ref) {
+  return ${explicit10}${explicit12}${slot}(
   <svg {...root(size, props${RTL[icon.name] ? ", true" : ""})}>
     ${turn(icon, icon.elements.filter(el => !el.filledOnly).map(el => jsx(el))).join("\n    ")}
   </svg>
-);` + (hasFilled(icon) ? `
+);
+});` + (hasFilled(icon) ? `
 
-export const ${name}FilledIcon = ({ weight, size, ...props }: PilotIconProps) => {
-  ${filledBody(icon).some(line => line.includes("mask")) ? "const id = useMaskId();\n  " : ""}return (
+export const ${name}FilledIcon = forwardRef<SVGSVGElement, PilotIconProps>(function ${name}FilledIcon({ weight, size, ...props }, ref) {
+  const D = ${JSON.stringify(filledMasters(icon))};
+  return (
     <svg {...root(size, props${RTL[icon.name] ? ", true" : ""})}>
-      ${turn(icon, filledUniform(icon, filledBody(icon))).join("\n      ")}
+      {filledPaths(D, weight, size).map((p, i) => <path key={i} d={p.d} fill="currentColor" style={p.style} />)}
     </svg>
   );
-};` : "");
+});` : "")).replace(/<svg \{\.\.\.root\(([^}]*)\)\}>/g, "<svg {...root($1)} ref={ref}>");
 };
 const tsx = `/**
  * Area icon pilot, generated from packages/icons/sources by
  * packages/icons/scripts/generate.mjs. Do not edit by hand. Construction: docs/specs/icons.md.
  * Each icon is a stroked 16px drawing. The line weight follows --area-weight-icon (1.125px for
  * Geist); pass \`weight\` in CSS pixels to override it, as the gallery comparison does.
- * Filled variants are derived from each shape's data-filled role; cut-outs use a mask.
+ * Filled variants are derived from each shape's data-filled role as one closed path (filled-geometry.mjs).
  */
-import { useId, type SVGProps } from "react";
+import { forwardRef, type SVGProps } from "react";
 
 ${RUNTIME}${icons.map(icon => iconSource(icon)).join("\n\n")}
 
@@ -968,7 +970,10 @@ if (EMIT) { writeFileSync(EMIT, tsx); process.exit(0); }
 // Pilot prefix, an index of the approved icons and one of those still in review, and the metadata. The output is
 // gitignored and rebuilt by the package's build; --package writes only it (after the lint).
 const PKG = join(ROOT, "src/generated");
-const BATCHES = JSON.parse(readFileSync(join(SRC, "batches.json"), "utf8")).batches;
+const BATCHES_JSON = JSON.parse(readFileSync(join(SRC, "batches.json"), "utf8")), BATCHES = BATCHES_JSON.batches;
+// An approved icon back in review only because it was redrawn (batches.json `redraws`) keeps its place in the main
+// entry while the redraw is reviewed; only drawings the owner has never approved are in /review (docs/specs/icons.md).
+const REDRAWS = new Set(BATCHES_JSON.redraws ?? []);
 const statusIn = Object.fromEntries(BATCHES.flatMap(b => Object.entries(b.icons).map(([name, status]) => [name, { status, batch: b.id }])));
 const byName = new Map(icons.map(i => [i.name, i]));
 // A turn or mirror follows its base drawing, an alias the icon it copies (batches.json's note).
@@ -977,6 +982,10 @@ const reviewOf = icon => statusIn[icon.name] ?? (icon.derivedFrom ? reviewOf(byN
 const placed = [...readFileSync(join(ROOT, "src/categories.ts"), "utf8").matchAll(/\{ slug: "([^"]+)", name: "[^"]+", icons: \[([^\]]*)\]/g)]
   .flatMap(([, slug, list]) => [...list.matchAll(/"([^"]+)"/g)].map(m => [m[1], slug]));
 const categoryOf = Object.fromEntries(placed);
+{
+  const unknown = [...REDRAWS].filter(name => !statusIn[name]);
+  if (unknown.length) { console.error(`batches.json redraws names icons with no batch status: ${unknown.join(", ")}.`); process.exit(1); }
+}
 {
   const names = placed.map(([name]) => name), missing = icons.filter(icon => !(icon.name in categoryOf)).map(icon => icon.name);
   const unknown = names.filter(name => !byName.has(name)), twice = names.filter((name, index) => names.indexOf(name) !== index);
@@ -1005,25 +1014,25 @@ const iconMeta = icons.map(icon => {
   const { keywords = [], names } = KEYWORDS[icon.name] ?? {};
   return { name: icon.name, component: pkgName(icon) + "Icon", filledComponent: pkgName(icon) + "FilledIcon", category: categoryOf[icon.name] ?? null,
     keyline: icon.keyline, fill: icon.elements.some(el => SOLID_ROLES.includes(el.filled)) ? "solid" : "weight", status, batch,
+    ...(status !== "approved" && REDRAWS.has(icon.derivedFrom ?? icon.aliasOf ?? icon.name) ? { redrawn: true } : {}),
     ...(icon.derivedFrom ? { derivedFrom: icon.derivedFrom, turn: icon.rotate ? `rotate(${icon.rotate})` : icon.flip } : {}), ...(icon.aliasOf ? { aliasOf: icon.aliasOf } : {}),
     ...(RTL[icon.name] ? { rtl: "mirror" } : {}), ...(cutOf(icon) || cut10Of(icon) ? { cuts: [...(cut10Of(icon) ? [10] : []), ...(cutOf(icon) ? [12] : [])] } : {}), ...sourceOf(icon), keywords, ...(names ? { names } : {}) };
 });
 const GEN = "/** Generated by packages/icons/scripts/generate.mjs from packages/icons/sources. Do not edit by hand. */\n";
 rmSync(PKG, { recursive: true, force: true }); mkdirSync(join(PKG, "icons"), { recursive: true });
-writeFileSync(join(PKG, "runtime.ts"), GEN + `import { useId, type SVGProps } from "react";\n\n` + RUNTIME.replaceAll("PilotIconProps", "IconProps")
-  .replace("const useMaskId = ", "export const useMaskId = "));
+writeFileSync(join(PKG, "runtime.ts"), GEN + `import type { SVGProps } from "react";\n\n` + RUNTIME.replaceAll("PilotIconProps", "IconProps"));
 for (const icon of icons) {
   const code = iconSource(icon, pkgName(icon)).replaceAll("PilotIconProps", "IconProps");
-  const used = ["sw", "sw12", "sw10", "cutOpacity", "cut10Opacity", "haloWidth", "lineShift", "slashGap", "useMaskId"].filter(f => new RegExp(`\\b${f}\\(`).test(code));
-  writeFileSync(join(PKG, "icons", icon.name + ".tsx"), GEN + `import { root, ${[...used, "type IconProps"].join(", ")} } from "../runtime.ts";\n\n` + (icon.label !== icon.name ? `/** ${icon.label}. */\n` + code.replace("\n\nexport const", `\n\n/** ${icon.label}, filled. */\nexport const`) : code) + "\n");
+  const used = ["sw", "sw12", "sw10", "cutOpacity", "cut10Opacity", "lineShift", "filledPaths"].filter(f => new RegExp(`\\b${f}\\(`).test(code));
+  writeFileSync(join(PKG, "icons", icon.name + ".tsx"), GEN + `import { forwardRef } from "react";\nimport { root, ${[...used, "type IconProps"].join(", ")} } from "../runtime.ts";\n\n` + (icon.label !== icon.name ? `/** ${icon.label}. */\n` + code.replace("\n\nexport const", `\n\n/** ${icon.label}, filled. */\nexport const`) : code) + "\n");
 }
 // An entry with no icons (review, once every icon is approved) stays a module: `export {}`.
 for (const [file, status] of [["approved.ts", "approved"], ["review.ts", "review"]])
-  writeFileSync(join(PKG, file), GEN + (iconMeta.filter(m => (m.status === "approved") === (status === "approved"))
+  writeFileSync(join(PKG, file), GEN + (iconMeta.filter(m => (m.status === "approved" || !!m.redrawn) === (status === "approved"))
     .map(m => `export { ${m.component}, ${m.filledComponent} } from "./icons/${m.name}.tsx";`).join("\n") || "export {};") + "\n");
 writeFileSync(join(PKG, "meta.ts"), GEN + `import type { IconBatch, IconMeta } from "../meta-types.ts";\n\nexport const icons: readonly IconMeta[] = ${JSON.stringify(iconMeta, null, 1)};\n\n`
   + `export const batches: readonly IconBatch[] = ${JSON.stringify(BATCHES.map(({ id, title }) => ({ id, title })), null, 1)};\n`);
-console.log(`wrote packages/icons/src/generated (${icons.length} icons, ${iconMeta.filter(m => m.status === "approved").length} approved)`);
+console.log(`wrote packages/icons/src/generated (${icons.length} icons, ${iconMeta.filter(m => m.status === "approved").length} approved, ${iconMeta.filter(m => m.redrawn).length} redrawn in review, main entry ${iconMeta.filter(m => m.status === "approved" || m.redrawn).length})`);
 if (process.argv.includes("--package")) process.exit(0);
 writeFileSync(OUT, tsx);
 console.log(`wrote ${OUT.replace(REPO + "/", "")}`);

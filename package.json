@@ -42,6 +42,7 @@
     "icons:geometry": "node packages/icons/scripts/geometry.mjs",
     "icons:refs": "node packages/icons/scripts/refs.mjs",
     "icons:keywords": "node packages/icons/scripts/keywords.mjs",
+    "icons:audit": "node packages/icons/scripts/audit/audit.mjs",
     "lint:icons": "node packages/icons/scripts/generate.mjs --check",
     "test:icons": "npm test -w @area/icons",
     "test:desktop": "node --test apps/desktop/tests/*.test.ts",

@@ -4,7 +4,7 @@
  * line weight in the row's ink, its one changing property exaggerated so each step shows (owner, 2026-10-23).
  * ------------------------------------------------------------------------- */
 .studio-mark { display: block; box-sizing: border-box; flex: none }
-svg.studio-mark { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: var(--area-weight-icon, 1.125px); vector-effect: non-scaling-stroke; overflow: visible }
+svg.studio-mark { inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-width: var(--area-weight-icon, 1.0625px); vector-effect: non-scaling-stroke; overflow: visible }
 svg.studio-mark * { vector-effect: non-scaling-stroke }
 /* Glyphs keep to the icons' keylines (icon-construction: square 13, horizontal 14 × 11); a Color swatch takes the square
    keyline from its slot (color.css). */
@@ -17,7 +17,7 @@ svg.studio-mark * { vector-effect: non-scaling-stroke }
 .studio-mark--host { display: grid; place-items: center; inline-size: 100%; block-size: 100%; --_host-ring: var(--area-token-swatch-ring) }
 .studio-mark--host > .studio-mark__swatch { outline-color: var(--_host-ring) }
 .studio-mark--curve { inline-size: 100%; block-size: 100%; overflow: visible; }
-.studio-mark--curve path { fill: none; stroke: currentColor; stroke-width: var(--area-weight-icon, 1.125px); stroke-linecap: round; }
+.studio-mark--curve path { fill: none; stroke: currentColor; stroke-width: var(--area-weight-icon, 1.0625px); stroke-linecap: round; }
 
 /* Inspector rows (src/inspector-rows.tsx). A row that changes nothing under the other settings is dimmed, still usable
    (owner, 2026-10-24: "some of the axises i cant tell what im even updating"): its name and control, while the reason's

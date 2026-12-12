@@ -69,9 +69,9 @@
   .area-spinner__arc {
     fill: none;
     /* spec: the spinning ring's line, 2 on the 16 grid (1/8) at type 13, following the icon weight as the masks' ladder
-       does: the weight over type 13's 1.045 (2 / 1.045 = 1.913876), times the slot's line ratio where the ring fills
+       does: the weight over type 13's 1.0625 (2 / 1.0625 = 1.882353; 1.045 and 1.913876 at the 1.125 line, before 2026-12-09), times the slot's line ratio where the ring fills
        the icon slot (--_spinner-line; 1 at sm and lg). */
-    stroke-width: calc(var(--area-weight-icon) * 1.913876 * var(--_spinner-line, var(--area-type-icon-line, 1)));
+    stroke-width: calc(var(--area-weight-icon) * 1.882353 * var(--_spinner-line, var(--area-type-icon-line, 1)));
   }
   .area-spinner__track { stroke: color-mix(in srgb, var(--_indicator) 25%, transparent); /* spec: the spinning ring's track */ }
   .area-spinner__arc {
@@ -103,24 +103,24 @@
      and, in the icon slot, its line ratio (0.8846 at 15 and 16). packages/react/tests/icon-weight.test.mjs checks it. */
   @container style(--area-type-base: 12) {
     .area-spinner {
-      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='1.845'/%3E%3C/svg%3E");
-      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='1.845' stroke-linecap='round'/%3E%3C/svg%3E");
+      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='1.846'/%3E%3C/svg%3E");
+      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='1.846' stroke-linecap='round'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 14) {
     .area-spinner {
-      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.153'/%3E%3C/svg%3E");
-      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.153' stroke-linecap='round'/%3E%3C/svg%3E");
+      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.154'/%3E%3C/svg%3E");
+      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.154' stroke-linecap='round'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 15) {
     .area-spinner {
-      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.04'/%3E%3C/svg%3E");
-      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.04' stroke-linecap='round'/%3E%3C/svg%3E");
+      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.041'/%3E%3C/svg%3E");
+      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.041' stroke-linecap='round'/%3E%3C/svg%3E");
     }
     .area-spinner--sm, .area-spinner--lg {
-      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.306'/%3E%3C/svg%3E");
-      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.306' stroke-linecap='round'/%3E%3C/svg%3E");
+      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.308'/%3E%3C/svg%3E");
+      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.308' stroke-linecap='round'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 16) {
@@ -129,8 +129,8 @@
       --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.177' stroke-linecap='round'/%3E%3C/svg%3E");
     }
     .area-spinner--sm, .area-spinner--lg {
-      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.461'/%3E%3C/svg%3E");
-      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.461' stroke-linecap='round'/%3E%3C/svg%3E");
+      --_ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='none' stroke='black' stroke-width='2.462'/%3E%3C/svg%3E");
+      --_arc: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a7 7 0 0 1 7 7' fill='none' stroke='black' stroke-width='2.462' stroke-linecap='round'/%3E%3C/svg%3E");
     }
   }
 

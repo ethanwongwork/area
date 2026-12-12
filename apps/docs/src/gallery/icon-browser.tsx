@@ -17,23 +17,29 @@ import {
 } from "../pilot-icons.tsx";
 import { ICON_CATEGORIES } from "../../../../packages/icons/src/categories.ts";
 
-type Entry = (typeof PILOT_ICONS)[number];
+/* A wide entry type: the generated list is too long for TypeScript to infer unions over it. */
+type PilotEntry = {
+  readonly name: string; readonly keyline: string; readonly derivedFrom: string | undefined;
+  readonly Icon: (typeof PILOT_ICONS)[0]["Icon"]; readonly Filled: (typeof PILOT_ICONS)[0]["Filled"]; readonly fill: "solid" | "weight";
+};
+const ICONS: readonly PilotEntry[] = PILOT_ICONS;
+type Entry = PilotEntry;
 type Mode = "outline" | "filled";
 
 export const ICON_BROWSER_ID = "icon-browser";
 /** Every icon's name, for the build's check that each has a category. */
-export const ICON_NAMES = PILOT_ICONS.map(icon => icon.name);
+export const ICON_NAMES = ICONS.map(icon => icon.name);
 /** The nav's sections: one per category, with its count. */
 export const ICON_SECTIONS = ICON_CATEGORIES.map(category => ({ slug: category.slug, name: category.name, count: category.icons.length }));
 
-const BY_NAME = new Map<string, Entry>(PILOT_ICONS.map(icon => [icon.name, icon]));
+const BY_NAME = new Map<string, Entry>(ICONS.map(icon => [icon.name, icon]));
 const CATEGORY_OF = new Map(ICON_CATEGORIES.flatMap(category => category.icons.map(name => [name, category.name] as const)));
 const STATUS = new Map<string, { status: string; batch: string }>(
   PILOT_BATCHES.flatMap(batch => Object.entries(batch.icons).map(([name, status]) => [name, { status, batch: batch.title }] as const)),
 );
 const statusOf = (icon: Entry) => STATUS.get(icon.derivedFrom ?? icon.name);
 const VARIANTS = new Map<string, Entry[]>();
-for (const icon of PILOT_ICONS) if (icon.derivedFrom) VARIANTS.set(icon.derivedFrom, [...(VARIANTS.get(icon.derivedFrom) ?? []), icon]);
+for (const icon of ICONS) if (icon.derivedFrom) VARIANTS.set(icon.derivedFrom, [...(VARIANTS.get(icon.derivedFrom) ?? []), icon]);
 
 const titleCase = (name: string) => name.split("-").map(word => word[0]!.toUpperCase() + word.slice(1)).join(" ");
 const pascal = (name: string) => name.replace(/(^|-)([a-z0-9])/g, (_, __, c: string) => c.toUpperCase());
@@ -307,7 +313,7 @@ export function IconBrowser() {
             <NumberField size="sm" fullWidth aria-label="Icon size in pixels" min={SIZE.min} max={SIZE.max} step={1} unit="px" grouping={false}
               value={preferences.size} onValueChange={value => value !== null && update({ size: Math.round(value) })} />
           </div>
-          <span className="icon-browser__count" aria-live="polite">{shown === PILOT_ICONS.length ? `${shown} icons` : `${shown} / ${PILOT_ICONS.length}`}</span>
+          <span className="icon-browser__count" aria-live="polite">{shown === ICONS.length ? `${shown} icons` : `${shown} / ${ICONS.length}`}</span>
         </div>
         <div className="icon-browser__scroll" data-gallery-scroll onKeyDown={moveFocus}>
           {sections.map(section => (

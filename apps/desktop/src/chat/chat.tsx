@@ -33,7 +33,7 @@
  */
 import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type RefObject, type SetStateAction } from "react";
 import { Accordion, AccordionItem, Approval, Attachment, Button, Chip, CodeBlock, Composer, ComposerMenu, CopyButton, Diff, EditSummary, EditSummaryChange, EditSummaryFile, EmptyState, Menu, MenuItem, MenuLabel, MenuSeparator, Message, MessageActions, ModelPicker, Plan, PromptSuggestions, Queue, Reasoning, ScrollToLatest, Step, StepGroup, Timestamp, Tooltip, TurnNotice, formatTimestamp, TIMESTAMP_GAP, type ComposerMenuGroup, type ComposerMenuItem, type DiffHunk } from "@area/react";
-import { AddIcon, ChatAddIcon, ChatIcon, ChatQuestionIcon, CommandIcon, ComponentIcon, DocumentIcon, HistoryIcon, ImagePlusIcon, LayersIcon, LightbulbIcon, PaletteIcon, PencilIcon, RotateIcon, TextQuoteIcon } from "@area/icons";
+import { AddIcon, ChatAddIcon, ChatIcon, ChatQuestionIcon, CommandIcon, ComponentIcon, DocumentIcon, HistoryIcon, ImageAddIcon, LayersIcon, LightbulbIcon, PaletteIcon, PencilIcon, RotateIcon, TextQuoteIcon } from "@area/icons";
 import { RECORDINGS, ASK, LOG_CHANGES, SHOW_OPTIONS, type LoggedChange } from "./recording.ts";
 import { useChatSession, type Attached, type ChatSession, type HelpMode, type OutgoingImage, type Part, type SendExtra, type Turn } from "./session.ts";
 import { AskedQuestion, OptionSet, QuestionCard, ReplyText } from "./chat-parts.tsx";
@@ -800,7 +800,7 @@ export function ChatComposer({ scroller }: { scroller: RefObject<HTMLElement | n
         </MenuItem>
       ))}
       <MenuSeparator />
-      <MenuItem icon={<ImagePlusIcon />} onClick={() => picker.current?.click()}>Add a picture</MenuItem>
+      <MenuItem icon={<ImageAddIcon />} onClick={() => picker.current?.click()}>Add a picture</MenuItem>
       <MenuItem icon={<ComponentIcon />} onClick={() => { setDraft(current => `${current}${current && !/\s$/.test(current) ? " " : ""}@`); composer.current?.focus(); }}>Mention a design thing</MenuItem>
     </Menu>
   );

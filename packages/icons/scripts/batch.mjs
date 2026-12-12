@@ -62,6 +62,9 @@ const before = all.batches.find(b => b.id === batch.id)?.icons ?? {};
 const entry = { id: batch.id, title: batch.title, note: batch.note, icons: Object.fromEntries(batch.icons.map(i => [i.name, review.has(i.name) ? "review" : before[i.name] ?? "review"])) };
 const at = all.batches.findIndex(b => b.id === batch.id);
 if (at >= 0) all.batches[at] = entry; else all.batches.push(entry);
+// An approved icon sent back for a redraw stays in the package's main entry while it is reviewed (`redraws`).
+const redrawn = [...review].filter(name => before[name] === "approved");
+if (redrawn.length) all.redraws = [...new Set([...(all.redraws ?? []), ...redrawn])];
 writeFileSync(batchesPath, JSON.stringify(all, null, 2) + "\n");
 
 // The spec: one section per batch, replaced in place when re-recorded.

@@ -261,6 +261,7 @@ npm run icons:sheet -- compare out.png batch-43       # Area beside Fluent, outl
 npm run icons:pilot                                   # full lint (a few minutes) and generate
 npm run icons:refs -- fetch                           # Lucide, Phosphor, Hugeicons metadata into .cache
 npm run icons:keywords                                # rebuild sources/keywords.json (after a generate)
+npm run icons:audit -- --only a,b                     # the mathematical audit (process: docs/research/icon-audit-2026-11-26/PROCESS.md)
 ```
 
 The old Fluent map (`apps/docs/scripts/gen-icons.mjs` and its outputs) still feeds the

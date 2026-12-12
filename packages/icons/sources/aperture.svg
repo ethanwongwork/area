@@ -1,0 +1,11 @@
+<svg data-set="area-pilot" data-keyline="circle" data-angles="radial" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle data-filled="solid" cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="knockout" d="M10.887 8L7.438 13.974M9.443 10.5L2.546 10.5M6.557 10.5L3.108 4.526M5.113 8L8.562 2.026M6.557 5.5L13.454 5.5M9.443 5.5L12.892 11.474" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="gap" d="M10.887 8L9.443 10.5L6.557 10.5L5.113 8L6.557 5.5L9.443 5.5Z" fill="currentColor" stroke="none"/>
+<path data-filled="gap" d="M7.488 13.887L6.688 15.273" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M2.646 10.5L1.046 10.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M3.158 4.613L2.358 3.227" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M8.512 2.113L9.312 0.727" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M13.354 5.5L14.954 5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M12.842 11.387L13.642 12.773" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+</svg>

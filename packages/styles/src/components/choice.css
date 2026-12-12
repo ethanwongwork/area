@@ -799,10 +799,10 @@
      ratio (1.85 to 2.46) rounds to 2 at each step. packages/react/tests/icon-weight.test.mjs checks the ladder. */
   @container style(--area-type-base: 12) {
     .area-checkbox, .area-checkbox--md {
-      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.384' stroke-linecap='round' stroke-linejoin='round' d='M5 8.5l2 2 4-5'/%3E%3C/svg%3E");
+      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.385' stroke-linecap='round' stroke-linejoin='round' d='M5 8.5l2 2 4-5'/%3E%3C/svg%3E");
     }
     .area-checkbox--lg {
-      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.384' stroke-linecap='round' stroke-linejoin='round' d='M6.5 10.5l2.5 2.5 4.5-6'/%3E%3C/svg%3E");
+      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.385' stroke-linecap='round' stroke-linejoin='round' d='M6.5 10.5l2.5 2.5 4.5-6'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 14) {
@@ -815,10 +815,10 @@
   }
   @container style(--area-type-base: 15) {
     .area-checkbox, .area-checkbox--md {
-      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.73' stroke-linecap='round' stroke-linejoin='round' d='M5 8.5l2 2 4-5'/%3E%3C/svg%3E");
+      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.731' stroke-linecap='round' stroke-linejoin='round' d='M5 8.5l2 2 4-5'/%3E%3C/svg%3E");
     }
     .area-checkbox--lg {
-      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.73' stroke-linecap='round' stroke-linejoin='round' d='M6.5 10.5l2.5 2.5 4.5-6'/%3E%3C/svg%3E");
+      --_check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.731' stroke-linecap='round' stroke-linejoin='round' d='M6.5 10.5l2.5 2.5 4.5-6'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 16) {

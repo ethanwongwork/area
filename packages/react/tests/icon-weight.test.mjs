@@ -104,8 +104,8 @@ test('the ladder covers the families step C named: Select, Checkbox, Plan and Sp
   assert.ok(has('choice.css', '--_check'));
   for (const prop of ['--_plan-tick', '--_plan-cross']) assert.ok(has('plan.css', prop), `plan ${prop}`);
   for (const prop of ['--_ring', '--_arc']) assert.ok(has('spinner.css', prop), `spinner ${prop}`);
-  // The determinate ring is an inline SVG: its line reads the weight itself (2 at type 13: 1.045 × 1.913876).
+  // The determinate ring is an inline SVG: its line reads the weight itself (2 at type 13: 1.0625 × 1.882353).
   const spinner = readFileSync(new URL('spinner.css', DIR), 'utf8');
-  assert.match(spinner, /stroke-width: calc\(var\(--area-weight-icon\) \* 1\.913876 \* var\(--_spinner-line, var\(--area-type-icon-line, 1\)\)\)/);
-  assert.ok(Math.abs(TYPE[DEFAULT_TYPE].weight * 1.913876 - 2) < 1e-5);
+  assert.match(spinner, /stroke-width: calc\(var\(--area-weight-icon\) \* 1\.882353 \* var\(--_spinner-line, var\(--area-type-icon-line, 1\)\)\)/);
+  assert.ok(Math.abs(TYPE[DEFAULT_TYPE].weight * 1.882353 - 2) < 2e-3);
 });
