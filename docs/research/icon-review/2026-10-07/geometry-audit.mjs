@@ -1,5 +1,5 @@
 // Three checks the lint missed until 2026-10-07 (reviewers' findings in this pass):
-//   kinks    a join between two pieces of one path that bends by 0.5–25° (a curve meeting a line or
+//   kinks    a join between two pieces of one path that bends by 2–25° (a curve meeting a line or
 //            another curve almost, but not exactly, tangent: strikethrough's 7.3°, superscript's 8.4°);
 //   subgaps  gaps between subpaths of one stroked path (the lint measured gaps only between
 //            elements: option's bar, party-popper's touching confetti);
@@ -8,7 +8,9 @@
 //   node docs/research/icon-review/2026-10-07/geometry-audit.mjs [name,name…]
 import { readdirSync, readFileSync } from "node:fs";
 const DIR = "packages/icons/sources", W = 1.125, JOIN = 0.1;
-const GAPS = [[0.875, 1.125], [1.125, 1.75], [1.75, 2.0]], OPEN = 2.5;
+// The gap scale in ink (construction-system Negative space): tight 1.125–1.75, standard 1.75–2, open 2.5 or more. The
+// 0.875–1.125 detail step was retired by the owner on 2026-11-01 (no gap narrower than the line).
+const GAPS = [[1.125, 1.75], [1.75, 2.0]], OPEN = 2.5;
 const only = process.argv[2]?.split(",");
 
 function arcPoints(x1, y1, rx, ry, phi, large, sweep, x2, y2) {

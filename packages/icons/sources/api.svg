@@ -1,8 +1,8 @@
 <svg data-set="area-pilot" data-keyline="square" data-angles="free" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path data-filled="solid" d="M6.5 6.5L7.939 5.061A1.5 1.5 0 0 1 10.061 5.061L10.939 5.939A1.5 1.5 0 0 1 10.939 8.061L9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="solid" d="M6.5 6.5L5.061 7.939A1.5 1.5 0 0 0 5.061 10.061L5.939 10.939A1.5 1.5 0 0 0 8.061 10.939L9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M6.5 6.5L8.293 4.707A1 1 0 0 1 9.707 4.707L11.293 6.293A1 1 0 0 1 11.293 7.707L9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M6.5 6.5L4.707 8.293A1 1 0 0 0 4.707 9.707L6.293 11.293A1 1 0 0 0 7.707 11.293L9.5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5.75 5.75L10.25 10.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M10.6 5.4L13.875 2.125M5.4 10.6L2.125 13.875" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M6.08 2.24L6.459 3.188M2.24 6.08L3.188 6.459M13.76 9.92L12.812 9.541M9.92 13.76L9.541 12.812" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.625 5.375L13.875 2.125M5.375 10.625L2.125 13.875" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-filled="gap" data-shift="-0.7071 0.7071" d="M6.045 4.455L11.545 9.955" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M3.335 5.103L2.128 4.779M5.103 3.335L4.779 2.128M12.665 10.897L13.872 11.221M10.897 12.665L11.221 13.872" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

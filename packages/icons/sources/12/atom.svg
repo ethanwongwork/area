@@ -1,0 +1,5 @@
+<svg data-set="area-pilot" data-size="12" data-keyline="circle" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 2A4.95 2 45 1 1 9 9A4.95 2 45 1 1 2 2Z" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 2A4.95 2 135 1 1 2 9A4.95 2 135 1 1 9 2Z" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="5.5" cy="5.5" r="0.75" fill="currentColor"/>
+</svg>

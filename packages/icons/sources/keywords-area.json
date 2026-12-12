@@ -83,10 +83,15 @@
    "magnifying-glass"
   ],
   "settings": [
-   "gear"
+   "gear",
+   "cog"
   ],
   "trash": [
    "delete"
+  ],
+  "flash": [
+   "zap",
+   "lightning"
   ]
  },
  "$drop": {
@@ -172,12 +177,6 @@
   "defocus",
   "effect"
  ],
- "bot-agent": [
-  "agent",
-  "ai",
-  "assistant",
-  "robot"
- ],
  "breakpoint": [
   "debug",
   "debugger",
@@ -186,7 +185,9 @@
  ],
  "clipboard-paste": [
   "insert",
-  "put"
+  "put",
+  "paste text",
+  "paste from clipboard"
  ],
  "crown": [
   "premium"
@@ -269,7 +270,10 @@
   "individual strokes",
   "edges",
   "border",
-  "stroke"
+  "stroke",
+  "border sides",
+  "stroke sides",
+  "custom border"
  ],
  "stack-frame": [
   "call stack",
@@ -398,14 +402,2966 @@
   "floating panel",
   "overlay panel",
   "floating inspector",
-  "sidebar"
+  "sidebar",
+  "drawer",
+  "sheet"
  ],
- "bot-agents": [
+ "color-ramp": [
+  "color ramp",
+  "scale",
+  "shades",
+  "tints",
+  "steps",
+  "swatches",
+  "palette",
+  "tonal",
+  "lightness",
+  "sequential"
+ ],
+ "gradient": [
+  "gradient",
+  "fill",
+  "ramp",
+  "fade",
+  "linear",
+  "dither",
+  "blend",
+  "transition",
+  "color stop",
+  "ombre"
+ ],
+ "texture": [
+  "texture",
+  "pattern fill",
+  "hatch",
+  "hatching",
+  "stripes",
+  "grain",
+  "surface",
+  "material",
+  "noise",
+  "fill"
+ ],
+ "typeface": [
+  "typeface",
+  "font",
+  "font family",
+  "typography",
+  "serif",
+  "letter",
+  "type",
+  "a",
+  "glyph",
+  "family"
+ ],
+ "type-style": [
+  "type style",
+  "text style",
+  "paragraph style",
+  "drop cap",
+  "heading",
+  "typography",
+  "style",
+  "font size",
+  "text",
+  "format"
+ ],
+ "glyph": [
+  "glyph",
+  "character",
+  "letter",
+  "glyph sheet",
+  "em box",
+  "font",
+  "unicode",
+  "symbol",
+  "cell",
+  "type"
+ ],
+ "grid-guides": [
+  "layout grid",
+  "grid",
+  "columns",
+  "guides",
+  "gutter",
+  "layout",
+  "rows",
+  "baseline grid",
+  "frame grid",
+  "margins"
+ ],
+ "material": [
+  "material",
+  "glass",
+  "surface",
+  "sheen",
+  "reflection",
+  "blur",
+  "acrylic",
+  "frosted",
+  "translucent",
+  "finish"
+ ],
+ "icons": [
+  "icons",
+  "icon set",
+  "glyphs",
+  "symbols",
+  "pictograms",
+  "marks",
+  "iconography",
+  "sheet",
+  "library",
+  "assets"
+ ],
+ "logo": [
+  "logo",
+  "brand",
+  "lockup",
+  "wordmark",
+  "logomark",
+  "identity",
+  "mark",
+  "branding",
+  "signature",
+  "company"
+ ],
+ "app-icon": [
+  "app icon",
+  "application",
+  "app",
+  "launcher",
+  "squircle",
+  "home screen",
+  "tile",
+  "ios",
+  "icon",
+  "program"
+ ],
+ "illustration": [
+  "illustration",
+  "drawing",
+  "artwork",
+  "draw",
+  "image",
+  "picture",
+  "art",
+  "sketch",
+  "illustration style",
+  "vector art"
+ ],
+ "pattern": [
+  "pattern",
+  "composition",
+  "screen pattern",
+  "template",
+  "layout",
+  "components",
+  "recipe",
+  "block",
+  "section",
+  "module"
+ ],
+ "browser": [
+  "browser",
+  "web page",
+  "website",
+  "url",
+  "address bar",
+  "web",
+  "page",
+  "site",
+  "internet",
+  "landing page"
+ ],
+ "poster": [
+  "poster",
+  "flyer",
+  "print",
+  "portrait",
+  "placard",
+  "marketing",
+  "artwork",
+  "advert",
+  "cover",
+  "one-sheet"
+ ],
+ "social-post": [
+  "social post",
+  "post",
+  "feed",
+  "instagram",
+  "share",
+  "social media",
+  "update",
+  "story",
+  "card",
+  "content"
+ ],
+ "banner": [
+  "banner",
+  "hero",
+  "announcement",
+  "promo",
+  "header",
+  "strip",
+  "ad",
+  "call to action",
+  "billboard",
+  "marketing"
+ ],
+ "chat-quote": [
+  "voice",
+  "quote",
+  "testimonial",
+  "tone of voice",
+  "copy",
+  "message",
+  "citation",
+  "say",
+  "words",
+  "blockquote"
+ ],
+ "microscope": [
+  "microscope",
+  "research",
+  "science",
+  "lab",
+  "study",
+  "analysis",
+  "biology",
+  "investigate",
+  "experiment",
+  "inspect"
+ ],
+ "file-bot": [
+  "agent instructions",
+  "agents.md",
+  "bot file",
+  "ai file",
+  "prompt",
+  "system prompt",
+  "instructions",
+  "rules",
+  "agent",
+  "config"
+ ],
+ "clipboard-sparkle": [
+  "brief",
+  "prompt",
+  "ai brief",
+  "prepared brief",
+  "task",
+  "handoff",
+  "clipboard",
+  "agent task",
+  "spec",
+  "request"
+ ],
+ "moodboard": [
+  "moodboard",
+  "board",
+  "collection",
+  "inspiration",
+  "pinboard",
+  "references",
+  "collage",
+  "saved",
+  "gallery",
+  "pins"
+ ],
+ "variants": [
+  "variants",
+  "variant set",
+  "component set",
+  "options",
+  "states",
+  "variations",
+  "instance",
+  "properties",
+  "forms",
+  "combo"
+ ],
+ "alternates": [
+  "alternates",
+  "alternatives",
+  "explorations",
+  "options",
+  "drafts",
+  "versions",
+  "try",
+  "duplicate",
+  "fork",
+  "iterations"
+ ],
+ "scan": [
+  "scan",
+  "capture",
+  "captured",
+  "frame",
+  "viewfinder",
+  "focus",
+  "crop",
+  "screenshot",
+  "detect",
+  "camera"
+ ],
+ "pencil-circle": [
+  "draft",
+  "edit",
+  "pencil",
+  "in progress",
+  "writing",
+  "unpublished",
+  "status",
+  "work in progress",
+  "modify",
+  "compose"
+ ],
+ "focus-ring": [
+  "focus ring",
+  "focus",
+  "keyboard",
+  "outline",
+  "accessibility",
+  "focus visible",
+  "state",
+  "highlight",
+  "ring",
+  "a11y"
+ ],
+ "mouse-pointer-hover": [
+  "hover",
+  "pointer",
+  "cursor",
+  "mouse over",
+  "hover state",
+  "interaction",
+  "rollover",
+  "mouse",
+  "state",
+  "target"
+ ],
+ "selection": [
+  "selection",
+  "select",
+  "bounding box",
+  "handles",
+  "transform",
+  "marquee",
+  "selected",
+  "resize",
+  "frame",
+  "box"
+ ],
+ "easing": [
+  "easing",
+  "ease",
+  "curve",
+  "timing",
+  "bezier",
+  "ease in out",
+  "animation",
+  "transition",
+  "motion",
+  "acceleration"
+ ],
+ "density": [
+  "density",
+  "spacing",
+  "compact",
+  "comfortable",
+  "room",
+  "row height",
+  "line spacing",
+  "padding",
+  "dense",
+  "sparse"
+ ],
+ "capsule": [
+  "capsule",
+  "pill",
+  "stadium",
+  "rounded",
+  "pill corners",
+  "shape",
+  "radius",
+  "full round",
+  "lozenge",
+  "corner"
+ ],
+ "button": [
+  "button",
+  "cta",
+  "action",
+  "control",
+  "click",
+  "press",
+  "submit",
+  "component",
+  "primary",
+  "label"
+ ],
+ "separator-horizontal": [
+  "separator",
+  "divider",
+  "rule",
+  "hr",
+  "line",
+  "split",
+  "section break",
+  "horizontal rule",
+  "partition",
+  "border"
+ ],
+ "progress-bar": [
+  "progress",
+  "progress bar",
+  "loading",
+  "bar",
+  "percent",
+  "status",
+  "meter",
+  "completion",
+  "track",
+  "upload"
+ ],
+ "stroke-cap-butt": [
+  "stroke",
+  "cap",
+  "butt",
+  "line end",
+  "flat end",
+  "linecap",
+  "ends",
+  "stroke end",
+  "path end"
+ ],
+ "stroke-cap-round": [
+  "stroke",
+  "cap",
+  "round",
+  "rounded end",
+  "linecap",
+  "ends",
+  "stroke end",
+  "path end"
+ ],
+ "stroke-cap-square": [
+  "stroke",
+  "cap",
+  "square",
+  "projecting",
+  "linecap",
+  "ends",
+  "stroke end",
+  "path end"
+ ],
+ "stroke-join-miter": [
+  "stroke",
+  "join",
+  "miter",
+  "sharp corner",
+  "linejoin",
+  "corner",
+  "vertex",
+  "pointed"
+ ],
+ "stroke-join-round": [
+  "stroke",
+  "join",
+  "round",
+  "rounded corner",
+  "linejoin",
+  "corner",
+  "vertex",
+  "smooth"
+ ],
+ "stroke-join-bevel": [
+  "stroke",
+  "join",
+  "bevel",
+  "chamfer",
+  "cut corner",
+  "linejoin",
+  "corner",
+  "vertex"
+ ],
+ "stroke-inside": [
+  "stroke",
+  "inside",
+  "inner",
+  "position",
+  "align",
+  "border",
+  "edge",
+  "stroke position"
+ ],
+ "stroke-center": [
+  "stroke",
+  "center",
+  "centre",
+  "middle",
+  "position",
+  "align",
+  "border",
+  "edge",
+  "stroke position"
+ ],
+ "stroke-outside": [
+  "stroke",
+  "outside",
+  "outer",
+  "position",
+  "align",
+  "border",
+  "edge",
+  "stroke position"
+ ],
+ "border-top": [
+  "border",
+  "top",
+  "side",
+  "edge",
+  "stroke",
+  "outline",
+  "sides",
+  "individual"
+ ],
+ "border-all": [
+  "border",
+  "all",
+  "borders",
+  "grid",
+  "cells",
+  "stroke",
+  "sides",
+  "table"
+ ],
+ "hug-horizontal": [
+  "hug",
+  "fit",
+  "contents",
+  "auto",
+  "shrink",
+  "width",
+  "size",
+  "wrap",
+  "auto width"
+ ],
+ "stretch-horizontal": [
+  "fill",
+  "stretch",
+  "container",
+  "full width",
+  "expand",
+  "grow",
+  "width",
+  "size",
+  "flex"
+ ],
+ "width": [
+  "width",
+  "fixed",
+  "size",
+  "dimension",
+  "measure",
+  "horizontal",
+  "w",
+  "fixed size"
+ ],
+ "dimensions": [
+  "dimensions",
+  "size",
+  "width",
+  "height",
+  "measure",
+  "w h",
+  "resize",
+  "bounds"
+ ],
+ "space-between-horizontal": [
+  "space between",
+  "justify",
+  "distribute",
+  "spacing",
+  "auto layout",
+  "edges",
+  "flex",
+  "gap auto"
+ ],
+ "space-around-horizontal": [
+  "space around",
+  "justify",
+  "distribute",
+  "spacing",
+  "auto layout",
+  "evenly",
+  "flex",
+  "centre"
+ ],
+ "align-baseline": [
+  "baseline",
+  "align",
+  "text",
+  "type",
+  "line",
+  "sizes",
+  "typography",
+  "alignment"
+ ],
+ "constraint-left": [
+  "constraint",
+  "left",
+  "pin",
+  "anchor",
+  "responsive",
+  "resize",
+  "fixed",
+  "edge"
+ ],
+ "constraint-center-horizontal": [
+  "constraint",
+  "center",
+  "centre",
+  "middle",
+  "responsive",
+  "resize",
+  "anchor",
+  "horizontal"
+ ],
+ "constraint-scale": [
+  "constraint",
+  "scale",
+  "proportional",
+  "resize",
+  "responsive",
+  "stretch",
+  "both",
+  "anchor"
+ ],
+ "clip-content": [
+  "clip",
+  "content",
+  "overflow",
+  "hidden",
+  "mask",
+  "frame",
+  "crop",
+  "clipping"
+ ],
+ "bring-forward": [
+  "bring forward",
+  "forward",
+  "order",
+  "arrange",
+  "layer",
+  "raise",
+  "up",
+  "z-index"
+ ],
+ "send-backward": [
+  "send backward",
+  "backward",
+  "order",
+  "arrange",
+  "layer",
+  "lower",
+  "down",
+  "z-index"
+ ],
+ "text-align-top": [
+  "text",
+  "align",
+  "top",
+  "vertical",
+  "text box",
+  "typography",
+  "valign",
+  "text box top"
+ ],
+ "text-align-middle": [
+  "text",
+  "align",
+  "middle",
+  "centre",
+  "vertical",
+  "text box",
+  "typography",
+  "valign"
+ ],
+ "text-align-bottom": [
+  "text",
+  "align",
+  "bottom",
+  "vertical",
+  "text box",
+  "typography",
+  "valign",
+  "text box bottom"
+ ],
+ "paragraph-spacing": [
+  "paragraph",
+  "spacing",
+  "space after",
+  "space before",
+  "text",
+  "typography",
+  "vertical",
+  "gap"
+ ],
+ "text-weight": [
+  "weight",
+  "font weight",
+  "bold",
+  "regular",
+  "text",
+  "typography",
+  "thickness",
+  "heavy"
+ ],
+ "squircle": [
+  "squircle",
+  "corner smoothing",
+  "superellipse",
+  "smooth",
+  "app icon",
+  "shape",
+  "rounded",
+  "continuous corner"
+ ],
+ "bezier": [
+  "bezier",
+  "curve",
+  "vector",
+  "edit points",
+  "path",
+  "anchor",
+  "handle",
+  "pen"
+ ],
+ "pencil-ruler": [
+  "design",
+  "pencil",
+  "ruler",
+  "tools",
+  "draw",
+  "measure",
+  "edit",
+  "inspector"
+ ],
+ "tabs": [
+  "tabs",
+  "tab bar",
+  "tabbed",
+  "navigation",
+  "switch view",
+  "pages",
+  "tab list",
+  "sections"
+ ],
+ "popover": [
+  "popover",
+  "hover card",
+  "popup",
+  "flyout",
+  "overlay",
+  "floating panel",
+  "anchored",
+  "bubble"
+ ],
+ "dialog": [
+  "dialog",
+  "modal",
+  "confirm",
+  "alert dialog",
+  "window",
+  "overlay",
+  "sheet",
+  "prompt"
+ ],
+ "toast": [
+  "toast",
+  "snackbar",
+  "notification",
+  "message",
+  "alert",
+  "feedback",
+  "status",
+  "banner"
+ ],
+ "tooltip": [
+  "tooltip",
+  "hint",
+  "help",
+  "hover",
+  "label",
+  "tip",
+  "info bubble",
+  "describe"
+ ],
+ "context-menu": [
+  "context menu",
+  "right click",
+  "menu",
+  "actions",
+  "options",
+  "popup menu",
+  "shortcut menu",
+  "more"
+ ],
+ "card": [
+  "card",
+  "tile",
+  "asset card",
+  "design card",
+  "preview",
+  "thumbnail",
+  "item",
+  "media card"
+ ],
+ "skeleton": [
+  "skeleton",
+  "loading",
+  "placeholder",
+  "shimmer",
+  "pending",
+  "lazy load",
+  "ghost",
+  "content loader"
+ ],
+ "dropdown": [
+  "select",
+  "dropdown",
+  "combobox",
+  "picker",
+  "choose",
+  "options",
+  "menu field",
+  "listbox"
+ ],
+ "textarea": [
+  "textarea",
+  "multiline",
+  "text box",
+  "text field",
+  "input",
+  "comment",
+  "message box",
+  "resize"
+ ],
+ "slider": [
+  "slider",
+  "range",
+  "track",
+  "knob",
+  "value",
+  "scrubber",
+  "adjust",
+  "level"
+ ],
+ "segmented": [
+  "segmented",
+  "segmented control",
+  "toggle group",
+  "button group",
+  "tabs",
+  "switcher",
+  "options",
+  "radio group"
+ ],
+ "toolbar": [
+  "toolbar",
+  "tools",
+  "action bar",
+  "floating toolbar",
+  "tool palette",
+  "controls",
+  "buttons",
+  "strip"
+ ],
+ "split-button": [
+  "split button",
+  "dropdown button",
+  "menu button",
+  "more actions",
+  "button",
+  "combo button",
+  "options",
+  "caret"
+ ],
+ "count": [
+  "count",
+  "counter",
+  "number",
+  "badge",
+  "tally",
+  "quantity",
+  "pill",
+  "indicator"
+ ],
+ "composer": [
+  "composer",
+  "chat input",
+  "prompt",
+  "message box",
+  "send",
+  "compose",
+  "input",
+  "ask"
+ ],
+ "breadcrumb": [
+  "breadcrumb",
+  "path",
+  "trail",
+  "hierarchy",
+  "navigation",
+  "location",
+  "crumbs",
+  "parent"
+ ],
+ "pagination": [
+  "pagination",
+  "pages",
+  "pager",
+  "next page",
+  "previous page",
+  "paging",
+  "carousel dots",
+  "page indicator"
+ ],
+ "stepper": [
+  "stepper",
+  "steps",
+  "progress",
+  "wizard",
+  "stages",
+  "timeline",
+  "onboarding",
+  "multi-step"
+ ],
+ "queue": [
+  "queue",
+  "up next",
+  "playlist",
+  "play queue",
+  "run queue",
+  "jobs",
+  "waiting list",
+  "play"
+ ],
+ "shadow-inner": [
+  "inner shadow",
+  "inset shadow",
+  "shadow",
+  "effect",
+  "depth",
+  "emboss",
+  "inset",
+  "bevel"
+ ],
+ "grain": [
+  "grain",
+  "noise",
+  "texture",
+  "film grain",
+  "dither",
+  "speckle",
+  "effect",
+  "stipple"
+ ],
+ "gradient-radial": [
+  "radial gradient",
+  "gradient",
+  "fill",
+  "circular gradient",
+  "ramp",
+  "glow",
+  "spotlight",
+  "blend"
+ ],
+ "box-model": [
+  "box model",
+  "margin",
+  "padding",
+  "border",
+  "spacing",
+  "layout",
+  "css box",
+  "inset"
+ ],
+ "diamond-swap": [
+  "swap instance",
+  "swap",
+  "replace",
+  "instance",
+  "component",
+  "exchange",
+  "switch",
+  "variant"
+ ],
+ "diamond-off": [
+  "detach instance",
+  "detach",
+  "unlink",
+  "instance off",
+  "component off",
+  "break",
+  "disconnect",
+  "diamond off"
+ ],
+ "token-off": [
+  "off system",
+  "literal value",
+  "hard-coded",
+  "token off",
+  "detached value",
+  "raw value",
+  "no token",
+  "custom value"
+ ],
+ "plug-check": [
+  "connection tested",
+  "plug check",
+  "connected",
+  "test connection",
+  "verified",
+  "integration",
+  "link ok",
+  "plugged in"
+ ],
+ "ease-in": [
+  "ease in",
+  "easing",
+  "acceleration",
+  "motion curve",
+  "timing",
+  "animation",
+  "bezier",
+  "slow start"
+ ],
+ "transition": [
+  "transition",
+  "prototype",
+  "navigate",
+  "animation",
+  "flow",
+  "screen change",
+  "push",
+  "slide"
+ ],
+ "cylinder": [
+  "cylinder",
+  "3d",
+  "shape",
+  "primitive",
+  "tube",
+  "can",
+  "solid",
+  "geometry"
+ ],
+ "cone": [
+  "cone",
+  "3d",
+  "shape",
+  "primitive",
+  "geometry",
+  "solid",
+  "funnel",
+  "traffic cone"
+ ],
+ "pyramid": [
+  "pyramid",
+  "3d",
+  "shape",
+  "primitive",
+  "geometry",
+  "tetrahedron",
+  "solid",
+  "triangle"
+ ],
+ "ease-out": [
+  "ease out",
+  "easing",
+  "deceleration",
+  "motion curve",
+  "timing",
+  "animation",
+  "bezier",
+  "slow end"
+ ],
+ "bus": [
+  "bus",
+  "transit",
+  "public transport",
+  "coach",
+  "commute",
+  "travel",
+  "vehicle",
+  "route",
+  "school bus",
+  "shuttle"
+ ],
+ "train": [
+  "train",
+  "rail",
+  "railway",
+  "metro",
+  "subway",
+  "transit",
+  "commute",
+  "travel",
+  "locomotive",
+  "station"
+ ],
+ "tram": [
+  "tram",
+  "streetcar",
+  "trolley",
+  "light rail",
+  "cable car",
+  "transit",
+  "commute",
+  "city",
+  "travel",
+  "public transport"
+ ],
+ "bike": [
+  "bike",
+  "bicycle",
+  "cycling",
+  "cycle",
+  "ride",
+  "commute",
+  "exercise",
+  "travel",
+  "pedal",
+  "sport"
+ ],
+ "scooter": [
+  "scooter",
+  "kick scooter",
+  "e-scooter",
+  "micromobility",
+  "ride",
+  "commute",
+  "travel",
+  "transport",
+  "city",
+  "vehicle"
+ ],
+ "sailboat": [
+  "sailboat",
+  "boat",
+  "sailing",
+  "sea",
+  "yacht",
+  "ship",
+  "travel",
+  "cruise",
+  "nautical",
+  "marina"
+ ],
+ "drone": [
+  "drone",
+  "quadcopter",
+  "uav",
+  "aerial",
+  "flying",
+  "rotor",
+  "camera drone",
+  "delivery",
+  "remote",
+  "aircraft"
+ ],
+ "backpack": [
+  "backpack",
+  "rucksack",
+  "school",
+  "bag",
+  "travel",
+  "hiking",
+  "pack",
+  "student",
+  "daypack",
+  "luggage"
+ ],
+ "luggage": [
+  "luggage",
+  "suitcase",
+  "trolley",
+  "travel",
+  "trip",
+  "baggage",
+  "vacation",
+  "airport",
+  "holiday",
+  "bag"
+ ],
+ "handbag": [
+  "handbag",
+  "purse",
+  "bag",
+  "fashion",
+  "tote",
+  "accessory",
+  "store",
+  "shopping",
+  "clutch",
+  "women"
+ ],
+ "shirt": [
+  "shirt",
+  "t-shirt",
+  "tee",
+  "clothing",
+  "apparel",
+  "fashion",
+  "store",
+  "wear",
+  "merch",
+  "garment"
+ ],
+ "eyeglasses": [
+  "glasses",
+  "eyeglasses",
+  "spectacles",
+  "reading",
+  "vision",
+  "preview",
+  "accessibility",
+  "optician",
+  "sight",
+  "lens"
+ ],
+ "sofa": [
+  "sofa",
+  "couch",
+  "furniture",
+  "living room",
+  "lounge",
+  "home",
+  "seat",
+  "interior",
+  "settee",
+  "rest"
+ ],
+ "bed": [
+  "bed",
+  "sleep",
+  "hotel",
+  "stay",
+  "bedroom",
+  "rest",
+  "night",
+  "accommodation",
+  "lodging",
+  "nap"
+ ],
+ "lamp": [
+  "lamp",
+  "light",
+  "floor lamp",
+  "desk lamp",
+  "home",
+  "furniture",
+  "interior",
+  "lighting",
+  "shade",
+  "living room"
+ ],
+ "flashlight": [
+  "flashlight",
+  "torch",
+  "light",
+  "beam",
+  "dark",
+  "search",
+  "camping",
+  "outdoor",
+  "emergency",
+  "lamp"
+ ],
+ "elevator": [
+  "elevator",
+  "lift",
+  "floors",
+  "up",
+  "down",
+  "building",
+  "access",
+  "hotel",
+  "accessibility",
+  "levels"
+ ],
+ "stairs": [
+  "stairs",
+  "steps",
+  "staircase",
+  "floor",
+  "levels",
+  "climb",
+  "building",
+  "access",
+  "progress",
+  "upstairs"
+ ],
+ "hospital": [
+  "hospital",
+  "clinic",
+  "medical",
+  "health",
+  "care",
+  "emergency",
+  "doctor",
+  "building",
+  "healthcare",
+  "ward"
+ ],
+ "tent": [
+  "tent",
+  "camping",
+  "outdoor",
+  "camp",
+  "shelter",
+  "nature",
+  "hiking",
+  "festival",
+  "trip",
+  "adventure"
+ ],
+ "road": [
+  "road",
+  "street",
+  "highway",
+  "trip",
+  "distance",
+  "route",
+  "drive",
+  "travel",
+  "journey",
+  "lane"
+ ],
+ "router": [
+  "router",
+  "network",
+  "wifi",
+  "internet",
+  "modem",
+  "connection",
+  "lan",
+  "hub",
+  "access point",
+  "broadband"
+ ],
+ "moon-stars": [
+  "night",
+  "moon",
+  "stars",
+  "sleep",
+  "do not disturb",
+  "dark mode",
+  "bedtime",
+  "evening",
+  "quiet",
+  "dnd"
+ ],
+ "rainbow": [
+  "rainbow",
+  "color",
+  "variety",
+  "weather",
+  "pride",
+  "spectrum",
+  "arc",
+  "diversity",
+  "sky",
+  "hope"
+ ],
+ "tornado": [
+  "tornado",
+  "twister",
+  "storm",
+  "severe weather",
+  "cyclone",
+  "wind",
+  "hurricane",
+  "weather",
+  "vortex",
+  "funnel"
+ ],
+ "flower": [
+  "flower",
+  "blossom",
+  "nature",
+  "garden",
+  "spring",
+  "gift",
+  "bloom",
+  "floral",
+  "plant",
+  "daisy"
+ ],
+ "cake": [
+  "cake",
+  "birthday",
+  "celebration",
+  "party",
+  "anniversary",
+  "dessert",
+  "candles",
+  "bakery",
+  "event",
+  "congratulations"
+ ],
+ "balloon": [
+  "balloon",
+  "party",
+  "birthday",
+  "celebration",
+  "festival",
+  "fun",
+  "event",
+  "float",
+  "congrats",
+  "kids"
+ ],
+ "certificate": [
+  "certificate",
+  "diploma",
+  "credential",
+  "award",
+  "license",
+  "qualification",
+  "achievement",
+  "degree",
+  "accreditation",
+  "document"
+ ],
+ "stethoscope": [
+  "stethoscope",
+  "health",
+  "doctor",
+  "medical",
+  "checkup",
+  "diagnosis",
+  "clinic",
+  "care",
+  "physician",
+  "exam"
+ ],
+ "pill": [
+  "pill",
+  "medicine",
+  "capsule",
+  "drug",
+  "pharmacy",
+  "tablet",
+  "prescription",
+  "dose",
+  "health",
+  "medication"
+ ],
+ "syringe": [
+  "syringe",
+  "injection",
+  "vaccine",
+  "vaccination",
+  "needle",
+  "shot",
+  "medical",
+  "dose",
+  "health",
+  "immunization"
+ ],
+ "ear": [
+  "ear",
+  "hearing",
+  "listen",
+  "audio",
+  "sound",
+  "accessibility",
+  "hear",
+  "deaf",
+  "volume",
+  "acoustic"
+ ],
+ "hd": [
+  "hd",
+  "high definition",
+  "video quality",
+  "resolution",
+  "1080p",
+  "video",
+  "quality",
+  "stream",
+  "player",
+  "720p"
+ ],
+ "aperture": [
+  "aperture",
+  "shutter",
+  "camera",
+  "photography",
+  "lens",
+  "exposure",
+  "photo",
+  "iris",
+  "f-stop",
+  "style"
+ ],
+ "recycle": [
+  "recycle",
+  "reuse",
+  "eco",
+  "sustainability",
+  "environment",
+  "green",
+  "waste",
+  "circular",
+  "renew",
+  "recycling"
+ ],
+ "joystick": [
+  "joystick",
+  "arcade",
+  "game",
+  "controller",
+  "gaming",
+  "retro",
+  "input",
+  "play",
+  "stick",
+  "console"
+ ],
+ "section": [
+  "section",
+  "§",
+  "paragraph",
+  "legal",
+  "clause",
+  "reference",
+  "law",
+  "citation",
+  "statute",
+  "sign"
+ ],
+ "square-info": [
+  "info",
+  "information",
+  "about",
+  "details",
+  "note",
+  "help",
+  "notice",
+  "square",
+  "status"
+ ],
+ "square-help": [
+  "help",
+  "question",
+  "faq",
+  "support",
+  "unknown",
+  "square",
+  "query",
+  "ask"
+ ],
+ "square-chevron-up": [
+  "chevron",
+  "up",
+  "collapse",
+  "expand",
+  "accordion",
+  "tree",
+  "disclosure",
+  "square",
+  "caret"
+ ],
+ "caret-down": [
+  "caret",
+  "down",
+  "dropdown",
+  "disclosure",
+  "select",
+  "menu",
+  "triangle",
+  "expand",
+  "tree"
+ ],
+ "caret-up-down": [
+  "sort",
+  "select",
+  "up down",
+  "carets",
+  "order",
+  "toggle",
+  "dropdown",
+  "table header"
+ ],
+ "move-diagonal": [
+  "resize",
+  "diagonal",
+  "move",
+  "scale",
+  "stretch",
+  "handle",
+  "corner",
+  "drag"
+ ],
+ "sort-alpha-descending": [
+  "sort",
+  "z to a",
+  "descending",
+  "alphabetical",
+  "reverse",
+  "order",
+  "letters",
+  "data"
+ ],
+ "sort-numeric-descending": [
+  "sort",
+  "descending",
+  "numeric",
+  "numbers",
+  "reverse",
+  "order",
+  "high to low",
+  "data"
+ ],
+ "text-size-increase": [
+  "text",
+  "size",
+  "increase",
+  "larger",
+  "font",
+  "grow",
+  "bigger",
+  "type",
+  "zoom text"
+ ],
+ "text-size-decrease": [
+  "text",
+  "size",
+  "decrease",
+  "smaller",
+  "font",
+  "shrink",
+  "type",
+  "reduce"
+ ],
+ "person-alert": [
+  "person",
+  "user",
+  "alert",
+  "warning",
+  "account",
+  "problem",
+  "attention",
+  "issue",
+  "error"
+ ],
+ "person-off": [
+  "person",
+  "user",
+  "off",
+  "disabled",
+  "deactivated",
+  "hidden",
+  "blocked",
+  "inactive"
+ ],
+ "image-search": [
+  "image",
+  "search",
+  "find",
+  "photo",
+  "picture",
+  "browse",
+  "lookup",
+  "gallery",
+  "references"
+ ],
+ "image-pen": [
+  "image",
+  "edit",
+  "pen",
+  "photo",
+  "modify",
+  "annotate",
+  "draw",
+  "retouch"
+ ],
+ "location-check": [
+  "location",
+  "check",
+  "confirmed",
+  "place",
+  "pin",
+  "verified",
+  "arrived",
+  "map"
+ ],
+ "location-search": [
+  "location",
+  "search",
+  "find",
+  "place",
+  "map",
+  "pin",
+  "lookup",
+  "nearby"
+ ],
+ "calendar-settings": [
+  "calendar",
+  "settings",
+  "cog",
+  "gear",
+  "preferences",
+  "schedule",
+  "configure",
+  "options"
+ ],
+ "calendar-star": [
+  "calendar",
+  "star",
+  "favorite",
+  "special",
+  "highlight",
+  "event",
+  "important",
+  "date"
+ ],
+ "call-forwarded": [
+  "call",
+  "forward",
+  "forwarded",
+  "phone",
+  "redirect",
+  "transfer",
+  "handset",
+  "outgoing"
+ ],
+ "globe-clock": [
+  "globe",
+  "clock",
+  "time zone",
+  "timezone",
+  "world",
+  "time",
+  "region",
+  "utc",
+  "locale"
+ ],
+ "wifi-medium": [
+  "wifi",
+  "signal",
+  "medium",
+  "network",
+  "wireless",
+  "strength",
+  "connection",
+  "bars"
+ ],
+ "sunset": [
+  "sunset",
+  "sun",
+  "evening",
+  "dusk",
+  "weather",
+  "down",
+  "sundown",
+  "twilight"
+ ],
+ "cloud-fog": [
+  "cloud",
+  "fog",
+  "mist",
+  "haze",
+  "weather",
+  "foggy",
+  "smog",
+  "overcast"
+ ],
+ "folder-user": [
+  "user",
+  "person",
+  "shared",
+  "team",
+  "owner",
+  "folder",
+  "directory",
+  "members",
+  "account"
+ ],
+ "chat-search": [
+  "search",
+  "find",
+  "chat",
+  "messages",
+  "history",
+  "conversation",
+  "past chats",
+  "lookup",
+  "transcript"
+ ],
+ "database-check": [
+  "database",
+  "verified",
+  "synced",
+  "valid",
+  "check",
+  "done",
+  "data",
+  "storage",
+  "ok"
+ ],
+ "database-settings": [
+  "database",
+  "settings",
+  "configure",
+  "gear",
+  "cog",
+  "admin",
+  "preferences",
+  "data",
+  "storage"
+ ],
+ "database-dismiss": [
+  "database",
+  "delete",
+  "remove",
+  "error",
+  "failed",
+  "disconnect",
+  "data",
+  "x",
+  "source"
+ ],
+ "database-alert": [
+  "database",
+  "warning",
+  "alert",
+  "problem",
+  "error",
+  "issue",
+  "data",
+  "attention",
+  "storage"
+ ],
+ "database-add": [
+  "database",
+  "add",
+  "new",
+  "plus",
+  "create",
+  "data source",
+  "connect",
+  "storage",
+  "insert"
+ ],
+ "mail-dismiss": [
+  "mail",
+  "bounced",
+  "failed",
+  "email",
+  "discard",
+  "delete",
+  "undeliverable",
+  "message",
+  "remove"
+ ],
+ "mail-off": [
+  "mail",
+  "off",
+  "mute",
+  "notifications off",
+  "email off",
+  "disabled",
+  "unsubscribe",
+  "silence",
+  "inbox"
+ ],
+ "shield-question": [
+  "shield",
+  "question",
+  "unverified",
+  "unknown",
+  "security",
+  "help",
+  "permission",
+  "trust",
+  "unsure"
+ ],
+ "shield-remove": [
+  "shield",
+  "minus",
+  "remove",
+  "protection",
+  "permission",
+  "revoke",
+  "security",
+  "subtract",
+  "deny"
+ ],
+ "cloud-dismiss": [
+  "cloud",
+  "failed",
+  "error",
+  "remove",
+  "delete",
+  "sync failed",
+  "disconnect",
+  "x",
+  "remote"
+ ],
+ "cloud-add": [
+  "cloud",
+  "add",
+  "new",
+  "remote",
+  "create",
+  "upload",
+  "plus",
+  "storage",
+  "connect"
+ ],
+ "code-off": [
+  "code",
+  "off",
+  "disable",
+  "hide code",
+  "technical",
+  "developer",
+  "source off",
+  "dev tools",
+  "no code"
+ ],
+ "tag-off": [
+  "tag",
+  "off",
+  "untagged",
+  "no label",
+  "category",
+  "remove tag",
+  "label off",
+  "uncategorized",
+  "clear tag"
+ ],
+ "link-add": [
+  "link",
+  "add",
+  "url",
+  "hyperlink",
+  "attach",
+  "insert link",
+  "new link",
+  "chain",
+  "web"
+ ],
+ "file-font": [
+  "font",
+  "typeface",
+  "file",
+  "otf",
+  "ttf",
+  "woff",
+  "type",
+  "glyphs",
+  "typography"
+ ],
+ "file-css": [
+  "css",
+  "stylesheet",
+  "file",
+  "styles",
+  "web",
+  "code",
+  "theme",
+  "design tokens",
+  "format"
+ ],
+ "currency-pound": [
+  "pound",
+  "sterling",
+  "gbp",
+  "currency",
+  "money",
+  "price",
+  "uk",
+  "british",
+  "cost"
+ ],
+ "currency-yen": [
+  "yen",
+  "yuan",
+  "jpy",
+  "cny",
+  "currency",
+  "money",
+  "price",
+  "japan",
+  "cost"
+ ],
+ "currency-rupee": [
+  "rupee",
+  "inr",
+  "india",
+  "currency",
+  "money",
+  "price",
+  "cost",
+  "payment",
+  "indian"
+ ],
+ "agent": [
+  "bot",
+  "assistant",
+  "ai",
+  "automation",
+  "robot",
   "agents",
-  "multiple agents",
-  "background tasks",
-  "multitask",
   "subagents",
-  "parallel agents"
+  "background tasks",
+  "incognito bot"
+ ],
+ "backspace": [
+  "erase",
+  "keyboard",
+  "clear"
+ ],
+ "bookmark-add": [
+  "save",
+  "favorite",
+  "new bookmark"
+ ],
+ "bookmark-remove": [
+  "unsave",
+  "unfavorite",
+  "delete bookmark"
+ ],
+ "brain-off": [
+  "thinking off",
+  "ai off",
+  "disable reasoning"
+ ],
+ "chevrons-left-right": [
+  "expand horizontal",
+  "resize",
+  "width"
+ ],
+ "code-sparkle": [
+  "ai code",
+  "code assistant",
+  "magic"
+ ],
+ "compass-dot": [
+  "explore",
+  "discover",
+  "browse",
+  "new"
+ ],
+ "corners-sparkle": [
+  "ai select",
+  "magic select",
+  "focus"
+ ],
+ "crystal-ball": [
+  "forecast",
+  "fortune",
+  "future",
+  "magic"
+ ],
+ "debug-step-over": [
+  "debugger",
+  "skip",
+  "next line"
+ ],
+ "dots-four": [
+  "apps",
+  "menu",
+  "launcher"
+ ],
+ "file-diff": [
+  "compare",
+  "changes",
+  "git"
+ ],
+ "flow-free": [
+  "freeform layout",
+  "unconstrained",
+  "auto layout off"
+ ],
+ "folder": [
+  "files",
+  "collection",
+  "open folder"
+ ],
+ "folder-zip": [
+  "compressed",
+  "archive"
+ ],
+ "git-compare": [
+  "diff",
+  "compare",
+  "merge"
+ ],
+ "goal": [
+  "objective",
+  "aim",
+  "milestone"
+ ],
+ "grid-sparkle": [
+  "ai",
+  "apps",
+  "magic",
+  "generate"
+ ],
+ "image-sparkle": [
+  "generate image",
+  "ai image",
+  "magic"
+ ],
+ "import": [
+  "upload",
+  "bring in",
+  "load"
+ ],
+ "letter-spacing": [
+  "tracking",
+  "kerning",
+  "character spacing",
+  "typography"
+ ],
+ "lightbulb-off": [
+  "idea off",
+  "light off",
+  "dark"
+ ],
+ "line-height": [
+  "leading",
+  "line spacing",
+  "typography"
+ ],
+ "padding-ends": [
+  "vertical padding",
+  "top and bottom",
+  "spacing"
+ ],
+ "padding-side": [
+  "left padding",
+  "horizontal padding",
+  "spacing"
+ ],
+ "padding-sides": [
+  "horizontal padding",
+  "left and right",
+  "spacing"
+ ],
+ "piggy-bank": [
+  "money",
+  "save money",
+  "budget"
+ ],
+ "regex": [
+  "regular expression",
+  "pattern",
+  "search"
+ ],
+ "shadow": [
+  "elevation",
+  "depth",
+  "effect"
+ ],
+ "sparkle-off": [
+  "magic off",
+  "disable ai"
+ ],
+ "square-badge": [
+  "notification",
+  "unread",
+  "app badge"
+ ],
+ "stroke-weight": [
+  "border width",
+  "line weight",
+  "stroke width",
+  "line width",
+  "lines"
+ ],
+ "text-sparkle": [
+  "ai writing",
+  "rewrite",
+  "magic"
+ ],
+ "webcam": [
+  "camera",
+  "video call",
+  "video"
+ ],
+ "zoom-fit": [
+  "fit to screen",
+  "fit to window",
+  "scale to fit"
+ ],
+ "color": [
+  "ink"
+ ],
+ "gap": [
+  "space",
+  "spacing scale"
+ ],
+ "history": [
+  "versions",
+  "version history",
+  "past versions"
+ ],
+ "text-size": [
+  "type ramp",
+  "type scale"
+ ],
+ "devices": [
+  "mockup",
+  "device frame"
+ ],
+ "presentation": [
+  "slide",
+  "slides",
+  "deck"
+ ],
+ "megaphone": [
+  "campaign",
+  "marketing"
+ ],
+ "square-text": [
+  "copy",
+  "words"
+ ],
+ "workflow": [
+  "flow",
+  "user flow"
+ ],
+ "layout-template": [
+  "template",
+  "page layout"
+ ],
+ "compass": [
+  "discover"
+ ],
+ "rss": [
+  "subscriptions"
+ ],
+ "radio-button": [
+  "radio"
+ ],
+ "checkbox": [
+  "check box",
+  "tick box"
+ ],
+ "square-text-cursor": [
+  "text field"
+ ],
+ "chevrons-up-down": [
+  "combobox"
+ ],
+ "person-circle": [
+  "avatar"
+ ],
+ "cast": [
+  "stream to screen"
+ ],
+ "prohibited": [
+  "circle slash",
+  "circle off"
+ ],
+ "case-sensitive": [
+  "title case",
+  "capitalize"
+ ],
+ "spline": [
+  "path"
+ ],
+ "diamond": [
+  "component instance"
+ ],
+ "opacity": [
+  "transparency",
+  "alpha"
+ ],
+ "square-dashed": [
+  "border none",
+  "no border"
+ ],
+ "vibrate": [
+  "haptic",
+  "feedback"
+ ],
+ "mouse-pointer-click": [
+  "press",
+  "pressed",
+  "tap"
+ ],
+ "equal": [
+  "tie",
+  "same"
+ ],
+ "sun-moon": [
+  "theme mode"
+ ],
+ "plus-minus": [
+  "number field",
+  "stepper input"
+ ],
+ "lightbulb": [
+  "hint",
+  "suggestion"
+ ],
+ "arrow-left-right": [
+  "resize width"
+ ],
+ "document": [
+  "file text",
+  "text file"
+ ],
+ "book": [
+  "open book",
+  "guideline",
+  "guidelines"
+ ],
+ "layout-dashboard": [
+  "waterfall",
+  "dashboard"
+ ],
+ "picture-in-picture": [
+  "preview frame",
+  "mini player"
+ ],
+ "desktop-play": [
+  "preview"
+ ],
+ "list-checklist": [
+  "list check",
+  "steps"
+ ],
+ "file-export": [
+  "export file"
+ ],
+ "inbox": [
+  "empty state",
+  "nothing here"
+ ],
+ "circle-dashed": [
+  "backlog",
+  "unpublished"
+ ],
+ "chat-question": [
+  "ask mode"
+ ],
+ "brain": [
+  "effort",
+  "thinking"
+ ],
+ "flow-vertical": [
+  "direction down"
+ ],
+ "flow": [
+  "direction across",
+  "horizontal layout"
+ ],
+ "paint-bucket": [
+  "background"
+ ],
+ "text-color": [
+  "ink",
+  "font color"
+ ],
+ "corner": [
+  "corner radius"
+ ],
+ "swatch-book": [
+  "color swatch"
+ ],
+ "align-center": [
+  "alignment picker"
+ ],
+ "play-circle": [
+  "video player"
+ ],
+ "border-right": [
+  "border",
+  "right",
+  "side",
+  "edge",
+  "stroke",
+  "outline",
+  "sides",
+  "individual"
+ ],
+ "border-bottom": [
+  "border",
+  "bottom",
+  "side",
+  "edge",
+  "stroke",
+  "outline",
+  "sides",
+  "individual"
+ ],
+ "border-left": [
+  "border",
+  "left",
+  "side",
+  "edge",
+  "stroke",
+  "outline",
+  "sides",
+  "individual"
+ ],
+ "constraint-top": [
+  "constraint",
+  "top",
+  "pin",
+  "anchor",
+  "responsive",
+  "resize",
+  "fixed",
+  "edge"
+ ],
+ "constraint-right": [
+  "constraint",
+  "right",
+  "pin",
+  "anchor",
+  "responsive",
+  "resize",
+  "fixed",
+  "edge"
+ ],
+ "constraint-bottom": [
+  "constraint",
+  "bottom",
+  "pin",
+  "anchor",
+  "responsive",
+  "resize",
+  "fixed",
+  "edge"
+ ],
+ "constraint-center-vertical": [
+  "constraint",
+  "center",
+  "centre",
+  "middle",
+  "responsive",
+  "resize",
+  "anchor",
+  "vertical"
+ ],
+ "height": [
+  "height",
+  "fixed",
+  "size",
+  "dimension",
+  "measure",
+  "vertical",
+  "h",
+  "fixed size"
+ ],
+ "hug-vertical": [
+  "hug",
+  "fit",
+  "contents",
+  "auto",
+  "shrink",
+  "height",
+  "size",
+  "wrap",
+  "auto height"
+ ],
+ "separator-vertical": [
+  "separator",
+  "divider",
+  "rule",
+  "vertical rule",
+  "line",
+  "split",
+  "partition",
+  "border",
+  "column break"
+ ],
+ "space-around-vertical": [
+  "space around",
+  "justify",
+  "distribute",
+  "spacing",
+  "auto layout",
+  "evenly",
+  "flex",
+  "centre",
+  "vertical"
+ ],
+ "space-between-vertical": [
+  "space between",
+  "justify",
+  "distribute",
+  "spacing",
+  "auto layout",
+  "edges",
+  "flex",
+  "gap auto",
+  "vertical"
+ ],
+ "archive-restore": [
+  "unarchive",
+  "index",
+  "backup",
+  "storage",
+  "records"
+ ],
+ "clock-alert": [
+  "time",
+  "wrong",
+  "overdue"
+ ],
+ "folder-tree": [
+  "browser",
+  "hierarchy"
+ ],
+ "frame": [
+  "logo",
+  "artboard"
+ ],
+ "mail-alert": [
+  "email",
+  "message",
+  "letter",
+  "delivery error"
+ ],
+ "move-diagonal-2": [
+  "resize",
+  "diagonal",
+  "scale",
+  "stretch",
+  "handle",
+  "corner",
+  "drag"
+ ],
+ "cat": [
+  "cat",
+  "kitten",
+  "pet",
+  "animal"
+ ],
+ "dog": [
+  "dog",
+  "puppy",
+  "pet",
+  "animal"
+ ],
+ "rabbit": [
+  "rabbit",
+  "bunny",
+  "hare",
+  "pet",
+  "animal",
+  "fast"
+ ],
+ "turtle": [
+  "turtle",
+  "tortoise",
+  "slow",
+  "animal"
+ ],
+ "person-standing": [
+  "person",
+  "standing",
+  "body",
+  "figure",
+  "human",
+  "stand"
+ ],
+ "person-running": [
+  "run",
+  "running",
+  "exercise",
+  "fitness",
+  "sport",
+  "activity",
+  "jog"
+ ],
+ "spatial-audio": [
+  "spatial audio",
+  "surround",
+  "sound",
+  "3d audio",
+  "listen",
+  "person",
+  "immersive"
+ ],
+ "id-badge": [
+  "guest",
+  "visitor",
+  "pass",
+  "name badge",
+  "lanyard",
+  "temporary access",
+  "staff",
+  "identity"
+ ],
+ "grass": [
+  "grass",
+  "lawn",
+  "plant",
+  "field",
+  "garden",
+  "nature"
+ ],
+ "apple": [
+  "apple",
+  "fruit",
+  "food",
+  "healthy",
+  "snack"
+ ],
+ "noodles": [
+  "noodles",
+  "bowl",
+  "chopsticks",
+  "ramen",
+  "food",
+  "restaurant",
+  "meal"
+ ],
+ "salad": [
+  "salad",
+  "bowl",
+  "healthy",
+  "vegetables",
+  "food",
+  "meal",
+  "vegan"
+ ],
+ "molecule": [
+  "molecule",
+  "chemistry",
+  "compound",
+  "bond",
+  "science",
+  "structure"
+ ],
+ "medal": [
+  "medal",
+  "winner",
+  "achievement",
+  "first place",
+  "olympics",
+  "reward",
+  "prize"
+ ],
+ "capitol": [
+  "government",
+  "capitol",
+  "city hall",
+  "parliament",
+  "civic",
+  "landmark",
+  "dome"
+ ],
+ "lighthouse": [
+  "lighthouse",
+  "beacon",
+  "coast",
+  "harbor",
+  "navigation",
+  "guide"
+ ],
+ "mosque": [
+  "mosque",
+  "worship",
+  "religion",
+  "islam",
+  "prayer",
+  "dome"
+ ],
+ "townhouse": [
+  "townhouse",
+  "row house",
+  "terrace",
+  "duplex",
+  "homes",
+  "housing",
+  "neighborhood"
+ ],
+ "motorcycle": [
+  "motorcycle",
+  "motorbike",
+  "bike",
+  "ride",
+  "vehicle",
+  "transport"
+ ],
+ "camper": [
+  "rv",
+  "camper",
+  "camper van",
+  "motorhome",
+  "caravan",
+  "travel",
+  "vehicle"
+ ],
+ "trailer": [
+  "trailer",
+  "caravan",
+  "camper",
+  "tow",
+  "travel trailer",
+  "vehicle"
+ ],
+ "tractor": [
+  "tractor",
+  "farm",
+  "agriculture",
+  "vehicle",
+  "machinery"
+ ],
+ "desk": [
+  "desk",
+  "workspace",
+  "office",
+  "table",
+  "furniture",
+  "workstation"
+ ],
+ "picnic-table": [
+  "picnic",
+  "picnic table",
+  "park",
+  "outdoor",
+  "bench",
+  "table"
+ ],
+ "mailbox": [
+  "mailbox",
+  "letterbox",
+  "postbox",
+  "mail",
+  "post",
+  "delivery"
+ ],
+ "microwave": [
+  "microwave",
+  "oven",
+  "kitchen",
+  "appliance",
+  "heat"
+ ],
+ "refrigerator": [
+  "refrigerator",
+  "fridge",
+  "freezer",
+  "kitchen",
+  "appliance",
+  "cold"
+ ],
+ "washing-machine": [
+  "washer",
+  "washing machine",
+  "laundry",
+  "appliance",
+  "clean"
+ ],
+ "gas-can": [
+  "gas can",
+  "jerrycan",
+  "fuel",
+  "petrol",
+  "canister",
+  "gasoline"
+ ],
+ "gas-pump": [
+  "gas station",
+  "gas pump",
+  "fuel",
+  "petrol",
+  "filling station",
+  "refuel"
+ ],
+ "propane-tank": [
+  "propane",
+  "gas tank",
+  "gas cylinder",
+  "lpg",
+  "bbq",
+  "fuel"
+ ],
+ "service-bell": [
+  "service bell",
+  "concierge",
+  "reception",
+  "hotel",
+  "front desk",
+  "ring",
+  "hospitality"
+ ],
+ "auto-fit": [
+  "auto fit",
+  "fit height",
+  "fit to bounds",
+  "fill height",
+  "autofit",
+  "resize to fit"
+ ],
+ "attach-text": [
+  "attach text",
+  "attachment",
+  "paperclip",
+  "attach note",
+  "attach as text"
+ ],
+ "layout-sparkle": [
+  "design ideas",
+  "suggested layouts",
+  "designer",
+  "layout suggestions",
+  "AI layout",
+  "template ideas"
+ ],
+ "meeting-display": [
+  "meeting room",
+  "all in one",
+  "conference display",
+  "room device",
+  "video conferencing",
+  "meeting device"
+ ],
+ "video-bar": [
+  "video bar",
+  "meeting room bar",
+  "soundbar",
+  "conference camera",
+  "room camera",
+  "meeting device"
+ ],
+ "compare": [
+  "compare",
+  "item compare",
+  "side by side",
+  "versus",
+  "comparison",
+  "diff items"
+ ],
+ "math": [
+  "math",
+  "math symbols",
+  "operators",
+  "equation",
+  "calculate",
+  "plus minus times equals",
+  "formula"
+ ],
+ "midi": [
+  "midi",
+  "synthesizer",
+  "keyboard instrument",
+  "controller",
+  "music",
+  "synth"
+ ],
+ "projector-screen": [
+  "projection screen",
+  "projector",
+  "screen",
+  "presentation",
+  "slides",
+  "beamer"
+ ],
+ "rename": [
+  "rename",
+  "edit name",
+  "text field",
+  "input",
+  "change name",
+  "label"
+ ],
+ "file-svg": [
+  "svg",
+  "vector",
+  "icon source",
+  "logo source",
+  "file type"
+ ],
+ "file-csv": [
+  "csv",
+  "data",
+  "table",
+  "comma separated",
+  "file type"
+ ],
+ "file-markdown": [
+  "markdown",
+  "md",
+  "readme",
+  "guideline",
+  "brief",
+  "agent instructions",
+  "file type"
+ ],
+ "file-3d": [
+  "3d",
+  "model",
+  "render",
+  "object",
+  "file type"
+ ],
+ "file-slides": [
+  "slides",
+  "presentation",
+  "deck",
+  "slideshow",
+  "file type"
+ ],
+ "file-design": [
+  "design file",
+  "design",
+  "import",
+  "frames",
+  "file type"
+ ],
+ "file-terminal": [
+  "terminal",
+  "script",
+  "shell",
+  "command",
+  "file type"
+ ],
+ "slot": [
+  "slot",
+  "placeholder",
+  "insert",
+  "drop zone",
+  "square dashed plus"
+ ],
+ "book-check": [
+  "guideline",
+  "guidelines",
+  "rules",
+  "book check",
+  "approved reading",
+  "documentation"
+ ],
+ "autocorrect": [
+  "auto correct",
+  "spelling",
+  "fix text",
+  "correct",
+  "text replacement",
+  "typo"
+ ],
+ "panel-left-text": [
+  "sidebar text",
+  "navigation pane",
+  "outline panel",
+  "document outline",
+  "table of contents panel"
  ]
 }

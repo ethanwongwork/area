@@ -66,6 +66,7 @@ option rendered (explore candidates or `sheet.mjs`), not a text list.
    review), the spec's batch section, the demo label and Fluent plate, regenerates, and lints
    the batch.
 8. **Gate:** `npm run icons:pilot` (the full lint, about two minutes) and `npm run typecheck`;
+   the audit (`npm run icons:audit -- --only <names>`, then `--diff HEAD`: no new error or warn; Audit, below);
    `node docs/research/icon-review/2026-10-07/geometry-audit.mjs <names>` (the lint's blind spots:
    near-tangent kinks, gaps between subpaths of one path, 45° segments off the lattice in `free`
    icons); the sliver check at 16 and 48; the 1× pixel view
@@ -76,6 +77,20 @@ option rendered (explore candidates or `sheet.mjs`), not a text list.
    at the batch in a strip with its neighbours (`tools/strip.mjs`); send the owner a sheet (Area alone at
    16–48, or beside the libraries).
 9. **Hand off:** update the icon line in `.Codex/HANDOFF.md`. Only the owner marks approvals.
+
+## Audit
+
+`packages/icons/scripts/audit/` measures what the lint and the eye share: the coordinate ladder, radii, angles,
+continuity, centre, size, density, junctions, parts and families, over the whole set in about 13 seconds. The process is
+`docs/research/icon-audit-2026-11-26/PROCESS.md`: what each check measures, the three tiers, the commands in order, how to
+read a finding and when to record an exception.
+
+- Run it on the icons you touched with `--only`; set checks still measure the whole set, so the numbers are the full
+  run's. Before handing off, `--diff HEAD` must show no new error or warn.
+- A warn means look at this. If the value is solved and the audit cannot see the construction, say so in the batch note;
+  if a doc line records the decision, add it to `exceptions.json` with that line. Never snap a value the audit lists as
+  solved.
+- An open question for the owner goes on PROCESS.md's pending list, not into exceptions.
 
 ## Owner preferences
 
@@ -120,7 +135,11 @@ The quick path, in detail.
    for each icon (approved, revising, review), shown in the component gallery's status
    colours (Complete, In review, Unrefined). New icons go in as `review`, and an icon you
    change goes back to `review` (`batch.mjs --review name`); everything the owner has
-   looked at is approved (owner, 2026-09-26). The page opens with **In review** (a card per
+   looked at is approved (owner, 2026-09-26). **A redrawn approved icon stays in the package's main entry:**
+   `batch.mjs --review` also lists it in `batches.json` `redraws`, so the Icons tab shows it In review while
+   `@area/icons` keeps exporting it (`redrawn: true` in the metadata) and imports across the app keep working; only
+   never-approved icons are in `@area/icons/review`. Approving it again removes it from `redraws` (hand-edit; the
+   generator refuses a name with no batch status). The page opens with **In review** (a card per
    open icon, newest batch first), then **All icons** (every icon, outline and filled at 16px,
    one group per batch, newest first; a dot marks an icon in review; a cell links to its
    card), then the approved cards, one closed section per batch. A card shows the icon at
@@ -158,7 +177,9 @@ The quick path, in detail.
    They are linted without failing the build, and the gallery's Exploration section shows
    each one at 16px and 4× with its gaps, counters and rule findings. Delete them once the
    owner chooses.
-9. **Record** with `npm run icons:batch -- batch.json`: the construction line for each icon,
+9. **Audit** with `npm run icons:audit -- --only <names>` and `--diff HEAD` (Audit, above). Fix what it names, or
+   record why not, before the owner sees the batch.
+10. **Record** with `npm run icons:batch -- batch.json`: the construction line for each icon,
    and any exception or dropped idea (`extra`), lands in the batch's section of
    `docs/specs/icons.md`. A decision that applies beyond one icon also goes in Owner
    preferences above.
@@ -192,7 +213,7 @@ they fit?"); name the simplification in the icon's construction line.
 | … is off the 0.5px grid | Move the axis edge to x.5 (whole only when the shape centres on 8). Filled paths' edges count too. |
 | … is off the diagonal pixel lattice | Pick endpoints with x + y (rising) or x − y (falling) whole. Whole shifts keep the lattice; half shifts break it. |
 | … is not at 0°, 45° or 90° | Use the three angles, or declare `data-angles="free"` when the concept sets the angle (a bolt, a wing, a Σ). |
-| corner … is …°; below 60° | Round it with `icon-geometry fillet` (an arc, r ≥ 1, or 0.75 on small points), or open the angle. `data-acute="sharp"` only for objects sharp by nature, with the owner. |
+| corner at x,y is …°; below 45° … | The lint fails a join of two consecutive straight segments of one stroked path under 45° (not joins between paths, not filled-only shapes). Round it with `icon-geometry fillet` (an arc, r ≥ 1, or 0.75 on small points), or open the angle. 45–60° passes the lint but is allowed only on a straight-line glyph join with a round join; the audit lists each as info (`angles/acute`; construction-system, Acute corners, delegated 2026-11-29). `data-acute="sharp"` only for objects sharp by nature, with the owner. |
 | shapes p and q leave a …px gap; move them … | Apply the distance it names. Tight/standard near misses are usually 0.05–0.15: a 0.25 shift of one part, or a radius. Diagonal near misses at rounded corners need the corner radius changed, not the position. |
 | shapes p and q close to …px in the filled variant | Filled lines are 1.5px: move the parts the named distance apart, or turn a free end away. |
 | an enclosed counter is …px across; make it … | Grow or shrink the pocket by the named amount (a radius, a line's position), make the detail solid, or remove the pocket. |

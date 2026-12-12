@@ -1,0 +1,7 @@
+<svg data-set="area-pilot" data-keyline="square" data-gap="close" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.5 2.5H9.5M8 2.5V13.5M6.5 13.5H9.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="line" d="M6 4.5H4A1.5 1.5 0 0 0 2.5 6V10A1.5 1.5 0 0 0 4 11.5H6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="fill" d="M6 4.5H4A1.5 1.5 0 0 0 2.5 6V10A1.5 1.5 0 0 0 4 11.5H6Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="line" d="M10 4.5H12A1.5 1.5 0 0 1 13.5 6V10A1.5 1.5 0 0 1 12 11.5H10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="fill" d="M10 4.5H12A1.5 1.5 0 0 1 13.5 6V10A1.5 1.5 0 0 1 12 11.5H10Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

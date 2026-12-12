@@ -1,0 +1,10 @@
+<svg data-set="area-pilot" data-keyline="square" data-angles="free" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path data-filled="solid" d="M4.354 4.646L5.793 3.207A1 1 0 0 1 7.207 3.207L8.646 4.646A0.5 0.5 0 0 1 8.293 5.5L4.707 5.5A0.5 0.5 0 0 1 4.354 4.646Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.5 5.5V8H8.5V5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="line" d="M4.5 8L2.744 12.829A0.5 0.5 0 0 0 3.214 13.5L9.786 13.5A0.5 0.5 0 0 0 10.256 12.829L8.5 8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="fill" d="M4.5 8L2.744 12.829A0.5 0.5 0 0 0 3.214 13.5L9.786 13.5A0.5 0.5 0 0 0 10.256 12.829L8.5 8Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="knockout" d="M3.318 11.25L9.318 10.25" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 7H13M12 4L13 3M12 10L13 11" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="gap" d="M3.417 11.234L1.838 11.497" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+<path data-filled="gap" d="M9.219 10.266L10.798 10.003" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="butt" stroke-linejoin="round"/>
+</svg>

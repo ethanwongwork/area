@@ -1,0 +1,13 @@
+<svg data-set="area-pilot" data-keyline="circle" data-angles="free" data-acute="sharp" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path data-filled="solid" d="M2.5 4A5.5 2 0 0 1 13.5 4A5.5 2 0 0 1 2.5 4Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="line" d="M2.5 4V12A5.5 2 0 0 0 9.313 13.942M13.5 7.335V4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="fill" d="M13.5 4A5.5 2 0 0 0 2.5 4V12A5.5 2 0 0 0 13.5 12Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="line" d="M2.5 8A5.5 2 0 0 0 9.23 9.949" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12.25 9.5L11 12H13L11.75 14.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="gap" d="M1.312 4A6.688 3.188 0 0 0 14.688 4M1.312 8A6.688 3.188 0 0 0 14.688 8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="gap" d="M10.908 8.829L9.658 11.329A1.5 1.5 0 0 0 12.342 12.671L13.592 10.171A1.5 1.5 0 0 0 10.908 8.829Z" stroke="none" fill="currentColor"/>
+<path data-filled="gap" d="M11 13.5L13 13.5A1.5 1.5 0 0 0 13 10.5L11 10.5A1.5 1.5 0 0 0 11 13.5Z" stroke="none" fill="currentColor"/>
+<path data-filled="gap" d="M11.658 11.329L10.408 13.829A1.5 1.5 0 0 0 13.092 15.171L14.342 12.671A1.5 1.5 0 0 0 11.658 11.329Z" stroke="none" fill="currentColor"/>
+<path data-filled="gap" d="M12.25 8H18V18H12.25Z" stroke="none" fill="currentColor"/>
+<path data-filled="gap" d="M9.5 12H11.5V18H9.5Z" stroke="none" fill="currentColor"/>
+</svg>

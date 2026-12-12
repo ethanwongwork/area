@@ -74,6 +74,13 @@ the lint prints every gap and counter with `--report`.
   flap) must leave its pocket on the scale: the document's fold is 4px (tight 1.35), and
   the folder's flap closes the tab, leaving a standard 1.93px pocket. It doesn't run across
   the whole folder.
+- **Junctions** (delegated 2026-11-29; audit `junctions.darkness`, research A.6): where three or more strokes meet at
+  one point the join reads darker than any crossing (1.8 × a lone stroke or more). Relieve it with the set's own
+  vocabulary, in this order: the overlap cut where one object passes in front of another; move a third stroke's end
+  off a two-stroke joint (gift's ribbon starts at the lid's foot, so the bow's knot meets only the lid); shorten arms
+  so the centre is not the darkest point; simplify the detail. Adopt a relief only when it reads better at 16 and the
+  idea is intact. Where the crossing is the idea (asterisk, snowflake, the bluetooth rune, a wireframe's depth, a
+  character's strokes) keep it and record it. Area does not notch or thin strokes locally: every stroke stays one weight;
 - **Balance.** Compare each icon's negative space with its neighbours in the balance strip.
   An icon with one large counter and one tiny one reads unbalanced even when both pass.
   Grow the small one, or merge it into the large one.
@@ -89,6 +96,8 @@ the lint prints every gap and counter with `--report`.
     laptop, wallet, panel, the scan corners;
   - 1px for a frame 5 to 8 (copy's sheets, the booleans' squares, lock and gift bodies, folders' back copy), and for
     bars 3px tall and small parts (the trash handle, a phone in devices, building's annex);
+  - an unstroked small solid (fill only, no centre-line) takes r 0.5 on its corners: the frame rule is for stroked frames'
+    centre-lines, and r 1 rounds half of piano's 2.5-wide black keys (delegated 2026-11-29);
   - a curve that belongs to a glyph, a figure or an organic shape is not a corner and keeps its drawing (command's
     loops, braces, quote, the person's shoulders, bug, gauge, the database cylinder), and an object whose roundness is
     its shape keeps it (mouse, gamepad, the handset, toggle). `docs/research/icon-cohesion-2026-10-31/tools/reradius.py`
@@ -119,13 +128,21 @@ the lint prints every gap and counter with `--report`.
   - +, − standalone 11px (add, minus); beside or inside a shape 4px (person-add, zoom-in);
   - × standalone 9px (dismiss; 0.82 of the +, as Phosphor; 10 read 20% larger than add, 2026-10-16); beside or inside a shape 3.5px (volume-off, backspace), a
     diagonal reading larger than a 4px +; in a status ring 5px (error, the ring's glyph);
+  - the small container step (delegated 2026-11-29): 3 for + and −, then **2.5** for + and × where the 3 cannot keep the
+    gap floor in a container's free interior (calendar-add's and calendar-x's 7-unit body under the header, gamepad's
+    D-pad between its buttons, document-dismiss's × under the fold, whose 3 × had to leave the family's 8, 10). 2.5 : 3
+    is the × : + ratio of dismiss and add (0.82), so document-dismiss's 2.5 × beside document-add's 3 + reads one size.
+    Nothing smaller: a mark that does not fit at 2.5 moves, or the container changes;
   - ✓ standalone 3.5 / 7 (check); inside a ring or shape 2 / 4 (status-available,
     shield-check); beside or on a shape 1.5 / 3, a 4.5 × 3 check, the 4px plus's partner
     (person-check, calendar-check, document-check). It sits where the plus would, moved
     0.5 in or down where the lattice or a gap needs it (the lint's gap scale decides);
   - arrowheads 5px on standalone arrows, 3px on an icon's main arrow (download, open, undo,
     log-in, return, trending-up), 2.5px on paired or contained arrows (sort, repeat, flow,
-    history, cloud-upload, cloud-download). Rotate uses reset's 3px head (Fluent's rotate, 2026-10-03),
+    history, cloud-upload, cloud-download), and 1.5px, the smallest, on an arrow contained in a small frame or page
+    (file-download, file-export, file-upload, screen-share, markdown, table-cells-merge; delegated 2026-11-29: the
+    data step the set already used, now the documented floor; markdown's 1.2 and table-cells-merge's 1 heads were
+    redrawn onto it). Rotate uses reset's 3px head (Fluent's rotate, 2026-10-03),
     move 2px (four heads on a 12px cross: 2.5 left their barbs 0.3px apart, 2 keeps a
     standard gap) and shuffle 2px (two heads stacked on one side, the same reason);
   - placement (audit 2026-09-26, owner 2026-09-27): the same rule for +, −, × and ✓, set by
@@ -182,6 +199,9 @@ the lint prints every gap and counter with `--report`.
     line's weight; ⌀1.5 details were a third heavier and read as dark spots in a row (owner, 2026-11-01,
     cohesion pass). A detail dot keeps a ⌀1.5 dot's place: the lint measures its gaps from the ⌀1.5
     placement, so place it on the gap scale as a ⌀1.5 dot (quarter centres are fine for filled dots).
+  - a dot that carries the idea is a mark, never a detail (delegated 2026-11-29, by-eye pass): dice's pips are ⌀2, weather
+    flakes (cloud-snow) and brightness's rays ⌀1.5; ⌀1.125 is only for details that are not the subject. A line-weight
+    hole in a filled body vanishes at 16 (the filled dice read as a blank tile);
   Every dot's radius follows the size curve with the line (`r` set from `sw`, owner 2026-10-05),
   so the ratio to the stem holds at 24–48px.
   Geist's own dots are rounded squares at 1.05× (i) and 1.3× (!) its stem. A circle needs
@@ -191,6 +211,11 @@ the lint prints every gap and counter with `--report`.
   (square-dot and circle-dot-dashed kept a stale one and grew heavy above 16; 2026-10-07). quote's drop
   is a stroked ring with a solid core, so it stays tangent to its tail at every weight;
 - hub or pupil: r 1.5;
+- sparkle (chat-sparkle's four-point star, quadratic sides whose control points sit 0.12 of the radius off the centre;
+  delegated 2026-11-29): three sizes. **±3**, the family's (chat-, image-, lightbulb-, pencil-, search-, text- and
+  grid-sparkle); **±2.5**, the small step where ±3 has no room (code-sparkle, between code's chevrons); **±4**, the large
+  step where the sparkle is the subject or fills a frame (wand, corners-sparkle). The standalone sparkle (±6.25,
+  sparkle, sparkle-off) is its own icon, not this part. No other size: corners-sparkle's ±3.5 and wand's ±4.5 became ±4;
 - satellites: the bell's clapper is a U cup 4 wide and 2.5 deep, joined to the base. The !
   and the i share the ⌀1.5 dot and the tight gap to their stem;
 - layering: fold and flap lines are `cut`s in the filled variant, so the layer reads in
@@ -218,11 +243,16 @@ the lint prints every gap and counter with `--report`.
 - bars: 8 × 3 and 5 × 3, r 1, 3px between centre-lines (align family).
 
 **Acute corners.** A straight join sharper than 60° pinches the negative space inside it
-into a thin, sharp wedge (flash's 16° points, the A's apex, layers' side corners). The lint
-fails any straight-to-straight join under 60°. Open the angle, or round the corner with an
-arc, r 1 or more, as a fillet between the two lines. Prefer shapes whose points stay wide:
-flash now has a flat top like Fluent's, with every corner filleted, and the droplet's tip
-is an r 1.5 arc.
+into a thin, sharp wedge (flash's 16° points, the A's apex, layers' side corners). What the lint does
+(`ACUTE` in generate.mjs): it fails a join of two consecutive straight segments of one stroked path under **45°**
+(60° before the detail round, owner 2026-09-28), unless the icon carries `data-acute="sharp"`; joins between separate
+paths and filled-only shapes are not checked. The rule (delegated 2026-11-29): under 45° fails; **45–60° is allowed
+only on a straight-line glyph join with a round join** (a letter's or a mark's strokes, a pen's 60° tip, a swallowtail,
+an arrow on a corner), and the audit lists every such corner as info (`angles/acute`) so each one stays seen; every
+other corner under 60° is opened or rounded with an arc, r 1 or more (0.75 on small points), as a fillet between the
+two lines. The icons in the band are listed in owner-preferences ("Audit decisions, 2026-11-29"). Prefer shapes whose
+points stay wide: flash now has a flat top like Fluent's, with every corner filleted, and the droplet's tip is an r 1.5
+arc.
 
 **Sharp-by-design exception.** A few objects are sharp by nature (a lightning bolt). The
 owner may approve `data-acute="sharp"` on such an icon; record it in the spec. The stroke
@@ -356,6 +386,27 @@ or the accessory fills instead (video_person, incognito; the bots' hats). Judge 
   halo round it (tried as a `front` role) read as an outlined sticker, unlike every other
   filled detail, and was removed. The lint fails a knockout that never enters a solid.
   A mark beside a solid (person-add's plus) is not over it and stays a line.
+- **Corner marks, filled (filled3/RULES.md rule 4, 2026-11-30; replaces the 2026-11-29 hull):** the mark stays ink and
+  the body loses one of two cuts. `data-bite=""` (own shape: a disc, lens, lock, person, pen, shield, cloud): the mark's
+  ink grown by one line, closed with a 1.5 L disc. `data-bite="bay"` (line and many-pointed marks: plus, check, ×, !,
+  sparkle, star, cog, arrows, bolt): one circle round the mark, its farthest ink + L. What either leaves thinner than
+  0.9 of a line goes (rule 5). Never a convex hull. A layer cut (a flap, a slope) runs on into the cut. Where that bite would leave less than
+  half the body (calendar-sync's sync), the body fills whole and a smaller copy of the mark is an `inset` knockout with even
+  fill round it (cloud-sync's). A ring holding a solid mark fills its disc; a mark whose knockout would make another
+  icon's picture (record's disc → disc) stays solid, parted by `data-halo`. A frame whose content is a line-weight dot grid
+  (opacity) fills by weight: its holes would vanish at 16.
+- **The three filled constructions as rules (2026-11-30; spec "Filled constructions"; audit `filled/mark-gap`, `filled/flat`,
+  `filled/slash-tip`, `filled/slash-body`; filled files are one closed path since filled3/RULES.md rule 1):**
+  - *Corner marks:* draw the body whole (a closed `fill`) and put `data-bite` on every part of the mark;
+    `filled-geometry.mjs` (2026-11-30) cuts the mark's own shape or its bay (`data-bite="bay"`), cuts the lines beside the body with it, runs
+    the body's layer lines on under the mark, and its rule-5 pass takes what the cut leaves thinner than 0.9 of a line and
+    crumbs under 1.5 L². Never hand-draw the bite into the body's path. `data-bite-to` is retired (the lint fails it); a
+    mark's own filled-only cut (a pen's nib) carries `data-bite`. The audit rule is `filled/mark-gap`.
+  - *Bodies:* a solid's open subpath is closed for its filled paint, so no stroke cap shows; filled-only body copies end in Z.
+  - *Slash:* the outline slash crosses flat (`data-gap="slash"` only exempts the lint, nothing is cut). Filled, a piece
+    beside the shared gap that narrows under one line goes with the gap (rule 5; its tip where the gap leaves the
+    silhouette rounds off), and a piece that nearly vanishes is listed for a redraw (rule 6); a base part the flat slash would
+    leave poking out (a hand, a key, a bar end) is drawn short of the slash in the `-off` icon.
 - **Only closed parts that are the object fill.** A band, handle or stand that joins solid
   parts stays a line (headphones' band); if one closed path would fill the space between
   parts, split it. A shape in front of another (printer's sheet) needs a `gap` where it

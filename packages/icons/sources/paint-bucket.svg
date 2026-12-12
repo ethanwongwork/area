@@ -1,6 +1,6 @@
 <svg data-set="area-pilot" data-keyline="square" data-angles="free" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path data-filled="fill" d="M2.432 8.5A2.25 2.25 0 0 0 3.091 10.091L5.409 12.409A2.25 2.25 0 0 0 8.591 12.409L12.5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M4.3 5.7L3.091 6.909A2.25 2.25 0 0 0 3.091 10.091L5.409 12.409A2.25 2.25 0 0 0 8.591 12.409L12.97 8.03A0.75 0.75 0 0 0 12.97 6.97L8.53 2.53A0.75 0.75 0 0 0 7.47 2.53L6 4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.3 5.7L3.091 6.909A2.25 2.25 0 0 0 3.091 10.091L5.409 12.409A2.25 2.25 0 0 0 8.591 12.409L12.793 8.207A1 1 0 0 0 12.793 6.793L8.707 2.707A1 1 0 0 0 7.293 2.707L6 4" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M2.432 8.5H12.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M7.5 5.5L4.5 2.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12.753 10.804A0.225 0.225 0 0 1 13.097 10.804L14.071 11.957A1.5 1.5 0 1 1 11.779 11.957Z" fill="currentColor"/>

@@ -261,3 +261,59 @@ round-by-round record is in `docs/specs/icons.md`; add each new decision here to
   is wide (two-thirds of the head), not the narrow round-3 crown.
   Agent, 2026-11-01 (later): the hat is retired. The agent is bot with sunglasses (pick A of four: antenna dot, no
   antenna and person-with-sparkle declined): bot's body and antenna exactly, the sunglasses replacing its eyes.
+
+- **Audit decisions, 2026-11-29 (delegated on the recommended option, owner to confirm; spec "Audit pass, 2026-11-26",
+  "Decisions taken on recommendation, 2026-11-29"; log `docs/research/icon-audit-2026-11-26/changes/decisions.json`):**
+  - *Dark junctions:* relieve with the set's own vocabulary (construction-system, Negative space, Junctions), never a
+    notch or a thinned stroke. A bow's knot sits on one line, with no third stroke meeting it (gift, gift-card). The
+    crossing is kept where it is the idea, delegated 2026-11-29: asterisk, regex, snowflake, bluetooth,
+    bluetooth-connected, cube-wireframe, translate; and where the owner's own pick draws it: gem (Fluent's premium,
+    copied exactly) and clapperboard (Fluent's movies_and_tv exactly). bluetooth's dark clot (density) is the same
+    crossing.
+  - *Marks:* 2.5 is the small container step for + and × (construction-system, marks); 1.5 is the smallest arrowhead,
+    for an arrow in a small frame or page (Arrows); the sparkle has three sizes, ±3, ±2.5 and ±4 (Shared parts).
+  - *Small unstroked solids* take r 0.5 (piano's black keys; corner radius).
+  - *Centres kept, delegated 2026-11-29:* stamp sits 0.25 low (it reads balanced; the base's long edges stay on x.5);
+    milestone sits 0.25 high (it reads balanced; its long edges stay on the grid and the point on the lattice).
+  - *call-end* is call turned 135° about 8, 8 and scaled 0.875 with call's pad corners, centred on 8; it reads small for
+    its class by hull because the horizontal keyline caps an exact turn of call at 14 wide (delegated 2026-11-29).
+  - *Small by role, delegated 2026-11-29:* grip-vertical, locate, list-filter, thermometer, arrow-up-right (spec, Small
+    by role).
+  - *Deliberate corners, delegated 2026-11-29:* broom's dome meets its flared skirt in a corner where the band crosses
+    (14°, Fluent's flare); grid-sparkle's two tiles beside the sparkle are cut 0.5 (the modifier needs room).
+  - *45–60° corners, delegated 2026-11-29:* under 45° fails (the lint); 45–60° is allowed only on straight-line glyph
+    joins with round joins and is listed by the audit (construction-system, Acute corners). The 22 icons with such
+    outline corners (33 corners; bug-off, globe-off, mail-check and paint-bucket have them only in filled-only shapes):
+    bluetooth, bluetooth-connected, bluetooth-off, chat-pen, cloud-lightning, compose, database-zap, file-pen, flag,
+    flag-off, form, hand, hand-wave, markdown, pencil-sparkle, person-pen, playlist, repeat-once, repository,
+    signature, slice, sort-alpha.
+  - *Solved values recorded* (spec rows): gamepad's lobe r 4.5 − 1.5√2, layers' chevrons (the lowest on the grid, the
+    middle halfway), the cube family's Y on the vertex lines, telescope's band 7.25 along the axis, the mail family's
+    and image-plus's notch points (the cut's walls, the bite's fillet and the square end), file-image's mountain ends
+    on the page's corner arcs.
+
+- **By-eye pass, 2026-11-29 (delegated, owner to confirm; spec "By-eye pass, 2026-11-29"; log
+  `docs/research/icon-audit-2026-11-26/changes/eye.json`):** idea dots are marks (dice ⌀2; cloud-snow, brightness ⌀1.5,
+  reversing them from the 2026-11-01 line-weight list); one convex bite per corner mark (mail family, image-plus), an inset
+  where the mark is too large (calendar-sync); record's filled disc stays solid with a halo; store's building fills; rocket's
+  fins stay lines; gavel's head one solid; files' front page blank; attach's wires 2.5 apart (free angles); folder-add's +
+  at the 2.5 step on 8, 9.5. Kept: opacity / padding fill by weight, monitor-cog's centred gear, battery small by role.
+
+## 2026-12-04: character first, shared parts once
+
+- The owner reviewed round 1 of the outline system and preferred the earlier drawings of laptop, car, gift, puzzle,
+  star, settings, bell, sofa, phone and snowflake ("I am for consistency and visual cohesiveness but I do like the look
+  or specific details of the before"). An object keeps its drawing; the system's numbers (radius, floor, dots, corner
+  marks, keyline) are applied to it. Never rebuild an object from straight runs and fillets, square off a round form
+  or re-proportion it for the lattice.
+- A cloud is round underneath (no flat-sided box with a bumpy top).
+- A part that appears in several icons (pen, pencil, arrow, text, person, lock, lens, cog…) is one drawing, used
+  exactly wherever it appears. The register is `docs/research/icon-system-2026-12-03/rollout/PARTS.md`.
+
+## One badge placement per icon (2026-12-11)
+
+- A badge (+ − × ✓ ! ? or a small object) has ONE position and size, identical in the outline and the filled drawing. Never on the corner in one style and inside in the other. This replaces the 2026-12-05 rule that put signs on the corner in the outline and inside in the filled drawing.
+- Inside is preferred when there is room: a sign at least 3 across with 2 between its centre-line and every line of the body. Outline: whole body, sign as a line. Filled: solid body, the same sign knocked out.
+- No room, or the badge is an object: the corner with a cutout in both styles. Filled: the badge as ink at the same place, the body cut one line clear; no white copy inside.
+- A family keeps one answer. Numbers and models: `docs/research/icon-system-2026-12-03/rollout/R14-BRIEF.md`.
+

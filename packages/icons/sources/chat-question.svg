@@ -1,5 +1,5 @@
-<svg data-set="area-pilot" data-keyline="square" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path data-filled="solid" d="M2.5 12.689L2.5 4A1.5 1.5 0 0 1 4 2.5L12 2.5A1.5 1.5 0 0 1 13.5 4L13.5 10A1.5 1.5 0 0 1 12 11.5L5.707 11.5A0.5 0.5 0 0 0 5.354 11.646L3.78 13.22A0.75 0.75 0 0 1 2.5 12.689Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="knockout" d="M7.125 5.625A0.875 0.875 0 1 1 8.438 6.383Q8 6.635 8 7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle data-filled="hole" cx="8" cy="9.25" r="0.75" fill="currentColor"/>
+<svg data-set="area-pilot" data-keyline="square" data-dot="free" data-floor="kept" data-counter="sliver" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path data-filled="solid" d="M3.5 2.5H12.5A1 1 0 0 1 13.5 3.5V10.5A1 1 0 0 1 12.5 11.5H5.707A0.5 0.5 0 0 0 5.354 11.646L3.354 13.646A0.5 0.5 0 0 1 2.5 13.293V3.5A1 1 0 0 1 3.5 2.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="knockout" d="M7.004 5.712A1 1 0 1 1 8.866 6.125C8.585 6.612 8 6.281 8 6.75" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle data-filled="hole" cx="8" cy="9.125" r="0.875" fill="currentColor"/>
 </svg>

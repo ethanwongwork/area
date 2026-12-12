@@ -1,5 +1,5 @@
 <svg data-set="area-pilot" data-keyline="square" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path data-filled="solid" d="M10.5 10.5V3.5L9.5 2.5L8 4L6.5 2.5L5 4L3.5 2.5L2.5 3.5V12A1.5 1.5 0 0 0 4 13.5H10.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M10.5 10.5H13.5V12A1.5 1.5 0 0 1 12 13.5H10.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="knockout" d="M5 7H8M5 9.5H8" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M10.5 13.5L10.5 3.707A0.5 0.5 0 0 0 10.354 3.354L9.854 2.854A0.5 0.5 0 0 0 9.146 2.854L8.354 3.646A0.5 0.5 0 0 1 7.646 3.646L6.854 2.854A0.5 0.5 0 0 0 6.146 2.854L5.354 3.646A0.5 0.5 0 0 1 4.646 3.646L3.854 2.854A0.5 0.5 0 0 0 3.146 2.854L2.646 3.354A0.5 0.5 0 0 0 2.5 3.707L2.5 12.5A1 1 0 0 0 3.5 13.5Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.5 10A0.5 0.5 0 0 0 11 10.5L13 10.5A0.5 0.5 0 0 1 13.5 11L13.5 13A0.5 0.5 0 0 1 13 13.5L10.5 13.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="knockout" d="M5 7L8 7M5 10L8 10" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

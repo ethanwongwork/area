@@ -7,6 +7,29 @@
   ],
   "description": "Area icons: one React component per icon (outline and filled), raw SVGs, a sprite and metadata.",
   "license": "MIT",
+  "keywords": [
+    "icons",
+    "svg",
+    "react",
+    "react-icons",
+    "icon-set",
+    "stroke-icons",
+    "outline",
+    "filled",
+    "sprite",
+    "rtl",
+    "design-system",
+    "area"
+  ],
+  "homepage": "https://github.com/ethanwongwork/area/tree/main/packages/icons#readme",
+  "bugs": {
+    "url": "https://github.com/ethanwongwork/area/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethanwongwork/area.git",
+    "directory": "packages/icons"
+  },
   "exports": {
     ".": {
       "types": "./dist/modules/index.d.ts",
@@ -52,6 +75,7 @@
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "pathkit-wasm": "1.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "typescript": "^5.7.0"

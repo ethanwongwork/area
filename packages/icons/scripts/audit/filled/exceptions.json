@@ -1,0 +1,36 @@
+{
+  "$": "Filled-audit exceptions: { rule: { icon: reason } }. A matching warn becomes info with the reason. Every reason cites the doc line that records the decision (PROCESS.md, 'When to add an exception').",
+  "family": {
+    "cube-wireframe": "construction-system.md, Where negative space goes: a frame whose content is itself a line drawing (a wireframe) fills by weight",
+    "shield-user": "construction-system.md, Where negative space goes: a frame whose content is a figure keeps the frame a line and fills the subject",
+    "star-half": "docs/specs/icons.md, Consistency audit 2026-10-05, star-half row: the star outline is an unmarked line and the left half the solid, so filled is a half star (it flooded the whole star, identical to star)"
+  },
+  "modifier": {
+    "smile-add": "owner-preferences.md (2026-10 notes): a mark on a round face's edge is, filled, a badge with the mark cut out (smile-plus, Fluent's emoji_add)"
+  },
+  "silhouette": {
+    "calendar-sync": "docs/specs/icons.md, calendar-sync row (By-eye pass, 2026-11-29): filled, the body is calendar's whole and the sync an inset knockout (cloud-sync's treatment, construction-system Filled is simple); the outline's frame is cut round the corner mark, so the filled body's lower-right corner lies outside the outline's silhouette",
+    "smile-add": "owner-preferences.md (2026-10 notes): a mark on a round face's edge is, filled, a badge with the mark cut out (smile-plus, Fluent's emoji_add)",
+    "archive-restore": "construction-system.md, Every detail over a solid is negative space: an arrow crossing the silhouette's edge is a knockout running out as a notch and the body is drawn whole (cloud-upload's stem); the outline is cut open where the arrow leaves, the filled box is whole",
+    "database-flash": "construction-system.md, Filled is simple: an overlapping element sits wholly on the body as an inset cutout with even fill round it (the clouds, database-zap), so the filled cylinder is whole where the outline opens for the bolt",
+    "globe": "owner-preferences.md, Cohesion pass round 2 (2026-11-01): every recorded solid is kept, globe as Fluent's; the filled pieces are Fluent's globe_16_filled path (outer edge r 6), which a stroke cannot grow without closing the gaps' exits at the rim"
+  },
+  "buried-detail": {
+    "bandage": "docs/specs/icons.md, Filled consistency audit 2026-10-06, bandage row: the front band fills and the back band keeps its outline, meeting the front band with no gap (Phosphor's bandaids; the earlier parting read as %)"
+  },
+  "knockout-end": {
+    "film": "docs/specs/icons.md, Batch 13 film row: the perforation rails fill, their ticks knocked out; the frame and centre stay lines. The frame and divider are drawn over the ticks' ends, so each hole closes square against them; the 0.25 'bridge' is the frame line's own ink",
+    "battery-charging": "construction-system.md, Where negative space goes: a knockout end on the solid's edge runs out square (generate.mjs adds the 1px butt run-out); the bolt leaves the edge at 60°, so the check's cross-section, taken square to the bolt, meets the silhouette on one side (0.78) though the run-out cuts clean through (checked at 176px)"
+  },
+  "hairline-space": {
+    "gem": "owner-preferences.md, Audit decisions 2026-11-29, dark junctions: gem is Fluent's premium copied exactly and its crossing is kept; a line glyph filled by weight, its facet wedges narrow at the heavier line as the drawing's own"
+  },
+  "slash": {
+    "calendar-off": "docs/specs/icons.md, Cohesion gap floor: calendar-off takes data-counter=\"sliver\"; the space measured on the slash's ungapped side is the header's own open interior (the header stays a line), as in the outline",
+    "bug-off": "docs/specs/icons.md, Cohesion gap floor: bug-off takes data-gap=\"slash\" (parts beside the slash exempt from the gap scale); the space on the ungapped side is between the slash and the upper-left leg, which stays a line exactly as in the outline",
+    "globe-off": "construction-system.md, slash: the shared slash gap is unchanged; the median runs through the globe's band gaps (Fluent's pieces, owner-preferences globe as Fluent's), so with the 0.47 u² piece beyond the gap removed (Filled pass 2026-11-29) more samples run on into a band"
+  },
+  "part-treatment": {
+    "mail-alert": "construction-system.md, Corner marks, filled: the ! is a corner mark that bites the envelope (data-bite), so its dot is ink in the bite beside the body, not a dot over the solid (database-warning's dot the same); the 19 hole dots are dots inside a body (round2-filled-rules.json finish, mail-warning)"
+  }
+}

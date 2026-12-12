@@ -41,7 +41,7 @@
  *   code leading            code text's own line, the small step's line plus 2 (11/16 at 13: Code block sm, Diff), on
  *                           the Type axis and never moved by density (plan A9.9)
  *   underline offset        one offset under the text for every underline (Link, Mention, Chip, Code), 0.08em
- *   icon stroke             follows the text stem, 1.125px at 14
+ *   icon stroke             1.0625px at the default 13 and in step with the type (owner, 2026-12-09, for now: 0.97 of the regular stem; 1.125 at 14 before, 1.045 at 13)
  *   check box / toggle      4 inside the UI line (never under 14); a toggle 4 taller than that
  *   icons                   the 16 slot, the 20 slot from 15 (owner, 2026-10-29: at 15 a 16 icon read 1.06× the cap
  *                           height, under the 1.15–1.35 every other row and Cursor sit at); a default-size icon in the
@@ -99,7 +99,7 @@ export function typeSizeTokens(base: TypeSize): Record<string, string> {
     ...GEIST_TOKENS,
     // One offset under the text for every underline (Link, Mention, Chip, Code, Badge plain, Description list's more).
     "underline-offset": "0.08em",
-    "weight-icon": `${Number((1.125 * base / 14).toFixed(3))}px`,
+    "weight-icon": `${Number((1.0625 * base / 13).toFixed(4))}px`,
     "text-xs-size": size(small), "text-xs-leading": leading(small), "text-xs-tracking": tracking(small),
     "text-base-size": size(base), "text-base-leading": leading(base), "text-base-tracking": tracking(base),
     "text-sm-size": size(secondary), "text-sm-leading": leading(secondary), "text-sm-tracking": tracking(secondary),
@@ -129,6 +129,9 @@ export function typeSizeTokens(base: TypeSize): Record<string, string> {
     "type-icon-xs": `${base >= 16 ? 16 : 12}px`,
     // 1 where the xs icon slot is 12px, so component glyphs draw their 12px cuts there (docs/specs/icons.md, "12px cuts").
     "type-icon-xs-cut": base >= 16 ? "0" : "1",
+    // The type size's step, 0 (12) to 4 (16): a filled icon (@area/icons) carries one closed path per line weight and
+    // shows the one this step's --area-weight-icon draws (an opacity switch on this number; a length cannot be compared).
+    "type-step": String(TYPE_SIZES.indexOf(base as TypeSize)),
     "type-box": `${box}px`,
     "type-level-min": base >= 15 ? "0" : "-1",
     "type-level-max": base <= 12 ? "0" : "1",

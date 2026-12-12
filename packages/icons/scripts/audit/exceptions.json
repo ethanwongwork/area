@@ -1,0 +1,248 @@
+{
+ "$comment": "Recorded exceptions: { \"<check>\" | \"<check>/<rule>\": { \"<icon or pattern>\": \"reason\" | { \"reason\", \"values\"?, \"at\"? } } }. A matching error or warn is reported as info, marked excepted. Patterns: * is any run of characters (\"shield*\"; \"*\" alone is every icon). values / at narrow an entry to findings with that value or at that point. Every reason cites the doc line that records the decision (SKILL.md = .claude/skills/area-icon-construction/SKILL.md; CS = references/construction-system.md; OP = references/owner-preferences.md; spec = docs/specs/icons.md). Added 2026-11-26 from the fix workers' logs (docs/research/icon-audit-2026-11-26/changes), each citation read before adding. A proposal without a citation goes to PROCESS.md, Owner decisions pending, not here. 2026-11-29: the owner-decision items of PROCESS.md f taken on recommendation, each citing OP 'Audit decisions, 2026-11-29' and the spec's 'Decisions taken on recommendation, 2026-11-29'.",
+ "continuity/kink": {
+  "shield*": "the shield's peaked top is a deliberate corner (SKILL.md Lint messages: 'deliberate corners such as the book's spine or a shield's top'; spec 'shoulders from a peaked top')",
+  "book": "the spine is a deliberate corner (SKILL.md Lint messages: 'the book's spine'; CS Proportions from references: page tops meet at the spine, an M)",
+  "broom": {
+   "reason": "the dome meets its flared skirt in a corner where the band crosses (Fluent's flare, 14°): a deliberate corner at a three-stroke junction (OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')"
+  }
+ },
+ "radii/cusp": {
+  "shield*": {
+   "reason": "r 0.6 rounds the shield's peaked top, a deliberate corner (SKILL.md Lint messages; spec shield row)",
+   "values": [
+    0.6
+   ]
+  }
+ },
+ "numbers": {
+  "shield*": {
+   "reason": "rx/ry 0.6 of the shield's peaked top, a deliberate corner (SKILL.md Lint messages; spec shield row)",
+   "values": [
+    0.6
+   ]
+  },
+  "document*": {
+   "reason": "the shared fold's stop-short L and its split points (CS Shared parts, fold: 'M8 2.4V5…', 'The L is three paths'), identical in every page icon",
+   "values": [
+    2.4,
+    4.6,
+    9.9
+   ]
+  },
+  "file-*": {
+   "reason": "the shared fold's stop-short L and its split points (CS Shared parts, fold: 'M8 2.4V5…', 'The L is three paths'), identical in every page icon",
+   "values": [
+    2.4,
+    4.6,
+    9.9
+   ]
+  },
+  "sticky-note": {
+   "reason": "the peel is the fold's three-path L on a square 5 L (CS Shared parts, fold: 'sticky-note's peel is the same on a square 5 L')",
+   "values": [
+    10.4
+   ]
+  },
+  "files": {
+   "reason": "the front page's fold, the shared fold's stop-short L moved with the page (CS Shared parts, fold)",
+   "values": [
+    4.9,
+    7.4
+   ]
+  },
+  "clapperboard": "Fluent's movies_and_tv exactly, 'the board hinged on its top-left corner at 1 : 3' (OP Quality pass 2026-10-07): rotated values",
+  "eyedropper": "the 45° construction off the lattice is a recorded free-angle exception (SKILL.md Lint messages: 'recorded exceptions: … eyedropper')",
+  "cloud-sun": "the small cloud is cloud.svg through geometry.mjs transform (SKILL.md Geometry toolkit: 'the cloud in cloud-sun. Scaled radii are fine')",
+  "gamepad": {
+   "reason": "the lobe's outer round r 4.5 − 1.5√2, set by the 45° sides on the lattice tangent to the r 1.5 rounds (spec gamepad 2026-11-29); OP 'Audit decisions, 2026-11-29' (delegated)",
+   "values": [
+    2.3787
+   ]
+  },
+  "attach": {
+   "reason": "the inner wire's free end on its 45° line, which is off the lattice by construction (wires 2.5 apart, data-angles free; spec attach, 'By-eye pass, 2026-11-29'): its y is on the grid, so x cannot be (delegated 2026-11-29)",
+   "values": [
+    9.852
+   ]
+  },
+  "telescope": {
+   "reason": "the band's ends: the perpendicular to the tube's axis 7.25 along it from the eyepiece end, crossing the tube's edges (spec telescope 2026-11-29); OP 'Audit decisions, 2026-11-29' (delegated)",
+   "values": [
+    9.346,
+    3.7334,
+    10.4368,
+    7.0058
+   ]
+  },
+  "database-add": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    8.2489,
+    13.998,
+    8.0235,
+    8.2511,
+    9.9979
+   ]
+  },
+  "database-check": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    7.8585,
+    13.9993,
+    7.3794,
+    9.9872
+   ]
+  },
+  "database-settings": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    7.758,
+    9.9981
+   ]
+  },
+  "database-search": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    9.901
+   ]
+  },
+  "database-alert": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    9.9936
+   ]
+  },
+  "database-dismiss": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    13.9902,
+    7.0042
+   ]
+  },
+  "mail-dismiss": {
+   "reason": "the outline's overlap-cut ends, solved against the mark when the hand-drawn bite path still carried the construction; that path is now cut by generate.mjs from data-bite (spec 'Filled constructions: corner bites…, 2026-11-30')",
+   "values": [
+    8.6077,
+    9.1114
+   ]
+  }
+ },
+ "centre.optical": {
+  "check-check": "pointed shapes may sit up to 0.25 off centre to stay on the diagonal lattice (CS Centring)",
+  "upload": "pointed shapes may sit up to 0.25 off centre to stay on the diagonal lattice (CS Centring); the tip at 2.5 left the lattice",
+  "chevron-last": "spec chevron-last: 'ink centred at 8.25 to keep the chevron on the lattice'",
+  "arrow-up-from-line": "spec arrow-up-from-line: 'ink centre 8, 8.25 for the lattice'",
+  "eye-off": "spec eye-off (round 2): 'Ink centre 9', the lid where the open eye's lower lid is",
+  "sunrise": "spec sunrise: 'horizon M2 12.5H14 (crisp)'; OP Optical audit and 1× 2026-10-14: long axis strokes on half pixels even 0.5 off centre",
+  "people": "CS Shared parts, figure: 'people sits 1 lower to fill the circle keyline'",
+  "rotate": "OP 1× frames: 'a part centred on its container never moves off centre' (the arc and dot on 8,8, OP Shapes: rotate as Fluent's arrow_rotate_clockwise)",
+  "file-settings": "CS Shared parts: 'marks on a folded page (lock, lens, gear) sit bottom-left, overhanging the left edge'",
+  "file-pen": "CS Shared parts: 'marks on a folded page … sit bottom-left, overhanging the left edge' (the pen as the mark)",
+  "file-zip": "spec file-zip: folder-zip's zipper with the pull hanging below (OP later 2026-10-02: 'a hollow tab … hanging below'); a 0.25 move puts edges on the quarter grid (CS Pixel grid)",
+  "case-upper": "the B's lower bowl is wider by rule (OP Quality pass 2026-10-10: 'the lower 0.5 wider'; spec case-upper 'the owner's B rule')",
+  "list-collapse": "three-line stacks sit on x.5, 0.5 high (OP 2026-10-02: 'Three-line stacks centred on 8 move to x.5 and sit 0.5 high'; spec list-collapse '0.5 high, crisp')",
+  "bookmarks": "spec bookmarks: 'Every vertical edge sits on x.5 … 0.5 left of centre' (crisp at 1×)",
+  "pencil-sparkle": "spec pencil-sparkle (optical pass): 'the sparkle 0.25 up and left'",
+  "stamp": "reads balanced; the base's long edges stay on x.5 (OP 'Audit decisions, 2026-11-29' (delegated): 'stamp sits 0.25 low'; spec 'Decisions taken on recommendation, 2026-11-29')",
+  "milestone": "reads balanced; its long edges stay on the grid and the point on the lattice (OP 'Audit decisions, 2026-11-29' (delegated): 'milestone sits 0.25 high'; spec 'Decisions taken on recommendation, 2026-11-29')"
+ },
+ "symmetry.mirror": {
+  "barcode": "spec: 'the ink centre is 7.75 (0.25 left), forced by the four-bar 2.5 rhythm'"
+ },
+ "size.box": {
+  "wifi-low": "spec wifi-low: 'sits under its keyline … so it lines up with wifi in a strength set'",
+  "signal-low": "spec signal-low: signal's first two bars 'exactly at their positions'",
+  "signal-medium": "spec signal-medium: 'under its keyline so it lines up with signal'",
+  "grip": "spec Small by role: 'grip (the components' drag handle)'",
+  "corner": "spec Small by role: 'corner'; CS Proportions from references: Figma's editor icons, corner arms well short of the box",
+  "breakpoint": "spec: 'breakpoint (r 4.5) stays smaller than ellipse (r 6)'; Small by role",
+  "divide": "spec divide (owner, 2026-10-11): the 11px bar read too long; a 9px bar with ⌀2.5 dots",
+  "dismiss": "CS Shared parts, marks: '× standalone 9px' (owner 2026-10-16)",
+  "chevron-last": "spec chevron-last: 'under its keyline like chevrons-right'",
+  "chevrons-right": "OP System choices 2026-09-28: 'chevrons-right keeps Fluent's 4px spacing'",
+  "chevrons-down-up": "spec: 'chevrons-up-down with its chevrons turned in (tips at 6 and 10)'",
+  "bold": "spec bold: 'a stroked B in the type family … stem x 4.5 from 2.5 to 13.5' (OP Type glyphs are one family: cap height 2.5–13.5)",
+  "escape": "spec escape: 'An r 5 ring at 8.5, 8.5 open round an up-left arrow' (the Mac escape key, a line glyph)",
+  "reset": "reset's r 5.59 ring through its corner head, the model for every curved arrow (OP Arrows; spec sync: 'reset's arcs (r 5.59 round 8, 8)')",
+  "sync": "spec sync: 'two of reset's arcs (r 5.59 round 8, 8) with reset's corner head'",
+  "history": "spec history: 'reset's arc round clock hands'; CS Families: undo … history, rotate share reset's head",
+  "grip-vertical": "Small by role: grip's drag handle turned (spec Small by role: grip; OP 'Audit decisions, 2026-11-29' (delegated))",
+  "arrow-up-right": "the standalone arrow turned 45°, owner (spec arrow-up-right: 'Ink 10.1, under the square keyline by 2.9'; OP Owner review 2026-10-03: the diagonal is the straight arrow turned 45°)"
+ },
+ "size.apparent": {
+  "battery": "spec Small by role (By-eye pass, 2026-11-29): a real battery's 1.6 : 1 body (11 × 7) with the owner-approved close terminal (OP Close gap); grown to 9 tall it reads as a card or phone. It crossed warn only when table-cells-merge/-split left the class (PROCESS.md, side effect) (delegated 2026-11-29)",
+  "wifi-low": "spec wifi-low: 'sits under its keyline … so it lines up with wifi in a strength set'",
+  "signal-low": "spec signal-low: signal's first two bars 'exactly at their positions'",
+  "signal-medium": "spec signal-medium: 'under its keyline so it lines up with signal'",
+  "volume-low": "spec volume-low: 'volume's speaker exactly with only its inner wave … Sits under its keyline'",
+  "grip": "spec Small by role: 'grip (the components' drag handle)'",
+  "breakpoint": "spec: 'breakpoint (r 4.5) stays smaller than ellipse (r 6)'; Small by role",
+  "minus": "spec Small by role: 'minus'; SKILL.md Process 6: line glyphs have thin hulls by nature",
+  "line": "spec line: 'one rising diagonal … a line glyph'; SKILL.md Process 6: line glyphs have thin hulls by nature",
+  "more-horizontal": "SKILL.md Process 6: 'line glyphs (add, check, chevron, arrows, more) have thin hulls by nature'",
+  "flash": "SKILL.md Process 6: 'diagonal shapes (a bolt, a diamond) read small by hull even when they fill their keyline'",
+  "mountain": "spec mountain: the owner's Fuji, 'a 12.5-wide base (owner: wider, less curved)'",
+  "call-end": "call turned 135° fills the horizontal keyline's width (13.8 of 14) and stays flat (spec call-end 2026-11-29; OP 'Audit decisions, 2026-11-29' (delegated))",
+  "locate": "Small by role: Lucide's locate-fixed, the ticks carry the reach (spec Small by role; OP 'Audit decisions, 2026-11-29' (delegated))",
+  "list-filter": "Small by role: the funnel's taper is the idea (spec Small by role; spec list-filter: Lucide's 20 / 12 / 6 ratio; OP 'Audit decisions, 2026-11-29' (delegated))",
+  "thermometer": "Small by role: a tube on a bulb in its natural proportion, grown once (spec thermometer 'the tube 0.5 taller'; spec Small by role; OP 'Audit decisions, 2026-11-29' (delegated))"
+ },
+ "parts.identity": {
+  "check-check": "spec check-check: 'the first check 3 / 6 (1:2)' and 'the second check's short arm is a stub' (partly hidden by design)",
+  "code-sparkle": "the sparkle's small step ±2.5 (CS Shared parts, sparkle; spec code-sparkle: 'no room for the ±3 sparkle')",
+  "corners-sparkle": "the sparkle's large step ±4 (CS Shared parts, sparkle: three sizes, delegated 2026-11-29; spec corners-sparkle 2026-11-29)",
+  "wand": "the sparkle's large step ±4 (CS Shared parts, sparkle, delegated 2026-11-29; spec wand 2026-11-29)",
+  "calendar-add": {
+   "reason": "2.5, the small container step for + and × (CS Shared parts, marks, delegated 2026-11-29)",
+   "values": [
+    2.5
+   ]
+  },
+  "calendar-dismiss": {
+   "reason": "2.5, the small container step for + and × (CS Shared parts, marks, delegated 2026-11-29)",
+   "values": [
+    2.5
+   ]
+  },
+  "gamepad": {
+   "reason": "2.5, the small container step for + and × (CS Shared parts, marks, delegated 2026-11-29)",
+   "values": [
+    2.5
+   ]
+  },
+  "document-dismiss": {
+   "reason": "2.5, the small container step for + and × (CS Shared parts, marks, delegated 2026-11-29)",
+   "values": [
+    2.5
+   ]
+  }
+ },
+ "parts.arrowheads": {
+  "folder-sync": "spec folder-sync: cloud-sync's mark at 0.8 with 'reset-style L heads 1.25'"
+ },
+ "families.consistency": {
+  "square-dashed": "spec: 'square-dashed the lightest, by nature' (dashing the frame removes ink)",
+  "grid-sparkle": "the two tiles beside the sparkle are cut 0.5 so the family's ±3 sparkle keeps a tight 1.375 (CS Families: the base cut where the modifier needs room; OP 'Audit decisions, 2026-11-29' (delegated))"
+ },
+ "density.ink": {
+  "boolean-exclude": "OP System choices: the booleans' 'every result solid, exclude included' (owner 2026-10-02)",
+  "globe-off": "off icons keep the base; spec 'Kept as recorded exceptions: … globe's filled variant (Fluent's)'; OP round 2: globe as Fluent's",
+  "bluetooth": "the rune's crossing is the idea (CS Negative space, Junctions; OP 'Audit decisions, 2026-11-29' (delegated))"
+ },
+ "gaps.counters": {
+  "paw": "spec 'Kept as recorded exceptions: paw (r 1.25 toe rings, 1.38 counters)'; OP: paw's toes r 1.25 rings",
+  "clapperboard": "OP Quality pass 2026-10-07: 'clapperboard is Fluent's movies_and_tv exactly' (its stripe layout)"
+ },
+ "junctions.darkness": {
+  "asterisk": "the asterisk's six arms meet at its centre: the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "regex": "asterisk's crossing, scaled (spec regex): the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "snowflake": "six arms meet at the centre: the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "bluetooth": "the rune's crossing: the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "bluetooth-connected": "bluetooth's rune: the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "cube-wireframe": "the three diagonals meet at the near corner (the depth): the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "translate": "the あ's stroke crosses its loop (the character): the crossing is the idea, kept (CS Negative space, Junctions: 'Where the crossing is the idea … keep it and record it'; OP 'Audit decisions, 2026-11-29' (delegated); spec 'Decisions taken on recommendation, 2026-11-29')",
+  "gem": "Fluent's premium copied exactly by the owner (spec gem: 'Owner: copy fluent exactly'), its facets meet at the point; OP 'Audit decisions, 2026-11-29' (delegated)",
+  "clapperboard": "Fluent's movies_and_tv exactly (OP Quality pass 2026-10-07): the first stripe's foot sits in the hinge wedge; OP 'Audit decisions, 2026-11-29' (delegated)"
+ }
+}

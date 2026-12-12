@@ -1,0 +1,6 @@
+<svg data-set="area-pilot" data-keyline="square" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path data-filled="solid" d="M8.854 2.854L10.146 4.146A0.5 0.5 0 0 1 10.146 4.854L6.854 8.146A0.5 0.5 0 0 1 6.146 8.146L4.854 6.854A0.5 0.5 0 0 1 4.854 6.146L8.146 2.854A0.5 0.5 0 0 1 8.854 2.854Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.5 6.5A3 3 0 0 1 11.5 9.5V13.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.5 11H11.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 13.5H13" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

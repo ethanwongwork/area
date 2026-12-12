@@ -10,7 +10,7 @@ import {
   AddIcon, ArchiveIcon, ArrowUpIcon, ArrowUpRightIcon, BlocksIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon,
   ChevronUpIcon, CubeFilledIcon, DatabaseIcon, DismissIcon, DocumentIcon, DotsFourIcon, FlaskIcon, FolderIcon,
   HistoryIcon, HomeIcon, ImageIcon, ImageOffIcon, LayersIcon, LayoutDashboardIcon, ListFilterIcon, LockFilledIcon,
-  MonitorCogIcon, MoreHorizontalIcon, PanelLeftIcon, PenIcon, PenToolIcon, PersonCircleIcon, RectangleIcon, SearchIcon,
+  MonitorSettingsIcon, MoreHorizontalIcon, PanelLeftIcon, PenIcon, PenToolIcon, PersonCircleIcon, RectangleIcon, SearchIcon,
   SparkleIcon, UploadIcon, WrenchIcon, ChevronsUpDownIcon,
 } from "@area/icons";
 import { box, Scene } from "./scene.tsx";
@@ -202,7 +202,7 @@ export const S25 = () => {
         <span className="sc-lights-sm" style={b(117 - 90, 123 - 90)}><i data-tone="danger" /><i data-tone="caution" /><i data-tone="success" /></span>
         <span className="sc-plate" style={b(250 - 90, 105 - 90, 90, 58)}><PanelLeftIcon /><ChevronDownIcon className="sc-plate__small" /></span>
         <span className="sc-plate" style={b(362 - 90, 105 - 90, 102, 58)}><ChevronLeftIcon /><i className="sc-plate__sep" /><ChevronRightIcon className="sc-quiet" /></span>
-        <span className="sc-plate" style={b(1012 - 90, 105 - 90, 400, 58)}><MonitorCogIcon className="sc-quiet" /></span>
+        <span className="sc-plate" style={b(1012 - 90, 105 - 90, 400, 58)}><MonitorSettingsIcon className="sc-quiet" /></span>
         <div className="sc-side25" style={b(108 - 90, 200 - 90, 370, 1300)}>
           <div className="sc-row sc-between sc-side25__head"><span className="sc-row"><span className="sc-orb sc-orb--dark" /><b>Dovetail</b></span><span className="sc-row"><Button size="sm" variant="ghost" tone="neutral" iconOnly aria-label="Collapse sidebar" icon={<PanelLeftIcon />} /><Button size="sm" variant="outline" tone="neutral" iconOnly aria-label="Ask" icon={<SparkleIcon />} /></span></div>
           <Nav aria-label="Dovetail">
