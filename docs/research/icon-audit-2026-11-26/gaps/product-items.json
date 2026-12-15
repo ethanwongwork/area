@@ -1,0 +1,3138 @@
+{
+ "generated": "2026-11-29",
+ "counts": {
+  "all": 347,
+  "families": 126,
+  "verdicts": {
+   "specific": 53,
+   "shared": 40,
+   "none": 252,
+   "generic": 2
+  }
+ },
+ "items": [
+  {
+   "item": "Home",
+   "group": "Places",
+   "where": "app-nav.tsx:45, app-nav.tsx:465",
+   "today": "home",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "References (place, tab, header button)",
+   "group": "Places",
+   "where": "app-nav.tsx:45, app-nav.tsx:466, studio.tsx:944",
+   "today": "bookmark",
+   "verdict": "shared",
+   "note": "bookmark is also Saved, Save and the references-saved event (pages/home.tsx:195)",
+   "proposal": "bookmarks (Collection) for the place; bookmark stays Save"
+  },
+  {
+   "item": "Projects / a project",
+   "group": "Places",
+   "where": "app-nav.tsx:45, app-nav.tsx:467, app-nav.tsx:368",
+   "today": "folder",
+   "verdict": "shared",
+   "note": "folder is every folder (Folder element kind); the usual convention for projects",
+   "proposal": "keep; folder-user (F) for shared projects"
+  },
+  {
+   "item": "Systems / a system",
+   "group": "Places",
+   "where": "app-nav.tsx:45, app-nav.tsx:468, app-nav.tsx:377, pages/home.tsx:168",
+   "today": "system (alias of shapes)",
+   "verdict": "shared",
+   "note": "the same drawing as Shapes; interim since 2026-10-31",
+   "proposal": "system's own drawing (A)"
+  },
+  {
+   "item": "Labs",
+   "group": "Places",
+   "where": "app-nav.tsx:45",
+   "today": "flask",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "New tab / New project / New system / New page / New exploration / New theme",
+   "group": "Chrome",
+   "where": "app-nav.tsx:145, app-nav.tsx:371, app-nav.tsx:380, app-nav.tsx:409, app-nav.tsx:421, pages/themes.tsx:82",
+   "today": "add",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Close tab, Close terminal, Deselect",
+   "group": "Chrome",
+   "where": "app-nav.tsx:135, pages/files.tsx:118, design-inspector.tsx:85",
+   "today": "dismiss",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Sidebar / Inspector toggles",
+   "group": "Chrome",
+   "where": "studio.tsx:936, studio.tsx:948, search-palette.tsx:71",
+   "today": "panel-left, panel-right (+ filled)",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Back / Forward",
+   "group": "Chrome",
+   "where": "studio.tsx:938, studio.tsx:939",
+   "today": "arrow-left, arrow-right",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Search (⌘K), list filter",
+   "group": "Chrome",
+   "where": "search-palette.tsx:124, app-nav.tsx:522",
+   "today": "search",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Settings (Sidebar foot, palette)",
+   "group": "Chrome",
+   "where": "studio.tsx:1369, search-palette.tsx:77",
+   "today": "settings",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Copy link to this place",
+   "group": "Chrome",
+   "where": "search-palette.tsx:70",
+   "today": "link",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Overview (project)",
+   "group": "Project nav",
+   "where": "app-nav.tsx:393",
+   "today": "layout",
+   "verdict": "shared",
+   "note": "layout is Layout (a frame with header and sidebar)",
+   "proposal": "keep or layout-dashboard; no new drawing"
+  },
+  {
+   "item": "Preview (project), Show the running app",
+   "group": "Project nav",
+   "where": "app-nav.tsx:395, search-palette.tsx:90",
+   "today": "app-window",
+   "verdict": "shared",
+   "note": "app-window is also the Screen layer (pages/project.tsx:166) and Screen element",
+   "proposal": "desktop-play (Present) or eye"
+  },
+  {
+   "item": "Files (project)",
+   "group": "Project nav",
+   "where": "app-nav.tsx:397",
+   "today": "code",
+   "verdict": "shared",
+   "note": "code is also Coding apps, Connect a coding app and the Code view",
+   "proposal": "folder-code (Code folder)"
+  },
+  {
+   "item": "Pages",
+   "group": "Project nav",
+   "where": "app-nav.tsx:399",
+   "today": "document",
+   "verdict": "shared",
+   "note": "document is every document",
+   "proposal": "keep (a page is a document)"
+  },
+  {
+   "item": "Explorations",
+   "group": "Project nav",
+   "where": "app-nav.tsx:411",
+   "today": "git-branch",
+   "verdict": "shared",
+   "note": "git-branch is Branch; product copy avoids git words (PRODUCT_UI rule 24)",
+   "proposal": "alternates (A)"
+  },
+  {
+   "item": "Versions (project)",
+   "group": "Project nav",
+   "where": "app-nav.tsx:423",
+   "today": "history",
+   "verdict": "shared",
+   "note": "history is also Past chats (chat/chat.tsx:913), Restore to here (chat/chat.tsx:451), version saved (pages/home.tsx:191), Before (question-kit.tsx:94)",
+   "proposal": "keep history for Versions (version history is the convention); alias 'versions'"
+  },
+  {
+   "item": "Rename",
+   "group": "Project nav",
+   "where": "app-nav.tsx:320, pages/project.tsx:427",
+   "today": "pencil",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Duplicate (page, layer)",
+   "group": "Project nav",
+   "where": "app-nav.tsx:321, pages/project.tsx:428",
+   "today": "copy",
+   "verdict": "shared",
+   "note": "Area has duplicate (copy-plus); copy means Copy",
+   "proposal": "duplicate (exists)"
+  },
+  {
+   "item": "Item actions",
+   "group": "Project nav",
+   "where": "app-nav.tsx:405, pages/project.tsx:448",
+   "today": "more-horizontal",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Themes",
+   "group": "System nav",
+   "where": "app-nav.tsx:55",
+   "today": "—",
+   "verdict": "none",
+   "note": "text only (a nav row)",
+   "proposal": "palette (as Settings › Theme) or sun-moon"
+  },
+  {
+   "item": "Foundations",
+   "group": "System nav",
+   "where": "app-nav.tsx:442",
+   "today": "—",
+   "verdict": "none",
+   "note": "text only (a fold heading)",
+   "proposal": "layers (shared) or none: it is a group heading"
+  },
+  {
+   "item": "Tokens",
+   "group": "System nav",
+   "where": "app-nav.tsx:56",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "token (exists)"
+  },
+  {
+   "item": "Colors",
+   "group": "System nav",
+   "where": "app-nav.tsx:57",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "color (exists)"
+  },
+  {
+   "item": "Typography",
+   "group": "System nav",
+   "where": "app-nav.tsx:58",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "typeface (A)"
+  },
+  {
+   "item": "Spacing",
+   "group": "System nav",
+   "where": "app-nav.tsx:59",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "gap (exists; alias spacing)"
+  },
+  {
+   "item": "Shape",
+   "group": "System nav",
+   "where": "app-nav.tsx:60",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "corner (exists)"
+  },
+  {
+   "item": "Elevation",
+   "group": "System nav",
+   "where": "app-nav.tsx:61",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "shadow (exists; alias elevation)"
+  },
+  {
+   "item": "Motion",
+   "group": "System nav",
+   "where": "app-nav.tsx:62",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "motion (exists)"
+  },
+  {
+   "item": "Icons",
+   "group": "System nav",
+   "where": "app-nav.tsx:63",
+   "today": "—",
+   "verdict": "none",
+   "note": "shapes would collide with system",
+   "proposal": "icons (A)"
+  },
+  {
+   "item": "Illustrations",
+   "group": "System nav",
+   "where": "app-nav.tsx:64",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "illustration (A)"
+  },
+  {
+   "item": "Components",
+   "group": "System nav",
+   "where": "app-nav.tsx:65",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "component (exists)"
+  },
+  {
+   "item": "Patterns",
+   "group": "System nav",
+   "where": "app-nav.tsx:66",
+   "today": "—",
+   "verdict": "none",
+   "note": "layout-template is Template",
+   "proposal": "pattern (A)"
+  },
+  {
+   "item": "Versions (system)",
+   "group": "System nav",
+   "where": "app-nav.tsx:67",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "history (exists)"
+  },
+  {
+   "item": "Discover",
+   "group": "References",
+   "where": "places.ts:87, app-nav.tsx:358",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "compass (exists, labelled Explore)"
+  },
+  {
+   "item": "Following",
+   "group": "References",
+   "where": "places.ts:88, app-nav.tsx:358",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "rss (exists; alias following)"
+  },
+  {
+   "item": "Saved",
+   "group": "References",
+   "where": "places.ts:89, app-nav.tsx:358",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "bookmark (exists)"
+  },
+  {
+   "item": "Collections",
+   "group": "References",
+   "where": "pages/imagery.tsx:214",
+   "today": "grid",
+   "verdict": "shared",
+   "note": "grid is Apps, the Overview toggle (pages/components.tsx:685) and Grid view",
+   "proposal": "moodboard (A) or folders (labelled Collections)"
+  },
+  {
+   "item": "Open source / Pinterest",
+   "group": "References",
+   "where": "pages/imagery.tsx:244, pages/imagery.tsx:245",
+   "today": "open",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Inspector › Theme",
+   "group": "Inspector",
+   "where": "studio.tsx:1290",
+   "today": "—",
+   "verdict": "none",
+   "note": "tabs are words",
+   "proposal": "palette (exists)"
+  },
+  {
+   "item": "Inspector › Design",
+   "group": "Inspector",
+   "where": "studio.tsx:1291",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "pencil-ruler (B)"
+  },
+  {
+   "item": "Inspector › Code",
+   "group": "Inspector",
+   "where": "studio.tsx:1292",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "code (exists)"
+  },
+  {
+   "item": "Inspector › Chat",
+   "group": "Inspector",
+   "where": "studio.tsx:1293",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "chat (exists)"
+  },
+  {
+   "item": "Settings › General",
+   "group": "Settings",
+   "where": "pages/settings.tsx:64",
+   "today": "settings",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Settings › Appearance",
+   "group": "Settings",
+   "where": "pages/settings.tsx:65",
+   "today": "contrast",
+   "verdict": "shared",
+   "note": "contrast is also the Contrast setting (registry.ts:99)",
+   "proposal": "sun-moon (System theme)"
+  },
+  {
+   "item": "Settings › Theme, Switch theme",
+   "group": "Settings",
+   "where": "pages/settings.tsx:66, search-palette.tsx:93",
+   "today": "palette",
+   "verdict": "shared",
+   "note": "palette is also the Palette element and chat's Theme mention group",
+   "proposal": "keep palette for Theme; Palette element shares it"
+  },
+  {
+   "item": "Settings › Chat",
+   "group": "Settings",
+   "where": "pages/settings.tsx:67",
+   "today": "chat",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Settings › Coding apps, Connect a coding app",
+   "group": "Settings",
+   "where": "pages/settings.tsx:69, search-palette.tsx:78",
+   "today": "code",
+   "verdict": "shared",
+   "note": "code is also Files and the Code view",
+   "proposal": "plug (connect) or terminal"
+  },
+  {
+   "item": "Settings › Keyboard",
+   "group": "Settings",
+   "where": "pages/settings.tsx:70",
+   "today": "keyboard",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Appearance: Light / Dark",
+   "group": "Settings",
+   "where": "pages/settings.tsx:588, design-viewer.tsx:283, search-palette.tsx:74",
+   "today": "sun, moon",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Appearance: System (match the Mac)",
+   "group": "Settings",
+   "where": "pages/settings.tsx:588, search-palette.tsx:74",
+   "today": "desktop",
+   "verdict": "shared",
+   "note": "desktop is labelled System and the word System also names a design system",
+   "proposal": "sun-moon (labelled System theme)"
+  },
+  {
+   "item": "Heading: Page",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:98",
+   "today": "—",
+   "verdict": "none",
+   "note": "headings are words",
+   "proposal": "document or none"
+  },
+  {
+   "item": "Heading: Accent",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:100",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "color (exists)"
+  },
+  {
+   "item": "Heading: Emphasis",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:103",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "contrast (exists)"
+  },
+  {
+   "item": "Heading: Size (type, regular weight, density)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:104",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "text-size (exists)"
+  },
+  {
+   "item": "Heading: Shape (radius, pills)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:105",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "corner (exists)"
+  },
+  {
+   "item": "Heading: Stroke (width, edge contrast, 12 groups)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:107",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "stroke-weight (exists)"
+  },
+  {
+   "item": "Heading: Shadow",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:108",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "shadow (exists)"
+  },
+  {
+   "item": "Heading: States",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:109",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "selection (A)"
+  },
+  {
+   "item": "Heading: Effects (motion, easing, feedback)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:110",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "motion (exists)"
+  },
+  {
+   "item": "Regular weight",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:104",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "text-weight (B)"
+  },
+  {
+   "item": "Density (Room)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:104, question-kit.tsx:366",
+   "today": "— (a Select)",
+   "verdict": "none",
+   "note": null,
+   "proposal": "density (A)"
+  },
+  {
+   "item": "Pills",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:105, question-kit.tsx:370",
+   "today": "ellipse",
+   "verdict": "generic",
+   "note": "ellipse is the Ellipse tool",
+   "proposal": "capsule (A)"
+  },
+  {
+   "item": "Sharp corners",
+   "group": "Settings registry",
+   "where": "question-kit.tsx:371",
+   "today": "rectangle",
+   "verdict": "shared",
+   "note": "rectangle is the Rectangle tool",
+   "proposal": "corner at 0 or keep"
+  },
+  {
+   "item": "Text size (question card)",
+   "group": "Settings registry",
+   "where": "question-kit.tsx:362",
+   "today": "text-size",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Corners (question card)",
+   "group": "Settings registry",
+   "where": "question-kit.tsx:363",
+   "today": "corner",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Lines (stroke width, question card)",
+   "group": "Settings registry",
+   "where": "question-kit.tsx:364",
+   "today": "line-style",
+   "verdict": "shared",
+   "note": "line-style is Stroke style (solid, dashed, dotted); width is stroke-weight",
+   "proposal": "stroke-weight (exists)"
+  },
+  {
+   "item": "Shadow (question card)",
+   "group": "Settings registry",
+   "where": "question-kit.tsx:365",
+   "today": "shadow",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Hover fill / stroke / shadow",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:109",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "mouse-pointer-hover (A)"
+  },
+  {
+   "item": "Selected fill / stroke / tint; Selection",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:109, packages/tokens/src/axes/registry.ts:103",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "selection (A)"
+  },
+  {
+   "item": "Pressed fill",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:109",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "mouse-pointer-click (exists)"
+  },
+  {
+   "item": "Focus ring",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:109",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "focus-ring (A)"
+  },
+  {
+   "item": "Easing",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:110",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "easing (A)"
+  },
+  {
+   "item": "Feedback (press give)",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:110",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "vibrate (exists)"
+  },
+  {
+   "item": "Shadow softness / light / color",
+   "group": "Settings registry",
+   "where": "packages/tokens/src/axes/registry.ts:108",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "blur, sun, color (exist)"
+  },
+  {
+   "item": "Material (lab and axis)",
+   "group": "Settings registry",
+   "where": "pages/materials.tsx:569",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "material (A)"
+  },
+  {
+   "item": "Choose (V)",
+   "group": "Design tools",
+   "where": "design-select.tsx:51, pages/preview.tsx:158",
+   "today": "pointer",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Frame (F)",
+   "group": "Design tools",
+   "where": "design-select.tsx:52",
+   "today": "frame",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Rectangle (R)",
+   "group": "Design tools",
+   "where": "design-select.tsx:53",
+   "today": "rectangle",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Ellipse (O)",
+   "group": "Design tools",
+   "where": "design-select.tsx:54",
+   "today": "ellipse",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Text (T)",
+   "group": "Design tools",
+   "where": "design-select.tsx:55",
+   "today": "text",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Insert",
+   "group": "Design tools",
+   "where": "design-select.tsx:848",
+   "today": "add",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Undo / Redo",
+   "group": "Design tools",
+   "where": "design-select.tsx:856, design-select.tsx:857",
+   "today": "undo, redo",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Select parent",
+   "group": "Design tools",
+   "where": "design-inspector.tsx:84",
+   "today": "arrow-up",
+   "verdict": "shared",
+   "note": "arrow-up is also Send (label) and sort",
+   "proposal": "arrow-up-left or keep"
+  },
+  {
+   "item": "Undo one change",
+   "group": "Design tools",
+   "where": "design-inspector.tsx:277",
+   "today": "dismiss",
+   "verdict": "shared",
+   "note": "dismiss is Close",
+   "proposal": "undo (exists)"
+  },
+  {
+   "item": "Send changes to chat",
+   "group": "Design tools",
+   "where": "design-inspector.tsx:285",
+   "today": "send",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Property groups: Component, Text, Layout, Fill, Type, Corner",
+   "group": "Design tools",
+   "where": "design-inspector.tsx:34",
+   "today": "—",
+   "verdict": "none",
+   "note": "group headings",
+   "proposal": "component, text, layout, paint-bucket, typeface (A), corner"
+  },
+  {
+   "item": "Width / Height",
+   "group": "Design tools",
+   "where": "design-edit.ts:218, design-select.tsx:600",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "width / height (B)"
+  },
+  {
+   "item": "Hug",
+   "group": "Design tools",
+   "where": "design-edit.ts:218",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "hug-horizontal / hug-vertical (B)"
+  },
+  {
+   "item": "Fill (container)",
+   "group": "Design tools",
+   "where": "design-edit.ts:218",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "stretch-horizontal / stretch-vertical (B)"
+  },
+  {
+   "item": "Fixed",
+   "group": "Design tools",
+   "where": "design-edit.ts:218",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "width / height (B)"
+  },
+  {
+   "item": "Direction: Across / Down",
+   "group": "Design tools",
+   "where": "design-edit.ts:135, design-edit.ts:190",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "flow / flow-vertical (exist)"
+  },
+  {
+   "item": "Gap",
+   "group": "Design tools",
+   "where": "design-edit.ts:192",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "gap (exists)"
+  },
+  {
+   "item": "Padding",
+   "group": "Design tools",
+   "where": "design-edit.ts:196",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "padding, padding-sides, padding-ends (exist)"
+  },
+  {
+   "item": "Fill (paint)",
+   "group": "Design tools",
+   "where": "design-edit.ts:199",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "paint-bucket (exists); gradient (A) for gradient fills"
+  },
+  {
+   "item": "Ink",
+   "group": "Design tools",
+   "where": "design-edit.ts:203",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "text-color (exists)"
+  },
+  {
+   "item": "Style (type)",
+   "group": "Design tools",
+   "where": "design-edit.ts:206",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "type-style (A)"
+  },
+  {
+   "item": "Weight",
+   "group": "Design tools",
+   "where": "design-edit.ts:207",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "text-weight (B)"
+  },
+  {
+   "item": "Corner",
+   "group": "Design tools",
+   "where": "design-edit.ts:209",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "corner (exists)"
+  },
+  {
+   "item": "Grid view",
+   "group": "View controls",
+   "where": "view-controls.tsx:44, canvas-settings.tsx:70",
+   "today": "grid",
+   "verdict": "shared",
+   "note": "grid is also Apps and Collections",
+   "proposal": "keep"
+  },
+  {
+   "item": "Waterfall view",
+   "group": "View controls",
+   "where": "view-controls.tsx:45",
+   "today": "layout-dashboard",
+   "verdict": "shared",
+   "note": "layout-dashboard is Dashboard",
+   "proposal": "keep (masonry) or moodboard (A)"
+  },
+  {
+   "item": "Fixed ratio view",
+   "group": "View controls",
+   "where": "view-controls.tsx:46",
+   "today": "aspect-ratio",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "List view",
+   "group": "View controls",
+   "where": "view-controls.tsx:47",
+   "today": "list",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Cards / Overview (components page)",
+   "group": "View controls",
+   "where": "pages/components.tsx:652, pages/components.tsx:685",
+   "today": "cards, grid",
+   "verdict": "shared",
+   "note": "cards is labelled Stack",
+   "proposal": "keep"
+  },
+  {
+   "item": "Screen layer",
+   "group": "Layers",
+   "where": "pages/project.tsx:166",
+   "today": "app-window",
+   "verdict": "specific",
+   "note": "shared with Preview",
+   "proposal": "keep; move Preview off it"
+  },
+  {
+   "item": "Image layer",
+   "group": "Layers",
+   "where": "pages/project.tsx:166",
+   "today": "image",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Published",
+   "group": "Status",
+   "where": "tile.tsx:88",
+   "today": "status-available (filled)",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "In progress",
+   "group": "Status",
+   "where": "tile.tsx:89",
+   "today": "circle-progress",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "In review",
+   "group": "Status",
+   "where": "tile.tsx:90",
+   "today": "circle-check-dashed",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Changes requested",
+   "group": "Status",
+   "where": "tile.tsx:91",
+   "today": "alert-circle (filled)",
+   "verdict": "shared",
+   "note": "the same mark as every validation error",
+   "proposal": "keep"
+  },
+  {
+   "item": "Draft",
+   "group": "Status",
+   "where": "tile.tsx:92",
+   "today": "ellipse",
+   "verdict": "generic",
+   "note": "a bare shape (the Ellipse tool)",
+   "proposal": "pencil-circle (A)"
+  },
+  {
+   "item": "None",
+   "group": "Status",
+   "where": "tile.tsx:93",
+   "today": "circle-dashed",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Blocked",
+   "group": "Status",
+   "where": "tile.tsx:94",
+   "today": "error (filled)",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Archived",
+   "group": "Status",
+   "where": "tile.tsx:95",
+   "today": "archive",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Unpublished changes (Home)",
+   "group": "Status",
+   "where": "pages/home.tsx:240",
+   "today": "circle-dashed",
+   "verdict": "shared",
+   "note": "circle-dashed is Not started",
+   "proposal": "circle-dot-dashed or keep"
+  },
+  {
+   "item": "Tab activity: asking / done / failed",
+   "group": "Status",
+   "where": "app-nav.tsx:39",
+   "today": "chat-question, status-available, error",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Published (event)",
+   "group": "Activity",
+   "where": "activity-kit.tsx:30",
+   "today": "rocket",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Approved",
+   "group": "Activity",
+   "where": "activity-kit.tsx:31",
+   "today": "check",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Review requested",
+   "group": "Activity",
+   "where": "activity-kit.tsx:32",
+   "today": "eye",
+   "verdict": "shared",
+   "note": "eye is Show",
+   "proposal": "keep or circle-check-dashed (In review)"
+  },
+  {
+   "item": "Changes requested (event)",
+   "group": "Activity",
+   "where": "activity-kit.tsx:33",
+   "today": "alert-circle",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Marked priority",
+   "group": "Activity",
+   "where": "activity-kit.tsx:34",
+   "today": "tag",
+   "verdict": "shared",
+   "note": "tag is Tag and categories",
+   "proposal": "flag (exists)"
+  },
+  {
+   "item": "Commented",
+   "group": "Activity",
+   "where": "activity-kit.tsx:35",
+   "today": "chat",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Changed tokens",
+   "group": "Activity",
+   "where": "activity-kit.tsx:36",
+   "today": "braces",
+   "verdict": "shared",
+   "note": "braces is code",
+   "proposal": "token (exists)"
+  },
+  {
+   "item": "Updated components",
+   "group": "Activity",
+   "where": "activity-kit.tsx:37",
+   "today": "layers",
+   "verdict": "shared",
+   "note": "layers is Layers and This page",
+   "proposal": "component (exists)"
+  },
+  {
+   "item": "Attached a file",
+   "group": "Activity",
+   "where": "activity-kit.tsx:38",
+   "today": "attach",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Starred",
+   "group": "Activity",
+   "where": "activity-kit.tsx:39",
+   "today": "star",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Checks passed",
+   "group": "Activity",
+   "where": "activity-kit.tsx:68",
+   "today": "status-available (filled)",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "System began / release published (Home timeline)",
+   "group": "Activity",
+   "where": "pages/home.tsx:168",
+   "today": "system, tag",
+   "verdict": "shared",
+   "note": "tag reads as a git release tag",
+   "proposal": "rocket (Published) for releases"
+  },
+  {
+   "item": "Project started / version saved / references saved",
+   "group": "Activity",
+   "where": "pages/home.tsx:182, pages/home.tsx:191, pages/home.tsx:195",
+   "today": "folder, history, bookmark",
+   "verdict": "shared",
+   "note": "see the place rows",
+   "proposal": "keep"
+  },
+  {
+   "item": "Release kinds: Fixes, Adds, Needs work",
+   "group": "Activity",
+   "where": "publish.tsx:26",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "bandage, add-circle, warning (exist)"
+  },
+  {
+   "item": "Mention group: Components",
+   "group": "Chat",
+   "where": "chat/chat.tsx:623",
+   "today": "component",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mention group: This page",
+   "group": "Chat",
+   "where": "chat/chat.tsx:623",
+   "today": "layers",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mention group: Theme",
+   "group": "Chat",
+   "where": "chat/chat.tsx:623",
+   "today": "palette",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mention group: Past chats",
+   "group": "Chat",
+   "where": "chat/chat.tsx:623",
+   "today": "chat",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mention a design thing",
+   "group": "Chat",
+   "where": "chat/chat.tsx:804",
+   "today": "component",
+   "verdict": "shared",
+   "note": "component is a family's mark",
+   "proposal": "at (labelled Mention)"
+  },
+  {
+   "item": "Add a picture",
+   "group": "Chat",
+   "where": "chat/chat.tsx:803",
+   "today": "image-plus",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Past chats",
+   "group": "Chat",
+   "where": "chat/chat.tsx:913",
+   "today": "history",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "chat-search (F) for searching them, or keep"
+  },
+  {
+   "item": "New chat",
+   "group": "Chat",
+   "where": "chat/chat.tsx:936, search-palette.tsx:69",
+   "today": "chat-add",
+   "verdict": "specific",
+   "note": "compose is also labelled New chat",
+   "proposal": "keep"
+  },
+  {
+   "item": "Edit / Restore to here / Try again / Try another way",
+   "group": "Chat",
+   "where": "chat/chat.tsx:450, chat/chat.tsx:451, chat/chat.tsx:464, chat/chat.tsx:465",
+   "today": "pencil, history, rotate, lightbulb",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mode: Plan",
+   "group": "Chat",
+   "where": "chat-kit.tsx:55, chat-kit.tsx:237",
+   "today": "clipboard-list, list",
+   "verdict": "shared",
+   "note": "list (line 237) is List",
+   "proposal": "clipboard-list (exists) in both"
+  },
+  {
+   "item": "Mode: Ask",
+   "group": "Chat",
+   "where": "chat-kit.tsx:238",
+   "today": "chat",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "chat-question (labelled Ask)"
+  },
+  {
+   "item": "Mode: Debug",
+   "group": "Chat",
+   "where": "chat-kit.tsx:56",
+   "today": "bug",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Mode: Run several agents",
+   "group": "Chat",
+   "where": "chat-kit.tsx:57",
+   "today": "layers",
+   "verdict": "shared",
+   "note": null,
+   "proposal": "bot-agents (exists)"
+  },
+  {
+   "item": "Mode: Answer without changes",
+   "group": "Chat",
+   "where": "chat-kit.tsx:58",
+   "today": "help",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Effort: High",
+   "group": "Chat",
+   "where": "chat-kit.tsx:61",
+   "today": "sparkle",
+   "verdict": "shared",
+   "note": "sparkle is Ask AI",
+   "proposal": "brain (labelled Reasoning) or gauge"
+  },
+  {
+   "item": "Connectors",
+   "group": "Chat",
+   "where": "chat-kit.tsx:62",
+   "today": "plug",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Where it runs / Permissions",
+   "group": "Chat",
+   "where": "chat-kit.tsx:38, chat-kit.tsx:39",
+   "today": "laptop, shield",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Steps: Read / Edited / Ran",
+   "group": "Chat",
+   "where": "chat-kit.tsx:271, chat-kit.tsx:272, chat-kit.tsx:273",
+   "today": "file-code, pencil, terminal",
+   "verdict": "specific",
+   "note": null,
+   "proposal": "keep"
+  },
+  {
+   "item": "Brief (what chat prepares)",
+   "group": "Chat",
+   "where": "docs/BRIEF.md:164, docs/BRIEF.md:284",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "clipboard-sparkle (A)"
+  },
+  {
+   "item": "Connection status",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:261",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "plug, plug-off (exist)"
+  },
+  {
+   "item": "Test connection",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:264",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "plug-check (C)"
+  },
+  {
+   "item": "Undo a connection",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:265",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "undo (exists)"
+  },
+  {
+   "item": "Copy for any AI",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:267",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "copy-sparkle (C)"
+  },
+  {
+   "item": "Open files in (editor)",
+   "group": "Connect",
+   "where": "pages/settings.tsx:402",
+   "today": "—",
+   "verdict": "none",
+   "note": "app names; their logos are trademarks",
+   "proposal": "open (exists)"
+  },
+  {
+   "item": "Activity: values changed / components used / literal values / screens / version",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:300",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "token, component, token-off (C), app-window, history"
+  },
+  {
+   "item": "Feedback: Fix / Keep / notes",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:309",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "bandage, check, sticky-note (exist)"
+  },
+  {
+   "item": "Picks: tie / both bad",
+   "group": "Connect",
+   "where": "docs/BRIEF.md:321",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "equal, thumbs-down (exist)"
+  },
+  {
+   "item": "Element: Color",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "color"
+  },
+  {
+   "item": "Element: Color ramp",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "color-ramp (A)"
+  },
+  {
+   "item": "Element: Palette",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "palette"
+  },
+  {
+   "item": "Element: Gradient",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "gradient (A)"
+  },
+  {
+   "item": "Element: Typeface",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "typeface (A)"
+  },
+  {
+   "item": "Element: Type style",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "type-style (A)"
+  },
+  {
+   "item": "Element: Type ramp",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "text-size (alias type ramp)"
+  },
+  {
+   "item": "Element: Glyph",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "glyph (A)"
+  },
+  {
+   "item": "Element: Spacing",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "gap (alias spacing)"
+  },
+  {
+   "item": "Element: Corner",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "corner"
+  },
+  {
+   "item": "Element: Elevation",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "shadow (alias elevation)"
+  },
+  {
+   "item": "Element: Stroke",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "stroke-weight"
+  },
+  {
+   "item": "Element: Motion",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "motion"
+  },
+  {
+   "item": "Element: Grid",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "grid-guides (A)"
+  },
+  {
+   "item": "Element: Material",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "material (A)"
+  },
+  {
+   "item": "Element: Icon",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "icons (A)"
+  },
+  {
+   "item": "Element: Icon set",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "icons (A)"
+  },
+  {
+   "item": "Element: Emoji",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "smile"
+  },
+  {
+   "item": "Element: Logo",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "logo (A)"
+  },
+  {
+   "item": "Element: App icon",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "app-icon (A)"
+  },
+  {
+   "item": "Element: Texture",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "texture (A)"
+  },
+  {
+   "item": "Element: Illustration",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "illustration (A)"
+  },
+  {
+   "item": "Element: Illustration style",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "illustration (A)"
+  },
+  {
+   "item": "Element: Photo",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "image"
+  },
+  {
+   "item": "Element: Photography style",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "aperture (D) or camera"
+  },
+  {
+   "item": "Element: 3D render",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "cube"
+  },
+  {
+   "item": "Element: Video",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "video"
+  },
+  {
+   "item": "Element: Component",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "component"
+  },
+  {
+   "item": "Element: Pattern",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "pattern (A)"
+  },
+  {
+   "item": "Element: Chart",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "chart"
+  },
+  {
+   "item": "Element: Screen",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "app-window"
+  },
+  {
+   "item": "Element: Phone screen",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "phone"
+  },
+  {
+   "item": "Element: Web page",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "browser (A)"
+  },
+  {
+   "item": "Element: Template",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "layout-template"
+  },
+  {
+   "item": "Element: Flow",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "workflow"
+  },
+  {
+   "item": "Element: Slide",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "presentation (inventory: for slides)"
+  },
+  {
+   "item": "Element: Email",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "mail"
+  },
+  {
+   "item": "Element: Poster",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "poster (A)"
+  },
+  {
+   "item": "Element: Social post",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "social-post (A)"
+  },
+  {
+   "item": "Element: Banner",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "banner (A)"
+  },
+  {
+   "item": "Element: Mockup",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "devices (alias mockup)"
+  },
+  {
+   "item": "Element: Print",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "printer"
+  },
+  {
+   "item": "Element: Voice",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "chat-quote (A)"
+  },
+  {
+   "item": "Element: Copy",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "square-text (alias copy)"
+  },
+  {
+   "item": "Element: Guideline",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "book (alias guideline)"
+  },
+  {
+   "item": "Element: Research",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "microscope (A)"
+  },
+  {
+   "item": "Element: Data",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "database"
+  },
+  {
+   "item": "Element: Code",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "code"
+  },
+  {
+   "item": "Element: Agent instructions",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "file-bot (A)"
+  },
+  {
+   "item": "Element: Brief",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "clipboard-sparkle (A)"
+  },
+  {
+   "item": "Element: Link",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "link"
+  },
+  {
+   "item": "Element: System",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "system (A)"
+  },
+  {
+   "item": "Element: Project",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "folder"
+  },
+  {
+   "item": "Element: Campaign",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "megaphone (alias campaign)"
+  },
+  {
+   "item": "Element: Board",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:55, docs/BRIEF.md:102",
+   "today": "—",
+   "verdict": "none",
+   "note": "Labs › Elements is uncommitted in another session; the cards name kinds in words here",
+   "proposal": "moodboard (A)"
+  },
+  {
+   "item": "Sub-element: Variants",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:78",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "variants (A)"
+  },
+  {
+   "item": "Sub-element: Alternates",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:79",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "alternates (A)"
+  },
+  {
+   "item": "Sub-element: Versions",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:80",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "history (alias versions)"
+  },
+  {
+   "item": "State: in use / being explored / set aside",
+   "group": "Elements",
+   "where": "docs/BRIEF.md:128",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "status-available, alternates (A), archive"
+  },
+  {
+   "item": "Origin: drawn / imported / captured",
+   "group": "Elements",
+   "where": "docs/BRIEF.md:128",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "pen-tool, import, scan (A)"
+  },
+  {
+   "item": "Categories: Product, Brand, custom",
+   "group": "Elements",
+   "where": "docs/BRIEF.md:124",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "tag, tags (exist)"
+  },
+  {
+   "item": "Library view: Grid / List, Visual / Code, Add",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:86",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "grid, list, eye, code, add (exist)"
+  },
+  {
+   "item": "Inspector › Files (Library)",
+   "group": "Elements",
+   "where": "docs/research/companion-layer-2026-11-22/elements.md:93",
+   "today": "—",
+   "verdict": "none",
+   "note": null,
+   "proposal": "files (exists)"
+  },
+  {
+   "item": "Family: button",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "button (A)"
+  },
+  {
+   "item": "Family: button-group",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "segmented (C)"
+  },
+  {
+   "item": "Family: split-button",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "split-button (C)"
+  },
+  {
+   "item": "Family: toggle-group",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "segmented (C)"
+  },
+  {
+   "item": "Family: toolbar",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "toolbar (C)"
+  },
+  {
+   "item": "Family: copy-button",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "copy"
+  },
+  {
+   "item": "Family: segmented",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "segmented (C)"
+  },
+  {
+   "item": "Family: checkbox",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "checkbox"
+  },
+  {
+   "item": "Family: radio",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "radio-button"
+  },
+  {
+   "item": "Family: switch",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "toggle"
+  },
+  {
+   "item": "Family: slider",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "slider (C)"
+  },
+  {
+   "item": "Family: chip",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "tag"
+  },
+  {
+   "item": "Family: alignment-picker",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "align-center"
+  },
+  {
+   "item": "Family: zoom-control",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "zoom-in"
+  },
+  {
+   "item": "Family: kbd",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "command"
+  },
+  {
+   "item": "Family: link",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "link"
+  },
+  {
+   "item": "Family: selection-bar",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "selection (A)"
+  },
+  {
+   "item": "Family: filter-bar",
+   "group": "Components (actions)",
+   "where": "pages/components.tsx:225; content/documentation/actions.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "filter"
+  },
+  {
+   "item": "Family: surface",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "rectangle"
+  },
+  {
+   "item": "Family: stack",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "cards"
+  },
+  {
+   "item": "Family: card",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "card (C)"
+  },
+  {
+   "item": "Family: table",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "table"
+  },
+  {
+   "item": "Family: description-list",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list"
+  },
+  {
+   "item": "Family: timeline",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "timeline"
+  },
+  {
+   "item": "Family: board",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "kanban"
+  },
+  {
+   "item": "Family: accordion",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list-collapse"
+  },
+  {
+   "item": "Family: design-card",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "card (C)"
+  },
+  {
+   "item": "Family: asset-card",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "card (C)"
+  },
+  {
+   "item": "Family: folder",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "folder"
+  },
+  {
+   "item": "Family: file-page",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "document"
+  },
+  {
+   "item": "Family: file-image",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "file-image"
+  },
+  {
+   "item": "Family: file-tile",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "files"
+  },
+  {
+   "item": "Family: video-player",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "play-circle"
+  },
+  {
+   "item": "Family: figure",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "image"
+  },
+  {
+   "item": "Family: inline-list",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list-bullet"
+  },
+  {
+   "item": "Family: abbreviation",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "— (no convention)"
+  },
+  {
+   "item": "Family: hatnote",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "info"
+  },
+  {
+   "item": "Family: link-groups",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "link"
+  },
+  {
+   "item": "Family: reference-list",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list-numbered"
+  },
+  {
+   "item": "Family: table-of-contents",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "table-of-contents"
+  },
+  {
+   "item": "Family: titlebar",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "app-window"
+  },
+  {
+   "item": "Family: section-heading",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "heading"
+  },
+  {
+   "item": "Family: page-header",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "layout-template"
+  },
+  {
+   "item": "Family: mention",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "at"
+  },
+  {
+   "item": "Family: chart",
+   "group": "Components (content)",
+   "where": "pages/components.tsx:225; content/documentation/content.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "chart"
+  },
+  {
+   "item": "Family: message",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "chat"
+  },
+  {
+   "item": "Family: composer",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "composer (C)"
+  },
+  {
+   "item": "Family: composer-menu",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "add-circle"
+  },
+  {
+   "item": "Family: attachment",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "attach"
+  },
+  {
+   "item": "Family: queue",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "queue (C)"
+  },
+  {
+   "item": "Family: prompt-suggestions",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "lightbulb-sparkle"
+  },
+  {
+   "item": "Family: model-picker",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "brain-circuit"
+  },
+  {
+   "item": "Family: scroll-to-latest",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "arrow-down-circle"
+  },
+  {
+   "item": "Family: citation",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "quote"
+  },
+  {
+   "item": "Family: timestamp",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "clock"
+  },
+  {
+   "item": "Family: step",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list-checklist"
+  },
+  {
+   "item": "Family: edit-summary",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "diff"
+  },
+  {
+   "item": "Family: approval",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "badge-check"
+  },
+  {
+   "item": "Family: plan",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "clipboard-list"
+  },
+  {
+   "item": "Family: turn-notice",
+   "group": "Components (conversation)",
+   "where": "pages/components.tsx:225; content/documentation/conversation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "info"
+  },
+  {
+   "item": "Family: field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "square-text-cursor"
+  },
+  {
+   "item": "Family: input",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "square-text-cursor"
+  },
+  {
+   "item": "Family: input-group",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "square-text-cursor"
+  },
+  {
+   "item": "Family: number-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "plus-minus"
+  },
+  {
+   "item": "Family: box-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "padding"
+  },
+  {
+   "item": "Family: textarea",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "textarea (C)"
+  },
+  {
+   "item": "Family: select",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "dropdown (C)"
+  },
+  {
+   "item": "Family: custom-select",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "dropdown (C)"
+  },
+  {
+   "item": "Family: combobox",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "chevrons-up-down"
+  },
+  {
+   "item": "Family: tag-picker",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "tags"
+  },
+  {
+   "item": "Family: date-picker",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "calendar"
+  },
+  {
+   "item": "Family: date-range-picker",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "calendar-range"
+  },
+  {
+   "item": "Family: time-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "clock"
+  },
+  {
+   "item": "Family: password-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "password"
+  },
+  {
+   "item": "Family: otp-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "password"
+  },
+  {
+   "item": "Family: search-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "search"
+  },
+  {
+   "item": "Family: editable-text",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "text-cursor"
+  },
+  {
+   "item": "Family: color-field",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "color"
+  },
+  {
+   "item": "Family: setting-row",
+   "group": "Components (fields)",
+   "where": "pages/components.tsx:225; content/documentation/fields.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "sliders"
+  },
+  {
+   "item": "Family: nav",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "panel-left"
+  },
+  {
+   "item": "Family: tabs",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "tabs (C)"
+  },
+  {
+   "item": "Family: breadcrumb",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "breadcrumb (C)"
+  },
+  {
+   "item": "Family: pagination",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "pagination (C)"
+  },
+  {
+   "item": "Family: stepper",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "stepper (C)"
+  },
+  {
+   "item": "Family: tree-view",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list-tree"
+  },
+  {
+   "item": "Family: menu",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "menu"
+  },
+  {
+   "item": "Family: context-menu",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "context-menu (C)"
+  },
+  {
+   "item": "Family: command-palette",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "command"
+  },
+  {
+   "item": "Family: popover",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "popover (C)"
+  },
+  {
+   "item": "Family: hover-card",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "popover (C)"
+  },
+  {
+   "item": "Family: tooltip",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "tooltip (C)"
+  },
+  {
+   "item": "Family: toggletip",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "info"
+  },
+  {
+   "item": "Family: dialog",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "dialog (C)"
+  },
+  {
+   "item": "Family: confirm-dialog",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "dialog (C)"
+  },
+  {
+   "item": "Family: drawer",
+   "group": "Components (navigation)",
+   "where": "pages/components.tsx:225; content/documentation/navigation.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "panel-right-float"
+  },
+  {
+   "item": "Family: color-swatch",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "swatch-book"
+  },
+  {
+   "item": "Family: color-swatch-picker",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "swatch-book"
+  },
+  {
+   "item": "Family: color-picker",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "eyedropper"
+  },
+  {
+   "item": "Family: calendar",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "calendar"
+  },
+  {
+   "item": "Family: list-box",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "list"
+  },
+  {
+   "item": "Family: property-list",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "sliders"
+  },
+  {
+   "item": "Family: panel",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "panel-right"
+  },
+  {
+   "item": "Family: splitter",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "columns"
+  },
+  {
+   "item": "Family: box-model",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "box-model (C)"
+  },
+  {
+   "item": "Family: token-row",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "token"
+  },
+  {
+   "item": "Family: asset-row",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "image"
+  },
+  {
+   "item": "Family: preview-frame",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "picture-in-picture"
+  },
+  {
+   "item": "Family: file-upload",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "file-upload"
+  },
+  {
+   "item": "Family: scroll-area",
+   "group": "Components (pickers)",
+   "where": "pages/components.tsx:225; content/documentation/pickers.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "— (no convention)"
+  },
+  {
+   "item": "Family: badge",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "badge"
+  },
+  {
+   "item": "Family: badge-group",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "badge"
+  },
+  {
+   "item": "Family: count",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "count (C)"
+  },
+  {
+   "item": "Family: indicator",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "status-available"
+  },
+  {
+   "item": "Family: avatar",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "person-circle"
+  },
+  {
+   "item": "Family: tag",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "tag"
+  },
+  {
+   "item": "Family: alert",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "alert-circle"
+  },
+  {
+   "item": "Family: toast",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "toast (C)"
+  },
+  {
+   "item": "Family: progress",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "progress-bar (A)"
+  },
+  {
+   "item": "Family: spinner",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "loader-circle"
+  },
+  {
+   "item": "Family: skeleton",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "skeleton (C)"
+  },
+  {
+   "item": "Family: meter",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "gauge"
+  },
+  {
+   "item": "Family: empty-state",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "inbox"
+  },
+  {
+   "item": "Family: separator",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "separator-horizontal (A)"
+  },
+  {
+   "item": "Family: code",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "code"
+  },
+  {
+   "item": "Family: code-block",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "code-block"
+  },
+  {
+   "item": "Family: shortcut-list",
+   "group": "Components (status)",
+   "where": "pages/components.tsx:225; content/documentation/status.mjs",
+   "today": "—",
+   "verdict": "none",
+   "note": "the Sidebar lists families by name only",
+   "proposal": "keyboard"
+  }
+ ]
+}

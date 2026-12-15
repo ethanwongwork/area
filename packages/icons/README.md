@@ -1,15 +1,56 @@
-# @area/icons
+# Area icons
 
-Area's own icons as React components, raw SVGs, a sprite and metadata. Every icon is a stroked drawing on a 16px
-grid with an outline and a filled variant; the construction rules are in `docs/specs/icons.md`.
+1,064 icons for product interfaces, each drawn as an outline and as a filled variant on a 16px grid. One line weight,
+one set of corner radii and one spacing scale run through the whole set, so any two icons sit together.
+
+- **React components**, one per icon and variant, tree-shakeable, with typed props and forwarded refs.
+- **Raw SVGs** at 12, 16, 20 and 24, a **sprite**, and **metadata** (categories, search keywords, other libraries' names).
+- **Filled variants are plain geometry:** one closed path each, no masks or clip paths, so they work in design tools,
+  icon fonts, Android and PDF.
+- **Right-to-left** mirroring for the 24 icons that follow reading direction, with one CSS rule.
+- **MIT licence.** No runtime dependencies; React 18.3 or 19 is a peer dependency for the components only.
+
+## Install
+
+```sh
+npm install @area/icons
+```
+
+## Use
+
+React:
+
+```tsx
+import { SearchIcon, SearchFilledIcon } from "@area/icons";
+
+<button aria-label="Search"><SearchIcon /></button>
+<SearchFilledIcon size={24} />
+```
+
+Without React, use the files. They draw in `currentColor`:
+
+```html
+<img src="node_modules/@area/icons/dist/svg/16/search.svg" alt="Search" width="16" height="16">
+
+<svg width="16" height="16" aria-hidden="true"><use href="sprite.svg#area-search"/></svg>
+```
+
+```js
+import icons from "@area/icons/icons.json" with { type: "json" }; // names, categories, keywords
+import searchUrl from "@area/icons/svg/16/search.svg";            // with a bundler that resolves assets
+```
+
+Names are kebab-case (`arrow-up-right`); a component is the name in PascalCase plus `Icon` or `FilledIcon`
+(`ArrowUpRightIcon`, `ArrowUpRightFilledIcon`).
+
+## React props
 
 ```tsx
 import { SearchIcon, SearchFilledIcon, ReplyIcon } from "@area/icons";
-import * as inReview from "@area/icons/review";         // drawn, still in the owner's review
-import { BellIcon } from "@area/icons/icons/bell";      // one module, any status
+import { BellIcon } from "@area/icons/icons/bell";      // one icon's module
 
 <SearchIcon />                 // 16px, line from --area-weight-icon
-<SearchIcon size={24} />       // the line follows the size curve (1.125 → 1.35px at 24)
+<SearchIcon size={24} />       // the line follows the size curve (1.0625px at 16, 1.275px at 24)
 <SearchIcon weight={1.25} />   // a fixed line in CSS px at 16
 <SearchIcon title="Search" />  // named: role="img" and aria-label (also aria-label / aria-labelledby)
 <ReplyIcon mirrored />         // flip it; mirrored={false} never flips
@@ -28,28 +69,28 @@ on its own, name it where it is used: `<img src=".../search.svg" alt="Search">`,
 | Entry | What |
 | --- | --- |
 | `@area/icons` | Approved icons, and approved icons whose redraw is in review (`redrawn` in the metadata): `<Name>Icon` and `<Name>FilledIcon`, `IconProps` |
-| `@area/icons/review` | New icons still in review, never approved (they move to the main entry when approved) |
+| `@area/icons/review` | New icons still in review (they move to the main entry when approved). Empty in this release: every icon is approved |
 | `@area/icons/icons/<name>` | One icon's module |
 | `@area/icons/meta` | `icons` (below), `categories` in their curated order, review `batches` |
 | `@area/icons/meta`, `@area/icons/icons.json` | Each icon's name, component names, category, keyline, fill, status, batch, `redrawn` (an approved drawing back in review because it was redrawn; it stays in the main entry), `deprecated` (`{ by, since }`; none yet), `derivedFrom` and `turn` (a turn or mirror of another icon's drawing), `aliasOf` (a second name for another icon's drawing), `rtl`, `cuts`, `source`, search `keywords` and the same icon's `names` in Lucide, Phosphor, Fluent and Material |
-| `@area/icons/svg/<12\|16\|20\|24>/<name>[-filled].svg` | Raw SVGs at 12 (the 12px cut where an icon has one) and the size curve's masters, line 1.125px at 16. Plain files: an outline has `fill`, `stroke="currentColor"` and the shared stroke width, caps and joins on the root, numbers to 4 decimals; a filled file is one closed `<path fill="currentColor">` (nonzero, numbers to 3 decimals). No inline styles, transforms, masks, clip paths or ids |
+| `@area/icons/svg/<12\|16\|20\|24>/<name>[-filled].svg` | Raw SVGs at 12 (the 12px cut where an icon has one) and the size curve's masters, line 1.0625px at 16. Plain files: an outline has `fill`, `stroke="currentColor"` and the shared stroke width, caps and joins on the root, numbers to 4 decimals; a filled file is one closed `<path fill="currentColor">` (nonzero, numbers to 3 decimals). No inline styles, transforms, masks, clip paths or ids |
 | `@area/icons/sprite.svg` | 16px symbols `area-<name>` and `area-<name>-filled` |
 | `@area/icons/rtl.css` | The right-to-left mirroring rule, for use without `@area/styles` |
 
 Components take every SVG prop; props passed through win.
 
-Without a numeric `weight` the outline's line is `var(--area-weight-icon, 1.125px)`: `@area/styles` sets the property
-(1.125px at 16, scaled with the type size); without it the fallback draws the same default line (1.125px at 16, on the
+Without a numeric `weight` the outline's line is `var(--area-weight-icon, 1.0625px)`: `@area/styles` sets the property
+(1.0625px at 16, scaled with the type size); without it the fallback draws the same default line (1.0625px at 16, on the
 size curve at other sizes).
 
 A filled component is closed geometry: one `<path>` with nonzero fill, no mask, clip path or stroke, so it renders the
 same in any tool that reads SVG (icon fonts, design tools, Android, PDF). The line inside it (edges, gaps, knockouts)
-is fixed by the geometry, so each filled component carries one path per line width: Area's 1.125px line at 12, 16, 20
+is fixed by the geometry, so each filled component carries one path per line width: Area's 1.0625px line at 12, 16, 20
 and 24 (the raw SVGs) and five more, so every line the Stroke weight can take has one within 3.3%. With a numeric
 `weight` it draws the one path nearest `weight × the size curve`. With the token line it follows the Type size's
-`--area-weight-icon` (0.964px at type 12 to 1.286px at 16) as the outline does: it draws the paths the five type sizes
+`--area-weight-icon` as the outline does: it draws the paths the five type sizes
 need and shows one by an opacity switch on `--area-type-step`, which `@area/styles` sets with the type size (2, Area's
-1.125px line, without it). Measured line error at every type size and at the slot, 12, 16, 20 and 24px: 3.3% at most.
+1.0625px line, without it). Measured line error at every type size and at the slot, 12, 16, 20 and 24px: 3.3% at most.
 
 `size={12}` with the token line is the xs icon slot (`--area-icon-xs`: 12px below type 16, 16px at 16). An icon with
 a 12px cut (`cuts` includes 12 in the metadata) carries both drawings there and shows the cut only where the slot is
@@ -78,6 +119,10 @@ The package follows semantic versioning; `CHANGELOG.md` lists every release.
   `THIRD_PARTY_NOTICES.md` (Fluent's is MIT too).
 
 ## Working on the icons
+
+The drawings live in this repository, and changes to them are made here: the sources are stroked 16px SVGs, and
+everything else (components, filled variants, sizes, sprite, metadata) is generated from them. The construction
+rules are in `docs/specs/icons.md` and `docs/research/icon-system-2026-12-03/SYSTEM.md`.
 
 | Folder | What |
 | --- | --- |

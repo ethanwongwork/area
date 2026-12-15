@@ -1,6 +1,6 @@
-<svg data-set="area-pilot" data-keyline="square" data-gap="close" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect x="2.5" y="3.5" width="11" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="fill" d="M7.5 3.5H4.5A2 2 0 0 0 2.5 5.5V10.5A2 2 0 0 0 4.5 12.5H7.5Z"/>
+<svg data-set="area-pilot" data-keyline="horizontal" data-gap="close" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect x="2" y="3.5" width="12" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="fill" d="M7.5 3.5H3A1 1 0 0 0 2 4.5V11.5A1 1 0 0 0 3 12.5H7.5Z"/>
 <path d="M7.5 3.5V12.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="knockout" d="M4.5 5.5H5.5M4.5 8H5.5M4.5 10.5H5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="knockout" d="M4 5.5H5.5M4 8H5.5M4 10.5H5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

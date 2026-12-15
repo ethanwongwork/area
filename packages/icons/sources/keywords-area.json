@@ -2205,50 +2205,6 @@
   "lookup",
   "transcript"
  ],
- "database-check": [
-  "database",
-  "verified",
-  "synced",
-  "valid",
-  "check",
-  "done",
-  "data",
-  "storage",
-  "ok"
- ],
- "database-settings": [
-  "database",
-  "settings",
-  "configure",
-  "gear",
-  "cog",
-  "admin",
-  "preferences",
-  "data",
-  "storage"
- ],
- "database-dismiss": [
-  "database",
-  "delete",
-  "remove",
-  "error",
-  "failed",
-  "disconnect",
-  "data",
-  "x",
-  "source"
- ],
- "database-alert": [
-  "database",
-  "warning",
-  "alert",
-  "problem",
-  "error",
-  "issue",
-  "data",
-  "attention",
-  "storage"
- ],
  "database-add": [
   "database",
   "add",
@@ -2930,12 +2886,6 @@
  "frame": [
   "logo",
   "artboard"
- ],
- "mail-alert": [
-  "email",
-  "message",
-  "letter",
-  "delivery error"
  ],
  "move-diagonal-2": [
   "resize",

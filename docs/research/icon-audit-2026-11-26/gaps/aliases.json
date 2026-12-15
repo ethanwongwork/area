@@ -1,0 +1,207 @@
+{
+ "$comment": "Proposed search words for existing icons, in keywords-area.json's per-icon shape; words an icon already has (keywords.json) are filtered out. Review before merging into packages/icons/sources/keywords-area.json.",
+ "color": [
+  "ink"
+ ],
+ "gap": [
+  "space",
+  "spacing scale"
+ ],
+ "shadow": [
+  "elevation",
+  "depth"
+ ],
+ "history": [
+  "versions",
+  "version history",
+  "past versions"
+ ],
+ "text-size": [
+  "type ramp",
+  "type scale"
+ ],
+ "devices": [
+  "mockup",
+  "device frame"
+ ],
+ "presentation": [
+  "slide",
+  "slides",
+  "deck"
+ ],
+ "megaphone": [
+  "campaign",
+  "marketing"
+ ],
+ "square-text": [
+  "copy",
+  "words"
+ ],
+ "workflow": [
+  "flow",
+  "user flow"
+ ],
+ "layout-template": [
+  "template",
+  "page layout"
+ ],
+ "compass": [
+  "discover"
+ ],
+ "rss": [
+  "subscriptions"
+ ],
+ "radio-button": [
+  "radio"
+ ],
+ "checkbox": [
+  "check box",
+  "tick box"
+ ],
+ "square-text-cursor": [
+  "text field"
+ ],
+ "chevrons-up-down": [
+  "combobox"
+ ],
+ "person-circle": [
+  "avatar"
+ ],
+ "cast": [
+  "stream to screen"
+ ],
+ "prohibited": [
+  "circle slash",
+  "circle off"
+ ],
+ "case-sensitive": [
+  "title case",
+  "capitalize"
+ ],
+ "spline": [
+  "path"
+ ],
+ "diamond": [
+  "component instance"
+ ],
+ "opacity": [
+  "transparency",
+  "alpha"
+ ],
+ "square-dashed": [
+  "border none",
+  "no border"
+ ],
+ "sides": [
+  "border sides",
+  "stroke sides",
+  "custom border"
+ ],
+ "vibrate": [
+  "haptic",
+  "feedback"
+ ],
+ "mouse-pointer-click": [
+  "press",
+  "pressed",
+  "tap"
+ ],
+ "equal": [
+  "tie",
+  "same"
+ ],
+ "sun-moon": [
+  "theme mode"
+ ],
+ "plus-minus": [
+  "number field",
+  "stepper input"
+ ],
+ "lightbulb": [
+  "hint",
+  "suggestion"
+ ],
+ "arrow-left-right": [
+  "resize width"
+ ],
+ "document": [
+  "file text",
+  "text file"
+ ],
+ "book": [
+  "open book",
+  "guideline",
+  "guidelines"
+ ],
+ "layout-dashboard": [
+  "waterfall",
+  "dashboard"
+ ],
+ "picture-in-picture": [
+  "preview frame",
+  "mini player"
+ ],
+ "desktop-play": [
+  "preview"
+ ],
+ "list-checklist": [
+  "list check",
+  "steps"
+ ],
+ "file-export": [
+  "export file"
+ ],
+ "inbox": [
+  "empty state",
+  "nothing here"
+ ],
+ "circle-dashed": [
+  "backlog",
+  "unpublished"
+ ],
+ "bot-agents": [
+  "several agents"
+ ],
+ "chat-question": [
+  "ask mode"
+ ],
+ "brain": [
+  "effort",
+  "thinking"
+ ],
+ "panel-right-float": [
+  "drawer",
+  "sheet"
+ ],
+ "flow-vertical": [
+  "direction down"
+ ],
+ "flow": [
+  "direction across",
+  "horizontal layout"
+ ],
+ "paint-bucket": [
+  "background"
+ ],
+ "text-color": [
+  "ink",
+  "font color"
+ ],
+ "stroke-weight": [
+  "stroke width",
+  "line width",
+  "lines"
+ ],
+ "corner": [
+  "corner radius"
+ ],
+ "swatch-book": [
+  "color swatch"
+ ],
+ "align-center": [
+  "alignment picker"
+ ],
+ "play-circle": [
+  "video player"
+ ]
+}

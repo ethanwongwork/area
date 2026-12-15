@@ -317,3 +317,12 @@ round-by-round record is in `docs/specs/icons.md`; add each new decision here to
 - No room, or the badge is an object: the corner with a cutout in both styles. Filled: the badge as ink at the same place, the body cut one line clear; no white copy inside.
 - A family keeps one answer. Numbers and models: `docs/research/icon-system-2026-12-03/rollout/R14-BRIEF.md`.
 
+
+## 2026-12-14
+
+- A corner sign's cut in the filled drawing follows the sign's own shape at one even distance all the way round (the mail-dismiss x, folder-search). No squared-off pieces, no generic bite.
+- Variants of an icon need a real use. Document, folder, cloud and calendar variants earn their place; database and mail keep only a few.
+- A filled drawing keeps every section of its object (globe-clock, bug-off): do not drop sections to satisfy a size rule. Where the thin-part rule and the look disagree, the owner chose the look for book, pen-tool and archive-restore.
+- The review page shows what changed and the whole latest set together. No approval questions on the page, no round-by-round history.
+- Thin-part fixes are for extreme cases only (specks, spikes, parts that nearly touch). The globe with pointed tips is preferred to squared tips.
+- A question mark gets longer at the stem under the hook (toward the dot), not at the hook's start.
