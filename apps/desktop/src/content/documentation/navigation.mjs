@@ -694,7 +694,7 @@ export default {
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the modal's id."],
       ["aria-labelledby, aria-describedby", "From title and description, on the native dialog (or the surface inline); your aria-label or aria-labelledby wins."],
-      ["role=\"dialog\", aria-modal", "On the surface when it renders inline, with no trigger or open."],
+      ["role=\"dialog\"", "On the surface when it renders inline, with no trigger or open; not aria-modal, since nothing makes the page inert."],
       ["role=\"alertdialog\"", "Passed through to the element with the dialog role, for a confirmation."],
     ],
   },

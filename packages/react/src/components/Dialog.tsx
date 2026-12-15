@@ -100,10 +100,12 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
     "aria-labelledby": ariaLabelledBy ?? (title ? `${id}-title` : undefined),
     "aria-describedby": ariaDescribedBy ?? (description ? `${id}-description` : undefined),
   };
+  // Inline, nothing makes the page inert, so the surface is not aria-modal (quality 2026-12-11, A8); inside a
+  // consumer's own modal <dialog>, that element says so.
   const surface = (
     <div
       ref={ref}
-      {...(isModal ? {} : { role: role ?? "dialog", "aria-modal": "true" as const, "aria-label": ariaLabel, "aria-labelledby": labelled["aria-labelledby"], "aria-describedby": labelled["aria-describedby"] })}
+      {...(isModal ? {} : { role: role ?? "dialog", "aria-label": ariaLabel, "aria-labelledby": labelled["aria-labelledby"], "aria-describedby": labelled["aria-describedby"] })}
       className={dialogVariants({ size, fullHeight }, className)}
       {...(scrolled ? { "data-scrolled": "" } : {})}
       {...surfaceRest}
