@@ -318,6 +318,7 @@ export default {
       ["Do", "Use checked for a setting that toggles in place (the menu stays open), and radio with checked for one choice of several (it closes)."],
       ["Do", "Set keepOpen on view options whose effect shows behind the menu, such as sort or group."],
       ["Do", "Use tone=\"danger\" for a destructive action, and MenuSub for a row that opens a nested menu."],
+      ["Do", "Rely on MenuSub's pointer rules: its submenu opens when the pointer rests on the row and stays open while the pointer moves toward it; on touch the row shows the press at once, a tap opens the submenu and a second tap folds it."],
       ["Do", "Put a count or badge in trailing; it sits before the shortcut, muted, as Nav item's."],
       ["Do", "Use header for a heading or a line about the list, and footer for one action on the whole list (\"Manage teams\"); they stay put while the rows scroll."],
       ["Do", "Set loading while the rows are on their way, and name what's missing in emptyText (\"No teams yet\")."],
@@ -337,7 +338,7 @@ export default {
       label: "A non-interactive group heading in small muted type.",
       "label-text": "The heading's text: on the rows' text column, or on the icon column over rows with icons.",
       separator: "A rule between groups.",
-      shortcut: "A trailing small keycap (a string becomes one); in a menu with check rows, every shortcut sits in one column.",
+      shortcut: "A trailing small keycap (a string becomes one); in a menu with check rows, every shortcut sits in one column. Hidden from the row's name: a string shortcut is said through aria-keyshortcuts.",
       check: "The trailing check of a checkable row; it keeps its column when unchecked, so labels don't move.",
       toggle: "A small switch at the row's end, for a checkable row with indicator=\"switch\".",
       "search-surface": "Deprecated: a floating search field over a menu. Use Combobox or Command palette.",
@@ -377,6 +378,7 @@ export default {
       ["role=\"menuitemcheckbox\", role=\"menuitemradio\", aria-checked", "On a row with checked; radio makes it a menuitemradio."],
       ["role=\"separator\"", "On MenuSeparator."],
       ["aria-disabled, aria-describedby", "On an inactive row: unavailable, described by its reason (the note, hidden from the row's name so it is said once)."],
+      ["aria-keyshortcuts", "On a row with a string shortcut, in ARIA's key names (\"⌘⇧P\" is Meta+Shift+P); the keycaps are hidden from the row's name. Pass your own to override it."],
       ["aria-busy", "On the menu while loading."],
       ["popover", "\"auto\" on an anchored menu: top layer; an outside press closes it."],
     ],
@@ -396,13 +398,14 @@ export default {
       ["Do", "Name the menu with menuLabel, such as \"Page actions\"."],
       ["Do", "Mark the acted-on row with data-context-target, which it carries while the menu is open; Area paints nothing for it by default."],
       ["Do", "Open it from outside with open (it opens at the area's start, or its first item), and hear every open and close in onOpenChange."],
-      ["Don't", "Put actions only in a context menu. Touch has no long press to open it, so give each action a visible way in too."],
+      ["Do", "Expect touch to open it with a long press: held half a second, it opens at the press when the finger lifts; a move or a scroll cancels it."],
+      ["Don't", "Put actions only in a context menu. A right-click and a long press are hard to discover, so give each action a visible way in too."],
       ["Don't", "Try to open it from state: it opens only from the pointer or the keyboard, and reports through onOpenChange."],
     ],
     // Spec: Decisions; source: ContextMenu.tsx.
     parts: {
       root: "The area that opens the menu; it adds no box of its own.",
-      menu: "The Menu it opens in the top layer, at the pointer or under the focused element, flipped to stay on screen.",
+      menu: "The Menu it opens in the top layer, at the pointer, the press or under the focused element, growing toward the end (toward the start in right-to-left text) and flipped to stay on screen.",
     },
     // Source: ContextMenu.tsx openFromKeyboard and the menu's onKeyDown; Menu's hosted keys.
     keyboard: [
@@ -411,7 +414,8 @@ export default {
       ["Home or End", "Moves to the first or last row."],
       ["A or Z", "Any letter: typing it moves to the next row that starts with it."],
       ["Enter or Space", "Chooses the row. An action or radio choice closes the menu; a checkbox row stays open."],
-      ["Escape or Tab", "Closes the menu and returns focus to where it was."],
+      ["Escape", "Closes the menu and returns focus to where it was."],
+      ["Tab", "Closes the menu and moves focus on, as Menu's Tab does."],
     ],
     aria: [
       ["role=\"menu\", aria-label", "On the menu, from menuLabel: \"Context menu\" unless you pass one."],
@@ -582,7 +586,7 @@ export default {
     ],
     // Manifest: text; spec: Anatomy.
     parts: {
-      root: "The label surface on the side given (top by default), flipped when that side lacks room; arrow adds a small pointer at the trigger.",
+      root: "The label surface on the side given (top by default), flipped when that side lacks room; arrow adds a small pointer at the trigger. A scroll of the page or of a scroller holding the trigger hides it, unless the keyboard focused the trigger.",
       text: "The words, wrapped by Tooltip, centred on the bubble beside a Kbd; a long one wraps onto more lines.",
     },
     states: {
@@ -738,6 +742,7 @@ export default {
       ["Do", "Set modal={false} for a side peek that leaves the page usable; Escape and the close control still close it."],
       ["Do", "Give it a title, which names it; without one, pass aria-label."],
       ["Do", "Use onDismiss for work the close control does before the drawer closes, as Dialog's; onOpenChange hears every close."],
+      ["Do", "Expect touch to close it with a swipe toward the edge it came from, past a third of its size or as a quick fling; short of that it slides back. A bottom drawer swipes by its header and footer, since its body scrolls."],
       ["Don't", "Use a Drawer for a short question; use Dialog or Confirm dialog."],
       ["Don't", "Turn off the close control on a non-modal Drawer: with no scrim, it and Escape are the only ways out."],
     ],

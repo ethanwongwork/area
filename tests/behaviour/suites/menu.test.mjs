@@ -15,6 +15,19 @@ const highlighted = (page, sel) => page.eval(s => {
 const row = (menu, name) => `${menu} [data-row="${name}"]`;
 // Tag each row with its text so a selector can name it.
 const tagRows = page => page.eval(() => { for (const r of document.querySelectorAll("[role^='menuitem']")) r.dataset.row = r.textContent.trim(); });
+// Touch (quality 2026-12-11, Q3, Q12): a touch screen for the length of one test, and real touch points.
+async function withTouch(page, fn) {
+  await page.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  try { await fn(); } finally { await page.send("Emulation.setTouchEmulationEnabled", { enabled: false }); }
+}
+const touch = (page, type, points = []) => page.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
+async function tap(page, selector) {
+  const r = await page.rect(selector);
+  await touch(page, "touchStart", [[r.cx, r.cy]]); await touch(page, "touchEnd"); await page.frames();
+  return r;
+}
+// iOS fires no contextmenu on a long press: the page swallows Chromium's, so only the component's own long press is left.
+const likeIOS = page => page.eval(() => addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) event.stopImmediatePropagation(); }, true));
 async function openFile(page, key) {
   await page.press("Tab"); await page.press("Tab"); // Before, then File
   assert.equal((await page.active()).id, "trigger");
@@ -114,14 +127,14 @@ behaviour("menu", ({ it, gap }) => {
     await page.step("ArrowDown continues from Open", async () => { await page.press("ArrowDown"); assert.equal(await activeName(page), "Share"); });
   });
 
-  gap("C1.1", "one highlighted row when the pointer rests on a row and the keys move (I2)", async page => {
+  it("one highlighted row when the pointer rests on a row and the keys move (I2)", async page => {
     await page.click("#trigger"); await page.settle(); await tagRows(page);
     await page.hover(row("#file-menu", "Open")); await page.settle();
     await page.press("ArrowDown"); await page.press("ArrowDown"); await page.settle();
     await page.step("only the focused row is painted", async () => assert.deepEqual(await highlighted(page, "#file-menu"), ["Rename"]));
   });
 
-  gap("C1.1", "Split button's menu: one highlighted row when the pointer and the keys mix (I2)", async page => {
+  it("Split button's menu: one highlighted row when the pointer and the keys mix (I2)", async page => {
     await page.click("#split [aria-haspopup='menu']"); await page.settle(); await tagRows(page);
     const menu = await page.eval(() => "#" + CSS.escape(document.querySelector("#split [aria-haspopup='menu']").getAttribute("aria-controls")));
     await page.hover(row(menu, "Save as")); await page.settle();
@@ -133,7 +146,7 @@ behaviour("menu", ({ it, gap }) => {
     });
   });
 
-  gap("C1.1", "every menu treats Tab the same way: Menu, Split button and Context menu (I2)", async page => {
+  it("every menu treats Tab the same way: Menu, Split button and Context menu (I2)", async page => {
     const outcomes = {};
     await openFile(page, "Enter");
     await page.press("Tab"); await page.settle();
@@ -193,7 +206,7 @@ behaviour("menu", ({ it, gap }) => {
     });
   });
 
-  gap("C1.1", "brushing past a submenu row without resting doesn't open its submenu (I1)", async page => {
+  it("brushing past a submenu row without resting doesn't open its submenu (I1)", async page => {
     await page.click("#trigger"); await page.settle(); await tagRows(page);
     await page.eval(() => { window.__toggles = []; document.querySelector("#share-menu").addEventListener("toggle", e => window.__toggles.push(e.newState)); });
     const open = await page.rect(row("#file-menu", "Open")), rename = await page.rect(row("#file-menu", "Rename"));
@@ -204,7 +217,7 @@ behaviour("menu", ({ it, gap }) => {
     });
   });
 
-  gap("C1.1", "a diagonal move from a submenu row to its submenu keeps the submenu open (I1)", async page => {
+  it("a diagonal move from a submenu row to its submenu keeps the submenu open (I1)", async page => {
     await page.click("#trigger"); await page.settle(); await tagRows(page);
     const share = await page.hover(row("#file-menu", "Share"));
     await page.clock.tick(300); await page.settle();
@@ -238,6 +251,127 @@ behaviour("menu", ({ it, gap }) => {
     await page.step("menu closed and Outside ran", async () => {
       assert.equal(await isOpen(page, "#file-menu"), false);
       assert.deepEqual(await page.eval(() => window.__log), ["outside"]);
+    });
+  });
+
+  it("leaving the safe area for another row closes the submenu and the row takes focus (I1)", async page => {
+    await page.click("#trigger"); await page.settle(); await tagRows(page);
+    await page.hover(row("#file-menu", "Share")); await page.clock.tick(300); await page.settle();
+    must(await isOpen(page, "#share-menu"), "the submenu opens on a rest");
+    const open = await page.rect(row("#file-menu", "Open"));
+    await page.step("move straight up to Open, away from the submenu", async () => {
+      await page.move(open.cx, open.cy, { steps: 4 }); await page.settle();
+      assert.equal(await isOpen(page, "#share-menu"), false);
+      assert.equal(await activeName(page), "Open");
+      assert.deepEqual(await highlighted(page, "#file-menu"), ["Open"]);
+    });
+  });
+
+  it("the safe area lasts its grace: a pointer that stops on the way hands focus to the row under it (I1)", async page => {
+    await page.click("#trigger"); await page.settle(); await tagRows(page);
+    const share = await page.hover(row("#file-menu", "Share")); await page.clock.tick(300); await page.settle();
+    must(await isOpen(page, "#share-menu"), "the submenu opens on a rest");
+    const invite = await page.rect(row("#share-menu", "Invite"));
+    const parent = await page.rect("#file-menu");
+    // A point on the straight way to Invite, just inside the parent menu, over a row below Share.
+    const x = parent.x + parent.width - 8, y = share.cy + (invite.cy - share.cy) * (x - share.cx) / (invite.cx - share.cx);
+    const crossed = await page.eval((x, y) => document.elementFromPoint(x, y)?.closest("[role^='menuitem']")?.textContent.trim(), x, y);
+    must(crossed && crossed !== "Share", `the way crosses another row (${crossed})`);
+    await page.step(`stop over ${crossed} on the way`, async () => {
+      await page.move(x, y, { steps: 6 }); await page.settle();
+      assert.ok(await isOpen(page, "#share-menu"), "the submenu closed inside the safe area");
+      assert.equal(await activeName(page), "Share");
+      assert.deepEqual(await highlighted(page, "#file-menu"), ["Share"], "a crossed row shows the hover plate");
+    });
+    await page.step("the grace (300 ms) runs out", async () => {
+      await page.clock.tick(300); await page.settle();
+      assert.equal(await isOpen(page, "#share-menu"), false);
+      assert.equal(await activeName(page), crossed);
+    });
+  });
+
+  it("a row's shortcut is not part of its name: it is aria-keyshortcuts (Q7)", async page => {
+    await openFile(page, "ArrowDown");
+    await page.step("New file is named without its keys", async () => {
+      assert.deepEqual(await page.focusedNode(), { role: "menuitem", name: "New file" });
+      assert.equal(await page.eval(() => document.activeElement.getAttribute("aria-keyshortcuts")), "Meta+N");
+    });
+  });
+
+  it("a touch tap on a submenu row shows on the press, opens it, and a second tap folds it (Q12)", async page => {
+    await withTouch(page, async () => {
+      await page.click("#trigger"); await page.settle(); await tagRows(page);
+      const share = await page.rect(row("#file-menu", "Share"));
+      await page.step("the press shows on the row before the release", async () => {
+        await touch(page, "touchStart", [[share.cx, share.cy]]); await page.frames();
+        assert.deepEqual(await highlighted(page, "#file-menu"), ["Share"]);
+      });
+      await page.step("the release opens the submenu", async () => {
+        await touch(page, "touchEnd"); await page.frames(); await page.settle();
+        assert.ok(await isOpen(page, "#share-menu"));
+        assert.equal(await activeName(page), "Copy link");
+      });
+      await page.step("tap Share again", async () => {
+        await tap(page, row("#file-menu", "Share")); await page.settle();
+        assert.equal(await isOpen(page, "#share-menu"), false, "the submenu stays open on a second tap");
+        assert.ok(await isOpen(page, "#file-menu"));
+        assert.equal(await activeName(page), "Share");
+      });
+    });
+  });
+
+  const contextMenu = sel => page => page.eval(s => {
+    const menu = document.querySelector(s).closest(".area-context-menu").querySelector(".area-context-menu__menu");
+    const r = menu.getBoundingClientRect();
+    return { open: menu.matches(":popover-open"), left: r.left, right: r.right, top: r.top, rows: [...menu.querySelectorAll("[role^='menuitem']")].map(i => i.textContent.trim()) };
+  }, sel);
+
+  it("a touch long press opens the context menu at the press, with no contextmenu event, and its tap is swallowed (Q3)", async page => {
+    await likeIOS(page);
+    await withTouch(page, async () => {
+      const area = await page.rect("#context-area");
+      const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
+      await page.step("hold 500 ms and lift", async () => {
+        await touch(page, "touchStart", [[x, y]]);
+        await page.clock.tick(500);
+        await touch(page, "touchEnd"); await page.frames(); await page.settle();
+        const m = await contextMenu("#context-area")(page);
+        assert.ok(m.open, "the long press opened nothing");
+        assert.deepEqual(m.rows, ["Cut", "Copy", "Paste"]);
+        assert.ok(Math.abs(m.left - x) <= 1 && Math.abs(m.top - y) <= 1, `opens at the press: ${JSON.stringify(m)} vs ${x},${y}`);
+        assert.deepEqual(await page.eval(() => window.__log), []);
+      });
+    });
+  });
+
+  it("a long press that moves (a scroll) opens nothing; a short tap opens nothing (Q3)", async page => {
+    await likeIOS(page);
+    await withTouch(page, async () => {
+      const area = await page.rect("#context-area");
+      const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
+      await page.step("press, move 20 px, hold, lift", async () => {
+        await touch(page, "touchStart", [[x, y]]);
+        await touch(page, "touchMove", [[x, y + 10]]); await touch(page, "touchMove", [[x, y + 20]]);
+        await page.clock.tick(500);
+        await touch(page, "touchEnd"); await page.frames(); await page.settle();
+        assert.equal((await contextMenu("#context-area")(page)).open, false);
+      });
+      await page.step("a tap", async () => {
+        await touch(page, "touchStart", [[x, y]]); await page.clock.tick(100);
+        await touch(page, "touchEnd"); await page.frames(); await page.settle();
+        assert.equal((await contextMenu("#context-area")(page)).open, false);
+      });
+    });
+  });
+
+  it("in right-to-left text a right-click opens the context menu toward the start, leftward from the pointer (Q15)", async page => {
+    const area = await page.rect("#rtl-area");
+    const x = Math.round(area.cx), y = Math.round(area.y + 20);
+    await page.step("right-click", async () => {
+      await page.click({ x, y }, { button: "right" }); await page.frames(); await page.settle();
+      const m = await contextMenu("#rtl-area")(page);
+      assert.ok(m.open);
+      assert.ok(Math.abs(m.right - x) <= 1, `the menu's right edge is at the pointer: ${JSON.stringify(m)} vs ${x}`);
     });
   });
 });
