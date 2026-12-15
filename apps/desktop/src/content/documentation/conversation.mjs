@@ -65,7 +65,7 @@ export default {
       ["Do", "Let the + open a Menu of modes and things to add (a mode's icon in its tone's ink, then files, the model, connectors)."],
       ["Do", "Pass a ModelPicker as mode and attach-style actions as leadingActions; disabled disables every nested action too."],
       ["Do", "Put where the message runs in header, and tools with a ComposerNote in footer; they share the composer's width and line up with its shell."],
-      ["Do", "Pass onFiles so files dropped on the composer or pasted into it arrive as files, and pair it with a ComposerAttach for picking."],
+      ["Do", "Pass onFiles so files dropped on the composer or pasted into it arrive as files, and pair it with a ComposerAttach for picking; each drop or paste is said (\"2 files added\")."],
       ["Do", "Give a ModelPicker efforts when the model has a reasoning level; the effort shows muted after the name."],
       ["Do", "Set expandable where long prompts are written, and give the composer's container the room to grow: Expand shows once the draft passes eight lines, and expanded fills the container."],
       ["Don't", "Build dictation as a plain Button: ComposerMic is a toggle, so it keeps one name and reports its state with aria-pressed."],
@@ -100,7 +100,7 @@ export default {
       ["Shift+Enter", "Adds a line."],
       ["Cmd+Enter or Ctrl+Enter", "Sends, also when submitOnEnter is off."],
       ["Tab", "Moves from the field to the actions and the send Button."],
-      ["Escape", "While expanded, closes the field to its eight lines (the draft stays)."],
+      ["Escape", "While expanded, closes the field to its eight lines (the draft stays); not while an input method composes."],
     ],
     aria: [
       ["aria-busy", "On the root while loading."],

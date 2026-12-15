@@ -1,4 +1,6 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
 import { InputGroupContext } from "./input-group-context.ts";
 import type { InputHTMLAttributes, PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -70,15 +72,17 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 }
 
 /** Text-entry spinbutton with deliberate commit/cancel and bounded arithmetic entry. */
-export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { value, defaultValue = null, onValueChange, onValueCommit, min, max, step = 1,
+export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let { value, defaultValue = null, onValueChange, onValueCommit, min, max, step = 1,
     size, variant, fullWidth, unit, steppers, trailing, scrub, scrubLabel = "Drag to adjust",
     mixed, locale, grouping = true, fractionDigits, validationStatus: validationStatusProp, invalid, "data-validation-status": fieldValidationStatus,
     disabled: disabledProp, readOnly, required, name, id,
     className, style, onKeyDown, onBlur, onFocus, onPointerDown, onPointerMove, onPointerUp,
     "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy,
-    "aria-invalid": ariaInvalid, ...rest }, ref,
-) {
+    "aria-invalid": ariaInvalid, ...rest } = useFieldControl(NumberField, props);
   variant = useSystemDefault("numberField", "variant", variant, numberFieldVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
   // Inside an InputGroup, the group's Field state reaches the control (audit B-14).
   const groupState = useContext(InputGroupContext);
@@ -91,6 +95,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
   const [error, setError] = useState(false);
   const [hasScrubbed, setHasScrubbed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const scrubOrigin = useRef<{ x: number; value: number; emitted: number } | null>(null);
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
@@ -139,6 +144,10 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         stepBy((event.key === "ArrowUp" ? 1 : -1) * multiplier, event);
+      } else if (event.key === "PageUp" || event.key === "PageDown") {
+        // The larger step (APG spinbutton): ten steps, as Shift with an arrow (Q18).
+        event.preventDefault();
+        stepBy((event.key === "PageUp" ? 10 : -10), event);
       } else if (event.key === "Home" && min !== undefined) {
         event.preventDefault(); commitValue(min, event);
       } else if (event.key === "End" && max !== undefined) {
@@ -245,7 +254,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
       {scrub === true ? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3v10M8 3v10M11 3v10" stroke="currentColor" strokeLinecap="round" /></svg> : scrub}
     </span> : null}
     {split && showSteppers ? <span className="area-number-field__steppers">{stepButton("decrease")}</span> : null}
-    <input {...rest} ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }} id={inputId} type="text" inputMode="decimal"
+    <input {...rest} ref={mergedRef} id={inputId} type="text" inputMode="decimal"
       role="spinbutton" className="area-number-field__control" value={display}
       aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} aria-describedby={[ariaDescribedBy, error ? `${inputId}-parse-error` : undefined].filter(Boolean).join(" ") || undefined}
       aria-valuemin={min} aria-valuemax={max} aria-valuenow={mixed || numeric == null ? undefined : numeric}
@@ -263,4 +272,4 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     {/* Read-only shows the value, not dead controls: no steppers, as read-only Switch keeps full paint (audit B-30). */}
     {showSteppers && <span className="area-number-field__steppers">{split ? stepButton("increase") : [stepButton("decrease"), stepButton("increase")]}</span>}
   </span>;
-});
+}));

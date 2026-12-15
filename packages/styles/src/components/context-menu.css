@@ -6,7 +6,9 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   /* The wrapper adds no box: the right-clicked area keeps its own layout. */
-  .area-context-menu { display: contents; }
+  /* A touch long press opens the menu (quality 2026-12-11, Q3), so iOS's own callout (a link's preview, "Copy") would
+     cover it: the area turns the callout off (inherited), and leaves text selection and scrolling as they are. */
+  .area-context-menu { display: contents; -webkit-touch-callout: none; }
   .area-context-menu__menu[popover] {
     position: fixed;
     /* spec: the menu's corner at the pointer (Notion: 0 across, 1 down). */

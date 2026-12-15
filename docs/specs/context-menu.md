@@ -46,7 +46,7 @@ opening are new; the menu is Menu. Not a dropdown Menu (opened from a button), n
 | surface, rows | Menu, unchanged | menu.md (same Notion lift) |
 | layer | native `popover="auto"` (top layer; Escape and click outside close it) | Popover |
 | focus | pointer: the menu takes focus, nothing highlighted; keyboard: the first row | WAI menu |
-| close | choosing an action or a radio choice (a checkbox row or a `data-keep-open` row such as `MenuSub`'s keeps it open, as the anchored Menu; audit D-11, ContextMenu.tsx:145-149), Escape, Tab, click outside; Escape, Tab and a choice return focus to where it was, a click outside leaves it where the click put it | WAI menu |
+| close | choosing an action or a radio choice (a checkbox row or a `data-keep-open` row such as `MenuSub`'s keeps it open, as the anchored Menu; audit D-11, ContextMenu.tsx:145-149), Escape, Tab, click outside; Escape and a choice return focus to where it was, Tab moves focus on as Menu's does (2026-12-15), a click outside leaves it where the click put it | WAI menu |
 | item target | with `itemSelector`, the matching element under the pointer (or the focused one for Shift+F10 and the Menu key) is passed to `menu` and carries `data-context-target` while the menu is open (a hook; nothing painted). Outside an item nothing opens and the browser's own menu shows | Owner, 2026-10-15 |
 | disabled | `disabled` lets the browser's menu show | — |
 | motion | `duration-fast` ease-out in and out, opacity + scale from 0.97 at the pointer; rows stay mounted through the exit ("Motion and interaction, 2026-10-07") | docs/MOTION.md |
@@ -71,11 +71,13 @@ step larger on Area's scale (Notion's 28 rows belong to the compact density). No
   near the bottom of a 620-tall viewport it flips above the pointer (600 → 449); a click
   elsewhere closes it.
 - React test: wrapper without a box, closed named popover menu.
-- Unverified: touch long-press (not handled), screen reader output, dark theme.
+- Unverified: touch long press on a real iOS device (held in the `menu` suite under touch emulation with the
+  `contextmenu` event swallowed, 2026-12-15), screen reader output, dark theme.
 
 ## Open questions
 
-- Long-press to open on touch.
+- Long press to open on touch: built 2026-12-15 (opens on the release; see below). Whether iPadOS's own text selection
+  on a long press over text cancels the press (`pointercancel`) is unverified on a device.
 
 ## Motion and interaction, 2026-10-07
 
@@ -154,3 +156,17 @@ Where the browser fires `contextmenu` on the press (macOS), the menu opened with
 release landed just outside it and the popover's light dismiss closed it before it was seen (found on the Library tree's
 rows; reproduced with real pointer events over the DevTools protocol). The menu now waits for that button's release before
 it opens; on the release (Windows) or from the keyboard it opens at once, as before.
+
+## Interaction pass, 2026-12-15
+
+Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.test.mjs`:
+- **Long press (Q3).** iOS fires no `contextmenu`, so `useLongPress` (overlay.ts) opens the menu after a touch held
+  `LONG_PRESS` (500 ms) without moving past `LONG_PRESS_SLOP` (10 px), at the press, when the finger lifts (a popover
+  shown under the finger would be light-dismissed by its own release, as on macOS's press above). A move, a second
+  finger or `pointercancel` (a scroll began) cancels; nothing is prevented on the way, so scrolling and text selection
+  stay the browser's; the release's click is swallowed. The area sets `-webkit-touch-callout: none` (inherited) so iOS's
+  callout doesn't cover the menu. A native `contextmenu` (Android) cancels the pending press.
+- **RTL from the pointer (Q15).** A right-click reads the target's direction too: in right-to-left text the menu's right
+  edge sits at the pointer and it grows leftward, flipping to the right when the left lacks room.
+- **Tab (C1.1, I2).** Tab closes the menu and lets focus move on, as Menu's and Split button's do (it used to return focus
+  to where the menu opened). The pointer moves focus to the row under it (the hosted Menu), so one row reads highlighted.

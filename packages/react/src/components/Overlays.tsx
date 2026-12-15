@@ -5,10 +5,11 @@
  */
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
-import { assignRef, clearToolbar, useAnchoredPosition, useHoverIntent, useNativePopover, useOpenState } from "./overlay.ts";
+import { clearToolbar, useAnchoredPosition, useHoverIntent, useNativePopover, useOpenState } from "./overlay.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
 import { TOOLTIP, TYPEAHEAD } from "./timing.ts";
 import { childRef, popoverTargetProp } from "./react-versions.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 
 /*
  * spec: docs/specs/overlay.md, "Decisions". Menus and tooltips sit 4px from their trigger
@@ -57,7 +58,7 @@ const compose = <E,>(theirs: unknown, ours: (event: E) => void) => (event: E) =>
 function useTriggerRef(trigger: ReactNode) {
   const node = useRef<HTMLElement | null>(null);
   const theirs = isValidElement(trigger) ? childRef<HTMLElement>(trigger) : undefined;
-  const ref = (value: HTMLElement | null) => { node.current = value; assignRef(theirs as never, value); };
+  const ref = useMergedRefs<HTMLElement>(node, theirs);
   return [node, ref] as const;
 }
 
@@ -74,12 +75,13 @@ const toggleOnClick = (setOpen: (open: boolean) => void, open: boolean) => (even
 
 /* --- Popover -------------------------------------------------------------- */
 
-export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "center", offset, anchor, arrow, id: idProp, surface }: AnchoredProps & { arrow?: boolean; /** The surface's id when the consumer sets one. */ id?: string; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode }) {
+export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "center", offset, anchor, arrow, id: idProp, surfaceRef, surface }: AnchoredProps & { arrow?: boolean; /** The surface's id when the consumer sets one. */ id?: string; /** The consumer's ref to the surface. */ surfaceRef?: Ref<HTMLDivElement>; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode }) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const [triggerNode, triggerRef] = useTriggerRef(trigger);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
   useAnchoredPosition(anchor ?? triggerNode, surfaceNode, open, { side, align, offset: offset ?? POPOVER_OFFSET + (arrow ? POPOVER_ARROW_REACH : 0), padding: OVERLAY_PADDING });
   // A non-modal popover takes focus on open: its first control, or the surface itself.
@@ -101,7 +103,7 @@ export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenCh
       onClick: compose(t.props.onClick, toggleOnClick(setOpen, open)),
     }) : trigger}
     {/* A non-modal dialog, as the trigger's aria-haspopup announces. */}
-    {surface({ id, ref: surfaceNode, role: "dialog", popover: "auto", tabIndex: -1 } as Div & { ref: Ref<HTMLDivElement> })}
+    {surface({ id, ref: surfaceRefs, role: "dialog", popover: "auto", tabIndex: -1 } as Div & { ref: Ref<HTMLDivElement> })}
   </>;
 }
 
@@ -112,13 +114,14 @@ const ITEM = "[role^='menuitem']";
 // aria-disabled but stays reachable, so it can say why it can't act.
 const enabledItems = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>(ITEM)].filter(item => item.closest("[role='menu']") === menu && !item.matches(":disabled, [aria-disabled='true']:not([data-inactive]), [data-disabled]"));
 
-export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset = MENU_OFFSET, id: idProp, surface, wrapTrigger }: AnchoredProps & { /** The menu's id when the consumer sets one. */ id?: string; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode; /** Wraps the prepared trigger (Menu's `tooltip`). */ wrapTrigger?: (trigger: ReactNode) => ReactNode }) {
+export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChange, side = "bottom", align = "start", offset = MENU_OFFSET, id: idProp, surfaceRef, surface, wrapTrigger }: AnchoredProps & { /** The menu's id when the consumer sets one. */ id?: string; /** The consumer's ref to the surface. */ surfaceRef?: Ref<HTMLDivElement>; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode; /** Wraps the prepared trigger (Menu's `tooltip`). */ wrapTrigger?: (trigger: ReactNode) => ReactNode }) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const triggerId = `${id}-trigger`;
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const [triggerNode, triggerRef] = useTriggerRef(trigger);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   // Where focus lands when the menu opens: the surface (pointer), the first or the last item (keys). A menu that holds
   // a choice (a checked radio row: Model picker, zoom presets, sort) opens from the keyboard on that row instead, as a
   // picker shows its current value (owner, 2026-10-19; ChatGPT's model menu, macOS pop-up buttons, Radix Select).
@@ -170,6 +173,8 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
   const onMenuPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
     const item = (event.target as HTMLElement).closest<HTMLElement>(ITEM);
+    // Not while the pointer is on its way to an open submenu (MenuSub's safe area, plan C1.1).
+    if (item?.closest("[role='menu']")?.hasAttribute("data-submenu-path")) return;
     if (item && document.activeElement !== item && !item.matches(":disabled, [data-disabled]")) item.focus({ preventScroll: true });
   };
 
@@ -193,7 +198,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
     {wrapTrigger ? wrapTrigger(prepared) : prepared}
     {surface({
       id,
-      ref: surfaceNode,
+      ref: surfaceRefs,
       popover: "auto",
       tabIndex: -1,
       "aria-labelledby": (isValidElement(trigger) ? (t.props.id as string | undefined) : undefined) ?? triggerId,
@@ -229,12 +234,13 @@ if (typeof window !== "undefined") {
   addEventListener("pointerdown", forget, true);
 }
 
-export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenChange, side = "top", align = "center", offset, arrow, delay = TOOLTIP_DELAY, closeDelay = TOOLTIP_CLOSE_DELAY, describes = true, id: idProp, surface }: AnchoredProps & { arrow?: boolean; /** The surface's id when the consumer sets one. */ id?: string; delay?: number; closeDelay?: number; /** False when the tooltip's text is already the trigger's name, so it isn't announced twice. */ describes?: boolean; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode }) {
+export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenChange, side = "top", align = "center", offset, arrow, delay = TOOLTIP_DELAY, closeDelay = TOOLTIP_CLOSE_DELAY, describes = true, id: idProp, surfaceRef, surface }: AnchoredProps & { arrow?: boolean; /** The surface's id when the consumer sets one. */ id?: string; /** The consumer's ref to the surface. */ surfaceRef?: Ref<HTMLDivElement>; delay?: number; closeDelay?: number; /** False when the tooltip's text is already the trigger's name, so it isn't announced twice. */ describes?: boolean; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode }) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const [triggerNode, triggerRef] = useTriggerRef(trigger);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
   useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING });
   const shown = useRef(open);
@@ -247,7 +253,9 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
    * fires when the trigger moves or is disabled under a still pointer (a panel toggle, Back after the last step), when
    * the pointer crosses a window drag region (Electron's headers), or when it leaves the window from the trigger's edge.
    * A pointer move anywhere but the trigger and the tooltip closes it, unless the keyboard put focus on the trigger; so
-   * does the pointer leaving the window, the window losing focus, and the page being hidden.
+   * does the pointer leaving the window, the window losing focus, and the page being hidden. A scroll of anything that
+   * holds the trigger closes it too (quality 2026-12-11, Q10; Radix, React Aria): a wheel fires no pointer move, so the
+   * trigger slid out from under a still pointer and took its tooltip along. Keyboard focus keeps it, as above.
    */
   useEffect(() => {
     if (!open) return;
@@ -257,12 +265,19 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
     const onOut = (event: MouseEvent) => { if (!event.relatedTarget && !keyboard()) hide(0); };
     const onGone = () => hide(0);
     const onVisibility = () => { if (document.hidden) hide(0); };
+    const onScroll = (event: Event) => {
+      const scroller = event.target;
+      const holds = scroller === document || scroller === window || (scroller instanceof Node && !!triggerNode.current && scroller.contains(triggerNode.current));
+      if (holds && !keyboard()) hide(0);
+    };
     addEventListener("pointermove", onMove, true);
+    addEventListener("scroll", onScroll, true);
     document.addEventListener("mouseout", onOut, true);
     addEventListener("blur", onGone);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       removeEventListener("pointermove", onMove, true);
+      removeEventListener("scroll", onScroll, true);
       document.removeEventListener("mouseout", onOut, true);
       removeEventListener("blur", onGone);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -288,7 +303,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
     }) : trigger}
     {surface({
       id,
-      ref: surfaceNode,
+      ref: surfaceRefs,
       popover: "manual",
       "data-instant": instant ? "" : undefined,
       // A name only (an icon button's label) lets the pointer through (overlay.css); a description stays hoverable.

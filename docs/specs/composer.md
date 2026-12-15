@@ -279,3 +279,11 @@ Tile: Expanded (`GalleryComposerExpanded`). Not yet looked at in dark or under C
 - A pill is one value: while the Pills set rounds it, its corner is `radius-full` itself, `max(corner, flag × full)`, never the corner plus full (it computed the action corner plus 9999px). Draws the same; the corners snapshot records 9999px.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q2.** Escape folds an expanded field only when no input method is composing.
+- **Q20.** A drop or a paste of files is said through the shared announcer ("2 files added").
+- New behaviour suite `composer` (keys, focus, submit, IME guards, files).

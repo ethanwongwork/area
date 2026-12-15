@@ -16,7 +16,7 @@ test("Menu composes labeled groups, separator, item descriptions and native disa
   // MenuLabel wraps its text in a label-text slot.
   assert.match(html, /<div class="area-menu__label" id="edit-label"><span class="area-menu__label-text">Edit<\/span><\/div><div role="group" aria-labelledby="edit-label">/);
   assert.match(html, /area-menu__lines"><span class="area-menu__text">Delete<\/span><span class="area-menu__description">Cannot undo/);
-  assert.match(html, /area-menu__shortcut"><span class="area-kbd area-kbd--sm area-kbd--default"><kbd class="area-kbd__key">Del<\/kbd>/); // every key a keycap (2026-10-22)
+  assert.match(html, /area-menu__shortcut" aria-hidden="true"><span class="area-kbd area-kbd--sm area-kbd--default"><kbd class="area-kbd__key">Del<\/kbd>/); // every key a keycap (2026-10-22)
   assert.match(html, /role="separator" class="area-menu__separator"/);
 });
 
@@ -68,7 +68,7 @@ test("a string shortcut sets each leading modifier in its own keycap, the rest a
 
 test("MenuItem's trailing slot sits before the shortcut (components audit O7)", () => {
   const html = renderToString(h(MenuItem, { trailing: "12", shortcut: "⌘K" }, "Inbox"));
-  assert.match(html, /<span class="area-menu__text">Inbox<\/span><span class="area-menu__trailing">12<\/span><span class="area-menu__shortcut">/);
+  assert.match(html, /<span class="area-menu__text">Inbox<\/span><span class="area-menu__trailing">12<\/span><span class="area-menu__shortcut" aria-hidden="true">/);
   assert.ok(MANIFESTS.menu.elements.includes("trailing"));
   assert.doesNotMatch(renderToString(h(MenuItem, null, "Inbox")), /__trailing/);
 });
@@ -103,4 +103,17 @@ test("Menu header and footer frame the rows; the empty and loading rows stand in
   assert.match(loading, /<div class="area-menu__loading" data-waiting=""><span class="area-menu__icon" aria-hidden="true"><span aria-hidden="true" class="area-spinner area-spinner--sm"><\/span><\/span><span class="area-menu__text">Loading<\/span><\/div>/);
   assert.doesNotMatch(loading, /Item one/);
   for (const part of ["header", "footer", "list", "empty", "loading"]) assert.ok(MANIFESTS.menu.elements.includes(part), part);
+});
+
+// Quality 2026-12-11, Q7: a row's shortcut is its keys, not part of its name. The caps are hidden from the name, and a
+// string shortcut is said through aria-keyshortcuts (WAI-ARIA: modifiers then the key, joined by "+"); a consumer's own
+// aria-keyshortcuts wins.
+test("MenuItem's shortcut is aria-keyshortcuts, not part of its name (Q7)", () => {
+  const row = props => renderToString(h(MenuItem, props, "Save")).match(/<button[^>]*>/)[0];
+  assert.match(row({ shortcut: "⌘S" }), /aria-keyshortcuts="Meta\+S"/);
+  assert.match(row({ shortcut: "⌘⇧P" }), /aria-keyshortcuts="Meta\+Shift\+P"/);
+  assert.match(row({ shortcut: "Ctrl+Alt+Del" }), /aria-keyshortcuts="Control\+Alt\+Delete"/);
+  assert.match(row({ shortcut: "⌘S", "aria-keyshortcuts": "Control+S" }), /aria-keyshortcuts="Control\+S"/);
+  assert.doesNotMatch(row({}), /aria-keyshortcuts/);
+  assert.match(renderToString(h(MenuItem, { shortcut: "⌘S" }, "Save")), /<span class="area-menu__shortcut" aria-hidden="true">/);
 });

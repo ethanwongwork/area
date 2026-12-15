@@ -38,6 +38,9 @@
   /* The toggle is the field's chevron: `input-chevron` ink, as Select's and Custom select's (Q5). */
   .area-combobox > .area-input:not([data-disabled]) .area-input__action-button:not(:disabled) { color: var(--area-input-chevron); }
   .area-combobox__group { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); }
+  /* The listbox owns only the options (Q14): it adds no box, so its rows stack in the popup beside the loading and
+     empty rows as they did when the popup was the listbox. */
+  .area-combobox__options { display: contents; }
 }
 @layer area.components {
   /* The toggle's tooltip names it before it opens; once the list is showing it only covers it. */

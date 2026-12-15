@@ -1,9 +1,10 @@
 // Stepper: where a person is in a flow of steps, on Timeline's geometry: numbered markers, a check once done, joined
 // by Timeline's line. Spec: docs/specs/stepper.md.
-import { Children, cloneElement, forwardRef, isValidElement } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useCallback, useId, useRef } from "react";
 import type { HTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode } from "react";
 import { stepperVariants, stepperStepVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
+import { useLayoutEffect } from "./layout-effect.ts";
 
 /** The shared status words (Governance § 4, 2026-11-07): complete, current, pending, error. `upcoming` and `invalid` are
  * deprecated aliases of pending and error, kept for one release. */
@@ -82,6 +83,30 @@ export const Stepper = /* @__PURE__ */ forwardRef<HTMLOListElement, StepperProps
 
 export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStepProps>(function StepperStep(props, ref) {
   const { title, description, status: _status, disabled, index = 0, placed = "pending", current = placed === "current", select, statusLabel, className, children, ...rest } = props as StepperStepProps & Injected;
+  // Taking a step makes it current, and the current step is not a button, so the button that held focus goes. Focus
+  // stays on the step: its body takes it (tabindex -1 until it loses it), and Tab goes on from there.
+  const body = useRef<HTMLSpanElement>(null);
+  const lost = useRef(false);
+  const held = useRef<HTMLButtonElement | null>(null);
+  const button = useCallback((node: HTMLButtonElement | null) => {
+    if (!node && held.current && held.current.ownerDocument.activeElement === held.current) lost.current = true;
+    held.current = node;
+  }, []);
+  useLayoutEffect(() => {
+    if (!lost.current) return;
+    lost.current = false;
+    const el = body.current, active = el?.ownerDocument.activeElement;
+    if (!el || (active && active !== el.ownerDocument.body)) return;
+    el.tabIndex = -1;
+    el.addEventListener("blur", () => el.removeAttribute("tabindex"), { once: true });
+    el.focus({ preventScroll: true });
+  });
+  // The hidden status word is an absolutely positioned box, which the browser's name computation reads as a block, so a
+  // name from content puts a space before its comma ("Item one , completed"). A plain-text title names the button
+  // directly instead (interaction pass, 2026-12-15); its description, which the name then leaves out, describes it.
+  const named = select && statusLabel && (typeof title === "string" || typeof title === "number") ? `${title}, ${statusLabel}` : undefined;
+  const uid = useId();
+  const described = named && description ? `${uid}-description` : undefined;
   const marker = (
     <span className="area-stepper-step__marker" aria-hidden="true">
       {placed === "complete" ? <Glyph name="check" size={12} /> : placed === "error" ? "!" : index + 1}
@@ -93,7 +118,7 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
         {title}
         {statusLabel ? <span className="area-sr-only">{`, ${statusLabel}`}</span> : null}
       </span>
-      {description ? <span className="area-stepper-step__description">{description}</span> : null}
+      {description ? <span id={described} className="area-stepper-step__description">{description}</span> : null}
     </span>
   );
   return (
@@ -106,9 +131,9 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
       {...rest}
     >
       {select ? (
-        <button type="button" className="area-stepper-step__button" onClick={select}>{marker}{text}</button>
+        <button ref={button} type="button" className="area-stepper-step__button" aria-label={named} aria-describedby={described} onClick={select}>{marker}{text}</button>
       ) : (
-        <span className="area-stepper-step__body">{marker}{text}</span>
+        <span ref={body} className="area-stepper-step__body">{marker}{text}</span>
       )}
       {children != null && children !== false ? <div className="area-stepper-step__content">{children}</div> : null}
     </li>

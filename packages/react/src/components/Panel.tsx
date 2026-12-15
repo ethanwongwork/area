@@ -1,4 +1,5 @@
 import type { VariantProps } from "../variants.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
@@ -75,6 +76,7 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
   // A named panel is a region: its title names it unless an aria-label is given.
   const labelledByTitle = !ariaLabel && title != null && title !== false;
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const [ownWidth, setOwnWidth] = useState<number | null>(defaultWidth ?? null);
   const current = width ?? ownWidth;
   const drag = useRef<{ x: number; width: number; flip: boolean } | null>(null);
@@ -133,7 +135,7 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
       else if (event.key === "End") { event.preventDefault(); commit(maxWidth); }
     }} /> : null;
   return (
-    <div ref={node => { root.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <div ref={mergedRef}
       id={resizable ? panelId : id} role={ariaLabel || labelledByTitle ? "region" : undefined} aria-label={ariaLabel}
       aria-labelledby={labelledByTitle ? titleId : undefined} className={panelVariants({ size, flush, bareBar, bareFooter, actionColumn, windowBar }, className)}
       data-resizable={resizable ? "" : undefined} data-resizing={resizing ? "" : undefined}
@@ -250,8 +252,10 @@ export const PanelRow = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelRowProps
   );
 });
 
+/** PanelStack's props: its element's own attributes. */
+export type PanelStackProps = Div;
 /** A row whose control needs the whole width, with its label above rather than beside. */
-export const PanelStack = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PanelStack(
+export const PanelStack = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelStackProps>(function PanelStack(
   { className, ...rest },
   ref,
 ) {

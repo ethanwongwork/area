@@ -1,10 +1,12 @@
 import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
-import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
+import type { HTMLAttributes, MouseEvent, PointerEvent, ReactElement, ReactNode } from "react";
 import { drawerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { focusInitial, lockPageScroll, useBackdropDismiss } from "./modal.ts";
 import { useOpenState } from "./overlay.ts";
+import { DRAG_THRESHOLD, SWIPE } from "./timing.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.drawer>;
@@ -82,13 +84,75 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     }
   }, [open, isModal]);
   const backdrop = useBackdropDismiss(() => setOpen(false));
+  /*
+   * Swipe to close on touch (quality 2026-12-11, Q16; Base UI's Drawer, Vaul): a drag toward the edge the drawer came
+   * from follows the finger and, past a third of its size or as a fling, closes it; short of that it slides back. A drag
+   * that starts across that line (a scroll of the body) or away from the edge is left to the page, and so is one on a bottom
+   * drawer's body, which scrolls along that line (it swipes by its header and footer); a side drawer's `touch-action:
+   * pan-y` (drawer.css) keeps the body's own scroll.
+   * Under reduced motion the drawer doesn't follow; the release still closes it.
+   */
+  const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(surfaceNode, ref);
+  const drag = useRef<{ id: number; x: number; y: number; axis: "x" | "y"; sign: 1 | -1; size: number; delta: number; at: number; speed: number; active: boolean; still: boolean } | null>(null);
+  const release = (node: HTMLElement) => { node.style.removeProperty("translate"); delete node.dataset.dragging; };
+  const swipe = inline ? {} : {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      drag.current = null;
+      const node = surfaceNode.current;
+      if (event.pointerType !== "touch" || !event.isPrimary || !node) return;
+      const from = side ?? "end";
+      const rtl = getComputedStyle(node).direction === "rtl";
+      // A bottom drawer's body scrolls along the swipe's own line: the swipe starts on its header or footer.
+      if (from === "bottom" && (event.target as HTMLElement).closest(".area-drawer__body")) return;
+      const sign: 1 | -1 = from === "bottom" ? 1 : (from === "end") !== rtl ? 1 : -1;
+      const rect = node.getBoundingClientRect();
+      drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: from === "bottom" ? "y" : "x", sign, size: from === "bottom" ? rect.height : rect.width,
+        delta: 0, at: event.timeStamp, speed: 0, active: false, still: matchMedia("(prefers-reduced-motion: reduce)").matches };
+    },
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const state = drag.current, node = surfaceNode.current;
+      if (!state || !node || event.pointerId !== state.id) return;
+      const along = ((state.axis === "x" ? event.clientX - state.x : event.clientY - state.y)) * state.sign;
+      const across = state.axis === "x" ? event.clientY - state.y : event.clientX - state.x;
+      if (!state.active) {
+        if (Math.abs(along) < DRAG_THRESHOLD.px && Math.abs(across) < DRAG_THRESHOLD.px) return;
+        // Across the line, or away from the edge: a scroll or nothing, left to the page.
+        if (along <= 0 || Math.abs(across) > Math.abs(along)) { drag.current = null; return; }
+        state.active = true;
+        node.setPointerCapture?.(event.pointerId);
+        node.dataset.dragging = "";
+      }
+      const delta = Math.max(0, along);
+      const elapsed = event.timeStamp - state.at;
+      if (elapsed > 0) state.speed = (delta - state.delta) / elapsed;
+      state.delta = delta; state.at = event.timeStamp;
+      if (!state.still) node.style.setProperty("translate", state.axis === "x" ? `${delta * state.sign}px 0` : `0 ${delta}px`);
+    },
+    onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
+      const state = drag.current, node = surfaceNode.current;
+      if (!state || !node || event.pointerId !== state.id) return;
+      drag.current = null;
+      if (!state.active) return;
+      const closes = state.delta > state.size * SWIPE.fraction || (state.speed > SWIPE.velocity && state.delta > DRAG_THRESHOLD.px);
+      // The exit (or the slide back) continues from where the finger left it: the inline place goes, the transition runs.
+      release(node);
+      if (closes) setOpen(false);
+    },
+    onPointerCancel: () => { const node = surfaceNode.current; drag.current = null; if (node) release(node); },
+  };
   const { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy, ...surfaceRest } = rest;
+  // The consumer's pointer handlers run first.
+  const chained = Object.fromEntries(Object.entries(swipe).map(([name, ours]) => {
+    const theirs = (surfaceRest as Record<string, unknown>)[name];
+    return [name, typeof theirs === "function" ? (event: never) => { theirs(event); (ours as (event: never) => void)(event); } : ours];
+  }));
   const labelled = {
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy ?? (title ? `${id}-title` : undefined),
     "aria-describedby": ariaDescribedBy ?? (description ? `${id}-description` : undefined),
   };
-  const surface = <div ref={ref} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...surfaceRest}>
+  const surface = <div ref={mergedRef} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...surfaceRest} {...chained}>
     {title || description || showCloseButton ? <div className="area-drawer__header">
       <div className="area-drawer__heading">
         {title ? <h2 className="area-drawer__title" id={`${id}-title`}>{title}</h2> : null}

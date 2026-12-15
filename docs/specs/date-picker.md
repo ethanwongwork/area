@@ -256,3 +256,18 @@ The trigger's label is not selectable. See [interaction polish](../research/inte
 ## State paint (plan B7.1, B7.3), 2026-11-14
 
 - Open holds the hover edge (was the focus edge, so under Focus ring Halo an open picker read as focused); ghost presses and opens on `bg-component-pressed` (open was `bg-component-active`). One rule in input.css, "Press and open".
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** `required` is a hidden required value (`form-value.tsx`): a submit without a date is stopped, the trigger
+  takes focus and is `aria-invalid` until one is chosen; the browser's message is said.
+- Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+## Today after mount, 2026-12-15 (quality 2026-12-11, R5)
+
+The typed field's example date (its placeholder, today in the picker's format) no longer reads `new Date()` while
+rendering: as Calendar does, Date picker reads today in an effect after mount, so a server and a browser on either
+side of midnight or a time zone render the same markup and hydration holds. A given `today` is used at once. On the
+server the field has no placeholder until the browser fills it. `packages/react/tests/date-picker.test.mjs`.

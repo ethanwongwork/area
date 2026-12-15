@@ -168,6 +168,18 @@
     .area-menu__item--danger:hover:not([data-disabled], [data-inactive], [data-selected]) { background-color: var(--_danger-hover); }
   }
   .area-menu__item--danger:is([data-highlighted], :focus-visible):not([data-selected]) { background-color: var(--_danger-hover); }
+  /*
+   * One highlighted row (plan C1.1, I2; quality 2026-12-11): the plate marks where the keys are. When the keys have
+   * moved it to another row, the row the pointer still rests on drops its hover plate, so a menu never shows two; and
+   * while the pointer crosses rows on its way to an open submenu (`data-submenu-path`, MenuSub's safe area) the rows it
+   * crosses show none. The next pointer move hands the plate and focus back to the row under it. Nothing changes at
+   * rest: with no row keyboard-focused and no path, the hover plate is as above.
+   */
+  @media (hover: hover) {
+    .area-menu:is([data-submenu-path], :has(.area-menu__item:focus-visible)) .area-menu__item:hover:not(:focus-visible, :active, [data-highlighted], [data-selected], [aria-expanded="true"]) {
+      background-color: transparent;
+    }
+  }
   .area-menu__item--danger:active:not([data-disabled], [data-inactive]) { background-color: var(--_danger-pressed); }
 
   /*

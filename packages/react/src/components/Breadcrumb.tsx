@@ -15,25 +15,33 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
   return <nav ref={ref} aria-label={ariaLabel} className={cx("area-breadcrumb", nowrap && "area-breadcrumb--nowrap", className)} {...rest} />;
 });
 
-export const BreadcrumbList = forwardRef<HTMLOListElement, HTMLAttributes<HTMLOListElement>>(function BreadcrumbList(
+/** BreadcrumbList's props: its element's own attributes. */
+export type BreadcrumbListProps = HTMLAttributes<HTMLOListElement>;
+export const BreadcrumbList = forwardRef<HTMLOListElement, BreadcrumbListProps>(function BreadcrumbList(
   { className, ...rest }, ref,
 ) {
   return <ol ref={ref} className={cx("area-breadcrumb__list", className)} {...rest} />;
 });
 
-export const BreadcrumbItem = forwardRef<HTMLLIElement, HTMLAttributes<HTMLLIElement>>(function BreadcrumbItem(
+/** BreadcrumbItem's props: its element's own attributes. */
+export type BreadcrumbItemProps = HTMLAttributes<HTMLLIElement>;
+export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
   { className, ...rest }, ref,
 ) {
   return <li ref={ref} className={cx("area-breadcrumb__item", className)} {...rest} />;
 });
 
-export const BreadcrumbLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function BreadcrumbLink(
+/** BreadcrumbLink's props: its element's own attributes. */
+export type BreadcrumbLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
+export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
   { className, ...rest }, ref,
 ) {
   return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest} />;
 });
 
-export const BreadcrumbPage = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(function BreadcrumbPage(
+/** BreadcrumbPage's props: its element's own attributes. */
+export type BreadcrumbPageProps = HTMLAttributes<HTMLSpanElement>;
+export const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(function BreadcrumbPage(
   { className, ...rest }, ref,
 ) {
   return <span ref={ref} className={cx("area-breadcrumb__page", className)} {...rest} aria-current="page" />;

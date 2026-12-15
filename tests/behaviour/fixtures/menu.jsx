@@ -12,7 +12,7 @@ function App() {
     <Button id="before" onClick={chose("before")}>Before</Button>
     <div style={{ display: "flex", gap: 16 }}>
       <Menu id="file-menu" trigger={<Button id="trigger">File</Button>}>
-        <MenuItem onClick={chose("New file")}>New file</MenuItem>
+        <MenuItem shortcut="⌘N" onClick={chose("New file")}>New file</MenuItem>
         <MenuItem onClick={chose("New folder")}>New folder</MenuItem>
         <MenuItem onClick={chose("Open")}>Open</MenuItem>
         <MenuSub id="share-menu" label="Share">
@@ -41,6 +41,15 @@ function App() {
       <div id="context-area" tabIndex={0} style={{ width: 320, height: 120, border: "1px dashed #999", display: "grid", placeItems: "center" }}>Page</div>
     </ContextMenu>
     <Button id="outside" onClick={chose("outside")} style={{ marginTop: 280 }}>Outside</Button>
+    {/* Right to left (Q15): the menu grows toward the start, leftward from the pointer. */}
+    <div dir="rtl" style={{ marginTop: 16 }}>
+      <ContextMenu menuLabel="RTL actions" menu={<>
+        <MenuItem onClick={chose("RTL Cut")}>Cut</MenuItem>
+        <MenuItem onClick={chose("RTL Copy")}>Copy</MenuItem>
+      </>}>
+        <div id="rtl-area" tabIndex={0} style={{ width: 320, height: 80, border: "1px dashed #999", display: "grid", placeItems: "center" }}>Page</div>
+      </ContextMenu>
+    </div>
   </>;
 }
 

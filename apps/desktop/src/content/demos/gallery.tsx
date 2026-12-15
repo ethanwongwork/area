@@ -1152,6 +1152,23 @@ export const GalleryComboboxSm = () => <div style={comboFrame}><Combobox fullWid
 export const GalleryComboboxLg = () => <div style={comboFrame}><Combobox fullWidth size="lg" aria-label="Font" items={fontOptions} defaultValue="geist" /></div>;
 export const GalleryComboboxDisabled = () => <div style={comboFrame}><Combobox fullWidth disabled aria-label="Font" items={fontOptions} defaultValue="inter" /></div>;
 export const GalleryComboboxInvalid = () => <div style={comboFrame}><Combobox fullWidth invalid aria-label="Font" placeholder="Choose a font" items={fontOptions} /></div>;
+/* Suggestions on their way (Q5, interaction pass 2026-12-15): opened, the field's Spinner and the list's loading row show
+   until the people arrive, a moment later, as from a server. */
+const people: ComboboxOption[] = [
+  { value: "david-tee", label: "David Tee" },
+  { value: "design", label: "Design team" },
+  { value: "engineering", label: "Engineering team" },
+];
+export const GalleryComboboxLoading = () => {
+  const [items, setItems] = useState<ComboboxOption[]>([]);
+  const [loading, setLoading] = useState(false);
+  const load = (open: boolean) => {
+    if (!open || items.length || loading) return;
+    setLoading(true);
+    setTimeout(() => { setItems(people); setLoading(false); }, 1500);
+  };
+  return <div style={comboFrame}><Combobox fullWidth aria-label="Label" placeholder="Placeholder" items={items} loading={loading} onOpenChange={load} /></div>;
+};
 
 /*
  * Command palette (docs/specs/command-palette.md): Notion's "Search or ask" shape — a search

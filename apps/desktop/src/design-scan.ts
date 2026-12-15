@@ -90,7 +90,7 @@ export function readSpecs(root: Element): DesignSpecs {
   const type = new Map<string, TypeStyle>();
   const colors = new Map<string, ColorUse>();
   const corners = new Map<string, number>();
-  const use = (css: string, as: "ink" | "fill" | "edge") => {
+  const tally = (css: string, as: "ink" | "fill" | "edge") => {
     const value = rgbaOf(css);
     if (!value || value[3] === 0) return;
     const name = colorName(value);
@@ -111,10 +111,10 @@ export function readSpecs(root: Element): DesignSpecs {
       const entry = type.get(key) ?? { size, line, weight, face, count: 0, sample: short(words, 32) };
       entry.count++;
       type.set(key, entry);
-      use(style.color, "ink");
+      tally(style.color, "ink");
     }
-    use(style.backgroundColor, "fill");
-    if (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none") use(style.borderTopColor, "edge");
+    tally(style.backgroundColor, "fill");
+    if (parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle !== "none") tally(style.borderTopColor, "edge");
     const radius = style.borderTopLeftRadius;
     if (radius && radius !== "0px") corners.set(radius, (corners.get(radius) ?? 0) + 1);
   }

@@ -29,7 +29,10 @@ test("Combobox forwards native form props and exposes a closed list autocomplete
   assert.match(html, /^<div class="area-combobox area-combobox--full-width custom"/);
   const target = input.match(/aria-controls="([^"]+)"/)[1];
   const list = html.match(/<div[^>]*role="listbox"[^>]*>/)[0];
-  for (const attr of [`id="${target}"`, 'aria-label="Team"', 'popover="manual"']) assert.ok(list.includes(attr));
+  for (const attr of [`id="${target}"`, 'aria-label="Team"']) assert.ok(list.includes(attr));
+  // The popup holds the listbox (Q14, interaction pass 2026-12-15): the popover is the listbox's surface, and the listbox
+  // owns only the options.
+  assert.match(html, new RegExp(`<div class="[^"]*area-combobox__listbox" popover="manual" tabindex="-1"><div class="area-scroll-area__viewport"><div class="area-scroll-area__content"><div id="${target}" role="listbox"`));
   assert.doesNotMatch(input, /aria-activedescendant/);
   assert.doesNotMatch(html, /data-open/);
   const toggle = html.match(/<button[^>]*>/)[0];
@@ -67,6 +70,8 @@ test("Combobox renders filtered, creatable, empty and readonly usages", () => {
   assert.doesNotMatch(filtered, /Engineering team/);
   const empty = renderToString(h(Combobox, { options, defaultInputValue: "Missing", emptyText: "No teams", "aria-label": "Team" }));
   assert.match(empty, /area-menu__empty" role="presentation"><span class="area-menu__text">No teams/);
+  // The empty words sit beside the listbox, never inside it (Q14, interaction pass 2026-12-15).
+  assert.match(empty, /area-menu__empty" role="presentation"><span class="area-menu__text">No teams<\/span><\/div><div id="[^"]+" role="listbox" class="area-combobox__options" aria-label="Team"><\/div>/);
   const create = renderToString(h(Combobox, { options, inputValue: "New team", onCreate() {}, "aria-label": "Team" }));
   assert.match(create, /role="option" aria-selected="false"/);
   assert.match(create.replaceAll("<!-- -->", ""), /Create “New team”/);

@@ -64,7 +64,7 @@ in the mode shown (4 in light, 15 in dark).
 
 | Setting | Values (default) | What it sets |
 |---|---|---|
-| `theme` | `light` (default), `dark` | Colour polarity and `color-scheme`, including native controls |
+| `theme` | `light` (default), `dark`, `system` | Colour polarity and `color-scheme`, including native controls. `system` follows the device (below) |
 | `neutral` | `neutral` (default), `cool`, `warm` | The grey cast of every neutral role |
 | `accent` | The palette's 11 (`blue`, default) or any hue `0` … `355` in 5° steps | The chosen colour. State marks, selected edges, the focus ring and selected text take it while Selection is Accent; solid actions while Action is Accent. A hue draws the palette's ladder between its two nearest families (`color/generate.ts`), so at a family's own hue the result is the family, and every solved step (solid, indicator, tonal ink) is solved again for it |
 | `accent-strength` | `100` (Full, default) … `30` (Dusty) in tens, one for both modes | How much of its own colour the accent keeps: every accent colour mixes in OKLab toward the gray of its own luminance, so hue holds and contrast stays within 0.09:1; the solvers walk at every strength, so each step clears at each (docs/research/palette-customization-2026-10-23) |
@@ -278,6 +278,22 @@ Selected and focus share a colour and differ by placement: the selected edge ins
 </section>
 ```
 
+### Follow the system
+
+`data-area-theme="system"` (or `<Theme value={{ theme: "system" }}>`) follows the device's light or dark setting with
+no script (audit R3, 2026-12-15). Every color is already a `light-dark()` pair, so the preset only writes
+`color-scheme: light dark`, and the browser picks the side `prefers-color-scheme` asks for, before first paint and again
+whenever the device switches. Nothing flashes before hydration, as it does when a script reads `matchMedia` and then
+sets `light` or `dark`.
+
+- It shares Light's block in `axes.css` (the same paired colors) and adds only its `color-scheme`, so Light and Dark
+  render exactly as before.
+- Its tokens are the same pairs as Light's and Dark's; nothing else in the library reads the theme's value.
+- A product that lets people choose offers three values, Light, Dark and System, and writes the choice as it is. The app
+  keeps its own Light and Dark (Settings › Appearance) and doesn't offer System; it is available to any product using
+  the library.
+- Under `@media print` every scope prints light (`styles/print.css`), whatever the theme.
+
 ## CSS inheritance
 
 - **Independence.** Every axis owns disjoint custom-property namespaces. Switching light and
@@ -325,6 +341,8 @@ Selected and focus share a colour and differ by placement: the selected edge ins
 - Theme renders a div, forwards its ref and attributes, and writes every effective
   `data-area-*`. It does not set contrast or material attributes.
 - `useTheme()` returns the effective selection.
+- The selection is kept while `value`'s contents stay the same, so `value` can be written inline: a re-render with the
+  same settings re-renders no `useTheme` reader and no nested Theme (audit R4).
 - Context crosses React portals, but CSS inheritance does not. Wrap portal content in
   another Theme to recreate the scope where it mounts.
 - `brand` and `colours` take the declarations `@area/tokens/brand` and `@area/tokens/colours`
@@ -493,9 +511,11 @@ seams or come from `palette.json`. A parked token is not a promise of use.
 - **Required browser features.** The colour scope model requires CSS `light-dark()` and
   `color-scheme`, and the accent's paint relative colour syntax (`color(from …)`, `oklch(from …)`; Chrome 119, Safari
   18, Firefox 128) inside `color-mix()`, and `@scope` (Chrome 118, Safari 17.4, Firefox 146) so a setting scope inside a
-  region keeps the region's control fills; there is no fallback.
+  region keeps the region's control fills. The supported browsers are listed once, in
+  [Architecture, Browser support](ARCHITECTURE.md#browser-support). Below them, each `@scope` block has an unscoped copy,
+  so a setting scope still fills from its ground; only nested grounds lose "nearest wins".
 - **Size.** Each accent preset writes 60 colours per mode plus its Solid steps; the 72 hues bring `axes.css` to about
-  790 KB (about 80 KB gzipped).
+  1.9 MB (about 170 KB gzipped, 2026-12-15).
 - **Saved settings migrate.** The app restores older saved Canvas settings: the `ui`
   shorthand as type and density, density saved by name as its number, one Layers value as
   both themes. Values that are no longer an option are dropped (`restoreCanvas` in

@@ -1,6 +1,8 @@
 // PasswordField: an Input for a password, with a reveal action at the end that shows the value as text
 // and hides it again. Spec: docs/specs/password-field.md.
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { MouseEvent } from "react";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -27,21 +29,19 @@ export interface PasswordFieldProps extends Omit<InputProps, "type" | "trailingA
  * of the surrounding form hides the value again, so a revealed password isn't left on screen after
  * sign-in.
  */
-export const PasswordField = /* @__PURE__ */ forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
-  { visible, defaultVisible = false, onVisibleChange, showLabel = "Show password", hideLabel = "Hide password",
-    autoComplete = "current-password", disabled, className, id: idProp, ...rest },
+export const PasswordField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { visible, defaultVisible = false, onVisibleChange, showLabel = "Show password", hideLabel = "Hide password",
+    autoComplete = "current-password", disabled, className, id: idProp, ...rest } = useFieldControl(PasswordField, props);
   const [own, setOwn] = useState(defaultVisible);
   const shown = visible ?? own;
   const autoId = useId();
   const id = idProp ?? autoId;
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const setRefs = useCallback((node: HTMLInputElement | null) => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }, [ref]);
+  const setRefs = useMergedRefs(inputRef, ref);
 
   const set = useCallback((next: boolean) => {
     if (visible === undefined) setOwn(next);
@@ -96,4 +96,4 @@ export const PasswordField = /* @__PURE__ */ forwardRef<HTMLInputElement, Passwo
       )}
     />
   );
-});
+}));

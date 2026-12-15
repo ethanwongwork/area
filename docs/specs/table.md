@@ -149,7 +149,8 @@ table with shared row plates ([cohesion audit](../research/cohesion-audit.md#thi
 A native `table`; React forwards props and the ref to the `table` and always wraps it in
 `.area-table-wrapper` (`primitives.tsx:699-720`). Headers use `scope="col"`; a `TableHeaderCell` with `sort` holds a
 ghost sm Button (`.area-table__sort`, named by the heading) and sets `aria-sort` only while its column is sorted (APG
-sortable table); a click asks for ascending, then descending (`onSortChange(next, event)`); the header Button overhangs the cell's block
+sortable table); a click asks for ascending, then descending (`onSortChange(next, event)`), and the new order is said through the shared
+announcer, politely ("Name, sorted ascending"), since the button's name does not change; the header Button overhangs the cell's block
 padding so the row keeps its text height and the label sits on the column's text edge
 (`navigation.css:197-200`, audit F-24). A clickable row holds one `TableLink`
 (`.area-table__link`), stretched over the row as CardLink covers a card, so the `interactive`
@@ -409,3 +410,11 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ## Motion pass, 2026-12-09
 
 - A group's toggle gives under a pointer press as a small Button does; its chevron, name and count keep their size (`give.css`; docs/MOTION.md, "Feedback"). Rows stay still, as every list's rows.
+
+## Interaction pass, 2026-12-15
+
+- Audit Q17 (docs/research/quality-2026-12-11/interaction.md): a sort change is announced. After `onSortChange`, the
+  sort button says its heading and the new order through the shared announcer (`announce`, polite): "Name, sorted
+  ascending". `aria-sort` is unchanged. No change at rest.
+- Held by `tests/behaviour/suites/table.test.mjs` (new): Tab order through the sort buttons, Enter and Space, `aria-sort`
+  on the sorted column alone, the rows' order and what is said.

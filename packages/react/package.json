@@ -25,6 +25,13 @@
     "dist",
     "THIRD_PARTY_NOTICES.md"
   ],
+  "browserslist": [
+    "chrome >= 125",
+    "edge >= 125",
+    "safari >= 18",
+    "ios_saf >= 18",
+    "firefox >= 146"
+  ],
   "scripts": {
     "build": "node ../../scripts/build-modules.mjs . --client-directives",
     "typecheck": "tsc --noEmit"
@@ -34,8 +41,8 @@
     "react-dom": "^18.3 || ^19"
   },
   "dependencies": {
-    "@area/styles": "*",
-    "@area/tokens": "*"
+    "@area/styles": "0.0.0",
+    "@area/tokens": "0.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

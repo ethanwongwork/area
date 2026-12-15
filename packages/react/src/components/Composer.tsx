@@ -1,10 +1,15 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { ChangeEvent, ClipboardEvent, DragEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from "react";
 import { composerGroupVariants, composerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { composing } from "./composing.ts";
+import { announce } from "./announce.ts";
+
+/** Dropped and pasted files are said, since the drop zone's paint is the only other sign (Q20; React Aria's "Dropped N items"). */
+const announceFiles = (count: number) => announce(`${count} ${count === 1 ? "file" : "files"} added`);
 
 export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "onSubmit" | "defaultValue"> {
   /** `inline` (default): the actions on the field's row. `stacked`: the field above a row of actions. */
@@ -118,7 +123,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       if (!hasFiles(event)) return;
       event.preventDefault(); setDragging(0);
       const files = Array.from(event.dataTransfer.files);
-      if (files.length) onFiles(files, event);
+      if (files.length) { onFiles(files, event); announceFiles(files.length); }
     },
   } : {};
   // Pasted files go to onFiles; pasted text stays the textarea's.
@@ -129,6 +134,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
     if (!files.length) return;
     event.preventDefault();
     onFiles(files, event);
+    announceFiles(files.length);
   };
   const [ownValue, setOwnValue] = useState(defaultValue);
   const text = value === undefined ? ownValue : value;
@@ -136,6 +142,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   // A consumer's inputProps.id wins over the generated one (audit G-15).
   const inputId = inputProps?.id ?? id;
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   // Fit the height to the text. Where the browser sizes fields natively (field-sizing:
   // content, composer.css) it also refits on font and density changes, so no script runs.
   // Elsewhere, measure; wrapping depends on width too, so refit when the width changes (a
@@ -185,8 +192,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onInputKeyDown?.(event);
     if (event.defaultPrevented) return;
-    // Escape closes an expanded field (the draft stays).
-    if (event.key === "Escape" && expanded) { event.preventDefault(); setExpanded(false, event); return; }
+    // Escape closes an expanded field (the draft stays); an Escape that dismisses an input method's candidates doesn't (Q2).
+    if (event.key === "Escape" && expanded && !composing(event)) { event.preventDefault(); setExpanded(false, event); return; }
     // Safari can deliver the Enter that commits an IME candidate after compositionend, with
     // isComposing false but keyCode 229 (audit G-15).
     if (event.key !== "Enter" || composing(event) || event.shiftKey) return;
@@ -213,7 +220,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       {expandable && (overflowing || expanded) ? <Button className="area-composer__expand" variant="ghost" tone="neutral" size="sm" iconOnly
         aria-label={expanded ? collapseLabel : expandLabel} aria-controls={inputId} disabled={disabled}
         icon={<Glyph name={expanded ? "minimize" : "maximize"} />} onClick={event => { setExpanded(!expanded, event); inputRef.current?.focus(); }} /> : null}
-      <textarea {...inputProps} id={inputId} ref={element => { inputRef.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} className={cx("area-composer__input", inputProps?.className)} rows={layout === "inline" ? 1 : 2} value={text}
+      <textarea {...inputProps} id={inputId} ref={mergedRef} className={cx("area-composer__input", inputProps?.className)} rows={layout === "inline" ? 1 : 2} value={text}
         onChange={change} onKeyDown={keyDown} onPaste={paste} placeholder={placeholder} disabled={disabled} maxLength={maxLength} />
       {layout === "inline" && <fieldset disabled={disabled} className="area-composer__actions area-composer__actions--trailing">
         {mode}<span className="area-composer__extras">{trailingActions}</span>
@@ -279,8 +286,10 @@ export const ComposerAttach = forwardRef<HTMLButtonElement, ComposerAttachProps>
   </>;
 });
 
+/** ComposerNote's props: its element's own attributes. */
+export type ComposerNoteProps = HTMLAttributes<HTMLParagraphElement>;
 /** A quiet line under the composer, in its footer ("Answers can contain mistakes."). */
-export const ComposerNote = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(function ComposerNote(
+export const ComposerNote = forwardRef<HTMLParagraphElement, ComposerNoteProps>(function ComposerNote(
   { className, ...rest }, ref,
 ) {
   return <p {...rest} ref={ref} className={cx(composerGroupVariants.element("note"), className)} />;

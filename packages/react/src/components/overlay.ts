@@ -10,7 +10,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { RefObject } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { LONG_PRESS, LONG_PRESS_SLOP } from "./timing.ts";
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
 export type OverlayAlign = "start" | "center" | "end";
@@ -288,10 +289,70 @@ export function clearToolbar(trigger: HTMLElement): Rect {
     : { x: own.x, y: bar.y, width: own.width, height: bar.height };
 }
 
-/** Merges a forwarded ref with a local one. */
-export function assignRef<T>(ref: ((value: T | null) => void) | { current: T | null } | null | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) ref.current = value;
+/**
+ * The submenu's safe area (plan C1.1; Radix's pointer grace polygon, Ariakit's hover intent, macOS menus): the triangle
+ * from the point where the pointer left the submenu's row to the near edge of the open submenu. A pointer moving inside
+ * it is on its way to the submenu, so the rows it crosses don't take it. The apex is pulled 4 px back from the submenu and
+ * the edge widened by 4 px at both ends, so the row's own edge and the gap count as on the way.
+ */
+export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, side: "left" | "right", point: { x: number; y: number }) {
+  const slack = 4;
+  const edge = side === "right" ? submenu.x : submenu.x + submenu.width;
+  const a = { x: apex.x + (side === "right" ? -slack : slack), y: apex.y };
+  const b = { x: edge, y: submenu.y - slack }, c = { x: edge, y: submenu.y + submenu.height + slack };
+  const cross = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = cross(a, b, point), d2 = cross(b, c, point), d3 = cross(c, a, point);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+/**
+ * A touch long press (quality 2026-12-11, Q3): iOS fires no `contextmenu` on one, so a surface that opens on a
+ * right-click opens on a held touch too. Held for `LONG_PRESS` without moving past `LONG_PRESS_SLOP` it fires
+ * `onLongPress` when the finger lifts (a popover shown under a finger would be light-dismissed by its own release), at
+ * the press's point, and swallows the click that release makes. A move, a second finger or a `pointercancel` (the page
+ * began to scroll) cancels, and nothing is prevented on the way, so scrolling and text selection stay the browser's.
+ * Spread the returned handlers on the element; `cancel` drops a press in flight (a native `contextmenu` took it).
+ */
+export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement }) => void) {
+  const press = useRef<{ id: number; x: number; y: number; target: HTMLElement; timer: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
+  const swallow = useRef(false);
+  const latest = useRef(onLongPress);
+  latest.current = onLongPress;
+  const cancel = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; };
+  useEffect(() => cancel, []);
+  return {
+    cancel,
+    handlers: {
+      onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
+        swallow.current = false;
+        cancel();
+        if (event.pointerType !== "touch" || !event.isPrimary) return;
+        const held = { id: event.pointerId, x: event.clientX, y: event.clientY, target: event.target as HTMLElement, held: false, timer: undefined as unknown as ReturnType<typeof setTimeout> };
+        held.timer = setTimeout(() => { held.held = true; }, LONG_PRESS);
+        press.current = held;
+      },
+      onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
+        const held = press.current;
+        if (held && event.pointerId === held.id && Math.hypot(event.clientX - held.x, event.clientY - held.y) > LONG_PRESS_SLOP) cancel();
+      },
+      onPointerUp: (event: ReactPointerEvent<HTMLElement>) => {
+        const held = press.current;
+        if (!held || event.pointerId !== held.id) return;
+        cancel();
+        if (!held.held) return;
+        swallow.current = true;
+        // After the release's own light dismiss has run.
+        setTimeout(() => latest.current({ x: held.x, y: held.y, target: held.target }));
+      },
+      onPointerCancel: () => cancel(),
+      onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
+        if (!swallow.current) return;
+        swallow.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+    },
+  };
 }
 
 /**

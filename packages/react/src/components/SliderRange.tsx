@@ -3,6 +3,7 @@ import type { CSSProperties, HTMLAttributes, PointerEvent, SyntheticEvent } from
 import { sliderRangeVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Input } from "./Input.tsx";
 import { Slider } from "./Slider.tsx";
+import { useFormReset } from "./form-value.tsx";
 
 export type SliderRangeValue = [number, number];
 
@@ -57,6 +58,9 @@ export const SliderRange = forwardRef<HTMLDivElement, SliderRangeProps>(function
   const [own, setOwn] = useState<SliderRangeValue>(defaultValue ?? [min, max]);
   const range = value ?? own;
   const track = useRef<HTMLDivElement>(null);
+  // A form reset puts back the first pair (plan C3).
+  const initial = useRef<SliderRangeValue>(defaultValue ?? [min, max]);
+  useFormReset(track, () => { if (value === undefined) setOwn(initial.current); });
   const startInput = useRef<HTMLInputElement>(null);
   const endInput = useRef<HTMLInputElement>(null);
   const active = useRef<Handle | null>(null);

@@ -345,3 +345,11 @@ The three 77s became `--_palette-top`. Nothing moved.
 ## Motion pass, 2026-12-08
 
 - The back button gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q2.** An Escape that belongs to an input method's composition neither clears the query nor steps back.
+- **Q11.** Right to left, the step chevron and Back mirror (`:dir(rtl)`, `scale: -1 1`, as Calendar's).
+- Tests: `interaction-pass.test.mjs`; behaviour `pickers`.

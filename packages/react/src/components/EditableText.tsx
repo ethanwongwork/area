@@ -82,8 +82,10 @@ export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(funct
   };
   const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
     inputProps?.onKeyDown?.(event);
-    // Enter that confirms an IME composition (Japanese, Chinese) is not a commit.
-    if (event.key === "Enter" && !composing(event)) { event.preventDefault(); finish(true, true, event); }
+    // Enter that confirms an IME composition (Japanese, Chinese) is not a commit, and Escape that dismisses its
+    // candidates is not a cancel (Q2).
+    if (composing(event)) return;
+    if (event.key === "Enter") { event.preventDefault(); finish(true, true, event); }
     else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); finish(false, true, event); }
   };
   const shown = editing ? draft : value;

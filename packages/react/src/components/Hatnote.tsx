@@ -3,7 +3,9 @@ import { forwardRef } from "react";
 import type { HTMLAttributes } from "react";
 import { hatnoteVariants } from "../variants.ts";
 
-export const Hatnote = /* @__PURE__ */ forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Hatnote(
+/** Hatnote's props: its element's own attributes. */
+export type HatnoteProps = HTMLAttributes<HTMLDivElement>;
+export const Hatnote = /* @__PURE__ */ forwardRef<HTMLDivElement, HatnoteProps>(function Hatnote(
   { className, ...rest },
   ref,
 ) {

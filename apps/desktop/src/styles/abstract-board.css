@@ -325,6 +325,13 @@
 .sc-layout { position: absolute; display: grid; place-items: center; border: var(--area-border-width) solid var(--area-border-card); border-radius: calc(20px / var(--z)); background: var(--area-bg-surface); box-sizing: border-box; }
 .sc-layout:has(input:checked) { border: calc(3px / var(--z)) solid var(--area-accent-solid); box-shadow: 0 0 0 calc(6px / var(--z)) color-mix(in oklab, var(--area-accent-solid) 28%, transparent); }
 .sc-layout > input { position: absolute; opacity: 0; }
+/* The scenes' choice cards hold a hidden radio (Theme 12, Cover and Background 21, Layout 23): keyboard focus on it rings
+   its card in Area's focus ring, as the radio itself draws nothing (interaction pass, 2026-12-15). After each card's
+   :checked paint, so the ring shows over a chosen card's own outline while it has focus. */
+.sc-theme:has(> input:focus-visible), .sc-cover:has(> input:focus-visible), .sc-bgtile:has(> input:focus-visible), .sc-layout:has(> input:focus-visible) {
+  outline: var(--area-focus-width) solid var(--area-focus-color);
+  outline-offset: var(--area-focus-gap);
+}
 .sc-layout__frame { display: flex; gap: calc(6px / var(--z)); inline-size: calc(335px / var(--z)); block-size: calc(230px / var(--z)); padding: calc(6px / var(--z)); border: calc(2px / var(--z)) solid var(--area-border-card); border-radius: calc(18px / var(--z)); background: color-mix(in oklab, var(--area-bg-surface), var(--area-fg-default) 2%); box-sizing: border-box; position: relative; }
 .sc-layout__side { display: block; inline-size: calc(64px / var(--z)); flex: none; border: calc(2px / var(--z)) solid var(--area-fg-quiet); border-radius: calc(12px / var(--z)); background: color-mix(in oklab, var(--area-bg-surface), var(--area-fg-default) 12%); }
 .sc-layout__pane { display: flex; flex-direction: column; gap: calc(9px / var(--z)); flex: 1 1 0; min-inline-size: 0; padding: calc(8px / var(--z)); border: var(--area-border-width) solid var(--area-border-card); border-radius: calc(12px / var(--z)); background: var(--area-bg-surface); }

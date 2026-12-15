@@ -121,4 +121,19 @@
     white-space: nowrap;
     border: 0;
   }
+  /*
+   * A picker's required value (React's RequiredValue, form contract): a native input the browser's constraint check
+   * reads, hidden and out of the flow at the picker's own place, so it never draws or takes room.
+   */
+  .area-required-value {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(50%);
+  }
 }

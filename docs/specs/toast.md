@@ -107,7 +107,8 @@ named "Notifications (F8)" (`label`); the region is hidden while empty. Toasts s
 viewport's end corner, 16 in, 8 apart, on the `z-toast` layer (`surface.css:1519-1529`; the 16 and 8 are the
 system's surface inset and row gap, not captured). A toast enters from the edge and leaves through
 `data-leaving` (see "Motion and interaction, 2026-10-07").
-Focus return stays with the consumer. The dismiss is a ghost small Button
+In a Toaster, focus in a dismissed toast moves to the next toast or back where it was (Interaction pass,
+2026-12-15); a standalone Toast leaves focus return to the consumer. The dismiss is a ghost small Button
 (28, radius 6) with the Area `dismiss` glyph, shown by `onDismiss` and named by `dismissLabel`
 ("Dismiss notification" by default; `primitives.tsx:1519-1520`, `:1541`). It is the close
 recipe for rectangular surfaces, shared with Popover and Alert (audit S9).
@@ -247,3 +248,17 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - B4.2: the last control is a corner control: 5 from the top and the end at the defaults, its corner the toast's less 5 (5 in a one-line toast's 10, 11 in a titled toast's 16; it kept the small control's 6).
 - 2026-11-14 · system evaluation B6.7 (correction) · Toast is the same wrapping row as Alert: Undo stays beside the text while both fit and wraps below it, end-aligned and `ui-cluster` under the text, when they don't; the text never shrinks to make room and keeps the icon's line; the close sits out of the row in the top corner. Pinned by `tests/behaviour/suites/wrap.test.mjs`.
+
+## Interaction pass, 2026-12-15
+
+- Audit Q4 (docs/research/quality-2026-12-11/interaction.md). Escape on a focused toast (its action or dismiss)
+  dismisses it and goes no further, so a dialog under it stays open (Toast, with `onDismiss`). Escape on the region
+  itself after F8 returns focus to where F8 was pressed.
+- Focus in a dismissed toast moves at once to the next toast's dismiss button (else its first control), else the one
+  before, else back to where focus was before it entered the region (recorded on F8 and on focus entering the
+  region), never to the page. This replaces "Focus return stays with the consumer" for toasts in a Toaster.
+- A touch swipe toward the toaster's edge (the inline end; the left in RTL) past 50 px dismisses a toast (Radix's
+  `swipeThreshold`); shorter, backward or vertical drags leave it. The toast follows the finger and eases home on
+  its own `translate` transition; under reduced motion it stays in place and fades as it leaves. The list items take
+  `touch-action: pan-y`, so a vertical drag still scrolls. No change at rest.
+- The hotkey stays F8 (the audit's reference, Radix). Held by `tests/behaviour/suites/toast.test.mjs` (new).

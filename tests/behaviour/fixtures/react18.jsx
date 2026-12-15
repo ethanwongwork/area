@@ -2,11 +2,12 @@
 // A Menu, a Popover, a Tooltip and a Dialog, each with a trigger that carries the consumer's own ref, and a Skeleton
 // whose placeholder content must be inert, and a Context menu, whose light dismiss reaches it through the popover's
 // toggle event (React 18 delivers onToggle only from <details>). window.__refs holds what each consumer ref received; window.__warnings
-// every console warning or error React gave.
+// every console warning or error React gave. RefChurn (fixtures/ref-churn.jsx) holds the merged-ref checks (A3).
 import { useEffect, useRef, version } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, ContextMenu, Dialog, Menu, MenuItem, Popover, Skeleton, Tooltip } from "@area/react";
 import "@area/styles/area.css";
+import { RefChurn } from "./ref-churn.jsx";
 
 window.__react = version;
 window.__warnings = [];
@@ -34,6 +35,7 @@ function App() {
     <ContextMenu menuLabel="Page actions" onOpenChange={open => window.__log.push(`context:${open}`)} menu={<MenuItem>Copy</MenuItem>}>
       <div id="context-area" tabIndex={0} style={{ width: 320, height: 80, border: "1px dashed #999" }}>Page</div>
     </ContextMenu>
+    <RefChurn />
   </>;
 }
 

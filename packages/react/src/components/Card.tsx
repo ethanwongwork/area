@@ -29,11 +29,13 @@ export const Card = /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(functi
   return <div ref={ref} className={cardVariants({ layout, size }, className)} data-selected={selected ? "" : undefined} {...rest} />;
 });
 
+/** CardContent's props: its element's own attributes. */
+export type CardContentProps = Div;
 /**
  * Groups blocks that belong together. Optional: every slot (CardHeader, CardTitle, CardDescription, CardList, CardFooter)
  * sits on the card's space and section gap whether it is in CardContent or straight in the Card.
  */
-export const CardContent = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function CardContent({ className, ...rest }, ref) {
+export const CardContent = /* @__PURE__ */ forwardRef<HTMLDivElement, CardContentProps>(function CardContent({ className, ...rest }, ref) {
   return <div ref={ref} className={cx("area-card__content", className)} {...rest} />;
 });
 
@@ -61,15 +63,19 @@ export const CardTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, CardTitl
   return <H ref={ref} className={cx("area-card__title", className)} {...rest} />;
 });
 
-export const CardDescription = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function CardDescription(
+/** CardDescription's props: its element's own attributes. */
+export type CardDescriptionProps = Div;
+export const CardDescription = /* @__PURE__ */ forwardRef<HTMLDivElement, CardDescriptionProps>(function CardDescription(
   { className, ...rest },
   ref,
 ) {
   return <div ref={ref} className={cx("area-card__description", className)} {...rest} />;
 });
 
+/** CardValue's props: its element's own attributes. */
+export type CardValueProps = Div;
 /** A figure a widget leads with, such as a temperature, price or count. */
-export const CardValue = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function CardValue({ className, ...rest }, ref) {
+export const CardValue = /* @__PURE__ */ forwardRef<HTMLDivElement, CardValueProps>(function CardValue({ className, ...rest }, ref) {
   return <div ref={ref} className={cx("area-card__value", className)} {...rest} />;
 });
 
@@ -98,31 +104,39 @@ export const CardOverlay = /* @__PURE__ */ forwardRef<HTMLDivElement, CardOverla
   return <div ref={ref} className={cx("area-card__overlay", `area-card__overlay--${placement}`, reveal && "area-card__overlay--reveal", className)} {...rest} />;
 });
 
+/** CardLink's props: its element's own attributes. */
+export type CardLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 /**
  * Makes the whole card one link: put it inside CardTitle. Its hit area covers the card, and
  * Buttons elsewhere in the card stay separate targets above it.
  */
-export const CardLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function CardLink(
+export const CardLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardLinkProps>(function CardLink(
   { className, ...rest },
   ref,
 ) {
   return <LinkAnchor ref={ref} className={cx("area-card__link", className)} {...rest} />;
 });
 
+/** CardList's props: its element's own attributes. */
+export type CardListProps = HTMLAttributes<HTMLUListElement>;
 /** A short list of points; lead each item with a 16px icon. */
-export const CardList = /* @__PURE__ */ forwardRef<HTMLUListElement, HTMLAttributes<HTMLUListElement>>(function CardList({ className, ...rest }, ref) {
+export const CardList = /* @__PURE__ */ forwardRef<HTMLUListElement, CardListProps>(function CardList({ className, ...rest }, ref) {
   return <ul ref={ref} className={cx("area-card__list", className)} {...rest} />;
 });
 
-export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function CardAction(
+/** CardAction's props: its element's own attributes. */
+export type CardActionProps = AnchorHTMLAttributes<HTMLAnchorElement>;
+export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardActionProps>(function CardAction(
   { className, ...rest },
   ref,
 ) {
   return <LinkAnchor ref={ref} className={cx("area-card__action", className)} {...rest} />;
 });
 
+/** CardCarousel's props: its element's own attributes. */
+export type CardCarouselProps = HTMLAttributes<HTMLUListElement>;
 /** A row of items that scrolls sideways with scroll snap; each child is an `<li>`. Name it with `aria-label`. */
-export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, HTMLAttributes<HTMLUListElement>>(function CardCarousel({ className, tabIndex = 0, ...rest }, ref) {
+export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex = 0, ...rest }, ref) {
   return <ul ref={ref} tabIndex={tabIndex} className={cx("area-card__carousel", className)} {...rest} />;
 });
 

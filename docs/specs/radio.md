@@ -371,3 +371,14 @@ From docs/research/system-status-2026-11-18 (section 3, step C1–C2). At the sh
 
 Nothing changes for Radio: its dot is a filled disc (no line) and stays 6 / 8 on the 16 / 20 grid at every type, so it
 centres on whole pixels; the size lines now say "at every type" for the size lint (`size-tiers.test.mjs`).
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q9.** RadioGroup's fieldset is always `role="radiogroup"`, named by its legend (`aria-labelledby`, unless an
+  `aria-label` is given), so `aria-invalid` and the new `aria-required` are announced on entering it.
+- **C3.** `required` on the group reaches every radio natively, so the browser's own check and message stop an empty
+  submit.
+- Tests: `radio.test.mjs` (the plain group is now a radiogroup; the assertion that it wasn't was turned round);
+  behaviour `pickers`, `forms`.

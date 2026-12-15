@@ -46,7 +46,8 @@
    * ease-in-out: Toaster.tsx sets each moved item's previous offset, in whole pixels, as a
    * translate and lets it ease home. Every toast rests at opacity 1 and no translate.
    */
-  .area-toaster__list > li { transition: translate var(--area-duration-base) var(--area-ease-in-out); }
+  /* A horizontal touch drag is the toast's swipe to dismiss (Toaster.tsx, audit Q4); a vertical one scrolls. */
+  .area-toaster__list > li { transition: translate var(--area-duration-base) var(--area-ease-in-out); touch-action: pan-y; }
   .area-toaster__list > li > .area-toast {
     transition:
       opacity var(--area-fade-slow) var(--area-ease-effects),

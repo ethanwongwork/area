@@ -8,28 +8,26 @@ import {
   useState,
 } from "react";
 import type {
-  AriaAttributes,
   FormEvent,
   HTMLAttributes,
   LabelHTMLAttributes,
   ReactElement,
   ReactNode,
 } from "react";
+import { FieldControlContext, fieldControlOverrides, isFieldControl, mergeIds } from "./field-context.ts";
+import type { FieldControlProps as FieldControlAttributes, FieldControlState } from "./field-context.ts";
 import type { VariantProps } from "../variants.ts";
 import { fieldVariants, MANIFESTS, cx } from "../variants.ts";
 
 type Div = HTMLAttributes<HTMLDivElement>;
 type FieldOrientation = VariantProps<typeof MANIFESTS.field>["orientation"];
 
-interface FieldControlProps extends AriaAttributes {
-  id?: string;
-  disabled?: boolean;
-  required?: boolean;
-  "data-validation-status"?: "error" | "success" | "warning";
+interface FieldControlProps extends FieldControlAttributes {
   value?: unknown;
   defaultValue?: unknown;
   maxLength?: number;
-  onInput?: (event: FormEvent<HTMLElement>) => void;
+  /** A Tooltip, Toggletip, Hover card or Popover around the control holds it here. */
+  trigger?: ReactNode;
 }
 
 export interface FieldProps extends Div {
@@ -79,14 +77,11 @@ function hasContent(value: ReactNode): boolean {
   return value !== null && value !== undefined && value !== false && value !== "";
 }
 
-function mergeIds(...values: Array<string | undefined>): string | undefined {
-  const ids = values.flatMap((value) => value?.trim().split(/\s+/) ?? []).filter(Boolean);
-  return ids.length ? [...new Set(ids)].join(" ") : undefined;
-}
-
 /**
- * Associates one direct control with its label, help text, and validation message.
- * The direct child must forward native `id`, `aria-*`, `required`, and `disabled` props.
+ * Associates one control with its label, help text, and validation message.
+ * Area's controls read the field's state from context (`useFieldControl`), also as the trigger of a Tooltip,
+ * Toggletip, Hover card or Popover that is the field's child. Any other direct child gets the native `id`,
+ * `aria-*`, `required` and `disabled` props by cloning, so it must forward them.
  * Pages with multiple independent React roots must give each root an identifierPrefix.
  */
 export const Field = /* @__PURE__ */ forwardRef<HTMLDivElement, FieldProps>(function Field(
@@ -114,9 +109,15 @@ export const Field = /* @__PURE__ */ forwardRef<HTMLDivElement, FieldProps>(func
   const reactId = useId().replace(/:/g, "");
   const childArray = Children.toArray(children);
   const controlIndex = childArray.findIndex(isValidElement);
-  const control = controlIndex >= 0
+  const child = controlIndex >= 0
     ? childArray[controlIndex] as ReactElement<FieldControlProps>
     : undefined;
+  // An Area control reads the field from context (quality 2026-12-11, A2), also inside an Area overlay's trigger; any
+  // other child is cloned, as before.
+  const trigger = child && !isFieldControl(child.type) && isValidElement(child.props.trigger)
+    ? child.props.trigger as ReactElement<FieldControlProps> : undefined;
+  const control = child && isFieldControl(child.type) ? child : trigger && isFieldControl(trigger.type) ? trigger : child;
+  const byContext = control !== undefined && isFieldControl(control.type);
   const controlId = htmlFor ?? control?.props.id ?? `area-field-${reactId}`;
   const labelId = `${controlId}-label`;
   const descriptionId = `${controlId}-description`;
@@ -134,31 +135,25 @@ export const Field = /* @__PURE__ */ forwardRef<HTMLDivElement, FieldProps>(func
   const maxLength = control?.props.maxLength;
   const hasCount = Boolean(characterCount) && control !== undefined;
 
-  if (control) {
-    childArray[controlIndex] = cloneElement(control, {
-      id: controlId,
-      "aria-labelledby": hasContent(label)
-        ? mergeIds(control.props["aria-labelledby"], labelId)
-        : control.props["aria-labelledby"],
-      "aria-describedby": mergeIds(
-        control.props["aria-describedby"],
-        hasDescription ? descriptionId : undefined,
-        hasValidation ? validationId : undefined,
-        hasCount ? countId : undefined,
-      ),
-      "aria-errormessage": hasError ? validationId : control.props["aria-errormessage"],
-      "aria-invalid": hasError ? true : control.props["aria-invalid"],
-      "data-validation-status": resolvedValidationStatus,
-      required: required || control.props.required || undefined,
-      disabled: disabled || control.props.disabled || undefined,
-      ...(characterCount ? {
-        onInput: (event: FormEvent<HTMLElement>) => {
-          control.props.onInput?.(event);
-          setTyped(lengthOf((event.target as HTMLInputElement).value));
-        },
-      } : {}),
-    });
-  }
+  const state: FieldControlState = {
+    id: controlId,
+    labelId: hasContent(label) ? labelId : undefined,
+    describedBy: mergeIds(
+      hasDescription ? descriptionId : undefined,
+      hasValidation ? validationId : undefined,
+      hasCount ? countId : undefined,
+    ),
+    errorMessage: hasError ? validationId : undefined,
+    invalid: hasError,
+    validationStatus: resolvedValidationStatus,
+    required,
+    disabled,
+    onTyped: characterCount ? (event: FormEvent<HTMLElement>) => setTyped(lengthOf((event.target as HTMLInputElement).value)) : undefined,
+  };
+  // The fallback: a control that doesn't read the context gets the same props on its element.
+  if (control && !byContext) childArray[controlIndex] = cloneElement(control, fieldControlOverrides(control.props, state));
+  // Only the control's own child reads it: a sibling of the same kind is not this field's control.
+  else if (child && byContext) childArray[controlIndex] = <FieldControlContext.Provider key={child.key} value={{ target: control.type, state }}>{child}</FieldControlContext.Provider>;
 
   const resolvedOrientation = inline ? "horizontal" : orientation;
 

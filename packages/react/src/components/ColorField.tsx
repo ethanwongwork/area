@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, SyntheticEvent } from "react";
 import { colorFieldVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Input, type InputProps } from "./Input.tsx";
@@ -33,15 +35,18 @@ export interface ColorFieldProps extends Omit<InputProps, "value" | "defaultValu
 }
 
 /** A hex editor. Partial drafts stay visible; blur/Enter commit and Escape restores. */
-export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
-  { alpha, opacityLabel = "Opacity", groupLabel = "Color and opacity", value, defaultValue = "#8D4DF3", onValueChange, size, variant, fullWidth, className, onChange, onBlur, onKeyDown, invalid, required, name, readOnly, disabled, ...rest }, ref,
+export const ColorField = fieldControl(forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { alpha, opacityLabel = "Opacity", groupLabel = "Color and opacity", value, defaultValue = "#8D4DF3", onValueChange, size, variant, fullWidth, className, onChange, onBlur, onKeyDown, invalid, required, name, readOnly, disabled, ...rest } = useFieldControl(ColorField, props);
   const initial = normalizeHexColor(defaultValue) ?? "#8D4DF3";
   const [localValue, setLocalValue] = useState(initial);
   const committed = value === undefined ? localValue : normalizeHexColor(value) ?? value;
   const displayHex = (hex: string) => alpha ? hex.slice(1, 7) : hex;
   const [draft, setDraft] = useState(displayHex(committed));
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const draftInvalid = draft !== "" && normalizeHexColor(draft) === null;
 
   useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]);
@@ -70,11 +75,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
     if (event.key === "Escape") { setDraft(displayHex(committed)); event.preventDefault(); }
   }
 
-  const hexInput = <Input {...rest} ref={node => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }} type="text" name={alpha ? undefined : name} value={draft} required={required} readOnly={readOnly} disabled={disabled}
+  const hexInput = <Input {...rest} ref={mergedRef} type="text" name={alpha ? undefined : name} value={draft} required={required} readOnly={readOnly} disabled={disabled}
     pattern={alpha ? "#?[0-9a-fA-F]{3,4}|#?[0-9a-fA-F]{6}|#?[0-9a-fA-F]{8}" : "#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}"}
     maxLength={9} spellCheck={false} autoCapitalize="off"
     variant={variant} size={size} fullWidth={fullWidth}
@@ -98,4 +99,4 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
       }} />
     {name && <input type="hidden" name={name} value={committed} disabled={disabled} form={rest.form} />}
   </InputGroup>;
-});
+}));
