@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
   forwardRef,
@@ -8,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { assignRef } from "./overlay.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, ReactNode } from "react";
 import { MANIFESTS, radioGroupVariants, radioVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
@@ -68,6 +68,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
 ) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const root = useRef<HTMLFieldSetElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const initial = useRef(defaultValue);
   const descriptionId = useId();
   const errorId = useId();
@@ -96,7 +97,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
 
   return (
     <fieldset
-      ref={node => { root.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       className={radioGroupVariants({ orientation }, className)}
       disabled={disabled}
       // A radiogroup (APG), named by its legend, so its error, requirement and read-only state are announced on entering

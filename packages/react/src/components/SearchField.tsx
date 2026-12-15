@@ -1,6 +1,7 @@
 // SearchField: an Input for a query, with a search glyph, a clear action once there is text, Escape
 // to clear, and an optional shortcut hint while empty. Spec: docs/specs/search-field.md.
 import { forwardRef, useCallback, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -47,11 +48,7 @@ export const SearchField = /* @__PURE__ */ forwardRef<HTMLInputElement, SearchFi
   const [own, setOwn] = useState(defaultValue);
   const query = value ?? own;
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const setRefs = useCallback((node: HTMLInputElement | null) => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }, [ref]);
+  const setRefs = useMergedRefs(inputRef, ref);
   // A form reset puts back the first query (plan C3); the clear action and shortcut hint follow it.
   useFormReset(inputRef, () => { if (value === undefined) setOwn(defaultValue); });
 

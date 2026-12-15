@@ -1,4 +1,5 @@
 import { forwardRef, memo, useEffect, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { treeViewVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -98,6 +99,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
   const visible = useMemo(() => flatten(items, expanded), [items, expanded]);
   const [focused, setFocused] = useState<string | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const typeahead = useRef("");
   const typeaheadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeId = visible.some(row => row.node.id === focused && !row.node.disabled) ? focused :
@@ -216,7 +218,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     event.preventDefault();
     if (next) focusItem(next);
   };
-  return <div {...rest} ref={element => { root.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} role="tree" aria-multiselectable={selectionMode === "checkbox" || undefined} className={treeViewVariants({ selectionMode, size, guides }, className)} onKeyDown={handleKeyDown}>
+  return <div {...rest} ref={mergedRef} role="tree" aria-multiselectable={selectionMode === "checkbox" || undefined} className={treeViewVariants({ selectionMode, size, guides }, className)} onKeyDown={handleKeyDown}>
     {stickyBranches ? <PinnedBranches visible={visible} size={size} api={api} /> : null}
     {visible.map(({ node, depth, position, count }) => (
       <TreeRow key={node.id} node={node} depth={depth} position={position} count={count} api={api} size={size} selectionMode={selectionMode}

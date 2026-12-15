@@ -11,6 +11,7 @@
 // browser does, Cmd or Ctrl+click toggles it and Shift+click adds the run from the last one clicked.
 // Spec: docs/specs/list-box.md.
 import { createContext, forwardRef, useCallback, useContext, useId, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx } from "../variants.ts";
@@ -76,6 +77,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
 ) {
   const id = useId().replace(/[^A-Za-z0-9_-]/g, "");
   const box = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(box, ref);
   const [localValue, setLocalValue] = useState<string | null>(defaultValue);
   const value = valueProp !== undefined ? valueProp : localValue;
   const [ownValues, setOwnValues] = useState<readonly string[]>(defaultValues ?? []);
@@ -225,7 +227,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
   return (
     <Context.Provider value={context}>
       <div
-        ref={node => { box.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+        ref={mergedRef}
         role="listbox"
         className={cx("area-list-box", `area-list-box--${layout}`, className)}
         aria-disabled={disabled || undefined}

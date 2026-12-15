@@ -1,12 +1,13 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { inputVariants } from "./Input.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
-import { assignRef, scrollOptionIntoList, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useOpenState } from "./overlay.ts";
 import { RequiredValue, useFormReset } from "./form-value.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 
@@ -112,6 +113,7 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
   // A form reset puts back the first time (uncontrolled) and clears an edit in progress (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(rootRef, ref);
   const initial = useRef(defaultValue);
   useFormReset(rootRef, () => {
     setParts(parse(value === undefined ? initial.current : value) ?? EMPTY);
@@ -268,7 +270,7 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
 
   return (
     <div
-      ref={node => { rootRef.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       {...rest}
       id={id}
       role="group"

@@ -2278,3 +2278,19 @@ test('no :has() on the root, and no class-substring test inside :has() (performa
   assert.ok(hug, 'Field hugs a contained control with its count');
   for (const name of named) assert.ok(new RegExp(name.replace(/[.-]/g, m => '\\' + m) + '[,)]').test(hug.selector), `${name} is missing from Field's full-width list`);
 });
+
+test('refs are merged by useMergedRefs, never by hand (quality 2026-12-11, A3)', () => {
+  // A hand-merged ref is a new callback on every render: React detaches and re-attaches it each time, and a consumer's
+  // callback ref sees null and the node again. merge-refs.ts holds the one stable merge; nothing else sets a ref by its kind.
+  const dir = new URL('../src/components/', import.meta.url);
+  const handMerge = [
+    /typeof \w*(?:ref|Ref)\w* === "function"/, // sets a forwarded ref by its kind
+    /\bassignRef\(/, // the old helper, called from a callback ref built in render
+    /ref=\{\(?\w+(?::[^)]*)?\)? =>[^}]*\.current = \w+;[^}]*\b(?:ref|Ref)\w*\(/, // an inline callback that sets two refs
+  ];
+  for (const name of readdirSync(dir)) {
+    if (!/\.tsx?$/.test(name) || name === 'merge-refs.ts') continue;
+    const text = readFileSync(new URL(name, dir), 'utf8');
+    for (const pattern of handMerge) assert.doesNotMatch(text, pattern, `${name} merges refs by hand; use useMergedRefs (merge-refs.ts)`);
+  }
+});

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -106,6 +107,7 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
   const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef(defaultValue ?? NO_ITEMS);
@@ -278,7 +280,7 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
           {tagLabel}
         </Tag>;
       })}
-      <input ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+      <input ref={mergedRef}
         {...rest} form={form} className="area-tag-picker__input" disabled={disabled} readOnly={readOnly}
         placeholder={chosen.length ? undefined : placeholder}
         role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}

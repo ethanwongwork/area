@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, SyntheticEvent } from "react";
 import { colorFieldVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Input, type InputProps } from "./Input.tsx";
@@ -42,6 +43,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
   const displayHex = (hex: string) => alpha ? hex.slice(1, 7) : hex;
   const [draft, setDraft] = useState(displayHex(committed));
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const draftInvalid = draft !== "" && normalizeHexColor(draft) === null;
 
   useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]);
@@ -70,11 +72,7 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
     if (event.key === "Escape") { setDraft(displayHex(committed)); event.preventDefault(); }
   }
 
-  const hexInput = <Input {...rest} ref={node => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }} type="text" name={alpha ? undefined : name} value={draft} required={required} readOnly={readOnly} disabled={disabled}
+  const hexInput = <Input {...rest} ref={mergedRef} type="text" name={alpha ? undefined : name} value={draft} required={required} readOnly={readOnly} disabled={disabled}
     pattern={alpha ? "#?[0-9a-fA-F]{3,4}|#?[0-9a-fA-F]{6}|#?[0-9a-fA-F]{8}" : "#[0-9a-fA-F]{3,4}|#[0-9a-fA-F]{6}|#[0-9a-fA-F]{8}"}
     maxLength={9} spellCheck={false} autoCapitalize="off"
     variant={variant} size={size} fullWidth={fullWidth}

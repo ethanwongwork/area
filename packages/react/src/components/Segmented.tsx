@@ -1,8 +1,8 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MANIFESTS } from "../variants.ts";
-import { assignRef } from "./overlay.ts";
 import { forwardRef, useContext, useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
@@ -84,6 +84,7 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
   // motion): the track measures the selected option and paints the plate behind it (`data-plate`), so it moves rather
   // than jumping. Until it has measured (and in static markup) each option paints its own plate, as before.
   const track = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(track, ref);
   const selectedValue = entry && entry.value === value ? entry.value : undefined;
   // The options by value: a parent that passes a new array each render (`items={[...list]}`) keeps the same buttons, so
   // the plate is measured and the observer made again only when the set of options changes, not on every render (each
@@ -109,7 +110,7 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
   }, [selectedValue, optionKey]);
   return (
     <div
-      ref={node => { track.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       role="radiogroup"
       aria-label={rest["aria-label"] ?? label}
       aria-disabled={disabled || undefined}

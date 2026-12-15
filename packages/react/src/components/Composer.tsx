@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { ChangeEvent, ClipboardEvent, DragEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from "react";
 import { composerGroupVariants, composerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -141,6 +142,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   // A consumer's inputProps.id wins over the generated one (audit G-15).
   const inputId = inputProps?.id ?? id;
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   // Fit the height to the text. Where the browser sizes fields natively (field-sizing:
   // content, composer.css) it also refits on font and density changes, so no script runs.
   // Elsewhere, measure; wrapping depends on width too, so refit when the width changes (a
@@ -218,7 +220,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       {expandable && (overflowing || expanded) ? <Button className="area-composer__expand" variant="ghost" tone="neutral" size="sm" iconOnly
         aria-label={expanded ? collapseLabel : expandLabel} aria-controls={inputId} disabled={disabled}
         icon={<Glyph name={expanded ? "minimize" : "maximize"} />} onClick={event => { setExpanded(!expanded, event); inputRef.current?.focus(); }} /> : null}
-      <textarea {...inputProps} id={inputId} ref={element => { inputRef.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} className={cx("area-composer__input", inputProps?.className)} rows={layout === "inline" ? 1 : 2} value={text}
+      <textarea {...inputProps} id={inputId} ref={mergedRef} className={cx("area-composer__input", inputProps?.className)} rows={layout === "inline" ? 1 : 2} value={text}
         onChange={change} onKeyDown={keyDown} onPaste={paste} placeholder={placeholder} disabled={disabled} maxLength={maxLength} />
       {layout === "inline" && <fieldset disabled={disabled} className="area-composer__actions area-composer__actions--trailing">
         {mode}<span className="area-composer__extras">{trailingActions}</span>

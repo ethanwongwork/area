@@ -1,8 +1,9 @@
 import { MANIFESTS } from "../variants.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { AnchoredMenu, MENU_OFFSET, OVERLAY_PADDING, TYPEAHEAD_RESET } from "./Overlays.tsx";
-import { assignRef, insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
+import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
 import { Children, forwardRef, useEffect, useId, useRef } from "react";
@@ -110,7 +111,7 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
       const own = {
         "aria-labelledby": rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : extra["aria-labelledby"]),
         onKeyDown: chain(onKeyDown, extra.onKeyDown), onClick: chain(rest.onClick, extra.onClick), onPointerMove: chain(onPointerMove, extra.onPointerMove),
-        ref: (node: HTMLDivElement | null) => { assignRef(ref, node); assignRef(extra.ref as never, node); },
+        ref: extra.ref, // the consumer's ref, merged with the menu's own by AnchoredMenu
       };
       // An anchored menu can outgrow the room beside its trigger, so it scrolls as a Scroll area
       // (docs/specs/scroll-area.md, "Adoption"); focus stays on its items, so the scroller is no Tab stop.
@@ -122,7 +123,7 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     };
     // The tooltip takes the trigger after the menu has, so both sets of handlers and refs compose.
     const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" trigger={menuTrigger}>{tooltip}</Tooltip>;
-    return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surface={surface} wrapTrigger={wrapTrigger} />;
+    return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surfaceRef={ref} surface={surface} wrapTrigger={wrapTrigger} />;
   }
   /* A hosted menu: Up/Down move between items (wrapping), Home/End jump to the ends and a
      printable key moves to the next item starting with it, as in the WAI menu pattern. */
@@ -200,6 +201,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
   const id = useId();
   const row = useRef<HTMLButtonElement | null>(null);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(surfaceNode, ref);
   const [open, setOpen] = useOpenState(undefined, false, undefined);
   const entry = useRef(false);
   useNativePopover(surfaceNode, row, open, setOpen);
@@ -317,7 +319,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
       <span className="area-menu__text">{label}</span>
       <span className="area-menu__sub-chevron" aria-hidden="true"><Glyph name="chevron-down" /></span>
     </button>
-    <Menu ref={node => { surfaceNode.current = node; assignRef(ref, node); }} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
+    <Menu ref={mergedRef} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
       className={className} {...rest}
       onKeyDown={event => {
         if (event.key !== "Escape" && event.key !== closeKey()) return;

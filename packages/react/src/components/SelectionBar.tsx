@@ -8,6 +8,7 @@
 // into a dialog an action opened, ends that: focus is the dialog's to return.
 import { forwardRef, useEffect, useRef } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { selectionBarVariants } from "../variants.ts";
 import { Button } from "./Button.tsx";
@@ -105,11 +106,7 @@ export const SelectionBar = /* @__PURE__ */ forwardRef<HTMLDivElement, Selection
     onClear(event);
   };
 
-  const setRef = (node: HTMLDivElement | null) => {
-    root.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const setRef = useMergedRefs(root, ref);
 
   return (
     <div

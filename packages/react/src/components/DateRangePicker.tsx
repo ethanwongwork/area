@@ -6,7 +6,7 @@ import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variant
 import { Calendar, type CalendarRange } from "./Calendar.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
-import { assignRef, useOpenState } from "./overlay.ts";
+import { useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { RequiredValue, useFormReset } from "./form-value.tsx";
 
@@ -135,7 +135,7 @@ export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProp
   const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
 
   const shown = format(selected);
-  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={node => assignRef(ref, node)} id={triggerId} type="button" form={form}
+  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
     className="area-date-picker__trigger" disabled={disabled} aria-invalid={status === "error" || undefined} {...validationAttributes(status)}
     // Read-only: a combobox that announces aria-readonly and never opens (a button has no read-only state).
     {...(readOnlyTrigger ? { role: "combobox", "aria-readonly": true, "aria-expanded": false, "data-read-only": "" } : {})}>

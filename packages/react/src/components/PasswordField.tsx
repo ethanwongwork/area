@@ -1,6 +1,7 @@
 // PasswordField: an Input for a password, with a reveal action at the end that shows the value as text
 // and hides it again. Spec: docs/specs/password-field.md.
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { MouseEvent } from "react";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -37,11 +38,7 @@ export const PasswordField = /* @__PURE__ */ forwardRef<HTMLInputElement, Passwo
   const autoId = useId();
   const id = idProp ?? autoId;
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const setRefs = useCallback((node: HTMLInputElement | null) => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }, [ref]);
+  const setRefs = useMergedRefs(inputRef, ref);
 
   const set = useCallback((next: boolean) => {
     if (visible === undefined) setOwn(next);

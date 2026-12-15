@@ -234,6 +234,10 @@ Shared behaviour:
 - `Overlays.tsx`: anchored Popover, Menu, Tooltip, Toggletip, with the shared offsets and
   delays.
 - `Theme` / `useTheme`: a scope from `mergeAxes` + `themeAttributes`.
+- `merge-refs.ts`: `useMergedRefs`, the one way a part joins its own ref to the forwarded one: a stable callback
+  for function and object refs, with React 19 ref cleanups and React 18.3 `null` calls (quality 2026-12-11, A3).
+  `cohesion.test.mjs` fails on a ref merged by hand; `tests/behaviour/suites/refs` (and `react18`) hold that a merged
+  ref is attached once.
 - `Glyph.tsx`: draws Area icons from the generated `glyphs.ts`.
 - One file per family, its compound parts with it (`Card.tsx` holds Card's twelve parts).
   What more than one family reads sits in a lower-case module: `shared.ts` (`Div`,

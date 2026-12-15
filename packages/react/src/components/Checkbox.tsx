@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
   forwardRef,
@@ -8,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { assignRef } from "./overlay.ts";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, MouseEvent, ReactNode } from "react";
 import { MANIFESTS, checkboxVariants, checkboxGroupVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
@@ -69,15 +70,14 @@ export const Checkbox = /* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxPro
   const invalidState = invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const descriptionId = useId();
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
-  const setControl = (node: HTMLInputElement | null) => {
-    if (node) node.indeterminate = indeterminate;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+  const control = useRef<HTMLInputElement | null>(null);
+  const setControl = useMergedRefs(control, ref);
 
-  useEffect(() => {
-    if (typeof ref !== "function" && ref?.current) ref.current.indeterminate = indeterminate;
-  }, [indeterminate, ref]);
+  // `indeterminate` is a DOM property only. Set after every render, before paint, so a click (which clears it in the
+  // browser) can't leave the box out of step with the prop, whatever kind of ref the caller passed.
+  useLayoutEffect(() => {
+    if (control.current) control.current.indeterminate = indeterminate;
+  });
 
   return (
     <label
@@ -173,6 +173,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
   const descriptionId = useId();
   const errorId = useId();
   const root = useRef<HTMLFieldSetElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const [uncontrolledValue, setUncontrolledValue] = useState<readonly string[] | undefined>(defaultValue);
   const initial = useRef(defaultValue);
   const selected = value ?? uncontrolledValue;
@@ -198,7 +199,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
 
   return (
     <fieldset
-      ref={node => { root.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       className={checkboxGroupVariants({ orientation }, className)}
       disabled={disabled}
       aria-describedby={resolvedDescription}

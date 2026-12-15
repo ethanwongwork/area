@@ -1,4 +1,5 @@
 import { Children, createContext, forwardRef, isValidElement, useContext, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { propertyListVariants } from "../variants.ts";
@@ -47,6 +48,7 @@ export const PropertyList = forwardRef<HTMLUListElement, PropertyListProps>(func
   const count = items.length;
   const reorderable = Boolean(onReorder) && count > 1;
   const listRef = useRef<HTMLUListElement | null>(null);
+  const mergedRef = useMergedRefs(listRef, ref);
   const handles = useRef<Array<HTMLButtonElement | null>>([]);
   const focusAfterMove = useRef<number | null>(null);
   const drag = useRef<{ from: number; rects: DOMRect[] } | null>(null);
@@ -129,7 +131,7 @@ export const PropertyList = forwardRef<HTMLUListElement, PropertyListProps>(func
   };
 
   return <PropertyListContext.Provider value={context}>
-    <ul ref={node => { listRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <ul ref={mergedRef}
       aria-label={rest["aria-label"] ?? label} aria-describedby={reorderable ? statusId : undefined}
       className={propertyListVariants({}, className)} data-dragging={dragging !== null ? "" : undefined} {...rest}>
       {items.map((item, index) => <ItemIndex.Provider key={item.key ?? index} value={index}>{item}</ItemIndex.Provider>)}

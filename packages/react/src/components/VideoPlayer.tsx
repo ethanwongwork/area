@@ -3,13 +3,13 @@
 // picture and full screen when the video and the browser offer them; a round play before the first play. The controls
 // hide 2 s after the last movement while playing, never while paused or while focus is inside.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, KeyboardEvent, ReactNode, VideoHTMLAttributes } from "react";
 import { videoPlayerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 import { Button } from "./Button.tsx";
-import { assignRef } from "./overlay.ts";
 import { MEDIA_IDLE } from "./timing.ts";
 
 type VideoPlayerVariants = VariantProps<typeof MANIFESTS.videoPlayer>;
@@ -49,6 +49,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
 ) {
   const root = useRef<HTMLDivElement | null>(null);
   const media = useRef<HTMLVideoElement | null>(null);
+  const mergedRef = useMergedRefs(media, ref);
   const [started, setStarted] = useState(Boolean(video.autoPlay));
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -259,7 +260,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
       className={videoPlayerVariants({ layout, controls }, rootProps?.className)}
       data-started={started ? "" : undefined} data-idle={idle && playing ? "" : undefined}
       onPointerMove={wake} onPointerDown={wake} onFocus={wake} onKeyDown={onKeyDown}>
-      <video {...video} ref={node => { media.current = node; assignRef(ref, node); }} className={[part("media"), className].filter(Boolean).join(" ")}
+      <video {...video} ref={mergedRef} className={[part("media"), className].filter(Boolean).join(" ")}
         style={style} playsInline onClick={toggle} onDoubleClick={shape === "minimal" ? undefined : toggleFullscreen}>
         {children}
       </video>

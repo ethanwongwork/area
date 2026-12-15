@@ -355,12 +355,6 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
   };
 }
 
-/** Merges a forwarded ref with a local one. */
-export function assignRef<T>(ref: ((value: T | null) => void) | { current: T | null } | null | undefined, value: T | null) {
-  if (typeof ref === "function") ref(value);
-  else if (ref) ref.current = value;
-}
-
 /**
  * Brings an option into view inside its own scrolling list. Unlike `scrollIntoView`, it never
  * scrolls the page or any other ancestor, so a list that mounts with an active option (an

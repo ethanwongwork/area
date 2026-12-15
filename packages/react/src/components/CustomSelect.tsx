@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -179,6 +180,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   const loading = Boolean(loadingProp);
   const [active, setActive] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(triggerRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const typed = useRef({ text: "", at: 0 });
@@ -483,7 +485,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
 
   return <div ref={rootRef} className={customSelectVariants({ variant, size, fullWidth, layout }, className)} style={style}
     data-open={open ? "" : undefined}>
-    <button ref={node => { triggerRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <button ref={mergedRef}
       {...rest} type="button" form={form} className="area-custom-select__trigger" disabled={disabled}
       role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       aria-invalid={status === "error" || undefined} aria-required={required || undefined} aria-readonly={readOnly || undefined}

@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
 import { InputGroupContext } from "./input-group-context.ts";
 import type { InputHTMLAttributes, PointerEvent as ReactPointerEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -91,6 +92,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
   const [error, setError] = useState(false);
   const [hasScrubbed, setHasScrubbed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const scrubOrigin = useRef<{ x: number; value: number; emitted: number } | null>(null);
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
@@ -249,7 +251,7 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
       {scrub === true ? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3v10M8 3v10M11 3v10" stroke="currentColor" strokeLinecap="round" /></svg> : scrub}
     </span> : null}
     {split && showSteppers ? <span className="area-number-field__steppers">{stepButton("decrease")}</span> : null}
-    <input {...rest} ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }} id={inputId} type="text" inputMode="decimal"
+    <input {...rest} ref={mergedRef} id={inputId} type="text" inputMode="decimal"
       role="spinbutton" className="area-number-field__control" value={display}
       aria-label={ariaLabel} aria-labelledby={ariaLabelledBy} aria-describedby={[ariaDescribedBy, error ? `${inputId}-parse-error` : undefined].filter(Boolean).join(" ") || undefined}
       aria-valuemin={min} aria-valuemax={max} aria-valuenow={mixed || numeric == null ? undefined : numeric}
