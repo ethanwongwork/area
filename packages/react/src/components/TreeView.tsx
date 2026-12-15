@@ -329,7 +329,7 @@ const PinnedBranches = memo(function PinnedBranches({ visible, size, api }: { vi
     const target: HTMLElement | Window = scrollerOf() ?? window;
     target.addEventListener("scroll", schedule, { passive: true });
     return () => { target.removeEventListener("scroll", schedule); if (frame) cancelAnimationFrame(frame); };
-  }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [visible]);
   const scrollTo = (id: string) => {
     const row = box.current?.parentElement?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`);
     const scroller = scrollerOf();

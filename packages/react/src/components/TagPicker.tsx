@@ -153,7 +153,7 @@ export const TagPicker = fieldControl(forwardRef<HTMLInputElement, TagPickerProp
     if (label === null) return;
     const created = options.find(option => option.label === label);
     if (created) { pendingCreate.current = null; if (!chosen.includes(created.value)) toggle(created); }
-  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the host adds the tag; chosen and toggle are read as they are now
 
   const activate = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;

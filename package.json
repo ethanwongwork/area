@@ -13,6 +13,7 @@
     "build:docs": "npm run build && npm run build -w @area/docs",
     "test": "npm run test -w @area/tokens",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint packages/react/src apps/desktop/src",
     "lint:manifest": "npm run lint:manifest -w @area/styles",
     "dev": "npm run dev -w @area/desktop",
     "preview": "npm run preview -w @area/desktop",
@@ -58,6 +59,9 @@
   },
   "devDependencies": {
     "@fluentui/svg-icons": "^1.1.341",
-    "esbuild": "^0.28.2"
+    "@typescript-eslint/parser": "^8.76.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1"
   }
 }

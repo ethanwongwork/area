@@ -121,7 +121,7 @@ export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerP
   };
   // Opened from outside (`open` or `defaultOpen`), the panel starts from the date as it is.
   const wasOpen = useRef(false);
-  useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- prepares once per opening; prepare is a new function each render
   const commit = (next: string | null, event?: SyntheticEvent) => {
     if (value === undefined) setOwn(next);
     if (next !== selected) onValueChange?.(next, event);

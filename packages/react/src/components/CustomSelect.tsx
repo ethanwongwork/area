@@ -250,7 +250,7 @@ export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSel
     if (!open || active >= 0) return;
     const current = rows.findIndex(option => option.value === selected);
     setActive(current >= 0 && enabled(current) ? current : firstEnabled());
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- highlights once as it opens, not again as the rows change
   const choose = (index: number, event: SyntheticEvent) => {
     const option = rows[index];
     if (!option || option.disabled) return;
@@ -279,7 +279,7 @@ export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSel
     });
     owner.addEventListener("reset", reset);
     return () => owner.removeEventListener("reset", reset);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -292,14 +292,14 @@ export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSel
       if (list.contains(document.activeElement)) triggerRef.current?.focus({ preventScroll: true });
       list.hidePopover();
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
   // A narrowed list highlights its first option and says how many it found (components audit D1); while the options
   // load the count waits, and is said once they arrive (Q5).
   useEffect(() => {
     if (!open || !filterable) return;
     setActive(rows.findIndex(option => !option.disabled));
     if (filterText.trim() && !loading) announce(rows.length ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : typeof emptyText === "string" ? emptyText : "");
-  }, [filterText, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterText, loading]); // eslint-disable-line react-hooks/exhaustive-deps -- a new filter or the end of loading, not each row change
   // Menu's engine (audit S16): the list starts at the trigger's start, 4 below it, flips and shifts.
   // A grid starts at its Field and takes its width, so a horizontal Field's label column gives the cells room.
   const grid = layout === "grid";

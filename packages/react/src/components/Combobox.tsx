@@ -140,7 +140,7 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
   // A selection made from outside (controlled value) shows its label in the field.
   useEffect(() => {
     if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new value replaces the text, never typing or a label change
 
   // The field showing the selection is not a search: list everything until the text changes.
   const typed = !showAll && text.trim() !== "" && text !== selectedOption?.label;
@@ -204,7 +204,7 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
     if (label === null) return;
     const created = options.find(option => option.label === label);
     if (created) { pendingCreate.current = null; choose(created); }
-  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the host adds the option; choose is read as it is now
   const commitRow = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }

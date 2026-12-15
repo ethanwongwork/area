@@ -84,7 +84,7 @@ export const TableOfContents = /* @__PURE__ */ forwardRef<HTMLElement, TableOfCo
     window.addEventListener("resize", request);
     measure();
     return () => { document.removeEventListener("scroll", request, true); window.removeEventListener("resize", request); cancelAnimationFrame(frame); };
-  }, [key, offset, top?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, offset, top?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the headings; the list itself is new each render
 
   const rows = (list: TableOfContentsItem[], depth = 1): ReactNode => list.map(item => (
     <Fragment key={item.id}>

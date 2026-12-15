@@ -133,7 +133,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       setLeaving(true);
       setPoint(null);
     }
-  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps -- opens or closes on a change of wanted alone; the rest is read as it is now
 
   const close = (restore: boolean) => {
     setLeaving(true);

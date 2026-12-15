@@ -130,7 +130,7 @@ export const DateRangePicker = fieldControl(forwardRef<HTMLButtonElement, DateRa
   };
   // Opened from outside (`open` or `defaultOpen`), the month starts at the range.
   const wasOpen = useRef(false);
-  useEffect(() => { if (open && !wasOpen.current) setMonth(selected?.start.slice(0, 7)); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && !wasOpen.current) setMonth(selected?.start.slice(0, 7)); wasOpen.current = open; }, [open, selected?.start]);
   const commit = (next: CalendarRange | null, event?: SyntheticEvent) => {
     if (value === undefined) setOwn(next);
     if (!(next === selected || same(next, selected))) onValueChange?.(next, event);

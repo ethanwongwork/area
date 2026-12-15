@@ -21,6 +21,7 @@ export const AppScaleContext = createContext<AppScale>(SETUP_SCALE);
 export const InheritedScaleContext = createContext<AppScale | null>(null);
 
 /** The committed type and density as attributes. `use`, so it may be read inside a condition or a map. */
+// eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
 export const appScale = (): AppScale => use(AppScaleContext);
 
 const NO_SCALE: Partial<AppScale> = {};
@@ -34,7 +35,9 @@ const NO_SCALE: Partial<AppScale> = {};
  * also resets its text to text-lg (base.css), which the Canvas header and a family's tabs rely on.
  */
 export const feedScale = (): Partial<AppScale> => {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
   const app = use(AppScaleContext);
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
   const around = use(InheritedScaleContext);
   return around && around["data-area-type"] === app["data-area-type"] && around["data-area-density"] === app["data-area-density"] ? NO_SCALE : app;
 };
@@ -44,7 +47,9 @@ export const feedScale = (): Partial<AppScale> => {
  * or a painted specimen): the element is drawn by the same component, so the scale around the chrome is the frame's.
  */
 export const feedScaleWithin = (attributes: Readonly<Record<string, string | undefined>>): Partial<AppScale> => {
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
   const app = use(AppScaleContext);
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
   const inner = scaleWithin(use(InheritedScaleContext), attributes);
   return inner && inner["data-area-type"] === app["data-area-type"] && inner["data-area-density"] === app["data-area-density"] ? NO_SCALE : app;
 };

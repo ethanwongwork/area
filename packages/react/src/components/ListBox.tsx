@@ -128,7 +128,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
     }
     if (valueProp === undefined) setLocalValue(next);
     if (next !== value) onValueChange?.(next, event);
-  }, [valueProp, value, onValueChange, multiple, layout, commit, chosen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [valueProp, value, onValueChange, multiple, layout, commit, chosen]); // eslint-disable-line react-hooks/exhaustive-deps -- extend and toggle read only chosen, commit and refs, which are here
 
   // The Tab stop: the option last focused while it is still here, else the selected one, else the first.
   // Before the box is in the DOM (the server's render, the first one) the chosen value is trusted.
