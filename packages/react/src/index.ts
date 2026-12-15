@@ -20,8 +20,8 @@ export { SliderRange, type SliderRangeProps, type SliderRangeValue } from "./com
 export { Input, InputAction, type InputProps, type InputActionProps } from "./components/Input.tsx";
 export { NumberField, type NumberFieldProps } from "./components/NumberField.tsx";
 export { InputGroup, InputGroupText, type InputGroupProps, type InputGroupTextProps } from "./components/InputGroup.tsx";
-export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, type BreadcrumbProps, type BreadcrumbEllipsisProps, type BreadcrumbSeparatorProps } from "./components/Breadcrumb.tsx";
-export { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator, ToolbarOverflow, type ToolbarProps, type ToolbarItemProps, type ToolbarGroupProps, type ToolbarOverflowProps } from "./components/Toolbar.tsx";
+export { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis, type BreadcrumbProps, type BreadcrumbListProps, type BreadcrumbItemProps, type BreadcrumbLinkProps, type BreadcrumbPageProps, type BreadcrumbEllipsisProps, type BreadcrumbSeparatorProps } from "./components/Breadcrumb.tsx";
+export { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator, ToolbarOverflow, type ToolbarProps, type ToolbarItemProps, type ToolbarGroupProps, type ToolbarOverflowProps, type ToolbarSeparatorProps } from "./components/Toolbar.tsx";
 export { AlignmentPicker, ALIGNMENT_POSITIONS, type AlignmentPickerProps, type AlignmentPosition } from "./components/AlignmentPicker.tsx";
 export { ColorSwatch, type ColorSwatchProps } from "./components/ColorSwatch.tsx";
 export { ColorSwatchPicker, type ColorSwatchPickerProps, type ColorSwatchOption } from "./components/ColorSwatchPicker.tsx";
@@ -44,17 +44,17 @@ export { Drawer, type DrawerProps } from "./components/Drawer.tsx";
 export { BoxField, type BoxFieldProps, type BoxValue } from "./components/BoxField.tsx";
 export { PropertyList, PropertyListItem, type PropertyListProps, type PropertyListItemProps } from "./components/PropertyList.tsx";
 export { TreeView, type TreeViewProps, type TreeViewNode, type TreeViewStatus } from "./components/TreeView.tsx";
-export { FileUpload, FileUploadList, FileUploadItem, fileMatchesAccept, formatFileSize, type FileUploadProps, type FileUploadItemProps, type FileRejection } from "./components/FileUpload.tsx";
+export { FileUpload, FileUploadList, FileUploadItem, fileMatchesAccept, formatFileSize, type FileUploadProps, type FileUploadItemProps, type FileUploadListProps, type FileRejection } from "./components/FileUpload.tsx";
 export { Meter, METER_SEGMENT_LIMIT, type MeterProps, type MeterSegment } from "./components/Meter.tsx";
 export { SearchField, type SearchFieldProps } from "./components/SearchField.tsx";
-export { Board, BoardColumn, BoardCard, type BoardColumnProps, type BoardCardProps } from "./components/Board.tsx";
+export { Board, BoardColumn, BoardCard, type BoardColumnProps, type BoardCardProps, type BoardProps } from "./components/Board.tsx";
 export { ZoomControl, type ZoomControlProps } from "./components/ZoomControl.tsx";
 export { Citation, citationVariants, type CitationProps } from "./components/Citation.tsx";
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from "./components/DateRangePicker.tsx";
 export { ShortcutList, ShortcutListItem, type ShortcutListProps, type ShortcutListItemProps } from "./components/ShortcutList.tsx";
 export { BoxModel, type BoxModelProps, type BoxSides, type BoxCorners } from "./components/BoxModel.tsx";
 export { TokenRow, type TokenRowProps } from "./components/TokenRow.tsx";
-export { CopyButton, CopyStatus, useCopy, COPY_FEEDBACK_MS, type CopyButtonProps, type CopyState, type CopyValue } from "./components/CopyButton.tsx";
+export { CopyButton, CopyStatus, useCopy, COPY_FEEDBACK_MS, type CopyButtonProps, type CopyStatusProps, type CopyState, type CopyValue } from "./components/CopyButton.tsx";
 export { ListBox, ListBoxItem, ListBoxSection, type ListBoxProps, type ListBoxItemProps, type ListBoxSectionProps } from "./components/ListBox.tsx";
 export { Titlebar, type TitlebarProps } from "./components/Titlebar.tsx";
 export { SectionHeading, type SectionHeadingProps } from "./components/SectionHeading.tsx";
@@ -89,7 +89,7 @@ export { Link, linkVariants, type LinkProps } from "./components/Link.tsx";
 export { LinkProvider, useLinkComponent, type LinkProviderProps, type LinkComponent, type LinkComponentProps } from "./components/link-component.tsx";
 export { Toggletip, type ToggletipProps } from "./components/Toggletip.tsx";
 export { Pagination, paginationRange, type PaginationProps, type PaginationLabels, type PaginationItem } from "./components/Pagination.tsx";
-export { Composer, ComposerAttach, ComposerMic, ComposerNote, type ComposerAttachProps, type ComposerMicProps, type ComposerProps } from "./components/Composer.tsx";
+export { Composer, ComposerAttach, ComposerMic, ComposerNote, type ComposerAttachProps, type ComposerMicProps, type ComposerProps, type ComposerNoteProps } from "./components/Composer.tsx";
 export { Field, Label, type FieldProps, type LabelProps } from "./components/Field.tsx";
 export { fieldControl, useFieldControl, type FieldControlState } from "./components/field-context.ts";
 export {
@@ -100,6 +100,7 @@ export {
   type NavProps,
   type NavGroupProps,
   type NavItemProps,
+  type NavSeparatorProps,
 } from "./components/Nav.tsx";
 export * from "./components/Avatar.tsx";
 export * from "./components/Alert.tsx";
@@ -159,6 +160,6 @@ export { TableOfContents, tableOfContentsVariants, type TableOfContentsProps, ty
 export { Figure, figureVariants, type FigureProps } from "./components/Figure.tsx";
 export { InlineList, inlineListVariants, type InlineListProps } from "./components/InlineList.tsx";
 export { Abbreviation, abbreviationVariants, type AbbreviationProps } from "./components/Abbreviation.tsx";
-export { Hatnote, hatnoteVariants } from "./components/Hatnote.tsx";
+export { Hatnote, hatnoteVariants, type HatnoteProps } from "./components/Hatnote.tsx";
 export { LinkGroups, LinkGroup, linkGroupsVariants, type LinkGroupsProps, type LinkGroupProps } from "./components/LinkGroups.tsx";
 export { VideoPlayer, videoPlayerVariants, type VideoPlayerProps } from "./components/VideoPlayer.tsx";

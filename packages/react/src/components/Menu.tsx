@@ -166,14 +166,18 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
   </div>;
 });
 
+/** MenuLabel's props: its element's own attributes. */
+export type MenuLabelProps = Div;
 /** A non-interactive heading that names the following group of menu items. */
-export const MenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuLabel({ className, children, ...rest }, ref) {
+export const MenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuLabelProps>(function MenuLabel({ className, children, ...rest }, ref) {
   // The text has its own element so the label can take the rows' text inset (inset.css).
   return <div ref={ref} className={cx("area-menu__label", className)} {...rest}><span className="area-menu__label-text">{children}</span></div>;
 });
 
+/** MenuSeparator's props: its element's own attributes. */
+export type MenuSeparatorProps = Div;
 /** A visual and semantic boundary between related groups of menu actions. */
-export const MenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuSeparator({ className, ...rest }, ref) {
+export const MenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSeparatorProps>(function MenuSeparator({ className, ...rest }, ref) {
   return <div ref={ref} role="separator" className={cx("area-menu__separator", className)} {...rest} />;
 });
 
@@ -334,12 +338,14 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
 });
 
 /** A floating search field and its related menu, outside the menu's action-list semantics. */
+/** MenuSearch's props: its element's own attributes. */
+export type MenuSearchProps = Div;
 /**
  * @deprecated A searchable list is a Combobox (a field that filters a list) or a Command palette
  * (a filtered command list); both own active-descendant keys this surface never had (audit D-22).
  * Kept so existing markup renders.
  */
-export const MenuSearch = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuSearch({ className, ...rest }, ref) {
+export const MenuSearch = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSearchProps>(function MenuSearch({ className, ...rest }, ref) {
   return <div ref={ref} className={cx("area-menu__search-surface", className)} {...rest} />;
 });
 

@@ -224,6 +224,8 @@ The contract:
 - Variant props come from the manifest types: `VariantProps<typeof MANIFESTS.x>[axis]` (or a family's `*Variants`), never
   a literal union; `check:contracts` fails on a hand-typed one and on a value or state one side lacks.
 - Every prop has JSDoc, which the app's API tab shows.
+- Every exported part has an exported `<Name>Props` type, even when it is only its element's attributes
+  (`exported-props.test.mjs`; quality 2026-12-11, A6).
 - State goes to native or ARIA attributes first and `data-*` hooks second.
 - Behaviour names follow the [vocabulary](GOVERNANCE.md#4-one-vocabulary).
 

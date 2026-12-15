@@ -286,8 +286,10 @@ export const ComposerAttach = forwardRef<HTMLButtonElement, ComposerAttachProps>
   </>;
 });
 
+/** ComposerNote's props: its element's own attributes. */
+export type ComposerNoteProps = HTMLAttributes<HTMLParagraphElement>;
 /** A quiet line under the composer, in its footer ("Answers can contain mistakes."). */
-export const ComposerNote = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(function ComposerNote(
+export const ComposerNote = forwardRef<HTMLParagraphElement, ComposerNoteProps>(function ComposerNote(
   { className, ...rest }, ref,
 ) {
   return <p {...rest} ref={ref} className={cx(composerGroupVariants.element("note"), className)} />;

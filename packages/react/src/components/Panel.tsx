@@ -252,8 +252,10 @@ export const PanelRow = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelRowProps
   );
 });
 
+/** PanelStack's props: its element's own attributes. */
+export type PanelStackProps = Div;
 /** A row whose control needs the whole width, with its label above rather than beside. */
-export const PanelStack = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PanelStack(
+export const PanelStack = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelStackProps>(function PanelStack(
   { className, ...rest },
   ref,
 ) {

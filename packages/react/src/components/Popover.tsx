@@ -53,7 +53,9 @@ export const Popover = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverProps>(
   if (trigger === undefined) return surface({});
   return <AnchoredPopover trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} anchor={anchor} arrow={arrow} id={rest.id} surfaceRef={ref} surface={surface} />;
 });
-export const PopoverHeader = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PopoverHeader({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__header", className)} {...rest} />; });
+/** PopoverHeader's props: its element's own attributes. */
+export type PopoverHeaderProps = Div;
+export const PopoverHeader = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverHeaderProps>(function PopoverHeader({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__header", className)} {...rest} />; });
 export interface PopoverTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   /**
    * The heading level, as Card title's `level` and Panel's `titleLevel`; `false` renders a plain block, for a card
@@ -72,20 +74,28 @@ export const PopoverTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, Popov
   const H = level === false ? "div" : `h${level}` as "h2";
   return <H ref={ref} id={titleId} className={cx("area-popover__title", className)} {...rest} />;
 });
+/** PopoverClose's props: its element's own attributes and Button's. */
+export type PopoverCloseProps = Omit<ButtonProps, "children"> & { "aria-label"?: string };
 /**
  * The header's close button: Popover's ghost square with the dismiss glyph. It closes the
  * popover it sits in through the platform (`hidePopover`), so an anchored Popover closes without
  * the consumer controlling `open`, and focus returns to the trigger (audit E-8).
  */
-export const PopoverClose = /* @__PURE__ */ forwardRef<HTMLButtonElement, Omit<ButtonProps, "children"> & { "aria-label"?: string }>(function PopoverClose(
+export const PopoverClose = /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverCloseProps>(function PopoverClose(
   { "aria-label": ariaLabel = "Close", onClick, ...rest }, ref,
 ) {
   return <Button ref={ref} variant="ghost" tone="neutral" size="sm" iconOnly icon={<Glyph name="dismiss" />} aria-label={ariaLabel} {...rest}
     onClick={event => { onClick?.(event); if (!event.defaultPrevented) event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover?.(); }} />;
 });
-export const PopoverDescription = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PopoverDescription({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__description", className)} {...rest} />; });
-export const PopoverBody = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PopoverBody({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__body", className)} {...rest} />; });
-export const PopoverFooter = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PopoverFooter({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__footer", className)} {...rest} />; });
+/** PopoverDescription's props: its element's own attributes. */
+export type PopoverDescriptionProps = Div;
+export const PopoverDescription = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverDescriptionProps>(function PopoverDescription({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__description", className)} {...rest} />; });
+/** PopoverBody's props: its element's own attributes. */
+export type PopoverBodyProps = Div;
+export const PopoverBody = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverBodyProps>(function PopoverBody({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__body", className)} {...rest} />; });
+/** PopoverFooter's props: its element's own attributes. */
+export type PopoverFooterProps = Div;
+export const PopoverFooter = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverFooterProps>(function PopoverFooter({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__footer", className)} {...rest} />; });
 export interface PopoverStepProps extends HTMLAttributes<HTMLSpanElement> {
   /** This step, from 1. */
   current: number;
@@ -97,5 +107,7 @@ export interface PopoverStepProps extends HTMLAttributes<HTMLSpanElement> {
 export const PopoverStep = /* @__PURE__ */ forwardRef<HTMLSpanElement, PopoverStepProps>(function PopoverStep({ current, total, className, ...rest }, ref) {
   return <span ref={ref} className={cx("area-popover__step", className)} {...rest}>{current} of {total}</span>;
 });
-export const PopoverMedia = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function PopoverMedia({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__media", className)} {...rest} />; });
+/** PopoverMedia's props: its element's own attributes. */
+export type PopoverMediaProps = Div;
+export const PopoverMedia = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverMediaProps>(function PopoverMedia({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__media", className)} {...rest} />; });
 

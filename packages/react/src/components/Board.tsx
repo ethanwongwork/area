@@ -9,11 +9,13 @@ import { Glyph } from "./Glyph.tsx";
 
 type Color = VariantProps<typeof MANIFESTS.boardColumn>["color"];
 
+/** Board's props: its element's own attributes. */
+export type BoardProps = HTMLAttributes<HTMLDivElement>;
 /**
  * Columns side by side; scrolls sideways when they outgrow the space. A `group` (pass your own `role` to change it),
  * so the `aria-label` that names the board is read: a `div` with no role drops it.
  */
-export const Board = /* @__PURE__ */ forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function Board({ className, role = "group", ...rest }, ref) {
+export const Board = /* @__PURE__ */ forwardRef<HTMLDivElement, BoardProps>(function Board({ className, role = "group", ...rest }, ref) {
   return <div ref={ref} role={role} className={cx("area-board", className)} {...rest} />;
 });
 
