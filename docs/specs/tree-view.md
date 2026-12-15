@@ -377,5 +377,15 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
   `actions` prop no longer asks for `tabIndex={-1}`. Hidden actions keep the no-width rule of 2026-12-07, so a key can
   still reach them, and focus inside shows them.
 - No change at rest. Held by `tests/behaviour/suites/tree.test.mjs` (new).
-- Open: a row's name still includes its actions' names ("Home Lock Hide"); naming the row by its label alone would
-  also drop its status and unseen words, so it is left for a decision.
+- A row with actions is named by its label alone (`aria-labelledby`), no longer "Home Lock Hide"; its trailing
+  text, unseen dot and status become its description (`aria-describedby`), so their words are still read. The actions
+  keep their own names and are reached by →. A row without actions is named by its content, as before (2026-12-15).
+
+## Row name, 2026-12-15
+
+- The open item of the interaction pass: a row with actions was named by all its content ("Home Lock Hide"). It is
+  now named by its label (`aria-labelledby` on the label's id), and described by its trailing text, unseen dot and
+  status (`aria-describedby`), so those words are still read, after the name. The actions are unchanged: each keeps
+  its own name and → reaches it.
+- Rows without actions keep their content as their name, so their markup is unchanged.
+- Held by `tests/behaviour/suites/tree.test.mjs` (the computed names in the browser) and `tree-view.test.mjs`.

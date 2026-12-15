@@ -301,6 +301,7 @@ export default {
     aria: [
       ["role=\"tree\"", "On the root; name it with aria-label."],
       ["role=\"treeitem\", aria-level, aria-posinset, aria-setsize", "On each row."],
+      ["aria-labelledby, aria-describedby", "On a row with actions: named by its label alone, its trailing text, unseen dot and status as its description; the actions keep their own names."],
       ["aria-expanded", "On branch rows."],
       ["aria-selected, aria-checked", "aria-selected in navigation mode, aria-checked in checkbox mode."],
       ["aria-multiselectable", "\"true\" on the root in checkbox mode."],

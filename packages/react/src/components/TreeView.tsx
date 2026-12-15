@@ -1,4 +1,4 @@
-import { forwardRef, memo, useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -246,7 +246,14 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
   useLayoutEffect(() => {
     actions.current?.querySelectorAll<HTMLElement>(FOCUSABLE).forEach(control => { if (control.tabIndex >= 0) control.tabIndex = -1; });
   });
+  // A row with actions is named by its label alone, not "Home Lock Hide" (its content); its trailing text, unseen dot
+  // and status are its description. The actions keep their own names and are reached by → (Interaction pass,
+  // 2026-12-15). A row without actions is named by its content, as before.
+  const id = useId();
+  const part = (name: string) => node.actions ? `${id}-${name}` : undefined;
+  const described = node.actions ? [node.trailing && part("trailing"), node.unseen && part("unseen"), node.status && part("status")].filter(Boolean).join(" ") || undefined : undefined;
   return <div role="treeitem" data-tree-id={node.id} data-disabled={node.disabled ? "" : undefined}
+    aria-labelledby={part("label")} aria-describedby={described}
     aria-level={depth} aria-posinset={position} aria-setsize={count} aria-expanded={branch ? open : undefined}
     aria-selected={selectionMode === "navigation" ? selected : undefined}
     aria-checked={selectionMode === "checkbox" ? selected : undefined}
@@ -260,10 +267,10 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
     {/* The mark is always drawn and shown by aria-checked, so it can fade both ways (MOTION.md). */}
     {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true"><Glyph name="check-inset" /></span>}
     {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
-    <span className="area-tree-view__label">{node.label}</span>
-    {node.trailing && <span className="area-tree-view__trailing">{node.trailing}</span>}
-    {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only">Unseen</span></span>}
-    {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only">{CHANGE_MARK[status].word}</span></span>; })()}
+    <span className="area-tree-view__label" id={part("label")}>{node.label}</span>
+    {node.trailing && <span className="area-tree-view__trailing" id={part("trailing")}>{node.trailing}</span>}
+    {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only" id={part("unseen")}>Unseen</span></span>}
+    {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only" id={part("status")}>{CHANGE_MARK[status].word}</span></span>; })()}
     {node.actions && <span ref={actions} className="area-tree-view__actions" onClick={event => event.stopPropagation()}>{node.actions}</span>}
   </div>;
 });
