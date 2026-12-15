@@ -108,6 +108,10 @@ export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerP
   const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
   const label = rest["aria-label"];
+  // Today is read after mount, as Calendar's, so server and client render the same markup (quality 2026-12-11, R5).
+  const [clientToday, setClientToday] = useState<string | null>(null);
+  useEffect(() => { if (!today) setClientToday(toIso(new Date())); }, [today]);
+  const todayShown = today ?? clientToday;
 
   const prepare = () => { setText(format(selected)); setTextInvalid(false); setMonth(selected?.slice(0, 7)); };
   const setOpen = (next: boolean) => {
@@ -172,7 +176,7 @@ export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerP
     <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={next => setOpen(next)}
       aria-label={typeof label === "string" ? label : "Choose a date"}
       trigger={trigger(false)}>
-      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={format(today ?? toIso(new Date()))}
+      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
         onChange={event => { setText(event.target.value); setTextInvalid(false); }} onKeyDown={handleTextKey}
         onFocus={event => { const field = event.currentTarget; requestAnimationFrame(() => field.select()); }}
         onBlur={event => { if (text !== format(selected)) commitText(event); }} />
