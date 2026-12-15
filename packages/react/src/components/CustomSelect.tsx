@@ -12,6 +12,9 @@ import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { announce } from "./announce.ts";
 import { highlightMatch } from "./highlight.tsx";
 import { TYPEAHEAD } from "./timing.ts";
+import { composing } from "./composing.ts";
+import { ListLoadingRow } from "./list-status.tsx";
+import { RequiredValue } from "./form-value.tsx";
 /** The empty collection, one reference so effects keyed on it stay still. */
 const NO_ITEMS: never[] = [];
 /** How long typed letters keep adding to one typeahead search (APG select-only combobox). */
@@ -87,7 +90,10 @@ export interface CustomSelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   readOnly?: boolean;
   /** Submits the chosen value with a form under this name. */
   name?: string;
-  /** A form cannot submit without an option chosen. */
+  /**
+   * A form cannot submit without an option chosen: the trigger takes focus, shows the error and the browser's message
+   * is said.
+   */
   required?: boolean;
   /** The list is open (controlled); `defaultOpen` opens it at first; `onOpenChange` hears it open and close. */
   open?: boolean;
@@ -105,6 +111,14 @@ export interface CustomSelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   emptyText?: ReactNode;
   /** Names the Select all row (default "Select all"). */
   selectAllLabel?: string;
+  /**
+   * The options are on their way (a search sent to a server): the open list shows a loading row (a Spinner and
+   * `loadingText`) above the options it has, after a short wait, says it politely, and is `aria-busy`. The empty words
+   * and the result count wait until it ends. The same prop as Combobox's and Tag picker's.
+   */
+  loading?: boolean;
+  /** The loading row's words. Defaults to "Loading", as Menu's. */
+  loadingText?: string;
   /** The chosen value and the event that chose it. */
   onValueChange?: (value: string, event: SyntheticEvent) => void;
   /** With `multiple`, called with every chosen value, in the list's order, and the event that changed them. */
@@ -135,7 +149,7 @@ const filterMatches = (option: CustomSelectOption, text: string) => {
 export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
   { items, value, defaultValue = null, onValueChange, placeholder = "Select…", variant, size, fullWidth, layout = "list", invalid, validationStatus,
     readOnly, name, required, open: openProp, defaultOpen, onOpenChange, onHighlightChange, multiple = false, values, defaultValues, onValuesChange,
-    filterable = false, filterLabel = "Filter", emptyText = "No results", selectAllLabel = "Select all", footer,
+    filterable = false, filterLabel = "Filter", emptyText = "No results", selectAllLabel = "Select all", footer, loading: loadingProp, loadingText = "Loading",
     selectedLabel = (count: number) => `${count} selected`,
     disabled, className, style, onKeyDown, onBlur, onClick, form, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
 ) {
@@ -157,7 +171,12 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   const chosenLabel = multiple ? chosenOptions.length > 2 ? selectedLabel(chosenOptions.length) : chosenOptions.map(option => option.label).join(", ") : selectedOption?.label;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
-  const { status } = resolveValidation({ validationStatus, invalid, ariaInvalid, fieldStatus });
+  // A submit that found nothing chosen marks the trigger invalid until something is (form contract, plan C3).
+  const [missing, setMissing] = useState(false);
+  const hasValue = multiple ? chosen.length > 0 : selected !== null && selected !== "";
+  if (missing && hasValue) setMissing(false);
+  const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
+  const loading = Boolean(loadingProp);
   const [active, setActive] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -167,8 +186,9 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   const initialValues = useRef(defaultValues ?? NO_ITEMS);
   const filterRef = useRef<HTMLInputElement | null>(null);
   const [filterText, setFilterText] = useState("");
-  // The panel: the list with its filter field above or its footer below, focus inside it while it is open (V7).
-  const panel = filterable || (footer !== undefined && footer !== null && footer !== false);
+  // The panel: the list with its filter field above or its footer below, focus inside it while it is open (V7). A list
+  // that loads is a panel too, so its loading row sits beside the listbox, which owns only options (Q5, Q14).
+  const panel = filterable || (footer !== undefined && footer !== null && footer !== false) || loadingProp !== undefined;
   // The set as it was when the list opened, listed first, so rows don't jump while they are toggled.
   const openedWith = useRef<readonly string[]>(NO_ITEMS);
 
@@ -249,6 +269,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
       if (event.defaultPrevented) return;
       if (value === undefined) setOwnValue(initial.current);
       if (values === undefined) setOwnValues(initialValues.current);
+      setMissing(false);
       close();
     });
     owner.addEventListener("reset", reset);
@@ -267,12 +288,13 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
       list.hidePopover();
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  // A narrowed list highlights its first option and says how many it found (components audit D1).
+  // A narrowed list highlights its first option and says how many it found (components audit D1); while the options
+  // load the count waits, and is said once they arrive (Q5).
   useEffect(() => {
     if (!open || !filterable) return;
     setActive(rows.findIndex(option => !option.disabled));
-    if (filterText.trim()) announce(rows.length ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : typeof emptyText === "string" ? emptyText : "");
-  }, [filterText]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (filterText.trim() && !loading) announce(rows.length ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : typeof emptyText === "string" ? emptyText : "");
+  }, [filterText, loading]); // eslint-disable-line react-hooks/exhaustive-deps
   // Menu's engine (audit S16): the list starts at the trigger's start, 4 below it, flips and shifts.
   // A grid starts at its Field and takes its width, so a horizontal Field's label column gives the cells room.
   const grid = layout === "grid";
@@ -444,6 +466,8 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   };
   // The filter field's keys: the arrows move through the options and Enter chooses; Space and the rest type.
   const filterKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    // Enter and Escape while an input method composes belong to the composition, not the list (Q1, Q2).
+    if (composing(event)) return;
     switch (event.key) {
       case "ArrowDown": event.preventDefault(); setActive(current => move(current < 0 ? -1 : current, 1)); break;
       case "ArrowUp":
@@ -475,9 +499,12 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
     {name ? multiple
       ? chosen.map(entry => <input key={entry} type="hidden" name={name} form={form} disabled={disabled} value={entry} />)
       : <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null}
+    {/* A button can't be required, so a hidden required value is (plan C3). */}
+    <RequiredValue required={required} value={multiple ? chosen.join(" ") : selected ?? ""} form={form} disabled={disabled || readOnly}
+      control={() => triggerRef.current} onInvalid={() => setMissing(true)} />
     {panel
       ? <div ref={listRef} popover="manual" className="area-menu area-custom-select__listbox area-custom-select__panel" onBlur={leave}
-          onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); close(); } }}>
+          onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented && !composing(event)) { event.preventDefault(); close(); } }}>
           {filterable ? <div className="area-menu__header area-custom-select__header">
             <Input ref={filterRef} size="sm" variant="soft" fullWidth icon={<Glyph name="search" />} className="area-custom-select__filter"
               role="combobox" aria-label={filterLabel} placeholder={filterLabel} aria-expanded={open} aria-controls={listId}
@@ -490,9 +517,10 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
               <span className="area-menu__check" aria-hidden="true"><Glyph name={someOn ? "subtract" : "check"} /></span>
             </button> : null}
           </div> : null}
-          {/* A listbox holds only options, so the empty words sit beside it (audit B-31). */}
-          {rows.length === 0 ? <div className="area-menu__list"><div className="area-menu__empty"><span className="area-menu__text">{emptyText}</span></div></div> : null}
-          <ScrollArea id={listId} role="listbox" aria-multiselectable={multiple || undefined} aria-label={typeof label === "string" ? label : undefined}
+          {/* A listbox holds only options, so the loading row and the empty words sit beside it (audit B-31, Q14). */}
+          {loading ? <div className="area-menu__list"><ListLoadingRow>{loadingText}</ListLoadingRow></div> : null}
+          {rows.length === 0 && !loading ? <div className="area-menu__list"><div className="area-menu__empty"><span className="area-menu__text">{emptyText}</span></div></div> : null}
+          <ScrollArea id={listId} role="listbox" aria-multiselectable={multiple || undefined} aria-busy={loading || undefined} aria-label={typeof label === "string" ? label : undefined}
             aria-labelledby={typeof label === "string" ? undefined : labelledBy} hidden={rows.length === 0 || undefined}
             className="area-menu__list" viewportProps={{ tabIndex: undefined }}>
             {optionList}

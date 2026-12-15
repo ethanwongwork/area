@@ -44,6 +44,18 @@ export const GalleryTagPickerDisabled = () => (
 export const GalleryTagPickerInvalid = () => (
   <div style={frame}><TagPicker fullWidth invalid aria-label="Label" placeholder="Placeholder" items={tags} /></div>
 );
+/* Tags on their way (Q5, interaction pass 2026-12-15): opened, the list shows its loading row under the hint until the
+   tags arrive, a moment later, as from a server. */
+export const GalleryTagPickerLoading = () => {
+  const [items, setItems] = useState<TagOption[]>([]);
+  const [loading, setLoading] = useState(false);
+  const load = (open: boolean) => {
+    if (!open || items.length || loading) return;
+    setLoading(true);
+    setTimeout(() => { setItems(tags); setLoading(false); }, 1500);
+  };
+  return <div style={frame}><TagPicker fullWidth aria-label="Label" placeholder="Placeholder" items={items} loading={loading} onOpenChange={load} /></div>;
+};
 /* Success and warning, as Input's (components audit 2026-11-07, O1). */
 export const GalleryTagPickerSuccess = () => (
   <div style={frame}><TagPicker fullWidth validationStatus="success" aria-label="Label" placeholder="Placeholder" items={tags} /></div>

@@ -7,6 +7,7 @@ import { Popover } from "./Popover.tsx";
 import { assignRef, useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
+import { RequiredValue, useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.datePicker>;
 
@@ -40,6 +41,8 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   readOnly?: boolean;
   /** Submits the date ("YYYY-MM-DD") under this name. */
   name?: string;
+  /** A form cannot submit without a date: the field takes focus, shows the error and the browser's message is said. */
+  required?: boolean;
   /** Earliest and latest choosable dates, "YYYY-MM-DD". */
   min?: string;
   /** The latest date that can be chosen (YYYY-MM-DD). */
@@ -81,7 +84,7 @@ const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", y
  */
 export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
   { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
     onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
 ) {
   const generated = useId();
@@ -91,7 +94,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
-  const { status } = resolveValidation({ validationStatus, invalid, ariaInvalid, fieldStatus });
+  // A submit that found no date marks the field invalid until one is chosen (form contract, plan C3).
+  const [missing, setMissing] = useState(false);
+  if (missing && selected) setMissing(false);
+  const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
   const [text, setText] = useState("");
   const [month, setMonth] = useState<string | undefined>(undefined);
   const [textInvalid, setTextInvalid] = useState(false);
@@ -138,13 +144,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   };
 
   // A form reset returns an uncontrolled picker to its first date.
-  useEffect(() => {
-    const owner = rootRef.current?.closest("form");
-    if (!owner) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented && value === undefined) setOwn(initial.current); });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
 
   const shown = format(selected);
   const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={node => assignRef(ref, node)} id={triggerId} type="button" form={form}
@@ -154,7 +154,12 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
     {icon ? <span className="area-date-picker__icon" aria-hidden="true">{icon}</span> : null}
     <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
-  const hidden = name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null;
+  const hidden = <>
+    {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null}
+    {/* A button can't be required, so a hidden required value is (plan C3). */}
+    <RequiredValue required={required} value={selected ?? ""} form={form} disabled={disabled || readOnly} control={() => document.getElementById(triggerId)}
+      onInvalid={() => setMissing(true)} />
+  </>;
   if (readOnly) return <div ref={rootRef} className={datePickerVariants({ variant, size, fullWidth }, className)} style={style}>
     {trigger(true)}
     {hidden}

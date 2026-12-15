@@ -2244,6 +2244,25 @@ test('every Enter handler on a text entry checks composing() (plan C4)', () => {
   }
 });
 
+// Q2 (interaction audit 2026-12-11; interaction pass 2026-12-15): an Escape that dismisses an input method's candidates
+// is the composition's. Each family whose text entry takes Escape (to cancel, clear, step back, fold or close) returns on
+// composing() before its Escape does anything.
+test('every Escape handler on a text entry checks composing() first (Q2)', () => {
+  const sources = Object.fromEntries(componentSources().map(({ name, source }) => [name, source]));
+  const guarded = {
+    'EditableText.tsx': /if \(composing\(event\)\) return;\s*if \(event\.key === "Enter"\)[^\n]*\n\s*else if \(event\.key === "Escape"\)/,
+    'Composer.tsx': /event\.key === "Escape" && expanded && !composing\(event\)/,
+    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length\)\) \{ if \(composing\(event\)\) return;/,
+    'CustomSelect.tsx': /const filterKeyDown = [^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(composing\(event\)\) return;/,
+    'Combobox.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
+    'TagPicker.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
+    'SearchField.tsx': /if \(event\.defaultPrevented \|\| composing\(event\) \|\| readOnly\) return;/,
+  };
+  for (const [name, pattern] of Object.entries(guarded)) assert.match(sources[name], pattern, `${name} returns on composing() before Escape`);
+  // Custom select's panel closes on an Escape that bubbles from its filter: that one is guarded too.
+  assert.match(sources['CustomSelect.tsx'], /event\.key === "Escape" && !event\.defaultPrevented && !composing\(event\)/);
+});
+
 test('no :has() on the root, and no class-substring test inside :has() (performance round two, 2026-11-25)', () => {
   // A root `:has()` makes every DOM insertion restyle the root, and with it every element through the root's ~3,500
   // custom properties (a modal's scroll lock is a mark modal.ts sets: `html[data-area-modal]`). A `[class*=…]` inside

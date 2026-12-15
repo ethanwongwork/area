@@ -780,6 +780,7 @@ function gallerySpecimenTable() {
       { id: "state-invalid", title: "State / invalid", demo: "GalleryTagPickerInvalid" },
       { id: "state-success", title: "State / success", demo: "GalleryTagPickerSuccess" },
       { id: "state-warning", title: "State / warning", demo: "GalleryTagPickerWarning" },
+      { id: "state-loading", title: "State / loading", demo: "GalleryTagPickerLoading" },
     ],
     "custom-select": [
       { id: "default", title: "Default", demo: "GalleryCustomSelect" },
@@ -799,6 +800,7 @@ function gallerySpecimenTable() {
       { id: "state-success", title: "State / success", demo: "GalleryCustomSelectSuccess" },
       { id: "state-warning", title: "State / warning", demo: "GalleryCustomSelectWarning" },
       { id: "state-read-only", title: "State / read-only", demo: "GalleryCustomSelectReadOnly" },
+      { id: "state-loading", title: "State / loading", demo: "GalleryCustomSelectLoading" },
       { id: "behavior-filter", title: "Behavior / several, filter", demo: "GalleryCustomSelectFilter" },
       { id: "behavior-save", title: "Behavior / several, Save", demo: "GalleryCustomSelectSave" },
     ],
@@ -814,6 +816,7 @@ function gallerySpecimenTable() {
       { id: "size-lg", title: "Size / lg", demo: "GalleryComboboxLg" },
       { id: "state-disabled", title: "State / disabled", demo: "GalleryComboboxDisabled" },
       { id: "state-invalid", title: "State / invalid", demo: "GalleryComboboxInvalid" },
+      { id: "state-loading", title: "State / loading", demo: "GalleryComboboxLoading" },
     ],
     "box-field": [
       { id: "padding", title: "Padding / linked", demo: "GalleryBoxFieldPadding" },

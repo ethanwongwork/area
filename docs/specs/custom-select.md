@@ -488,3 +488,15 @@ Save and Cancel in a footer, `message` and `loading`), `docs/research/components
 ## State paint (plan B7.1, B7.3), 2026-11-14
 
 - Held and open read one field-shell rule (input.css, "Press and open"): `--_bg-pressed` is the rest fill on outline and soft and `bg-component-pressed` on ghost (open was `bg-component-active`, held had no plate); open keeps the hover edge, never the focus edge.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q5.** `loading` / `loadingText` ("Loading"): a select that loads is a panel, so the loading row (Menu's, after
+  `LOADING.short`, said once politely) sits beside the `aria-busy` listbox; the empty words and the filter's result count
+  wait until loading ends. A select that never takes `loading` keeps its listbox as the popover.
+- **Q1, Q2.** The filter field returns on `composing()` before Enter or Escape, and the panel's own Escape does too.
+- **C3.** `required` is a hidden required value (`form-value.tsx`): an empty submit is stopped, the trigger takes focus
+  and is `aria-invalid` until an option is chosen; the browser's message is said.
+- Tests: `interaction-pass.test.mjs`, `cohesion.test.mjs` (Escape guards); behaviour `pickers`, `forms`.

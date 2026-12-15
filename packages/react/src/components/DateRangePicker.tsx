@@ -8,6 +8,7 @@ import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
 import { assignRef, useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
+import { RequiredValue, useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.datePicker>;
 
@@ -47,6 +48,8 @@ export interface DateRangePickerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   readOnly?: boolean;
   /** Submits the range as `<name>-start` and `<name>-end` ("YYYY-MM-DD"). */
   name?: string;
+  /** A form cannot submit without a range: the field takes focus, shows the error and the browser's message is said. */
+  required?: boolean;
   /** Earliest and latest choosable dates, "YYYY-MM-DD". */
   min?: string;
   /** The latest choosable date, "YYYY-MM-DD". */
@@ -89,7 +92,7 @@ const same = (a: CalendarRange | null | undefined, b: CalendarRange | null | und
  */
 export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProps>(function DateRangePicker(
   { value, defaultValue = null, onValueChange, presets, placeholder = "Pick dates", icon, variant, size, fullWidth, invalid, validationStatus,
-    readOnly, name, min, max, isDateUnavailable, today, locale, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
+    readOnly, name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
     open: openProp, defaultOpen, onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid,
     "data-validation-status": fieldStatus, ...rest }, ref,
 ) {
@@ -100,10 +103,16 @@ export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProp
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
-  const { status } = resolveValidation({ validationStatus, invalid, ariaInvalid, fieldStatus });
+  // A submit that found no range marks the field invalid until one is chosen (form contract, plan C3).
+  const [missing, setMissing] = useState(false);
+  if (missing && selected) setMissing(false);
+  const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
   const [month, setMonth] = useState<string | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const label = rest["aria-label"];
+  // A form reset returns an uncontrolled picker to its first range (plan C3).
+  const initial = useRef(defaultValue);
+  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
 
   const format = (range: CalendarRange | null) => {
     const start = fromIso(range?.start), end = fromIso(range?.end);
@@ -133,10 +142,15 @@ export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProp
     {icon ? <span className="area-date-picker__icon" aria-hidden="true">{icon}</span> : null}
     <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
-  const hidden = name ? <>
+  const hidden = <>
+    {name ? <>
     <input type="hidden" name={`${name}-start`} form={form} disabled={disabled} value={selected?.start ?? ""} />
     <input type="hidden" name={`${name}-end`} form={form} disabled={disabled} value={selected?.end ?? ""} />
-  </> : null;
+  </> : null}
+    {/* A button can't be required, so a hidden required value is (plan C3). */}
+    <RequiredValue required={required} value={selected ? `${selected.start}/${selected.end}` : ""} form={form} disabled={disabled || readOnly}
+      control={() => document.getElementById(triggerId)} onInvalid={() => setMissing(true)} />
+  </>;
   const rootClass = datePickerVariants({ variant, size, fullWidth }, cx("area-date-range-picker", className));
   if (readOnly) return <div ref={rootRef} className={rootClass} style={style}>{trigger(true)}{hidden}</div>;
   return <div ref={rootRef} className={rootClass} style={style} data-open={open ? "" : undefined}>

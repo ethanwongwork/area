@@ -218,3 +218,10 @@ Resolved 2026-10-10 (owner: "proceed with your suggestions"); kept for the recor
 - The clear action draws `dismiss`, the one clear glyph; `dismiss-circle` stays a status mark (plan B3.3). Visible: a plain × in place of the filled disc. Owner to glance.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** A form Reset puts back `defaultValue` (and the clear action and shortcut hint with it).
+- Test: behaviour `forms`.

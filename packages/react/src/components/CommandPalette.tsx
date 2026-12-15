@@ -235,7 +235,8 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     else if (event.key === "End" && event.ctrlKey) { event.preventDefault(); setActive(next(rows.length, -1)); }
     else if (event.key === "Enter") { if (composing(event)) return; event.preventDefault(); run(rows[current]); }
     else if (event.key === "Backspace" && !query && trail.length && !event.repeat) { event.preventDefault(); back(); }
-    else if (event.key === "Escape" && (!inline || trail.length)) { event.preventDefault(); escape(); }
+    // An Escape that dismisses an input method's candidates neither clears the query nor steps back (Q2).
+    else if (event.key === "Escape" && (!inline || trail.length)) { if (composing(event)) return; event.preventDefault(); escape(); }
   };
 
   let index = -1;

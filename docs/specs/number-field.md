@@ -238,3 +238,10 @@ Steppers press at `bg-component-pressed`, one step past selected (Notion presses
 - The one field shell replaces the family's copy. Steppers: a gap of max(0, 24 − step) between the two plates so their centres sit 24 apart and each owns a 24 target (owner, 2026-11-13): visible at small sizes, 2 at the default md, 6 Compact md, 8 Compact sm, 0 from a 32 field; split steppers take 24 across over the value. The unit is a cap slot and a lettered scrub a text box (both sat 0.62 / 0.12 high at type 13).
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q18.** PageUp / PageDown step by ten steps (APG spinbutton's larger step), as Shift with an arrow.
+- Test: behaviour `pickers`.

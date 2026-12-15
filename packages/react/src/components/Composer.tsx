@@ -5,6 +5,10 @@ import { composerGroupVariants, composerVariants, cx, type VariantProps, MANIFES
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { composing } from "./composing.ts";
+import { announce } from "./announce.ts";
+
+/** Dropped and pasted files are said, since the drop zone's paint is the only other sign (Q20; React Aria's "Dropped N items"). */
+const announceFiles = (count: number) => announce(`${count} ${count === 1 ? "file" : "files"} added`);
 
 export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "onSubmit" | "defaultValue"> {
   /** `inline` (default): the actions on the field's row. `stacked`: the field above a row of actions. */
@@ -118,7 +122,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
       if (!hasFiles(event)) return;
       event.preventDefault(); setDragging(0);
       const files = Array.from(event.dataTransfer.files);
-      if (files.length) onFiles(files, event);
+      if (files.length) { onFiles(files, event); announceFiles(files.length); }
     },
   } : {};
   // Pasted files go to onFiles; pasted text stays the textarea's.
@@ -129,6 +133,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
     if (!files.length) return;
     event.preventDefault();
     onFiles(files, event);
+    announceFiles(files.length);
   };
   const [ownValue, setOwnValue] = useState(defaultValue);
   const text = value === undefined ? ownValue : value;
@@ -185,8 +190,8 @@ export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function 
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onInputKeyDown?.(event);
     if (event.defaultPrevented) return;
-    // Escape closes an expanded field (the draft stays).
-    if (event.key === "Escape" && expanded) { event.preventDefault(); setExpanded(false, event); return; }
+    // Escape closes an expanded field (the draft stays); an Escape that dismisses an input method's candidates doesn't (Q2).
+    if (event.key === "Escape" && expanded && !composing(event)) { event.preventDefault(); setExpanded(false, event); return; }
     // Safari can deliver the Enter that commits an IME candidate after compositionend, with
     // isComposing false but keyCode 229 (audit G-15).
     if (event.key !== "Enter" || composing(event) || event.shiftKey) return;

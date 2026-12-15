@@ -7,6 +7,8 @@ import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
+import { assignRef } from "./overlay.ts";
+import { RequiredValue, useFormReset } from "./form-value.tsx";
 
 type ToggleGroupVariants = VariantProps<typeof MANIFESTS.toggleGroup>;
 
@@ -35,6 +37,12 @@ export interface ToggleGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   fullWidth?: boolean;
   /** Disables every toggle. */
   disabled?: boolean;
+  /** Submits each pressed toggle's value under this name, as a set of checkboxes would (form contract, plan C3). */
+  name?: string;
+  /** The id of a form elsewhere on the page that the values submit with. */
+  form?: string;
+  /** A form cannot submit with no toggle pressed: the first toggle takes focus and the browser's message is said. */
+  required?: boolean;
 }
 
 const itemsIn = (root: HTMLElement) =>
@@ -42,7 +50,7 @@ const itemsIn = (root: HTMLElement) =>
 
 export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
   { value: valueProp, defaultValue, onValueChange, selectionMode = "multiple", variant, size: sizeProp, fullWidth, disabled = false,
-    className, onKeyDown, onFocusCapture, onBlurCapture, ...rest },
+    name, form, required, className, onKeyDown, onFocusCapture, onBlurCapture, ...rest },
   ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.
@@ -58,6 +66,17 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
   const latest = useRef(value);
   latest.current = value;
   const lastFocused = useRef<HTMLElement | null>(null);
+  // A form reset puts back the toggles pressed at first (plan C3).
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRoot = (node: HTMLDivElement | null) => { rootRef.current = node; assignRef(ref, node); };
+  const initial = useRef(defaultValue ?? []);
+  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } });
+  // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.
+  const formParts = <>
+    {name ? value.map(item => <input key={item} type="hidden" name={name} form={form} disabled={disabled} value={item} />) : null}
+    <RequiredValue required={required} value={value.join(" ")} form={form} disabled={disabled}
+      control={() => rootRef.current?.querySelector<HTMLElement>("button:not(:disabled)")} />
+  </>;
   const [rootTabIndex, setRootTabIndex] = useState(0);
 
   const context: ToggleGroupContextValue = {
@@ -79,7 +98,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
 
   // Inside a Toolbar the toolbar owns focus: the toggles are its roving items and the group adds no Tab stop.
   if (inToolbar) {
-    return <ToggleGroupContext.Provider value={context}><div ref={ref} role="group" className={classes} onKeyDown={onKeyDown} {...rest} /></ToggleGroupContext.Provider>;
+    return <ToggleGroupContext.Provider value={context}><div ref={setRoot} role="group" className={classes} onKeyDown={onKeyDown} {...rest} />{formParts}</ToggleGroupContext.Provider>;
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -103,7 +122,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
 
   return (
     <ToggleGroupContext.Provider value={context}>
-      <div ref={ref} role="group" {...rest} className={classes} tabIndex={disabled ? -1 : rootTabIndex}
+      <div ref={setRoot} role="group" {...rest} className={classes} tabIndex={disabled ? -1 : rootTabIndex}
         onFocusCapture={event => {
           onFocusCapture?.(event);
           if (event.defaultPrevented) return;
@@ -124,6 +143,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setRootTabIndex(0);
         }}
         onKeyDown={handleKeyDown} />
+      {formParts}
     </ToggleGroupContext.Provider>
   );
 });

@@ -177,6 +177,7 @@ export default {
     keyboard: [
       ["Up or Down", "Steps the value by step, within min and max."],
       ["Shift+Up or Shift+Down", "Steps by ten steps."],
+      ["PageUp or PageDown", "Steps by ten steps, as Shift with an arrow."],
       ["Alt+Up or Alt+Down", "Steps by a tenth of a step."],
       ["Home or End", "Sets min or max, when the field has one."],
       ["Enter", "Commits typed text or arithmetic, such as 24*2; with nothing typed, it submits the form."],
@@ -321,6 +322,7 @@ export default {
       ["Do", "Set readOnly to show a value chosen elsewhere: it stays readable and focusable, and the list never opens."],
       ["Do", "Set filterable on a long list: a filter field tops the list and, with multiple, the chosen options come first under a Select all row."],
       ["Do", "When a set should wait to be kept, hold it as a draft in values and put Save and Cancel in the footer; drop the draft when the list closes."],
+      ["Do", "Set loading while options are on their way from a server: the open list shows its loading row, and the result count waits until they arrive."],
       ["Don't", "Use the grid for long ramps of numbers or plain words; the list reads them faster and its icons carry the order."],
       ["Don't", "Use it for plain-text options in a form; Select is native and lighter."],
       ["Don't", "Use it for a long list people would rather search; use Combobox."],
@@ -339,7 +341,7 @@ export default {
       grid: "In layout grid, a run of options (the list's, or a group's) in equal columns.",
       preview: "In layout grid, the option's picture in a 4:3 frame with Folder's thin edge; the selected edge frames the chosen one, the same edge as a chosen swatch or tile.",
       caption: "In layout grid, the option's label under its picture, on one line, muted until chosen.",
-      panel: "With filterable or a footer, the popup: Menu's surface holding the header, the listbox and the footer, so only the options scroll.",
+      panel: "With filterable, a footer or loading, the popup: Menu's surface holding the header, the loading row, the listbox and the footer, so only the options scroll.",
       header: "The region over the options, ruled off: the filter field and Select all.",
       filter: "A soft sm Input that narrows the options as you type; focus moves here while the list is open.",
       "select-all": "With multiple, a row that chooses every option shown, or none; its mark is a check when all are chosen and a dash when some are.",
@@ -364,7 +366,7 @@ export default {
       ["Enter or Space", "Chooses the highlighted option and closes; with multiple, toggles it and the list stays open."],
       ["Tab", "Chooses the highlighted option and moves on; with multiple, closes without choosing."],
       ["Alt+Up", "Chooses the highlighted option and closes; with multiple, just closes."],
-      ["Escape", "Closes without choosing, from the trigger, the filter or anything in the panel."],
+      ["Escape", "Closes without choosing, from the trigger, the filter or anything in the panel. In the filter, Enter and Escape that belong to an input method's composition are the composition's."],
       ["Tab", "With filterable, moves from the filter to Select all and the footer; with a footer alone, from the trigger into the footer."],
       ["A or Z", "Any letter: typing jumps to the next label that starts with the letters; a repeated letter cycles. When closed, it opens there."],
     ],
@@ -376,7 +378,8 @@ export default {
       ["aria-multiselectable", "On the listbox, with multiple."],
       ["role=\"combobox\", aria-activedescendant", "With filterable, on the filter field too: it controls the listbox and points at the highlighted option."],
       ["role=\"checkbox\", aria-checked", "On Select all: true, false or mixed."],
-      ["aria-invalid, aria-required", "On the trigger, from invalid and required."],
+      ["aria-invalid, aria-required", "On the trigger, from invalid and required; aria-invalid also after a submit that required stopped, until an option is chosen."],
+      ["aria-busy", "On the listbox while loading; the loading row's words are said politely once it shows."],
     ],
   },
 
@@ -396,13 +399,15 @@ export default {
       ["Do", "Group options with group, and add an icon or description where it helps people pick."],
       ["Do", "Set name to submit the option's value; typed text is submitted only with allowsCustomValue."],
       ["Do", "Control the list with open and onOpenChange when the page opens it (a shortcut, a first-run hint); defaultOpen opens it once."],
+      ["Do", "Set loading while suggestions are on their way from a server: the field's Spinner and the list's loading row show, and \"No results\" waits until they arrive."],
       ["Don't", "Use it for a short fixed list; Select and Custom select need no typing."],
       ["Don't", "Put actions in the list; Command palette searches actions and places."],
     ],
     // Spec: Decisions; source: Combobox.tsx.
     parts: {
       root: "The wrapper around an Input whose chevron action shows every option; data-open while the list shows. className and style land here.",
-      listbox: "Menu's surface in the top layer, below the field and at least as wide; it flips and scrolls when the room runs out.",
+      listbox: "Menu's surface in the top layer, below the field and at least as wide; it flips and scrolls when the room runs out. The loading row and the empty words sit in it, beside the options.",
+      options: "The listbox itself, inside the surface: it owns only the options and groups and adds no box (display: contents).",
       option: "Menu's row: an optional icon, the label and a trailing check on the chosen option, which also takes the active plate, firmer than the highlight.",
       description: "Muted text at the row's end: a shortcut, a count or a detail.",
       group: "Options that share a group, under a muted label.",
@@ -419,10 +424,11 @@ export default {
       ["Alt+Up", "Picks the highlighted option and closes, or just closes when none is highlighted."],
       ["Enter", "While open, picks the highlighted option or the Create row; with nothing highlighted, settles the typed text."],
       ["Tab", "Picks the highlighted option and moves on."],
-      ["Escape", "Closes the list; on a closed field, clears the text and the value."],
+      ["Escape", "Closes the list; on a closed field, clears the text and the value. While an input method composes, its keys are the composition's."],
     ],
     aria: [
       ["role=\"combobox\", aria-autocomplete", "On the input, with aria-autocomplete=list."],
+      ["aria-busy", "On the listbox while loading; the loading row's words are said politely once it shows."],
       ["aria-expanded, aria-controls", "On the input and the chevron: whether the list is open, and its id."],
       ["aria-activedescendant", "On the input: the highlighted option while open."],
       ["aria-selected, aria-disabled", "On each option: the chosen one, and disabled ones."],
@@ -444,6 +450,8 @@ export default {
       ["Do", "Name it with aria-label or a Field label; a string aria-label names the list too."],
       ["Do", "Set name to submit one hidden value per chosen tag."],
       ["Do", "Control the list with open and onOpenChange, or open it once with defaultOpen, as Combobox's."],
+      ["Do", "Set loading while tags are on their way from a server: the list shows its loading row under the hint, and the empty words wait."],
+      ["Do", "Set required when at least one tag is needed: an empty submit is stopped, the field takes focus and shows the error."],
       ["Don't", "Use it for one value; use Combobox or Custom select."],
       ["Don't", "Use it for filters people should see all at once; use Chips."],
     ],
@@ -452,8 +460,9 @@ export default {
       root: "The wrapper: owns the variant and size, and data-open while the list shows.",
       field: "Input's edge, fill, corner and focus ring around the tags and the text; it grows by a row as tags wrap. A press on it focuses the text.",
       input: "The text with role combobox; its placeholder shows only while no tag is chosen.",
-      listbox: "Menu's surface below the field, multi-selectable; it follows the field as it grows. When nothing matches and nothing can be created it shows Menu's empty line, \"No tags\" (emptyText).",
-      hint: "The list's heading, \"Select a tag or create one\" or \"Select tags\"; hint={null} hides it.",
+      listbox: "Menu's surface below the field; it follows the field as it grows. Beside the options it holds the hint, the loading row and, when nothing matches, Menu's empty line, \"No tags\" (emptyText).",
+      options: "The multi-selectable listbox inside the surface: it owns only the options and adds no box (display: contents).",
+      hint: "The list's heading, \"Select a tag or create one\" or \"Select tags\", beside the listbox; it describes the field. hint={null} hides it.",
       option: "Menu's row with the Tag, and a trailing check while it is chosen.",
       create: "The Create row with the tag it would make, when the text matches nothing and onCreate is set.",
     },
@@ -471,7 +480,7 @@ export default {
       ["Down or Up", "Opens the list, or moves the highlight; it wraps and skips disabled rows."],
       ["Enter", "Adds or removes the highlighted tag, or creates one, and keeps the list open; a search is cleared."],
       ["Backspace", "In an empty field, removes the last tag."],
-      ["Left or Right", "From the start of the field, Left focuses the last tag; Left and Right move between tags, and Right past the last returns to the field."],
+      ["Left or Right", "From the start of the field, Left focuses the last tag; Left and Right move between tags, and Right past the last returns to the field. Right to left, the two swap."],
       ["Backspace or Delete", "On a focused tag, removes it; focus goes to its neighbour."],
       ["Escape", "Closes the list and clears the text."],
     ],
@@ -479,7 +488,10 @@ export default {
       ["role=\"combobox\", aria-autocomplete", "On the input, with aria-autocomplete=list, aria-expanded, aria-controls and aria-activedescendant."],
       ["aria-multiselectable", "Always on the listbox; each option carries aria-selected."],
       ["aria-label", "On each tag's remove button: \"Remove\" and the tag's name."],
-      ["aria-invalid", "On the field and the input, from invalid."],
+      ["aria-invalid", "On the field and the input, from invalid, or after a submit stopped by required."],
+      ["aria-required", "On the input, from required; a hidden required value holds the tags for the browser's check."],
+      ["aria-describedby", "On the input: your description, then the hint."],
+      ["aria-busy", "On the listbox while loading; the loading row's words are said politely once it shows."],
       ["aria-live", "Not on the component: each tag added or removed is said through the page's shared announcer."],
     ],
   },
@@ -493,6 +505,7 @@ export default {
     ],
     // Spec: Variants, Decisions; source: DatePicker.tsx prop JSDoc.
     practices: [
+      ["Do", "Set required when a date is needed: an empty submit is stopped, the field takes focus and shows the error; Reset puts back defaultValue."],
       ["Do", "Name it with aria-label or a Field label; the panel and month take the same name."],
       ["Do", "Use ghost for a date shown as a property value, plain until hovered."],
       ["Do", "Set min, max or isDateUnavailable: those dates can't be picked or typed."],
@@ -545,6 +558,7 @@ export default {
     ],
     // Spec: Variants, Decisions; source: DateRangePicker.tsx prop JSDoc.
     practices: [
+      ["Do", "Set required when a range is needed: an empty submit is stopped, the field takes focus and shows the error; Reset puts back defaultValue."],
       ["Do", "Add presets, such as Today, Last 7 days and Last 30 days, when people usually pick a common span."],
       ["Do", "Show two months (visibleMonths={2}) when ranges often cross a month's end."],
       ["Do", "Name it with aria-label or a Field label; the panel takes the same name."],
@@ -583,6 +597,7 @@ export default {
     ],
     // Spec: Variants, Decisions; source: TimeField.tsx JSDoc.
     practices: [
+      ["Do", "Set required when a time is needed: a submit without a whole time is stopped, the first segment takes focus and the field shows the error."],
       ["Do", "Name it with a Field label or aria-label; each segment adds its own name, such as Hour."],
       ["Do", "Leave hourCycle to the locale unless the product fixes 12 or 24 hours."],
       ["Do", "Set step, such as 15, when times usually fall on an interval; the list opens on the chosen time."],
@@ -664,6 +679,7 @@ export default {
     ],
     // Spec: Variants, Behavior; source: OTPField.tsx JSDoc; pages.mjs example notes.
     practices: [
+      ["Do", "Let people type with an input method: while it composes, the field keeps their text, and full-width digits and letters become the code when it ends."],
       ["Do", "Set length to the code's length, and groups, such as [3, 3], when the code is read out in parts."],
       ["Do", "Use onComplete to check the code, and show the result in the Field's description or error."],
       ["Do", "Name it with a Field label or aria-label: the code is one control with one name."],
@@ -768,7 +784,7 @@ export default {
     keyboard: [
       ["Enter or Space or F2", "On the text, opens the field with the whole value selected."],
       ["Enter", "In the field, commits and returns focus to the text."],
-      ["Escape", "In the field, cancels and returns focus to the text."],
+      ["Escape", "In the field, cancels and returns focus to the text. While an input method composes, Enter and Escape are the composition's."],
       ["Tab", "Reaches the text; with activation=\"focus\", that opens the field. Leaving the field commits."],
     ],
     aria: [

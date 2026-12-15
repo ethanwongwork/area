@@ -151,7 +151,8 @@ behaviour("list", ({ it, gap }) => {
     await page.step("type bl", async () => {
       await page.type("bl"); await page.settle();
       assert.equal(await page.eval(() => document.querySelector("#cb").getAttribute("aria-expanded")), "true");
-      assert.deepEqual(await page.eval(() => [...document.querySelectorAll("[role=listbox]:popover-open [role=option]")].map(o => o.textContent.trim())), ["Black", "Blue"]);
+      // The open popup holds the listbox (Q14, interaction pass 2026-12-15): its options are the filtered ones.
+      assert.deepEqual(await page.eval(() => [...document.querySelectorAll(":popover-open > * > * > [role=listbox] [role=option]")].map(o => o.textContent.trim())), ["Black", "Blue"]);
     });
     await page.step("ArrowDown", async () => { await page.press("ArrowDown"); assert.deepEqual(await descendant(page, "#cb"), { focused: true, option: "Blue" }); });
     await page.step("Enter commits Blue", async () => {

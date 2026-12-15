@@ -120,6 +120,9 @@
   /* A row that opens a step ends in a chevron pointing into it (Menu's submenu chevron, at the row's end). */
   .area-command-palette__more { display: inline-flex; flex-shrink: 0; margin-inline-start: auto; inline-size: var(--area-icon-md); block-size: var(--area-icon-md); color: var(--area-fg-muted); }
   .area-command-palette__more > svg { inline-size: 100%; block-size: 100%; }
+  /* The step chevron and Back point along the reading direction: the glyphs are rotated in their SVG, so right-to-left
+     mirrors the drawing (Q11), as Calendar's previous and next. */
+  .area-command-palette:dir(rtl) :is(.area-command-palette__more, .area-command-palette__back) > svg { scale: -1 1; }
 
   /* A step (V4; Cursor's quick input title bar with Back): Back takes the search icon's place, its arrow on the icon
      column and its plate reaching 4 past it, and the step's trail sits before the typed text in the field's own type,

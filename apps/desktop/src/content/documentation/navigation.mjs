@@ -470,7 +470,7 @@ export default {
       ["Ctrl+P or Ctrl+K", "Moves the highlight up, as Up; where Ctrl+K is the hotkey, it closes the palette instead."],
       ["Ctrl+Home or Ctrl+End", "Highlights the first or last enabled row."],
       ["Enter", "Runs the highlighted row and closes the palette, unless the item keeps it open."],
-      ["Escape", "Clears the search, then leaves a step, then closes the palette."],
+      ["Escape", "Clears the search, then leaves a step, then closes the palette; an Escape that belongs to an input method's composition does none of these. Right to left, the step chevron and Back mirror."],
       ["Backspace", "In an empty field inside a step, goes back a step."],
     ],
     aria: [

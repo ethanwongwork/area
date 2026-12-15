@@ -6,7 +6,8 @@ import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants
 import { inputVariants } from "./Input.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
-import { scrollOptionIntoList, useOpenState } from "./overlay.ts";
+import { assignRef, scrollOptionIntoList, useOpenState } from "./overlay.ts";
+import { RequiredValue, useFormReset } from "./form-value.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 
 type InputManifest = VariantProps<typeof MANIFESTS.input>;
@@ -50,6 +51,11 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   onOpenChange?: (open: boolean) => void;
   /** Submits the value under this name. */
   name?: string;
+  /**
+   * A form cannot submit without a whole time: the first segment takes focus, the field shows the error and the
+   * browser's message is said.
+   */
+  required?: boolean;
   /** Names of the list's trigger. */
   listLabel?: string;
 }
@@ -92,15 +98,26 @@ const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "S
  */
 export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
   { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale, variant, size, disabled, readOnly,
-    invalid: invalidProp, validationStatus, name, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
+    invalid: invalidProp, validationStatus, name, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
     "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest },
   ref,
 ) {
   // A Field around it passes aria-invalid (its error) and its status; `invalid` and `validationStatus` say the same directly.
-  const { invalid, status } = resolveValidation({ validationStatus, invalid: invalidProp, ariaInvalid, fieldStatus });
+  // A submit that found no whole time marks the field invalid until one is typed (form contract, plan C3).
+  const [missing, setMissing] = useState(false);
+  const { invalid, status } = resolveValidation({ validationStatus, invalid: invalidProp || missing, ariaInvalid, fieldStatus });
   const cycle = hourCycle ?? localeCycle(locale);
   const seconds = granularity === "second";
   const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);
+  if (missing && toValue(parts, granularity === "second")) setMissing(false);
+  // A form reset puts back the first time (uncontrolled) and clears an edit in progress (plan C3).
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const initial = useRef(defaultValue);
+  useFormReset(rootRef, () => {
+    setParts(parse(value === undefined ? initial.current : value) ?? EMPTY);
+    typed.current = { kind: null, text: "" };
+    setMissing(false);
+  });
   // A controlled value replaces the parts; an incomplete edit keeps its segments until it completes or is cleared.
   const lastValue = useRef(value);
   useEffect(() => {
@@ -251,7 +268,7 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
 
   return (
     <div
-      ref={ref}
+      ref={node => { rootRef.current = node; assignRef(ref, node); }}
       {...rest}
       id={id}
       role="group"
@@ -290,6 +307,7 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
                 aria-disabled={disabled || undefined}
                 aria-readonly={readOnly || undefined}
                 aria-invalid={invalid || undefined}
+                aria-required={required || undefined}
                 inputMode={kind === "period" ? "text" : "numeric"}
                 onKeyDown={onSegmentKey(kind, index)}
                 onFocus={() => { typed.current = { kind: null, text: "" }; }}
@@ -301,6 +319,9 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
         })}
       </span>
       {name ? <input type="hidden" name={name} value={toValue(parts, seconds) ?? ""} /> : null}
+      {/* Segments can't be required, so a hidden required value is (plan C3). */}
+      <RequiredValue required={required} value={toValue(parts, seconds) ?? ""} disabled={disabled || readOnly}
+        control={() => segmentRefs.current[0]} onInvalid={() => setMissing(true)} />
       {times.length && !disabled && !readOnly ? (
         <span className="area-input__action">
           <Menu

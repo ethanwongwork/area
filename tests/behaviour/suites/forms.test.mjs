@@ -18,16 +18,20 @@ const DEFAULTS = {
   "time-field": [["time-field", "09:30"]], "box-field": [["box-field", "8 8 8 8"]], "calendar": [["calendar", "2026-11-11"]],
 };
 // Known gaps, each tied to its plan item. A family listed here is asserted the same way and expected to fail.
-const NO_SUBMIT = { "toggle-group": "C3" };                   // no name reaches the form (I6)
-const NO_RESET = { "otp-field": "C3", "search-field": "C3", "time-field": "C3", "date-range-picker": "C3", "slider-range": "C3", "box-field": "C3", "toggle-group": "C3" };
+// C3's `name`, reset and `required` gaps closed in the interaction pass of 2026-12-15; the tables stay for the next gap.
+const NO_SUBMIT = {};                                          // no name reaches the form (I6)
+const NO_RESET = {};
 const SUBMITS_DISABLED = { "time-field": "C3", "calendar": "C3" }; // found in the browser, not in I6
 // Families where an empty, required control must block the submit. Always-valued families (slider, slider range,
 // segmented, alignment picker, color field) and ones without `required` (box field, calendar) are left out.
 const REQUIRED = ["input", "textarea", "password-field", "search-field", "number-field", "otp-field", "select", "checkbox", "switch",
   "radio-group", "color-swatch-picker", "custom-select", "combobox", "tag-picker", "date-picker", "date-range-picker", "time-field", "toggle-group"];
-const NOT_REQUIRED = { "radio-group": "C3", "custom-select": "C3", "date-picker": "C3", "date-range-picker": "C3", "time-field": "C3", "toggle-group": "C3" };
+const NOT_REQUIRED = {};
 // With its value and `required`, a family must submit.
-const FILLED_BLOCKED = { "tag-picker": "C3" };
+const FILLED_BLOCKED = {};
+// Pickers whose value no native control holds carry a hidden required value (form-value.tsx): a blocked submit focuses
+// the visible control, never the hidden input, and marks it invalid where the family paints validation.
+const REQUIRED_PROXY = { "custom-select": true, "tag-picker": true, "date-picker": true, "date-range-picker": true, "time-field": true, "toggle-group": false };
 
 const scope = slug => `[data-family="${slug}"]`;
 const formData = (page, form = "#f") => page.eval(f => [...new FormData(document.querySelector(f))], form);
@@ -130,6 +134,20 @@ behaviour("forms", ({ it, gap }) => {
         assert.equal(await page.eval(id => window.__submits[id] ?? 0, `req-${slug}`), 1);
       });
     }, { query: "?mode=filled", fresh: false });
+  }
+
+  for (const [slug, paints] of Object.entries(REQUIRED_PROXY)) {
+    it(`${slug}: a blocked submit focuses the visible control${paints ? " and marks it invalid" : ""}`, async page => {
+      await page.step("press Send", async () => {
+        await page.eval(s => document.querySelector(s).scrollIntoView({ block: "center" }), `#submit-${slug}`);
+        await page.click(`#submit-${slug}`); await page.frames(2);
+        const focus = await page.eval(s => {
+          const el = document.activeElement;
+          return { inside: !!el?.closest(s), hidden: el?.classList.contains("area-required-value") ?? false, invalid: !!el?.closest(s)?.querySelector('[aria-invalid="true"]') };
+        }, scope(slug));
+        assert.deepEqual(focus, { inside: true, hidden: false, invalid: paints });
+      });
+    }, { query: "?mode=required" });
   }
 
   // I6 says Combobox has no `required`: in the browser it reaches the visible field, and leaving the field drops text

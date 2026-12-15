@@ -107,6 +107,9 @@
   .area-tag-picker__listbox:focus-visible { outline: none; }
   /* spec: Notion heads the list with "Select an option or create one", 12px muted. Menu's label. */
   .area-tag-picker__hint { flex: none; }
+  /* The listbox owns only the options (Q14): it adds no box, so its rows stack in the popup beside the hint, loading
+     and empty rows as they did when the popup was the listbox. */
+  .area-tag-picker__options { display: contents; }
   /* A tag in a row keeps its own size; the row's check marks the chosen ones. */
   .area-tag-picker__option > .area-tag { flex: none; max-inline-size: 100%; }
   /* Unchosen, the check is Menu's small mark at rest (menu.css): it fades and grows in when chosen, rather than

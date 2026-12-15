@@ -131,9 +131,10 @@ test("Combobox is a WAI list-autocomplete combobox over a Menu-styled listbox", 
   assert.match(html, /<input class="area-input__control" aria-label="Font" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="[^"]+" autoComplete="off" value="Inter"/);
   assert.match(html, /class="area-input__action-button" aria-label="Show suggestions"/);
   assert.match(html, /tabindex="-1"/i);
-  assert.match(html, new RegExp(`<div class="area-scroll-area area-scroll-area--hover area-menu area-combobox__listbox" id="${list}" role="listbox" aria-label="Font" popover="manual" tabindex="-1">`));
+  // The popup is a Menu-styled Scroll area; the listbox inside it owns only the options (Q14, interaction pass 2026-12-15).
+  assert.match(html, new RegExp(`<div class="area-scroll-area area-scroll-area--hover area-menu area-combobox__listbox" popover="manual" tabindex="-1">`));
   // Options sit in the Scroll area's scroller; the scroller is no Tab stop (focus stays on the field).
-  assert.match(html, /<div class="area-scroll-area__viewport"><div class="area-scroll-area__content">/);
+  assert.match(html, new RegExp(`<div class="area-scroll-area__viewport"><div class="area-scroll-area__content"><div id="${list}" role="listbox" class="area-combobox__options" aria-label="Font">`));
   // The chosen option shows the active plate and the check (plan B7.7): data-selected is its hook.
   assert.match(html, /role="option" aria-selected="true" class="area-menu__item area-combobox__option" data-selected=""><span class="area-menu__text">Inter<\/span>/);
   assert.doesNotMatch(html, /aria-selected="false" class="area-menu__item area-combobox__option" data-selected/);
