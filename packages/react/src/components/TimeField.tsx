@@ -1,6 +1,7 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -97,12 +98,14 @@ const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "S
  * trailing chevron (out of the Tab order, as Combobox's) or Alt+Down opens the times `step` minutes apart, the current
  * one checked and in view.
  */
-export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
-  { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale, variant, size, disabled, readOnly,
-    invalid: invalidProp, validationStatus, name, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
-    "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest },
+export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale, variant, size, disabled, readOnly,
+    invalid: invalidProp, validationStatus, name, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
+    "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TimeField, props);
   // A Field around it passes aria-invalid (its error) and its status; `invalid` and `validationStatus` say the same directly.
   // A submit that found no whole time marks the field invalid until one is typed (form contract, plan C3).
   const [missing, setMissing] = useState(false);
@@ -353,4 +356,4 @@ export const TimeField = /* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldPro
       ) : null}
     </div>
   );
-});
+}));

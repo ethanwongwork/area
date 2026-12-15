@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
 import { InputGroupContext } from "./input-group-context.ts";
@@ -71,15 +72,17 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 }
 
 /** Text-entry spinbutton with deliberate commit/cancel and bounded arithmetic entry. */
-export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
-  { value, defaultValue = null, onValueChange, onValueCommit, min, max, step = 1,
+export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let { value, defaultValue = null, onValueChange, onValueCommit, min, max, step = 1,
     size, variant, fullWidth, unit, steppers, trailing, scrub, scrubLabel = "Drag to adjust",
     mixed, locale, grouping = true, fractionDigits, validationStatus: validationStatusProp, invalid, "data-validation-status": fieldValidationStatus,
     disabled: disabledProp, readOnly, required, name, id,
     className, style, onKeyDown, onBlur, onFocus, onPointerDown, onPointerMove, onPointerUp,
     "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy, "aria-describedby": ariaDescribedBy,
-    "aria-invalid": ariaInvalid, ...rest }, ref,
-) {
+    "aria-invalid": ariaInvalid, ...rest } = useFieldControl(NumberField, props);
   variant = useSystemDefault("numberField", "variant", variant, numberFieldVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
   // Inside an InputGroup, the group's Field state reaches the control (audit B-14).
   const groupState = useContext(InputGroupContext);
@@ -269,4 +272,4 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
     {/* Read-only shows the value, not dead controls: no steppers, as read-only Switch keeps full paint (audit B-30). */}
     {showSteppers && <span className="area-number-field__steppers">{split ? stepButton("increase") : [stepButton("decrease"), stepButton("increase")]}</span>}
   </span>;
-});
+}));

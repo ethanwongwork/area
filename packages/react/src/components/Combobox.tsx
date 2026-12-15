@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -83,12 +84,14 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  * through the list without leaving the field, Enter picks, Escape closes; the list is
  * Menu's surface and rows.
  */
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
-  { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
+export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
     allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
     fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
-    ...rest }, ref,
-) {
+    ...rest } = useFieldControl(Combobox, props);
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -325,4 +328,4 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       </div>
     </ScrollArea>
   </div>;
-});
+}));

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Calendar } from "./Calendar.tsx";
@@ -82,11 +83,13 @@ const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", y
  * Calendar (pick one), and a Clear row. Picking a day sets it and closes; focus returns to the field.
  * The calendar keeps its own keyboard (arrows by day and week, Page keys by month).
  */
-export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
-  { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
-    onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
+export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
+    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(DatePicker, props);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
   const [own, setOwn] = useState<string | null>(defaultValue);
@@ -187,4 +190,4 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
     </Popover>
     {hidden}
   </div>;
-});
+}));

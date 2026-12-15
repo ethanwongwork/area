@@ -1,5 +1,6 @@
 // OTPField: a one-time code drawn as a row of character slots over one real input. Spec: docs/specs/otp-field.md.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, ClipboardEvent, CompositionEvent, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { otpFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -53,12 +54,14 @@ const PATTERN = { digits: "[0-9]*", alphanumeric: "[0-9A-Za-z]*" };
  * Backspace, arrows, undo and select-all. The slots only draw it: the character in each, the caret in the
  * slot it will fill, the selection.
  */
-export const OTPField = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
-  { length = 6, value, defaultValue = "", onValueChange, onComplete, groups, characters = "digits", mask, variant, size, invalid,
-    disabled, readOnly, className, style, onFocus, onBlur, onSelect, onKeyUp, onKeyDown, onPointerUp, onPaste, autoComplete = "one-time-code",
-    inputMode, onCompositionEnd, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest },
+export const OTPField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { length = 6, value, defaultValue = "", onValueChange, onComplete, groups, characters = "digits", mask, variant, size, invalid,
+    disabled, readOnly, className, style, onFocus, onBlur, onSelect, onKeyUp, onKeyDown, onPointerUp, onPaste, autoComplete = "one-time-code",
+    inputMode, onCompositionEnd, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(OTPField, props);
   // Full-width digits and letters (a Japanese keyboard's) fold to their ASCII forms before the filter (Q19).
   const clean = useCallback((text: string) => text.normalize("NFKC").replace(FILTER[characters], "").slice(0, length), [characters, length]);
   const [own, setOwn] = useState(() => clean(defaultValue));
@@ -229,4 +232,4 @@ export const OTPField = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldPro
       />
     </div>
   );
-});
+}));

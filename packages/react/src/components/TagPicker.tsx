@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -84,11 +85,13 @@ type Row = { kind: "option"; option: TagOption } | { kind: "create"; text: strin
  * open, Backspace in an empty field removes the last tag, Escape closes. With `onCreate`, text
  * that matches nothing offers to create a tag.
  */
-export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
-  { items, value, defaultValue, onValueChange, onCreate, hint, emptyText = "No tags", variant, size, fullWidth, invalid, validationStatus, name,
-    open: openProp, defaultOpen, onOpenChange, disabled, readOnly, placeholder, className, style, onKeyDown, onBlur, form, required,
-    loading = false, loadingText = "Loading", "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest }, ref,
+export const TagPicker = fieldControl(forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { items, value, defaultValue, onValueChange, onCreate, hint, emptyText = "No tags", variant, size, fullWidth, invalid, validationStatus, name,
+    open: openProp, defaultOpen, onOpenChange, disabled, readOnly, placeholder, className, style, onKeyDown, onBlur, form, required,
+    loading = false, loadingText = "Loading", "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TagPicker, props);
   const options = items ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -326,4 +329,4 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
       </div>
     </ScrollArea>
   </div>;
-});
+}));

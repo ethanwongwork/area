@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
@@ -51,11 +52,13 @@ export interface CheckboxProps extends ChoiceProps {
   onCheckedChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-export const Checkbox = /* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { variant, layout, size, label, description, caption, leadingVisual, meta, invalid, indeterminate = false, onCheckedChange, onChange, onClick, readOnly: readOnlyProp,
-    className, disabled: disabledProp, name: nameProp, value, checked: checkedProp, defaultChecked, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, ...rest },
+export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let { variant, layout, size, label, description, caption, leadingVisual, meta, invalid, indeterminate = false, onCheckedChange, onChange, onClick, readOnly: readOnlyProp,
+    className, disabled: disabledProp, name: nameProp, value, checked: checkedProp, defaultChecked, "aria-describedby": describedBy, "aria-invalid": ariaInvalid, ...rest } = useFieldControl(Checkbox, props);
   // The system's defaults (SystemDefaults) where the use gives none.
   size = useSystemDefault("checkbox", "size", size, checkboxVariants.manifest.variants.size);
   // In a CheckboxGroup with a value, the group says which are checked, their name and whether they can change (O5).
@@ -121,7 +124,7 @@ export const Checkbox = /* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxPro
       {meta != null ? <span className="area-checkbox__meta">{meta}</span> : null}
     </label>
   );
-});
+}));
 
 interface CheckboxGroupContextValue {
   /** The checked values, when the group holds them (`value` or `defaultValue`); otherwise each Checkbox holds its own. */

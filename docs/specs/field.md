@@ -104,7 +104,9 @@ rgb(0, 119, 52) (success), rgb(164, 79, 0) (warning) (`area--description-error`,
 
 ## Behavior and accessibility
 
-One direct control; the label is a native `<label for>` and also `aria-labelledby`.
+One control; the label is a native `<label for>` and also `aria-labelledby`. Area's controls read the field from a
+context (`useFieldControl`, `field-context.ts`), also as the trigger of a Tooltip, Toggletip, Hover card or Popover
+that is the field's child; any other direct child gets the same props by `cloneElement`.
 Description and validation ids merge into `aria-describedby`; an error sets
 `aria-errormessage` and `aria-invalid`. `validation` without `validationStatus` is an error;
 pass `"success"` or `"warning"` for the others. Help text belongs in `description`. `visuallyHiddenLabel` keeps the name. Multiple React
@@ -208,3 +210,18 @@ Textarea is already `round()`ed; no transforms. Open question: none.
 The rule that lets a Field with a count hug a contained control names every family's full-width class
 (`:not(:has(> :is(.area-button--full-width, …)))`) instead of `[class*="--full-width"]`, which made every class change re-test
 it. Same matches for every Area control; cohesion.test.mjs fails when a family gains a `--full-width` class the list lacks.
+
+## Field context, 2026-12-15 (quality 2026-12-11, A2)
+
+- Field no longer clones Area's controls. It puts the control's id, label id, description ids, error, status,
+  `required` and `disabled` in `FieldControlContext`; the 18 field controls (Input, Textarea, Select, Number field,
+  Search field, Password field, OTP field, Combobox, Custom select, Date picker, Date range picker, Time field, Color
+  field, Tag picker, Slider, Switch, Segmented, Checkbox) are marked with `fieldControl` and merge it with
+  `useFieldControl` before anything else, so they render exactly what the clone gave them.
+- The context names its control's component and wraps only that child, so a sibling of the same kind or a control's
+  own inner control (Combobox's Input) never takes the field's id. A control that is the `trigger` of an Area
+  overlay is reached too, which the clone could not do (it labelled the Tooltip).
+- A child that isn't marked (a native element, another library's control) is still cloned with the same props.
+  An app's own control can opt in: `fieldControl(Component)` and `useFieldControl(Component, props)`, both exported.
+- Check: the server render of all 1,539 registry demos (72 with a Field) is byte-identical before and after;
+  `packages/react/tests/field-context.test.mjs` holds the paths.

@@ -91,6 +91,7 @@ export { Toggletip, type ToggletipProps } from "./components/Toggletip.tsx";
 export { Pagination, paginationRange, type PaginationProps, type PaginationLabels, type PaginationItem } from "./components/Pagination.tsx";
 export { Composer, ComposerAttach, ComposerMic, ComposerNote, type ComposerAttachProps, type ComposerMicProps, type ComposerProps } from "./components/Composer.tsx";
 export { Field, Label, type FieldProps, type LabelProps } from "./components/Field.tsx";
+export { fieldControl, useFieldControl, type FieldControlState } from "./components/field-context.ts";
 export {
   Nav,
   NavGroup,

@@ -1,6 +1,7 @@
 // DateRangePicker: a field showing a range of dates that opens a Popover with optional presets above a range
 // Calendar, and a Clear row. Date picker's field and panel; Notion's search date filter. docs/specs/date-range-picker.md.
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Calendar, type CalendarRange } from "./Calendar.tsx";
@@ -90,12 +91,14 @@ const same = (a: CalendarRange | null | undefined, b: CalendarRange | null | und
  * first day, then the last; Escape drops a half-picked range), and a Clear row. A preset or a finished range
  * sets the value and closes; focus returns to the field.
  */
-export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProps>(function DateRangePicker(
-  { value, defaultValue = null, onValueChange, presets, placeholder = "Pick dates", icon, variant, size, fullWidth, invalid, validationStatus,
+export const DateRangePicker = fieldControl(forwardRef<HTMLButtonElement, DateRangePickerProps>(function DateRangePicker(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { value, defaultValue = null, onValueChange, presets, placeholder = "Pick dates", icon, variant, size, fullWidth, invalid, validationStatus,
     readOnly, name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
     open: openProp, defaultOpen, onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid,
-    "data-validation-status": fieldStatus, ...rest }, ref,
-) {
+    "data-validation-status": fieldStatus, ...rest } = useFieldControl(DateRangePicker, props);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
   const [own, setOwn] = useState<CalendarRange | null>(defaultValue);
@@ -182,4 +185,4 @@ export const DateRangePicker = forwardRef<HTMLButtonElement, DateRangePickerProp
     </Popover>
     {hidden}
   </div>;
-});
+}));

@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
@@ -48,10 +49,12 @@ export interface SegmentedProps extends Omit<Div, "onChange" | "onSelect" | "def
  * exclusive — which is the distinction a screen reader needs and `aria-pressed` does not
  * convey.
  */
-export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
-  { size: sizeProp, fullWidth, iconOnly, items, options: legacyOptions, value: controlledValue, defaultValue, label, onValueChange, onSelect, name, form, disabled, className, ...rest },
+export const Segmented = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { size: sizeProp, fullWidth, iconOnly, items, options: legacyOptions, value: controlledValue, defaultValue, label, onValueChange, onSelect, name, form, disabled, className, ...rest } = useFieldControl(Segmented, props);
   // The system's defaults (SystemDefaults) where the use gives none.
   const systemSize = useSystemDefault("segmented", "size", undefined as typeof sizeProp, segmentedVariants.manifest.variants.size);
   const options = items ?? legacyOptions ?? NO_ITEMS;
@@ -157,5 +160,5 @@ export const Segmented = /* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedPro
       {name ? <input ref={hidden} type="hidden" name={name} form={form} disabled={disabled} value={value ?? ""} /> : null}
     </div>
   );
-});
+}));
 

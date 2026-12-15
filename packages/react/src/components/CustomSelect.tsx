@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
@@ -147,13 +148,15 @@ const filterMatches = (option: CustomSelectOption, text: string) => {
  * the arrows open the list, typing jumps to a label, focus never leaves the trigger. The list is
  * Menu's surface and rows, placed by the shared overlay engine.
  */
-export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
-  { items, value, defaultValue = null, onValueChange, placeholder = "Select…", variant, size, fullWidth, layout = "list", invalid, validationStatus,
+export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let { items, value, defaultValue = null, onValueChange, placeholder = "Select…", variant, size, fullWidth, layout = "list", invalid, validationStatus,
     readOnly, name, required, open: openProp, defaultOpen, onOpenChange, onHighlightChange, multiple = false, values, defaultValues, onValuesChange,
     filterable = false, filterLabel = "Filter", emptyText = "No results", selectAllLabel = "Select all", footer, loading: loadingProp, loadingText = "Loading",
     selectedLabel = (count: number) => `${count} selected`,
-    disabled, className, style, onKeyDown, onBlur, onClick, form, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
-) {
+    disabled, className, style, onKeyDown, onBlur, onClick, form, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(CustomSelect, props);
   // The system's defaults (SystemDefaults) where the use gives none.
   variant = useSystemDefault("customSelect", "variant", variant, customSelectVariants.manifest.variants.variant);
   size = useSystemDefault("customSelect", "size", size, customSelectVariants.manifest.variants.size);
@@ -535,4 +538,4 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
           {optionList}
         </ScrollArea>}
   </div>;
-});
+}));

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, SyntheticEvent } from "react";
 import { colorFieldVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -34,9 +35,11 @@ export interface ColorFieldProps extends Omit<InputProps, "value" | "defaultValu
 }
 
 /** A hex editor. Partial drafts stay visible; blur/Enter commit and Escape restores. */
-export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
-  { alpha, opacityLabel = "Opacity", groupLabel = "Color and opacity", value, defaultValue = "#8D4DF3", onValueChange, size, variant, fullWidth, className, onChange, onBlur, onKeyDown, invalid, required, name, readOnly, disabled, ...rest }, ref,
+export const ColorField = fieldControl(forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { alpha, opacityLabel = "Opacity", groupLabel = "Color and opacity", value, defaultValue = "#8D4DF3", onValueChange, size, variant, fullWidth, className, onChange, onBlur, onKeyDown, invalid, required, name, readOnly, disabled, ...rest } = useFieldControl(ColorField, props);
   const initial = normalizeHexColor(defaultValue) ?? "#8D4DF3";
   const [localValue, setLocalValue] = useState(initial);
   const committed = value === undefined ? localValue : normalizeHexColor(value) ?? value;
@@ -96,4 +99,4 @@ export const ColorField = forwardRef<HTMLInputElement, ColorFieldProps>(function
       }} />
     {name && <input type="hidden" name={name} value={committed} disabled={disabled} form={rest.form} />}
   </InputGroup>;
-});
+}));

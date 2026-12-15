@@ -234,6 +234,8 @@ Shared behaviour:
 - `Overlays.tsx`: anchored Popover, Menu, Tooltip, Toggletip, with the shared offsets and
   delays.
 - `Theme` / `useTheme`: a scope from `mergeAxes` + `themeAttributes`.
+- `field-context.ts`: how Field reaches its control. Controls marked with `fieldControl` read the field's id,
+  descriptions and state with `useFieldControl`; Field clones only a child that isn't marked (quality 2026-12-11, A2).
 - `merge-refs.ts`: `useMergedRefs`, the one way a part joins its own ref to the forwarded one: a stable callback
   for function and object refs, with React 19 ref cleanups and React 18.3 `null` calls (quality 2026-12-11, A3).
   `cohesion.test.mjs` fails on a ref merged by hand; `tests/behaviour/suites/refs` (and `react18`) hold that a merged

@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { forwardRef, useContext } from "react";
@@ -95,8 +96,12 @@ export const InputAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, InputAc
  * The shell carries the chrome and the input inside it is stripped bare, which is what
  * lets icons, affixes and the focus ring share one border box.
  */
-export const Input = /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function Input(
-  {
+export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, InputProps>(function Input(
+  props,
+  ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let {
     variant,
     size,
     icon,
@@ -122,9 +127,7 @@ export const Input = /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(fu
     "aria-busy": ariaBusy,
     "data-validation-status": fieldValidationStatus,
     ...rest
-  },
-  ref,
-) {
+  } = useFieldControl(Input, props);
   variant = useSystemDefault("input", "variant", variant, inputVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
   // Inside an InputGroup, the group's Field state reaches the control (audit B-14).
   const group = useContext(InputGroupContext);
@@ -183,6 +186,6 @@ export const Input = /* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(fu
       ) : null}
     </div>
   );
-});
+}));
 
 export { inputVariants, cx };
