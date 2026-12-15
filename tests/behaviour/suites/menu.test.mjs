@@ -334,7 +334,11 @@ behaviour("menu", ({ it, gap }) => {
       await page.step("hold 500 ms and lift", async () => {
         await touch(page, "touchStart", [[x, y]]);
         await page.clock.tick(500);
-        await touch(page, "touchEnd"); await page.frames(); await page.settle();
+        await touch(page, "touchEnd"); await page.frames();
+        // The menu opens a task after the release (after the release's own light dismiss): on a loaded machine that
+        // task can run later than the frames above (CI run 49669674896), so wait for it, up to 2 s.
+        await page.waitFor(s => document.querySelector(s).closest(".area-context-menu").querySelector(".area-context-menu__menu")?.matches(":popover-open"), { args: ["#context-area"] }).catch(() => {});
+        await page.settle();
         const m = await contextMenu("#context-area")(page);
         assert.ok(m.open, "the long press opened nothing");
         assert.deepEqual(m.rows, ["Cut", "Copy", "Paste"]);
