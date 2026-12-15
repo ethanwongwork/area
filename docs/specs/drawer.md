@@ -79,7 +79,12 @@ closes it. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover;
 focus moves to its first focusable control on open, Escape and the close control close it, and focus
 returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`;
 `open` / `defaultOpen` / `onOpenChange` control it (shared `useOpenState`). The close is named by
-`dismissLabel` ("Close" by default). `start`/`end` follow the writing direction. `inline` renders the
+`dismissLabel` ("Close" by default). `start`/`end` follow the writing direction. On touch a swipe toward the edge it came
+from closes it (past a third of its size, or a fling over 0.5 px/ms; `SWIPE` in timing.ts): the surface follows the
+finger (`data-dragging`), and short of the line it slides back; under reduced motion it doesn't follow and the release
+still closes. A side drawer sets `touch-action: pan-y pinch-zoom` on itself and its body's scroller, so vertical drags
+scroll the body; a bottom drawer swipes by its header and footer (`touch-action: none`), since its body scrolls along
+the same line. A drag across the line or away from the edge is left to the page. `inline` renders the
 surface in place with `role="dialog"` for documentation.
 
 **State hooks (manifest).** `open` is the modal dialog's `[open]`, or `:popover-open` when it is not modal (`stateAttributes: { open: "open" }`; `drawer.css`, the slide in and out).
@@ -233,3 +238,11 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## System status step C, 2026-11-18 (shared sources)
 
 The 384 default and sm, and md's 480, now read Dialog's shared modal widths. Nothing moved.
+
+## Interaction pass, 2026-12-15
+
+Quality audit 2026-12-11, Q16: swipe to close on touch (Drawer.tsx pointer handlers on the surface; drawer.css
+`data-dragging`, `touch-action`). Base UI's Drawer and Vaul-style sheets. Nothing changes at rest. Held by
+`tests/behaviour/suites/overlay.test.mjs` (end, right to left, bottom, a short slow swipe, a fling, a vertical scroll of
+the body, reduced motion). A horizontally scrolling element inside a side drawer can't be panned by touch (the surface
+takes horizontal pans): unverified on a device, and no family puts one there today.

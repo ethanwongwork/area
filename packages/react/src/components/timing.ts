@@ -12,8 +12,11 @@ export const HOVER_CARD = { delay: 700, close: 300 } as const;
 export const SUBMENU = { rest: 100, grace: 300 } as const;
 /** Typeahead: one window for every list and menu; letters typed within it build one run. */
 export const TYPEAHEAD = { reset: 1000 } as const;
-/** Long press on touch. */
+/** Long press on touch: held this long, and cancelled by a move past `LONG_PRESS_SLOP` px (iOS's 10) or a scroll. */
 export const LONG_PRESS = 500;
+export const LONG_PRESS_SLOP = 10;
+/** Swipe to dismiss on touch (Drawer): past this share of the surface's size, or a fling faster than this (px per ms). */
+export const SWIPE = { fraction: 1 / 3, velocity: 0.5 } as const;
 /** Press and hold to repeat (Number field's steppers): the first repeat waits, the rest follow at the interval. */
 export const PRESS_REPEAT = { delay: 400, interval: 60 } as const;
 /** A press becomes a drag after this many px, or this many ms for press-drag-release pickers (plan C1.2). */

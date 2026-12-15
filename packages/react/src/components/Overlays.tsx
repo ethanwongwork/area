@@ -170,6 +170,8 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
   const onMenuPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse") return;
     const item = (event.target as HTMLElement).closest<HTMLElement>(ITEM);
+    // Not while the pointer is on its way to an open submenu (MenuSub's safe area, plan C1.1).
+    if (item?.closest("[role='menu']")?.hasAttribute("data-submenu-path")) return;
     if (item && document.activeElement !== item && !item.matches(":disabled, [data-disabled]")) item.focus({ preventScroll: true });
   };
 
@@ -247,7 +249,9 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
    * fires when the trigger moves or is disabled under a still pointer (a panel toggle, Back after the last step), when
    * the pointer crosses a window drag region (Electron's headers), or when it leaves the window from the trigger's edge.
    * A pointer move anywhere but the trigger and the tooltip closes it, unless the keyboard put focus on the trigger; so
-   * does the pointer leaving the window, the window losing focus, and the page being hidden.
+   * does the pointer leaving the window, the window losing focus, and the page being hidden. A scroll of anything that
+   * holds the trigger closes it too (quality 2026-12-11, Q10; Radix, React Aria): a wheel fires no pointer move, so the
+   * trigger slid out from under a still pointer and took its tooltip along. Keyboard focus keeps it, as above.
    */
   useEffect(() => {
     if (!open) return;
@@ -257,12 +261,19 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
     const onOut = (event: MouseEvent) => { if (!event.relatedTarget && !keyboard()) hide(0); };
     const onGone = () => hide(0);
     const onVisibility = () => { if (document.hidden) hide(0); };
+    const onScroll = (event: Event) => {
+      const scroller = event.target;
+      const holds = scroller === document || scroller === window || (scroller instanceof Node && !!triggerNode.current && scroller.contains(triggerNode.current));
+      if (holds && !keyboard()) hide(0);
+    };
     addEventListener("pointermove", onMove, true);
+    addEventListener("scroll", onScroll, true);
     document.addEventListener("mouseout", onOut, true);
     addEventListener("blur", onGone);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       removeEventListener("pointermove", onMove, true);
+      removeEventListener("scroll", onScroll, true);
       document.removeEventListener("mouseout", onOut, true);
       removeEventListener("blur", onGone);
       document.removeEventListener("visibilitychange", onVisibility);

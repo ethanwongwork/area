@@ -161,9 +161,11 @@ and components import them, never a literal (`cohesion.test.mjs`, "timings come 
 |---|---|---|
 | `TOOLTIP` | 300 to open, instant for 300 after another closes, 0 to close | Tooltip, Toggletip (owner 2026-11-11, plan C5.6) |
 | `HOVER_CARD` | 700 to open, 300 to close | Hover card |
-| `SUBMENU` | 100 rest, 300 grace | Menu's submenus (plan C1.1, not built yet) |
+| `SUBMENU` | 100 rest, 300 grace | Menu's submenus: open after a rest; the safe area toward an open one (plan C1.1, built 2026-12-15) |
 | `TYPEAHEAD` | 1000 reset | Menu, List box, Tree view, Custom select (one window) |
-| `LONG_PRESS` | 500 | touch long press |
+| `LONG_PRESS` | 500 | touch long press (Context menu, `useLongPress`) |
+| `LONG_PRESS_SLOP` | 10 px | a long press that moves further is cancelled |
+| `SWIPE` | 1/3 of the size, or 0.5 px/ms | Drawer's swipe to close on touch |
 | `PRESS_REPEAT` | 400, then every 60 | Number field steppers |
 | `DRAG_THRESHOLD` | 5 px or 200 ms | press-drag-release pickers (plan C1.2) |
 | `TOAST` | 5000 | Toaster's default |
