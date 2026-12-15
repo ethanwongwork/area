@@ -51,3 +51,56 @@ test('C7.2: a minified area.min.css sits beside area.css with the same features'
     assert.equal(count(min, re), count(css, re), `area.min.css changed the count of ${re.source}`);
   assert.ok(min.startsWith('@layer area.reset,area.tokens,'), 'the layer order statement comes first');
 });
+
+// The body of the block that opens at `at` (the index of its `{`), its braces balanced.
+const blockAt = (text, at) => { let depth = 0; for (let i = at; i < text.length; i++) { if (text[i] === '{') depth++; else if (text[i] === '}' && --depth === 0) return text.slice(at + 1, i); } throw new Error('unbalanced block'); };
+const squash = text => text.replace(/\s+/g, ' ').trim();
+
+test('S3: every @scope block has an unscoped copy, so a browser without @scope keeps the ground', () => {
+  const scopes = [...css.matchAll(/@scope\s*\(([^{]*)\)\s*\{/g)].map(m => ({ prelude: squash(m[1]), body: squash(blockAt(css, m.index + m[0].length - 1)) }));
+  assert.equal(scopes.length, 7, 'the seven grounds of layers.css');
+  for (const scope of scopes) {
+    // The copy: the same selector list under :where(), so it adds no weight, holding the same settings and declarations.
+    const copies = [...css.matchAll(/:where\(([^{]*)\)\s*\{/g)].filter(m => squash(m[1]) === scope.prelude)
+      .map(m => squash(blockAt(css, m.index + m[0].length - 1)));
+    assert.ok(copies.includes(scope.body), `@scope (${scope.prelude.slice(0, 60)}…) has no unscoped :where() copy with the same rules`);
+  }
+  // No @scope outside those: one with a `to` limit or inside another at-rule would need its own copy.
+  assert.equal((css.match(/@scope\b/g) ?? []).length, scopes.length);
+  assert.doesNotMatch(css, /@scope[^{]*\)\s*to\s*\(/, 'a scope limit has no unscoped equivalent');
+});
+
+test('S3: the support floor is stated once and repeated in the packages', () => {
+  const architecture = readFileSync(new URL('../../../docs/ARCHITECTURE.md', import.meta.url), 'utf8');
+  assert.match(architecture, /### Browser support[\s\S]*?\| Chrome, Edge \| 125 \|[\s\S]*?\| Safari, iOS Safari \| 18 \|[\s\S]*?\| Firefox \| 146 \|/);
+  for (const name of ['tokens', 'styles', 'react']) {
+    const manifest = JSON.parse(readFileSync(new URL(`../../${name}/package.json`, import.meta.url), 'utf8'));
+    assert.deepEqual(manifest.browserslist, ['chrome >= 125', 'edge >= 125', 'safari >= 18', 'ios_saf >= 18', 'firefox >= 146'], `@area/${name} browserslist`);
+    const readme = readFileSync(new URL(`../../${name}/README.md`, import.meta.url), 'utf8');
+    assert.match(readme, /Chrome and Edge 125, Safari 18 and Firefox 146/, `@area/${name} README states the floor`);
+  }
+});
+
+test('S4: print rules, in their own layer, only under @media print', () => {
+  const order = /^@layer ([^;]+);/m.exec(raw)?.[1].split(',').map(s => s.trim());
+  assert.ok(order.indexOf('area.print') > order.indexOf('area.utilities') && order.indexOf('area.print') < order.indexOf('area.overrides'), `area.print sits after utilities and before overrides: ${order}`);
+  const layers = [...css.matchAll(/@layer area\.print\s*\{/g)];
+  assert.equal(layers.length, 1, 'one area.print block');
+  const print = blockAt(css, layers[0].index + layers[0][0].length - 1);
+  assert.match(print.trim(), /^@media print\s*\{/, 'the print layer holds only @media print');
+  assert.equal(squash(print).replace(/^@media print \{/, '').includes('@media'), false);
+  const rules = [...print.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: squash(selector), body: squash(body) }));
+  const find = (re, decl) => rules.find(rule => re.test(rule.selector) && rule.body.includes(decl));
+  assert.ok(find(/\[data-area-theme\]/, 'color-scheme: light'), 'every theme scope prints light');
+  assert.ok(find(/body/, 'background-color: #fff') && find(/body/, 'color: #000'), 'the page prints black on white');
+  const hidden = rules.find(rule => rule.body === 'display: none;');
+  for (const part of ['.area-tooltip', '.area-popover', '.area-menu', '.area-dialog', '.area-toast', '.area-toaster', '.area-scroll-area__scrollbar', '.area-scroll-to-latest'])
+    assert.ok(hidden?.selector.includes(part + ',') || hidden?.selector.includes(part + ')'), `${part} is not hidden on paper`);
+  assert.ok(find(/\[class\^="area-"\]/, 'box-shadow: none'), 'surfaces keep their shadows on paper');
+  assert.ok(find(/\.area-scroll-area__viewport/, 'overflow: visible'), 'a scroll area is cut at its edge on paper');
+  assert.ok(find(/a\.area-link\[href\^="http"\]/, 'content: " (" attr(href) ")"'), 'a link to another address loses it on paper');
+  // Every selector has no weight, so a page's own print rules win without a fight.
+  for (const rule of rules) for (const part of rule.selector.split(/,(?![^(]*\))/)) assert.match(part.trim(), /^:where\(/, `${part.trim()} adds weight`);
+  // Nothing in it reaches the screen: outside the layer, no rule of Area's mentions print.
+  assert.equal((css.match(/@media print/g) ?? []).length, 1, 'print rules outside area.print');
+});

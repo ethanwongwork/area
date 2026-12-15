@@ -27,7 +27,7 @@ export function emitFixture(): string {
 <head>
 <meta charset="utf-8">
 <title>Area axis fixture</title>
-<style>@layer area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.overrides;</style>
+<style>@layer area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.print, area.overrides;</style>
 <style>
 ${css}
 </style>

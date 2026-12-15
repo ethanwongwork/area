@@ -44,7 +44,7 @@ npm test               # token math, axes and the contrast gate
 | Tokens, colour, focus, state paint | `npm test` (includes the cross-setting sweeps in `packages/tokens/src/sweeps/`) and `node packages/tokens/src/contrast/report.ts` (exits non-zero on a failure). Never lower a floor or add a waiver to pass |
 | React that reads refs, writes `inert` or `popoverTarget`, listens for `toggle`, or uses any React API newer than 18.3 (the peer range is `^18.3 \|\| ^19`) | `npm run build -w @area/react`, `npm run test:react18`: renders every export on React 18.3 and on 19 and compares, then the `react18` behaviour suite opens a Menu, Popover, Tooltip, Dialog and Context menu on 18. React 18.3 installs into `tests/react18/node_modules` on first use, apart from the workspace's 19. A difference between the majors goes through one helper in `packages/react/src/components/react-versions.ts` (`childRef`, `inertProp`, `popoverTargetProp`), `useToggleEvent` (overlay.ts) or `layout-effect.ts`, never a per-file branch |
 | Package exports | `npm run test:consumer` after a build (it also bundles `area.css` and expects the two Geist files from the package, never a CDN) |
-| The stylesheet's delivery (reset scope, fonts, `area.min.css`) | `npm run build -w @area/styles`, `node --test packages/react/tests/stylesheet-delivery.test.mjs`, `npm run test:behaviour -- reset` |
+| The stylesheet's delivery (reset scope, fonts, `area.min.css`, `@scope` copies, print rules) or the theme scope | `npm run build -w @area/styles`, `node --test packages/react/tests/stylesheet-delivery.test.mjs packages/react/tests/theme-scope.test.mjs`, `npm run test:behaviour -- reset theme` |
 | Icons | The `area-icon-construction` skill's gate; `npm run test:icons` |
 | App chat code | `npm run test:desktop` |
 | Output (`packages/output`), or anything it reads (axes, component CSS, React sources) | `npm run test:output` (after a build), `npm run typecheck`; `npm run fidelity -w @area/output` after a change to the axes, base or component CSS (the written CSS must paint exactly what Area paints; `AREA_SYSTEM_FILE=<system.json>` adds a saved system) |
@@ -313,7 +313,9 @@ ends](ARCHITECTURE.md#loose-ends)):
   public imports use compiled ESM, CSS is imported separately, and source paths are private.
 - **What the consumer check covers.** It packs local tarballs, tests export targets and
   strict NodeNext types, renders without a DOM, and bundles browser JS and CSS. It does not
-  test a registry install, React peer versions or RSC frameworks.
+  test a registry install, React peer versions or RSC frameworks. `npm run test:output` packs `@area/output` the same
+  way and runs its compiled `area` command from a temp folder.
+- **Supported browsers** are listed once, in [Architecture, Browser support](ARCHITECTURE.md#browser-support).
 - **Still to verify before a release:**
   - native Windows forced colours;
   - assistive technology;

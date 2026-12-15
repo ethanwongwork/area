@@ -13,6 +13,7 @@
  *   base        element defaults, focus-visible, typography
  *   components  the components themselves
  *   utilities   after components, so a utility beats a component's own rule
+ *   print       print rules (print.css), after both, so paper needs no selector weight
  *   overrides   a documented slot for consumers who want to stay inside the tree
  *
  * The most useful consequence is one Area does not have to implement: unlayered CSS
@@ -21,7 +22,7 @@
  * war.
  * ------------------------------------------------------------------------- */
 
-@layer area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.overrides;
+@layer area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.print, area.overrides;
 
 @import "@area/tokens/css/properties.css";
 @import "@area/tokens/css/tokens.css";
@@ -170,3 +171,6 @@
 @import "./components/link-groups.css";
 @import "./components/video-player.css";
 @import "./give.css";
+
+/* Print rules last (audit S4): their own layer, applied only on paper. */
+@import "./print.css";

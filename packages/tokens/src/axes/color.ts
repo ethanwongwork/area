@@ -70,6 +70,24 @@ function themePreset(t: Theme): AxisPreset {
   };
 }
 
+/**
+ * Follow the system (audit R3, 2026-12-15): `color-scheme: light dark`, so every `light-dark()` colour takes the side
+ * the device's `prefers-color-scheme` asks for, with no script and no flash before hydration. Its tokens are the light
+ * preset's: the emitter writes the theme axis's colours as light/dark pairs for every preset (emit/css.ts axisColors),
+ * so the three presets carry the same declarations and differ only in `color-scheme`.
+ */
+function systemPreset(): AxisPreset {
+  return {
+    id: "system",
+    label: "System",
+    description: "Follows the device's light or dark setting.",
+    tokens: themePreset("light").tokens,
+  };
+}
+
+/** The `color-scheme` each theme preset writes. */
+export const THEME_COLOR_SCHEME: Readonly<Record<string, string>> = { light: "light", dark: "dark", system: "light dark" };
+
 /** The role namespace the neutral axis owns, and therefore the family the theme axis skips. */
 const NEUTRAL_ALIAS = "neutral";
 
@@ -108,7 +126,7 @@ export const THEME_AXIS: AxisDefinition = {
     "--area-fg-on-brown",
     "--area-shadow-color",
   ],
-  presets: [themePreset("light"), themePreset("dark")],
+  presets: [themePreset("light"), themePreset("dark"), systemPreset()],
 };
 
 // ---------------------------------------------------------------------------
