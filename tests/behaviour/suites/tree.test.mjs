@@ -123,4 +123,30 @@ behaviour("tree", ({ it }) => {
       assert.deepEqual(await checked(page), []);
     });
   }, { query: "?mode=checkbox" });
+
+  it("a row with actions is named by its label alone; its actions keep their names, its status is its description", async page => {
+    await enterTree(page);
+    await page.press("ArrowDown"); // Home
+    await page.step("Home is named Home, not Home Lock Hide", async () => {
+      const row = await page.active();
+      assert.equal(row.role, "treeitem");
+      assert.equal(row.name, "Home");
+    });
+    await page.step("its actions are still named and reachable", async () => {
+      await page.press("ArrowRight");
+      assert.deepEqual(await page.active().then(a => [a.role, a.name]), ["button", "Lock"]);
+      await page.press("ArrowRight");
+      assert.deepEqual(await page.active().then(a => [a.role, a.name]), ["button", "Hide"]);
+    });
+    await page.step("Notes is named Notes and described as unseen and modified", async () => {
+      await page.press("End");
+      const row = await page.active();
+      assert.equal(row.name, "Notes");
+      const description = await page.eval(() => {
+        const row = document.activeElement;
+        return row.getAttribute("aria-describedby").split(" ").map(id => document.getElementById(id)?.textContent).join(" ");
+      });
+      assert.equal(description, "Unseen Modified");
+    });
+  });
 });

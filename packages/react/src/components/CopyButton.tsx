@@ -72,15 +72,18 @@ export function useCopy(value: CopyValue, { timeout = COPY_FEEDBACK_MS, onCopied
   return { state, copy };
 }
 
+/** @deprecated CopyStatus's props; it renders nothing. */
+export interface CopyStatusProps {
+  state: CopyState;
+  copiedLabel?: string;
+  failedLabel?: string;
+}
+
 /**
  * @deprecated `useCopy` says the result through the shared announcer (pass `copiedLabel` and `failedLabel` to it);
  * this renders nothing. Kept for one release (components audit D1, 2026-11-07).
  */
-export function CopyStatus(_props: {
-  state: CopyState;
-  copiedLabel?: string;
-  failedLabel?: string;
-}) {
+export function CopyStatus(_props: CopyStatusProps) {
   return null;
 }
 

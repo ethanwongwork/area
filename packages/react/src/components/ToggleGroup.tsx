@@ -2,12 +2,12 @@
 // most one. One Tab stop and arrow keys between the toggles (Radix, React Aria); inside a Toolbar
 // the toggles join the toolbar's own roving instead. Spec: docs/specs/toggle-group.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import { createContext, forwardRef, useContext, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
-import { assignRef } from "./overlay.ts";
 import { RequiredValue, useFormReset } from "./form-value.tsx";
 
 type ToggleGroupVariants = VariantProps<typeof MANIFESTS.toggleGroup>;
@@ -68,7 +68,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
   const lastFocused = useRef<HTMLElement | null>(null);
   // A form reset puts back the toggles pressed at first (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const setRoot = (node: HTMLDivElement | null) => { rootRef.current = node; assignRef(ref, node); };
+  const setRoot = useMergedRefs(rootRef, ref);
   const initial = useRef(defaultValue ?? []);
   useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } });
   // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.

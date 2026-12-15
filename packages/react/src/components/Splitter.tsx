@@ -2,6 +2,7 @@
 // docs/specs/splitter.md (components audit N6, 2026-11-07). The handle is the WAI window splitter (role="separator",
 // focusable, aria-valuenow/min/max, aria-controls the pane it sizes); its paint is shared with Panel's resizable edge.
 import { Children, forwardRef, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { splitterVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -42,6 +43,7 @@ export const Splitter = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterProps
   const id = useId();
   const sizedId = `${id}-${side}`;
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const [own, setOwn] = useState<number | null>(defaultSize ?? null);
   const current = size ?? own;
   // The room the two regions share (the root's length less the handle's line), measured once laid out.
@@ -133,7 +135,7 @@ export const Splitter = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterProps
       style={sized && current != null ? { "--area-splitter-size": `${current}px` } as CSSProperties : undefined}>{content}</div>;
   };
   return (
-    <div ref={node => { root.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <div ref={mergedRef}
       {...rest} style={style} className={splitterVariants({ orientation }, className)} data-resizing={resizing ? "" : undefined}>
       {pane("start", first)}
       {handle}

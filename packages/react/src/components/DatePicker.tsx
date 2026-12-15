@@ -1,10 +1,11 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Calendar } from "./Calendar.tsx";
 import { Input } from "./Input.tsx";
 import { Popover } from "./Popover.tsx";
-import { assignRef, useOpenState } from "./overlay.ts";
+import { useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
 import { RequiredValue, useFormReset } from "./form-value.tsx";
@@ -82,11 +83,13 @@ const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", y
  * Calendar (pick one), and a Clear row. Picking a day sets it and closes; focus returns to the field.
  * The calendar keeps its own keyboard (arrows by day and week, Page keys by month).
  */
-export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
-  { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
-    onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
+export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
+    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(DatePicker, props);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
   const [own, setOwn] = useState<string | null>(defaultValue);
@@ -105,6 +108,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
   const label = rest["aria-label"];
+  // Today is read after mount, as Calendar's, so server and client render the same markup (quality 2026-12-11, R5).
+  const [clientToday, setClientToday] = useState<string | null>(null);
+  useEffect(() => { if (!today) setClientToday(toIso(new Date())); }, [today]);
+  const todayShown = today ?? clientToday;
 
   const prepare = () => { setText(format(selected)); setTextInvalid(false); setMonth(selected?.slice(0, 7)); };
   const setOpen = (next: boolean) => {
@@ -114,7 +121,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   };
   // Opened from outside (`open` or `defaultOpen`), the panel starts from the date as it is.
   const wasOpen = useRef(false);
-  useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- prepares once per opening; prepare is a new function each render
   const commit = (next: string | null, event?: SyntheticEvent) => {
     if (value === undefined) setOwn(next);
     if (next !== selected) onValueChange?.(next, event);
@@ -147,7 +154,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
   useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
 
   const shown = format(selected);
-  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={node => assignRef(ref, node)} id={triggerId} type="button" form={form}
+  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
     className="area-date-picker__trigger" disabled={disabled} aria-invalid={status === "error" || undefined} {...validationAttributes(status)}
     // Read-only: a combobox that announces aria-readonly and never opens (a button has no read-only state).
     {...(readOnlyTrigger ? { role: "combobox", "aria-readonly": true, "aria-expanded": false, "data-read-only": "" } : {})}>
@@ -169,7 +176,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
     <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={next => setOpen(next)}
       aria-label={typeof label === "string" ? label : "Choose a date"}
       trigger={trigger(false)}>
-      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={format(today ?? toIso(new Date()))}
+      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
         onChange={event => { setText(event.target.value); setTextInvalid(false); }} onKeyDown={handleTextKey}
         onFocus={event => { const field = event.currentTarget; requestAnimationFrame(() => field.select()); }}
         onBlur={event => { if (text !== format(selected)) commitText(event); }} />
@@ -187,4 +194,4 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(functio
     </Popover>
     {hidden}
   </div>;
-});
+}));

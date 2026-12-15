@@ -1,5 +1,5 @@
 // Tree fixture: a navigation tree whose rows carry actions (Lock, Hide), and a checkbox tree (?mode=checkbox), between
-// two buttons; ?dir=rtl sets the page right to left. window.__log records activations, actions and checked rows.
+// two buttons; ?dir=rtl sets the page right to left. Notes is unseen and modified (its description, not its name). window.__log records activations, actions and checked rows.
 import { createRoot } from "react-dom/client";
 import { Button, TreeView } from "@area/react";
 import "@area/styles/area.css";
@@ -14,7 +14,7 @@ const ITEMS = [
     { id: "about", label: "About us" },
   ] },
   { id: "assets", label: "Assets", children: [{ id: "logo", label: "Logo" }] },
-  { id: "notes", label: "Notes", actions: actions("notes") },
+  { id: "notes", label: "Notes", actions: actions("notes"), unseen: true, status: "modified" },
 ];
 
 function App() {

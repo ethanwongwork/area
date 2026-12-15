@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -82,12 +84,14 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  * through the list without leaving the field, Enter picks, Escape closes; the list is
  * Menu's surface and rows.
  */
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
-  { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
+export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
     allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
     fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
-    ...rest }, ref,
-) {
+    ...rest } = useFieldControl(Combobox, props);
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -106,6 +110,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef({ value: defaultValue, text: defaultInputValue ?? selectedOption?.label ?? "" });
@@ -135,7 +140,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   // A selection made from outside (controlled value) shows its label in the field.
   useEffect(() => {
     if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new value replaces the text, never typing or a label change
 
   // The field showing the selection is not a search: list everything until the text changes.
   const typed = !showAll && text.trim() !== "" && text !== selectedOption?.label;
@@ -199,7 +204,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     if (label === null) return;
     const created = options.find(option => option.label === label);
     if (created) { pendingCreate.current = null; choose(created); }
-  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the host adds the option; choose is read as it is now
   const commitRow = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }
@@ -290,7 +295,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   return <div ref={rootRef} className={comboboxVariants({ fullWidth }, className)} style={style}
     data-open={open ? "" : undefined}>
-    <Input ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <Input ref={mergedRef}
       {...rest} form={form} size={size} fullWidth={fullWidth} disabled={disabled} readOnly={readOnly} placeholder={placeholder}
       loading={loading} loadingText={loadingText}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
@@ -323,4 +328,4 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
       </div>
     </ScrollArea>
   </div>;
-});
+}));

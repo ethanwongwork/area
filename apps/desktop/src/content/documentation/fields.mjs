@@ -8,7 +8,7 @@ export default {
     ],
     // Spec: Variants, Behavior and accessibility; source: Field.tsx JSDoc.
     practices: [
-      ["Do", "Wrap exactly one control: Field wires its id, label, description and message onto that direct child."],
+      ["Do", "Wrap exactly one control: Field wires its id, label, description and message onto it. Area's controls read them from the field, also as the trigger of a Tooltip around them; another element must be the direct child and forward them."],
       ["Do", "Put lasting guidance in description and a correction in validation; both can show at once when they don't repeat each other."],
       ["Do", "Pass validationStatus=\"success\" or \"warning\" for a message that isn't an error; without a status, validation is an error."],
       ["Do", "Use horizontal for a settings or inspector row, with the label beside its control."],
@@ -36,9 +36,9 @@ export default {
     states: {
       disabled: "The label mutes and the control takes its own disabled paint; description and messages stay readable.",
     },
-    // Source: Field.tsx cloneElement.
+    // Source: field-context.ts (useFieldControl) and Field.tsx's cloneElement fallback.
     aria: [
-      ["id, aria-labelledby", "Set on the child: the generated or htmlFor id, and the label's id when there is a label."],
+      ["id, aria-labelledby", "Set on the control: the generated or htmlFor id, and the label's id when there is a label."],
       ["aria-describedby", "Joins the description, validation and character count ids with any the child already has."],
       ["aria-invalid, aria-errormessage", "Set on the child while the validation status is error, which is the default."],
       ["required, disabled", "Passed from the Field to the child."],

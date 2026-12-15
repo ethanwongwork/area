@@ -1,6 +1,8 @@
 // SearchField: an Input for a query, with a search glyph, a clear action once there is text, Escape
 // to clear, and an optional shortcut hint while empty. Spec: docs/specs/search-field.md.
 import { forwardRef, useCallback, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -39,19 +41,17 @@ const ariaKeys = (keys: string[]) => keys.map(key => ARIA_KEYS[key.toLowerCase()
  * field; Escape clears a query and, on an empty field, is left to the page
  * (a dialog can close).
  */
-export const SearchField = /* @__PURE__ */ forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
-  { value, defaultValue = "", onValueChange, onClear, onSubmit, shortcut, clearLabel = "Clear search", leadingIcon, icon,
-    size, disabled, readOnly, className, onChange, onKeyDown, placeholder = "Search", ...rest },
+export const SearchField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
+  props,
   ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { value, defaultValue = "", onValueChange, onClear, onSubmit, shortcut, clearLabel = "Clear search", leadingIcon, icon,
+    size, disabled, readOnly, className, onChange, onKeyDown, placeholder = "Search", ...rest } = useFieldControl(SearchField, props);
   const [own, setOwn] = useState(defaultValue);
   const query = value ?? own;
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const setRefs = useCallback((node: HTMLInputElement | null) => {
-    inputRef.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }, [ref]);
+  const setRefs = useMergedRefs(inputRef, ref);
   // A form reset puts back the first query (plan C3); the clear action and shortcut hint follow it.
   useFormReset(inputRef, () => { if (value === undefined) setOwn(defaultValue); });
 
@@ -119,4 +119,4 @@ export const SearchField = /* @__PURE__ */ forwardRef<HTMLInputElement, SearchFi
       ) : undefined}
     />
   );
-});
+}));

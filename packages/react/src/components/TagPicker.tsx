@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -83,11 +85,13 @@ type Row = { kind: "option"; option: TagOption } | { kind: "create"; text: strin
  * open, Backspace in an empty field removes the last tag, Escape closes. With `onCreate`, text
  * that matches nothing offers to create a tag.
  */
-export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
-  { items, value, defaultValue, onValueChange, onCreate, hint, emptyText = "No tags", variant, size, fullWidth, invalid, validationStatus, name,
-    open: openProp, defaultOpen, onOpenChange, disabled, readOnly, placeholder, className, style, onKeyDown, onBlur, form, required,
-    loading = false, loadingText = "Loading", "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest }, ref,
+export const TagPicker = fieldControl(forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { items, value, defaultValue, onValueChange, onCreate, hint, emptyText = "No tags", variant, size, fullWidth, invalid, validationStatus, name,
+    open: openProp, defaultOpen, onOpenChange, disabled, readOnly, placeholder, className, style, onKeyDown, onBlur, form, required,
+    loading = false, loadingText = "Loading", "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TagPicker, props);
   const options = items ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -106,6 +110,7 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
   const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef(defaultValue ?? NO_ITEMS);
@@ -148,7 +153,7 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
     if (label === null) return;
     const created = options.find(option => option.label === label);
     if (created) { pendingCreate.current = null; if (!chosen.includes(created.value)) toggle(created); }
-  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the host adds the tag; chosen and toggle are read as they are now
 
   const activate = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
@@ -278,7 +283,7 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
           {tagLabel}
         </Tag>;
       })}
-      <input ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+      <input ref={mergedRef}
         {...rest} form={form} className="area-tag-picker__input" disabled={disabled} readOnly={readOnly}
         placeholder={chosen.length ? undefined : placeholder}
         role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
@@ -324,4 +329,4 @@ export const TagPicker = forwardRef<HTMLInputElement, TagPickerProps>(function T
       </div>
     </ScrollArea>
   </div>;
-});
+}));

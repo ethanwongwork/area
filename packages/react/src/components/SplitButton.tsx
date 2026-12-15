@@ -1,4 +1,5 @@
 import { forwardRef, useContext, useEffect, useId, useRef } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEventHandler, ReactNode } from "react";
 import { Button, type ButtonProps, type ButtonTone } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -6,7 +7,7 @@ import { Menu } from "./Menu.tsx";
 import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
-import { assignRef, clearToolbar, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { clearToolbar, useAnchoredPosition, useOpenState } from "./overlay.ts";
 import { popoverTargetProp } from "./react-versions.ts";
 
 export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClick" | "children"> {
@@ -71,6 +72,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
   const menuId = `${id}-menu`;
   const popup = useRef<HTMLDivElement | null>(null);
   const group = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(group, ref);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   // The popover's own toggle reports through the latest setter; the listener is set up once.
@@ -131,7 +133,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
   return (
     <div
       {...rest}
-      ref={node => { group.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       role="group"
       className={splitButtonVariants({ variant, size, iconOnly }, className)}
       style={style}

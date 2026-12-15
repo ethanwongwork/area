@@ -116,7 +116,9 @@ export const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(functi
   return <div ref={ref} role="group" className={cx("area-toolbar__group", className)} {...rest} />;
 });
 
-export const ToolbarSeparator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(function ToolbarSeparator(
+/** ToolbarSeparator's props: its element's own attributes. */
+export type ToolbarSeparatorProps = HTMLAttributes<HTMLSpanElement>;
+export const ToolbarSeparator = forwardRef<HTMLSpanElement, ToolbarSeparatorProps>(function ToolbarSeparator(
   { className, ...rest }, ref,
 ) {
   const orientation = useContext(ToolbarOrientation);

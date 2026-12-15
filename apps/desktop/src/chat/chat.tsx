@@ -743,7 +743,7 @@ export function ChatComposer({ scroller }: { scroller: RefObject<HTMLElement | n
   };
   // Pictures that came with the waiting changes join the composer's, once for each set.
   const took = useRef<ChangeSet | null>(null);
-  useEffect(() => { if (changes?.pictures?.length && took.current !== changes) { took.current = changes; attach(changes.pictures); } }, [changes]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (changes?.pictures?.length && took.current !== changes) { took.current = changes; attach(changes.pictures); } }, [changes]);
   const removeImage = (id: string) => setImages(current => { const gone = current.find(image => image.id === id); if (gone) URL.revokeObjectURL(gone.src); return current.filter(image => image.id !== id); });
   const clearAll = () => { setThings([]); setFiles([]); setPastes([]); setImages(current => { current.forEach(image => URL.revokeObjectURL(image.src)); return []; }); };
   // What the agent reads about the message (the bubble shows the things' names): the selection, things, files, pictures.

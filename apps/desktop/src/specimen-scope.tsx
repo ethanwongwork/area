@@ -13,6 +13,7 @@ export type SpecimenScope = Readonly<Record<string, string>>;
 export const SpecimenScopeContext = createContext<SpecimenScope>({});
 
 /** The attributes a specimen's holder takes. `use`, so it may be read inside a condition or a map. */
+// eslint-disable-next-line react-hooks/rules-of-hooks -- a helper read during render; React 19 `use` may run in a helper, a condition or a map
 export const specimenScope = (): SpecimenScope => use(SpecimenScopeContext);
 
 /** The attributes in `picked` that differ from `defaults`. The defaults leave nothing out that a pick writes, except

@@ -55,11 +55,13 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 /** The order a sortable column is in (`aria-sort`'s words); `none` is sortable but not sorted. */
 export type TableSort = "ascending" | "descending" | "none";
 
+/** TableLink's props: its element's own attributes. */
+export type TableLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 /**
  * A row is clickable through one stretched link in it (`.area-table__link`, as CardLink), so
  * the whole row's hover plate keeps its promise (audit F-23 A).
  */
-export const TableLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>(function TableLink({ className, ...rest }, ref) {
+export const TableLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, TableLinkProps>(function TableLink({ className, ...rest }, ref) {
   return <LinkAnchor ref={ref} className={cx("area-table__link", className)} {...rest} />;
 });
 

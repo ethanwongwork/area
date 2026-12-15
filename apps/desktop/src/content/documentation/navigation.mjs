@@ -301,6 +301,7 @@ export default {
     aria: [
       ["role=\"tree\"", "On the root; name it with aria-label."],
       ["role=\"treeitem\", aria-level, aria-posinset, aria-setsize", "On each row."],
+      ["aria-labelledby, aria-describedby", "On a row with actions: named by its label alone, its trailing text, unseen dot and status as its description; the actions keep their own names."],
       ["aria-expanded", "On branch rows."],
       ["aria-selected, aria-checked", "aria-selected in navigation mode, aria-checked in checkbox mode."],
       ["aria-multiselectable", "\"true\" on the root in checkbox mode."],
@@ -694,7 +695,7 @@ export default {
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the modal's id."],
       ["aria-labelledby, aria-describedby", "From title and description, on the native dialog (or the surface inline); your aria-label or aria-labelledby wins."],
-      ["role=\"dialog\", aria-modal", "On the surface when it renders inline, with no trigger or open."],
+      ["role=\"dialog\"", "On the surface when it renders inline, with no trigger or open; not aria-modal, since nothing makes the page inert."],
       ["role=\"alertdialog\"", "Passed through to the element with the dialog role, for a confirmation."],
     ],
   },

@@ -1,10 +1,11 @@
 import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, MouseEvent, PointerEvent, ReactElement, ReactNode } from "react";
 import { drawerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { focusInitial, lockPageScroll, useBackdropDismiss } from "./modal.ts";
-import { assignRef, useOpenState } from "./overlay.ts";
+import { useOpenState } from "./overlay.ts";
 import { DRAG_THRESHOLD, SWIPE } from "./timing.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 
@@ -92,6 +93,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
    * Under reduced motion the drawer doesn't follow; the release still closes it.
    */
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(surfaceNode, ref);
   const drag = useRef<{ id: number; x: number; y: number; axis: "x" | "y"; sign: 1 | -1; size: number; delta: number; at: number; speed: number; active: boolean; still: boolean } | null>(null);
   const release = (node: HTMLElement) => { node.style.removeProperty("translate"); delete node.dataset.dragging; };
   const swipe = inline ? {} : {
@@ -150,7 +152,7 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
     "aria-labelledby": ariaLabelledBy ?? (title ? `${id}-title` : undefined),
     "aria-describedby": ariaDescribedBy ?? (description ? `${id}-description` : undefined),
   };
-  const surface = <div ref={node => { surfaceNode.current = node; assignRef(ref, node); }} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...surfaceRest} {...chained}>
+  const surface = <div ref={mergedRef} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...surfaceRest} {...chained}>
     {title || description || showCloseButton ? <div className="area-drawer__header">
       <div className="area-drawer__heading">
         {title ? <h2 className="area-drawer__title" id={`${id}-title`}>{title}</h2> : null}

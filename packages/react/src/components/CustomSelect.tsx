@@ -1,4 +1,6 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -146,13 +148,15 @@ const filterMatches = (option: CustomSelectOption, text: string) => {
  * the arrows open the list, typing jumps to a label, focus never leaves the trigger. The list is
  * Menu's surface and rows, placed by the shared overlay engine.
  */
-export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
-  { items, value, defaultValue = null, onValueChange, placeholder = "Select…", variant, size, fullWidth, layout = "list", invalid, validationStatus,
+export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
+  props, ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let { items, value, defaultValue = null, onValueChange, placeholder = "Select…", variant, size, fullWidth, layout = "list", invalid, validationStatus,
     readOnly, name, required, open: openProp, defaultOpen, onOpenChange, onHighlightChange, multiple = false, values, defaultValues, onValuesChange,
     filterable = false, filterLabel = "Filter", emptyText = "No results", selectAllLabel = "Select all", footer, loading: loadingProp, loadingText = "Loading",
     selectedLabel = (count: number) => `${count} selected`,
-    disabled, className, style, onKeyDown, onBlur, onClick, form, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest }, ref,
-) {
+    disabled, className, style, onKeyDown, onBlur, onClick, form, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(CustomSelect, props);
   // The system's defaults (SystemDefaults) where the use gives none.
   variant = useSystemDefault("customSelect", "variant", variant, customSelectVariants.manifest.variants.variant);
   size = useSystemDefault("customSelect", "size", size, customSelectVariants.manifest.variants.size);
@@ -179,6 +183,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
   const loading = Boolean(loadingProp);
   const [active, setActive] = useState(-1);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const mergedRef = useMergedRefs(triggerRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const typed = useRef({ text: "", at: 0 });
@@ -245,7 +250,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
     if (!open || active >= 0) return;
     const current = rows.findIndex(option => option.value === selected);
     setActive(current >= 0 && enabled(current) ? current : firstEnabled());
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- highlights once as it opens, not again as the rows change
   const choose = (index: number, event: SyntheticEvent) => {
     const option = rows[index];
     if (!option || option.disabled) return;
@@ -274,7 +279,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
     });
     owner.addEventListener("reset", reset);
     return () => owner.removeEventListener("reset", reset);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  });
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -287,14 +292,14 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
       if (list.contains(document.activeElement)) triggerRef.current?.focus({ preventScroll: true });
       list.hidePopover();
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open]);
   // A narrowed list highlights its first option and says how many it found (components audit D1); while the options
   // load the count waits, and is said once they arrive (Q5).
   useEffect(() => {
     if (!open || !filterable) return;
     setActive(rows.findIndex(option => !option.disabled));
     if (filterText.trim() && !loading) announce(rows.length ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : typeof emptyText === "string" ? emptyText : "");
-  }, [filterText, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [filterText, loading]); // eslint-disable-line react-hooks/exhaustive-deps -- a new filter or the end of loading, not each row change
   // Menu's engine (audit S16): the list starts at the trigger's start, 4 below it, flips and shifts.
   // A grid starts at its Field and takes its width, so a horizontal Field's label column gives the cells room.
   const grid = layout === "grid";
@@ -483,7 +488,7 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
 
   return <div ref={rootRef} className={customSelectVariants({ variant, size, fullWidth, layout }, className)} style={style}
     data-open={open ? "" : undefined}>
-    <button ref={node => { triggerRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <button ref={mergedRef}
       {...rest} type="button" form={form} className="area-custom-select__trigger" disabled={disabled}
       role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       aria-invalid={status === "error" || undefined} aria-required={required || undefined} aria-readonly={readOnly || undefined}
@@ -533,4 +538,4 @@ export const CustomSelect = forwardRef<HTMLButtonElement, CustomSelectProps>(fun
           {optionList}
         </ScrollArea>}
   </div>;
-});
+}));

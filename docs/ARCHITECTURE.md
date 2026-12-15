@@ -246,6 +246,8 @@ The contract:
 - Variant props come from the manifest types: `VariantProps<typeof MANIFESTS.x>[axis]` (or a family's `*Variants`), never
   a literal union; `check:contracts` fails on a hand-typed one and on a value or state one side lacks.
 - Every prop has JSDoc, which the app's API tab shows.
+- Every exported part has an exported `<Name>Props` type, even when it is only its element's attributes
+  (`exported-props.test.mjs`; quality 2026-12-11, A6).
 - State goes to native or ARIA attributes first and `data-*` hooks second.
 - Behaviour names follow the [vocabulary](GOVERNANCE.md#4-one-vocabulary).
 
@@ -256,6 +258,12 @@ Shared behaviour:
 - `Overlays.tsx`: anchored Popover, Menu, Tooltip, Toggletip, with the shared offsets and
   delays.
 - `Theme` / `useTheme`: a scope from `mergeAxes` + `themeAttributes`.
+- `field-context.ts`: how Field reaches its control. Controls marked with `fieldControl` read the field's id,
+  descriptions and state with `useFieldControl`; Field clones only a child that isn't marked (quality 2026-12-11, A2).
+- `merge-refs.ts`: `useMergedRefs`, the one way a part joins its own ref to the forwarded one: a stable callback
+  for function and object refs, with React 19 ref cleanups and React 18.3 `null` calls (quality 2026-12-11, A3).
+  `cohesion.test.mjs` fails on a ref merged by hand; `tests/behaviour/suites/refs` (and `react18`) hold that a merged
+  ref is attached once.
 - `Glyph.tsx`: draws Area icons from the generated `glyphs.ts`.
 - One file per family, its compound parts with it (`Card.tsx` holds Card's twelve parts).
   What more than one family reads sits in a lower-case module: `shared.ts` (`Div`,

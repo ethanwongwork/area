@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, SyntheticEvent } from "react";
 import { normalizeHexColor } from "./ColorField.tsx";
 import { ColorSwatchPicker, type ColorSwatchOption } from "./ColorSwatchPicker.tsx";
@@ -202,6 +203,7 @@ const SpectrumPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function Spe
   const [gamutMapped, setGamutMapped] = useState(false);
   const lastEmitted = useRef(color);
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const [h, s, v, a] = hsva;
 
   useEffect(() => { setCanSample(typeof window !== "undefined" && "EyeDropper" in window); }, []);
@@ -367,7 +369,7 @@ const SpectrumPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function Spe
     ...style,
   } as CSSProperties;
 
-  return <div {...rest} ref={node => { root.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+  return <div {...rest} ref={mergedRef}
     role="group" aria-label={groupName} aria-disabled={disabled || undefined} className={colorPickerVariants({ variant }, className)} style={rootStyle}>
     {header && <div className="area-color-picker__header">{header}</div>}
     <div className="area-color-picker__body">

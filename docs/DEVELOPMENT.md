@@ -40,7 +40,8 @@ npm test               # token math, axes and the contrast gate
 | Documentation entries (`content/documentation/`) | `npm run check:docs -w @area/desktop` |
 | App content, demos, tiles | `npm run build -w @area/desktop`, `npm run check:playgrounds -w @area/desktop`, `npm run typecheck` |
 | App CSS (`apps/desktop/src/studio.css`, `src/styles/`) | `npm run check:app-css -w @area/desktop` (rule 13: no app rule restyles an Area component) |
-| Component CSS, manifest, React | `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
+| React code (`packages/react/src`, `apps/desktop/src`) | `npm run lint`: ESLint with the rules of hooks only (`eslint.config.mjs`; quality 2026-12-11, T2). `rules-of-hooks` is an error; `exhaustive-deps` warns, and a suppression carries its reason on the line (`// eslint-disable-line react-hooks/exhaustive-deps -- why`); a suppression that no longer suppresses anything is an error. Nothing stylistic |
+| Component CSS, manifest, React | `npm run lint`, `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
 | Tokens, colour, focus, state paint | `npm test` (includes the cross-setting sweeps in `packages/tokens/src/sweeps/`) and `node packages/tokens/src/contrast/report.ts` (exits non-zero on a failure). Never lower a floor or add a waiver to pass |
 | React that reads refs, writes `inert` or `popoverTarget`, listens for `toggle`, or uses any React API newer than 18.3 (the peer range is `^18.3 \|\| ^19`) | `npm run build -w @area/react`, `npm run test:react18`: renders every export on React 18.3 and on 19 and compares, then the `react18` behaviour suite opens a Menu, Popover, Tooltip, Dialog and Context menu on 18. React 18.3 installs into `tests/react18/node_modules` on first use, apart from the workspace's 19. A difference between the majors goes through one helper in `packages/react/src/components/react-versions.ts` (`childRef`, `inertProp`, `popoverTargetProp`), `useToggleEvent` (overlay.ts) or `layout-effect.ts`, never a per-file branch |
 | Package exports | `npm run test:consumer` after a build (it also bundles `area.css` and expects the two Geist files from the package, never a CDN) |
@@ -53,7 +54,7 @@ Behaviour (keys, focus, pointer, typeahead, forms, modals, hit targets): build, 
 
 Rendered lengths, corners, marks, header bars, the dark floating edge and the gallery's tiles: build the app, then `npm run check:rendered` (see Rendered checks below).
 
-**Full sweep before a pull request:** `npm run build && npm run typecheck && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:react18 && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
+**Full sweep before a pull request:** `npm run build && npm run typecheck && npm run lint && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:react18 && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
 
 ## Continuous integration
 

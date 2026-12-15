@@ -1,4 +1,5 @@
 import type { VariantProps } from "../variants.ts";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { MANIFESTS } from "../variants.ts";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { InputHTMLAttributes, FormEvent, ReactNode } from "react";
@@ -111,8 +112,12 @@ function normalizeSliderValue(
   return Math.min(upper, Math.max(lower, Number(stepped.toFixed(Math.min(precision, 12)))));
 }
 
-export const Slider = /* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(function Slider(
-  {
+export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, SliderProps>(function Slider(
+  props,
+  ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const {
     size,
     variant: variantProp = "rail",
     label,
@@ -138,9 +143,7 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(
     defaultValue,
     style,
     ...rest
-  },
-  ref,
-) {
+  } = useFieldControl(Slider, props);
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   // `field` was the bar with its label inside (owner 2026-10-26: "consolidate"); it stays one release as an alias.
@@ -326,5 +329,5 @@ export const Slider = /* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(
       ) : null}
     </label>
   );
-});
+}));
 

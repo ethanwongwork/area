@@ -6,6 +6,7 @@
 // click, as FileGrid; as a waterfall its cards hug their assets in columns, each dropped into the shortest. Spec:
 // docs/specs/asset-card.md.
 import { createContext, forwardRef, useContext, useRef, isValidElement } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { assetCardVariants, assetGridVariants } from "../variants.ts";
@@ -219,6 +220,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
   { onOpen, layout = "grid", container, onKeyDown, className, children, ...rest }, ref,
 ) {
   const box = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(box, ref);
   useWaterfall(box, layout === "waterfall");
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
@@ -230,7 +232,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
   };
   return (
     <GridContext.Provider value={{ open: onOpen, layout, container }}>
-      <ListBox ref={node => { box.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+      <ListBox ref={mergedRef}
         layout="grid" className={assetGridVariants({ layout }, className)} onKeyDown={keyDown} {...rest}>
         {children}
       </ListBox>

@@ -790,7 +790,7 @@ export function StageSelection({ stage, enabled, selected, onSelect, editor }: S
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [stage, enabled, editable]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stage, enabled, editable]);
 
   if (!enabled) return null;
   const insert = (item: Insertable) => {

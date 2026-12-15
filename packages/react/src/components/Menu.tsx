@@ -1,8 +1,9 @@
 import { MANIFESTS } from "../variants.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { AnchoredMenu, MENU_OFFSET, OVERLAY_PADDING, TYPEAHEAD_RESET } from "./Overlays.tsx";
-import { assignRef, insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
+import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
 import { Children, forwardRef, useEffect, useId, useRef } from "react";
@@ -110,7 +111,7 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
       const own = {
         "aria-labelledby": rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : extra["aria-labelledby"]),
         onKeyDown: chain(onKeyDown, extra.onKeyDown), onClick: chain(rest.onClick, extra.onClick), onPointerMove: chain(onPointerMove, extra.onPointerMove),
-        ref: (node: HTMLDivElement | null) => { assignRef(ref, node); assignRef(extra.ref as never, node); },
+        ref: extra.ref, // the consumer's ref, merged with the menu's own by AnchoredMenu
       };
       // An anchored menu can outgrow the room beside its trigger, so it scrolls as a Scroll area
       // (docs/specs/scroll-area.md, "Adoption"); focus stays on its items, so the scroller is no Tab stop.
@@ -122,7 +123,7 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     };
     // The tooltip takes the trigger after the menu has, so both sets of handlers and refs compose.
     const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" trigger={menuTrigger}>{tooltip}</Tooltip>;
-    return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surface={surface} wrapTrigger={wrapTrigger} />;
+    return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surfaceRef={ref} surface={surface} wrapTrigger={wrapTrigger} />;
   }
   /* A hosted menu: Up/Down move between items (wrapping), Home/End jump to the ends and a
      printable key moves to the next item starting with it, as in the WAI menu pattern. */
@@ -165,14 +166,18 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
   </div>;
 });
 
+/** MenuLabel's props: its element's own attributes. */
+export type MenuLabelProps = Div;
 /** A non-interactive heading that names the following group of menu items. */
-export const MenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuLabel({ className, children, ...rest }, ref) {
+export const MenuLabel = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuLabelProps>(function MenuLabel({ className, children, ...rest }, ref) {
   // The text has its own element so the label can take the rows' text inset (inset.css).
   return <div ref={ref} className={cx("area-menu__label", className)} {...rest}><span className="area-menu__label-text">{children}</span></div>;
 });
 
+/** MenuSeparator's props: its element's own attributes. */
+export type MenuSeparatorProps = Div;
 /** A visual and semantic boundary between related groups of menu actions. */
-export const MenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuSeparator({ className, ...rest }, ref) {
+export const MenuSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSeparatorProps>(function MenuSeparator({ className, ...rest }, ref) {
   return <div ref={ref} role="separator" className={cx("area-menu__separator", className)} {...rest} />;
 });
 
@@ -200,6 +205,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
   const id = useId();
   const row = useRef<HTMLButtonElement | null>(null);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(surfaceNode, ref);
   const [open, setOpen] = useOpenState(undefined, false, undefined);
   const entry = useRef(false);
   useNativePopover(surfaceNode, row, open, setOpen);
@@ -317,7 +323,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
       <span className="area-menu__text">{label}</span>
       <span className="area-menu__sub-chevron" aria-hidden="true"><Glyph name="chevron-down" /></span>
     </button>
-    <Menu ref={node => { surfaceNode.current = node; assignRef(ref, node); }} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
+    <Menu ref={mergedRef} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
       className={className} {...rest}
       onKeyDown={event => {
         if (event.key !== "Escape" && event.key !== closeKey()) return;
@@ -332,12 +338,14 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
 });
 
 /** A floating search field and its related menu, outside the menu's action-list semantics. */
+/** MenuSearch's props: its element's own attributes. */
+export type MenuSearchProps = Div;
 /**
  * @deprecated A searchable list is a Combobox (a field that filters a list) or a Command palette
  * (a filtered command list); both own active-descendant keys this surface never had (audit D-22).
  * Kept so existing markup renders.
  */
-export const MenuSearch = /* @__PURE__ */ forwardRef<HTMLDivElement, Div>(function MenuSearch({ className, ...rest }, ref) {
+export const MenuSearch = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSearchProps>(function MenuSearch({ className, ...rest }, ref) {
   return <div ref={ref} className={cx("area-menu__search-surface", className)} {...rest} />;
 });
 

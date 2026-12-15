@@ -6,7 +6,9 @@ import { Dialog, Button, Drawer } from "../dist/modules/index.js";
 
 test("Dialog renders a labelled dialog surface with a heading and a ghost Button close", () => {
   const html = renderToString(h(Dialog, { title: "Title", description: "Description" }, "Body"));
-  assert.match(html, /^<div role="dialog" aria-modal="true" aria-labelledby="([^"]+)-title" aria-describedby="\1-description" class="area-dialog area-dialog--md"/);
+  assert.match(html, /^<div role="dialog" aria-labelledby="([^"]+)-title" aria-describedby="\1-description" class="area-dialog area-dialog--md"/);
+  // Inline, nothing makes the rest of the page inert, so the surface must not say it is modal (quality 2026-12-11, A8).
+  assert.doesNotMatch(html, /aria-modal/);
   assert.match(html, /<h2 class="area-dialog__title" id="[^"]+-title">Title<\/h2>/);
   assert.match(html, /<p class="area-dialog__description" id="[^"]+-description">Description<\/p>/);
   assert.match(html, /class="area-button[^"]*area-button--ghost[^"]*area-button--neutral[^"]*area-dialog__dismiss"[^>]*aria-label="Close dialog"/);

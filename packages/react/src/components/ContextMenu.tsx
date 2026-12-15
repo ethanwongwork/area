@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { contextMenuVariants } from "../variants.ts";
@@ -54,6 +55,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   { menu, menuLabel, label: labelProp, itemSelector, children, open: openProp, defaultOpen, onOpenChange, disabled, className, onContextMenu, onKeyDown, ...rest }, ref,
 ) {
   const area = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(area, ref);
   const [item, setItem] = useState<HTMLElement | null>(null);
   // The item the menu acts on, from where it opened: none without a selector, and no menu outside an item.
   const itemAt = (target: EventTarget | null) => {
@@ -131,7 +133,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       setLeaving(true);
       setPoint(null);
     }
-  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps -- opens or closes on a change of wanted alone; the rest is read as it is now
 
   const close = (restore: boolean) => {
     setLeaving(true);
@@ -198,7 +200,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   // A light dismiss (an outside press) closes the popover itself; the menu then lets go of its point.
   useToggleEvent(menuRef, event => { if (event.newState === "closed" && point) close(false); });
 
-  return <div ref={node => { area.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }} className={contextMenuVariants({}, className)} onContextMenu={open} onKeyDown={openFromKeyboard} {...rest} {...withPress}>
+  return <div ref={mergedRef} className={contextMenuVariants({}, className)} onContextMenu={open} onKeyDown={openFromKeyboard} {...rest} {...withPress}>
     {children}
     <Menu ref={menuRef} popover="auto" aria-label={menuLabel ?? labelProp ?? "Context menu"} tabIndex={-1} className="area-context-menu__menu"
       // Its rows exist only while it is open, so a closed menu holds no empty row.
