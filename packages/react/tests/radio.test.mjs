@@ -47,7 +47,10 @@ test("RadioGroup names the fieldset and connects descriptions and errors", () =>
   const fieldset = html.match(/<fieldset[^>]*>/)[0];
   for (const attr of ['id="options"', 'aria-label="Feature options"', 'disabled=""', 'aria-invalid="true"', 'data-invalid=""']) assert.ok(fieldset.includes(attr), attr);
   assert.match(fieldset, /class="[^"]* custom"/);
-  assert.match(html, /<legend class="area-radio-group__legend">Options<\/legend>/);
+  // Always a radiogroup (Q9, interaction pass 2026-12-15); the use's own aria-label names it, not the legend.
+  assert.match(fieldset, /role="radiogroup"/);
+  assert.doesNotMatch(fieldset, /aria-labelledby/);
+  assert.match(html, /<legend class="area-radio-group__legend" id="[^"]+">Options<\/legend>/);
   const ids = [...html.matchAll(/class="area-radio-group__(?:description|validation)" id="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, 2);
   assert.ok(fieldset.includes(`aria-describedby="help ${ids.join(" ")}"`));
@@ -84,8 +87,12 @@ test('a read-only RadioGroup is a radiogroup named by its legend, with aria-read
   const id = html.match(/aria-labelledby="([^"]+)"/)[1];
   assert.match(html, new RegExp(`<legend class="area-radio-group__legend" id="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
   assert.match(html, /<input[^>]*checked=""/);
-  // Not read-only: a plain fieldset, no radiogroup role.
-  assert.doesNotMatch(renderToString(h(RadioGroup, { label: 'Answer', value: 'a' }, h(Radio, { value: 'a', label: 'Item one' }))), /role="radiogroup"/);
+  // Not read-only: still a radiogroup named by its legend (Q9, interaction pass 2026-12-15: aria-invalid and aria-required
+  // aren't supported on a fieldset's group role), with no aria-readonly and no read-only hook.
+  const plain = renderToString(h(RadioGroup, { label: 'Answer', value: 'a' }, h(Radio, { value: 'a', label: 'Item one' })));
+  const plainId = plain.match(/<fieldset[^>]*role="radiogroup"[^>]*aria-labelledby="([^"]+)"/)[1];
+  assert.match(plain, new RegExp(`<legend class="area-radio-group__legend" id="${plainId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+  assert.doesNotMatch(plain, /aria-readonly|data-read-only/);
 });
 
 // Owner 2026-10-26, picture answers: "fix the text and radio alignment of the cards". inset.css sets the label and meta
@@ -105,4 +112,17 @@ test("Radio variant surface is the contained option, and the deprecated card dra
   const html = renderToString(h(RadioGroup, { label: "Label", defaultValue: "a" }, h(Radio, { variant: "card", value: "a", label: "A" }), h(Radio, { variant: "surface", value: "b", label: "B" })));
   assert.equal((html.match(/area-radio--surface/g) || []).length, 2);
   assert.doesNotMatch(html, /area-radio--card/);
+});
+
+// Q9 (interaction audit 2026-12-11; interaction pass 2026-12-15): the group exposes its error and its requirement, and
+// `required` reaches each native radio, so the browser's own check stops an empty submit.
+test('RadioGroup exposes aria-invalid and aria-required on its radiogroup, and required on each radio', () => {
+  const html = renderToString(h(RadioGroup, { label: 'Plan', error: 'Choose a plan', required: true, name: 'plan' }, h(Radio, { value: 'a', label: 'Item one' }), h(Radio, { value: 'b', label: 'Item two' })));
+  const group = html.match(/<fieldset[^>]*>/)[0];
+  for (const attr of ['role="radiogroup"', 'aria-invalid="true"', 'aria-required="true"', 'aria-labelledby="', 'aria-describedby="']) assert.ok(group.includes(attr), attr);
+  const radios = html.match(/<input[^>]*type="radio"[^>]*>/g);
+  assert.equal(radios.length, 2);
+  for (const radio of radios) assert.match(radio, /required=""/);
+  const plain = renderToString(h(RadioGroup, { label: 'Plan' }, h(Radio, { value: 'a', label: 'Item one' })));
+  assert.doesNotMatch(plain, /aria-required|aria-invalid|required=""/);
 });

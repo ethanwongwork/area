@@ -7,6 +7,7 @@ import { Glyph } from "./Glyph.tsx";
 import { Input, InputAction, type InputProps } from "./Input.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { composing } from "./composing.ts";
+import { useFormReset } from "./form-value.tsx";
 
 export interface SearchFieldProps extends Omit<InputProps, "type" | "value" | "defaultValue" | "trailingAction" | "trailingIcon" | "suffix" | "onSubmit"> {
   /** The query (controlled). */
@@ -51,6 +52,8 @@ export const SearchField = /* @__PURE__ */ forwardRef<HTMLInputElement, SearchFi
     if (typeof ref === "function") ref(node);
     else if (ref) ref.current = node;
   }, [ref]);
+  // A form reset puts back the first query (plan C3); the clear action and shortcut hint follow it.
+  useFormReset(inputRef, () => { if (value === undefined) setOwn(defaultValue); });
 
   const update = (next: string, event: SyntheticEvent) => {
     if (value === undefined) setOwn(next);

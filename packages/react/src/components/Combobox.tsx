@@ -10,6 +10,7 @@ import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { Input, InputAction, type InputProps } from "./Input.tsx";
 import { composing } from "./composing.ts";
+import { ListLoadingRow } from "./list-status.tsx";
 /** The empty collection, one reference so effects keyed on it stay still. */
 const NO_ITEMS: never[] = [];
 
@@ -62,6 +63,15 @@ export interface ComboboxProps extends Omit<InputProps, "value" | "defaultValue"
   onCreate?: (text: string) => void;
   /** Called when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The suggestions are on their way (a search sent to a server): the field shows Input's Spinner, and the open list a
+   * loading row (a Spinner and `loadingText`) above the options it has, after a short wait, said politely; the list is
+   * `aria-busy`. The empty words and their announcement wait until it ends. The same prop as Tag picker's and Custom
+   * select's.
+   */
+  loading?: boolean;
+  /** The loading row's words, also the field Spinner's name. Defaults to "Loading", as Menu's. */
+  loadingText?: string;
 }
 
 const contains = (option: ComboboxOption, text: string) => option.label.toLocaleLowerCase().includes(text.trim().toLocaleLowerCase());
@@ -74,7 +84,7 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  */
 export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
   { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
-    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", size, toggleLabel = "Show suggestions",
+    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
     fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
     ...rest }, ref,
 ) {
@@ -140,8 +150,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     return list;
   }, [options, text, showAll, filter, onCreate, selectedOption, typed]);
   // "No results" is said through the shared announcer, outside the listbox, which may hold only options (audit B-31,
-  // components audit D1).
-  const empty = open && rows.length === 0;
+  // components audit D1); not while the suggestions are loading, when nothing found yet means nothing (Q5).
+  const empty = open && !loading && rows.length === 0;
   useEffect(() => {
     if (empty && typeof emptyText === "string") announce(emptyText);
   }, [empty]); // eslint-disable-line react-hooks/exhaustive-deps -- the words are read as they are now
@@ -282,6 +292,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     data-open={open ? "" : undefined}>
     <Input ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
       {...rest} form={form} size={size} fullWidth={fullWidth} disabled={disabled} readOnly={readOnly} placeholder={placeholder}
+      loading={loading} loadingText={loadingText}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       autoComplete="off" value={text}
       onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true); setActive(event.target.value.trim() ? 0 : -1); }}
@@ -294,17 +305,22 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         icon={<Glyph name="chevron-down" />} />} />
     {/* The form gets the option's value, not its label; typed text only where custom values are allowed (audit B-12). */}
     {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} /> : null}
-    <ScrollArea ref={listRef} id={listId} role="listbox" aria-label={typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined}
-      aria-labelledby={typeof rest["aria-label"] === "string" ? undefined : rest["aria-labelledby"]}
-      popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>
-      {listRows.length === 0 ? <div className="area-menu__empty" role="presentation"><span className="area-menu__text">{emptyText}</span></div> : null}
-      {/* Group ids come from the index: a label with a space ("Recent files") made an id the group couldn't name (C2.3). */}
-      {[...groups].map(([group, list], g) => group
-        ? <div key={group} role="group" aria-labelledby={`${id}-group-${g}`} className="area-combobox__group">
-            <div id={`${id}-group-${g}`} className="area-menu__label" role="presentation"><span className="area-menu__label-text">{group}</span></div>
-            {list.map(renderRow)}
-          </div>
-        : list.map(renderRow))}
+    {/* The popup holds the loading and empty rows beside the listbox, which owns only options and groups (Q14); the
+        listbox is `display: contents`, so its rows stack in the popup as before. */}
+    <ScrollArea ref={listRef} popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>
+      {loading ? <ListLoadingRow>{loadingText}</ListLoadingRow> : null}
+      {listRows.length === 0 && !loading ? <div className="area-menu__empty" role="presentation"><span className="area-menu__text">{emptyText}</span></div> : null}
+      <div id={listId} role="listbox" className="area-combobox__options" aria-busy={loading || undefined}
+        aria-label={typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined}
+        aria-labelledby={typeof rest["aria-label"] === "string" ? undefined : rest["aria-labelledby"]}>
+        {/* Group ids come from the index: a label with a space ("Recent files") made an id the group couldn't name (C2.3). */}
+        {[...groups].map(([group, list], g) => group
+          ? <div key={group} role="group" aria-labelledby={`${id}-group-${g}`} className="area-combobox__group">
+              <div id={`${id}-group-${g}`} className="area-menu__label" role="presentation"><span className="area-menu__label-text">{group}</span></div>
+              {list.map(renderRow)}
+            </div>
+          : list.map(renderRow))}
+      </div>
     </ScrollArea>
   </div>;
 });

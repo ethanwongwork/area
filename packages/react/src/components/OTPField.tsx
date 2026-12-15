@@ -1,9 +1,11 @@
 // OTPField: a one-time code drawn as a row of character slots over one real input. Spec: docs/specs/otp-field.md.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { ChangeEvent, ClipboardEvent, InputHTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import type { ChangeEvent, ClipboardEvent, CompositionEvent, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { otpFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
+import { composing } from "./composing.ts";
+import { useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.otpField>;
 
@@ -53,13 +55,21 @@ const PATTERN = { digits: "[0-9]*", alphanumeric: "[0-9A-Za-z]*" };
 export const OTPField = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
   { length = 6, value, defaultValue = "", onValueChange, onComplete, groups, characters = "digits", mask, variant, size, invalid,
     disabled, readOnly, className, style, onFocus, onBlur, onSelect, onKeyUp, onKeyDown, onPointerUp, onPaste, autoComplete = "one-time-code",
-    inputMode, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest },
+    inputMode, onCompositionEnd, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest },
   ref,
 ) {
-  const clean = useCallback((text: string) => text.replace(FILTER[characters], "").slice(0, length), [characters, length]);
+  // Full-width digits and letters (a Japanese keyboard's) fold to their ASCII forms before the filter (Q19).
+  const clean = useCallback((text: string) => text.normalize("NFKC").replace(FILTER[characters], "").slice(0, length), [characters, length]);
   const [own, setOwn] = useState(() => clean(defaultValue));
   const code = clean(value ?? own);
+  // The latest code, so a composition's end and the input event after it apply one change once.
+  const codeNow = useRef(code);
+  codeNow.current = code;
+  // While an input method composes, the input shows its text as typed; the code is cleaned when it ends (Q19).
+  const [composed, setComposed] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // A form reset puts back the first code (plan C3).
+  useFormReset(inputRef, () => { if (value === undefined) setOwn(clean(defaultValue)); setComposed(null); });
   const setRefs = useCallback((node: HTMLInputElement | null) => {
     inputRef.current = node;
     if (typeof ref === "function") ref(node);
@@ -106,15 +116,28 @@ export const OTPField = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldPro
     return () => document.removeEventListener("selectionchange", onChange);
   }, [focused, readSelection]);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const next = clean(event.target.value);
-    if (next === code) {
+  const apply = (text: string, event: SyntheticEvent<HTMLInputElement>) => {
+    const before = codeNow.current;
+    const next = clean(text);
+    if (next === before) {
       // A rejected character: the input shows it until React restores the value; keep the caret where it was.
       return;
     }
+    codeNow.current = next;
     if (value === undefined) setOwn(next);
-    onValueChange?.(next, event);
-    if (next.length === length && code.length < length) onComplete?.(next);
+    onValueChange?.(next, event as ChangeEvent<HTMLInputElement>);
+    if (next.length === length && before.length < length) onComplete?.(next);
+  };
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    // Mid-composition the text isn't the code yet: rewriting it would break the composition (Q19).
+    if (composing(event.nativeEvent as InputEvent)) { setComposed(event.target.value); return; }
+    setComposed(null);
+    apply(event.target.value, event);
+  };
+  const handleCompositionEnd = (event: CompositionEvent<HTMLInputElement>) => {
+    onCompositionEnd?.(event);
+    setComposed(null);
+    apply(event.currentTarget.value, event);
   };
 
   // A paste is cleaned before it is inserted: the input's maxLength would otherwise cut "123 456" at its space.
@@ -193,11 +216,12 @@ export const OTPField = /* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldPro
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        value={code}
+        value={composed ?? code}
         disabled={disabled}
         readOnly={readOnly}
         aria-invalid={isInvalid || undefined}
         onChange={handleChange}
+        onCompositionEnd={handleCompositionEnd}
         onFocus={event => { onFocus?.(event); setFocused(true); toEnd(); }}
         onBlur={event => { onBlur?.(event); setFocused(false); }}
         onSelect={event => { onSelect?.(event); readSelection(); }}

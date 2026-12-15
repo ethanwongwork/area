@@ -58,6 +58,18 @@ export const GalleryCustomSelectDisabledOption = () => (
 export const GalleryCustomSelectDisabled = () => (
   <div style={frame}><CustomSelect fullWidth disabled aria-label="Label" items={access} defaultValue="full" /></div>
 );
+/* Options on their way (Q5, interaction pass 2026-12-15): opened, the list shows its loading row until the options
+   arrive, a moment later, as from a server. */
+export const GalleryCustomSelectLoading = () => {
+  const [items, setItems] = useState<CustomSelectOption[]>([]);
+  const [loading, setLoading] = useState(false);
+  const load = (open: boolean) => {
+    if (!open || items.length || loading) return;
+    setLoading(true);
+    setTimeout(() => { setItems(access); setLoading(false); }, 1500);
+  };
+  return <div style={frame}><CustomSelect fullWidth aria-label="Label" placeholder="Placeholder" items={items} loading={loading} onOpenChange={load} /></div>;
+};
 export const GalleryCustomSelectInvalid = () => (
   <div style={frame}><CustomSelect fullWidth invalid aria-label="Label" placeholder="Placeholder" items={access} /></div>
 );

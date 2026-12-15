@@ -79,6 +79,12 @@ text only with `allowsCustomValue`). The toggle is an InputAction (`tabindex=-1`
 `toggleLabel`, "Show suggestions"); its tooltip hides while the list is open (`combobox.css:49`). Ref and Input props
 (including `variant`) go to the Input; `className` and `style` to the root (`Combobox.tsx:250-253`).
 
+**Loading.** `loading` (and `loadingText`, "Loading") says suggestions are on their way: the field shows Input's
+Spinner, and the open list Menu's loading row (`.area-menu__loading`, after `LOADING.short`) above the options it has,
+said once politely; the listbox is `aria-busy`, and the empty words and their announcement wait until loading ends. The
+popup is the Scroll area surface; inside it the listbox (`.area-combobox__options`, `display: contents`) owns only the
+options and groups, and the loading row and the empty words sit beside it.
+
 ## Visual pass
 
 2026-09-28 (batch 13): gallery tiles (default, soft, sm, lg, custom value, groups, create, icons
@@ -208,3 +214,13 @@ commit with a filtered list (rows held while closing).
 ## State paint (plan B7.1), 2026-11-14
 
 - The toggle (Input action) holds the pressed plate while the list is open (`bg-pressed` on soft).
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q5.** `loading` / `loadingText`, the same API as Tag picker's and Custom select's (`list-status.tsx`'s loading row).
+  Combobox already passed `loading` to its Input (the field's Spinner); that stays.
+- **Q14.** The empty row moved out of the listbox: the popover surface holds it beside a `display: contents` listbox, so
+  nothing at rest moves. Tests: `combobox.test.mjs`, `dialog.test.mjs` (structure assertions moved to the new markup),
+  `interaction-pass.test.mjs`, behaviour `pickers`.

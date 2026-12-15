@@ -161,3 +161,10 @@ translations 0 / 16, whole pixels); every box measured on whole pixels on `box-f
 ## Shared parts (plan B2), 2026-11-13
 
 - **Column grid (B2.7).** In a Panel section that reserves the action column, the fields take the section's columns and its square is the section's action column (`--_row`), hung into the end inset as the rows' is (panel.md).
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** A form Reset puts back `defaultValue` and `defaultIndependent`.
+- Test: behaviour `forms`.

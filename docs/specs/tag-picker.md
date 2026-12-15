@@ -285,3 +285,19 @@ The hidden status span is replaced by `announce` (`announce` / `useAnnouncement`
 ## System status step C, 2026-11-18 (shared sources)
 
 Its density holdout took `gap-md`; off the waiting list. Nothing moved at the defaults.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q5.** `loading` / `loadingText` ("Loading"): the open list shows Menu's loading row under the hint, after
+  `LOADING.short`, said once politely; the listbox is `aria-busy` and the empty words wait. Same API as Combobox's and
+  Custom select's.
+- **Q14.** The hint, loading and empty rows sit beside the listbox (`.area-tag-picker__options`, `display: contents`),
+  which owns only options; the hint describes the input (`aria-describedby`, after the use's own).
+- **Q13.** The tag keys follow the field's direction: right to left, → from the field's start reaches the last tag and
+  ← / → swap.
+- **C3.** `required` is a hidden required value (`form-value.tsx`) holding the chosen tags, so a filled picker submits
+  (the text field was `required` itself and blocked it) and an empty one is stopped: the input takes focus,
+  `aria-invalid` until a tag is chosen, `aria-required` on the input, the browser's message said.
+- Tests: `interaction-pass.test.mjs`; behaviour `pickers`, `forms`.

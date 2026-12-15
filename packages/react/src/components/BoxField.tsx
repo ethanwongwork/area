@@ -1,4 +1,6 @@
-import { forwardRef, useId, useState } from "react";
+import { forwardRef, useId, useRef, useState } from "react";
+import { assignRef } from "./overlay.ts";
+import { useFormReset } from "./form-value.tsx";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { boxFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
@@ -95,6 +97,13 @@ export const BoxField = forwardRef<HTMLDivElement, BoxFieldProps>(function BoxFi
   const values = value ?? internal;
   const [internalIndependent, setInternalIndependent] = useState(defaultIndependent);
   const split = independent ?? internalIndependent;
+  // A form reset puts back the first values and linking (plan C3).
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const initial = useRef({ values: defaultValue, independent: defaultIndependent });
+  useFormReset(rootRef, () => {
+    if (value === undefined) setInternal(initial.current.values);
+    if (independent === undefined) setInternalIndependent(initial.current.independent);
+  });
   const noun = label.toLowerCase();
 
   const update = (indices: number[], next: number | null, event?: SyntheticEvent) => {
@@ -119,7 +128,7 @@ export const BoxField = forwardRef<HTMLDivElement, BoxFieldProps>(function BoxFi
   });
   const toggleLabel = kind === "sides" ? `Individual ${noun} per side` : `Individual ${noun} per corner`;
 
-  return <div ref={ref} role="group" aria-labelledby={labelId} className={boxFieldVariants({ size }, className)}
+  return <div ref={node => { rootRef.current = node; assignRef(ref, node); }} role="group" aria-labelledby={labelId} className={boxFieldVariants({ size }, className)}
     data-independent={split ? "" : undefined} {...rest}>
     <span id={labelId} className={hideLabel ? "area-sr-only" : boxFieldVariants.element("label")}>{label}</span>
     <div className={boxFieldVariants.element("fields")}>

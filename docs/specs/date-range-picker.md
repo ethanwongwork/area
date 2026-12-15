@@ -135,3 +135,11 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
 - Takes Date picker's trigger: the one field shell and the value as a cap slot (it sat 0.62 high).
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** `required` is a hidden required value (`form-value.tsx`): a submit without a range is stopped, the trigger
+  takes focus and is `aria-invalid` until one is chosen; the browser's message is said. A form Reset now puts back `defaultValue`.
+- Tests: `interaction-pass.test.mjs`; behaviour `forms`.

@@ -139,6 +139,10 @@ export const NumberField = forwardRef<HTMLInputElement, NumberFieldProps>(functi
       if (event.key === "ArrowUp" || event.key === "ArrowDown") {
         event.preventDefault();
         stepBy((event.key === "ArrowUp" ? 1 : -1) * multiplier, event);
+      } else if (event.key === "PageUp" || event.key === "PageDown") {
+        // The larger step (APG spinbutton): ten steps, as Shift with an arrow (Q18).
+        event.preventDefault();
+        stepBy((event.key === "PageUp" ? 10 : -10), event);
       } else if (event.key === "Home" && min !== undefined) {
         event.preventDefault(); commitValue(min, event);
       } else if (event.key === "End" && max !== undefined) {

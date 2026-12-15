@@ -844,7 +844,9 @@ export const combobox = {
   variants: {},
   booleans: ["full-width"],
   states: ["open"],
-  elements: ["listbox", "option", "description", "group"],
+  // options: the listbox inside the popup (`display: contents`), so the loading and empty rows sit beside it (Q5, Q14,
+  // interaction pass 2026-12-15).
+  elements: ["listbox", "options", "option", "description", "group"],
   defaults: {},
 } as const satisfies ComponentManifest;
 
@@ -882,7 +884,8 @@ export const tagPicker = {
   booleans: ["full-width"],
   states: ["open", "disabled", "invalid", "success", "warning", "read-only"],
   stateAttributes: { invalid: "aria-invalid" },
-  elements: ["field", "input", "listbox", "hint", "option", "create"],
+  // options: the listbox inside the popup, beside the hint, loading and empty rows (Q5, Q14, interaction pass 2026-12-15).
+  elements: ["field", "input", "listbox", "options", "hint", "option", "create"],
   defaults: { variant: "outline", size: "md" },
 } as const satisfies ComponentManifest;
 

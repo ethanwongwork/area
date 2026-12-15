@@ -160,3 +160,12 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 - The slot is the one field shell; the root keeps the stronger rest edge as its input. Each character is wrapped in a new part, `char` (a cap slot), so it centres on its cap (it sat 0.62 high at type 13). Manifest `elements` gains `char`.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q19.** While an input method composes, the input shows the composing text unchanged; the code is cleaned once, on
+  `compositionend`. Cleaning folds full-width digits and letters to ASCII first (NFKC), for paste too.
+- **C3.** A form Reset puts back `defaultValue`.
+- Tests: behaviour `pickers`, `forms`.
