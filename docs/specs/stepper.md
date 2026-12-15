@@ -50,7 +50,7 @@ Target products searched without a step indicator: ChatGPT (settings, GPT builde
 ```
 area  ol.area-stepper.area-stepper--horizontal|vertical[aria-label]       flex; owns marker size, gap, line
         li.area-stepper-step.area-stepper-step--<status>[aria-current=step]  status sets ring, disc, ink; ::after the line
-          span.area-stepper-step__body | button.area-stepper-step__button  marker + text, gap 12; the button's row plate is a ::before 4 outside
+          span.area-stepper-step__body | button.area-stepper-step__button[aria-label?]  marker + text, gap 12; the button's row plate is a ::before 4 outside
             span.area-stepper-step__marker[aria-hidden]   24 circle (compact 20), 1px ring: number, the 12 check, or "!"
             span.area-stepper-step__text                  first line centred on the marker
               span.area-stepper-step__title (+ span.area-sr-only ", completed")
@@ -109,7 +109,13 @@ choice controls' paint.
 
 - Status reaches assistive tech as words ("Members, current step"); markers are hidden. `statusLabels` changes the
   words.
-- Done steps are real buttons (Enter and Space). The current step isn't one.
+- Done steps are real buttons (Enter and Space). The current step isn't one. Taking a step keeps focus on it: its
+  button goes, so its body takes focus (`tabindex="-1"` until it loses it), ringed as the button was, and Tab goes on
+  from there (2026-12-15).
+- A step button whose title is plain text is named by `aria-label`, its title and status word joined by a comma
+  ("Item one, completed"), and its description, if any, describes it (`aria-describedby`); a name from content put a
+  space before the comma, as the hidden word is an absolute box (2026-12-15). A title that isn't plain text is named by
+  its content.
 - The current step keeps `aria-current="step"` whatever its status, one in `error` included (2026-10-19).
 - An open step's content is ordinary content after the step's body, inside its `li`: its own controls keep their own
   roles and Tab stops (the Theme setup puts a Nav there).
@@ -225,3 +231,17 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## Motion pass, 2026-12-09
 
 - A step's plate, drawn by `::before` behind the marker and the words, gives under a pointer press by a Button's amount; the marker and the words are not in it, so they keep their size (`give.css`; docs/MOTION.md, "Feedback").
+
+## Interaction pass, 2026-12-15
+
+- **Name.** The hidden status word (`.area-sr-only`, absolutely positioned) reads as a block in the browser's name
+  computation, so a step button was named "Item one , completed". A plain-text title now names the button by
+  `aria-label` (title, comma, status word) and described by its description; the hidden word stays for the step's own text and nothing drawn changes. The
+  shared sr-only rule is unchanged: kept in the line (inline-block) Chrome still added the space, and a `font-size: 0`
+  word risks being skipped by some screen readers. A title that isn't plain text keeps the name from content.
+- **Focus.** Taking a step unmounted its button, so keyboard focus fell to the page. The step's body now takes focus
+  (`tabindex="-1"`, removed on blur) when the button that held it goes, with the focus ring the button's plate had
+  (`.area-stepper-step__body:focus-visible::before`); a pointer press moves focus there without a ring. The current
+  step is still not a button.
+- Held by `tests/behaviour/suites/stepper.test.mjs` (the name test was the `stepper-name` gap) and
+  `packages/react/tests/stepper.test.mjs`.

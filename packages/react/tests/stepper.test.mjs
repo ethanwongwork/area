@@ -43,3 +43,15 @@ test("the current step keeps aria-current=step when it is marked invalid", () =>
   assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
   assert.match(html, /area-stepper-step--error" aria-current="step"/);
 });
+
+test("a step button with a plain-text title is named by its title and status word joined with a comma", () => {
+  const html = render(h(Stepper, { current: 1, "aria-label": "Setup", onStepSelect: () => {}, nonLinear: true },
+    h(StepperStep, { title: "Details" }), h(StepperStep, { title: "Members" }), h(StepperStep, { title: h("em", null, "Review") })));
+  assert.match(html, /<button type="button" class="area-stepper-step__button" aria-label="Details, completed">/);
+  assert.match(html, /Details<span class="area-sr-only">, completed<\/span>/, "the hidden word stays for the step's own text");
+  assert.match(html, /<button type="button" class="area-stepper-step__button"><span class="area-stepper-step__marker"[^]*<em>Review<\/em>/, "a title that is not plain text names the button by its content");
+  const described = render(h(Stepper, { current: 1, onStepSelect: () => {} }, h(StepperStep, { title: "Details", description: "Teams" }), h(StepperStep, { title: "Members" })));
+  const [, id] = described.match(/aria-label="Details, completed" aria-describedby="([^"]+)"/) ?? [];
+  assert.ok(id, "the description, left out of the name, describes the button");
+  assert.match(described, new RegExp(`<span id="${id}" class="area-stepper-step__description">Teams</span>`));
+});

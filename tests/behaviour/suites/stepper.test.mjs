@@ -20,7 +20,7 @@ async function tabTo(page, sel) {
   throw new Error(`Tab never reached ${sel}`);
 }
 
-behaviour("stepper", ({ it, gap }) => {
+behaviour("stepper", ({ it }) => {
   it("Tab reaches only the steps that are buttons: done steps, and every step but the current one with nonLinear", async page => {
     await page.eval(() => document.querySelector("#before").focus());
     const order = [];
@@ -38,24 +38,23 @@ behaviour("stepper", ({ it, gap }) => {
     assert.deepEqual(await current(page, "free"), ["f0"]);
     assert.equal(await page.eval(() => document.querySelector("#linear").localName), "ol");
     assert.equal(await page.eval(() => [...document.querySelectorAll(".area-stepper-step__marker")].every(m => m.getAttribute("aria-hidden") === "true")), true);
-    // The hidden word is its own (visually hidden) box, so the computed name carries a space before the comma; the
-    // words are compared without it here, and the gap below holds the exact name.
-    const tidy = n => ({ ...n, name: n.name.replace(/\s+,/g, ",") });
     await tabTo(page, button("l0"));
-    assert.deepEqual(tidy(await page.focusedNode()), { role: "button", name: "Item one, completed" });
+    assert.deepEqual(await page.focusedNode(), { role: "button", name: "Item one, completed" });
     await tabTo(page, button("f1"));
-    assert.deepEqual(tidy(await page.focusedNode()), { role: "button", name: "Option two, has a problem" });
+    assert.deepEqual(await page.focusedNode(), { role: "button", name: "Option two, has a problem" });
     const words = id => page.eval(i => document.querySelector(`#${i} .area-stepper-step__title`).textContent, id);
     assert.equal(await words("l2"), "Item three, current step");
     assert.equal(await words("l3"), "Item four, not started");
   }, { fresh: false });
 
-  // Interaction pass 2026-12-15: the hidden status word sits in .area-sr-only, an absolutely positioned box, so the
-  // browser's name computation puts a space before its comma ("Item one , completed"). The shared sr-only class is
-  // outside this family; reported, not fixed here.
-  gap("stepper-name", "a step's name reads its title and status word with no space before the comma", async page => {
+  // Interaction pass 2026-12-15: the hidden status word sits in .area-sr-only, an absolutely positioned box, so a name
+  // from content put a space before its comma ("Item one , completed"). A plain-text title now names the button
+  // directly; what is drawn and the step's own text are unchanged.
+  it("a step's name reads its title and status word with no space before the comma; the drawn words are the title's", async page => {
     await tabTo(page, button("l0"));
     assert.equal((await page.focusedNode()).name, "Item one, completed");
+    assert.equal(await page.eval(s => document.querySelector(`${s} .area-stepper-step__title`).textContent, button("l0")), "Item one, completed");
+    assert.equal(await page.eval(s => getComputedStyle(document.querySelector(`${s} .area-sr-only`)).clipPath, button("l0")), "inset(50%)", "the status word is still hidden");
   });
 
   it("Enter goes back to a done step: it becomes current and the steps after it are still to come", async page => {
@@ -69,6 +68,32 @@ behaviour("stepper", ({ it, gap }) => {
       assert.deepEqual(await current(page, "linear"), ["l1"]);
       assert.ok(await isButton(page, "l0"));
       assert.ok(!(await isButton(page, "l1")));
+    });
+  });
+
+  // Interaction pass 2026-12-15: taking a step unmounted its button, so focus fell to the page.
+  it("taking a step keeps focus on it: its body holds focus, ringed, Tab goes on from there; a pointer does not ring it", async page => {
+    const body = id => `#${id} .area-stepper-step__body`;
+    await tabTo(page, button("l0"));
+    await page.press("Enter");
+    assert.deepEqual(await current(page, "linear"), ["l0"]);
+    assert.ok(await focusedIs(page, body("l0")), "focus stays on the step");
+    assert.ok(await focusedIs(page, ":focus-visible"));
+    assert.notEqual(await page.eval(s => getComputedStyle(document.querySelector(s), "::before").outlineStyle, body("l0")), "none");
+    await page.press("Tab");
+    assert.ok(await focusedIs(page, "#next"), "Tab goes on to what follows the step");
+    assert.equal(await page.eval(s => document.querySelector(s).hasAttribute("tabindex"), body("l0")), false, "the body leaves the Tab order once left");
+    await page.step("Space in a nonLinear Stepper keeps focus on the step too", async () => {
+      await tabTo(page, button("f2"));
+      await page.press(" ");
+      assert.ok(await focusedIs(page, body("f2")));
+      await page.press("Tab", { modifiers: ["Shift"] });
+      assert.ok(await focusedIs(page, button("f1")), "Shift+Tab goes back to the step before");
+    });
+    await page.step("a pointer press keeps focus on the step without a ring", async () => {
+      await page.click(button("f0"));
+      assert.ok(await focusedIs(page, body("f0")));
+      assert.equal(await page.eval(s => getComputedStyle(document.querySelector(s), "::before").outlineStyle, body("f0")), "none");
     });
   });
 

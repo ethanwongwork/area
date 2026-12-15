@@ -31,11 +31,13 @@
 
   /*
    * Focus on the app's own elements (2026-12-15). reset.css removes the browser's focus outline only on Area's elements
-   * (class starts with or contains `area-`), so an app-only link, button, summary or tabindex element would otherwise
-   * show the browser's default ring. This draws Area's ring on them instead. Zero specificity (:where), so an element's
-   * own :focus-visible rule or `outline: none` wins; Area elements are excluded, they keep their component's focus.
+   * (class starts with or contains `area-`), so an app-only link, button, summary, field (input, textarea, select,
+   * contenteditable) or tabindex element would otherwise show the browser's default ring. This draws Area's ring on them
+   * instead. Zero specificity (:where), so an element's own :focus-visible rule or `outline: none` wins; Area elements
+   * are excluded, they keep their component's focus. A field hidden under a card of its own (the abstract scenes'
+   * radios) rings its card instead (abstract-board.css).
    */
-  :where(a[href], button, summary, [tabindex]:not([tabindex="-1"])):where(:focus-visible):not(:where([class^="area-"], [class*=" area-"], .area-alert__link a)) {
+  :where(a[href], button, summary, input:not([type="hidden"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex="-1"])):where(:focus-visible):not(:where([class^="area-"], [class*=" area-"], .area-alert__link a)) {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-gap);
   }

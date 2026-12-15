@@ -91,6 +91,16 @@ behaviour("board", ({ it }) => {
     assert.equal(await page.eval(() => document.querySelector("#col-two .area-board-column__add")), null, "no add row without onAdd");
   }, { fresh: false });
 
+  // Interaction pass 2026-12-15: the board's aria-label sat on a div with no role, so it was dropped.
+  it("the board is a group named by its aria-label, holding its columns' regions", async page => {
+    const tree = await page.axTree();
+    assert.match(tree, /group "Label"/);
+    assert.equal(await page.eval(() => document.querySelector("#board").getAttribute("role")), "group");
+    assert.equal(await page.eval(() => document.querySelector("#board").getAttribute("aria-label")), "Label");
+    const [, group, region] = tree.match(/^( *)group "Label"\n( *)region "Label one"/m) ?? [];
+    assert.ok(group !== undefined && region.length > group.length, "a column's region sits in the board's group");
+  }, { fresh: false });
+
   it("a click anywhere on a card opens it; a click on its action runs the action alone", async page => {
     const box = await page.rect(card("card-one"));
     await page.click({ x: box.x + 8, y: box.y + box.height - 4 });
