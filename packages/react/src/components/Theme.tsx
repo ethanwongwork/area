@@ -7,7 +7,11 @@ import type { AxisSelection, PillShape } from '@area/tokens/config';
 
 const ThemeContext = createContext<Readonly<AxisSelection>>(DEFAULT_AXES);
 export interface ThemeProps extends HTMLAttributes<HTMLDivElement> {
-  /** Omitted axes inherit from the nearest React Theme; a root Theme starts at defaults. */
+  /**
+   * Omitted axes inherit from the nearest React Theme; a root Theme starts at defaults. `theme` is `"light"`, `"dark"`
+   * or `"system"`, which follows the device's `prefers-color-scheme` in CSS alone (`color-scheme: light dark`).
+   * Written inline is fine: the selection is kept while its contents stay the same.
+   */
   value?: Partial<AxisSelection>;
   /**
    * Which components draw a pill in this scope instead of the radius setting's corner; every other
@@ -30,12 +34,25 @@ export interface ThemeProps extends HTMLAttributes<HTMLDivElement> {
    */
   colours?: Readonly<Record<string, string>>;
 }
+/**
+ * A selection as a string of its set axes in name order, so two objects with the same contents give the same key. A
+ * value that is not a plain object is returned as it is, for mergeAxes to reject.
+ */
+function selectionKey(value: Partial<AxisSelection> | undefined): string | Partial<AxisSelection> | undefined {
+  if (value===undefined) return "{}";
+  if (value===null||typeof value!=="object"||Array.isArray(value)) return value;
+  const entries=Object.keys(value).sort().flatMap(axis=>{const v=(value as Record<string, unknown>)[axis]; return v===undefined?[]:[[axis,v]];});
+  return JSON.stringify(Object.fromEntries(entries));
+}
 /** Complete attribute boundary, including when mounted through a React portal. */
 export const Theme = /* @__PURE__ */ forwardRef<HTMLDivElement, ThemeProps>(function Theme(
   {value, pills, brand, colours, style, children, ...props}, ref,
 ) {
   const parent=useContext(ThemeContext);
-  const selection=useMemo(()=>mergeAxes(parent,value),[parent,value]);
+  // Keyed on the selection's contents, not the object (audit R4): a `value` written inline is a new object every render,
+  // and handing out a new selection for it re-rendered every nested Theme and every useTheme reader.
+  const key=selectionKey(value);
+  const selection=useMemo(()=>mergeAxes(parent,typeof key==="string"?JSON.parse(key) as Partial<AxisSelection>:key),[parent,key]);
   return <ThemeContext.Provider value={selection}>
     <div {...props} {...themeAttributes(selection)} data-area-pills={pills ? pillsAttribute(pills) : undefined}
       data-area-brand={brand ? "" : undefined} data-area-colours={colours ? "" : undefined}

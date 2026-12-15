@@ -5,7 +5,7 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "description": "Area design tokens — OKLCH scale generator, axis registry, and CSS emitter.",
+  "description": "Area design tokens \u2014 OKLCH scale generator, axis registry, and CSS emitter.",
   "exports": {
     ".": {
       "types": "./dist/config.d.ts",
@@ -38,10 +38,18 @@
       "types": "./dist/colours.d.ts",
       "import": "./dist/colours.js",
       "default": "./dist/colours.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
+  ],
+  "browserslist": [
+    "chrome >= 125",
+    "edge >= 125",
+    "safari >= 18",
+    "ios_saf >= 18",
+    "firefox >= 146"
   ],
   "scripts": {
     "build": "node src/build.ts",

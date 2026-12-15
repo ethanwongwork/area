@@ -14,7 +14,7 @@ import { type AxisDefinition, type TokenMap } from "../axes/schema.ts";
 import { AXES, assertAxisIntegrity, attributeFor, defaultPresetOf, assertEmittedTokens } from "../axes/registry.ts";
 import { baseTokens, derivedTokens } from "./base.ts";
 import { REGISTERED_PROPERTIES } from "./base.ts";
-import { THEME_AXIS } from "../axes/color.ts";
+import { THEME_AXIS, THEME_COLOR_SCHEME } from "../axes/color.ts";
 import { UI_SHORTHAND } from "../axes/ui-scale.ts";
 import { MOTION_NONE } from "../axes/motion.ts";
 import { FEEDBACK_NONE } from "../axes/feedback.ts";
@@ -154,13 +154,20 @@ export function emitAxes(): string {
     out.push(`${INDENT}/* ${axis.label} — ${axis.description} */`);
 
     for (const preset of axis.presets) {
+      // System (audit R3) writes the same paired colours as Light, so it shares Light's block and adds only its
+      // `color-scheme`, after Dark's, at the same specificity.
+      if (axis === THEME_AXIS && preset.id === "system") continue;
       const map = axisColors(axis, preset.tokens, preset.darkTokens);
       assertEmittedTokens(axis, map);
-      out.push(rule(presetSelector(axis, preset.id), {
+      const selector = axis === THEME_AXIS && preset.id === "light"
+        ? [presetSelector(axis, "light"), presetSelector(axis, "system")].join(",\n" + INDENT)
+        : presetSelector(axis, preset.id);
+      out.push(rule(selector, {
         ...map,
-        ...(axis === THEME_AXIS ? { "color-scheme": preset.id } : {}),
+        ...(axis === THEME_AXIS ? { "color-scheme": THEME_COLOR_SCHEME[preset.id]! } : {}),
       }));
     }
+    if (axis === THEME_AXIS) out.push(rule(presetSelector(axis, "system"), { "color-scheme": THEME_COLOR_SCHEME.system! }));
   }
 
   // Series colours on a wide-gamut screen (axes/series.ts, 2026-11-01): the luminous colour takes Display P3's room, as
