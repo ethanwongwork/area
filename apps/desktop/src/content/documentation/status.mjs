@@ -262,6 +262,8 @@ export default {
       ["Do", "Add an action (such as Undo) when the outcome can be reversed; a toast with an action stays until dismissed."],
       ["Do", "Pass announcement when the message or title isn't plain text, so a screen reader hears something useful."],
       ["Do", "Keep the F8 hotkey, or set hotkey to another key; it moves focus to the toasts and is part of the region's name."],
+      ["Do", "Expect a swipe toward the toasts' edge (the end side) to remove a toast on a touch screen."],
+      ["Do", "Expect focus in a removed toast to move to the next toast, else back to where it was before the toasts, never to the page."],
       ["Do", "Put an Undo or View in actions, the part Alert names the same way; caution and discovery take their icon ink as the other tones."],
       ["Don't", "Use a Toast for a message that must stay with its content; use Alert in place."],
       ["Don't", "Render Toast directly for app notifications: on its own it has no timer, stacking or pause. Show it through the Toaster."],
@@ -282,6 +284,7 @@ export default {
       ["F8", "Moves focus to the toasts from anywhere on the page (the Toaster's hotkey)."],
       ["Tab", "Moves through a toast's action and dismiss button. Focus in the stack pauses every timer."],
       ["Enter or Space", "On the dismiss button, removes the toast."],
+      ["Escape", "In a toast, removes it. Focus moves to the next toast, else back to where it was before the toasts. On the region itself, returns focus there."],
     ],
     aria: [
       ["role=\"status\", aria-atomic", "On a standalone Toast's content; role=\"alert\" for danger. live={false} turns it off."],

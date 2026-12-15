@@ -120,7 +120,7 @@ export default {
       ["Do", "Use striped for long, wide rows, and columnDividers for dense comparisons."],
       ["Do", "Set layout=\"fixed\" on the tables of one page or feed, so each starts its values on the same line."],
       ["Do", "Use size sm for a dense table in a panel or a chat reply: its cells keep one inset at the frame."],
-      ["Do", "Make a column sortable with sort and onSortChange on its TableHeaderCell, and sort the rows yourself; only the sorted column says its order."],
+      ["Do", "Make a column sortable with sort and onSortChange on its TableHeaderCell, and sort the rows yourself; only the sorted column says its order, and a screen reader hears the new order (\"Name, sorted ascending\")."],
       ["Do", "Set stickyHeader on a long table and give the wrapper a height through wrapperProps: the header sticks inside the table's own scroll."],
       ["Do", "Set stickyFirstColumn on a wide table whose first column names each row, so the names stay while the columns scroll."],
       ["Do", "Put related rows in a TableGroup with a count or a total, so the reader can fold what they don't need."],
@@ -161,7 +161,7 @@ export default {
     ],
     aria: [
       ["scope", "col on every TableHeaderCell by default."],
-      ["aria-sort", "On a TableHeaderCell with sort, only while its column is sorted (ascending or descending)."],
+      ["aria-sort", "On a TableHeaderCell with sort, only while its column is sorted (ascending or descending). A sort change is also said through the page's shared announcer, politely: the heading and its new order."],
       ["scope", "rowgroup on a group's heading cell, so its name heads the rows under it."],
       ["aria-expanded", "On a group's toggle: whether its rows show."],
       ["role=\"region\", tabindex", "On the wrapper only while the table overflows, named from the table's aria-label or aria-labelledby."],

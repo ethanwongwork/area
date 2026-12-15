@@ -59,3 +59,11 @@ test("Sticky branches add a hidden pinned box and keep the rows a tree", () => {
   assert.equal(renderToString(h(TreeView, { "aria-label": "Files", items })).includes("area-tree-view__pinned"), false);
   assert.match(css, /\.area-tree-view__pinned\s*\{[^}]*position:\s*sticky/);
 });
+
+// Interaction pass, 2026-12-15 (audit Q6): a checkbox tree is multiselectable; a navigation tree is not.
+test("a checkbox tree is aria-multiselectable and exposes aria-checked", () => {
+  const html = renderToString(h(TreeView, { "aria-label": "Layers", selectionMode: "checkbox", items, defaultSelectedIds: ["src"] }));
+  assert.match(html, /role="tree" aria-multiselectable="true"/);
+  assert.match(html, /data-tree-id="src"[^>]*aria-checked="true"/);
+  assert.doesNotMatch(renderToString(h(TreeView, { "aria-label": "Files", items })), /aria-multiselectable/);
+});

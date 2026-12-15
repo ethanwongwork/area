@@ -195,6 +195,7 @@ export default {
       ["Right or Left", "In a horizontal toolbar, moves to the next or previous command without activating it, wrapping (reversed right to left)."],
       ["Down or Up", "In a vertical toolbar, moves to the next or previous command."],
       ["Home or End", "Moves to the first or last enabled command."],
+      ["Home or End", "In a text field, moves the caret. Right and Left move the caret too, and move to the next or previous command once the caret is at the field's edge."],
       ["Enter or Space", "Activates the focused command; on the overflow trigger, opens its menu."],
       ["Escape", "Closes the overflow menu and returns focus to its trigger."],
     ],

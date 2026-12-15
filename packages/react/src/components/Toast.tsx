@@ -17,7 +17,7 @@ export interface ToastProps extends Omit<Div, "title"> {
   actions?: ReactNode;
   /** @deprecated Use `actions`, which wins. Kept for one release. */
   action?: ReactNode;
-  /** Adds a dismiss button; the parent removes the toast. */
+  /** Adds a dismiss button, and Escape on the focused toast; the parent removes the toast. */
   onDismiss?: () => void;
   /** The dismiss button's accessible name; "Dismiss notification" by default. */
   dismissLabel?: string;
@@ -29,12 +29,20 @@ export interface ToastProps extends Omit<Div, "title"> {
 }
 
 export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(function Toast(
-  { tone = "neutral", icon, title, actions: actionsProp, action, onDismiss, dismissLabel = "Dismiss notification", live = true, className, children, ...rest },
+  { tone = "neutral", icon, title, actions: actionsProp, action, onDismiss, dismissLabel = "Dismiss notification", live = true, className, children, onKeyDown, ...rest },
   ref,
 ) {
   const actions = actionsProp ?? action;
   return (
-    <div ref={ref} className={toastVariants({ tone }, className)} {...rest}>
+    <div ref={ref} className={toastVariants({ tone }, className)} {...rest}
+      onKeyDown={event => {
+        onKeyDown?.(event);
+        // Escape on a focused toast dismisses it (audit Q4), and goes no further (an open dialog under it stays open).
+        if (event.defaultPrevented || event.key !== "Escape" || !onDismiss) return;
+        event.preventDefault();
+        event.stopPropagation();
+        onDismiss();
+      }}>
       {icon ? (
         <span className="area-toast__icon" aria-hidden="true">
           {icon}

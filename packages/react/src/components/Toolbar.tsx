@@ -26,6 +26,23 @@ export interface ToolbarProps extends HTMLAttributes<HTMLDivElement> {
 // An inactive button (`data-inactive`, components audit V2) is aria-disabled but stays reachable, so it can say why.
 const itemsIn = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>("[data-area-toolbar-item]"))
   .filter(item => !item.matches(":disabled, [aria-disabled='true']:not([data-inactive])") && item.getClientRects().length > 0);
+/**
+ * A text field keeps its caret keys (WAI-ARIA toolbar; audit Q8): Home and End are always its own, and an arrow is
+ * the toolbar's only when the caret already sits at the field's edge in that arrow's direction.
+ */
+const TEXT_ENTRY = "input:not([type=button], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=reset], [type=submit]), textarea, [contenteditable]:not([contenteditable=false])";
+function keepsKey(target: HTMLElement, key: string, forward: string, backward: string): boolean {
+  if (!target.matches(TEXT_ENTRY)) return false;
+  if (key === "Home" || key === "End") return true;
+  if (key !== forward && key !== backward) return false;
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+    let start: number | null, end: number | null;
+    try { start = target.selectionStart; end = target.selectionEnd; } catch { return true; }
+    if (start === null || end === null || start !== end) return true; // no caret to read (a number field), or a selection
+    return key === forward ? end < target.value.length : start > 0;
+  }
+  return Boolean(target.textContent); // a contenteditable with text keeps its arrows
+}
 const ToolbarOrientation = createContext<"horizontal" | "vertical">("horizontal");
 
 /** One Tab stop. Arrow keys move across commands without activating them. */
@@ -46,6 +63,7 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
     const rtl = getComputedStyle(root).direction === "rtl";
     const forward = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
     const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+    if (keepsKey(target, event.key, forward, backward)) return;
     let next = -1;
     if (event.key === forward) next = (index + 1) % items.length;
     else if (event.key === backward) next = (index - 1 + items.length) % items.length;
@@ -78,7 +96,10 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar
 });
 
 export interface ToolbarItemProps {
-  /** One Button, link or other focusable control, which joins the toolbar's arrow-key order. */
+  /**
+   * One Button, link or other focusable control, which joins the toolbar's arrow-key order. A text field keeps its
+   * caret keys: Home and End, and the arrows until its caret reaches the field's edge.
+   */
   children: ReactElement<{ tabIndex?: number; "data-area-toolbar-item"?: string }>;
 }
 /** Marks an existing Button, link, or other focusable control for toolbar navigation. */
