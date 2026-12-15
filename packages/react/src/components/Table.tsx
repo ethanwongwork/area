@@ -8,6 +8,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, tableVariants } from "../variants.ts";
 import { Skeleton } from "./Skeleton.tsx";
+import { announce } from "./announce.ts";
 import type { LoadingDelay } from "./loading-delay.ts";
 /* --- Table ---------------------------------------------------------------- */
 
@@ -84,7 +85,10 @@ export interface TableHeaderCellProps extends ThHTMLAttributes<HTMLTableCellElem
    * not sorted. Table sorts nothing itself: sort the rows in `onSortChange`.
    */
   sort?: TableSort;
-  /** The order the sort button asks for (unsorted or descending → ascending, ascending → descending), and its click. */
+  /**
+   * The order the sort button asks for (unsorted or descending → ascending, ascending → descending), and its click.
+   * The new order is said through the shared announcer ("Name, sorted ascending").
+   */
   onSortChange?: (sort: Exclude<TableSort, "none">, event: MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -96,7 +100,14 @@ export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, 
   return <th ref={ref} scope={scope} className={classes} aria-sort={sort === "none" ? undefined : sort} {...rest}>
     <Button type="button" size="sm" variant="ghost" align={numeric ? "end" : "start"} className="area-table__sort" data-sort={sort}
       trailingIcon={<Glyph name="arrow-up" rotate={sort === "descending" ? 180 : undefined} />}
-      onClick={event => onSortChange?.(sort === "ascending" ? "descending" : "ascending", event)}>{children}</Button>
+      onClick={event => {
+        const order = sort === "ascending" ? "descending" : "ascending";
+        onSortChange?.(order, event);
+        // The button keeps its name and aria-sort changes silently, so the new order is said (audit Q17): "Name, sorted
+        // ascending", once the rows have been sorted.
+        const heading = event.currentTarget.textContent?.trim();
+        if (onSortChange && heading) announce(`${heading}, sorted ${order}`);
+      }}>{children}</Button>
   </th>;
 });
 

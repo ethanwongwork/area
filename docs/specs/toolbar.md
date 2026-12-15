@@ -323,3 +323,12 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
 - The floating surface takes the one floating stack (popup.css): the same Floating edge drawn inside (`--_float-frame`) before `--_float-shadow`. The same values as before; Elevation, the shadow controls and a material's layers now reach it as they reach every floating surface.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+- Audit Q8 (docs/research/quality-2026-12-11/interaction.md): a text field in a Toolbar keeps its caret keys, as the
+  WAI-ARIA toolbar and Radix do. Home and End are always the field's; ← / → (↑ / ↓ when vertical) move the caret, and
+  move to the next or previous item only when the caret is collapsed at the field's edge in that direction. A selection
+  and a field with no readable caret (a number input) keep their arrows. Buttons and links rove as before.
+- Held by `tests/behaviour/suites/toolbar.test.mjs` (new): one Tab stop, roving, wrap, Home and End, vertical, RTL, the
+  field's caret keys and typing. Root forwarding and the container as a Tab stop (plan C2.2) stay open.

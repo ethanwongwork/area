@@ -1,4 +1,5 @@
 import { forwardRef, memo, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { treeViewVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -14,8 +15,9 @@ export interface TreeViewNode {
   /**
    * Row controls at the end, such as lock and visibility toggles. Shown on hover, focus and
    * selection; give a control `data-pinned` to keep it visible (a locked or hidden layer).
-   * The tree keeps one Tab stop, so give each control `tabIndex={-1}` and a keyboard
-   * equivalent elsewhere. Clicks on a control do not activate the row.
+   * The tree keeps one Tab stop: the tree takes each control out of the Tab order itself, and → from a leaf or an open
+   * branch (← in RTL) steps into the row's controls, → and ← move along them, ← from the first or Escape returns to the
+   * row (Interaction pass, 2026-12-15). Clicks, Enter and Space on a control do not activate the row.
    */
   actions?: ReactNode;
   disabled?: boolean;
@@ -71,7 +73,19 @@ function flatten(items: TreeViewNode[], expanded: Set<string>, depth = 1, parent
   ]);
 }
 
-/** A single-tab-stop hierarchical list. Arrow keys navigate; Space activates or checks. */
+const ACTIONS = ".area-tree-view__actions";
+const FOCUSABLE = "button, a[href], input, select, textarea, [tabindex]";
+/** A row's controls that a key can reach, in order. */
+const actionsOf = (row: Element | null | undefined) => Array.from(row?.querySelector(ACTIONS)?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])
+  .filter(control => !control.matches(":disabled") && control.closest(ACTIONS) === row?.querySelector(ACTIONS));
+/** Every enabled node, open or not, in order. */
+const allEnabled = (items: TreeViewNode[]): string[] => items.flatMap(node => [...(node.disabled ? [] : [node.id]), ...allEnabled(node.children ?? [])]);
+
+/**
+ * A single-tab-stop hierarchical list. Arrow keys navigate; Space activates or checks. A checkbox tree is
+ * multiselectable (WAI-ARIA tree view): Shift with ↓ or ↑ moves and checks, Ctrl or ⌘ with A checks every row (or
+ * clears them when all are checked).
+ */
 export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
   { items, selectionMode = "navigation", expandedIds, defaultExpandedIds = [], onExpandedChange,
     selectedIds, defaultSelectedIds = [], onSelectedChange, onActivate, currentId, size, guides, stickyBranches,
@@ -124,33 +138,70 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
   }));
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    const eventId = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]')?.dataset.treeId ?? activeId;
+    const target = event.target as HTMLElement;
+    const row = target.closest<HTMLElement>('[role="treeitem"]');
+    const eventId = row?.dataset.treeId ?? activeId;
     if (event.defaultPrevented || !eventId) return;
+    // In RTL text, the arrow that points into the content opens (audit D-13), as Tabs.
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const key = rtl && event.key === "ArrowLeft" ? "ArrowRight" : rtl && event.key === "ArrowRight" ? "ArrowLeft" : event.key;
+    // A key on one of the row's controls: → and ← move along them, ← from the first and Escape go back to the row;
+    // ↑ and ↓ still move between rows. Enter, Space and letters are the control's own.
+    if (row && target !== row && target.closest(ACTIONS)) {
+      const controls = actionsOf(row);
+      const at = controls.indexOf(target);
+      if (key === "ArrowRight" || key === "ArrowLeft" || key === "Escape") {
+        event.preventDefault();
+        const step = key === "ArrowRight" ? 1 : -1;
+        if (key === "Escape" || at + step < 0) row.focus();
+        else if (at + step < controls.length) controls[at + step]!.focus();
+        else { const child = expanded.has(eventId) ? visible.find(entry => entry.node.id === eventId)?.node.children?.find(node => !node.disabled)?.id : undefined; if (child) focusItem(child); }
+        return;
+      }
+      if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
+    }
     const enabled = visible.filter(row => !row.node.disabled);
     const index = enabled.findIndex(row => row.node.id === eventId);
     const current = visible.find(row => row.node.id === eventId)!;
     let next: string | undefined;
-    // In right-to-left text, the arrow that points into the content opens (audit D-13), as Tabs.
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const key = rtl && event.key === "ArrowLeft" ? "ArrowRight" : rtl && event.key === "ArrowRight" ? "ArrowLeft" : event.key;
-    switch (key) {
-      case "ArrowDown": next = enabled[Math.min(index + 1, enabled.length - 1)]?.node.id; break;
-      case "ArrowUp": next = enabled[Math.max(index - 1, 0)]?.node.id; break;
+    const multiple = selectionMode === "checkbox";
+    // Ctrl or ⌘ with A checks every row, or clears them when every row is checked (WAI-ARIA tree view).
+    if (multiple && (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      const every = allEnabled(items);
+      const all = every.every(id => selected.has(id));
+      const nextIds = all ? [...selected].filter(id => !every.includes(id)) : [...new Set([...selected, ...every])];
+      if (selectedIds === undefined) setOwnSelected(nextIds);
+      onSelectedChange?.(nextIds, event);
+      return;
+    }
+    // A space inside a typeahead run is part of the name typed, not a check (audit Q6).
+    const typing = key === " " && typeahead.current !== "";
+    switch (typing ? "" : key) {
+      case "ArrowDown": case "ArrowUp":
+        next = enabled[key === "ArrowDown" ? Math.min(index + 1, enabled.length - 1) : Math.max(index - 1, 0)]?.node.id;
+        // Shift moves and checks the row it lands on (WAI-ARIA tree view, multi-select).
+        if (multiple && event.shiftKey && next && next !== eventId) activate(next, event);
+        break;
       case "Home": next = enabled[0]?.node.id; break;
       case "End": next = enabled.at(-1)?.node.id; break;
-      case "ArrowRight":
+      case "ArrowRight": {
+        // A leaf, or an open branch, steps into its row's controls first (Interaction pass, 2026-12-15).
+        const controls = target === row ? actionsOf(row) : [];
+        if (controls.length && (!current.node.children?.length || expanded.has(eventId))) { event.preventDefault(); controls[0]!.focus(); return; }
         if (current.node.children?.length) {
           if (!expanded.has(eventId)) setExpansion(eventId, true, event);
           else next = current.node.children.find(child => !child.disabled)?.id;
         }
         break;
+      }
       case "ArrowLeft":
         if (current.node.children?.length && expanded.has(eventId)) setExpansion(eventId, false, event);
         else next = current.parentId;
         break;
       case "Enter": case " ": activate(eventId, event); break;
       default:
-        if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey) {
+        if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey && !(target !== row && target.closest(ACTIONS))) {
           typeahead.current += event.key.toLocaleLowerCase();
           if (typeaheadTimer.current) clearTimeout(typeaheadTimer.current);
           typeaheadTimer.current = setTimeout(() => { typeahead.current = ""; }, TYPEAHEAD_RESET); // one window for every list (audit D-11)
@@ -165,7 +216,7 @@ export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeV
     event.preventDefault();
     if (next) focusItem(next);
   };
-  return <div {...rest} ref={element => { root.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} role="tree" className={treeViewVariants({ selectionMode, size, guides }, className)} onKeyDown={handleKeyDown}>
+  return <div {...rest} ref={element => { root.current = element; if (typeof ref === "function") ref(element); else if (ref) ref.current = element; }} role="tree" aria-multiselectable={selectionMode === "checkbox" || undefined} className={treeViewVariants({ selectionMode, size, guides }, className)} onKeyDown={handleKeyDown}>
     {stickyBranches ? <PinnedBranches visible={visible} size={size} api={api} /> : null}
     {visible.map(({ node, depth, position, count }) => (
       <TreeRow key={node.id} node={node} depth={depth} position={position} count={count} api={api} size={size} selectionMode={selectionMode}
@@ -188,6 +239,11 @@ interface TreeRowProps {
 /** One row. Memoised: it renders again only when its node or its own state changes. */
 const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size, selectionMode, open, selected, current, tabStop }: TreeRowProps) {
   const branch = Boolean(node.children?.length);
+  const actions = useRef<HTMLSpanElement | null>(null);
+  // The tree is one Tab stop: its rows' controls leave the Tab order and are reached by → (handleKeyDown).
+  useLayoutEffect(() => {
+    actions.current?.querySelectorAll<HTMLElement>(FOCUSABLE).forEach(control => { if (control.tabIndex >= 0) control.tabIndex = -1; });
+  });
   return <div role="treeitem" data-tree-id={node.id} data-disabled={node.disabled ? "" : undefined}
     aria-level={depth} aria-posinset={position} aria-setsize={count} aria-expanded={branch ? open : undefined}
     aria-selected={selectionMode === "navigation" ? selected : undefined}
@@ -206,7 +262,7 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
     {node.trailing && <span className="area-tree-view__trailing">{node.trailing}</span>}
     {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only">Unseen</span></span>}
     {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only">{CHANGE_MARK[status].word}</span></span>; })()}
-    {node.actions && <span className="area-tree-view__actions" onClick={event => event.stopPropagation()}>{node.actions}</span>}
+    {node.actions && <span ref={actions} className="area-tree-view__actions" onClick={event => event.stopPropagation()}>{node.actions}</span>}
   </div>;
 });
 

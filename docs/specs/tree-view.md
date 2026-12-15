@@ -119,9 +119,10 @@ which swap in RTL (`TreeView.tsx:93-94`); a collapsed chevron points along the r
 direction (`:dir(rtl)` rotates it 90°). Typeahead shares Menu's one window
 (`TYPEAHEAD_RESET`, 1000ms, `Overlays.tsx:30`). Forced colours paint selected and current rows
 `Highlight` / `HighlightText` (`forced-colors.css`, audit D-14).
-Row `actions` are outside the single Tab stop: consumers give each control `tabIndex={-1}`
-and a keyboard equivalent (as Figma's shortcuts for hide and lock). Screen readers still
-reach them in browse mode; interactive content inside `treeitem` is outside the APG
+Row `actions` are outside the single Tab stop: the tree sets each control's `tabIndex` to -1 itself, and → from a
+leaf or an open branch (← in RTL) steps into them, → / ← move along them, ← from the first or Escape returns to the
+row, → past the last goes to an open branch's first child; Enter and Space press the control, never the row
+(Interaction pass, 2026-12-15). Screen readers still reach them in browse mode; interactive content inside `treeitem` is outside the APG
 pattern and needs screen-reader testing before acceptance.
 
 ## Visual pass
@@ -365,3 +366,16 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
   below (nav.css); the tree's `::after` is its plate, so its reach is the `::before`, above.
 - Measured in the Library's Sidebar: every row's top and plate unchanged (pitch 31, plate 30 at the app's scale), and a
   half-pixel pointer sweep down ten rows finds no point outside a row.
+
+## Interaction pass, 2026-12-15
+
+- Audit Q6 (docs/research/quality-2026-12-11/interaction.md). A checkbox tree is `aria-multiselectable="true"`; Space
+  toggles a row, Shift with ↓ / ↑ moves and toggles the row it lands on, Ctrl or ⌘ with A checks every enabled row,
+  open or not (again clears them), as the WAI-ARIA tree view's multi-select keys. A space inside a typeahead run is
+  typed, not a check or an activation.
+- Row actions are reached by key: the tree takes them out of the Tab order itself and → steps in (above). The
+  `actions` prop no longer asks for `tabIndex={-1}`. Hidden actions keep the no-width rule of 2026-12-07, so a key can
+  still reach them, and focus inside shows them.
+- No change at rest. Held by `tests/behaviour/suites/tree.test.mjs` (new).
+- Open: a row's name still includes its actions' names ("Home Lock Hide"); naming the row by its label alone would
+  also drop its status and unseen words, so it is left for a decision.

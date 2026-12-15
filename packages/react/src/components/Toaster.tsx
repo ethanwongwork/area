@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { ReactNode } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../variants.ts";
 import { Toast, type ToastProps } from "./Toast.tsx";
@@ -47,6 +47,9 @@ export interface ToasterProps {
   className?: string;
 }
 
+/** How far a touch must travel toward the edge to dismiss a toast (px; Radix's `swipeThreshold`). */
+const SWIPE_THRESHOLD = 50;
+
 const text = (node: ReactNode): string => typeof node === "string" || typeof node === "number" ? String(node) : "";
 
 /** The longest transition on a node, in ms: 0 at motion 0 and under reduced motion. */
@@ -87,9 +90,22 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
   const offsets = useRef(new Map<number, number>());
   const removals = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
+  // Where focus was before it entered the region (F8, a click, Tab), so a dismissed last toast hands it back.
+  const returnTo = useRef<HTMLElement | null>(null);
   // Leaving is two steps (motion pass 2026-10-07, docs/MOTION.md "Toast"): mark the toast
   // `data-leaving` so it fades out, then remove it when its transition has run.
   const dismiss = useCallback((id: number) => {
+    // Focus in the toast moves before it leaves (audit Q4): to the next toast's same control (its dismiss button,
+    // else its first control), else the one before, else back where it was before the region, never to the page.
+    const item = items.current.get(id);
+    if (item?.contains(document.activeElement) && !item.hasAttribute("data-leaving")) {
+      const others = Array.from(item.parentElement?.children ?? []).filter(other => other !== item && !other.hasAttribute("data-leaving"));
+      const after = others.filter(other => item.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const toast = after[0] ?? others.at(-1);
+      const control = toast?.querySelector<HTMLElement>(".area-toast__dismiss button") ?? toast?.querySelector<HTMLElement>("button, a[href], [tabindex]:not([tabindex='-1'])");
+      const back = returnTo.current?.isConnected && !region.current?.contains(returnTo.current) ? returnTo.current : null;
+      (control ?? back)?.focus();
+    }
     const timer = timers.current.get(id);
     if (timer?.handle) clearTimeout(timer.handle);
     timers.current.delete(id);
@@ -202,6 +218,8 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== hotkey || !region.current?.childElementCount) return;
       event.preventDefault();
+      const from = document.activeElement as HTMLElement | null;
+      if (from && from !== document.body && !region.current.contains(from)) returnTo.current = from;
       region.current.focus();
     };
     addEventListener("keydown", onKey);
@@ -225,15 +243,61 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
     for (const handle of removals.current.values()) clearTimeout(handle);
   }, []);
 
+  // A touch swipe toward the toaster's edge (the inline end) dismisses a toast past 50 px (audit Q4; Radix's threshold).
+  // The toast follows the finger; under reduced motion it stays in place and fades as it leaves. A vertical drag
+  // scrolls the page (`touch-action: pan-y`, toast.css) and cancels the swipe.
+  const swipeStart = (event: ReactPointerEvent<HTMLLIElement>, id: number) => {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    const item = event.currentTarget;
+    const toast = item.firstElementChild as HTMLElement | null;
+    if (!toast) return;
+    const start = event.clientX;
+    const toEnd = getComputedStyle(item).direction === "rtl" ? -1 : 1;
+    const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let travel = 0;
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return;
+      travel = Math.max(0, (e.clientX - start) * toEnd);
+      if (still) return;
+      toast.style.transition = "none";
+      toast.style.translate = `${Math.round(travel) * toEnd}px 0`;
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== event.pointerId) return;
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", end);
+      removeEventListener("pointercancel", end);
+      toast.style.transition = "";
+      if (e.type === "pointerup" && travel >= SWIPE_THRESHOLD) {
+        dismiss(id);
+      } else toast.style.translate = "";
+    };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+  };
+
   const api = useMemo(() => ({ show, dismiss }), [show, dismiss]);
   const toaster = <section ref={region} className={cx("area-toaster", className)} aria-label={`${label} (${hotkey})`} tabIndex={-1}
       hidden={entries.length === 0} popover="manual"
       onPointerEnter={() => hold("pointer")} onPointerLeave={() => { if (!region.current?.contains(document.activeElement)) { release("pointer"); release("focus"); } }}
-      onFocus={() => hold("focus")} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) { release("focus"); release("pointer"); } }}>
+      onFocus={event => {
+        hold("focus");
+        const from = event.relatedTarget as HTMLElement | null;
+        if (from && !event.currentTarget.contains(from)) returnTo.current = from;
+      }}
+      onKeyDown={event => {
+        // Escape on the region itself (after F8) goes back where F8 was pressed.
+        if (event.key !== "Escape" || event.target !== event.currentTarget || !returnTo.current?.isConnected) return;
+        event.preventDefault();
+        returnTo.current.focus();
+      }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null) && !event.currentTarget.matches(":hover")) { release("focus"); release("pointer"); } }}>
       <ol className="area-toaster__list">
         {entries.map(({ toastId, leaving, message, duration: _duration, announcement: _announcement, ...toast }) => <li key={toastId}
           data-leaving={leaving ? "" : undefined}
-          ref={node => { if (node) items.current.set(toastId, node); else items.current.delete(toastId); }}>
+          ref={node => { if (node) items.current.set(toastId, node); else items.current.delete(toastId); }}
+          onPointerDown={event => swipeStart(event, toastId)}>
           <Toast {...toast} live={false} onDismiss={() => dismiss(toastId)}>{message}</Toast>
         </li>)}
       </ol>
