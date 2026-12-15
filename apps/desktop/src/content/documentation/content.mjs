@@ -288,6 +288,7 @@ export default {
       ["Enter or Space", "Activates Add new."],
     ],
     aria: [
+      ["role=\"group\"", "On the board, so the aria-label you give it names it; pass your own role to change it."],
       ["aria-labelledby", "On each column's section, pointing at its title unless you pass your own."],
       ["aria-hidden", "On the card's icon and the add glyph."],
     ],

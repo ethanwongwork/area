@@ -236,10 +236,11 @@ export default {
     // Spec: Behavior and accessibility; source: Stepper.tsx (steps are native buttons).
     keyboard: [
       ["Tab", "Moves to each step that is a button: done steps with onStepSelect, or every step but the current one with nonLinear."],
-      ["Enter or Space", "Goes to the focused step."],
+      ["Enter or Space", "Goes to the focused step. Focus stays on that step, which is no longer a button, and Tab goes on from it."],
     ],
     aria: [
-      ["aria-label", "On the list, from you."],
+      ["aria-label", "On the list, from you. On a step button whose title is plain text, its title and status word (\"Details, completed\")."],
+      ["aria-describedby", "On that step button, pointing at its description when it has one."],
       ["aria-current", "\"step\" on the current step, an invalid one included."],
       ["aria-hidden", "On each marker. The status is read as a hidden word after the title (\"completed\", \"current step\"); statusLabels changes the words."],
     ],
