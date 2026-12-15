@@ -124,6 +124,9 @@ const KNOWN_STATES = [
   // Each swaps parts rather than painting the block (the root's aria-busy is announced, and no CSS reads it): Composer's
   // send slot holds Stop, Table's bodies are Skeleton rows (`__skeleton`), Menu shows its `__loading` row.
   'Composer.loading', 'Table.loading', 'Menu.loading',
+  // The pickers show Menu's `__loading` row beside their options (list-status.tsx, interaction pass 2026-12-15): the
+  // same swap of parts as Menu's, and the listbox's aria-busy is announced, never painted.
+  'Combobox.loading', 'CustomSelect.loading', 'TagPicker.loading',
   'Skeleton.loading', // `loading={false}` shows the children in its place; the waiting paint is `data-waiting` (the delay)
 ];
 test('a behaviour prop has its manifest state', () => {

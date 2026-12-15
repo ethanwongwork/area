@@ -2,7 +2,8 @@ import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, ReactElement, Ref } from "react";
 import { popoverVariants, type VariantProps, MANIFESTS } from "../variants.ts";
-import { assignRef, useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign } from "./overlay.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign } from "./overlay.ts";
 import { OVERLAY_PADDING, POPOVER_OFFSET } from "./Overlays.tsx";
 import { HOVER_CARD } from "./timing.ts";
 import { childRef } from "./react-versions.ts";
@@ -84,15 +85,13 @@ export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(function Hov
   // origin. spec: the card starts at the link's start rather than centring on it (GitHub's card
   // starts 20 before its link), so a card for a link near the page edge stays on the page.
   useAnchoredPosition(anchor, surface, open, { side, align, offset, padding: OVERLAY_PADDING });
-  const setRef = (element: HTMLDivElement | null) => {
-    surface.current = element;
-    if (typeof ref === "function") ref(element); else if (ref) ref.current = element;
-  };
+  const setRef = useMergedRefs(surface, ref);
   const triggerProps = trigger.props as Record<string, ((...args: unknown[]) => void) | undefined>;
   const theirRef = childRef<HTMLElement>(trigger);
+  const triggerRef = useMergedRefs<HTMLElement>(anchor, theirRef);
   return <>
     {cloneElement(trigger, {
-      ref: (element: HTMLElement | null) => { anchor.current = element; assignRef(theirRef as never, element); },
+      ref: triggerRef,
       onPointerEnter: (event: { pointerType: string }) => { triggerProps.onPointerEnter?.(event); if (hovers(event)) show(); },
       onPointerLeave: (event: { pointerType: string }) => { triggerProps.onPointerLeave?.(event); if (hovers(event)) hide(); },
       onFocus: (event: { currentTarget: Element }) => { triggerProps.onFocus?.(event); if (openOnFocus && !returning.current) focused(event); },

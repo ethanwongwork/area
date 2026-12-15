@@ -2244,6 +2244,25 @@ test('every Enter handler on a text entry checks composing() (plan C4)', () => {
   }
 });
 
+// Q2 (interaction audit 2026-12-11; interaction pass 2026-12-15): an Escape that dismisses an input method's candidates
+// is the composition's. Each family whose text entry takes Escape (to cancel, clear, step back, fold or close) returns on
+// composing() before its Escape does anything.
+test('every Escape handler on a text entry checks composing() first (Q2)', () => {
+  const sources = Object.fromEntries(componentSources().map(({ name, source }) => [name, source]));
+  const guarded = {
+    'EditableText.tsx': /if \(composing\(event\)\) return;\s*if \(event\.key === "Enter"\)[^\n]*\n\s*else if \(event\.key === "Escape"\)/,
+    'Composer.tsx': /event\.key === "Escape" && expanded && !composing\(event\)/,
+    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length\)\) \{ if \(composing\(event\)\) return;/,
+    'CustomSelect.tsx': /const filterKeyDown = [^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(composing\(event\)\) return;/,
+    'Combobox.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
+    'TagPicker.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
+    'SearchField.tsx': /if \(event\.defaultPrevented \|\| composing\(event\) \|\| readOnly\) return;/,
+  };
+  for (const [name, pattern] of Object.entries(guarded)) assert.match(sources[name], pattern, `${name} returns on composing() before Escape`);
+  // Custom select's panel closes on an Escape that bubbles from its filter: that one is guarded too.
+  assert.match(sources['CustomSelect.tsx'], /event\.key === "Escape" && !event\.defaultPrevented && !composing\(event\)/);
+});
+
 test('no :has() on the root, and no class-substring test inside :has() (performance round two, 2026-11-25)', () => {
   // A root `:has()` makes every DOM insertion restyle the root, and with it every element through the root's ~3,500
   // custom properties (a modal's scroll lock is a mark modal.ts sets: `html[data-area-modal]`). A `[class*=…]` inside
@@ -2258,4 +2277,20 @@ test('no :has() on the root, and no class-substring test inside :has() (performa
   const hug = rules.find(rule => rule.selector.startsWith('.area-field:not(.area-field--horizontal, .area-field--inline):has(> .area-field__count):not(:has(> :is('));
   assert.ok(hug, 'Field hugs a contained control with its count');
   for (const name of named) assert.ok(new RegExp(name.replace(/[.-]/g, m => '\\' + m) + '[,)]').test(hug.selector), `${name} is missing from Field's full-width list`);
+});
+
+test('refs are merged by useMergedRefs, never by hand (quality 2026-12-11, A3)', () => {
+  // A hand-merged ref is a new callback on every render: React detaches and re-attaches it each time, and a consumer's
+  // callback ref sees null and the node again. merge-refs.ts holds the one stable merge; nothing else sets a ref by its kind.
+  const dir = new URL('../src/components/', import.meta.url);
+  const handMerge = [
+    /typeof \w*(?:ref|Ref)\w* === "function"/, // sets a forwarded ref by its kind
+    /\bassignRef\(/, // the old helper, called from a callback ref built in render
+    /ref=\{\(?\w+(?::[^)]*)?\)? =>[^}]*\.current = \w+;[^}]*\b(?:ref|Ref)\w*\(/, // an inline callback that sets two refs
+  ];
+  for (const name of readdirSync(dir)) {
+    if (!/\.tsx?$/.test(name) || name === 'merge-refs.ts') continue;
+    const text = readFileSync(new URL(name, dir), 'utf8');
+    for (const pattern of handMerge) assert.doesNotMatch(text, pattern, `${name} merges refs by hand; use useMergedRefs (merge-refs.ts)`);
+  }
 });

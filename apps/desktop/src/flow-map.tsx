@@ -235,7 +235,7 @@ export function FlowMap({ page, flow, chosen, onChoose, onOpen, onPlay, picture,
     shown.current.k = k;
     if (s && f && centre) { s.scrollLeft = centre.x * k + f.offsetLeft - s.clientWidth / 2; s.scrollTop = centre.y * k + f.offsetTop - s.clientHeight / 2; }
     readCentre();
-  }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [k]);
   useCardArrival();
   useLayoutEffect(() => {
     const el = host.current;

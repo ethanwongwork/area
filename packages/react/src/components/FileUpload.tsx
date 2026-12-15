@@ -94,7 +94,9 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(function F
   );
 });
 
-export const FileUploadList = forwardRef<HTMLUListElement, HTMLAttributes<HTMLUListElement>>(function FileUploadList({ className, ...rest }, ref) {
+/** FileUploadList's props: its element's own attributes. */
+export type FileUploadListProps = HTMLAttributes<HTMLUListElement>;
+export const FileUploadList = forwardRef<HTMLUListElement, FileUploadListProps>(function FileUploadList({ className, ...rest }, ref) {
   return <ul ref={ref} className={fileUploadListVariants({}, className)} {...rest} />;
 });
 

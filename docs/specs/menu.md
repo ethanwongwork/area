@@ -117,8 +117,12 @@ and an anchored Menu ignores the keys and rows of nested menus (Overlays.tsx:108
 
 `MenuSub` (`primitives.tsx:1174-1255`) is a `menuitem` row with `aria-haspopup="menu"`,
 `aria-expanded` and `aria-controls`. Right (Left in RTL), Enter or Space opens it on its first
-row; Left (Right in RTL) or Escape closes it back to the row; a mouse hover opens it, and
-moving focus to another row of the parent menu closes it. It is a nested `popover="auto"`, so
+row; Left (Right in RTL) or Escape closes it back to the row; the mouse opens it after resting on the row
+(`SUBMENU.rest`, 100 ms; a click opens it at once), and moving focus to another row of the parent menu closes it. On
+the way to an open submenu the pointer keeps it open: inside the triangle from where it left the row to the submenu's
+near edge, for up to `SUBMENU.grace` (300 ms), the parent carries `data-submenu-path` and the rows it crosses take
+neither focus nor the hover plate. On touch the row shows its plate on the press, a tap opens the submenu and a second
+tap folds it. It is a nested `popover="auto"`, so
 Escape and an outside press close the innermost menu first and closing the parent closes it;
 the menu is named by a string `label`.
 
@@ -130,6 +134,10 @@ With a `trigger`, the consumer's `onKeyDown`, `onClick` and `onPointerMove` run 
 cancel the menu's own (`preventDefault`); a consumer `id` is the menu's id and the trigger's
 `aria-controls`; a consumer `aria-label` or `aria-labelledby` wins over the trigger's
 `aria-labelledby` (primitives.tsx:1119-1130, audit D-12).
+The pointer moves focus to the row under it in every menu (anchored and hosted: Split button, Context menu, submenus),
+and a row the pointer rests on drops its hover plate while the keys have moved focus elsewhere, so one row reads
+highlighted (menu.css). A string `shortcut` is hidden from the row's name (`aria-hidden` on `.area-menu__shortcut`) and
+said through `aria-keyshortcuts` ("⌘⇧P" → `Meta+Shift+P`); a consumer's own `aria-keyshortcuts` wins.
 Items keep their own Tab stops (inline menus in panels rely on this); a popup host closes
 on Tab (SplitButton). Opening, anchoring and dismissal are the host's job (native popover in
 SplitButton). Verified in the gallery: arrows wrap, Home/End, typeahead ("s" → Settings), and
@@ -425,3 +433,17 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## State paint (plan B7.2), 2026-11-14
 
 - The chosen row (`data-selected`) presses to the pressed plate, danger rows to their pressed tint; the `[data-selected]` exclusion is gone. A submenu row keeps the hover plate while open (a list highlight).
+
+## Interaction pass, 2026-12-15
+
+Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.test.mjs`:
+- **Submenu intent (C1.1, I1).** `MenuSub` opens after 100 ms of rest instead of on `pointerenter`, so a brush opens
+  nothing; a move toward the open submenu keeps it open (the safe triangle, `insideSafeArea` in overlay.ts; 300 ms grace,
+  then the row under the pointer takes focus). Timings from timing.ts `SUBMENU`.
+- **One highlighted row (C1.1, I2).** The hosted Menu moves focus with the pointer as the anchored one does, and the
+  hover plate yields to a keyboard-focused row (menu.css, `:has(.area-menu__item:focus-visible)`). No change at rest.
+- **Shortcut name (Q7).** `aria-hidden` shortcut caps and `aria-keyshortcuts`; the row is named "Save", not "Save⌘S".
+- **Touch tap on a submenu row (Q12).** The plate shows on the press (`data-highlighted`, set on a touch `pointerdown`);
+  the tap toggles. The submenu itself still opens on the release: a nested `popover="auto"` shown on the press is
+  light-dismissed by that press's own release.
+- The five C1.1 gaps in the `menu` suite are now `it` tests; the Tab parity gap holds too (Context menu's Tab now moves on).

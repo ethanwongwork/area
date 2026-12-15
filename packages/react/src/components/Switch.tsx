@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./Spinner.tsx";
@@ -34,7 +35,9 @@ export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "
 };
 
 /** A native form switch for a setting that takes effect immediately. */
-export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch({
+export const Switch = fieldControl(forwardRef<HTMLInputElement, SwitchProps>(function Switch(props, ref) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let {
   size,
   labelPosition,
   track,
@@ -58,7 +61,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   "data-focus-visible": focus,
   "aria-describedby": describedBy,
   ...rest
-}, ref) {
+} = useFieldControl(Switch, props);
   // The system's defaults (SystemDefaults) where the use gives none.
   size = useSystemDefault("switch", "size", size, switchVariants.manifest.variants.size);
   const input = useRef<HTMLInputElement>(null);
@@ -130,4 +133,4 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
       ) : null}
     </label>
   );
-});
+}));

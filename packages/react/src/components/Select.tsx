@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { forwardRef, useContext } from "react";
 import { ToolbarSize } from "./toolbar-context.ts";
 import { InputGroupContext } from "./input-group-context.ts";
@@ -24,8 +25,12 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   onValueChange?: (value: string, event: ChangeEvent<HTMLSelectElement>) => void;
 }
 
-export const Select = /* @__PURE__ */ forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  {
+export const Select = /* @__PURE__ */ fieldControl(forwardRef<HTMLSelectElement, SelectProps>(function Select(
+  props,
+  ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let {
     variant,
     size: sizeProp,
     fullWidth,
@@ -38,9 +43,7 @@ export const Select = /* @__PURE__ */ forwardRef<HTMLSelectElement, SelectProps>
     "aria-invalid": ariaInvalid,
     "data-validation-status": fieldValidationStatus,
     ...rest
-  },
-  ref,
-) {
+  } = useFieldControl(Select, props);
   variant = useSystemDefault("select", "variant", variant, selectVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
   // In a Toolbar, a Select without its own size takes the bar's tier (audit A-7).
   const toolbarSize = useContext(ToolbarSize);
@@ -68,5 +71,5 @@ export const Select = /* @__PURE__ */ forwardRef<HTMLSelectElement, SelectProps>
       } : undefined}
     />
   );
-});
+}));
 

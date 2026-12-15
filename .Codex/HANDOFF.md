@@ -1,6 +1,20 @@
 # Handoff
 
 ## Current state (2026-11-19)
+- **Library quality, round 2 (2026-12-15, branch `claude/quality-open-items-2026-12-15`, committed locally, not pushed).**
+  The audit's behaviour and technical items (`docs/research/quality-2026-12-11/`) are built: submenu safe area and one
+  highlight, touch context menu, drawer and toast swipe, tooltip on scroll, `required` and form reset in every picker,
+  IME guards, `loading` on Combobox / Tag picker / Custom select, Tree view multiselect and keyed row actions, toast
+  focus, Table sort announced, Toolbar caret keys, Stepper and Board fixes, the app's own focus ring;
+  `useMergedRefs`, Field context (`useFieldControl`), props types for every part, `npm run lint` (hook rules; 66
+  exhaustive-deps warnings open; not in CI), `system` theme, `@scope` copies, print layer, compiled `@area/output`,
+  package READMEs. Behaviour suites: 562 tests, every family the audit named now has one.
+  Checks: all pass except the Link 12px-mark test and `test:consumer` (both red on main, PR #256's), and
+  `files.test.ts` until Electron finishes installing in a fresh worktree. Seen in the browser build, light and dark
+  (Combobox, Field, Stepper); touch gestures not tried on a device; rendered checks not run (PR #256's).
+  Open for the owner: the mock adjustments (`mocks.md`, proposals 1 to 10: they change defaults), the component
+  candidates (`inventory.md`), `system` theme in Settings, exhaustive-deps as an error. `PLAN.md` at the root is a
+  working file.
 - **Icon outline system and filled review (2026-12-03 to 12-05, worktree `area-icon-audit-85394f`, nothing committed).**
   **Second filled pass, 12-05:** the owner rejected the round bay. Signs (+ − × ✓ ! ?) are back inside the filled body in white (22 icons); object badges are cut along their own shape; cogs keep a round cut; person bodies end straight; seven outlines redrawn (chat-question, file-question, heading-5, diamond-swap, balloon, bus, file-export). Amendments 21-28 in `docs/research/icon-system-2026-12-03/ROLLOUT.md`; open picks f2-signs, f2-cog, f2-baseline (f-* are stale). The text below about the bay is history.
   **12-07:** the owner accepted the filled set as the baseline (`filled/baseline/`, protected by `filled-parity.test.mjs`; re-accept with `filled/accept-baseline.mjs --only`). Question mark redrawn on five icons, balloon string one curve, database and mail sign badges inside the body in white (amendments 29-33). Open with the owner: the agent top and bot-agents (candidates in `agent/`, page questions `a-agent`, `a-group`), `f2-signs`, `f2-cog`. Not done: app check light and dark, rulings into SYSTEM.md / skill / spec. Nothing committed.

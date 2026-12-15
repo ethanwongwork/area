@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { fieldControl, useFieldControl } from "./field-context.ts";
 import { forwardRef } from "react";
 import type { TextareaHTMLAttributes, ChangeEvent } from "react";
 import { MANIFESTS, textareaVariants } from "../variants.ts";
@@ -22,8 +23,12 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   onValueChange?: (value: string, event: ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
-export const Textarea = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  {
+export const Textarea = /* @__PURE__ */ fieldControl(forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  props,
+  ref,
+) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  let {
     variant,
     size,
     resize,
@@ -36,9 +41,7 @@ export const Textarea = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Textarea
     "aria-invalid": ariaInvalid,
     "data-validation-status": fieldValidationStatus,
     ...rest
-  },
-  ref,
-) {
+  } = useFieldControl(Textarea, props);
   variant = useSystemDefault("textarea", "variant", variant, textareaVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
   const invalidState = validationStatus === "error" || invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const resolvedValidationStatus = invalidState ? "error" : validationStatus ?? fieldValidationStatus;
@@ -59,5 +62,5 @@ export const Textarea = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Textarea
       } : undefined}
     />
   );
-});
+}));
 

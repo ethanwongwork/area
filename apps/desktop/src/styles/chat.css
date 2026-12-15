@@ -148,6 +148,9 @@
   .studio-editor__shown, .studio-editor__field { grid-area: 1 / 1; margin: 0; padding: var(--_editor-inset); border: 0; font: inherit; line-height: inherit; white-space: pre; tab-size: 2; letter-spacing: 0; }
   .studio-editor__shown { color: var(--area-fg-default); pointer-events: none; }
   .studio-editor__field { resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--area-fg-default); outline: none; }
+  /* The field is transparent over the drawn text, so its focus shows on the editor: Area's ring, inside its edge
+     (the field took the outline away and showed only a caret; interaction pass, 2026-12-15). */
+  .studio-editor:has(.studio-editor__field:focus-visible) { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   .studio-editor__field::selection { background-color: color-mix(in oklab, var(--area-focus-color) 28%, transparent); color: transparent; }
   /* The terminal: a head, its output in the code face, and the command line. */
   .studio-terminal { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 0; border-block-start: var(--area-stroke-width) solid var(--area-edge-blocks); background-color: var(--area-bg-page); }

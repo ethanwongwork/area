@@ -59,3 +59,24 @@ test("Sticky branches add a hidden pinned box and keep the rows a tree", () => {
   assert.equal(renderToString(h(TreeView, { "aria-label": "Files", items })).includes("area-tree-view__pinned"), false);
   assert.match(css, /\.area-tree-view__pinned\s*\{[^}]*position:\s*sticky/);
 });
+
+// Interaction pass, 2026-12-15 (audit Q6): a checkbox tree is multiselectable; a navigation tree is not.
+test("a checkbox tree is aria-multiselectable and exposes aria-checked", () => {
+  const html = renderToString(h(TreeView, { "aria-label": "Layers", selectionMode: "checkbox", items, defaultSelectedIds: ["src"] }));
+  assert.match(html, /role="tree" aria-multiselectable="true"/);
+  assert.match(html, /data-tree-id="src"[^>]*aria-checked="true"/);
+  assert.doesNotMatch(renderToString(h(TreeView, { "aria-label": "Files", items })), /aria-multiselectable/);
+});
+
+test("a row with actions is named by its label, described by its status, and its actions are not in its name", () => {
+  // Interaction pass, 2026-12-15 (docs/specs/tree-view.md): the name was "Home Lock Hide"; the browser suite
+  // tests/behaviour/suites/tree.test.mjs reads the computed name.
+  const actions = h("button", { type: "button" }, "Lock");
+  const html = renderToString(h(TreeView, { "aria-label": "Layers", items: [{ id: "home", label: "Home", actions, unseen: true, status: "modified" }, { id: "about", label: "About us" }] }));
+  const [row] = html.match(/<div role="treeitem" data-tree-id="home"[^>]*>/);
+  const [, labelId] = row.match(/aria-labelledby="([^"]+)"/);
+  assert.match(html, new RegExp(`<span class="area-tree-view__label" id="${labelId}">Home</span>`));
+  const described = row.match(/aria-describedby="([^"]+)"/)[1].split(" ");
+  assert.deepEqual(described.map(id => html.match(new RegExp(`id="${id}">([^<]*)<`))[1]), ["Unseen", "Modified"]);
+  assert.doesNotMatch(html.match(/<div role="treeitem" data-tree-id="about"[^>]*>/)[0], /aria-labelledby/, "a row without actions keeps its content as its name");
+});

@@ -84,18 +84,19 @@ An axis never reaches into another axis's namespace.
 ## Styles (`packages/styles`)
 
 `src/index.css` declares the layer order once:
-`area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.overrides`.
+`area.reset, area.tokens, area.axes, area.base, area.components, area.utilities, area.print, area.overrides`.
 Unlayered consumer CSS beats all of them. It imports the tokens' CSS, then these shared
 files:
 
 | File | Job |
 |---|---|
 | `reset.css`, `fonts.css`, `base.css` | Reset (its `:focus-visible { outline: none }` reaches only elements with an Area class, so a page's own buttons and links keep the browser's ring; audit S1, `tests/behaviour/suites/reset.test.mjs`), Geist (the two variable woff2 files and their OFL licence copied from the `geist` package into `dist/fonts/geist/` at build and named relative to `area.css`: no CDN request, works offline and under `font-src 'self'`), body type, `::selection`, Glyph stroke widths, `data-area-switching` (no transitions while a setting changes), `.area-sr-only` |
-| `layers.css` | Every component that paints a ground (raised, recessed or page) points the control-fill tokens at it, so a field on a Card fills from the Card and a button on a recessed head plates from the head; `cohesion.test.mjs` fails an undeclared ground |
+| `layers.css` | Every component that paints a ground (raised, recessed or page) points the control-fill tokens at it, so a field on a Card fills from the Card and a button on a recessed head plates from the head; `cohesion.test.mjs` fails an undeclared ground. A setting scope inside a ground keeps the ground through `@scope`, with an unscoped copy of each block for a browser without it (Browser support, below) |
 | `inset.css` | The shared inset contract: `--_inset-start/end` from box height, border and cap height for Button, Input, Menu item, Badge and others |
 | `selection.css` | The shared selection paint: the selected edge a chosen tile or swatch draws (`--_selected-border` in, `--_selected-edge` and `--_selected-ring` out), and the ink scope under a chosen row |
 | `material.css` | Material paints, active only under `[data-area-material]`. They fill `--_m-layers` and never replace a component's shadow. |
 | `forced-colors.css` | System colours for required edges, selection and focus under `forced-colors: active` |
+| `print.css` | `@layer area.print`, imported last: on paper every scope is light, black on white; floating and pointer-only parts (tooltips, menus, popovers, dialogs, toasts, scroll bars) are hidden; surfaces lose their shadows; scroll areas open to full height; an Area link to another address prints it (audit S4) |
 
 After those come the 129 component files in `src/components/`, all in
 `@layer area.components`: one per block family, named by its slug, with the family's parts in
@@ -113,6 +114,27 @@ beside it (esbuild's minifier with no target, so `@layer`, `@scope`, `@property`
 through; it drops empty rules and joins adjacent rules with the same body). Both are exported (`@area/styles/area.css`,
 `@area/styles/area.min.css`), as are the fonts (`@area/styles/fonts/*`). A bundler follows the fonts' `url()`: esbuild
 needs a loader for `.woff2` (`file` or `dataurl`); Vite and webpack handle it by default.
+
+### Browser support
+
+The one place the floor is stated. Each package's README repeats it, and `@area/tokens`, `@area/styles` and
+`@area/react` carry it as `browserslist`.
+
+| Browser | Floor | What it needs there (first version) |
+|---|---|---|
+| Chrome, Edge | 125 | `light-dark()` (123), relative color syntax (119), `@scope` (118), cascade layers, nesting |
+| Safari, iOS Safari | 18 | Relative color syntax inside `color-mix()` for the accent's paint (18), `@scope` (17.4) |
+| Firefox | 146 | `@scope` (146), relative color syntax (128) |
+
+- **Below the floor nothing is promised**, but `@scope` degrades safely. Each ground's `@scope` block in `layers.css`
+  has an unscoped copy, nested under `:where()` so it adds no weight. Where `@scope` works the copy never decides
+  anything, because a scoped rule is nearer than an unscoped one of equal weight. Without it, a setting scope in a card
+  or a menu still fills from that ground; only where two grounds nest does the later one win instead of the nearer.
+  `stylesheet-delivery.test.mjs` fails a built `@scope` block with no copy.
+- **Newer features are guarded**, so the floor shows them where they exist and falls back where they don't:
+  `@supports` around `text-box`, `interpolate-size`, `field-sizing`, `anchor-name`, `animation-timeline` and
+  `appearance: base-select`; `calc-size()` falls back to `fit-content`.
+- **Raising the floor** changes this table, the READMEs and the `browserslist` fields together.
 
 ### The component CSS pattern
 
@@ -224,6 +246,8 @@ The contract:
 - Variant props come from the manifest types: `VariantProps<typeof MANIFESTS.x>[axis]` (or a family's `*Variants`), never
   a literal union; `check:contracts` fails on a hand-typed one and on a value or state one side lacks.
 - Every prop has JSDoc, which the app's API tab shows.
+- Every exported part has an exported `<Name>Props` type, even when it is only its element's attributes
+  (`exported-props.test.mjs`; quality 2026-12-11, A6).
 - State goes to native or ARIA attributes first and `data-*` hooks second.
 - Behaviour names follow the [vocabulary](GOVERNANCE.md#4-one-vocabulary).
 
@@ -234,6 +258,12 @@ Shared behaviour:
 - `Overlays.tsx`: anchored Popover, Menu, Tooltip, Toggletip, with the shared offsets and
   delays.
 - `Theme` / `useTheme`: a scope from `mergeAxes` + `themeAttributes`.
+- `field-context.ts`: how Field reaches its control. Controls marked with `fieldControl` read the field's id,
+  descriptions and state with `useFieldControl`; Field clones only a child that isn't marked (quality 2026-12-11, A2).
+- `merge-refs.ts`: `useMergedRefs`, the one way a part joins its own ref to the forwarded one: a stable callback
+  for function and object refs, with React 19 ref cleanups and React 18.3 `null` calls (quality 2026-12-11, A3).
+  `cohesion.test.mjs` fails on a ref merged by hand; `tests/behaviour/suites/refs` (and `react18`) hold that a merged
+  ref is attached once.
 - `Glyph.tsx`: draws Area icons from the generated `glyphs.ts`.
 - One file per family, its compound parts with it (`Card.tsx` holds Card's twelve parts).
   What more than one family reads sits in a lower-case module: `shared.ts` (`Div`,
@@ -295,8 +325,11 @@ exports (variants, helpers, presentational families such as Stack, Kbd, Separato
 ## Output (`packages/output`)
 
 A published system written into a project's folder as code the project owns, and the contract that keeps agents inside
-it. Decisions and research: `docs/research/system-output-2026-11-08/`. TypeScript run as it is (Node 22.18+ and
-Electron's Node strip types); no dependencies.
+it. Decisions and research: `docs/research/system-output-2026-11-08/`. No dependencies. In this checkout the sources run
+as TypeScript (Node 22.18+ and Electron's Node strip types): the app imports `src/index.ts`, and `bin/area.mjs` runs
+`src/cli.ts`. Node won't strip types under `node_modules`, so `npm run build -w @area/output` compiles them to
+`dist/modules` as the other packages build, the package's `exports` point there, and an installed `bin/area.mjs` runs
+the compiled `cli.js` (audit X1). `tests/install.test.ts` packs the package and runs `area --help` from a temp folder.
 
 - `src/definition.ts` `.area/system.json`, the choices, from a release (`definitionFromSystem`).
 - `src/library.ts` every input loaded into plain data, with a version that hashes them (a library update is a new one).

@@ -117,6 +117,16 @@
   @media (prefers-reduced-motion: reduce) {
     .area-drawer__modal, .area-drawer { --_drawer-in: 0s; --_drawer-out: 0s; }
   }
+  /* Swipe to close on touch (quality 2026-12-11, Q16; Drawer.tsx): while a finger drags it the surface follows at once
+     (`data-dragging`, set only while dragging), then the exit or the slide back runs from there. A side drawer leaves
+     vertical pans (its body's scroll) and pinch zoom to the browser and takes horizontal ones; a bottom drawer's body
+     keeps its scroll, so it swipes by its header and footer. Nothing changes at rest. */
+  .area-drawer[data-dragging] { transition: none; }
+  /* A scroller doesn't pass its ancestors' touch-action down, so the body's own scroller says it again. */
+  .area-drawer:is(.area-drawer--end, .area-drawer--start),
+  .area-drawer:is(.area-drawer--end, .area-drawer--start) > .area-drawer__body,
+  .area-drawer:is(.area-drawer--end, .area-drawer--start) > .area-drawer__body > .area-scroll-area__viewport { touch-action: pan-y pinch-zoom; }
+  .area-drawer--bottom > :is(.area-drawer__header, .area-drawer__footer) { touch-action: none; }
 
   /* Header, title, description and close: Dialog's title group, one rule for both (dialog.css). */
   /* The body scrolls between a fixed header and footer, with Dialog's bleed for focus rings. */

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent } from "react";
 import { alignmentPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 
@@ -42,6 +43,7 @@ export const AlignmentPicker = forwardRef<HTMLDivElement, AlignmentPickerProps>(
 ) {
   const generatedName = useId();
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   const [localValue, setLocalValue] = useState<AlignmentPosition>(defaultValue);
   const selected = value ?? localValue;
@@ -77,11 +79,7 @@ export const AlignmentPicker = forwardRef<HTMLDivElement, AlignmentPickerProps>(
     inputs.current[next]?.click();
   }
 
-  return <div ref={node => {
-    root.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }} {...rest} role="radiogroup" aria-label={rest["aria-label"] ?? label} aria-disabled={disabled || undefined} dir="ltr"
+  return <div ref={mergedRef} {...rest} role="radiogroup" aria-label={rest["aria-label"] ?? label} aria-disabled={disabled || undefined} dir="ltr"
     className={alignmentPickerVariants({ variant: variant === "surface" ? "soft" : variant }, className)} onKeyDown={move}>
     {ALIGNMENT_POSITIONS.map((position, index) => <label className="area-alignment-picker__cell" key={position} data-preview={preview === position && selected !== position ? "" : undefined}>
       <input ref={node => { inputs.current[index] = node; }} type="radio" name={name ?? generatedName} value={position}

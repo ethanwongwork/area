@@ -69,6 +69,9 @@
   }
   /* The display line is one sentence (owner: "1 line of text"), wrapping where the card ends as Pangram's does, balanced so its
      lines are even: a pangram cut at the card's edge lost its punctuation, which is what it is there to show. */
+  /* The sample is editable: focus rings it in Area's focus ring (it took the outline away and showed only a caret;
+     interaction pass, 2026-12-15). */
+  .studio-tester__sample:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   .studio-tester__sample--display { text-wrap: balance; }
   .studio-tester__sample--heading { text-wrap: pretty; }
 

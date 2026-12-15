@@ -208,3 +208,12 @@ Resolved 2026-10-10 (owner: "go with your recommendations"):
 ## Selection paint (plan B7.4), 2026-11-14
 
 - A soft option presses at `bg-pressed-track`, Segmented's press (it pressed to the selected wash).
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** `name` (and `form`) submits each pressed value through a hidden input, as a set of checkboxes; `required` is a
+  hidden required value (`form-value.tsx`) that stops a submit with none pressed and focuses the first toggle; a form
+  Reset puts back `defaultValue`. Nothing renders for a group without `name` or `required`.
+- Tests: `interaction-pass.test.mjs`; behaviour `forms`.

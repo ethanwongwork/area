@@ -191,3 +191,11 @@ text does not move between states. Not compared side by side with Figma in one s
 ## State paint (plan B7.3), 2026-11-14
 
 - The preview presses to `bg-pressed`, a step past its `bg-hover`.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **Q2.** The field returns on `composing()` before Enter and Escape, so dismissing an input method's candidates
+  doesn't cancel the rename.
+- New behaviour suite `editable-text` (start, commit, cancel, focus return, IME guards).

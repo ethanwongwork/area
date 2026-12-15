@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import { ColorSwatch } from "./ColorSwatch.tsx";
 import { colorSwatchPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -51,6 +52,7 @@ export const ColorSwatchPicker = forwardRef<HTMLDivElement, ColorSwatchPickerPro
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const generatedName = useId();
   const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   // No preselection: with neither value nor defaultValue nothing is chosen, so `required` can
   // fail and "no colour" is representable (audit S17, F-19).
@@ -112,11 +114,7 @@ export const ColorSwatchPicker = forwardRef<HTMLDivElement, ColorSwatchPickerPro
     }
   }
 
-  return <div ref={node => {
-    root.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  }} {...rest} role="radiogroup" aria-label={rest["aria-label"] ?? label} aria-disabled={disabled || undefined}
+  return <div ref={mergedRef} {...rest} role="radiogroup" aria-label={rest["aria-label"] ?? label} aria-disabled={disabled || undefined}
     className={colorSwatchPickerVariants({ size, layout }, className)}
     style={{ ...style, "--_columns": count } as CSSProperties} onKeyDown={move}>
     {options.map((option, index) => <label className="area-color-swatch-picker__cell" key={option.value}>

@@ -84,6 +84,18 @@
   .area-stepper-step__button:active::before { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
   .area-stepper-step__button:focus-visible { outline: none; }
   .area-stepper-step__button:focus-visible::before { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
+  /* A step just taken keeps focus on its body (Stepper.tsx), ringed where its button's plate was. */
+  .area-stepper-step__body:focus { outline: none; }
+  .area-stepper-step__body:focus-visible { position: relative; }
+  .area-stepper-step__body:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--area-space-4) * -1);
+    border-radius: var(--area-radius-control-sm);
+    outline: var(--area-focus-width) solid var(--area-focus-color);
+    outline-offset: var(--area-focus-offset);
+    pointer-events: none;
+  }
 
   .area-stepper-step__marker {
     display: grid;

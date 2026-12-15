@@ -136,8 +136,8 @@ half the corner.
 
 ## Behavior and accessibility
 
-Without `trigger`, `open` or `defaultOpen`, Dialog renders the surface with `role="dialog"`, `aria-modal` and its
-name and description (for documentation, or inside your own `<dialog>`). With `trigger`,
+Without `trigger`, `open` or `defaultOpen`, Dialog renders the surface with `role="dialog"` and its
+name and description, and without `aria-modal`, since nothing makes the page inert (quality 2026-12-11, A8) (for documentation, or inside your own `<dialog>`). With `trigger`,
 it renders the trigger (`aria-haspopup="dialog"`, `aria-controls`) and a native
 `<dialog class="area-dialog__modal">` that carries the name and description; the trigger
 calls `showModal()`. `open` / `defaultOpen` control the modal through the shared
@@ -364,3 +364,10 @@ modal stacked on another keeps it until the last closes; it is released on unmou
 own `close` event (a controlled modal whose owner keeps `open`). The old `html:has(…:modal)` made Chromium restyle the root, and
 through its ~3,500 inherited custom properties every element, on every DOM insertion. A page using the CSS alone (no React) sets
 the attribute itself. Checked: behaviour suite modal (31 pass), dialog tests, cohesion "no :has() on the root".
+
+## Inline surface not modal, 2026-12-15 (quality 2026-12-11, A8)
+
+The inline surface (no `trigger`, `open` or `defaultOpen`) dropped `aria-modal="true"`: nothing makes the rest of the
+page inert around it, and a screen reader that honours `aria-modal` hid the page around a documentation specimen
+(WAI-ARIA APG: `aria-modal` only on a dialog that really is modal). The native modal `<dialog>` is unchanged; a
+consumer's own modal `<dialog>` around the surface says it is modal itself. A consumer can still pass `aria-modal`.

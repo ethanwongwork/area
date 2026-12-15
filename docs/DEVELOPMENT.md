@@ -40,11 +40,12 @@ npm test               # token math, axes and the contrast gate
 | Documentation entries (`content/documentation/`) | `npm run check:docs -w @area/desktop` |
 | App content, demos, tiles | `npm run build -w @area/desktop`, `npm run check:playgrounds -w @area/desktop`, `npm run typecheck` |
 | App CSS (`apps/desktop/src/studio.css`, `src/styles/`) | `npm run check:app-css -w @area/desktop` (rule 13: no app rule restyles an Area component) |
-| Component CSS, manifest, React | `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
+| React code (`packages/react/src`, `apps/desktop/src`) | `npm run lint`: ESLint with the rules of hooks only (`eslint.config.mjs`; quality 2026-12-11, T2). `rules-of-hooks` is an error; `exhaustive-deps` warns, and a suppression carries its reason on the line (`// eslint-disable-line react-hooks/exhaustive-deps -- why`); a suppression that no longer suppresses anything is an error. Nothing stylistic |
+| Component CSS, manifest, React | `npm run lint`, `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
 | Tokens, colour, focus, state paint | `npm test` (includes the cross-setting sweeps in `packages/tokens/src/sweeps/`) and `node packages/tokens/src/contrast/report.ts` (exits non-zero on a failure). Never lower a floor or add a waiver to pass |
 | React that reads refs, writes `inert` or `popoverTarget`, listens for `toggle`, or uses any React API newer than 18.3 (the peer range is `^18.3 \|\| ^19`) | `npm run build -w @area/react`, `npm run test:react18`: renders every export on React 18.3 and on 19 and compares, then the `react18` behaviour suite opens a Menu, Popover, Tooltip, Dialog and Context menu on 18. React 18.3 installs into `tests/react18/node_modules` on first use, apart from the workspace's 19. A difference between the majors goes through one helper in `packages/react/src/components/react-versions.ts` (`childRef`, `inertProp`, `popoverTargetProp`), `useToggleEvent` (overlay.ts) or `layout-effect.ts`, never a per-file branch |
 | Package exports | `npm run test:consumer` after a build (it also bundles `area.css` and expects the two Geist files from the package, never a CDN) |
-| The stylesheet's delivery (reset scope, fonts, `area.min.css`) | `npm run build -w @area/styles`, `node --test packages/react/tests/stylesheet-delivery.test.mjs`, `npm run test:behaviour -- reset` |
+| The stylesheet's delivery (reset scope, fonts, `area.min.css`, `@scope` copies, print rules) or the theme scope | `npm run build -w @area/styles`, `node --test packages/react/tests/stylesheet-delivery.test.mjs packages/react/tests/theme-scope.test.mjs`, `npm run test:behaviour -- reset theme` |
 | Icons | The `area-icon-construction` skill's gate; `npm run test:icons` |
 | App chat code | `npm run test:desktop` |
 | Output (`packages/output`), or anything it reads (axes, component CSS, React sources) | `npm run test:output` (after a build), `npm run typecheck`; `npm run fidelity -w @area/output` after a change to the axes, base or component CSS (the written CSS must paint exactly what Area paints; `AREA_SYSTEM_FILE=<system.json>` adds a saved system) |
@@ -53,7 +54,7 @@ Behaviour (keys, focus, pointer, typeahead, forms, modals, hit targets): build, 
 
 Rendered lengths, corners, marks, header bars, the dark floating edge and the gallery's tiles: build the app, then `npm run check:rendered` (see Rendered checks below).
 
-**Full sweep before a pull request:** `npm run build && npm run typecheck && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:react18 && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
+**Full sweep before a pull request:** `npm run build && npm run typecheck && npm run lint && npm test && npm run test:contracts && node --test packages/react/tests/*.test.mjs && npm run test:react18 && npm run test:desktop && npm run check:playgrounds -w @area/desktop && npm run check:docs -w @area/desktop && npm run check:app-css -w @area/desktop`.
 
 ## Continuous integration
 
@@ -244,7 +245,12 @@ only the dark floating edge reads pixels. It never gates on picture diffs.
   the other (about twice the time); `AREA_RENDERED_RECYCLE=<n>` opens a fresh browser after
   every n families (off: a few off-tile lengths, such as a hidden overlay's offset, depend
   on what the page drew before, so a recycled run records them differently; the rules
-  passed either way on 2026-11-21).
+  passed either way on 2026-11-21). Each fresh page waits until its main thread has been
+  free for 1.5 s before the first family (the app freezes its card and tile tokens in quiet
+  moments, `apps/desktop/src/token-freeze.ts`; a family opened before that restyles about
+  24 times slower and hung the runner, 2026-12-14), at most `AREA_RENDERED_IDLE_TIMEOUT` ms
+  (180000). `AREA_RENDERED_CPU_THROTTLE=4` slows each page's CPU fourfold, to stand in for
+  the 2-core runner on a laptop.
 - **Edge only as a guest.** Every launcher (`scripts/rendered/cdp-lib.mjs`,
   `tests/behaviour/harness.mjs`) starts Edge with `--guest --disable-features=msImplicitSignin`
   in a fresh profile; without them Edge signs the profile into the owner's account.
@@ -313,7 +319,9 @@ ends](ARCHITECTURE.md#loose-ends)):
   public imports use compiled ESM, CSS is imported separately, and source paths are private.
 - **What the consumer check covers.** It packs local tarballs, tests export targets and
   strict NodeNext types, renders without a DOM, and bundles browser JS and CSS. It does not
-  test a registry install, React peer versions or RSC frameworks.
+  test a registry install, React peer versions or RSC frameworks. `npm run test:output` packs `@area/output` the same
+  way and runs its compiled `area` command from a temp folder.
+- **Supported browsers** are listed once, in [Architecture, Browser support](ARCHITECTURE.md#browser-support).
 - **Still to verify before a release:**
   - native Windows forced colours;
   - assistive technology;

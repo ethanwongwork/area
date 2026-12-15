@@ -123,7 +123,9 @@ pointer leaving the window, the window's blur and the page being hidden. The tri
 that moves or is disabled under a still pointer (a panel toggle, Back after the last step), a pointer that crosses a window
 drag region (Electron's headers) and one that leaves the window from the trigger's edge. Focus that only returns with the
 window (after ⌘Tab it matches `:focus-visible`) shows nothing, and a trigger whose menu or popover is open
-(`aria-expanded="true"`) shows no tooltip over it.
+(`aria-expanded="true"`) shows no tooltip over it. A scroll of the document or of any scroller that holds the trigger
+closes it at once (a wheel fires no pointer move, so the trigger slid out from under a still pointer), unless the keyboard
+focused the trigger; a scroll elsewhere leaves it (2026-12-15).
 A tooltip that repeats its trigger's name (`describes={false}`) lets the pointer through (`data-passthrough`,
 `pointer-events: none`) and closes as the pointer leaves the trigger, as macOS's, Cursor's and Figma's do; a tooltip that
 describes keeps the hoverable bridge (WCAG 1.4.13).
@@ -230,3 +232,10 @@ Open questions:
 
 - **Centring (B2.2, VN8).** React wraps the words in `.area-tooltip__text`, a line slot (inset.css): trimmed and given its line back, `(1lh − 1cap) / 2` each side, so the bubble keeps 26 (type 13) and the cap sits on its centre beside a Kbd; it sat 0.62 high. A framework-free tooltip of words alone is its own text box. The `text-box` that sat on the tooltip itself never applied (a flex container is not trimmed) and is gone.
 - 2026-11-14 · system evaluation B6.1 · written as the one exception to the floating shadow stack (popup.css, DESIGN_SYSTEM.md "Overlays"): an inverse annotation on its own role, `shadow-tooltip`, its edge an inset line, no material. No change.
+
+## Interaction pass, 2026-12-15
+
+Quality audit 2026-12-11, Q10: an open tooltip closes when the page or a scroller holding its trigger scrolls under a
+still pointer (a capture `scroll` listener while open, AnchoredTooltip; Radix and React Aria close on the trigger's
+scroll parent). Keyboard focus on the trigger keeps it open through a scroll, as it does through a pointer move. Held by
+`tests/behaviour/suites/overlay.test.mjs`.

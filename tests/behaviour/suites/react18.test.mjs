@@ -3,6 +3,7 @@
 // against tests/react18/node_modules (npm run test:react18 installs it).
 import assert from "node:assert/strict";
 import { behaviour, must } from "../suite.mjs";
+import { refChurnTests } from "../ref-churn-tests.mjs";
 
 const TRIGGERS = { menu: ["#menu-trigger", '[role="menu"]'], popover: ["#popover-trigger", '[role="dialog"].area-popover'], tooltip: ["#tooltip-trigger", '[role="tooltip"]'] };
 const openSurface = selector => `document.querySelector(${JSON.stringify(selector)})?.matches(":popover-open")`;
@@ -13,6 +14,8 @@ const beside = (t, s) => {
 };
 
 behaviour("react18", ({ it }) => {
+  refChurnTests(it);
+
   it("runs on React 18.3", async page => {
     assert.match(await page.eval(() => window.__react), /^18\.3\./);
     console.log(`react18 fixture: React ${await page.eval(() => window.__react)}`);

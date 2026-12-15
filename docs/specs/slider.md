@@ -554,3 +554,10 @@ Shadow setting, as ColorPicker's ring does. No shadow role is this at the defaul
 
 - **What changed:** the slider's knob grows with the type size, like the icons and check boxes beside it.
 - **Why:** it stayed 16px at every type, so at type 16 it looked small in a taller control.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** Slider range: a form Reset puts back `defaultValue`.
+- Test: behaviour `forms`.

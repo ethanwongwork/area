@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -10,6 +12,7 @@ import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { Input, InputAction, type InputProps } from "./Input.tsx";
 import { composing } from "./composing.ts";
+import { ListLoadingRow } from "./list-status.tsx";
 /** The empty collection, one reference so effects keyed on it stay still. */
 const NO_ITEMS: never[] = [];
 
@@ -62,6 +65,15 @@ export interface ComboboxProps extends Omit<InputProps, "value" | "defaultValue"
   onCreate?: (text: string) => void;
   /** Called when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
+  /**
+   * The suggestions are on their way (a search sent to a server): the field shows Input's Spinner, and the open list a
+   * loading row (a Spinner and `loadingText`) above the options it has, after a short wait, said politely; the list is
+   * `aria-busy`. The empty words and their announcement wait until it ends. The same prop as Tag picker's and Custom
+   * select's.
+   */
+  loading?: boolean;
+  /** The loading row's words, also the field Spinner's name. Defaults to "Loading", as Menu's. */
+  loadingText?: string;
 }
 
 const contains = (option: ComboboxOption, text: string) => option.label.toLocaleLowerCase().includes(text.trim().toLocaleLowerCase());
@@ -72,12 +84,14 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  * through the list without leaving the field, Enter picks, Escape closes; the list is
  * Menu's surface and rows.
  */
-export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
-  { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
-    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", size, toggleLabel = "Show suggestions",
-    fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
-    ...rest }, ref,
+export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
+  props, ref,
 ) {
+  // A Field around it passes its id, description and state by context (field-context.ts).
+  const { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
+    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
+    fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
+    ...rest } = useFieldControl(Combobox, props);
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -96,6 +110,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef({ value: defaultValue, text: defaultInputValue ?? selectedOption?.label ?? "" });
@@ -125,7 +140,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
   // A selection made from outside (controlled value) shows its label in the field.
   useEffect(() => {
     if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new value replaces the text, never typing or a label change
 
   // The field showing the selection is not a search: list everything until the text changes.
   const typed = !showAll && text.trim() !== "" && text !== selectedOption?.label;
@@ -140,8 +155,8 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     return list;
   }, [options, text, showAll, filter, onCreate, selectedOption, typed]);
   // "No results" is said through the shared announcer, outside the listbox, which may hold only options (audit B-31,
-  // components audit D1).
-  const empty = open && rows.length === 0;
+  // components audit D1); not while the suggestions are loading, when nothing found yet means nothing (Q5).
+  const empty = open && !loading && rows.length === 0;
   useEffect(() => {
     if (empty && typeof emptyText === "string") announce(emptyText);
   }, [empty]); // eslint-disable-line react-hooks/exhaustive-deps -- the words are read as they are now
@@ -189,7 +204,7 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
     if (label === null) return;
     const created = options.find(option => option.label === label);
     if (created) { pendingCreate.current = null; choose(created); }
-  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [options]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the host adds the option; choose is read as it is now
   const commitRow = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }
@@ -280,8 +295,9 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
 
   return <div ref={rootRef} className={comboboxVariants({ fullWidth }, className)} style={style}
     data-open={open ? "" : undefined}>
-    <Input ref={node => { inputRef.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+    <Input ref={mergedRef}
       {...rest} form={form} size={size} fullWidth={fullWidth} disabled={disabled} readOnly={readOnly} placeholder={placeholder}
+      loading={loading} loadingText={loadingText}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       autoComplete="off" value={text}
       onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true); setActive(event.target.value.trim() ? 0 : -1); }}
@@ -294,17 +310,22 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
         icon={<Glyph name="chevron-down" />} />} />
     {/* The form gets the option's value, not its label; typed text only where custom values are allowed (audit B-12). */}
     {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} /> : null}
-    <ScrollArea ref={listRef} id={listId} role="listbox" aria-label={typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined}
-      aria-labelledby={typeof rest["aria-label"] === "string" ? undefined : rest["aria-labelledby"]}
-      popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>
-      {listRows.length === 0 ? <div className="area-menu__empty" role="presentation"><span className="area-menu__text">{emptyText}</span></div> : null}
-      {/* Group ids come from the index: a label with a space ("Recent files") made an id the group couldn't name (C2.3). */}
-      {[...groups].map(([group, list], g) => group
-        ? <div key={group} role="group" aria-labelledby={`${id}-group-${g}`} className="area-combobox__group">
-            <div id={`${id}-group-${g}`} className="area-menu__label" role="presentation"><span className="area-menu__label-text">{group}</span></div>
-            {list.map(renderRow)}
-          </div>
-        : list.map(renderRow))}
+    {/* The popup holds the loading and empty rows beside the listbox, which owns only options and groups (Q14); the
+        listbox is `display: contents`, so its rows stack in the popup as before. */}
+    <ScrollArea ref={listRef} popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>
+      {loading ? <ListLoadingRow>{loadingText}</ListLoadingRow> : null}
+      {listRows.length === 0 && !loading ? <div className="area-menu__empty" role="presentation"><span className="area-menu__text">{emptyText}</span></div> : null}
+      <div id={listId} role="listbox" className="area-combobox__options" aria-busy={loading || undefined}
+        aria-label={typeof rest["aria-label"] === "string" ? rest["aria-label"] : undefined}
+        aria-labelledby={typeof rest["aria-label"] === "string" ? undefined : rest["aria-labelledby"]}>
+        {/* Group ids come from the index: a label with a space ("Recent files") made an id the group couldn't name (C2.3). */}
+        {[...groups].map(([group, list], g) => group
+          ? <div key={group} role="group" aria-labelledby={`${id}-group-${g}`} className="area-combobox__group">
+              <div id={`${id}-group-${g}`} className="area-menu__label" role="presentation"><span className="area-menu__label-text">{group}</span></div>
+              {list.map(renderRow)}
+            </div>
+          : list.map(renderRow))}
+      </div>
     </ScrollArea>
   </div>;
-});
+}));

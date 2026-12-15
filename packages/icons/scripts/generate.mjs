@@ -929,7 +929,8 @@ const iconSource = (icon, name = component(icon)) => {
   </svg>
 ) : `;
   // forwardRef, so a ref reaches the svg in React 18.3 as in 19; every drawing branch carries it.
-  return (`export const ${name}Icon = forwardRef<SVGSVGElement, PilotIconProps>(function ${name}Icon({ weight, size, ...props }, ref) {
+  // Marked pure, so a bundler drops the form (outline or filled) an app does not import; unmarked, one icon carried both.
+  return (`export const ${name}Icon = /* @__PURE__ */ forwardRef<SVGSVGElement, PilotIconProps>(function ${name}Icon({ weight, size, ...props }, ref) {
   return ${explicit10}${explicit12}${slot}(
   <svg {...root(size, props${RTL[icon.name] ? ", true" : ""})}>
     ${turn(icon, icon.elements.filter(el => !el.filledOnly).map(el => jsx(el))).join("\n    ")}
@@ -937,7 +938,7 @@ const iconSource = (icon, name = component(icon)) => {
 );
 });` + (hasFilled(icon) ? `
 
-export const ${name}FilledIcon = forwardRef<SVGSVGElement, PilotIconProps>(function ${name}FilledIcon({ weight, size, ...props }, ref) {
+export const ${name}FilledIcon = /* @__PURE__ */ forwardRef<SVGSVGElement, PilotIconProps>(function ${name}FilledIcon({ weight, size, ...props }, ref) {
   const D = ${JSON.stringify(filledMasters(icon))};
   return (
     <svg {...root(size, props${RTL[icon.name] ? ", true" : ""})}>

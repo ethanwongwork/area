@@ -14,7 +14,7 @@
  * Every command works in the current folder. The library is the Area checkout this command belongs to, or AREA_LIBRARY.
  */
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addedLines, validate, wholeFile } from "./check.ts";
 import { canonical, definitionFromSystem, readDefinition } from "./definition.ts";
@@ -29,8 +29,13 @@ const flag = (name: string) => { const i = rest.indexOf(`--${name}`); return i >
 const has = (name: string) => rest.includes(`--${name}`);
 const cwd = process.cwd();
 const dest = folder(cwd);
-const libraryRoot = () => process.env.AREA_LIBRARY ?? resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+// This file runs as src/cli.ts in a checkout and as dist/modules/cli.js once built; either way the package's folder is
+// found first, and the checkout is two above it.
+const here = dirname(fileURLToPath(import.meta.url));
+const packageRoot = basename(here) === "modules" && basename(dirname(here)) === "dist" ? resolve(here, "..", "..") : resolve(here, "..");
+const libraryRoot = () => process.env.AREA_LIBRARY ?? resolve(packageRoot, "..", "..");
 const VERSION = "0.0.0";
+const USAGE = "Usage: area init [--from <system.json>] [--version <v>] [--name <name>] [--dir <folder>]\n       area build [--dry-run] [--prefer yours|area]\n       area check [--diff <file>|-] [files…]\n       area mcp";
 
 const WORDS: Record<string, string> = {
   added: "added", updated: "updated", unchanged: "unchanged", "kept-edits": "kept your edits", merged: "merged with your edits",
@@ -83,8 +88,11 @@ async function main() {
     case "definition":
       process.stdout.write(canonical(readProjectDefinition(dest)));
       return;
+    case "help": case "--help": case "-h":
+      console.log(USAGE);
+      return;
     default:
-      console.error("Usage: area init [--from <system.json>] [--version <v>] [--name <name>] [--dir <folder>]\n       area build [--dry-run] [--prefer yours|area]\n       area check [--diff <file>|-] [files…]\n       area mcp");
+      console.error(USAGE);
       process.exitCode = command ? 1 : 0;
   }
 }

@@ -183,3 +183,12 @@ reserves two digits, which pushed "9" away from its colon; the list now centres 
 - Segments and separators are line slots on the centring model (they sat 0.62 high at type 13); the editing plate keeps its line height.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+## Interaction pass, 2026-12-15
+
+From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/interaction.md`).
+
+- **C3.** `required` is a hidden required value: a submit without a whole time is stopped, the first segment takes
+  focus, the field is `aria-invalid` until a time is whole, and each segment carries `aria-required`. A form Reset puts
+  back `defaultValue` and clears an edit in progress.
+- Tests: `interaction-pass.test.mjs`; behaviour `forms`.

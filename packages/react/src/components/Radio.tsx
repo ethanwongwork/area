@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
   forwardRef,
@@ -8,7 +9,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { assignRef } from "./overlay.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, ReactNode } from "react";
 import { MANIFESTS, radioGroupVariants, radioVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
@@ -18,6 +18,7 @@ interface RadioGroupContextValue {
   value?: string;
   disabled?: boolean;
   readOnly?: boolean;
+  required?: boolean;
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
@@ -51,17 +52,23 @@ export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSe
    * ignores changes. The group becomes a radiogroup with `aria-readonly`, named by its legend.
    */
   readOnly?: boolean;
+  /**
+   * A form cannot submit without an option chosen: each radio is natively `required`, so the browser's own check and
+   * message apply, and the group announces `aria-required`.
+   */
+  required?: boolean;
   /** Called with the chosen option's value and the change event. */
   onValueChange?: (value: string, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioGroupProps>(function RadioGroup(
-  { children, label, description, error, validation, validationStatus, name, value, defaultValue, onValueChange, orientation, readOnly, className, disabled,
+  { children, label, description, error, validation, validationStatus, name, value, defaultValue, onValueChange, orientation, readOnly, required, className, disabled,
     "aria-describedby": describedBy, ...rest },
   ref,
 ) {
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const root = useRef<HTMLFieldSetElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
   const initial = useRef(defaultValue);
   const descriptionId = useId();
   const errorId = useId();
@@ -90,21 +97,28 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
 
   return (
     <fieldset
-      ref={node => { root.current = node; assignRef(ref, node); }}
+      ref={mergedRef}
       className={radioGroupVariants({ orientation }, className)}
       disabled={disabled}
+      // A radiogroup (APG), named by its legend, so its error, requirement and read-only state are announced on entering
+      // it: `aria-invalid` and `aria-required` aren't supported on a fieldset's group role (Q9).
+      role="radiogroup"
+      aria-readonly={readOnly || undefined}
+      // Named by its legend, unless the use names it itself.
+      aria-labelledby={rest["aria-label"] === undefined ? legendId : undefined}
       aria-describedby={resolvedDescription}
       aria-invalid={error ? true : undefined}
+      aria-required={required || undefined}
       {...(error ? { "data-invalid": "" } : {})}
       {...(status === "success" ? { "data-success": "" } : {})}
       {...(status === "warning" ? { "data-warning": "" } : {})}
-      {...(readOnly ? { role: "radiogroup", "aria-readonly": true, "aria-labelledby": legendId, "data-read-only": "" } : {})}
+      {...(readOnly ? { "data-read-only": "" } : {})}
       {...rest}
     >
-      <legend className="area-radio-group__legend" id={readOnly ? legendId : undefined}>{label}</legend>
+      <legend className="area-radio-group__legend" id={legendId}>{label}</legend>
       {description ? <span className="area-radio-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-radio-group__options">
-        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, onChange: change }}>
+        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, required, onChange: change }}>
           {children}
         </RadioGroupContext.Provider>
       </div>
@@ -139,6 +153,7 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
         type="radio"
         className="area-radio__control"
         disabled={resolvedDisabled}
+        required={group?.required || undefined}
         name={resolvedName}
         value={value}
         checked={resolvedChecked}

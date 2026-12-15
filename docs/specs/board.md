@@ -46,7 +46,7 @@ notion  column 276 wide, 12 apart (288 pitch)
         tints: default rgba(66,35,3,.03), purple rgba(98,3,161,.03), blue rgba(0,128,213,.047), yellow rgba(207,175,0,.063),
           green rgba(3,87,31,.035)
 
-area    div.area-board (flex, 12 gap, scrolls sideways)
+area    div.area-board[role=group][aria-label] (flex, 12 gap, scrolls sideways)
           section.area-board-column.--{color} (276, aria-labelledby its title; the colour's ink mixed at Notion's alpha;
                                                corner radius-row + 8 × radius-concentric, 16 at the default)
             div.__header (min 40; padding 18 start (8 + the card's 10), 8 end; 6 gap): span.__title (UI, strong) ·
@@ -93,7 +93,8 @@ Cards and the add row are not selectable.
 
 ## Behavior and accessibility
 
-Each column is a `section` labelled by its title (`aria-labelledby`); the cards are a list (`ul` / `li`). A card's title
+The board is a `group` (`role`, overridable), so the `aria-label` you give it is read. Each column is a `section`
+labelled by its title (`aria-labelledby`); the cards are a list (`ul` / `li`). A card's title
 is its link and its `::after` covers the card; focus shows Area's ring around the card and reveals the actions, which are
 their own buttons. The card's icon and the add row's glyph are `aria-hidden`. The add row is a `button`. Dragging is not
 built in.
@@ -252,3 +253,11 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ## Motion pass, 2026-12-09
 
 - Add new gives under a pointer press by the wide amount, as a full-width Button, and its words keep their size: they sit in `__add-label` (`give.css`; docs/MOTION.md, "Feedback"). Its place is unchanged.
+
+## Interaction pass, 2026-12-15
+
+- The board's `aria-label` sat on a `div` with no role, so assistive tech dropped it. `Board` now renders
+  `role="group"` (a `role` you pass replaces it): a set of columns read together, each column its own named region.
+  `region` was not used: a page with several boards would fill the landmarks list. Nothing drawn changes.
+- Held by `tests/behaviour/suites/board.test.mjs` ("the board is a group named by its aria-label") and
+  `packages/react/tests/board.test.mjs`.

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { Button } from "./Button.tsx";
 import { CustomSelect } from "./CustomSelect.tsx";
@@ -151,6 +152,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   const [pendingStart, setPendingStart] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
   const grid = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(grid, ref);
   const moveFocus = useRef(false);
 
   // A form reset returns an uncontrolled calendar to its first value, as the other pickers do (audit F-13).
@@ -356,7 +358,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
     </div>;
   };
 
-  return <div {...rest} ref={node => { grid.current = node; if (typeof ref === "function") ref(node); else if (ref) ref.current = node; }}
+  return <div {...rest} ref={mergedRef}
     role="group" aria-label={ariaLabel} aria-disabled={disabled || undefined} className={calendarVariants({ variant, days, layout, caption }, className)}>
     {week ? renderWeek() : <div className="area-calendar__months">{Array.from({ length: visibleMonths }, (_, i) => renderMonth(addMonths(visible, i), i))}</div>}
     {name && selectionMode === "single" && <input type="hidden" name={name} value={single ?? ""} />}

@@ -1,0 +1,51 @@
+/* ---------------------------------------------------------------------------
+ * Print (audit S4, 2026-12-15).
+ *
+ * Paper is light and still: every scope prints in light, black on white; what floats or answers the pointer
+ * (tooltips, menus, popovers, dialogs, toasts) is left off the page; surfaces lose their shadows, since a printer draws
+ * them as grey smudges; scroll regions open to their full height, so nothing is cut at a scroll edge; and a link to
+ * another address prints that address, so it keeps its meaning on paper.
+ *
+ * Its own layer, after the components' and utilities', so a selector here needs no weight to win over a component's
+ * own rule; consumers' `area.overrides` and unlayered CSS still win over it. Nothing here applies on screen.
+ * ------------------------------------------------------------------------- */
+@layer area.print {
+  @media print {
+    :where(:root), :where([data-area-theme]) {
+      color-scheme: light;
+    }
+    :where(body) {
+      background-color: #fff;
+      color: #000;
+    }
+
+    /* Floating and pointer-only parts. */
+    :where(.area-tooltip, .area-toggletip, .area-hover-card, .area-popover, .area-menu, .area-context-menu,
+      .area-composer-menu, .area-command-palette, .area-dialog, .area-drawer, .area-confirm-dialog, .area-toaster,
+      .area-toast, .area-scroll-to-latest, .area-scroll-area__scrollbar) {
+      display: none;
+    }
+
+    /* Surfaces print flat. */
+    :where([class^="area-"], [class*=" area-"]), :where([class^="area-"], [class*=" area-"])::before,
+    :where([class^="area-"], [class*=" area-"])::after {
+      box-shadow: none;
+      text-shadow: none;
+    }
+
+    /* Nothing cut at a scroll edge. */
+    :where(.area-scroll-area, .area-scroll-area__viewport) {
+      overflow: visible;
+      max-block-size: none;
+    }
+
+    /* Links keep their meaning: underlined, and an address elsewhere printed after the words. */
+    :where(.area-link) {
+      text-decoration-line: underline;
+    }
+    :where(a.area-link[href^="http"], a.area-link[href^="mailto:"])::after {
+      content: " (" attr(href) ")";
+      overflow-wrap: anywhere;
+    }
+  }
+}

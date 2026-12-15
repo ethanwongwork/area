@@ -4,7 +4,6 @@ import { Fragment, forwardRef, useEffect, useMemo, useRef, useState } from "reac
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { cx, tableOfContentsVariants } from "../variants.ts";
 import { Nav, NavGroup, NavItem } from "./Nav.tsx";
-import { assignRef } from "./overlay.ts";
 
 export interface TableOfContentsItem {
   /** The heading's id on the page. */
@@ -85,7 +84,7 @@ export const TableOfContents = /* @__PURE__ */ forwardRef<HTMLElement, TableOfCo
     window.addEventListener("resize", request);
     measure();
     return () => { document.removeEventListener("scroll", request, true); window.removeEventListener("resize", request); cancelAnimationFrame(frame); };
-  }, [key, offset, top?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [key, offset, top?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- key stands for the headings; the list itself is new each render
 
   const rows = (list: TableOfContentsItem[], depth = 1): ReactNode => list.map(item => (
     <Fragment key={item.id}>
@@ -97,7 +96,7 @@ export const TableOfContents = /* @__PURE__ */ forwardRef<HTMLElement, TableOfCo
   ));
 
   return (
-    <Nav ref={node => assignRef(ref, node)} selection="marker" className={cx(tableOfContentsVariants(), className)}
+    <Nav ref={ref} selection="marker" className={cx(tableOfContentsVariants(), className)}
       aria-label={ariaLabel ?? (typeof title === "string" ? title : "On this page")} {...rest}>
       {title !== false ? <div className={tableOfContentsVariants.element("title")} aria-hidden="true">{title}</div> : null}
       {top ? <NavItem href={`#${top.id}`} aria-current={current === top.id ? "location" : undefined} onClick={event => { if (currentProp === undefined) setLocal(top.id); reported.current = top.id; onChange?.(top.id, event); }}>{top.label}</NavItem> : null}

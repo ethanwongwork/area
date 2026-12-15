@@ -5,7 +5,8 @@ import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode, Re
 import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredTooltip } from "./Overlays.tsx";
-import { assignRef, useOpenState } from "./overlay.ts";
+import { useOpenState } from "./overlay.ts";
+import { useMergedRefs } from "./merge-refs.ts";
 import { measureSoon, observeLayout } from "./after-layout.ts";
 
 /**
@@ -38,6 +39,7 @@ export const Nav = /* @__PURE__ */ forwardRef<HTMLElement, NavProps>(function Na
   // becomes current, is added or removed, or changes size, so it glides there (`data-plate`, `--_plate-x`, `--_plate-w`).
   // Until it has measured (and in static markup) the current row paints its own plate.
   const own = useRef<HTMLElement | null>(null);
+  const ownRef = useMergedRefs(own, ref);
   const trough = selection === "trough";
   useLayoutEffect(() => {
     const host = own.current;
@@ -80,7 +82,7 @@ export const Nav = /* @__PURE__ */ forwardRef<HTMLElement, NavProps>(function Na
   };
   return (
     <nav
-      ref={node => { own.current = node; assignRef(ref, node); }}
+      ref={ownRef}
       className={navVariants({ orientation, selection }, className)}
       onKeyDown={trough ? keys : onKeyDown}
       {...rest}
@@ -223,7 +225,9 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
 });
 
 /** A rule between runs of items. Horizontal navs get a vertical hairline instead. */
+/** NavSeparator's props: its element's own attributes. */
+export type NavSeparatorProps = HTMLAttributes<HTMLDivElement>;
 /** A rule between runs. Takes a ref and native props, as MenuSeparator does (audit S17). */
-export const NavSeparator = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function NavSeparator({ className, ...rest }, ref) {
+export const NavSeparator = forwardRef<HTMLDivElement, NavSeparatorProps>(function NavSeparator({ className, ...rest }, ref) {
   return <div ref={ref} role="separator" className={cx("area-nav__separator", className)} {...rest} />;
 });

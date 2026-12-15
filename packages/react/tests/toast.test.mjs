@@ -44,3 +44,10 @@ test("a Toaster toast with actions (or the deprecated action) waits to be dismis
   const source = (await import("node:fs")).readFileSync(new URL("../src/components/Toaster.tsx", import.meta.url), "utf8");
   assert.match(source, /options\.actions \?\? options\.action \? Infinity/);
 });
+
+// Interaction pass, 2026-12-15 (audit Q4): a horizontal touch drag is the toast's swipe; a vertical one still scrolls.
+test("Toaster items leave vertical touch drags to the page", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../../styles/dist/area.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.area-toaster__list > li \{[^}]*touch-action:\s*pan-y/);
+});
