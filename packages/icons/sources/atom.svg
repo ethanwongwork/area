@@ -1,7 +1,7 @@
 <svg data-set="area-pilot" data-keyline="circle" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path data-filled="solid" d="M13.612 13.612A7.937 3 45 1 1 2.388 2.388A7.937 3 45 1 1 13.612 13.612Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="solid" d="M13.612 2.388A7.937 3 135 1 1 2.388 13.612A7.937 3 135 1 1 13.612 2.388Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="inset" data-over="1" data-band="outer" d="M13.612 13.612A7.937 3 45 1 1 2.388 2.388A7.937 3 45 1 1 13.612 13.612Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="inset" data-over="0" data-band="outer" d="M13.612 2.388A7.937 3 135 1 1 2.388 13.612A7.937 3 135 1 1 13.612 2.388Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M13.612 13.612A7.9365 3 45 1 1 2.388 2.388A7.9365 3 45 1 1 13.612 13.612Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M13.612 2.388A7.9365 3 135 1 1 2.388 13.612A7.9365 3 135 1 1 13.612 2.388Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="inset" data-over="1" data-band="outer" d="M13.612 13.612A7.9365 3 45 1 1 2.388 2.388A7.9365 3 45 1 1 13.612 13.612Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="inset" data-over="0" data-band="outer" d="M13.612 2.388A7.9365 3 135 1 1 2.388 13.612A7.9365 3 135 1 1 13.612 2.388Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <circle data-filled="hole" cx="8" cy="8" r="1" fill="currentColor"/>
 </svg>

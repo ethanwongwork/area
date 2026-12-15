@@ -1,7 +1,7 @@
 <svg data-set="area-pilot" data-keyline="circle" data-angles="free" data-gap="close" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path data-filled="solid" d="M5.5 14.5H13.5A2 2 0 0 0 11.5 12.5L11.5 6A0.5 0.5 0 0 1 12 5.5L12.5 5.5A1 1 0 0 0 13.5 4.5L13.5 3.86A0.75 0.75 0 0 0 13.219 3.275L11.205 1.664A0.75 0.75 0 0 0 10.737 1.5L9.5 1.5A1 1 0 0 0 8.5 2.5L8.5 3.5C8.5 5 8.1 6 7.75 6.9C7.4 7.75 6.9 8.4 6.5 8.9C6 9.5 5.75 10.25 5.6 11C5.5 11.75 5.5 12.5 5.5 13Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M2.5 10.4A2.25 2.25 0 0 0 3.75 14.5H5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="solid" d="M5.5 14.5H13.5A2 2 0 0 0 11.5 12.5L11.5 6A0.5 0.5 0 0 1 12 5.5L12.5 5.5A1 1 0 0 0 13.5 4.5L13.5 3.86A0.75 0.75 0 0 0 13.219 3.275L11.205 1.664A0.75 0.75 0 0 0 10.737 1.5L9.5 1.5A1 1 0 0 0 8.5 2.5L8.5 3.5C8.5 5 8.11 6 7.75 6.9C7.409 7.753 6.9 8.4 6.5 8.9C6.012 9.51 5.75 10.25 5.6 11C5.452 11.742 5.5 12.5 5.5 13Z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.5 10.379A2.25 2.25 0 0 0 3.75 14.5H5.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-filled="line" d="M8.5 3.5A1 1 0 0 0 10.5 3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="gap" d="M6.9375 3.5A1.5625 1.5625 0 0 0 10.0625 3.5A0.5 0.5 0 0 0 9.0625 3.5A0.5625 0.5625 0 0 1 7.9375 3.5Z" fill="currentColor" stroke="none"/>
+<path data-filled="gap" d="M6.9375 3.5A1.562 1.562 0 0 0 10.0625 3.5A0.5 0.5 0 0 0 9.0625 3.5A0.562 0.562 0 0 1 7.9375 3.5Z" fill="currentColor" stroke="none"/>
 <path data-filled="knockout" d="M9.5 10.5V12.768M7.75 12.5H8.5A2 2 0 0 1 10.5 14.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

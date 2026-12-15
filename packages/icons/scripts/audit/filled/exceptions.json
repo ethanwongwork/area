@@ -12,7 +12,6 @@
     "calendar-sync": "docs/specs/icons.md, calendar-sync row (By-eye pass, 2026-11-29): filled, the body is calendar's whole and the sync an inset knockout (cloud-sync's treatment, construction-system Filled is simple); the outline's frame is cut round the corner mark, so the filled body's lower-right corner lies outside the outline's silhouette",
     "smile-add": "owner-preferences.md (2026-10 notes): a mark on a round face's edge is, filled, a badge with the mark cut out (smile-plus, Fluent's emoji_add)",
     "archive-restore": "construction-system.md, Every detail over a solid is negative space: an arrow crossing the silhouette's edge is a knockout running out as a notch and the body is drawn whole (cloud-upload's stem); the outline is cut open where the arrow leaves, the filled box is whole",
-    "database-flash": "construction-system.md, Filled is simple: an overlapping element sits wholly on the body as an inset cutout with even fill round it (the clouds, database-zap), so the filled cylinder is whole where the outline opens for the bolt",
     "globe": "owner-preferences.md, Cohesion pass round 2 (2026-11-01): every recorded solid is kept, globe as Fluent's; the filled pieces are Fluent's globe_16_filled path (outer edge r 6), which a stroke cannot grow without closing the gaps' exits at the rim"
   },
   "buried-detail": {
@@ -30,7 +29,5 @@
     "bug-off": "docs/specs/icons.md, Cohesion gap floor: bug-off takes data-gap=\"slash\" (parts beside the slash exempt from the gap scale); the space on the ungapped side is between the slash and the upper-left leg, which stays a line exactly as in the outline",
     "globe-off": "construction-system.md, slash: the shared slash gap is unchanged; the median runs through the globe's band gaps (Fluent's pieces, owner-preferences globe as Fluent's), so with the 0.47 u² piece beyond the gap removed (Filled pass 2026-11-29) more samples run on into a band"
   },
-  "part-treatment": {
-    "mail-alert": "construction-system.md, Corner marks, filled: the ! is a corner mark that bites the envelope (data-bite), so its dot is ink in the bite beside the body, not a dot over the solid (database-warning's dot the same); the 19 hole dots are dots inside a body (round2-filled-rules.json finish, mail-warning)"
-  }
+  "part-treatment": {}
 }

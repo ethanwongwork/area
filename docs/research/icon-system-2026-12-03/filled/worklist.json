@@ -1,0 +1,2244 @@
+{
+ "generated": "2026-12-07T20:34:54.749Z",
+ "note": "Filled-variant findings (warn and above, plus eye) by family; a family is never split between groups. Fix in the source per generate.mjs's derivation (data-filled roles, data-halo, data-ends), then rebuild and rerun run.mjs.",
+ "groups": [
+  {
+   "group": 1,
+   "load": 24,
+   "families": [
+    {
+     "family": "database",
+     "icons": [
+      {
+       "icon": "database-add",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0 (10th percentile; median 1.118) inside the solid: ink inside the channel near 11.457,10.729 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           11.457,
+           10.729
+          ]
+         }
+        },
+        {
+         "rule": "modifier",
+         "severity": "warn",
+         "message": "-add mark is \"inside: ink + halo\"; 4 of 5 -add icons inside the body are \"inside: negative\"",
+         "fix": "Treat the -add mark like the majority (inside: negative): data-filled=\"knockout\" on the mark (inset if it must sit wholly on the body).",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": null
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "plus over the solid is line; 13 of 16 are knockout",
+         "fix": "data-filled=\"knockout\" on element 5",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12,
+           12
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "database-check",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0.177 (10th percentile; median 1.118) inside the solid: ink inside the channel near 9.075,11.147 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           9.075,
+           11.147
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a speck of ink (0.105 u²) at 13.99,6.385 in the masters at lines 1.3179, 1.4 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.99,
+           6.385
+          ]
+         }
+        },
+        {
+         "rule": "modifier",
+         "severity": "warn",
+         "message": "-check mark is \"inside: ink + halo\"; 8 of 10 -check icons inside the body are \"inside: negative\"",
+         "fix": "Treat the -check mark like the majority (inside: negative): data-filled=\"knockout\" on the mark (inset if it must sit wholly on the body).",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": null
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "check over the solid is line; 11 of 13 are knockout",
+         "fix": "data-filled=\"knockout\" on element 5",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.75,
+           11.5
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "database-cog",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0 (10th percentile; median 1.118) inside the solid: ink inside the channel near 9.588,11.097 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           9.588,
+           11.097
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "database-search",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0 (10th percentile; median 1.118) inside the solid: ink inside the channel near 8.49,11.179 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           8.49,
+           11.179
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a speck of ink (0.063 u²) at 14.086,6.332 in the masters at lines 1.3179, 1.215 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.086,
+           6.332
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "database-warning",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0 (10th percentile; median 1.125) inside the solid: ink inside the channel near 11.457,10.729 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           11.457,
+           10.729
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a speck of ink (0.074 u²) at 13.956,6.334 in the masters at lines 1.125, 1.215 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.956,
+           6.334
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "database-x",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "knockout-width",
+         "severity": "warn",
+         "message": "element 4 (gap) is pinched to 0 (10th percentile; median 1.118) inside the solid: ink inside the channel near 10.277,10.998 (an island of fill where cuts meet, or a line drawn over it)",
+         "fix": "Where cuts meet, end them on each other's centre-lines (or extend one through the junction) so no fill is left between them; where an unmarked line crosses element 4, mark that line data-filled=\"line\" (outline only).",
+         "where": {
+          "element": 4,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           10.277,
+           10.998
+          ]
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "x over the solid is line; 4 of 6 are knockout",
+         "fix": "data-filled=\"knockout\" on element 5",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12,
+           12
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "brain",
+     "icons": [
+      {
+       "icon": "brain-circuit",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 2 (knockout) leaves the solid at 3.512,5.5 with a 0.656 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 2's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 2,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           3.512,
+           5.5
+          ]
+         }
+        },
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 2 (knockout) leaves the solid at 12.488,10.5 with a 0.656 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 2's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 2,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           12.488,
+           10.5
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "brain-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 7.211,4.464",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           7.211,
+           4.464
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "brain",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 2 (knockout) leaves the solid at 3.512,5.5 with a 0.656 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 2's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 2,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           3.512,
+           5.5
+          ]
+         }
+        },
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 2 (knockout) leaves the solid at 12.488,10.5 with a 0.656 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 2's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 2,
+          "subpath": 1,
+          "segment": null,
+          "point": [
+           12.488,
+           10.5
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "mic",
+     "icons": [
+      {
+       "icon": "mic-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.324 u², 1 long) at 10.326,7.57",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.326,
+           7.57
+          ]
+         }
+        },
+        {
+         "rule": "slash-body",
+         "severity": "warn",
+         "message": "the slash's gap leaves the body 80% of its ink (rule 6: at least 80%)",
+         "fix": "Redraw the filled body so the slash's one gap takes less of it (rule 6)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "captions",
+     "icons": [
+      {
+       "icon": "captions-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.911,3.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.911,
+           3.164
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "gift",
+     "icons": [
+      {
+       "icon": "gift-card",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.277 u², 1 long) at 6.132,9.744",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           6.132,
+           9.744
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.277 u², 1 long) at 9.868,9.744",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.868,
+           9.744
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "package",
+     "icons": [
+      {
+       "icon": "package-check",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.629 u², 2.188 long) at 8.781,11.653",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           8.781,
+           11.653
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "token",
+     "icons": [
+      {
+       "icon": "token-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.285 u², 0.938 long) at 7.46,4.698",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           7.46,
+           4.698
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.285 u², 0.938 long) at 11.302,8.54",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.302,
+           8.54
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "panel",
+     "icons": [
+      {
+       "icon": "panel-left-float",
+       "cls": "line",
+       "findings": [
+        {
+         "rule": "family",
+         "severity": "warn",
+         "message": "filled as a line glyph, but its base panel-left is a solid body (2 of 3 panel-left-* members follow the base)",
+         "fix": "Copy panel-left's data-filled roles onto the shared elements (the body data-filled=\"solid\", its marks knockouts) so the member fills like its base."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": 2,
+   "load": 24,
+   "families": [
+    {
+     "family": "image",
+     "icons": [
+      {
+       "icon": "image-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 4.911,2.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.911,
+           2.164
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.629 u², 1.25 long) at 9.202,6.298",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.202,
+           6.298
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 13.836,11.089",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.836,
+           11.089
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "image-pen",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.286,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.286,
+           13.836
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 10.714,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.714,
+           13.836
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "image-plus",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.286,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.286,
+           13.836
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 10.714,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.714,
+           13.836
+          ]
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "plus over the solid is line; 13 of 16 are knockout",
+         "fix": "data-filled=\"knockout\" on element 3",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12,
+           4
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "image-search",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.286,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.286,
+           13.836
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 10.714,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.714,
+           13.836
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "image-sparkle",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.286,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.286,
+           13.836
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 10.714,13.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.714,
+           13.836
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "mail",
+     "icons": [
+      {
+       "icon": "mail-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.911,3.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.911,
+           3.164
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "mail-check",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "modifier",
+         "severity": "warn",
+         "message": "-check mark is \"inside: ink + halo\"; 8 of 10 -check icons inside the body are \"inside: negative\"",
+         "fix": "Treat the -check mark like the majority (inside: negative): data-filled=\"knockout\" on the mark (inset if it must sit wholly on the body).",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": null
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "check over the solid is line; 11 of 13 are knockout",
+         "fix": "data-filled=\"knockout\" on element 3",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.75,
+           11.5
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "mail-plus",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "plus over the solid is line; 13 of 16 are knockout",
+         "fix": "data-filled=\"knockout\" on element 3",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12,
+           11.5
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "mail-x",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "x over the solid is line; 4 of 6 are knockout",
+         "fix": "data-filled=\"knockout\" on element 3",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12,
+           12
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "banknote",
+     "icons": [
+      {
+       "icon": "banknote",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "lost-detail",
+         "severity": "warn",
+         "message": "element 3 (inset) runs 0.85 outside the solid: that part of the mark is drawn nowhere in the filled variant",
+         "fix": "Split element 3: keep the part over the body as the knockout and add the part beyond as data-filled=\"stroke\" ink (cut flush with data-clip or a butt end), or make the mark an inset wholly on the body (construction-system: overlapping elements).",
+         "where": {
+          "element": 3,
+          "subpath": 2,
+          "segment": null,
+          "point": [
+           0.4,
+           9.625
+          ]
+         }
+        },
+        {
+         "rule": "lost-detail",
+         "severity": "warn",
+         "message": "element 3 (inset) runs 0.8 outside the solid: that part of the mark is drawn nowhere in the filled variant",
+         "fix": "Split element 3: keep the part over the body as the knockout and add the part beyond as data-filled=\"stroke\" ink (cut flush with data-clip or a butt end), or make the mark an inset wholly on the body (construction-system: overlapping elements).",
+         "where": {
+          "element": 3,
+          "subpath": 3,
+          "segment": null,
+          "point": [
+           15.55,
+           9.625
+          ]
+         }
+        },
+        {
+         "rule": "weight-ratio",
+         "severity": "warn",
+         "message": "barely heavier than its outline for its class (body+knockout): filled/outline ink 1.203 (class median 2.12, z -3.545)",
+         "fix": "Little of the body fills: fill the mass that names the icon (data-filled=\"solid\" on the body), or the frame's subject."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "bike",
+     "icons": [
+      {
+       "icon": "bike",
+       "cls": "line",
+       "findings": [
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (1.727 u², 2.813 long) at 9.979,8.926",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.979,
+           8.926
+          ]
+         }
+        },
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (0.906 u², 1.688 long) at 5.977,8.773",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.977,
+           8.773
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "repository",
+     "icons": [
+      {
+       "icon": "repository",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "buried-detail",
+         "severity": "warn",
+         "message": "element 2 (path, unmarked) runs 1.345 inside the solid as ink: the detail disappears in the filled variant",
+         "fix": "Give element 2 data-filled=\"knockout\" (a mark inside the body) or \"cut\" (a layer line edge to edge), or data-filled=\"line\" with a gap, so it reads as negative space over the solid.",
+         "where": {
+          "element": 2,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           6.5,
+           7.5
+          ]
+         }
+        },
+        {
+         "rule": "buried-detail",
+         "severity": "warn",
+         "message": "element 2 (path, unmarked) runs 1.445 inside the solid as ink: the detail disappears in the filled variant",
+         "fix": "Give element 2 data-filled=\"knockout\" (a mark inside the body) or \"cut\" (a layer line edge to edge), or data-filled=\"line\" with a gap, so it reads as negative space over the solid.",
+         "where": {
+          "element": 2,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           10.5,
+           7.5
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "chat",
+     "icons": [
+      {
+       "icon": "chat-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 4.911,2.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.911,
+           2.164
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "headphones",
+     "icons": [
+      {
+       "icon": "headphones-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 14.336,11.589",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.336,
+           11.589
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "pen",
+     "icons": [
+      {
+       "icon": "pen-tool",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 1 (knockout) leaves the solid at 8,14 with a 0.656 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 1's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 1,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           8,
+           14
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "unpin",
+     "icons": [
+      {
+       "icon": "unpin",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (2.809 u², 3.563 long) at 11.699,8.808",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.699,
+           8.808
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "person",
+     "icons": [
+      {
+       "icon": "person-chat",
+       "cls": "line",
+       "findings": [
+        {
+         "rule": "family",
+         "severity": "warn",
+         "message": "filled as a line glyph, but its base person is a solid body (15 of 16 person-* members follow the base)",
+         "fix": "Copy person's data-filled roles onto the shared elements (the body data-filled=\"solid\", its marks knockouts) so the member fills like its base."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": 3,
+   "load": 24,
+   "families": [
+    {
+     "family": "translate",
+     "icons": [
+      {
+       "icon": "translate",
+       "cls": "line",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 1.074 u² near 12.469,5.469",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.469,
+           5.469
+          ]
+         }
+        },
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (0.27 u², 1.688 long) at 11.231,6.873",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.231,
+           6.873
+          ]
+         }
+        },
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (0.879 u², 1.313 long) at 8.53,11.464",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           8.53,
+           11.464
+          ]
+         }
+        },
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (0.797 u², 1.625 long) at 11.558,12.508",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.558,
+           12.508
+          ]
+         }
+        },
+        {
+         "rule": "counter",
+         "severity": "warn",
+         "message": "a counter of 0.992 u² at 10.488,9.947 keeps 54% of its space in the filled variant (widest 0.625)",
+         "fix": "The heavier filled line closes this counter: fill it on purpose (make the enclosing shape data-filled=\"solid\" and knock its content out) or open it so 1px survives the 1.5 line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.488,
+           9.947
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a fleck of white (0.391 u²) at 10.677,9.991 in the masters at lines 1.3179, 1.125, 0.9951, 0.9001, 1.055, 1.215, 1.4 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.677,
+           9.991
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a fleck of white (0.5 u²) at 8.529,11.439 in the masters at lines 1.3179, 1.125, 0.9951, 1.055, 1.215, 1.4 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           8.529,
+           11.439
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "calendar",
+     "icons": [
+      {
+       "icon": "calendar-check",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 4.309 u² near 12.844,13.031",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.844,
+           13.031
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "calendar-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 8.911,6.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           8.911,
+           6.164
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 13.836,11.089",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.836,
+           11.089
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "calendar-remove",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 2.613 u² near 12.156,13.656",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.156,
+           13.656
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "calendar-sync",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "arrowhead over the solid is line; 15 of 20 are knockout",
+         "fix": "data-filled=\"knockout\" on element 4",
+         "where": {
+          "element": 4,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.5,
+           8.5
+          ]
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "arrowhead over the solid is line; 15 of 20 are knockout",
+         "fix": "data-filled=\"knockout\" on element 5",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.5,
+           13
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "file",
+     "icons": [
+      {
+       "icon": "file-audio",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 1.699 u² near 12.406,13.594",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.406,
+           13.594
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "file-diff",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 0.871 u² near 12.281,13.344",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.281,
+           13.344
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "file-question",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 3.199 u² near 12.656,12.156",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.656,
+           12.156
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "file-warning",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 2.984 u² near 12.719,12.156",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.719,
+           12.156
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "book",
+     "icons": [
+      {
+       "icon": "book",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink box bottom edge moves -0.551 from the outline's",
+         "fix": "The filled variant must keep the outline's outer shape: draw the missing part (a part that became negative space or was dropped) or clip the part that grew."
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.188 long) at 7.233,12.242",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           7.233,
+           12.242
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.188 long) at 8.767,12.242",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           8.767,
+           12.242
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "aperture",
+     "icons": [
+      {
+       "icon": "aperture",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 1 (knockout) leaves the solid at 7.438,13.974 with a 0.781 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 1's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 1,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           7.438,
+           13.974
+          ]
+         }
+        },
+        {
+         "rule": "knockout-end",
+         "severity": "warn",
+         "message": "element 1 (knockout) leaves the solid at 8.562,2.026 with a 0.781 opening (a rounded notch, not a square run-out)",
+         "fix": "Put element 1's end on the solid's centre-line (within 0.15) so the generator adds the square 1px run-out, or keep the end inside with ≥ 1.125 of fill.",
+         "where": {
+          "element": 1,
+          "subpath": 3,
+          "segment": null,
+          "point": [
+           8.562,
+           2.026
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "bookmark",
+     "icons": [
+      {
+       "icon": "bookmark-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 12.836,10.089",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.836,
+           10.089
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "flag",
+     "icons": [
+      {
+       "icon": "flag-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 4.911,2.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.911,
+           2.164
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "images",
+     "icons": [
+      {
+       "icon": "images",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 4.664,9.214",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.664,
+           9.214
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 10.714,10.836",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.714,
+           10.836
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "pyramid",
+     "icons": [
+      {
+       "icon": "pyramid",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "lost-detail",
+         "severity": "warn",
+         "message": "element 2 (inset) runs 0.5 outside the solid: that part of the mark is drawn nowhere in the filled variant",
+         "fix": "Split element 2: keep the part over the body as the knockout and add the part beyond as data-filled=\"stroke\" ink (cut flush with data-clip or a butt end), or make the mark an inset wholly on the body (construction-system: overlapping elements).",
+         "where": {
+          "element": 2,
+          "subpath": 0,
+          "segment": null,
+          "point": [
+           8,
+           14.75
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "video",
+     "icons": [
+      {
+       "icon": "video-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.911,3.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.911,
+           3.164
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "square",
+     "icons": [
+      {
+       "icon": "square-badge",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "balance",
+         "severity": "warn",
+         "message": "heavy for its class (front-halo): filled/outline ink 2.836 (class median 1.723, z 6.058), density 0.934 (z 2.699)",
+         "fix": "A black blob among lighter neighbours: keep secondary parts as lines (only the body fills) or knock the body's marks out."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "group": 4,
+   "load": 23,
+   "families": [
+    {
+     "family": "cloud",
+     "icons": [
+      {
+       "icon": "cloud-add",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 0.754 u² near 14.219,8.656",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.219,
+           8.656
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "cloud-alert",
+       "cls": "body+layers",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 7.883 u² near 13.469,9.219",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.469,
+           9.219
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "cloud-check",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 0.609 u² near 13.406,11.906",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.406,
+           11.906
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "cloud-x",
+       "cls": "body+knockout",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 0.289 u² near 14.469,9.531",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.469,
+           9.531
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "cloud-sync",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "arrowhead over the solid is line; 15 of 20 are knockout",
+         "fix": "data-filled=\"knockout\" on element 2",
+         "where": {
+          "element": 2,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10.5,
+           8
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "folder",
+     "icons": [
+      {
+       "icon": "folder-check",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 4.082 u² near 13.469,12.469",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.469,
+           12.469
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "folder-remove",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 1.785 u² near 12.406,13.281",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.406,
+           13.281
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "folder-user",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 0.301 u² near 11.156,4.219",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.156,
+           4.219
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "folder-search",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "modifier",
+         "severity": "warn",
+         "message": "-search mark is \"inside: ink + halo\"; 3 of 4 -search icons inside the body are \"inside: ink\"",
+         "fix": "Treat the -search mark like the majority (inside: ink): the mark stays an unmarked line.",
+         "where": {
+          "element": 4,
+          "subpath": null,
+          "segment": null,
+          "point": null
+         }
+        }
+       ]
+      },
+      {
+       "icon": "folder-sync",
+       "cls": "front-halo",
+       "findings": [
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "arrowhead over the solid is line; 15 of 20 are knockout",
+         "fix": "data-filled=\"knockout\" on element 3",
+         "where": {
+          "element": 3,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           10,
+           8.5
+          ]
+         }
+        },
+        {
+         "rule": "part-treatment",
+         "severity": "warn",
+         "message": "arrowhead over the solid is line; 15 of 20 are knockout",
+         "fix": "data-filled=\"knockout\" on element 5",
+         "where": {
+          "element": 5,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13,
+           13
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "document",
+     "icons": [
+      {
+       "icon": "document-add",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 1.852 u² near 11.969,13.906",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.969,
+           13.906
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "document-check",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 6.438 u² near 11.531,13.406",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.531,
+           13.406
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "document-dismiss",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 1.48 u² near 11.156,14.281",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.156,
+           14.281
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "icon": "document-remove",
+       "cls": "body+parts",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 5.449 u² near 11.156,13.781",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           11.156,
+           13.781
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "globe",
+     "icons": [
+      {
+       "icon": "globe-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "hairline-space",
+         "severity": "warn",
+         "message": "space thinner than 0.8 L (0.371 u², 1.188 long) at 9.829,10.893",
+         "fix": "Rule 5: no white narrower than 0.8 L except a designed gap or knockout (one line): draw it to the other part's centre-line so the space closes, or open it to one line.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.829,
+           10.893
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a speck of ink (0.102 u²) at 4.969,2.813 in the masters at lines 0.9951, 0.9001, 0.855 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.969,
+           2.813
+          ]
+         }
+        },
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a speck of ink (0.055 u²) at 13.375,11.219 in the masters at lines 0.9951, 0.9001, 0.855 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           13.375,
+           11.219
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "bold",
+     "icons": [
+      {
+       "icon": "bold",
+       "cls": "solid",
+       "findings": [
+        {
+         "rule": "silhouette",
+         "severity": "warn",
+         "message": "filled ink leaves the outline's silhouette (grown 0.25) by 2.906 u² near 3.594,8.031",
+         "fix": "Find the filled-only element (fill, stroke, gap) or solid that reaches past the outline and clip it to the outline's edge (a solid keeps its stroke, so its d must be the outline's centre-line).",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           3.594,
+           8.031
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "camera",
+     "icons": [
+      {
+       "icon": "camera-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 14.336,11.589",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.336,
+           11.589
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "flask",
+     "icons": [
+      {
+       "icon": "flask-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 9.836,7.089",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           9.836,
+           7.089
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "keyboard",
+     "icons": [
+      {
+       "icon": "keyboard-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 5.411,2.664",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           5.411,
+           2.664
+          ]
+         }
+        },
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 14.336,11.589",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           14.336,
+           11.589
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "screen",
+     "icons": [
+      {
+       "icon": "screen-share-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "sliver",
+         "severity": "warn",
+         "message": "fill thinner than 0.9 L (0.34 u², 1.063 long) at 4.911,2.164",
+         "fix": "Rule 5: what a cut leaves thinner than 0.9 L goes with the cut (filled-geometry.mjs finishes a corner mark's, the slash's and layer cuts' scraps); a bridge the drawing needs (between two knockouts, or a counter and a cut) means the part is redrawn for the filled variant.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           4.911,
+           2.164
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "family": "bug",
+     "icons": [
+      {
+       "icon": "bug-off",
+       "cls": "slashed",
+       "findings": [
+        {
+         "rule": "master-islands",
+         "severity": "warn",
+         "message": "a fleck of white (0.02 u²) at 12.544,11.956 in the masters at lines 0.79 and not the others",
+         "fix": "Rule 5: a scrap a cut leaves in some masters only. filled-geometry.mjs closes flecks on a cut's edge that border the body; one it leaves comes from lines drawn over the body nearly meeting a cut: move the line or the cut in the filled drawing.",
+         "where": {
+          "element": null,
+          "subpath": null,
+          "segment": null,
+          "point": [
+           12.544,
+           11.956
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

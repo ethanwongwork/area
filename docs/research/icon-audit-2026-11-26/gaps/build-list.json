@@ -1,0 +1,5063 @@
+{
+ "generated": "2026-11-29",
+ "scope": "Icons Area's set (packages/icons/sources, 745 drawings with turns and mirrors: 817 names) still needs, from the product, 13 reference libraries and the set's own families.",
+ "libraries": {
+  "lucide": 2151,
+  "phosphor": 1512,
+  "tabler": 5525,
+  "heroicons": 324,
+  "feather": 287,
+  "fluent": 2938,
+  "material": 3945,
+  "radix": 318,
+  "iconoir": 1383,
+  "remix": 1689,
+  "bootstrap": 1409,
+  "carbon": 2788,
+  "sf": 8116
+ },
+ "versions": {
+  "lucide": "lucide-static 1.84.0 + the lucide repo's icons/*.json (categories, tags, aliases)",
+  "phosphor": "@phosphor-icons/core 2.1.1",
+  "tabler": "@tabler/icons 3.54.0",
+  "heroicons": "heroicons 2.2.0 (24 outline)",
+  "feather": "feather-icons 4.29.2",
+  "fluent": "@fluentui/svg-icons 1.1.347 (regular stems)",
+  "material": "@material-symbols/metadata 0.49.0 (names only)",
+  "radix": "@radix-ui/react-icons 1.3.2",
+  "iconoir": "iconoir 7.12.2",
+  "remix": "remixicon 4.9.1 (line/fill merged)",
+  "bootstrap": "bootstrap-icons 1.13.2 (-fill merged)",
+  "carbon": "@carbon/icons 11.92.0",
+  "sf": "SF Symbols app metadata (names only, never drawings)"
+ },
+ "tiers": {
+  "P0": 36,
+  "P1": 68,
+  "P2": 40,
+  "P3": 50
+ },
+ "batches": {
+  "A": {
+   "theme": "P0 · elements, sub-elements, states and inserted parts the product shows or plans now",
+   "rows": 36
+  },
+  "B": {
+   "theme": "P1 · design-tool vocabulary: stroke ends and joins, stroke position and sides, hug/fill/fixed, spacing, constraints, order, vertical text alignment",
+   "rows": 32
+  },
+  "C": {
+   "theme": "P1 · component families, effects, easing, 3D primitives, connections",
+   "rows": 36
+  },
+  "D": {
+   "theme": "P2 · general objects most libraries have: everyday, travel, health",
+   "rows": 40
+  },
+  "E": {
+   "theme": "P3 · family completeness: containers, carets, sorting, text size, people, places, weather",
+   "rows": 25
+  },
+  "F": {
+   "theme": "P3 · family completeness: database, mail, shield, cloud, files, currencies",
+   "rows": 25
+  }
+ },
+ "drawings": 194,
+ "derivedNames": 20,
+ "rows": [
+  {
+   "name": "system",
+   "concept": "System (the place, tab and folder kind)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "system",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Its own drawing to replace the interim alias of shapes (owner 2026-10-31: never a palette or four diamonds); the triangle-square-circle mark stays with Shapes and Icons",
+   "collisions": "system is an alias of shapes today: Systems, a system's tab, the Home timeline and Shapes draw the same icon",
+   "uses": "app-nav.tsx:45, app-nav.tsx:468, pages/home.tsx:168, docs/research/companion-layer-2026-11-22/elements.md:67",
+   "turns": []
+  },
+  {
+   "name": "color-ramp",
+   "concept": "Color ramp element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "swatch-book",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "carbon": [
+     "sequential-palette"
+    ],
+    "phosphor": [
+     "swatches"
+    ]
+   },
+   "detail": "A row of four or five chips stepping light to dark (Carbon's sequential palette steps one hue); Phosphor's swatches is a fan of chips, which swatch-book already is",
+   "collisions": "swatch-book (Swatches), palette (Palette kind, Theme)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:57, docs/BRIEF.md:102",
+   "turns": []
+  },
+  {
+   "name": "gradient",
+   "concept": "Gradient element; Figma's gradient fill",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "gradient"
+    ],
+    "carbon": [
+     "gradient"
+    ],
+    "material": [
+     "gradient"
+    ]
+   },
+   "detail": "Phosphor: rows of dashes growing longer toward one side (a dithered ramp); Carbon: a checker fading across a square. No frame needed",
+   "collisions": "opacity (a dot grid), line-style",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:57, design-edit.ts:199 (Fill row)",
+   "turns": []
+  },
+  {
+   "name": "texture",
+   "concept": "Texture element; pattern fill",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "texture"
+    ],
+    "material": [
+     "texture"
+    ]
+   },
+   "detail": "Tabler: parallel 45° hatching filling a square with no frame",
+   "collisions": "opacity, line-style",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:60",
+   "turns": []
+  },
+  {
+   "name": "typeface",
+   "concept": "Typeface element; Foundations › Typography",
+   "tier": "P0",
+   "batch": "A",
+   "family": "text",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "typeface"
+    ],
+    "fluent": [
+     "text_font"
+    ],
+    "radix": [
+     "font-family"
+    ],
+    "remix": [
+     "font-family"
+    ]
+   },
+   "detail": "Fluent text_font: a small and a large serif A; Tabler: one A in a rounded square. One serif A keeps it apart from text (T), text-size (two Ts) and case-sensitive (sans Aa)",
+   "collisions": "text, text-size, case-sensitive (keywords already say typeface)",
+   "uses": "app-nav.tsx:58, pages/typefaces.tsx:10, docs/research/companion-layer-2026-11-22/elements.md:58",
+   "turns": []
+  },
+  {
+   "name": "type-style",
+   "concept": "Type style element; the Style row",
+   "tier": "P0",
+   "batch": "A",
+   "family": "typeface",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "fluent": [
+     "text_edit_style"
+    ]
+   },
+   "detail": "Fluent: an A with a brush. Area: typeface's A beside two text lines, a style applied to words",
+   "collisions": "text-size, heading",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:58, design-edit.ts:206",
+   "turns": []
+  },
+  {
+   "name": "glyph",
+   "concept": "Glyph element; the glyph sheet",
+   "tier": "P0",
+   "batch": "A",
+   "family": "typeface",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "material": [
+     "glyphs"
+    ],
+    "sf": [
+     "character"
+    ],
+    "carbon": [
+     "character--lower-case"
+    ]
+   },
+   "detail": "One letter set inside a dashed em box (a glyph-sheet cell); SF character is a lone letter",
+   "collisions": "square-text (a T in a solid square)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:58, pages/typefaces.tsx:10, glyph-sheet.tsx",
+   "turns": []
+  },
+  {
+   "name": "grid-guides",
+   "concept": "Grid element (layout guides)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "columns",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "grid_guides"
+    ]
+   },
+   "detail": "A frame with three tinted column bands, gutters open (Figma's layout guides); grid is four tiles (Apps) and columns one split frame",
+   "collisions": "grid, columns, layout",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:59",
+   "turns": []
+  },
+  {
+   "name": "material",
+   "concept": "Material element and setting; Labs › Materials",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a pane with a diagonal sheen streak across one corner (glass); no reference library draws a material",
+   "collisions": "blur, background-blur",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:59, pages/materials.tsx:569",
+   "turns": []
+  },
+  {
+   "name": "icons",
+   "concept": "Icon and Icon set elements; Foundations › Icons",
+   "tier": "P0",
+   "batch": "A",
+   "family": "shapes",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "icons"
+    ],
+    "fluent": [
+     "icons"
+    ]
+   },
+   "detail": "Fluent and Tabler draw small mixed glyphs in a cluster. Area: a 2 × 2 sheet of small glyph cells (a star, a circle, a check, a plus), since shapes is taken by system and Shapes",
+   "collisions": "shapes, system, grid, dots-four (Components)",
+   "uses": "app-nav.tsx:63, docs/research/companion-layer-2026-11-22/elements.md:60",
+   "turns": []
+  },
+  {
+   "name": "logo",
+   "concept": "Logo element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "shapes",
+   "keyline": "horizontal",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "branding_watermark"
+    ]
+   },
+   "detail": "Area-only: a round mark beside two wordmark bars, a lockup; real brand logos stay out of the set",
+   "collisions": "badge, id-card",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:60",
+   "turns": []
+  },
+  {
+   "name": "app-icon",
+   "concept": "App icon element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "squircle",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "squircle"
+    ],
+    "fluent": [
+     "app_generic"
+    ],
+    "sf": [
+     "app"
+    ],
+    "bootstrap": [
+     "app"
+    ],
+    "carbon": [
+     "app"
+    ]
+   },
+   "detail": "A squircle (superellipse) tile with a small centred mark so it reads as an app icon, not a shape; squircle (batch B) is the same tile bare",
+   "collisions": "square-badge (App with news), stop",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:60",
+   "turns": []
+  },
+  {
+   "name": "illustration",
+   "concept": "Illustration and Illustration style elements; Foundations › Illustrations",
+   "tier": "P0",
+   "batch": "A",
+   "family": "image",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "fluent": [
+     "draw_image"
+    ],
+    "material": [
+     "draw_abstract"
+    ]
+   },
+   "detail": "Fluent draw_image: a picture frame with a pen over its lower-right corner",
+   "collisions": "image, image-sparkle (Create image), pencil",
+   "uses": "app-nav.tsx:64, pages/illustrations.tsx:81, docs/research/companion-layer-2026-11-22/elements.md:61",
+   "turns": []
+  },
+  {
+   "name": "pattern",
+   "concept": "Pattern element; a system's Patterns",
+   "tier": "P0",
+   "batch": "A",
+   "family": "layout-template",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: layout-template's panes with component's diamond mark in the large pane, a screen composed of components",
+   "collisions": "layout-template (Template element), blocks",
+   "uses": "app-nav.tsx:66, docs/research/companion-layer-2026-11-22/elements.md:62",
+   "turns": []
+  },
+  {
+   "name": "browser",
+   "concept": "Web page element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "app-window",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "phosphor": [
+     "browser"
+    ],
+    "tabler": [
+     "browser"
+    ],
+    "iconoir": [
+     "web-window"
+    ],
+    "fluent": [
+     "globe_desktop"
+    ]
+   },
+   "detail": "app-window's frame with an address pill in its top bar instead of the window dots, so a web page reads apart from an app screen",
+   "collisions": "app-window: the inventory gave it Lucide's app-window (browser) role, but the app uses it for Screen layers and Preview",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:63",
+   "turns": []
+  },
+  {
+   "name": "poster",
+   "concept": "Poster element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "image",
+   "keyline": "vertical",
+   "libraries": 2,
+   "names": {
+    "fluent": [
+     "rectangle_portrait"
+    ],
+    "material": [
+     "crop_portrait"
+    ]
+   },
+   "detail": "A portrait sheet with an image block over two text bars",
+   "collisions": "rectangle-vertical, document",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:64",
+   "turns": []
+  },
+  {
+   "name": "social-post",
+   "concept": "Social post element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "image",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "iconoir": [
+     "post"
+    ]
+   },
+   "detail": "Area-only: a square post, a small avatar ring and bar on top, an image block, heart below",
+   "collisions": "image, gallery",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:64",
+   "turns": []
+  },
+  {
+   "name": "banner",
+   "concept": "Banner element",
+   "tier": "P0",
+   "batch": "A",
+   "family": "image",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a wide strip with a headline bar and a small button pill at its right",
+   "collisions": "panel-top, toast",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:64",
+   "turns": []
+  },
+  {
+   "name": "chat-quote",
+   "concept": "Voice element (how the system speaks)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "chat",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "message-square-quote"
+    ],
+    "fluent": [
+     "comment_quote"
+    ],
+    "remix": [
+     "chat-quote"
+    ],
+    "bootstrap": [
+     "chat-quote"
+    ],
+    "iconoir": [
+     "quote-message"
+    ],
+    "sf": [
+     "quote.bubble"
+    ]
+   },
+   "detail": "chat's bubble holding quote's two marks",
+   "collisions": "waveform (labelled Voice, for dictation), megaphone",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:65",
+   "turns": []
+  },
+  {
+   "name": "microscope",
+   "concept": "Research file kind",
+   "tier": "P0",
+   "batch": "A",
+   "family": "flask",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "microscope"
+    ],
+    "phosphor": [
+     "microscope"
+    ],
+    "tabler": [
+     "microscope"
+    ],
+    "fluent": [
+     "microscope"
+    ],
+    "iconoir": [
+     "microscope"
+    ],
+    "remix": [
+     "microscope"
+    ],
+    "carbon": [
+     "microscope"
+    ]
+   },
+   "detail": "The tube on the rising diagonal over a stage, a curved arm to a flat base",
+   "collisions": "flask (Labs), binoculars",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:66",
+   "turns": []
+  },
+  {
+   "name": "file-bot",
+   "concept": "Agent instructions file kind",
+   "tier": "P0",
+   "batch": "A",
+   "family": "document",
+   "keyline": "vertical",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "file-ai"
+    ],
+    "remix": [
+     "file-ai"
+    ]
+   },
+   "detail": "Tabler and Remix write AI on a page; Area: document's page with bot's head as the corner mark (no letters)",
+   "collisions": "file-code, bot",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:66, docs/BRIEF.md:122",
+   "turns": []
+  },
+  {
+   "name": "clipboard-sparkle",
+   "concept": "Brief file kind; the chat's prepared brief",
+   "tier": "P0",
+   "batch": "A",
+   "family": "clipboard",
+   "keyline": "vertical",
+   "libraries": 0,
+   "names": {},
+   "detail": "clipboard with the sparkle where its lines are, the AI family's sparkle modifier (chat-sparkle, text-sparkle)",
+   "collisions": "clipboard-list (Tasks)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:66, docs/BRIEF.md:164, docs/BRIEF.md:284",
+   "turns": []
+  },
+  {
+   "name": "moodboard",
+   "concept": "Board folder kind; References' collections",
+   "tier": "P0",
+   "batch": "A",
+   "family": "layout-dashboard",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: four tiles of mixed size, loosely placed with one tilted, a pin on it; kanban is columns of cards, layout-dashboard a fixed grid",
+   "collisions": "kanban (labelled Board), layout-dashboard (Dashboard, Waterfall view), grid (Collections today)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:67, pages/imagery.tsx:214",
+   "turns": []
+  },
+  {
+   "name": "variants",
+   "concept": "Variants (sub-element)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "component",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "tabler": [
+     "components"
+    ]
+   },
+   "detail": "Figma draws a variant set as a dashed frame round its members: component's four diamonds inside square-dashed's frame",
+   "collisions": "component (Tabler's components is the same four diamonds)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:78, docs/BRIEF.md:118",
+   "turns": []
+  },
+  {
+   "name": "alternates",
+   "concept": "Alternates (sub-element); a project's Explorations",
+   "tier": "P0",
+   "batch": "A",
+   "family": "copy",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a card with a dashed copy offset behind it and a small two-way arrow, designs being tried; replaces git-branch on Explorations (design words, not git)",
+   "collisions": "git-branch (Branch), arrow-split (Split off), copy",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:79, docs/BRIEF.md:119, app-nav.tsx:411",
+   "turns": []
+  },
+  {
+   "name": "scan",
+   "concept": "Captured (an element's origin); the scan family's base",
+   "tier": "P0",
+   "batch": "A",
+   "family": "scan",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "scan"
+    ],
+    "phosphor": [
+     "scan"
+    ],
+    "tabler": [
+     "scan"
+    ],
+    "fluent": [
+     "scan"
+    ],
+    "remix": [
+     "scan"
+    ],
+    "carbon": [
+     "scan"
+    ],
+    "material": [
+     "scan"
+    ]
+   },
+   "detail": "Four corner brackets alone: the part scan-check, scan-qr, scan-text and scan-face already share",
+   "collisions": "square-dashed (corners plus dashes)",
+   "uses": "docs/BRIEF.md:128, design-capture.ts (captures a screen into a design)",
+   "turns": []
+  },
+  {
+   "name": "pencil-circle",
+   "concept": "Draft status",
+   "tier": "P0",
+   "batch": "A",
+   "family": "add-circle",
+   "keyline": "circle",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "pencil-circle"
+    ],
+    "tabler": [
+     "edit-circle"
+    ],
+    "fluent": [
+     "circle_edit"
+    ],
+    "remix": [
+     "edit-circle"
+    ],
+    "sf": [
+     "pencil.circle"
+    ]
+   },
+   "detail": "The shared ring with pencil inside (Phosphor; Fluent breaks the ring with the pencil); replaces the bare ellipse",
+   "collisions": "ellipse (Ellipse tool), compose",
+   "uses": "tile.tsx:92",
+   "turns": []
+  },
+  {
+   "name": "focus-ring",
+   "concept": "Focus ring setting (States)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a small rounded rectangle inside a second outline a gap away (the ring outside the control)",
+   "collisions": "target (planned for focus, meaning goal), scan; Lucide's focus is a viewfinder",
+   "uses": "packages/tokens/src/axes/registry.ts:109, pages/setup-questions.ts:452",
+   "turns": []
+  },
+  {
+   "name": "mouse-pointer-hover",
+   "concept": "Hover settings (fill, stroke and shadow on hover)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "pointer",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "fluent": [
+     "cursor_hover"
+    ]
+   },
+   "detail": "Fluent: a rounded rectangle with the pointer resting on its lower-right edge",
+   "collisions": "square-mouse-pointer (Select element), mouse-pointer-click (Click)",
+   "uses": "packages/tokens/src/axes/registry.ts:109",
+   "turns": []
+  },
+  {
+   "name": "selection",
+   "concept": "Selection settings (selected fill, stroke, tint)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "phosphor": [
+     "selection"
+    ],
+    "tabler": [
+     "marquee"
+    ]
+   },
+   "detail": "A square with four small square handles on its corners (a selection box); the dashed square references draw is Area's square-dashed (Placeholder)",
+   "collisions": "square-dashed, square-mouse-pointer, brackets (planned for selection)",
+   "uses": "packages/tokens/src/axes/registry.ts:103, packages/tokens/src/axes/registry.ts:109",
+   "turns": []
+  },
+  {
+   "name": "easing",
+   "concept": "Easing setting",
+   "tier": "P0",
+   "batch": "A",
+   "family": "motion",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "ease-in-out",
+     "ease-in-out-control-points"
+    ],
+    "iconoir": [
+     "ease-in-out",
+     "ease-curve-control-points"
+    ]
+   },
+   "detail": "An S-curve from bottom left to top right with no frame; motion's record says an S-curve inside a frame read as an integral or a chart",
+   "collisions": "motion, activity, trending-up",
+   "uses": "packages/tokens/src/axes/registry.ts:110",
+   "turns": []
+  },
+  {
+   "name": "density",
+   "concept": "Density setting (Room)",
+   "tier": "P0",
+   "batch": "A",
+   "family": "list",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "baseline-density-medium"
+    ],
+    "fluent": [
+     "text_density"
+    ],
+    "material": [
+     "density_medium"
+    ]
+   },
+   "detail": "Three rows with a vertical double arrow beside them; three bare lines would be menu",
+   "collisions": "menu, list, line-height",
+   "uses": "packages/tokens/src/axes/registry.ts:104, question-kit.tsx:366",
+   "turns": []
+  },
+  {
+   "name": "capsule",
+   "concept": "Pills setting; Pill corners",
+   "tier": "P0",
+   "batch": "A",
+   "family": "rectangle",
+   "keyline": "horizontal",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "capsule-horizontal"
+    ],
+    "remix": [
+     "capsule"
+    ],
+    "bootstrap": [
+     "capsule"
+    ],
+    "sf": [
+     "capsule"
+    ]
+   },
+   "detail": "A horizontal pill outline, fully round ends",
+   "collisions": "ellipse (Pill corners today), toggle's track",
+   "uses": "question-kit.tsx:370, packages/tokens/src/axes/registry.ts:105",
+   "turns": []
+  },
+  {
+   "name": "button",
+   "concept": "Button family; Insert › Button, Icon button",
+   "tier": "P0",
+   "batch": "A",
+   "family": "capsule",
+   "keyline": "horizontal",
+   "libraries": 3,
+   "names": {
+    "fluent": [
+     "button"
+    ],
+    "carbon": [
+     "button--centered"
+    ],
+    "radix": [
+     "button"
+    ]
+   },
+   "detail": "Carbon: a rounded rectangle with one centred label bar; Fluent adds a leading dot",
+   "collisions": "capsule, toggle",
+   "uses": "design-render.tsx:118, design-render.tsx:120, documentation/actions.mjs",
+   "turns": []
+  },
+  {
+   "name": "separator-horizontal",
+   "concept": "Separator family; Insert › Separator",
+   "tier": "P0",
+   "batch": "A",
+   "family": "minus",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "separator-horizontal"
+    ],
+    "tabler": [
+     "separator-horizontal"
+    ],
+    "radix": [
+     "divider-horizontal"
+    ],
+    "fluent": [
+     "divider_short"
+    ]
+   },
+   "detail": "One rule across with two small chevrons pointing away from it (Lucide); Tabler's separator is a dot-rule-dot",
+   "collisions": "minus (its keywords say separator, divider)",
+   "uses": "design-render.tsx:132",
+   "turns": [
+    "separator-vertical"
+   ]
+  },
+  {
+   "name": "progress-bar",
+   "concept": "Progress family; Insert › Progress",
+   "tier": "P0",
+   "batch": "A",
+   "family": "capsule",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "carbon": [
+     "progress-bar"
+    ],
+    "tabler": [
+     "progress"
+    ]
+   },
+   "detail": "Carbon: a rounded track with a shorter fill bar inside; Tabler's dashed ring is Area's circle-dashed",
+   "collisions": "loader, circle-progress",
+   "uses": "design-render.tsx:130",
+   "turns": []
+  },
+  {
+   "name": "stroke-cap-butt",
+   "concept": "Stroke end: butt",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "stroke-line-cap-butt"
+    ],
+    "tabler": [
+     "cap-straight"
+    ]
+   },
+   "detail": "Lucide: a thick stroke's end cut flush with a dashed centre-line's end",
+   "collisions": "line, minus",
+   "uses": "design-inspector.tsx:34 (a Stroke group joins Fill and Corner)",
+   "turns": []
+  },
+  {
+   "name": "stroke-cap-round",
+   "concept": "Stroke end: round",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "stroke-line-cap-round"
+    ],
+    "tabler": [
+     "cap-rounded"
+    ]
+   },
+   "detail": "The same stroke ending in a half circle past the centre-line",
+   "collisions": null,
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-cap-square",
+   "concept": "Stroke end: square",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "stroke-line-cap-square"
+    ],
+    "tabler": [
+     "cap-projecting"
+    ]
+   },
+   "detail": "The same stroke projecting square past the centre-line",
+   "collisions": null,
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-join-miter",
+   "concept": "Stroke join: miter",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "lucide": [
+     "stroke-line-join-miter"
+    ]
+   },
+   "detail": "A thick corner with a sharp outer point over a dashed centre-line corner",
+   "collisions": "corner",
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-join-round",
+   "concept": "Stroke join: round",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "lucide": [
+     "stroke-line-join-round"
+    ]
+   },
+   "detail": "The same corner rounded outside",
+   "collisions": "corner",
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-join-bevel",
+   "concept": "Stroke join: bevel",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "lucide": [
+     "stroke-line-join-bevel"
+    ]
+   },
+   "detail": "The same corner cut flat at 45°",
+   "collisions": "corner",
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-inside",
+   "concept": "Stroke position: inside",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only (Figma's stroke position): a dashed square for the shape's edge with the stroke drawn just inside it",
+   "collisions": "square-dashed, padding",
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-center",
+   "concept": "Stroke position: center",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "The stroke straddling the dashed edge",
+   "collisions": null,
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "stroke-outside",
+   "concept": "Stroke position: outside",
+   "tier": "P1",
+   "batch": "B",
+   "family": "stroke-weight",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "The stroke just outside the dashed edge",
+   "collisions": null,
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "border-top",
+   "concept": "Stroke on one side (top; right, bottom, left are turns)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "sides",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "tabler": [
+     "border-top"
+    ],
+    "iconoir": [
+     "border-top"
+    ],
+    "bootstrap": [
+     "border-top"
+    ],
+    "fluent": [
+     "border_top"
+    ],
+    "material": [
+     "border_top"
+    ],
+    "radix": [
+     "border-top"
+    ],
+    "carbon": [
+     "border--top"
+    ]
+   },
+   "detail": "A dotted square with its top edge solid",
+   "collisions": "sides (individual strokes), padding-side",
+   "uses": "design-inspector.tsx:34",
+   "turns": [
+    "border-right",
+    "border-bottom",
+    "border-left"
+   ]
+  },
+  {
+   "name": "border-all",
+   "concept": "Stroke on every side",
+   "tier": "P1",
+   "batch": "B",
+   "family": "sides",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "tabler": [
+     "border-all"
+    ],
+    "fluent": [
+     "border_all"
+    ],
+    "material": [
+     "border_all"
+    ],
+    "radix": [
+     "border-all"
+    ],
+    "bootstrap": [
+     "border-all"
+    ]
+   },
+   "detail": "The square solid with a solid cross inside (every edge, inner ones too)",
+   "collisions": "rectangle, table, grid",
+   "uses": "design-inspector.tsx:34",
+   "turns": []
+  },
+  {
+   "name": "hug-horizontal",
+   "concept": "Hug contents, width (Figma's Hug)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "fold-horizontal",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "fluent": [
+     "arrow_autofit_width"
+    ],
+    "tabler": [
+     "arrow-autofit-width"
+    ]
+   },
+   "detail": "Fluent: a box with arrows along its width. Area: two arrows pointing in at a box's sides",
+   "collisions": "fold-horizontal (arrows into a line), unfold-horizontal",
+   "uses": "design-edit.ts:218, design-select.tsx:600",
+   "turns": [
+    "hug-vertical"
+   ]
+  },
+  {
+   "name": "stretch-horizontal",
+   "concept": "Fill container, width (Figma's Fill)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "arrow-left-right",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "stretch-horizontal"
+    ],
+    "fluent": [
+     "align_stretch_horizontal"
+    ],
+    "radix": [
+     "stretch-horizontally"
+    ],
+    "material": [
+     "align_stretch"
+    ]
+   },
+   "detail": "Fluent: bars running full width between two edge lines; Lucide: two wide bars stacked",
+   "collisions": "arrow-left-right (Resize), unfold-horizontal",
+   "uses": "design-edit.ts:218",
+   "turns": [
+    "stretch-vertical"
+   ]
+  },
+  {
+   "name": "width",
+   "concept": "Fixed width (height is its turn)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "ruler",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "fluent": [
+     "fixed_width"
+    ],
+    "radix": [
+     "width",
+     "height"
+    ],
+    "material": [
+     "width_normal"
+    ]
+   },
+   "detail": "Fluent: a box with a dimension line with end ticks above it",
+   "collisions": "ruler, arrow-left-right",
+   "uses": "design-edit.ts:218",
+   "turns": [
+    "height"
+   ]
+  },
+  {
+   "name": "dimensions",
+   "concept": "Size (width and height)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "ruler",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "dimensions"
+    ],
+    "radix": [
+     "dimensions"
+    ],
+    "lucide": [
+     "square-dimensions"
+    ]
+   },
+   "detail": "Tabler: a box with a dimension arrow across its top and another down its side",
+   "collisions": "aspect-ratio, expand",
+   "uses": "design-edit.ts:111 (size rows)",
+   "turns": []
+  },
+  {
+   "name": "align-baseline",
+   "concept": "Align to text baseline",
+   "tier": "P1",
+   "batch": "B",
+   "family": "align-bottom",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "align-baseline"
+    ],
+    "fluent": [
+     "text_baseline"
+    ]
+   },
+   "detail": "Fluent: an A standing on a line; Radix: two items of different height on one line",
+   "collisions": "text-color (an A over a bar; Lucide calls it baseline), align-bottom",
+   "uses": "design-edit.ts:190 (Layout group)",
+   "turns": []
+  },
+  {
+   "name": "space-between-horizontal",
+   "concept": "Auto layout: space between",
+   "tier": "P1",
+   "batch": "B",
+   "family": "distribute-horizontal",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "align-horizontal-space-between"
+    ],
+    "fluent": [
+     "align_space_between_horizontal"
+    ],
+    "radix": [
+     "space-between-horizontally"
+    ],
+    "material": [
+     "align_space_between"
+    ]
+   },
+   "detail": "Lucide: two items pushed against two edge lines, the space between them",
+   "collisions": "distribute-horizontal, gap",
+   "uses": "design-edit.ts:190",
+   "turns": [
+    "space-between-vertical"
+   ]
+  },
+  {
+   "name": "space-around-horizontal",
+   "concept": "Auto layout: space around",
+   "tier": "P1",
+   "batch": "B",
+   "family": "distribute-horizontal",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "align-horizontal-space-around"
+    ],
+    "fluent": [
+     "align_space_around_horizontal"
+    ],
+    "material": [
+     "align_space_around"
+    ]
+   },
+   "detail": "One item centred between two edge lines with equal space each side",
+   "collisions": "align-center, padding-sides",
+   "uses": "design-edit.ts:190",
+   "turns": [
+    "space-around-vertical"
+   ]
+  },
+  {
+   "name": "constraint-left",
+   "concept": "Constraint: left (top, right, bottom are turns)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "absolute-position",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "pin-left"
+    ],
+    "carbon": [
+     "constraint"
+    ]
+   },
+   "detail": "Radix pin-left: an item tied to a frame's left edge by a short line",
+   "collisions": "absolute-position, pushpin, align-left",
+   "uses": "design-edit.ts:111",
+   "turns": [
+    "constraint-top",
+    "constraint-right",
+    "constraint-bottom"
+   ]
+  },
+  {
+   "name": "constraint-center-horizontal",
+   "concept": "Constraint: center",
+   "tier": "P1",
+   "batch": "B",
+   "family": "absolute-position",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: an item on a frame's dashed vertical centre-line",
+   "collisions": "align-center",
+   "uses": "design-edit.ts:111",
+   "turns": [
+    "constraint-center-vertical"
+   ]
+  },
+  {
+   "name": "constraint-scale",
+   "concept": "Constraint: scale",
+   "tier": "P1",
+   "batch": "B",
+   "family": "absolute-position",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: an item with lines to two opposite edges and expand's corner arrows",
+   "collisions": "expand",
+   "uses": "design-edit.ts:111",
+   "turns": []
+  },
+  {
+   "name": "clip-content",
+   "concept": "Clip content (frames)",
+   "tier": "P1",
+   "batch": "B",
+   "family": "frame",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a frame whose inner shape runs past its edge and is cut there",
+   "collisions": "crop, mask",
+   "uses": "design-edit.ts:111",
+   "turns": []
+  },
+  {
+   "name": "bring-forward",
+   "concept": "Bring forward one step",
+   "tier": "P1",
+   "batch": "B",
+   "family": "bring-to-front",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "remix": [
+     "bring-forward"
+    ],
+    "carbon": [
+     "bring-forward"
+    ],
+    "fluent": [
+     "position_forward"
+    ]
+   },
+   "detail": "Two overlapping squares, the front one lifted with a short up arrow; bring-to-front keeps the whole stack",
+   "collisions": "bring-to-front is labelled Bring forward today: relabel it Bring to front when this lands",
+   "uses": "design-select.tsx:848 (the stage toolbar)",
+   "turns": []
+  },
+  {
+   "name": "send-backward",
+   "concept": "Send backward one step",
+   "tier": "P1",
+   "batch": "B",
+   "family": "send-to-back",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "remix": [
+     "send-backward"
+    ],
+    "carbon": [
+     "send-backward"
+    ],
+    "fluent": [
+     "position_backward"
+    ]
+   },
+   "detail": "The mirror: the back square lowered one step",
+   "collisions": "send-to-back is labelled Send backward today",
+   "uses": "design-select.tsx:848",
+   "turns": []
+  },
+  {
+   "name": "text-align-top",
+   "concept": "Vertical text alignment: top",
+   "tier": "P1",
+   "batch": "B",
+   "family": "text-align-left",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "text-align-top"
+    ],
+    "fluent": [
+     "textbox_align_top"
+    ]
+   },
+   "detail": "Fluent: a box with two short text lines against its top edge",
+   "collisions": "align-top (aligns objects)",
+   "uses": "design-edit.ts:206 (Type group)",
+   "turns": []
+  },
+  {
+   "name": "text-align-middle",
+   "concept": "Vertical text alignment: middle",
+   "tier": "P1",
+   "batch": "B",
+   "family": "text-align-left",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "text-align-middle"
+    ],
+    "fluent": [
+     "textbox_align_middle"
+    ]
+   },
+   "detail": "The lines centred in the box",
+   "collisions": "align-middle",
+   "uses": "design-edit.ts:206",
+   "turns": []
+  },
+  {
+   "name": "text-align-bottom",
+   "concept": "Vertical text alignment: bottom",
+   "tier": "P1",
+   "batch": "B",
+   "family": "text-align-left",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "text-align-bottom"
+    ],
+    "fluent": [
+     "textbox_align_bottom"
+    ]
+   },
+   "detail": "The lines against the bottom edge",
+   "collisions": "align-bottom",
+   "uses": "design-edit.ts:206",
+   "turns": []
+  },
+  {
+   "name": "paragraph-spacing",
+   "concept": "Paragraph spacing",
+   "tier": "P1",
+   "batch": "B",
+   "family": "line-height",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "fluent": [
+     "text_add_space_after"
+    ]
+   },
+   "detail": "Two blocks of text lines with a vertical double arrow between them",
+   "collisions": "line-height, gap-vertical",
+   "uses": "design-edit.ts:206",
+   "turns": []
+  },
+  {
+   "name": "text-weight",
+   "concept": "Weight setting and Weight row",
+   "tier": "P1",
+   "batch": "B",
+   "family": "bold",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: three bars of rising thickness ending in bold's solid B; a lone B is Bold",
+   "collisions": "bold, stroke-weight",
+   "uses": "packages/tokens/src/axes/registry.ts:104 (regular-weight), design-edit.ts:207",
+   "turns": []
+  },
+  {
+   "name": "squircle",
+   "concept": "Corner smoothing",
+   "tier": "P1",
+   "batch": "B",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "lucide": [
+     "squircle"
+    ]
+   },
+   "detail": "Lucide squircle: a superellipse outline, the app-icon tile bare",
+   "collisions": "app-icon, stop, rectangle",
+   "uses": "packages/tokens/src/axes/registry.ts:105 (Shape)",
+   "turns": []
+  },
+  {
+   "name": "bezier",
+   "concept": "Edit vector points",
+   "tier": "P1",
+   "batch": "B",
+   "family": "spline",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "bezier-curve"
+    ],
+    "bootstrap": [
+     "bezier"
+    ],
+    "tabler": [
+     "vector-bezier"
+    ],
+    "fluent": [
+     "bezier_curve_square"
+    ],
+    "sf": [
+     "beziercurve"
+    ]
+   },
+   "detail": "A curve through a square anchor with a straight handle and two round end nodes",
+   "collisions": "spline (Path), pen-tool",
+   "uses": "design-select.tsx:51 (stage tools)",
+   "turns": []
+  },
+  {
+   "name": "pencil-ruler",
+   "concept": "The Inspector's Design view",
+   "tier": "P1",
+   "batch": "B",
+   "family": "pencil",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "pencil-ruler"
+    ],
+    "phosphor": [
+     "pencil-ruler"
+    ],
+    "tabler": [
+     "pencil-ruler"
+    ],
+    "remix": [
+     "pencil-ruler"
+    ],
+    "sf": [
+     "pencil.and.ruler"
+    ]
+   },
+   "detail": "A pencil and a ruler crossed in an X",
+   "collisions": "ruler, pencil, pen-tool",
+   "uses": "studio.tsx:1291",
+   "turns": []
+  },
+  {
+   "name": "tabs",
+   "concept": "Tabs family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "app-window",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "phosphor": [
+     "tabs"
+    ],
+    "tabler": [
+     "tabs"
+    ],
+    "fluent": [
+     "tabs"
+    ],
+    "material": [
+     "tabs"
+    ]
+   },
+   "detail": "Tabler: a window whose top edge steps up into one raised tab",
+   "collisions": "app-window, folder",
+   "uses": "documentation/navigation.mjs (tabs)",
+   "turns": []
+  },
+  {
+   "name": "breadcrumb",
+   "concept": "Breadcrumb family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "chevron-right",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: three short bars joined by two small chevrons in a row",
+   "collisions": "chevrons-right, route",
+   "uses": "documentation/navigation.mjs (breadcrumb)",
+   "turns": []
+  },
+  {
+   "name": "pagination",
+   "concept": "Pagination family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "chevron-left",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: three dots, the middle one solid, between a left and a right chevron",
+   "collisions": "more-horizontal, chevron-first",
+   "uses": "documentation/navigation.mjs (pagination)",
+   "turns": []
+  },
+  {
+   "name": "stepper",
+   "concept": "Stepper family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "git-commit",
+   "keyline": "horizontal",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "steps"
+    ],
+    "fluent": [
+     "steps"
+    ],
+    "material": [
+     "steppers"
+    ]
+   },
+   "detail": "Three nodes on one line, the first two solid; Phosphor and Fluent draw stairs instead",
+   "collisions": "git-commit, workflow, timeline",
+   "uses": "documentation/navigation.mjs (stepper)",
+   "turns": []
+  },
+  {
+   "name": "tooltip",
+   "concept": "Tooltip family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "chat",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "tooltip"
+    ],
+    "material": [
+     "tooltip"
+    ],
+    "fluent": [
+     "tooltip_quote"
+    ]
+   },
+   "detail": "Tabler: a small rounded box with a pointer below it and a target dot under the pointer",
+   "collisions": "chat, info (keyword tooltip)",
+   "uses": "documentation/navigation.mjs (tooltip)",
+   "turns": []
+  },
+  {
+   "name": "popover",
+   "concept": "Popover and Hover card families",
+   "tier": "P1",
+   "batch": "C",
+   "family": "app-window",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "carbon": [
+     "popup"
+    ]
+   },
+   "detail": "Area-only: a panel with a small notch on its top edge floating over a short trigger bar; Carbon's popup is two stacked windows",
+   "collisions": "picture-in-picture, copy",
+   "uses": "documentation/navigation.mjs (popover, hover-card)",
+   "turns": []
+  },
+  {
+   "name": "dialog",
+   "concept": "Dialog and Confirm dialog families",
+   "tier": "P1",
+   "batch": "C",
+   "family": "app-window",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "dialogs"
+    ]
+   },
+   "detail": "A small box with a title bar centred inside a larger frame (the dimmed page)",
+   "collisions": "app-window, picture-in-picture",
+   "uses": "documentation/navigation.mjs (dialog, confirm-dialog)",
+   "turns": []
+  },
+  {
+   "name": "toast",
+   "concept": "Toast family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "panel-bottom",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "toast"
+    ]
+   },
+   "detail": "A short rounded card near the bottom of a frame",
+   "collisions": "panel-bottom, bell",
+   "uses": "documentation/status.mjs (toast)",
+   "turns": []
+  },
+  {
+   "name": "skeleton",
+   "concept": "Skeleton family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "square-dashed",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "skeleton"
+    ]
+   },
+   "detail": "A circle beside two rounded bars of different length, light (a loading placeholder)",
+   "collisions": "square-dashed (Placeholder)",
+   "uses": "documentation/status.mjs (skeleton)",
+   "turns": []
+  },
+  {
+   "name": "textarea",
+   "concept": "Textarea family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "square-text-cursor",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "bootstrap": [
+     "textarea-resize",
+     "textarea"
+    ],
+    "phosphor": [
+     "textbox"
+    ],
+    "fluent": [
+     "textbox"
+    ]
+   },
+   "detail": "Bootstrap: a field with a resize grip in its lower-right corner; Area adds two text lines",
+   "collisions": "square-text-cursor (Input field)",
+   "uses": "documentation/fields.mjs (textarea)",
+   "turns": []
+  },
+  {
+   "name": "dropdown",
+   "concept": "Select and Custom select families",
+   "tier": "P1",
+   "batch": "C",
+   "family": "square-text-cursor",
+   "keyline": "horizontal",
+   "libraries": 4,
+   "names": {
+    "radix": [
+     "dropdown-menu"
+    ],
+    "material": [
+     "dropdown"
+    ],
+    "carbon": [
+     "list--dropdown"
+    ],
+    "remix": [
+     "dropdown-list"
+    ]
+   },
+   "detail": "A field with a chevron-down at its right end",
+   "collisions": "chevrons-up-down (labelled Select)",
+   "uses": "documentation/fields.mjs (select, custom-select)",
+   "turns": []
+  },
+  {
+   "name": "slider",
+   "concept": "Slider family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "sliders",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "slider"
+    ],
+    "iconoir": [
+     "control-slider"
+    ]
+   },
+   "detail": "One track with a round knob part way along, filled before the knob",
+   "collisions": "sliders (Adjust: three faders), toggle",
+   "uses": "documentation/actions.mjs (slider)",
+   "turns": []
+  },
+  {
+   "name": "segmented",
+   "concept": "Segmented and Toggle group families",
+   "tier": "P1",
+   "batch": "C",
+   "family": "capsule",
+   "keyline": "horizontal",
+   "libraries": 2,
+   "names": {
+    "bootstrap": [
+     "segmented-nav"
+    ],
+    "material": [
+     "segment"
+    ]
+   },
+   "detail": "Bootstrap: a pill track split in three, the first segment filled",
+   "collisions": "toggle, columns",
+   "uses": "documentation/actions.mjs (segmented, toggle-group, button-group)",
+   "turns": []
+  },
+  {
+   "name": "toolbar",
+   "concept": "Toolbar family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "capsule",
+   "keyline": "horizontal",
+   "libraries": 1,
+   "names": {
+    "material": [
+     "toolbar"
+    ]
+   },
+   "detail": "A long rounded bar holding three small squares (tools)",
+   "collisions": "panel-top, menu",
+   "uses": "documentation/actions.mjs (toolbar)",
+   "turns": []
+  },
+  {
+   "name": "split-button",
+   "concept": "Split button family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "button",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: button's pill divided by a rule, a chevron-down in its right part",
+   "collisions": "button, dropdown",
+   "uses": "documentation/actions.mjs (split-button)",
+   "turns": []
+  },
+  {
+   "name": "card",
+   "concept": "Card, Design card and Asset card families",
+   "tier": "P1",
+   "batch": "C",
+   "family": "rectangle",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "fluent": [
+     "card_ui"
+    ],
+    "bootstrap": [
+     "card-heading"
+    ],
+    "lucide": [
+     "rectangle-horizontal"
+    ]
+   },
+   "detail": "Fluent card_ui: a rounded card with a filled band and a short bar; Area: an image band on top, two text bars below",
+   "collisions": "cards (labelled Stack), credit-card, id-card",
+   "uses": "documentation/content.mjs (card, design-card, asset-card)",
+   "turns": []
+  },
+  {
+   "name": "box-model",
+   "concept": "Box model family (margin, border, padding)",
+   "tier": "P1",
+   "batch": "C",
+   "family": "padding",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "box-model"
+    ],
+    "radix": [
+     "box-model"
+    ]
+   },
+   "detail": "Tabler: nested squares with their corners joined",
+   "collisions": "padding, cube",
+   "uses": "documentation/pickers.mjs (box-model)",
+   "turns": []
+  },
+  {
+   "name": "composer",
+   "concept": "Composer family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "chat",
+   "keyline": "horizontal",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a rounded input with one text line and arrow-up-circle's send at its right end",
+   "collisions": "compose (labelled New chat), chat",
+   "uses": "documentation/conversation.mjs (composer)",
+   "turns": []
+  },
+  {
+   "name": "queue",
+   "concept": "Queue family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "list",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "queue"
+    ],
+    "heroicons": [
+     "queue-list"
+    ],
+    "material": [
+     "queue_music"
+    ]
+   },
+   "detail": "Phosphor: three list lines with a small play triangle on the last",
+   "collisions": "playlist, list",
+   "uses": "documentation/conversation.mjs (queue)",
+   "turns": []
+  },
+  {
+   "name": "count",
+   "concept": "Count family; Insert › Count",
+   "tier": "P1",
+   "batch": "C",
+   "family": "badge",
+   "keyline": "horizontal",
+   "libraries": 1,
+   "names": {
+    "carbon": [
+     "notification-counter"
+    ]
+   },
+   "detail": "Area-only: a small pill holding a short bar for its number; Carbon puts a dot on a corner, which bell-dot and square-badge already do",
+   "collisions": "badge, square-badge, hash",
+   "uses": "design-render.tsx:124, documentation/status.mjs (count)",
+   "turns": []
+  },
+  {
+   "name": "context-menu",
+   "concept": "Context menu family",
+   "tier": "P1",
+   "batch": "C",
+   "family": "menu",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a menu card with three item lines and the pointer at its top-left corner",
+   "collisions": "menu, more-vertical",
+   "uses": "documentation/navigation.mjs (context-menu)",
+   "turns": []
+  },
+  {
+   "name": "shadow-inner",
+   "concept": "Inner shadow (Figma's effect)",
+   "tier": "P1",
+   "batch": "C",
+   "family": "shadow",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "radix": [
+     "shadow-inner"
+    ],
+    "tabler": [
+     "inner-shadow-bottom"
+    ]
+   },
+   "detail": "shadow's square with the solid band inside its top-left edges",
+   "collisions": "shadow",
+   "uses": "pages/materials.tsx:569 (Effects)",
+   "turns": []
+  },
+  {
+   "name": "grain",
+   "concept": "Noise effect",
+   "tier": "P1",
+   "batch": "C",
+   "family": "opacity",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "grains"
+    ],
+    "tabler": [
+     "grain"
+    ],
+    "material": [
+     "grain"
+    ]
+   },
+   "detail": "Tabler: scattered dots of two sizes in a loose square, no frame",
+   "collisions": "opacity (an even dot grid in a frame)",
+   "uses": "pages/materials.tsx:569",
+   "turns": []
+  },
+  {
+   "name": "gradient-radial",
+   "concept": "Radial gradient fill",
+   "tier": "P1",
+   "batch": "C",
+   "family": "gradient",
+   "keyline": "circle",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: gradient's ramp drawn as rings tightening toward the centre",
+   "collisions": "token (two rings), target",
+   "uses": "design-edit.ts:199",
+   "turns": []
+  },
+  {
+   "name": "gradient-angular",
+   "concept": "Angular gradient fill",
+   "tier": "P1",
+   "batch": "C",
+   "family": "gradient",
+   "keyline": "circle",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: a circle swept by short radial dashes growing around it",
+   "collisions": "loader, circle-progress",
+   "uses": "design-edit.ts:199",
+   "turns": []
+  },
+  {
+   "name": "diamond-swap",
+   "concept": "Swap instance",
+   "tier": "P1",
+   "batch": "C",
+   "family": "diamond",
+   "keyline": "circle",
+   "libraries": 0,
+   "names": {},
+   "detail": "Area-only: diamond (Instance) between two curved arrows",
+   "collisions": "sync, refresh",
+   "uses": "design-edit.ts:111 (Component group)",
+   "turns": []
+  },
+  {
+   "name": "diamond-off",
+   "concept": "Detach instance",
+   "tier": "P1",
+   "batch": "C",
+   "family": "diamond",
+   "keyline": "circle",
+   "libraries": 1,
+   "names": {
+    "radix": [
+     "component-none"
+    ]
+   },
+   "detail": "diamond with the shared slash",
+   "collisions": "prohibited",
+   "uses": "design-edit.ts:111",
+   "turns": []
+  },
+  {
+   "name": "ease-in",
+   "concept": "Easing: ease in",
+   "tier": "P1",
+   "batch": "C",
+   "family": "easing",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "ease-in"
+    ],
+    "iconoir": [
+     "ease-in"
+    ]
+   },
+   "detail": "easing's curve, flat at the start and steep at the end",
+   "collisions": "trending-up",
+   "uses": "packages/tokens/src/axes/registry.ts:110",
+   "turns": []
+  },
+  {
+   "name": "ease-out",
+   "concept": "Easing: ease out",
+   "tier": "P1",
+   "batch": "C",
+   "family": "easing",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "ease-out"
+    ],
+    "iconoir": [
+     "ease-out"
+    ]
+   },
+   "detail": "Steep at the start, flat at the end",
+   "collisions": null,
+   "uses": "packages/tokens/src/axes/registry.ts:110",
+   "turns": []
+  },
+  {
+   "name": "transition",
+   "concept": "Flow transitions (prototype)",
+   "tier": "P1",
+   "batch": "C",
+   "family": "arrow-right-from-line",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "transition-right"
+    ],
+    "iconoir": [
+     "transition-right"
+    ],
+    "fluent": [
+     "slide_transition"
+    ],
+    "material": [
+     "transition_push"
+    ]
+   },
+   "detail": "Tabler: a frame with an arrow leaving it through a second frame's edge",
+   "collisions": "arrow-right-to-line, log-out",
+   "uses": "flow-map.tsx:271",
+   "turns": []
+  },
+  {
+   "name": "cylinder",
+   "concept": "3D render element (a primitive beside cube)",
+   "tier": "P1",
+   "batch": "C",
+   "family": "cube",
+   "keyline": "vertical",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "cylinder"
+    ],
+    "phosphor": [
+     "cylinder"
+    ],
+    "tabler": [
+     "cylinder"
+    ],
+    "iconoir": [
+     "cylinder"
+    ],
+    "sf": [
+     "cylinder"
+    ]
+   },
+   "detail": "An upright cylinder: an ellipse top and a curved base",
+   "collisions": "database (stacked discs)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:61",
+   "turns": []
+  },
+  {
+   "name": "cone",
+   "concept": "3D primitive",
+   "tier": "P1",
+   "batch": "C",
+   "family": "cube",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "cone"
+    ],
+    "tabler": [
+     "cone"
+    ],
+    "fluent": [
+     "cone"
+    ],
+    "bootstrap": [
+     "cone"
+    ],
+    "sf": [
+     "cone"
+    ]
+   },
+   "detail": "An apex over an ellipse base",
+   "collisions": "polygon (triangle)",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:61",
+   "turns": []
+  },
+  {
+   "name": "pyramid",
+   "concept": "3D primitive",
+   "tier": "P1",
+   "batch": "C",
+   "family": "cube",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "pyramid"
+    ],
+    "tabler": [
+     "pyramid"
+    ],
+    "sf": [
+     "pyramid"
+    ]
+   },
+   "detail": "A triangle with one inner edge from apex to the base's front corner",
+   "collisions": "polygon, cube-wireframe",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:61",
+   "turns": []
+  },
+  {
+   "name": "plug-check",
+   "concept": "A connection's Test (it read the system back)",
+   "tier": "P1",
+   "batch": "C",
+   "family": "plug",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "fluent": [
+     "plug_connected_checkmark"
+    ],
+    "phosphor": [
+     "plugs-connected"
+    ],
+    "tabler": [
+     "plug-connected"
+    ]
+   },
+   "detail": "plug with the check as its corner mark (Fluent)",
+   "collisions": "plug, plug-off",
+   "uses": "docs/BRIEF.md:264, pages/settings.tsx:235",
+   "turns": []
+  },
+  {
+   "name": "copy-sparkle",
+   "concept": "Copy for any AI",
+   "tier": "P1",
+   "batch": "C",
+   "family": "copy",
+   "keyline": "square",
+   "libraries": 0,
+   "names": {},
+   "detail": "copy with the sparkle as the front sheet's mark (the AI family's modifier)",
+   "collisions": "copy, duplicate",
+   "uses": "docs/BRIEF.md:267",
+   "turns": []
+  },
+  {
+   "name": "token-off",
+   "concept": "A literal value introduced (off-system), in Activity",
+   "tier": "P1",
+   "batch": "C",
+   "family": "token",
+   "keyline": "circle",
+   "libraries": 0,
+   "names": {},
+   "detail": "token's rings with the shared slash",
+   "collisions": "prohibited",
+   "uses": "docs/BRIEF.md:302, activity-kit.tsx:36",
+   "turns": []
+  },
+  {
+   "name": "eyeglasses",
+   "concept": "Glasses (reading, preview, accessibility)",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "horizontal",
+   "libraries": 10,
+   "names": {
+    "lucide": [
+     "glasses"
+    ],
+    "phosphor": [
+     "eyeglasses"
+    ],
+    "tabler": [
+     "eyeglass"
+    ],
+    "fluent": [
+     "glasses"
+    ],
+    "material": [
+     "eyeglasses"
+    ],
+    "iconoir": [
+     "glasses"
+    ],
+    "remix": [
+     "glasses"
+    ],
+    "bootstrap": [
+     "eyeglasses"
+    ],
+    "carbon": [
+     "reading--glasses"
+    ],
+    "sf": [
+     "eyeglasses"
+    ]
+   },
+   "detail": "Two lens rings joined by a bridge, arms back from the outer edges",
+   "collisions": "incognito (hat and glasses)",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "moon-stars",
+   "concept": "Night, sleep, do not disturb",
+   "tier": "P2",
+   "batch": "D",
+   "family": "moon",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "moon-stars"
+    ],
+    "tabler": [
+     "moon-stars"
+    ],
+    "material": [
+     "moon_stars"
+    ],
+    "bootstrap": [
+     "moon-stars"
+    ],
+    "sf": [
+     "moon.stars"
+    ]
+   },
+   "detail": "moon with two small stars beside it (a single sparkle stays single in Area: use small four-point stars)",
+   "collisions": "moon, sparkle",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "rainbow",
+   "concept": "Rainbow; color variety",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "horizontal",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "rainbow"
+    ],
+    "phosphor": [
+     "rainbow"
+    ],
+    "tabler": [
+     "rainbow"
+    ],
+    "remix": [
+     "rainbow"
+    ],
+    "bootstrap": [
+     "rainbow"
+    ],
+    "sf": [
+     "rainbow"
+    ]
+   },
+   "detail": "Three concentric half rings on a baseline",
+   "collisions": null,
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "tornado",
+   "concept": "Severe weather",
+   "tier": "P2",
+   "batch": "D",
+   "family": "wind",
+   "keyline": "square",
+   "libraries": 8,
+   "names": {
+    "lucide": [
+     "tornado"
+    ],
+    "phosphor": [
+     "tornado"
+    ],
+    "tabler": [
+     "tornado"
+    ],
+    "material": [
+     "tornado"
+    ],
+    "remix": [
+     "tornado"
+    ],
+    "bootstrap": [
+     "tornado"
+    ],
+    "carbon": [
+     "tornado"
+    ],
+    "sf": [
+     "tornado"
+    ]
+   },
+   "detail": "Stacked horizontal strokes narrowing downward and leaning",
+   "collisions": "wind",
+   "uses": "demo scenes (weather)",
+   "turns": []
+  },
+  {
+   "name": "flower",
+   "concept": "Flower; nature, gifts",
+   "tier": "P2",
+   "batch": "D",
+   "family": "leaf",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "flower"
+    ],
+    "phosphor": [
+     "flower"
+    ],
+    "tabler": [
+     "flower"
+    ],
+    "iconoir": [
+     "flower"
+    ],
+    "remix": [
+     "flower"
+    ],
+    "bootstrap": [
+     "flower1"
+    ]
+   },
+   "detail": "A ring centre with five round petals",
+   "collisions": "leaf, tree",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "cake",
+   "concept": "Birthday, celebration",
+   "tier": "P2",
+   "batch": "D",
+   "family": "party-popper",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "cake"
+    ],
+    "phosphor": [
+     "cake"
+    ],
+    "tabler": [
+     "cake"
+    ],
+    "heroicons": [
+     "cake"
+    ],
+    "material": [
+     "cake"
+    ],
+    "remix": [
+     "cake"
+    ],
+    "bootstrap": [
+     "cake"
+    ]
+   },
+   "detail": "A tiered cake with candles on top",
+   "collisions": "gift, party-popper",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "balloon",
+   "concept": "Celebration",
+   "tier": "P2",
+   "batch": "D",
+   "family": "party-popper",
+   "keyline": "vertical",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "balloon"
+    ],
+    "phosphor": [
+     "balloon"
+    ],
+    "tabler": [
+     "balloon"
+    ],
+    "fluent": [
+     "balloon"
+    ],
+    "bootstrap": [
+     "balloon"
+    ],
+    "sf": [
+     "balloon"
+    ]
+   },
+   "detail": "An oval balloon with a knot and a wavy string",
+   "collisions": null,
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "certificate",
+   "concept": "Certificate, credential",
+   "tier": "P2",
+   "batch": "D",
+   "family": "award",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "certificate"
+    ],
+    "phosphor": [
+     "certificate"
+    ],
+    "tabler": [
+     "certificate"
+    ],
+    "fluent": [
+     "certificate"
+    ],
+    "remix": [
+     "certificate"
+    ],
+    "carbon": [
+     "certificate"
+    ]
+   },
+   "detail": "A sheet with a rosette seal on its lower corner",
+   "collisions": "award, badge-check",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "feather",
+   "concept": "Lightweight, writing (quill)",
+   "tier": "P2",
+   "batch": "D",
+   "family": "pen",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "feather"
+    ],
+    "phosphor": [
+     "feather"
+    ],
+    "tabler": [
+     "feather"
+    ],
+    "feather": [
+     "feather"
+    ],
+    "bootstrap": [
+     "feather"
+    ]
+   },
+   "detail": "A feather on the rising diagonal with a central shaft",
+   "collisions": "pen",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "flashlight",
+   "concept": "Torch",
+   "tier": "P2",
+   "batch": "D",
+   "family": "lightbulb",
+   "keyline": "vertical",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "flashlight"
+    ],
+    "phosphor": [
+     "flashlight"
+    ],
+    "fluent": [
+     "flashlight"
+    ],
+    "material": [
+     "flashlight_on"
+    ],
+    "remix": [
+     "flashlight"
+    ],
+    "sf": [
+     "flashlight.on.fill"
+    ]
+   },
+   "detail": "A torch body with a wider head (lightbulb's keywords say flashlight)",
+   "collisions": "lightbulb",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "lamp",
+   "concept": "Lamp, home",
+   "tier": "P2",
+   "batch": "D",
+   "family": "lightbulb",
+   "keyline": "vertical",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "lamp"
+    ],
+    "phosphor": [
+     "lamp"
+    ],
+    "tabler": [
+     "lamp"
+    ],
+    "iconoir": [
+     "lamp"
+    ],
+    "bootstrap": [
+     "lamp"
+    ]
+   },
+   "detail": "A trapezoid shade on a stem and foot",
+   "collisions": "lightbulb",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "sofa",
+   "concept": "Furniture, living room",
+   "tier": "P2",
+   "batch": "D",
+   "family": "home",
+   "keyline": "horizontal",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "sofa"
+    ],
+    "tabler": [
+     "sofa"
+    ],
+    "iconoir": [
+     "sofa"
+    ],
+    "remix": [
+     "sofa"
+    ],
+    "sf": [
+     "sofa"
+    ]
+   },
+   "detail": "A sofa: back, two arms, seat",
+   "collisions": null,
+   "uses": "demo scenes (store)",
+   "turns": []
+  },
+  {
+   "name": "bed",
+   "concept": "Bed, stay, sleep",
+   "tier": "P2",
+   "batch": "D",
+   "family": "home",
+   "keyline": "horizontal",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "bed"
+    ],
+    "phosphor": [
+     "bed"
+    ],
+    "tabler": [
+     "bed"
+    ],
+    "fluent": [
+     "bed"
+    ],
+    "material": [
+     "bed"
+    ],
+    "iconoir": [
+     "bed"
+    ]
+   },
+   "detail": "A bed in side view with a pillow and headboard",
+   "collisions": null,
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "hd",
+   "concept": "Video quality",
+   "tier": "P2",
+   "batch": "D",
+   "family": "captions",
+   "keyline": "horizontal",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "hd"
+    ],
+    "fluent": [
+     "hd"
+    ],
+    "material": [
+     "hd"
+    ],
+    "iconoir": [
+     "hd"
+    ],
+    "remix": [
+     "hd"
+    ],
+    "carbon": [
+     "hd"
+    ]
+   },
+   "detail": "captions' rounded box holding HD",
+   "collisions": "captions",
+   "uses": "video-player family",
+   "turns": []
+  },
+  {
+   "name": "hdr",
+   "concept": "High dynamic range",
+   "tier": "P2",
+   "batch": "D",
+   "family": "captions",
+   "keyline": "horizontal",
+   "libraries": 5,
+   "names": {
+    "tabler": [
+     "hdr"
+    ],
+    "fluent": [
+     "hdr"
+    ],
+    "material": [
+     "hdr_on"
+    ],
+    "iconoir": [
+     "hdr"
+    ],
+    "carbon": [
+     "hdr"
+    ]
+   },
+   "detail": "The same box holding HDR (dense at 16: needs a 3-letter cut)",
+   "collisions": "captions, hd",
+   "uses": "video-player family",
+   "turns": []
+  },
+  {
+   "name": "aperture",
+   "concept": "Camera aperture; photography style",
+   "tier": "P2",
+   "batch": "D",
+   "family": "camera",
+   "keyline": "circle",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "aperture"
+    ],
+    "phosphor": [
+     "aperture"
+    ],
+    "tabler": [
+     "aperture"
+    ],
+    "feather": [
+     "aperture"
+    ],
+    "carbon": [
+     "aperture"
+    ]
+   },
+   "detail": "A ring with six blades meeting round a hexagonal opening",
+   "collisions": "camera, disc",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:61 (Photography style)",
+   "turns": []
+  },
+  {
+   "name": "router",
+   "concept": "Router, network",
+   "tier": "P2",
+   "batch": "D",
+   "family": "server",
+   "keyline": "horizontal",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "router"
+    ],
+    "tabler": [
+     "router"
+    ],
+    "fluent": [
+     "router"
+    ],
+    "material": [
+     "router"
+    ],
+    "remix": [
+     "router"
+    ],
+    "bootstrap": [
+     "router"
+    ],
+    "carbon": [
+     "router"
+    ]
+   },
+   "detail": "A flat box with two antennas and port dots",
+   "collisions": "server, wifi",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "recycle",
+   "concept": "Recycle, reuse",
+   "tier": "P2",
+   "batch": "D",
+   "family": "repeat",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "recycle"
+    ],
+    "phosphor": [
+     "recycle"
+    ],
+    "tabler": [
+     "recycle"
+    ],
+    "fluent": [
+     "recycle"
+    ],
+    "remix": [
+     "recycle"
+    ],
+    "bootstrap": [
+     "recycle"
+    ],
+    "carbon": [
+     "recycle"
+    ]
+   },
+   "detail": "Three chasing arrows round a triangle",
+   "collisions": "repeat, sync",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "joystick",
+   "concept": "Arcade, game input",
+   "tier": "P2",
+   "batch": "D",
+   "family": "gamepad",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "joystick"
+    ],
+    "phosphor": [
+     "joystick"
+    ],
+    "fluent": [
+     "joystick"
+    ],
+    "material": [
+     "joystick"
+    ],
+    "bootstrap": [
+     "joystick"
+    ]
+   },
+   "detail": "A stick with a ball top on a low base",
+   "collisions": "gamepad",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "ear",
+   "concept": "Hearing, listen",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "vertical",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "ear"
+    ],
+    "phosphor": [
+     "ear"
+    ],
+    "tabler": [
+     "ear"
+    ],
+    "bootstrap": [
+     "ear"
+    ],
+    "sf": [
+     "ear"
+    ]
+   },
+   "detail": "An ear outline with an inner curve",
+   "collisions": "headphones",
+   "uses": "accessibility settings",
+   "turns": []
+  },
+  {
+   "name": "section",
+   "concept": "Section sign (§)",
+   "tier": "P2",
+   "batch": "D",
+   "family": "pilcrow",
+   "keyline": "vertical",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "section"
+    ],
+    "tabler": [
+     "section"
+    ],
+    "radix": [
+     "section"
+    ]
+   },
+   "detail": "The § mark, pilcrow's sibling in the Type set",
+   "collisions": "pilcrow",
+   "uses": "documentation (hatnote, references)",
+   "turns": []
+  },
+  {
+   "name": "backpack",
+   "concept": "Backpack: school, travel",
+   "tier": "P2",
+   "batch": "D",
+   "family": "briefcase",
+   "keyline": "vertical",
+   "libraries": 8,
+   "names": {
+    "lucide": [
+     "backpack"
+    ],
+    "phosphor": [
+     "backpack"
+    ],
+    "tabler": [
+     "backpack"
+    ],
+    "fluent": [
+     "backpack"
+    ],
+    "material": [
+     "backpack"
+    ],
+    "radix": [
+     "backpack"
+    ],
+    "bootstrap": [
+     "backpack"
+    ],
+    "sf": [
+     "backpack"
+    ]
+   },
+   "detail": "A rounded pack with a front pocket and a top loop",
+   "collisions": "briefcase, shopping-bag",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "luggage",
+   "concept": "Luggage, trip",
+   "tier": "P2",
+   "batch": "D",
+   "family": "briefcase",
+   "keyline": "vertical",
+   "libraries": 9,
+   "names": {
+    "lucide": [
+     "luggage"
+    ],
+    "tabler": [
+     "luggage"
+    ],
+    "fluent": [
+     "luggage"
+    ],
+    "material": [
+     "luggage"
+    ],
+    "bootstrap": [
+     "luggage"
+    ],
+    "phosphor": [
+     "suitcase"
+    ],
+    "iconoir": [
+     "suitcase"
+    ],
+    "remix": [
+     "suitcase"
+    ],
+    "sf": [
+     "suitcase"
+    ]
+   },
+   "detail": "A tall case on two wheels with a top handle (briefcase's keywords say suitcase; this is the travel case)",
+   "collisions": "briefcase (Work)",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "handbag",
+   "concept": "Handbag, fashion",
+   "tier": "P2",
+   "batch": "D",
+   "family": "shopping-bag",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "handbag"
+    ],
+    "phosphor": [
+     "handbag"
+    ],
+    "iconoir": [
+     "handbag"
+    ],
+    "remix": [
+     "handbag"
+    ],
+    "bootstrap": [
+     "handbag"
+    ],
+    "sf": [
+     "handbag"
+    ]
+   },
+   "detail": "A trapezoid bag with an arched handle",
+   "collisions": "shopping-bag, basket",
+   "uses": "demo scenes (store)",
+   "turns": []
+  },
+  {
+   "name": "shirt",
+   "concept": "Clothing",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "shirt"
+    ],
+    "tabler": [
+     "shirt"
+    ],
+    "fluent": [
+     "shirt"
+    ],
+    "iconoir": [
+     "shirt"
+    ],
+    "remix": [
+     "shirt"
+    ]
+   },
+   "detail": "A T-shirt outline with short sleeves",
+   "collisions": null,
+   "uses": "demo scenes (store)",
+   "turns": []
+  },
+  {
+   "name": "bike",
+   "concept": "Bicycle",
+   "tier": "P2",
+   "batch": "D",
+   "family": "car",
+   "keyline": "horizontal",
+   "libraries": 8,
+   "names": {
+    "lucide": [
+     "bike"
+    ],
+    "phosphor": [
+     "bicycle"
+    ],
+    "tabler": [
+     "bike"
+    ],
+    "iconoir": [
+     "bicycle"
+    ],
+    "remix": [
+     "bike"
+    ],
+    "bootstrap": [
+     "bicycle"
+    ],
+    "carbon": [
+     "bicycle"
+    ],
+    "sf": [
+     "bicycle"
+    ]
+   },
+   "detail": "Two wheels joined by a triangular frame with a seat and bar",
+   "collisions": null,
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "scooter",
+   "concept": "Kick scooter",
+   "tier": "P2",
+   "batch": "D",
+   "family": "car",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "scooter"
+    ],
+    "phosphor": [
+     "scooter"
+    ],
+    "tabler": [
+     "scooter"
+    ],
+    "material": [
+     "scooter"
+    ],
+    "bootstrap": [
+     "scooter"
+    ],
+    "carbon": [
+     "scooter"
+    ],
+    "sf": [
+     "scooter"
+    ]
+   },
+   "detail": "Two small wheels, a deck and a tall stem with a bar",
+   "collisions": null,
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "bus",
+   "concept": "Bus, transit",
+   "tier": "P2",
+   "batch": "D",
+   "family": "car",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "bus"
+    ],
+    "phosphor": [
+     "bus"
+    ],
+    "tabler": [
+     "bus"
+    ],
+    "iconoir": [
+     "bus"
+    ],
+    "remix": [
+     "bus"
+    ],
+    "carbon": [
+     "bus"
+    ],
+    "sf": [
+     "bus"
+    ]
+   },
+   "detail": "A front view: windscreen band, two lights, two wheels",
+   "collisions": "car, truck",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "train",
+   "concept": "Train, rail",
+   "tier": "P2",
+   "batch": "D",
+   "family": "car",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "phosphor": [
+     "train"
+    ],
+    "tabler": [
+     "train"
+    ],
+    "material": [
+     "train"
+    ],
+    "iconoir": [
+     "train"
+    ],
+    "remix": [
+     "train"
+    ],
+    "carbon": [
+     "train"
+    ]
+   },
+   "detail": "A front view with a rounded top, a window band, two lights and rails below",
+   "collisions": "bus",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "tram",
+   "concept": "Tram",
+   "tier": "P2",
+   "batch": "D",
+   "family": "train",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "tram"
+    ],
+    "material": [
+     "tram"
+    ],
+    "iconoir": [
+     "tram"
+    ],
+    "carbon": [
+     "tram"
+    ],
+    "sf": [
+     "tram"
+    ]
+   },
+   "detail": "train's front with a pantograph on top",
+   "collisions": "train",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "sailboat",
+   "concept": "Sailing, sea travel",
+   "tier": "P2",
+   "batch": "D",
+   "family": "anchor",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "sailboat"
+    ],
+    "phosphor": [
+     "sailboat"
+    ],
+    "tabler": [
+     "sailboat"
+    ],
+    "remix": [
+     "sailboat"
+    ],
+    "sf": [
+     "sailboat"
+    ]
+   },
+   "detail": "A hull with a triangular sail on a mast",
+   "collisions": "anchor",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "drone",
+   "concept": "Drone, aerial",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "drone"
+    ],
+    "phosphor": [
+     "drone"
+    ],
+    "tabler": [
+     "drone"
+    ],
+    "material": [
+     "drone"
+    ],
+    "iconoir": [
+     "drone"
+    ],
+    "carbon": [
+     "drone"
+    ],
+    "sf": [
+     "drone"
+    ]
+   },
+   "detail": "A small body with four rotor rings on arms",
+   "collisions": null,
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "road",
+   "concept": "Road, trip distance",
+   "tier": "P2",
+   "batch": "D",
+   "family": "route",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "road"
+    ],
+    "tabler": [
+     "road"
+    ],
+    "fluent": [
+     "road"
+    ],
+    "material": [
+     "road"
+    ],
+    "carbon": [
+     "road"
+    ]
+   },
+   "detail": "Two edges converging to the horizon with a dashed centre line",
+   "collisions": "route, milestone",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "elevator",
+   "concept": "Elevator, floors",
+   "tier": "P2",
+   "batch": "D",
+   "family": "building",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "elevator"
+    ],
+    "phosphor": [
+     "elevator"
+    ],
+    "tabler": [
+     "elevator"
+    ],
+    "fluent": [
+     "elevator"
+    ],
+    "material": [
+     "elevator"
+    ],
+    "iconoir": [
+     "elevator"
+    ]
+   },
+   "detail": "A door frame with up and down triangles",
+   "collisions": "building",
+   "uses": "demo scenes (places)",
+   "turns": []
+  },
+  {
+   "name": "stairs",
+   "concept": "Stairs, steps",
+   "tier": "P2",
+   "batch": "D",
+   "family": "building",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "stairs"
+    ],
+    "tabler": [
+     "stairs"
+    ],
+    "material": [
+     "stairs"
+    ],
+    "remix": [
+     "stairs"
+    ],
+    "sf": [
+     "stairs"
+    ]
+   },
+   "detail": "A stepped line rising left to right",
+   "collisions": "stepper (Phosphor's steps)",
+   "uses": "demo scenes (places)",
+   "turns": []
+  },
+  {
+   "name": "tent",
+   "concept": "Camping, outdoor stay",
+   "tier": "P2",
+   "batch": "D",
+   "family": "mountain",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "tent"
+    ],
+    "phosphor": [
+     "tent"
+    ],
+    "tabler": [
+     "tent"
+    ],
+    "fluent": [
+     "tent"
+    ],
+    "remix": [
+     "tent"
+    ],
+    "sf": [
+     "tent"
+    ]
+   },
+   "detail": "A triangular tent with an open door flap",
+   "collisions": "polygon",
+   "uses": "demo scenes (travel)",
+   "turns": []
+  },
+  {
+   "name": "hospital",
+   "concept": "Hospital, care",
+   "tier": "P2",
+   "batch": "D",
+   "family": "building",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "hospital"
+    ],
+    "phosphor": [
+     "hospital"
+    ],
+    "tabler": [
+     "hospital"
+    ],
+    "iconoir": [
+     "hospital"
+    ],
+    "remix": [
+     "hospital"
+    ],
+    "bootstrap": [
+     "hospital"
+    ],
+    "carbon": [
+     "hospital"
+    ]
+   },
+   "detail": "building with a plus on its front",
+   "collisions": "building, add",
+   "uses": "demo scenes (places)",
+   "turns": []
+  },
+  {
+   "name": "stethoscope",
+   "concept": "Health, checkup",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "square",
+   "libraries": 8,
+   "names": {
+    "lucide": [
+     "stethoscope"
+    ],
+    "phosphor": [
+     "stethoscope"
+    ],
+    "tabler": [
+     "stethoscope"
+    ],
+    "fluent": [
+     "stethoscope"
+    ],
+    "material": [
+     "stethoscope"
+    ],
+    "remix": [
+     "stethoscope"
+    ],
+    "carbon": [
+     "stethoscope"
+    ],
+    "sf": [
+     "stethoscope"
+    ]
+   },
+   "detail": "Two ear tubes joining a looped tube to a round chest piece",
+   "collisions": "activity",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "pill",
+   "concept": "Medicine",
+   "tier": "P2",
+   "batch": "D",
+   "family": "capsule",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "pill"
+    ],
+    "phosphor": [
+     "pill"
+    ],
+    "tabler": [
+     "pill"
+    ],
+    "fluent": [
+     "pill"
+    ],
+    "material": [
+     "pill"
+    ],
+    "sf": [
+     "pill"
+    ]
+   },
+   "detail": "capsule's pill turned to the rising diagonal and split across",
+   "collisions": "capsule (the shape), the Pills setting's word",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "syringe",
+   "concept": "Vaccination, injection",
+   "tier": "P2",
+   "batch": "D",
+   "family": null,
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "syringe"
+    ],
+    "phosphor": [
+     "syringe"
+    ],
+    "fluent": [
+     "syringe"
+    ],
+    "material": [
+     "syringe"
+    ],
+    "remix": [
+     "syringe"
+    ],
+    "sf": [
+     "syringe"
+    ]
+   },
+   "detail": "A barrel on the falling diagonal with a plunger and needle",
+   "collisions": null,
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "square-info",
+   "concept": "Info in the square container",
+   "tier": "P3",
+   "batch": "E",
+   "family": "square-alert",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "info-square"
+    ],
+    "bootstrap": [
+     "info-square"
+    ],
+    "sf": [
+     "info.square"
+    ]
+   },
+   "detail": "stop's square holding info's i",
+   "collisions": "info",
+   "uses": "status marks",
+   "turns": []
+  },
+  {
+   "name": "square-help",
+   "concept": "Help in the square container",
+   "tier": "P3",
+   "batch": "E",
+   "family": "square-alert",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "sf": [
+     "questionmark.square"
+    ]
+   },
+   "detail": "The square holding help's hook and dot",
+   "collisions": "help",
+   "uses": "status marks",
+   "turns": []
+  },
+  {
+   "name": "square-chevron-up",
+   "concept": "Chevron in a square (right, down, left are turns)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "square-arrow-up",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "square-chevron-up"
+    ],
+    "tabler": [
+     "square-chevron-up"
+    ],
+    "bootstrap": [
+     "caret-up-square"
+    ],
+    "sf": [
+     "chevron.up.square"
+    ]
+   },
+   "detail": "The square holding chevron at its inside size",
+   "collisions": "chevron-up-circle",
+   "uses": "accordion, tree rows",
+   "turns": [
+    "square-chevron-right",
+    "square-chevron-down",
+    "square-chevron-left"
+   ]
+  },
+  {
+   "name": "caret-down",
+   "concept": "Solid disclosure caret (up, left, right are turns)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "polygon",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "caret-down"
+    ],
+    "tabler": [
+     "caret-down"
+    ],
+    "fluent": [
+     "caret_down"
+    ],
+    "radix": [
+     "caret-down"
+    ],
+    "bootstrap": [
+     "caret-down"
+    ]
+   },
+   "detail": "A small solid triangle pointing down (Radix triangle-down; Phosphor's caret is a chevron)",
+   "collisions": "chevron-down, polygon, eject",
+   "uses": "tree-view, select",
+   "turns": [
+    "caret-up",
+    "caret-left",
+    "caret-right"
+   ]
+  },
+  {
+   "name": "caret-up-down",
+   "concept": "Sort or select caret pair",
+   "tier": "P3",
+   "batch": "E",
+   "family": "caret-down",
+   "keyline": "vertical",
+   "libraries": 1,
+   "names": {
+    "radix": [
+     "caret-sort"
+    ]
+   },
+   "detail": "Two small solid carets, up over down",
+   "collisions": "chevrons-up-down",
+   "uses": "table headers",
+   "turns": []
+  },
+  {
+   "name": "move-diagonal",
+   "concept": "Resize on the diagonal (move-diagonal-2 is its mirror)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "move-horizontal",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "move-diagonal"
+    ],
+    "tabler": [
+     "arrows-diagonal"
+    ]
+   },
+   "detail": "One diagonal stem with a head at each end",
+   "collisions": "expand (corner arrows apart)",
+   "uses": "resize handles",
+   "turns": [
+    "move-diagonal-2"
+   ]
+  },
+  {
+   "name": "sort-alpha-descending",
+   "concept": "Sort Z to A",
+   "tier": "P3",
+   "batch": "E",
+   "family": "sort-alpha",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "arrow-down-z-a"
+    ],
+    "remix": [
+     "sort-alphabet-desc"
+    ]
+   },
+   "detail": "sort-alpha with the letters reversed",
+   "collisions": "sort-alpha (A to Z)",
+   "uses": "data views",
+   "turns": []
+  },
+  {
+   "name": "sort-numeric-descending",
+   "concept": "Sort 9 to 0",
+   "tier": "P3",
+   "batch": "E",
+   "family": "sort-numeric",
+   "keyline": "square",
+   "libraries": 1,
+   "names": {
+    "remix": [
+     "sort-number-desc"
+    ]
+   },
+   "detail": "sort-numeric reversed",
+   "collisions": "sort-numeric",
+   "uses": "data views",
+   "turns": []
+  },
+  {
+   "name": "text-wrap-off",
+   "concept": "No wrap; truncate",
+   "tier": "P3",
+   "batch": "E",
+   "family": "text-wrap",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "text-wrap-disabled"
+    ],
+    "fluent": [
+     "text_wrap_off"
+    ]
+   },
+   "detail": "text-wrap's lines running straight past a bar, no return arrow",
+   "collisions": "text-wrap",
+   "uses": "design-edit.ts:206 (text resizing)",
+   "turns": []
+  },
+  {
+   "name": "text-size-increase",
+   "concept": "Larger text (text-size-decrease is its pair)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "text-size",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "a-arrow-up"
+    ],
+    "tabler": [
+     "text-increase"
+    ],
+    "fluent": [
+     "font_increase"
+    ],
+    "material": [
+     "text_increase"
+    ]
+   },
+   "detail": "A with a small up arrow beside it",
+   "collisions": "text-size",
+   "uses": "type controls",
+   "turns": []
+  },
+  {
+   "name": "text-size-decrease",
+   "concept": "Smaller text",
+   "tier": "P3",
+   "batch": "E",
+   "family": "text-size",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "a-arrow-down"
+    ],
+    "fluent": [
+     "font_decrease"
+    ],
+    "material": [
+     "text_decrease"
+    ]
+   },
+   "detail": "A with a small down arrow",
+   "collisions": "text-size",
+   "uses": "type controls",
+   "turns": []
+  },
+  {
+   "name": "person-alert",
+   "concept": "Account problem",
+   "tier": "P3",
+   "batch": "E",
+   "family": "person",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "user-exclamation-point"
+    ],
+    "tabler": [
+     "user-exclamation"
+    ],
+    "fluent": [
+     "person_alert"
+    ],
+    "material": [
+     "person_alert"
+    ],
+    "bootstrap": [
+     "person-exclamation"
+    ]
+   },
+   "detail": "person-add's figure with warning's ! beside it",
+   "collisions": "person-x",
+   "uses": "settings, people lists",
+   "turns": []
+  },
+  {
+   "name": "person-off",
+   "concept": "Deactivated, hidden person",
+   "tier": "P3",
+   "batch": "E",
+   "family": "person",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "user-off"
+    ],
+    "material": [
+     "person_off"
+    ],
+    "bootstrap": [
+     "person-slash"
+    ],
+    "sf": [
+     "person.slash"
+    ]
+   },
+   "detail": "person with the shared slash",
+   "collisions": "person-x, person-remove",
+   "uses": "people lists",
+   "turns": []
+  },
+  {
+   "name": "image-search",
+   "concept": "Find images",
+   "tier": "P3",
+   "batch": "E",
+   "family": "image",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "photo-search"
+    ],
+    "fluent": [
+     "image_search"
+    ],
+    "material": [
+     "image_search"
+    ]
+   },
+   "detail": "image with a small lens as its corner mark",
+   "collisions": "search, square-search",
+   "uses": "References search",
+   "turns": []
+  },
+  {
+   "name": "image-pen",
+   "concept": "Edit image",
+   "tier": "P3",
+   "batch": "E",
+   "family": "image",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "photo-edit"
+    ],
+    "fluent": [
+     "image_edit"
+    ],
+    "remix": [
+     "image-edit"
+    ]
+   },
+   "detail": "image with the pen corner mark (file-pen's)",
+   "collisions": "pencil-sparkle, image-sparkle",
+   "uses": "asset actions",
+   "turns": []
+  },
+  {
+   "name": "location-check",
+   "concept": "Confirmed place",
+   "tier": "P3",
+   "batch": "E",
+   "family": "location",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "map-pin-check"
+    ],
+    "tabler": [
+     "location-check"
+    ],
+    "fluent": [
+     "location_checkmark"
+    ]
+   },
+   "detail": "location with the check corner mark",
+   "collisions": "location-add",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "location-search",
+   "concept": "Find a place",
+   "tier": "P3",
+   "batch": "E",
+   "family": "location",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "lucide": [
+     "map-pin-search"
+    ],
+    "tabler": [
+     "location-search"
+    ]
+   },
+   "detail": "location with the lens corner mark",
+   "collisions": "locate",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "calendar-cog",
+   "concept": "Calendar settings",
+   "tier": "P3",
+   "batch": "E",
+   "family": "calendar",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "calendar-cog"
+    ],
+    "tabler": [
+     "calendar-cog"
+    ],
+    "fluent": [
+     "calendar_settings"
+    ]
+   },
+   "detail": "calendar with the cog corner mark (file-cog's)",
+   "collisions": "calendar-sync",
+   "uses": "settings",
+   "turns": []
+  },
+  {
+   "name": "calendar-star",
+   "concept": "Special date, highlight",
+   "tier": "P3",
+   "batch": "E",
+   "family": "calendar",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "calendar-star"
+    ],
+    "tabler": [
+     "calendar-star"
+    ],
+    "fluent": [
+     "calendar_star"
+    ]
+   },
+   "detail": "calendar with a small star in its body",
+   "collisions": "calendar-check",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "call-forwarded",
+   "concept": "Forwarded call (with call-incoming, call-outgoing, phone-missed)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "call",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "phone-forwarded"
+    ],
+    "fluent": [
+     "call_forward"
+    ],
+    "material": [
+     "phone_forwarded"
+    ],
+    "bootstrap": [
+     "telephone-forward"
+    ],
+    "feather": [
+     "phone-forwarded"
+    ]
+   },
+   "detail": "call's handset with a short right arrow above it",
+   "collisions": "call-outgoing (a diagonal arrow out)",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "globe-clock",
+   "concept": "Time zone",
+   "tier": "P3",
+   "batch": "E",
+   "family": "globe",
+   "keyline": "circle",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "globe-clock"
+    ],
+    "tabler": [
+     "timezone"
+    ],
+    "fluent": [
+     "globe_clock"
+    ],
+    "material": [
+     "globe_clock"
+    ],
+    "iconoir": [
+     "time-zone"
+    ],
+    "remix": [
+     "time-zone"
+    ],
+    "sf": [
+     "globe.badge.clock"
+    ]
+   },
+   "detail": "globe with the clock corner mark",
+   "collisions": "clock, globe",
+   "uses": "settings (time zone)",
+   "turns": []
+  },
+  {
+   "name": "wifi-medium",
+   "concept": "Wi-Fi, two of three bars (between wifi-low and wifi)",
+   "tier": "P3",
+   "batch": "E",
+   "family": "wifi",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "phosphor": [
+     "wifi-medium"
+    ],
+    "tabler": [
+     "wifi-2"
+    ],
+    "fluent": [
+     "wifi_2"
+    ],
+    "material": [
+     "wifi_2_bar"
+    ],
+    "remix": [
+     "signal-wifi-2"
+    ],
+    "bootstrap": [
+     "wifi-2"
+    ]
+   },
+   "detail": "wifi with its outer arc dropped",
+   "collisions": "wifi-low",
+   "uses": "status bars",
+   "turns": []
+  },
+  {
+   "name": "sunset",
+   "concept": "Sunset, sunrise's pair",
+   "tier": "P3",
+   "batch": "E",
+   "family": "sunrise",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "sunset"
+    ],
+    "tabler": [
+     "sunset"
+    ],
+    "bootstrap": [
+     "sunset"
+    ],
+    "carbon": [
+     "sunset"
+    ],
+    "feather": [
+     "sunset"
+    ],
+    "sf": [
+     "sunset"
+    ]
+   },
+   "detail": "sunrise with its arrow pointing down",
+   "collisions": "sunrise (its keywords say sunset)",
+   "uses": "demo scenes (weather)",
+   "turns": []
+  },
+  {
+   "name": "cloud-drizzle",
+   "concept": "Light rain",
+   "tier": "P3",
+   "batch": "E",
+   "family": "cloud-rain",
+   "keyline": "square",
+   "libraries": 7,
+   "names": {
+    "lucide": [
+     "cloud-drizzle"
+    ],
+    "fluent": [
+     "weather_drizzle"
+    ],
+    "remix": [
+     "drizzle"
+    ],
+    "bootstrap": [
+     "cloud-drizzle"
+    ],
+    "carbon": [
+     "rain--drizzle"
+    ],
+    "feather": [
+     "cloud-drizzle"
+    ],
+    "sf": [
+     "cloud.drizzle"
+    ]
+   },
+   "detail": "cloud-rain with short dots instead of streaks",
+   "collisions": "cloud-rain",
+   "uses": "demo scenes (weather)",
+   "turns": []
+  },
+  {
+   "name": "cloud-fog",
+   "concept": "Fog",
+   "tier": "P3",
+   "batch": "E",
+   "family": "cloud",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "cloud-fog"
+    ],
+    "phosphor": [
+     "cloud-fog"
+    ],
+    "tabler": [
+     "cloud-fog"
+    ],
+    "bootstrap": [
+     "cloud-fog"
+    ],
+    "sf": [
+     "cloud.fog"
+    ]
+   },
+   "detail": "cloud over two horizontal lines",
+   "collisions": "cloud, wind",
+   "uses": "demo scenes (weather)",
+   "turns": []
+  },
+  {
+   "name": "folder-user",
+   "concept": "Shared folder, a person's folder (file-user's modifier)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "folder",
+   "keyline": "square",
+   "libraries": 6,
+   "names": {
+    "lucide": [
+     "folder-user"
+    ],
+    "phosphor": [
+     "folder-user"
+    ],
+    "tabler": [
+     "folder-user"
+    ],
+    "fluent": [
+     "folder_person"
+    ],
+    "material": [
+     "folder_shared"
+    ],
+    "remix": [
+     "folder-user"
+    ]
+   },
+   "detail": "folder with the person corner mark",
+   "collisions": "folders (Collections)",
+   "uses": "projects shared with a team",
+   "turns": []
+  },
+  {
+   "name": "chat-text",
+   "concept": "Message with text, transcript",
+   "tier": "P3",
+   "batch": "F",
+   "family": "chat",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "phosphor": [
+     "chat-text"
+    ],
+    "fluent": [
+     "comment_text"
+    ],
+    "iconoir": [
+     "message-text"
+    ],
+    "bootstrap": [
+     "chat-text"
+    ],
+    "sf": [
+     "text.bubble"
+    ]
+   },
+   "detail": "chat's bubble with two text lines inside",
+   "collisions": "chat-more (Typing), chat-dot",
+   "uses": "chat history",
+   "turns": []
+  },
+  {
+   "name": "chat-search",
+   "concept": "Search chats",
+   "tier": "P3",
+   "batch": "F",
+   "family": "chat",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "message-search"
+    ],
+    "iconoir": [
+     "bubble-search"
+    ],
+    "remix": [
+     "chat-search"
+    ]
+   },
+   "detail": "chat with the lens corner mark",
+   "collisions": "search",
+   "uses": "chat/chat.tsx:913 (Past chats)",
+   "turns": []
+  },
+  {
+   "name": "database-check",
+   "concept": "Data verified, synced",
+   "tier": "P3",
+   "batch": "F",
+   "family": "database",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "database-check"
+    ],
+    "tabler": [
+     "database-check"
+    ],
+    "fluent": [
+     "database_checkmark"
+    ],
+    "iconoir": [
+     "database-check"
+    ],
+    "bootstrap": [
+     "database-check"
+    ]
+   },
+   "detail": "database with the check corner mark",
+   "collisions": "cloud-check",
+   "uses": "Data element, connections",
+   "turns": []
+  },
+  {
+   "name": "database-cog",
+   "concept": "Database settings (server-cog's modifier)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "database",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "database-cog"
+    ],
+    "tabler": [
+     "database-cog"
+    ],
+    "fluent": [
+     "database_settings"
+    ],
+    "iconoir": [
+     "database-settings"
+    ],
+    "bootstrap": [
+     "database-gear"
+    ]
+   },
+   "detail": "database with the cog corner mark",
+   "collisions": "server-cog",
+   "uses": "settings",
+   "turns": []
+  },
+  {
+   "name": "database-x",
+   "concept": "Data error, remove source",
+   "tier": "P3",
+   "batch": "F",
+   "family": "database",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "database-x"
+    ],
+    "tabler": [
+     "database-x"
+    ],
+    "iconoir": [
+     "database-xmark"
+    ],
+    "bootstrap": [
+     "database-x"
+    ]
+   },
+   "detail": "database with the × corner mark",
+   "collisions": null,
+   "uses": "connections",
+   "turns": []
+  },
+  {
+   "name": "database-warning",
+   "concept": "Data problem",
+   "tier": "P3",
+   "batch": "F",
+   "family": "database",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "database-exclamation"
+    ],
+    "fluent": [
+     "database_warning"
+    ],
+    "iconoir": [
+     "database-warning"
+    ],
+    "bootstrap": [
+     "database-exclamation"
+    ]
+   },
+   "detail": "database with warning's ! as its corner mark",
+   "collisions": null,
+   "uses": "connections",
+   "turns": []
+  },
+  {
+   "name": "database-add",
+   "concept": "Add a data source",
+   "tier": "P3",
+   "batch": "F",
+   "family": "database",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "lucide": [
+     "database-plus"
+    ],
+    "tabler": [
+     "database-plus"
+    ],
+    "bootstrap": [
+     "database-add"
+    ]
+   },
+   "detail": "database with the add corner mark",
+   "collisions": null,
+   "uses": "Library › Add (Data)",
+   "turns": []
+  },
+  {
+   "name": "mail-x",
+   "concept": "Bounced or discarded mail",
+   "tier": "P3",
+   "batch": "F",
+   "family": "mail",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "mail-x"
+    ],
+    "tabler": [
+     "mail-x"
+    ],
+    "fluent": [
+     "mail_dismiss"
+    ],
+    "bootstrap": [
+     "envelope-x"
+    ]
+   },
+   "detail": "mail with the × corner mark",
+   "collisions": "mail-warning (Delivery failed)",
+   "uses": "demo scenes",
+   "turns": []
+  },
+  {
+   "name": "mail-off",
+   "concept": "Email notifications off",
+   "tier": "P3",
+   "batch": "F",
+   "family": "mail",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "mail-off"
+    ],
+    "fluent": [
+     "mail_off"
+    ],
+    "material": [
+     "mail_off"
+    ]
+   },
+   "detail": "mail with the shared slash",
+   "collisions": "bell-off",
+   "uses": "settings",
+   "turns": []
+  },
+  {
+   "name": "shield-question",
+   "concept": "Unverified, security question",
+   "tier": "P3",
+   "batch": "F",
+   "family": "shield",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "lucide": [
+     "shield-question-mark"
+    ],
+    "tabler": [
+     "shield-question"
+    ],
+    "fluent": [
+     "shield_question"
+    ],
+    "material": [
+     "shield_question"
+    ],
+    "iconoir": [
+     "shield-question"
+    ]
+   },
+   "detail": "shield holding help's ?",
+   "collisions": "shield-alert",
+   "uses": "Permissions",
+   "turns": []
+  },
+  {
+   "name": "shield-minus",
+   "concept": "Remove protection or permission (shield-plus's pair)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "shield",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "lucide": [
+     "shield-minus"
+    ],
+    "tabler": [
+     "shield-minus"
+    ],
+    "iconoir": [
+     "shield-minus"
+    ],
+    "bootstrap": [
+     "shield-minus"
+    ]
+   },
+   "detail": "shield holding a minus",
+   "collisions": "shield-off",
+   "uses": "Permissions",
+   "turns": []
+  },
+  {
+   "name": "cloud-x",
+   "concept": "Upload failed, removed from cloud",
+   "tier": "P3",
+   "batch": "F",
+   "family": "cloud",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "phosphor": [
+     "cloud-x"
+    ],
+    "tabler": [
+     "cloud-x"
+    ],
+    "fluent": [
+     "cloud_dismiss"
+    ],
+    "iconoir": [
+     "cloud-xmark"
+    ]
+   },
+   "detail": "cloud with the × mark",
+   "collisions": "cloud-alert, cloud-off",
+   "uses": "remote connector status",
+   "turns": []
+  },
+  {
+   "name": "cloud-add",
+   "concept": "Add to cloud, new remote",
+   "tier": "P3",
+   "batch": "F",
+   "family": "cloud",
+   "keyline": "square",
+   "libraries": 3,
+   "names": {
+    "tabler": [
+     "cloud-plus"
+    ],
+    "fluent": [
+     "cloud_add"
+    ],
+    "bootstrap": [
+     "cloud-plus"
+    ]
+   },
+   "detail": "cloud with the add mark",
+   "collisions": "cloud-upload",
+   "uses": "remote connector",
+   "turns": []
+  },
+  {
+   "name": "code-off",
+   "concept": "Code hidden, technical tools off",
+   "tier": "P3",
+   "batch": "F",
+   "family": "code",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "code-off"
+    ],
+    "fluent": [
+     "code_off"
+    ],
+    "material": [
+     "code_off"
+    ],
+    "bootstrap": [
+     "code-slash"
+    ]
+   },
+   "detail": "code with the shared slash",
+   "collisions": "bug-off",
+   "uses": "tech-tools.ts (Technical tools off)",
+   "turns": []
+  },
+  {
+   "name": "tag-off",
+   "concept": "No category, untagged",
+   "tier": "P3",
+   "batch": "F",
+   "family": "tag",
+   "keyline": "square",
+   "libraries": 4,
+   "names": {
+    "tabler": [
+     "tag-off"
+    ],
+    "fluent": [
+     "tag_off"
+    ],
+    "material": [
+     "label_off"
+    ],
+    "sf": [
+     "tag.slash"
+    ]
+   },
+   "detail": "tag with the shared slash",
+   "collisions": "tag",
+   "uses": "categories filter",
+   "turns": []
+  },
+  {
+   "name": "link-add",
+   "concept": "Add a link (Link file kind)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "link",
+   "keyline": "square",
+   "libraries": 2,
+   "names": {
+    "tabler": [
+     "link-plus"
+    ],
+    "fluent": [
+     "link_add"
+    ]
+   },
+   "detail": "link with the add corner mark",
+   "collisions": "link",
+   "uses": "docs/research/companion-layer-2026-11-22/elements.md:66 (Link)",
+   "turns": []
+  },
+  {
+   "name": "file-font",
+   "concept": "Font file (a Typeface's source)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "file-code",
+   "keyline": "vertical",
+   "libraries": 1,
+   "names": {
+    "bootstrap": [
+     "file-font"
+    ]
+   },
+   "detail": "document's page with a small A; the labelled file-type family the inventory plans (PDF, CSV, ZIP) may cover it",
+   "collisions": "file-code",
+   "uses": "docs/BRIEF.md:116 (sources: a font)",
+   "turns": []
+  },
+  {
+   "name": "file-svg",
+   "concept": "SVG file (an Icon's source)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "file-code",
+   "keyline": "vertical",
+   "libraries": 3,
+   "names": {
+    "phosphor": [
+     "file-svg"
+    ],
+    "tabler": [
+     "file-type-svg"
+    ],
+    "bootstrap": [
+     "filetype-svg"
+    ]
+   },
+   "detail": "The page with a small pen node, or SVG in the labelled family",
+   "collisions": "file-image",
+   "uses": "docs/BRIEF.md:116",
+   "turns": []
+  },
+  {
+   "name": "file-csv",
+   "concept": "CSV file (a Data element's source)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "file-spreadsheet",
+   "keyline": "vertical",
+   "libraries": 1,
+   "names": {
+    "phosphor": [
+     "file-csv"
+    ]
+   },
+   "detail": "The labelled family's CSV (inventory: file-pdf row, later)",
+   "collisions": "file-spreadsheet",
+   "uses": "docs/BRIEF.md:116",
+   "turns": []
+  },
+  {
+   "name": "file-css",
+   "concept": "CSS file (generated design-system/css)",
+   "tier": "P3",
+   "batch": "F",
+   "family": "file-code",
+   "keyline": "vertical",
+   "libraries": 1,
+   "names": {
+    "phosphor": [
+     "file-css"
+    ]
+   },
+   "detail": "The labelled family's CSS",
+   "collisions": "file-code",
+   "uses": "docs/BRIEF.md:232",
+   "turns": []
+  },
+  {
+   "name": "file-html",
+   "concept": "HTML file, web page source",
+   "tier": "P3",
+   "batch": "F",
+   "family": "file-code",
+   "keyline": "vertical",
+   "libraries": 6,
+   "names": {
+    "phosphor": [
+     "file-html"
+    ],
+    "tabler": [
+     "html"
+    ],
+    "material": [
+     "html"
+    ],
+    "iconoir": [
+     "html5"
+    ],
+    "remix": [
+     "html5"
+    ],
+    "carbon": [
+     "html"
+    ]
+   },
+   "detail": "The labelled family's HTML (Tabler and Material draw the word or tag)",
+   "collisions": "file-code, code",
+   "uses": "file kinds",
+   "turns": []
+  },
+  {
+   "name": "currency-pound",
+   "concept": "Pound price",
+   "tier": "P3",
+   "batch": "F",
+   "family": "currency-euro",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "tabler": [
+     "currency-pound"
+    ],
+    "heroicons": [
+     "currency-pound"
+    ],
+    "material": [
+     "currency_pound"
+    ],
+    "bootstrap": [
+     "currency-pound"
+    ],
+    "carbon": [
+     "currency--pound"
+    ]
+   },
+   "detail": "currency-euro's construction with £",
+   "collisions": "dollar",
+   "uses": "commerce demos",
+   "turns": []
+  },
+  {
+   "name": "currency-yen",
+   "concept": "Yen price",
+   "tier": "P3",
+   "batch": "F",
+   "family": "currency-euro",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "tabler": [
+     "currency-yen"
+    ],
+    "heroicons": [
+     "currency-yen"
+    ],
+    "material": [
+     "currency_yen"
+    ],
+    "bootstrap": [
+     "currency-yen"
+    ],
+    "carbon": [
+     "currency--yen"
+    ]
+   },
+   "detail": "The same with ¥",
+   "collisions": null,
+   "uses": "commerce demos",
+   "turns": []
+  },
+  {
+   "name": "currency-rupee",
+   "concept": "Rupee price",
+   "tier": "P3",
+   "batch": "F",
+   "family": "currency-euro",
+   "keyline": "square",
+   "libraries": 5,
+   "names": {
+    "tabler": [
+     "currency-rupee"
+    ],
+    "heroicons": [
+     "currency-rupee"
+    ],
+    "material": [
+     "currency_rupee"
+    ],
+    "bootstrap": [
+     "currency-rupee"
+    ],
+    "carbon": [
+     "currency--rupee"
+    ]
+   },
+   "detail": "The same with ₹",
+   "collisions": null,
+   "uses": "commerce demos",
+   "turns": []
+  }
+ ],
+ "rejected": [
+  {
+   "concept": "brand logos (apps under Open in, Figma, GitHub, Cursor, social networks)",
+   "reason": "trademarks: out of scope for a trademark-clean open-source set unless the owner asks; the inventory already lists Cursor's mark and file-type logos as not planned"
+  },
+  {
+   "concept": "number, letter and digit series (circle-1…, square-a…, SF indices)",
+   "reason": "Count and Badge draw digits as text; dense at 16px; earlier coverage audit (2026-10-01) also left series out"
+  },
+  {
+   "concept": "file-text / document-text (10 libraries)",
+   "reason": "duplicate: Area's document already carries two text lines; it is the file-text concept"
+  },
+  {
+   "concept": "book-open (7)",
+   "reason": "duplicate: Area's book is two pages meeting at the spine, an open book"
+  },
+  {
+   "concept": "dashboard (7)",
+   "reason": "duplicate: layout-dashboard (Dashboard)"
+  },
+  {
+   "concept": "switch (7)",
+   "reason": "duplicate: toggle (Switch on)"
+  },
+  {
+   "concept": "tools (6)",
+   "reason": "duplicate: wrench is labelled Tools; toolbox exists"
+  },
+  {
+   "concept": "planet (6)",
+   "reason": "duplicate: orbit is Fluent's planet counterpart"
+  },
+  {
+   "concept": "album (5)",
+   "reason": "duplicate: disc is labelled Album"
+  },
+  {
+   "concept": "restart (5)",
+   "reason": "duplicate: reset and rotate-ccw (Restart in the project player)"
+  },
+  {
+   "concept": "circle-off / circle-slash (5)",
+   "reason": "duplicate: prohibited"
+  },
+  {
+   "concept": "circle-info (5), square-pencil (4), list-check (5)",
+   "reason": "duplicates: info is a ring, compose is the square and pencil, list-checklist"
+  },
+  {
+   "concept": "question-mark alone (7)",
+   "reason": "help (ring and hook) and chat-question cover it; a bare mark is a part, not an icon"
+  },
+  {
+   "concept": "accordion",
+   "reason": "duplicate: list-collapse is Lucide's accordion-like toggle list"
+  },
+  {
+   "concept": "case-title",
+   "reason": "duplicate: case-sensitive is Fluent's text_case_title counterpart"
+  },
+  {
+   "concept": "versions as its own drawing (Tabler versions)",
+   "reason": "Tabler's versions is the same card-and-bars drawing as Area's gallery; history is the version-history convention (alias 'versions')"
+  },
+  {
+   "concept": "slide as its own drawing",
+   "reason": "presentation was planned for slides (inventory batch 56)"
+  },
+  {
+   "concept": "type-ramp, spacing, elevation, mockup",
+   "reason": "aliases of text-size, gap, shadow, devices (aliases.json)"
+  },
+  {
+   "concept": "droplet (9)",
+   "reason": "duplicate: color is a droplet"
+  },
+  {
+   "concept": "airplay (7)",
+   "reason": "cast covers it; AirPlay is Apple's feature name"
+  },
+  {
+   "concept": "mailbox (5)",
+   "reason": "inbox covers it (inbox's keywords say mailbox)"
+  },
+  {
+   "concept": "resize corner (4)",
+   "reason": "arrow-left-right (Resize), expand and grip cover it"
+  },
+  {
+   "concept": "file (a blank page)",
+   "reason": "document is the base page and file-* are types; a second base would split the family"
+  },
+  {
+   "concept": "cross (6)",
+   "reason": "ambiguous: medical plus, religious cross or Radix's ×; add and dismiss cover the UI meanings"
+  },
+  {
+   "concept": "apple (6)",
+   "reason": "reads as Apple's mark at 16px"
+  },
+  {
+   "concept": "weight / kettlebell (5)",
+   "reason": "dumbbell covers fitness"
+  },
+  {
+   "concept": "skull, virus, fire-extinguisher, microwave, egg, fish, football, desk (5–6)",
+   "reason": "objects with no product or demo use; the 2026-10-01 coverage audit left food, animals and sport objects out"
+  },
+  {
+   "concept": "person-heart (6), home-heart (5), calendar-heart, chat-heart, bookmark-heart",
+   "reason": "heart as a modifier adds a favourite to everything; person-star (Favourite contact) and star cover favourites"
+  },
+  {
+   "concept": "Lucide's 12 align-*-distribute/justify and 9 square-text-align positions",
+   "reason": "too fine to tell apart at 16px; the Alignment picker draws positions, and distribute-horizontal/vertical, align-* and text-align-top/middle/bottom (B) cover the choices"
+  },
+  {
+   "concept": "Fluent's _ltr/_rtl and rotate_90/270 cuts",
+   "reason": "Area mirrors with rtl.json and derives turns with data-rotations"
+  },
+  {
+   "concept": "roman and lettered list types (Fluent text_list_roman/abc)",
+   "reason": "letters too dense at 16px; list-numbered covers ordered lists"
+  },
+  {
+   "concept": "scroll-area, abbreviation, hover-card as own icons",
+   "reason": "no convention in any library; scroll is a paper scroll in Area; hover-card shares popover"
+  },
+  {
+   "concept": "line end markers (arrow, circle, diamond ends)",
+   "reason": "no product use yet; revisit with a Stroke group in the Inspector"
+  }
+ ]
+}
