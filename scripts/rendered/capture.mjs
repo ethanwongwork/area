@@ -65,6 +65,29 @@ const FONTS = `(ms => new Promise((done, fail) => {
   setTimeout(poll, 100);
 }))`;
 
+/**
+ * In the page: resolves once the main thread has been free for `quiet` ms (a 100 ms timer that fires on time), or after
+ * `most` ms whatever it is doing, to { waited, idle }. The app finishes its start in quiet moments: the token freeze
+ * (apps/desktop/src/token-freeze.ts) reads each kind of card, frame and tile view once the page has been still for
+ * 400 ms, and until then every tile restyles from the formulas, about 24 times the work (a Badge section's restyle 3.2 s
+ * against 0.13 s at 1x, 2026-12-14). A family opened before that, on a fresh page (the first, or one tried again in a
+ * fresh browser), drew 85 unfrozen tiles and the page stopped answering on a 2-core runner.
+ */
+const IDLE = `((quiet, most) => new Promise(done => {
+  const t0 = performance.now();
+  let free = t0, last = t0;
+  const tick = () => {
+    const now = performance.now();
+    if (now - last > 200) free = now;
+    last = now;
+    if (now - free >= quiet || now - t0 >= most) done({ waited: Math.round(now - t0), idle: now - free >= quiet });
+    else setTimeout(tick, 100);
+  };
+  setTimeout(tick, 100);
+}))`;
+const IDLE_QUIET = 1500;
+const IDLE_MOST = Number(process.env.AREA_RENDERED_IDLE_TIMEOUT) || 180000;
+
 // The rest state: transitions and animations at their end, no caret, no scrollbars' fade.
 const REST_CSS = `*, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important;
   animation-iteration-count: 1 !important; transition-duration: 0s !important; transition-delay: 0s !important;
@@ -136,6 +159,10 @@ export async function openOverview(browser, url, { theme, set = {}, width = 1440
     })()`);
     if (missing.length) throw new Error(`${theme}: the app did not apply ${missing.join(", ")} (no element carries data-area-<axis> with that value; was it dropped by restoreCanvas?)`);
   }
+  // The app's own start, done in its quiet moments, before any family is opened (IDLE above).
+  const idle = await page.eval(`${IDLE}(${IDLE_QUIET}, ${IDLE_MOST})`, { label: "the page's start (idle)", ms: IDLE_MOST + 60000 });
+  page.started = idle;
+  if (!idle.idle) process.stderr.write(`${theme}: the page was still busy after ${idle.waited / 1000} s; going on\n`);
   page.theme = theme;
   return page;
 }
@@ -462,6 +489,7 @@ async function captureLocked(options, log, started) {
       browsers.add(browser);
       if (fatal) throw fatal;
       page = await openOverview(browser, server.url, { theme, set: options.set });
+      if (STATS) log(`${theme}: a fresh page, idle after ${(page.started.waited / 1000).toFixed(1)} s`);
       onPage = 0;
     };
     await renew();

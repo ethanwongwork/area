@@ -175,8 +175,18 @@ function inlineTokens(element: HTMLElement): string {
 function scopeSignature(element: HTMLElement): string {
   // Its own classes, and the settings and inline tokens of everything over it. Classes over it are left out: they
   // change as cards come into view, and a new kind costs a second of style work to read (below).
+  /*
+   * Only the elements over it that set something: a line for each element, empty or not, made its depth part of the
+   * kind (2026-12-14). An opened Overview section draws its cards one element deeper (in a group) than a closed one, so
+   * every card, frame and view in it was a new kind, unfrozen until a quiet moment read it, one kind at a time; the
+   * rendered checks, which never leave the page quiet, restyled an open Badge section's 1,064 elements from the formulas
+   * (3.2 s at 1x against 0.13 s frozen) until the page stopped answering on the CI runner.
+   */
   let out = `${applied}\n${element.className}`;
-  for (let at: HTMLElement | null = element; at && at !== document.documentElement; at = at.parentElement) out += `\n${settingsOf(at)}|${inlineTokens(at)}`;
+  for (let at: HTMLElement | null = element; at && at !== document.documentElement; at = at.parentElement) {
+    const settings = settingsOf(at), tokens = inlineTokens(at);
+    if (settings || tokens) out += `\n${settings}|${tokens}`;
+  }
   return out;
 }
 

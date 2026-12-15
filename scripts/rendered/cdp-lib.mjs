@@ -37,6 +37,7 @@ const assertSafe = args => {
 // call's name instead of waiting for the job's time limit (CI run 44583214909 hung 32 minutes on one).
 const LAUNCH_MS = Number(process.env.AREA_RENDERED_LAUNCH_TIMEOUT) || 60000;
 export const CALL_MS = Number(process.env.AREA_RENDERED_CALL_TIMEOUT) || 120000;
+const THROTTLE = Number(process.env.AREA_RENDERED_CPU_THROTTLE) || 1;
 let announced = false;
 
 /** Starts a headless browser in a fresh profile. Resolves to { newPage, close, version, command }. */
@@ -181,6 +182,8 @@ export async function launch({ profileRoot = process.env.AREA_RENDERED_PROFILE_R
       async close() { listeners.delete(sessionId); await send("Target.closeTarget", { targetId }, undefined, { ms: 10000 }).catch(() => {}); },
     };
     await page.size(width, height, scale);
+    // AREA_RENDERED_CPU_THROTTLE=<n>: each page's CPU n times slower, to stand in for a 2-core CI runner on a laptop.
+    if (THROTTLE > 1) await call("Emulation.setCPUThrottlingRate", { rate: THROTTLE });
     return page;
   }
 

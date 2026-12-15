@@ -245,7 +245,12 @@ only the dark floating edge reads pixels. It never gates on picture diffs.
   the other (about twice the time); `AREA_RENDERED_RECYCLE=<n>` opens a fresh browser after
   every n families (off: a few off-tile lengths, such as a hidden overlay's offset, depend
   on what the page drew before, so a recycled run records them differently; the rules
-  passed either way on 2026-11-21).
+  passed either way on 2026-11-21). Each fresh page waits until its main thread has been
+  free for 1.5 s before the first family (the app freezes its card and tile tokens in quiet
+  moments, `apps/desktop/src/token-freeze.ts`; a family opened before that restyles about
+  24 times slower and hung the runner, 2026-12-14), at most `AREA_RENDERED_IDLE_TIMEOUT` ms
+  (180000). `AREA_RENDERED_CPU_THROTTLE=4` slows each page's CPU fourfold, to stand in for
+  the 2-core runner on a laptop.
 - **Edge only as a guest.** Every launcher (`scripts/rendered/cdp-lib.mjs`,
   `tests/behaviour/harness.mjs`) starts Edge with `--guest --disable-features=msImplicitSignin`
   in a fresh profile; without them Edge signs the profile into the owner's account.
