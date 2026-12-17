@@ -8,23 +8,16 @@ import type { MouseEvent, ReactNode } from "react";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { cx } from "../variants.ts";
 import { announce } from "./announce.ts";
+import { Glyph } from "./Glyph.tsx";
 import { COPY_FEEDBACK } from "./timing.ts";
 
 /**
- * The copy glyphs are the two cuts the documentation's own toolbar uses, so the React control and the
- * generated HTML chrome draw the same mark.
+ * The copy glyphs are Area's own (packages/icons/sources `copy` and `check`), drawn by Glyph as every component's
+ * icons are. Until 2026-12-15 they were two filled 16px cuts kept from the first documentation toolbar.
  */
-export const CopyGlyph = () => (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" focusable="false" aria-hidden="true">
-    <path d="M5 6H4a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1h1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7c0-1.1.9-2 2-2h1zm7-4a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4c0-1.1.9-2 2-2zM8 3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z" />
-  </svg>
-);
+export const CopyGlyph = () => <Glyph name="copy" />;
 
-export const CopiedGlyph = () => (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" focusable="false" aria-hidden="true">
-    <path d="M13.86 3.66a.5.5 0 0 1-.02.7l-7.93 7.48a.6.6 0 0 1-.84-.02L2.4 9.1a.5.5 0 0 1 .72-.7l2.4 2.44 7.65-7.2a.5.5 0 0 1 .7.02" />
-  </svg>
-);
+export const CopiedGlyph = () => <Glyph name="check" />;
 
 export type CopyState = "idle" | "copied" | "failed";
 

@@ -1,6 +1,19 @@
 # Handoff
 
-## Current state (2026-11-19)
+## Current state (2026-12-15)
+- **Document blocks (2026-12-15, branch `claude/design-docs-block-toolkit-c43cad`, uncommitted, not owner-reviewed).**
+  A design document is a Markdown file (`<name>.area.md`) with fenced `area:<block>` blocks; nineteen block kinds, all
+  compositions of Area components, drawn and edited in Labs › Docs (`#labs/docs`: Document, Blocks, Chat, Source; widths
+  768, 456, 268) and drawn in a chat's reply (`chat/markdown.tsx`). Code: `apps/desktop/src/docs/`, `styles/doc.css`,
+  `pages/docs-lab.tsx`; sample `content/docs/button-handoff.area.md`. Since 2026-12-16 a project has a Documents page
+  (`pages/documents.tsx`, `electron/docs.cjs`): the folder's `*.area.md` files listed, read, edited and saved as they
+  change, new ones made in `docs/`. Record, rules and what is not built (the Library, rename and delete, drag, undo):
+  `docs/research/doc-blocks-2026-12-15/README.md`.
+  Icons the same day: Copy button and Color picker draw Area's `copy`, `check`, `eyedropper` and `add` through `Glyph`
+  (they were filled drawings from another set); the line weight texts say 1.0625. Left: Number field's scrub mark, the
+  Icon pilot page's comparisons, Checkbox's and Select's CSS marks (not compared with the sources).
+  PR #257 (quality round 2) and #258 (icons 0.1.0) are merged; the paragraphs below that say "not pushed" or "nothing
+  committed" for them are history.
 - **Library quality, round 2 (2026-12-15, branch `claude/quality-open-items-2026-12-15`, committed locally, not pushed).**
   The audit's behaviour and technical items (`docs/research/quality-2026-12-11/`) are built: submenu safe area and one
   highlight, touch context menu, drawer and toast swipe, tooltip on scroll, `required` and form reset in every picker,

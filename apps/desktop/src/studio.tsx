@@ -27,6 +27,7 @@ import { ThemePage } from "./pages/theme.tsx";
 import { ExamplesPage } from "./pages/examples.tsx";
 import { MaterialsPage } from "./pages/materials.tsx";
 import { FeedLabPage } from "./pages/feed-lab.tsx";
+import { DocsLabPage } from "./pages/docs-lab.tsx";
 import { ElementsLabPage } from "./pages/elements-lab.tsx";
 import { FramesLabPage } from "./pages/frames-lab.tsx";
 import { librarySelection } from "./library/panel.tsx";
@@ -37,6 +38,7 @@ import { HistoryPage } from "./pages/history.tsx";
 import { ExplorationPage, ProjectOverview, ProjectPageView, VersionsPage } from "./pages/project.tsx";
 import { ProjectPreview } from "./pages/preview.tsx";
 import { FilesPage } from "./pages/files.tsx";
+import { ProjectDocuments } from "./pages/documents.tsx";
 import { RegionBoundary } from "./region-boundary.ts";
 import { hashOfLink, linkOf } from "./links.ts";
 import { PublishControls } from "./publish.tsx";
@@ -992,12 +994,14 @@ export function Studio() {
           place.page === "versions" ? <VersionsPage /> :
           place.page === "preview" ? <ProjectPreview /> :
           place.page === "files" ? <FilesPage /> :
+          place.page === "documents" ? <ProjectDocuments /> :
           place.page === "materials" ? <MaterialsPage /> :
           place.page === "tests" ? <ExamplesPage lab /> :
           place.page === "feed" ? <FeedLabPage /> :
           place.page === "elements" ? <ElementsLabPage /> :
           place.page === "frames" ? <FramesLabPage /> :
           place.page === "chat" ? <ChatLabPage /> :
+          place.page === "docs" ? <DocsLabPage /> :
           <ColorPage />
         }</Fragment>
         </ShellContext.Provider>

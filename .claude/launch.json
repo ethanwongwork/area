@@ -56,6 +56,15 @@
         "PORT=4471 npm run preview -w @area/desktop -- --no-electron"
       ],
       "port": 4471
+    },
+    {
+      "name": "area-docs",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PORT=4481 npm run preview -w @area/desktop -- --no-electron"
+      ],
+      "port": 4481
     }
   ]
 }

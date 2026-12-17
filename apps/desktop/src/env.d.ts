@@ -85,6 +85,13 @@ interface AreaDesktop {
     onOutput(listener: (id: string, text: string, stream: "out" | "err") => void): () => void;
     onExit(listener: (id: string, end: { code?: number | null; signal?: string | null; error?: string }) => void): () => void;
   };
+  /** A project's documents (electron/docs.cjs): the `*.area.md` files in its folder. */
+  docs?: {
+    list(folder: string): Promise<Array<{ path: string; title: string }>>;
+    read(folder: string, path: string): Promise<{ path: string; text: string; at: number } | { error: string }>;
+    write(folder: string, path: string, text: string, at?: number): Promise<{ ok: true; at: number } | { error: string }>;
+    create(folder: string, name: string): Promise<{ path: string; text: string; at: number } | { error: string }>;
+  };
   /** Kept chats, one file each beside their project or system (electron/folder.cjs; src/chat/store.ts). */
   chats?: {
     read(kind: "project" | "system" | "app", id: string): Promise<unknown[]>;
@@ -120,6 +127,12 @@ interface OutputPlan {
 type TabCommand = "new-tab" | "reopen-tab" | "close-tab" | "next-tab" | "previous-tab" | "tab" | "home" | "settings" | "copy-link" | "open-chat";
 interface Window { areaDesktop?: AreaDesktop }
 
+
+/** A Markdown file as its text (a design document, src/docs). */
+declare module "*.md" {
+  const text: string;
+  export default text;
+}
 
 /** Demo name -> its code, read from src/content/demos at build time (scripts/snippets.mjs). */
 declare module "virtual:demo-snippets" {

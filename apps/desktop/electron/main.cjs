@@ -339,6 +339,8 @@ if (!capture) {
 if (!capture) require("./github.cjs").register();
 // Technical tools: a folder's files and a terminal in it (electron/tools.cjs). Not in a capture.
 if (!capture) require("./tools.cjs").register(() => BrowserWindow.getAllWindows()[0]);
+// A project's documents, the `*.area.md` files in its folder (electron/docs.cjs). Not in a capture.
+if (!capture) require("./docs.cjs").register();
 // Open in editor (electron/links.cjs). Not in a capture.
 if (!capture) require("./links.cjs").register();
 

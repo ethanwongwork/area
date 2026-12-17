@@ -1,8 +1,8 @@
 /**
  * Area icon pilot, generated from packages/icons/sources by
  * packages/icons/scripts/generate.mjs. Do not edit by hand. Construction: docs/specs/icons.md.
- * Each icon is a stroked 16px drawing. The line weight follows --area-weight-icon (1.125px for
- * Geist); pass `weight` in CSS pixels to override it, as the gallery comparison does.
+ * Each icon is a stroked 16px drawing. The line weight follows --area-weight-icon (1.0625px at
+ * type 13); pass `weight` in CSS pixels to override it, as the gallery comparison does.
  * Filled variants are derived from each shape's data-filled role as one closed path (filled-geometry.mjs).
  */
 import { forwardRef, type SVGProps } from "react";
@@ -61,7 +61,7 @@ export const lineShift = (weight: number | undefined, size: number | undefined, 
  *  Type size's --area-weight-icon reaches), the one nearest the drawn line shown. With a numeric weight the line is
  *  known: one path. With the token line it depends on the type size the scope sets, which a component cannot read
  *  without layout, so every master some type size needs is drawn and each is shown by an opacity switch on
- *  --area-type-step (0–4, from @area/styles; 2, Area's 1.125px line, without it). */
+ *  --area-type-step (0–4, from @area/styles; without it, Area's line at the default type). */
 export const FILLED_W = [1.2446,1.0625,0.9398,0.8501,0.79,0.995,1.15,1.325,1.43] as const;
 const TYPE_WEIGHT = [0.9808,1.0625,1.1442,1.226,1.3077], TYPE_ICON_LINE = [1,1,1,0.8846,0.8846], TYPE_XS_CUT = [1,1,1,1,0];
 const nearestW = (line: number) => { let at = 0; for (let i = 1; i < FILLED_W.length; i++) if (Math.abs(FILLED_W[i]! - line) < Math.abs(FILLED_W[at]! - line)) at = i; return at; };

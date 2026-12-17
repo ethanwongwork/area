@@ -11,7 +11,7 @@ export const COMPONENT_PAGES = [
     slug: "icon-pilot", name: "Icon pilot", docsOnly: true,
     lede: "Area-drawn icons on a 16px grid, stroked with round caps and joins, compared at three stroke weights. Construction rules and measurements: docs/specs/icons.md.",
     examples: [
-      {id: "weights", title: "Weights", demo: "GalleryIconPilotWeights", note: "1px is Figma's and Fluent's 16px weight; 1.125px is chosen (owner, 2026-09-25: --area-weight-icon), slightly lighter than 14px/400 text; 1.25px is Cursor's published 16px weight."},
+      {id: "weights", title: "Weights", demo: "GalleryIconPilotWeights", note: "1px is Figma's and Fluent's 16px weight; 1.125px was the first choice (owner, 2026-09-25); the line is now 1.0625px at type 13 (owner, 2026-12-09: --area-weight-icon), close to the text's stem; 1.25px is Cursor's published 16px weight."},
       {id: "set", title: "The set", demo: "GalleryIconCatalog", note: "Every icon, outline and filled at 16px, one group per batch with the newest first."},
     ],
   },
@@ -131,7 +131,7 @@ export const COMPONENT_PAGES = [
   {
     slug: "indicator", name: "Indicator", manifest: "indicator", imports: "Indicator, IndicatorAnchor",
     examples: [
-      {id: "presence", title: "Presence", demo: "GalleryBadgePresenceAvailable", note: "Presence is the status variant of Indicator. Area-drawn glyphs: the ring and mark share the 1.125px icon line weight at every size, following Fluent’s status mapping. Presence remains a compatibility export."},
+      {id: "presence", title: "Presence", demo: "GalleryBadgePresenceAvailable", note: "Presence is the status variant of Indicator. Area-drawn glyphs: the ring and mark share the icon line weight (--area-weight-icon) at every size, following Fluent’s status mapping. Presence remains a compatibility export."},
       {id: "activity", title: "Activity dots", demo: "GalleryBadgeActivity", note: "A 6px dot, matching the Badge dot and Untitled UI; Figma’s unread dot measures 5px. The pulse keeps Mantine’s structure and respects reduced motion."},
 
       {id: "zero", title: "Zero visibility", demo: "BadgeIndicatorZero"},
@@ -1344,7 +1344,7 @@ export const COMPONENT_PAGES = [
       { id: "dot-matrix", title: "Dot Matrix", demo: "BadgeDotMatrix", note: "Compare dot composition with soft and outline treatments." },
       { id: "state-labels", title: "State Labels", demo: "BadgeStateLabels", note: "Use consistent icons and words for object lifecycle." },
       { id: "truncation", title: "Behavior / truncation", demo: "BadgeTruncation", note: "Bound long text while retaining the complete status." },
-      { id: "link", title: "Link", demo: "BadgeLink", note: "A native link with the default neutral-soft treatment and Fluent link icon. Tone expresses status independently of navigation." },
+      { id: "link", title: "Link", demo: "BadgeLink", note: "A native link with the default neutral-soft treatment and Area's link icon. Tone expresses status independently of navigation." },
       { id: "table-status", title: "Table Status", demo: "BadgeTableStatus", note: "Compose ordinary dot badges inside table cells; table status is not a separate Badge variant." },
       { id: "both-themes", verification: true, title: "Both Themes", demo: "BadgeBothThemes", note: "Keep the same status readable on light and dark surfaces." },
       { id: "stress", verification: true, title: "Stress", demo: "BadgeStress", note: "Exercise long text, RTL and doubled visual scale." },

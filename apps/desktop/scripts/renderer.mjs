@@ -83,6 +83,8 @@ export const options = ({ production }) => ({
   platform: "browser",
   target: "chrome130",
   jsx: "automatic",
+  // A design document is a Markdown file (src/docs/doc-parse.ts); the app reads its samples as text.
+  loader: { ".md": "text" },
   // AREA_PROFILE=1 keeps names in a production build, so a profile of it can be read.
   minify: production && !process.env.AREA_PROFILE,
   sourcemap: production ? false : "inline",

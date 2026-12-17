@@ -53,6 +53,7 @@ const ENTRIES: ReadonlyArray<{ place: Place; label: string; description: string;
   { place: { page: "elements" }, label: "Elements", description: "Labs", group: "Places", keywords: ["lab", "kit", "containers", "cards", "element kinds"] },
   { place: { page: "library" }, label: "Library", description: "Labs", group: "Places", keywords: ["lab", "files", "folders", "file manager", "elements"] },
   { place: { page: "frames" }, label: "Frames", description: "Labs", group: "Places", keywords: ["lab", "frames", "feed", "components", "gallery"] },
+  { place: { page: "docs" }, label: "Docs", description: "Labs", group: "Places", keywords: ["lab", "documents", "blocks", "handoff", "documentation", "markdown"] },
   ...FAMILIES.map(family => ({ place: { page: "components" as const, item: family.slug }, label: family.name, description: "Component", group: "Components" })),
   ...SETTINGS.map(setting => ({ place: { page: "settings" as const, group: groupSlug(setting.heading), item: setting.id }, label: setting.title, description: settingWhere(setting), group: "Settings", keywords: [setting.label, setting.id] })),
   ...SCALES.map(scale => ({ place: { page: "color" as const, item: scale.id }, label: title(scale.id), description: "Color scale", group: "Color" })),

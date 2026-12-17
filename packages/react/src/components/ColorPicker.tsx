@@ -79,19 +79,6 @@ function DraftInput({ value, valid, onCommit, ...rest }: { value: string; valid:
     }} />;
 }
 
-/** Fluent `eyedropper_16_regular`. */
-const EyedropperGlyph = () => (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" focusable="false" aria-hidden="true">
-    <path d="M13.43 2.57q.28.28.42.63.15.36.15.74a2 2 0 0 1-.57 1.46l-.7.7.25.26a1.14 1.14 0 0 1 0 1.6l-.59.58a1.14 1.14 0 0 1-1.6 0l-.25-.25-4.94 4.93a.5.5 0 0 1-.35.15h-.53l-1.29.55a1.03 1.03 0 0 1-1.35-1.35l.55-1.29v-.53a.5.5 0 0 1 .15-.35l4.94-4.95-.26-.25a1.14 1.14 0 0 1 0-1.6l.6-.59a1.14 1.14 0 0 1 1.6 0l.25.26.7-.7A2 2 0 0 1 11.98 2a2 2 0 0 1 1.45.57m-5 3.6-4.8 4.78v.43a1 1 0 0 1-.03.2L3 12.96l1.41-.56a1 1 0 0 1 .2-.04h.43l4.79-4.79zm4.3-1.49q.12-.13.2-.3a1 1 0 0 0 .07-.36 1 1 0 0 0-.28-.74 1 1 0 0 0-.67-.28 1 1 0 0 0-.73.28l-1.05 1.05a.5.5 0 0 1-.71 0l-.61-.6-.05-.03-.05-.01h-.06l-.04.04-.58.58a.1.1 0 0 0-.04.1l.04.09 3.33 3.33.04.03.05.01a.1.1 0 0 0 .1-.04l.58-.58.03-.05.01-.05a.1.1 0 0 0-.04-.1l-.6-.6a.5.5 0 0 1 0-.7z" />
-  </svg>
-);
-/** Fluent `add_16_regular`. */
-const AddGlyph = () => (
-  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" focusable="false" aria-hidden="true">
-    <path d="M8 2c.28 0 .5.22.5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5c0-.28.22-.5.5-.5" />
-  </svg>
-);
-
 interface EyeDropperResult { sRGBHex: string }
 type EyeDropperConstructor = new () => { open: () => Promise<EyeDropperResult> };
 
@@ -402,7 +389,7 @@ const SpectrumPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function Spe
         items={grid.options} value={opaque} disabled={disabled}
         onValueChange={(next, event) => { const picked = normalizeHexColor(next); if (picked) emit([...hexToHsv(picked).slice(0, 3), a] as Hsva, false, event); }} />}
       {hasControls && <div className="area-color-picker__controls" data-view={view}>
-        {eyedropper && canSample && <Button variant="ghost" size="sm" iconOnly icon={<EyedropperGlyph />}
+        {eyedropper && canSample && <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="eyedropper" />}
           aria-label={`Sample ${groupName.toLowerCase()} from screen`} selected={sampling} disabled={disabled} onClick={sample} />}
         {tracks && <div className="area-color-picker__tracks" dir="ltr">{tracks}</div>}
         {preview && <div className="area-color-picker__preview">
@@ -427,7 +414,7 @@ const SpectrumPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function Spe
     </div>
     {(swatches.length > 0 || onAddSwatch) && <div className="area-color-picker__swatches">
       <div className="area-color-picker__heading"><span>{swatchesLabel}</span>
-        {onAddSwatch && <Button variant="ghost" size="sm" iconOnly icon={<AddGlyph />} aria-label={`Save ${color} to ${swatchesLabel.toLowerCase()}`}
+        {onAddSwatch && <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="add" />} aria-label={`Save ${color} to ${swatchesLabel.toLowerCase()}`}
           disabled={disabled || swatches.some(item => normalizeHexColor(item.value) === color)} onClick={() => onAddSwatch(color)} />}</div>
       {swatches.length > 0 && <ColorSwatchPicker label={`${groupName} ${swatchesLabel.toLowerCase()}`} size="md" columns={9} items={swatches} value={color} disabled={disabled}
         onValueChange={(next, event) => { const picked = normalizeHexColor(next); if (picked) emit(hexToHsv(picked), false, event); }} />}
