@@ -12,6 +12,8 @@ import { Fragment, type ReactNode } from "react";
 import { Code, Link, Table } from "@area/react";
 import { CodeWell } from "../inspector.tsx";
 import { parse, type Block } from "./markdown-parse.ts";
+import { AreaBlockView } from "../docs/doc-blocks.tsx";
+import { AREA_FENCE, areaBlock } from "../docs/doc-parse.ts";
 
 /** Inline marks: `code`, **strong**, *emphasis*, [links](url). Code is taken first, so its contents stay literal. */
 export function inline(text: string): ReactNode[] {
@@ -45,7 +47,15 @@ function render(block: Block): ReactNode {
     }
     case "paragraph": return <p>{inline(block.text)}</p>;
     case "quote": return <blockquote className="studio-md__quote">{inline(block.text)}</blockquote>;
-    case "code": return <div className="studio-md__code"><CodeWell code={block.code} language={block.language} /></div>;
+    case "code": {
+      // A document block in a reply (src/docs): drawn, not shown as code. While it streams it is drawn from what has arrived.
+      if (block.language.startsWith(AREA_FENCE)) {
+        const source = "```" + block.language + "\n" + block.code + "\n```";
+        const area = areaBlock(source);
+        if (area) return <div className="studio-doc" data-fit="chat"><div className="studio-doc__block"><AreaBlockView block={area} source={source} /></div></div>;
+      }
+      return <div className="studio-md__code"><CodeWell code={block.code} language={block.language} /></div>;
+    }
     case "table": return (
       <div className="studio-md__table">
         <Table size="sm" aria-label="Table">

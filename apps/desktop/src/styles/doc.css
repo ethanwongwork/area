@@ -1,0 +1,174 @@
+  /* --- Documents (src/docs; docs/research/doc-blocks-2026-12-15) -------------------------------------------------- */
+
+  /* One column of blocks on the kits' rules (PRODUCT_UI.md, "Type and rhythm in the kits"): the reading column (768) at
+     most, blocks the prose gap apart (16), a section 48 from what is over it, text 4 in from the frames. The column is a
+     container, so a grid counts its cells from the document's own width: in the Canvas, beside a chat, in a panel. The
+     feed's values are restated here so a document reads the same outside the Canvas (a chat's reply in the Inspector). */
+  .studio-doc {
+    --_doc-gap: var(--area-text-lg-prose-gap);
+    --_doc-inset: var(--_frame-inset, var(--area-space-16));
+    --_doc-corner: var(--_tile-radius, 16px);
+    --_doc-text-inset: var(--_text-inset, var(--area-space-4));
+    --_doc-cell: 176px; /* pick: four across the reading column (768, gaps 16) */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--_doc-gap);
+    inline-size: min(100%, var(--_reading-column, 768px));
+    min-inline-size: 0;
+    container-type: inline-size;
+    color: var(--area-fg-default);
+    font-size: var(--area-text-base-size);
+    line-height: var(--area-text-base-leading);
+  }
+  /* A document in a chat: the chat's frame inset (12), no width of its own. */
+  .studio-chat .studio-doc, .studio-doc[data-fit="chat"] { --_doc-inset: var(--area-space-12); inline-size: 100%; }
+  .studio-doc__block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_doc-gap); min-inline-size: 0; }
+  .studio-doc__block > * { margin: 0; min-inline-size: 0; }
+
+  /* Headings: three, by size alone (26, 18, 16), all strong. A section's heading stands 48 from what is over it, a
+     smaller one 24; the first block of a document takes no room over it. */
+  .studio-doc__heading { margin: 0; padding-inline-start: var(--_doc-text-inset); font-weight: var(--area-weight-strong); text-wrap: balance; }
+  .studio-doc__heading[data-level="1"] { font-size: var(--area-title-lg-size); line-height: var(--area-title-lg-leading); letter-spacing: var(--area-title-lg-tracking); }
+  .studio-doc__heading[data-level="2"] { font-size: var(--area-title-sm-size); line-height: var(--area-title-sm-leading); letter-spacing: var(--area-title-sm-tracking); }
+  .studio-doc__heading[data-level="3"] { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
+  .studio-doc__block[data-block="h2"]:not(:first-child) { margin-block-start: calc(var(--area-space-48) - var(--_doc-gap)); }
+  .studio-doc__block[data-block="h3"]:not(:first-child) { margin-block-start: calc(var(--area-space-24) - var(--_doc-gap)); }
+  /* In a chat a reply has one heading style (the Chat kit): every level is the 16 title, 24 from what is over it. */
+  .studio-chat .studio-doc__heading[data-level] { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
+  .studio-chat .studio-doc__block:is([data-block="h1"], [data-block="h2"], [data-block="h3"]):not(:first-child) { margin-block-start: calc(var(--area-space-24) - var(--_doc-gap)); }
+
+  /* Reading text (15/22), at most 80 characters a line. */
+  .studio-doc__text, .studio-doc__list, .studio-doc__quote {
+    margin: 0;
+    max-inline-size: 80ch;
+    font-size: var(--area-text-lg-size);
+    line-height: var(--area-text-lg-leading);
+    letter-spacing: var(--area-text-lg-tracking);
+  }
+  .studio-doc__text { padding-inline-start: var(--_doc-text-inset); }
+  .studio-doc__list { margin-inline-start: var(--_doc-text-inset); padding-inline-start: 1.25em; /* pick: a marker and its space */ }
+  .studio-doc__list > li + li, .studio-doc__list .studio-doc__list { margin-block-start: var(--area-space-4); }
+  .studio-doc__quote { margin-inline-start: var(--_doc-text-inset); padding-inline-start: var(--area-space-12); border-inline-start: 3px solid var(--area-border-subtle); /* spec: the chat's quote rule */ color: var(--area-fg-muted); }
+  .studio-doc__rule { inline-size: 100%; block-size: 0; margin: var(--area-space-8) 0; border: 0; border-block-start: var(--area-border-width) solid var(--area-border-subtle); }
+
+  /* A figure: a frame, a card or a picture with its caption 8 under it (12, muted), on the text edge. */
+  .studio-doc__figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-space-8); margin: 0; min-inline-size: 0; }
+  .studio-doc__caption { padding-inline-start: var(--_doc-text-inset); color: var(--area-fg-muted); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); }
+  .studio-doc__image { display: block; inline-size: 100%; block-size: auto; border-radius: var(--_doc-corner); }
+  .studio-doc__picture { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .studio-doc__missing, .studio-doc__held-text { margin: 0; color: var(--area-fg-muted); }
+  .studio-doc__held-text { color: var(--area-fg-default); }
+
+  /* The two containers. The boxed frame is Design card's; Card takes the same corner and edge and the document's inset. */
+  .studio-doc__frame { --area-design-card-corner: var(--_doc-corner); }
+  .studio-doc__card {
+    --area-card-corner: var(--_doc-corner);
+    --area-card-inset: var(--_doc-inset);
+    --area-card-gap: var(--area-space-12);
+    --area-card-fill: var(--area-bg-surface);
+    --area-card-edge: var(--area-border-faint);
+    min-inline-size: 0;
+  }
+
+  /* Grids: as many cells across as fit, never more than four; two, three or four when the block says so, fewer as the
+     column narrows. Small cells (numbers, colors) fit more. */
+  .studio-doc__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--_doc-cell), (100% - 3 * var(--_doc-gap)) / 4)), 1fr)); gap: var(--_doc-gap); min-inline-size: 0; }
+  .studio-doc__grid[data-size="sm"] { --_doc-cell: 144px; /* pick: a number and its label on one line each */ }
+  .studio-doc__grid[data-columns="1"] { grid-template-columns: minmax(0, 1fr); }
+  .studio-doc__grid[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-doc__grid[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .studio-doc__grid[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @container (max-width: 560px) { .studio-doc__grid:is([data-columns="3"], [data-columns="4"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container (max-width: 400px) { .studio-doc__grid:is([data-columns="2"], [data-columns="3"], [data-columns="4"]) { grid-template-columns: minmax(0, 1fr); } }
+  .studio-doc__cell { min-inline-size: 0; }
+  .studio-doc__stat-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--area-space-4); }
+
+  /* Do and don't: the verdict is the frame's name, a tone mark before the word; the reason is UI text under the frame,
+     on the text edge, in the default ink (it is what is read, not a caption). */
+  .studio-doc__verdict-name { display: inline-flex; align-items: center; gap: var(--area-space-4); }
+  .studio-doc__verdict-mark { display: grid; place-items: center; color: var(--area-fg-success-mark); }
+  .studio-doc__verdict[data-verdict="dont"] .studio-doc__verdict-mark { color: var(--area-fg-danger-mark); }
+  .studio-doc__verdict-mark > svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
+  .studio-doc__reason { padding-inline-start: var(--_doc-text-inset); }
+
+  /* Bento: four columns (two in a narrow column, one in a panel); a cell spans columns and rows. A frame's room has one
+     height (Design card's room hook), and every frame keeps a line for its fact, so a row's cells end on one line and a
+     card beside them stretches to it. A cell over two rows takes both rooms and what lies between them. */
+  .studio-doc__bento { --_room: 104px; /* pick: a control with room round it, as a variation's at four across */ display: grid; grid-template-columns: repeat(var(--_columns, 4), minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--_doc-gap); min-inline-size: 0; }
+  .studio-doc__bento-cell { display: grid; grid-column: span min(var(--_span, 1), var(--_columns, 4)); grid-row: span var(--_rows, 1); min-inline-size: 0; }
+  .studio-doc__bento-cell > * { min-inline-size: 0; }
+  .studio-doc__bento-cell--frame > .studio-doc__frame { --area-design-card-room-size: calc(var(--_room) * var(--_rows, 1) + (var(--_rows, 1) - 1) * (var(--_doc-gap) + 2 * var(--area-ui-leading) + var(--area-space-24))); }
+  @container (max-width: 560px) { .studio-doc__bento { --_columns: 2 !important; } }
+  @container (max-width: 320px) { .studio-doc__bento { --_columns: 1 !important; } }
+
+  /* Facts and steps sit on the text edge. */
+  .studio-doc__facts, .studio-doc__steps { margin-inline-start: var(--_doc-text-inset); }
+
+  /* A diagram: boxes in ranks across the card (down it in a narrow column), arrows drawn under them. A box is a small
+     control: the surface, the control corner and edge; chosen, it takes the selection edge, and what it does not touch dims. */
+  .studio-doc__diagram { display: grid; gap: var(--area-space-12); min-inline-size: 0; }
+  .studio-doc__diagram-plot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--area-space-48); min-inline-size: 0; padding-block: var(--area-space-8) var(--area-space-32); /* room under the boxes for an arrow back */ }
+  .studio-doc__diagram-rank { display: flex; flex-direction: column; align-items: center; gap: var(--area-space-16); }
+  @container (max-width: 560px) {
+    .studio-doc__diagram-plot { flex-direction: column; gap: var(--area-space-32); }
+    .studio-doc__diagram-rank { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  }
+  .studio-doc__diagram-lines { position: absolute; inset-block-start: 0; inset-inline-start: 0; pointer-events: none; overflow: visible; }
+  .studio-doc__diagram-lines path { fill: none; stroke: var(--area-fg-quiet); stroke-width: 1; transition: stroke var(--area-duration-fast) var(--area-ease-effects), opacity var(--area-duration-fast) var(--area-ease-effects); }
+  .studio-doc__diagram[data-chosen] .studio-doc__diagram-lines path:not([data-lit]) { opacity: 0.35; /* pick */ }
+  .studio-doc__diagram-lines path[data-lit] { stroke: var(--area-fg-default); }
+  .studio-doc__node {
+    box-sizing: border-box;
+    min-block-size: var(--area-control-md);
+    padding: 0 var(--area-space-12);
+    position: relative;
+    z-index: 1;
+    border: var(--area-border-width) solid var(--area-border);
+    border-radius: var(--area-radius-control);
+    background: var(--area-bg-surface);
+    color: var(--area-fg-default);
+    font: inherit;
+    font-weight: var(--area-weight-strong);
+    white-space: nowrap;
+    cursor: default;
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), border-color var(--area-duration-fast) var(--area-ease-effects), opacity var(--area-duration-fast) var(--area-ease-effects);
+  }
+  @media (hover: hover) { .studio-doc__node:hover { background: var(--area-bg-component); } }
+  .studio-doc__node:focus-visible { outline: var(--area-focus-ring-width) solid var(--area-focus-color); outline-offset: 2px; }
+  .studio-doc__node[aria-pressed="true"] { border-color: var(--area-fg-default); box-shadow: 0 0 0 var(--area-border-width) var(--area-fg-default); }
+  .studio-doc__node[data-dim] { opacity: 0.5; /* pick */ }
+  .studio-doc__diagram-label { position: absolute; z-index: 1; translate: -50% -50%; padding: 0 var(--area-space-4); background: var(--area-bg-surface); color: var(--area-fg-muted); font-size: var(--area-text-xs-size); line-height: var(--area-text-xs-leading); white-space: nowrap; pointer-events: none; }
+  [dir="rtl"] .studio-doc__diagram-label { translate: 50% -50%; }
+  .studio-doc__diagram-note { margin: 0; min-block-size: var(--area-ui-leading); color: var(--area-fg-muted); }
+  .studio-doc__diagram-note > strong { color: var(--area-fg-default); font-weight: var(--area-weight-strong); }
+
+  /* --- Editing ---------------------------------------------------------------------------------------------------- */
+
+  /* A block's handle: in the gutter before the block (the Canvas margin holds it), on the block's first line, shown on
+     hover and while focus is inside the block or its menu is open. Nothing is drawn over the block. */
+  .studio-doc__tools {
+    position: absolute; inset-block-start: 0; inset-inline-end: 100%; z-index: 2;
+    padding-inline-end: var(--area-space-4);
+    opacity: 0;
+    transition: opacity var(--area-fade-fast) var(--area-ease-effects);
+  }
+  .studio-doc__block:is(:hover, :focus-within, [data-open]) > .studio-doc__tools, .studio-doc__tools:has([aria-expanded="true"]) { opacity: 1; }
+  /* Words open for typing: the text cursor, and a faint plate on hover so it reads as a field. */
+  .studio-doc__words { display: grid; gap: var(--_doc-gap); border-radius: var(--area-radius-4); cursor: text; outline: none; }
+  .studio-doc__words > * { margin: 0; }
+  .studio-doc__words:focus-visible { outline: var(--area-focus-ring-width) solid var(--area-focus-color); outline-offset: 2px; }
+  .studio-doc__typing { outline: none; white-space: pre-wrap; caret-color: var(--area-fg-default); }
+  .studio-doc__typing:empty::before { content: "Text"; color: var(--area-fg-quiet); }
+  .studio-doc__source { font-family: var(--area-font-mono); }
+  .studio-doc__end { display: flex; padding-inline-start: var(--_doc-text-inset); }
+
+  /* --- Labs › Docs (src/pages/docs-lab.tsx) ------------------------------------------------------------------------ */
+
+  /* The document at the chosen width, a container as a chat's frame is. */
+  .studio-docs__frame { inline-size: min(100%, var(--_doc-width, 768px)); min-inline-size: 0; }
+  /* A block and what was written to draw it, side by side in a wide Canvas, stacked in a narrow one. */
+  .studio-docs__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_canvas-gap); align-items: start; }
+  @container (min-width: 1100px) { .studio-docs__pair { grid-template-columns: minmax(0, 768px) minmax(0, 1fr); } }
+  .studio-docs__source { min-inline-size: 0; }
+  /* A project's document that wasn't saved: the notice above it, a block gap off. */
+  .studio-docs__problem { margin-block-end: var(--area-space-16); }

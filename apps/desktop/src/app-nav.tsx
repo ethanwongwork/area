@@ -18,7 +18,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Button, ConfirmDialog, ContextMenu, Count, Kbd, Menu, MenuItem, MenuSeparator, Nav, NavGroup, NavItem, ScrollArea, SearchField, Spinner, Tooltip } from "@area/react";
-import { AddIcon, AppWindowIcon, CodeIcon, BookmarkIcon, ChatQuestionIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
+import { AddIcon, AppWindowIcon, CodeIcon, BookIcon, BookmarkIcon, ChatQuestionIcon, ErrorFilledIcon, StatusAvailableFilledIcon, ChevronDownIcon, CopyIcon, DismissIcon, DocumentIcon, FlaskIcon, FolderIcon, GitBranchIcon, HistoryIcon, HomeIcon, LayoutIcon, MoreHorizontalIcon, PencilIcon, SearchIcon, SystemIcon } from "@area/icons";
 import { systemName, HOME_TAB, hrefOf, LIST_PAGES, tabHolds, tabKind, tabName, type PageId, type Place, type TabKind } from "./places.ts";
 import { addExploration, addPage, deletePage, duplicatePage, renamePage, type Project, type ProjectPage } from "./projects.ts";
 import { NameDialog } from "./pages/home.tsx";
@@ -74,7 +74,7 @@ export function placeLabel(place: Place): string {
   return ({ home: "Home", projects: "Projects", systems: "Systems", themes: "Themes", "theme-setup": "New theme", tokens: "Tokens", color: "Colors", typography: "Typography", icons: "Icons", illustrations: "Illustrations",
     spacing: "Spacing", shape: "Shape", elevation: "Elevation", motion: "Motion",
     components: "Components", patterns: "Patterns", history: "Versions", references: "References", materials: "Materials", tests: "Tests", feed: "Feed", chat: "Chat", elements: "Elements", frames: "Frames", library: "Library",
-    project: "Overview", "project-page": "Page", exploration: "Exploration", versions: "Versions", preview: "Preview", files: "Files" } as Record<PageId, string>)[place.page];
+    project: "Overview", "project-page": "Page", exploration: "Exploration", versions: "Versions", preview: "Preview", files: "Files", documents: "Documents" } as Record<PageId, string>)[place.page];
 }
 /** What a page's list holds, for its head's name and its filter's placeholder. */
 const LISTED: Partial<Record<PageId, string>> = { tokens: "tokens", color: "scales", typography: "typefaces and roles", icons: "icons", illustrations: "illustrations", components: "components", "project-page": "layers",
@@ -366,6 +366,8 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
           <NavItem href={hrefOf(at({ page: "project" }))} icon={<LayoutIcon />} current={place.page === "project"} onClick={open(at({ page: "project" }))}>Overview</NavItem>
           {/* The project's own app, running (owner, 2026-11-10; src/pages/preview.tsx). */}
           <NavItem href={hrefOf(at({ page: "preview" }))} icon={<AppWindowIcon />} current={place.page === "preview"} onClick={open(at({ page: "preview" }))}>Preview</NavItem>
+          {/* Documents: the `*.area.md` files in the project's folder (owner, 2026-12-16; src/pages/documents.tsx). */}
+          <NavItem href={hrefOf(at({ page: "documents" }))} icon={<BookIcon />} current={place.page === "documents"} onClick={open(at({ page: "documents" }))}>Documents</NavItem>
           {/* The folder's files, a code editor and a terminal: technical tools, only when switched on (src/tech-tools.ts). */}
           {techTools && project.folder ? <NavItem href={hrefOf(at({ page: "files" }))} icon={<CodeIcon />} current={place.page === "files"} onClick={open(at({ page: "files" }))}>Files</NavItem> : null}
           {/* Pages, each a board of layers: the open page's layers are the list under the project. */}

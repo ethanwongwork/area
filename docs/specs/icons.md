@@ -4,6 +4,12 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
+**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`), shipped as
+`@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
+2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
+draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
+picker's joined on 2026-12-15. The paragraphs below are the record of 2026-09-28 and after.
+
 **Status (2026-09-28):** 43 review batches, 376 icons with their turns and mirrors, in
 `apps/docs/assets/area-icons-pilot/`, generated to `apps/docs/src/pilot-icons.tsx` by
 `npm run icons:pilot` and linted by `npm run lint:icons`. Owner status per icon is in
@@ -157,7 +163,7 @@ cuts are drawn, and the pilot replaces Fluent in components one family at a time
 
 ## Decisions, 2026-09-25
 
-- **Weight: 1.125px** (owner). It is a font-level token, `--area-weight-icon`, in the
+- **Weight: 1.125px** (owner; 1.0625px at type 13 since 2026-12-09, see Status). It is a font-level token, `--area-weight-icon`, in the
   typography axis, so a different typeface can set its own icon weight. The system preset
   keeps 1.125px until a platform face is measured. Pilot components read the token unless
   a `weight` is passed.

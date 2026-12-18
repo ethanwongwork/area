@@ -60,6 +60,13 @@ contextBridge.exposeInMainWorld("areaDesktop", {
     onOutput: listener => { const relay = (_event, id, text, stream) => listener(String(id), String(text), stream === "err" ? "err" : "out"); ipcRenderer.on("area:term-out", relay); return () => ipcRenderer.removeListener("area:term-out", relay); },
     onExit: listener => { const relay = (_event, id, end) => listener(String(id), end ?? {}); ipcRenderer.on("area:term-exit", relay); return () => ipcRenderer.removeListener("area:term-exit", relay); },
   },
+  // A project's documents (electron/docs.cjs): the `*.area.md` files in its folder, listed, read, saved and started.
+  docs: {
+    list: folder => ipcRenderer.invoke("area:docs-list", String(folder ?? "")),
+    read: (folder, path) => ipcRenderer.invoke("area:doc-read", String(folder ?? ""), String(path ?? "")),
+    write: (folder, path, text, at) => ipcRenderer.invoke("area:doc-write", String(folder ?? ""), String(path ?? ""), String(text ?? ""), typeof at === "number" ? at : null),
+    create: (folder, name) => ipcRenderer.invoke("area:doc-new", String(folder ?? ""), String(name ?? "")),
+  },
   // Kept chats, beside their project or system ("project" | "system" | "app", its id): one file each.
   chats: {
     read: (kind, id) => ipcRenderer.invoke("area:chats-read", String(kind), String(id ?? "")),

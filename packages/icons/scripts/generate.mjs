@@ -28,7 +28,7 @@ const GLYPHS_OUT = join(REPO, "packages/react/src/components/glyphs.ts");
 // Pilot icons that components draw themselves, replacing Fluent family by family
 // (docs/specs/icons.md, "Components"). A glyph is a whole icon, or one element of one
 // (check-inset is the check inside the Available ring, for boxed checks).
-const PACKAGE_GLYPHS = { "add": ["add"], "arrow-up": ["arrow-up"], "check": ["check"], "check-inset": ["status-available", 1], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
+const PACKAGE_GLYPHS = { "add": ["add"], "copy": ["copy"], "eyedropper": ["eyedropper"], "arrow-up": ["arrow-up"], "check": ["check"], "check-inset": ["status-available", 1], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
 const LIVE = [1.5, 14.5];      // stroke centrelines stay inside this box (ink 0.94–15.06 at 1.125px)
 const LIVE_FILL = [1, 15];     // filled shapes (dots) stay inside this box
 const WEIGHT = 1.0625;         // --area-weight-icon at 16 and the default type 13 (owner, 2026-12-09: 1.0625 for now; 1.125 at type 14 before, 1.045 at 13)
@@ -848,7 +848,7 @@ export const lineShift = (weight: number | undefined, size: number | undefined, 
  *  Type size's --area-weight-icon reaches), the one nearest the drawn line shown. With a numeric weight the line is
  *  known: one path. With the token line it depends on the type size the scope sets, which a component cannot read
  *  without layout, so every master some type size needs is drawn and each is shown by an opacity switch on
- *  --area-type-step (0–4, from @area/styles; 2, Area's 1.125px line, without it). */
+ *  --area-type-step (0–4, from @area/styles; without it, Area's line at the default type). */
 export const FILLED_W = ${JSON.stringify(MASTER_W.map(v => Number(v.toFixed(4))))} as const;
 const TYPE_WEIGHT = ${JSON.stringify(TYPE_WEIGHT)}, TYPE_ICON_LINE = ${JSON.stringify(TYPE_ICON_LINE)}, TYPE_XS_CUT = ${JSON.stringify(TYPE_XS_CUT)};
 const nearestW = (line: number) => { let at = 0; for (let i = 1; i < FILLED_W.length; i++) if (Math.abs(FILLED_W[i]! - line) < Math.abs(FILLED_W[at]! - line)) at = i; return at; };
@@ -950,8 +950,8 @@ export const ${name}FilledIcon = /* @__PURE__ */ forwardRef<SVGSVGElement, Pilot
 const tsx = `/**
  * Area icon pilot, generated from packages/icons/sources by
  * packages/icons/scripts/generate.mjs. Do not edit by hand. Construction: docs/specs/icons.md.
- * Each icon is a stroked 16px drawing. The line weight follows --area-weight-icon (1.125px for
- * Geist); pass \`weight\` in CSS pixels to override it, as the gallery comparison does.
+ * Each icon is a stroked 16px drawing. The line weight follows --area-weight-icon (1.0625px at
+ * type 13); pass \`weight\` in CSS pixels to override it, as the gallery comparison does.
  * Filled variants are derived from each shape's data-filled role as one closed path (filled-geometry.mjs).
  */
 import { forwardRef, type SVGProps } from "react";

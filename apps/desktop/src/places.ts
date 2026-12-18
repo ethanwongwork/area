@@ -36,8 +36,8 @@
 export type PageId =
   | "home" | "themes" | "theme-setup" | "foundations" | "settings" | "tokens" | "color" | "typography" | "icons" | "illustrations"
   | "spacing" | "shape" | "elevation" | "motion"
-  | "components" | "patterns" | "history" | "references" | "materials" | "tests" | "feed" | "chat" | "elements" | "library" | "frames"
-  | "project" | "project-page" | "exploration" | "versions" | "preview" | "files" | "projects" | "systems";
+  | "components" | "patterns" | "history" | "references" | "materials" | "tests" | "feed" | "chat" | "elements" | "library" | "frames" | "docs"
+  | "project" | "project-page" | "exploration" | "versions" | "preview" | "files" | "documents" | "projects" | "systems";
 
 export interface Place {
   page: PageId;
@@ -64,7 +64,7 @@ const knownProject = (id: string | undefined) => projects.some(entry => entry.id
 /** A project's name, by its id. */
 export const projectName = (id: string | undefined) => projects.find(entry => entry.id === id)?.name ?? "Project";
 /** A project's pages, their own: they draw its tree in the Sidebar and never a system's. */
-export const PROJECT_PAGES: ReadonlySet<PageId> = new Set(["project", "project-page", "exploration", "versions", "preview", "files"]);
+export const PROJECT_PAGES: ReadonlySet<PageId> = new Set(["project", "project-page", "exploration", "versions", "preview", "files", "documents"]);
 /** The system old links and system-less places mean. */
 const AREA = "area";
 
@@ -120,6 +120,7 @@ export function hrefOf(place: Place): string {
     case "versions": return `#project/${place.project ?? ""}/versions${encode(place.item)}`;
     case "preview": return `#project/${place.project ?? ""}/preview`;
     case "files": return `#project/${place.project ?? ""}/files${encode(place.item)}`;
+    case "documents": return `#project/${place.project ?? ""}/documents${encode(place.item)}`;
     case "materials": return `#labs/materials${encode(place.item)}`;
     case "tests": return `#labs/tests${encode(place.item)}`;
     case "feed": return `#labs/feed${encode(place.item)}`;
@@ -127,6 +128,7 @@ export function hrefOf(place: Place): string {
     case "elements": return `#labs/elements${encode(place.item)}`;
     case "library": return `#labs/library${encode(place.item)}`;
     case "frames": return `#labs/frames${encode(place.item)}`;
+    case "docs": return `#labs/docs${encode(place.item)}`;
   }
 }
 
@@ -175,6 +177,7 @@ export function parsePlace(hash: string): Place | null {
     if (section === "versions") return { page: "versions", project, item: rest(more) };
     if (section === "preview") return { page: "preview", project };
     if (section === "files") return { page: "files", project, item: rest(more) };
+    if (section === "documents") return { page: "documents", project, item: rest(more) };
     return { page: "project", project, item: rest([section ?? "", ...more]) };
   }
   if (root === "references") return { page: "references", item: rest(parts) };
@@ -187,6 +190,7 @@ export function parsePlace(hash: string): Place | null {
   if (root === "labs" && parts[0] === "elements") return { page: "elements", item: rest(parts.slice(1)) };
   if (root === "labs" && parts[0] === "library") return { page: "library", item: rest(parts.slice(1)) };
   if (root === "labs" && parts[0] === "frames") return { page: "frames", item: rest(parts.slice(1)) };
+  if (root === "labs" && parts[0] === "docs") return { page: "docs", item: rest(parts.slice(1)) };
   return null;
 }
 
@@ -234,14 +238,14 @@ export function resolve(hash: string, groupOf?: (setting: string) => string | un
  * reached through the Sidebar, and anything else opens in the tab holding it, or a new one.
  */
 /** The labs: pages out of the nav (Materials, Tests, the Feed and Chat kits, the Element kit and the Library). */
-const LAB_PAGES: ReadonlySet<PageId> = new Set<PageId>(["materials", "tests", "feed", "chat", "elements", "library", "frames"]);
+const LAB_PAGES: ReadonlySet<PageId> = new Set<PageId>(["materials", "tests", "feed", "chat", "elements", "library", "frames", "docs"]);
 export type TabKind = "home" | "system" | "project" | "references" | "projects" | "systems" | "labs";
 export const tabKind = (place: Place): TabKind =>
   place.page === "home" ? "home" : place.page === "references" ? "references" : place.page === "projects" ? "projects" : place.page === "systems" ? "systems" : LAB_PAGES.has(place.page) ? "labs" : PROJECT_PAGES.has(place.page) ? "project" : "system";
 export const tabName = (place: Place): string => {
   const kind = tabKind(place);
   return kind === "system" ? systemName(place.system) : kind === "project" ? projectName(place.project)
-    : kind === "labs" ? ({ tests: "Tests", feed: "Feed", chat: "Chat", elements: "Elements", library: "Library", frames: "Frames" } as Partial<Record<PageId, string>>)[place.page] ?? "Materials" : ({ home: "Home", references: "References", projects: "Projects", systems: "Systems" } as const)[kind];
+    : kind === "labs" ? ({ tests: "Tests", feed: "Feed", chat: "Chat", elements: "Elements", library: "Library", frames: "Frames", docs: "Docs" } as Partial<Record<PageId, string>>)[place.page] ?? "Materials" : ({ home: "Home", references: "References", projects: "Projects", systems: "Systems" } as const)[kind];
 };
 /** What a tab holds, as a key: two places in one system or project are in the same tab. */
 export const tabHolds = (place: Place): string => {
