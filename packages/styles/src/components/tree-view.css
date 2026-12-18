@@ -175,8 +175,14 @@
     flex: 1 1 auto; overflow: hidden; text-overflow: clip; white-space: nowrap; padding-inline-start: var(--_tree-label-inset);
     mask-image: linear-gradient(to left, transparent, #000 var(--_tree-fade));
   }
+  /* A field in the label's place (rename in place) is never faded or cut: it fills the label's room. */
+  .area-tree-view__label[data-field] { mask-image: none; overflow: visible; display: flex; min-inline-size: 0; }
+  .area-tree-view__label[data-field] > * { flex: 1 1 auto; min-inline-size: 0; }
+  /* An Editable text's own side padding sits outside the label's line, so the name does not move as editing starts. */
+  .area-tree-view__label[data-field] > .area-editable-text { margin-inline: calc(-1 * var(--_pad-x)) 0; }
   .area-tree-view__label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 var(--_tree-fade)); }
-  .area-tree-view__trailing { margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
+  /* A flex box, so a mark in it (a dot, a badge) sits on the row's centre and not on the text's middle line (1 off). */
+  .area-tree-view__trailing { display: inline-flex; align-items: center; margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
   /*
    * Row controls at the end (Figma's lock and visibility). Hidden until the row is hovered,
    * focused or selected; a control that records a non-default state (locked, hidden) sets

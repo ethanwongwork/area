@@ -109,10 +109,24 @@
       change field is the panel's foot on its own fill. Tree: a row's hidden menu button takes no room.
 
 ### Plan: what the UI still needs (owner, 2026-12-07: "as robust and responsive as figmas")
-Ordered by what the owner will feel first. Each is a task of its own; none is built.
+Ordered by what the owner will feel first. Each is a task of its own.
+
+**Built 2026-12-15 (branch `claude/layer-tree-editing-2026-12-15`, uncommitted): Layer tree 1, 2, 5 and the changed mark of 6.**
+- Rename in place: double-click or F2 on an element's row, or the menu's Rename (Tree view node `field` + Editable text;
+  Enter or leaving commits, Escape cancels, an empty name goes back to the catalog's). Enter still opens the row, as
+  before. Folders and variant rows have no rename (the store renames elements only).
+- Row menu: Open in new tab, Copy link, Rename (F2), Duplicate (⌘D), Move to, Remove (⌫). The word is Remove, as the
+  gallery's; the notice has Undo. Remove shows only for an element or a folder the owner made.
+- Delete or Backspace removes the focused row with the Undo notice; ⌘D duplicates ("… copy", at the folder's end; the
+  original's unsaved changes are not copied). Focus goes to the next row, the copy, or back to the restored row.
+- A changed element's row carries the changed mark at its end. In progress on rows is not built.
+- Tested in the real window over the DevTools protocol in a throwaway profile (the owner's library was not touched).
+  Not verified: a real pointer double-click and real key presses (events were dispatched), the field's look by eye
+  (the window was hidden, so no screenshot; geometry was measured), the changed mark in dark.
+- PR #257 (open) also edits `TreeView.tsx`; this change touches only the label line and the node's type there.
 
 **Layer tree**
-1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Not built: all three do nothing today.
+1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Built 2026-12-15, without Enter.
 2. Row menu: add Rename, Duplicate, Delete (with an undo notice) and Copy link beside Open in new tab and Move to.
 3. Select several: Shift-click a run, ⌘-click to add (⌘-click opens a new tab today, so that moves to the menu and middle click); then Move and Delete act on all of them.
 4. Drag a row to move or reorder, with a line where it will land and folders opening under a held pointer. No drag today.

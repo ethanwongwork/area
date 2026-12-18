@@ -8,14 +8,15 @@
  * one shared element, kind-icons.tsx); Tree view draws only open branches' rows and re-renders only rows whose state
  * changed. A hover renders nothing: the plate is CSS, and a cut name's full text is set on the row as it is pointed at.
  */
-import { Fragment, memo, useEffect, useMemo, useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { Button, ContextMenu, MenuItem, MenuSeparator, MenuSub, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
-import { MoreHorizontalIcon, MoveIcon, OpenIcon } from "@area/icons";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { Button, ContextMenu, EditableText, MenuItem, MenuSeparator, MenuSub, TreeView, useToaster, type ToasterApi, type TreeViewNode } from "@area/react";
+import { DuplicateIcon, LinkIcon, MoreHorizontalIcon, MoveIcon, OpenIcon, PencilIcon, TrashIcon } from "@area/icons";
+import { ChangedMark } from "./changed-mark.tsx";
 import { KIND } from "../element-kinds.ts";
 import { ROOT, element, folder, isElement, locationOf, nameOf, parentOf, pathOf, topFolders } from "./catalog.ts";
 import { iconOfId } from "./kind-icons.tsx";
 import { wantsNewTab } from "./route.ts";
-import { go, moveTo, selectLocation, setElementView, setExpanded, useCatalogVersion, useLibrary, type LibraryState } from "./store.ts";
+import { addToFolder, getLibrary, go, moveTo, remove, renameElement, restore, selectLocation, setElementView, setExpanded, shallow, useCatalogVersion, useLibrary, type LibraryState } from "./store.ts";
 
 /** The tree's current row: the variant on the stage when one is shown, else the open folder or element. */
 const selectCurrentRow = (s: LibraryState) => {
@@ -131,12 +132,60 @@ function moveElement(id: string, to: string, row: HTMLElement, toaster: ToasterA
   });
 }
 
-/** The context menu of the row it opened on: Open in new tab, and for an element, Move to. */
-function rowMenu(row: HTMLElement, toaster: ToasterApi, onOpen: (id: string, newTab?: boolean) => void = open): ReactNode {
+/** A row that can be taken out: an element, or a folder the owner made. A variant row and Area's own folders cannot. */
+const removable = (id: string) => isElement(id) || id in getLibrary().made;
+/** The row with this id, in the tree `within` is part of. */
+const rowOf = (within: Element | null | undefined, id: string) => within?.closest('[role="tree"]')?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`);
+/** Focus goes to a row once the tree has drawn it (a timer, not a frame: a window that is not in view draws no frames). */
+function focusRow(tree: HTMLElement | null | undefined, id?: string) {
+  setTimeout(() => (id && tree?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`) || tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]'))?.focus());
+}
+
+/** Takes a row out with a notice that has Undo (no question first, as the gallery's Remove); focus goes to the row after it. */
+function deleteRow(id: string, row: HTMLElement, toaster: ToasterApi) {
+  if (!removable(id)) return;
+  const tree = row.closest<HTMLElement>('[role="tree"]');
+  const rows = Array.from(tree?.querySelectorAll<HTMLElement>(':scope > [role="treeitem"]') ?? []);
+  const at = rows.indexOf(row), level = row.getAttribute("aria-level");
+  // The next row that is not inside the one leaving, else the one before it.
+  const after = rows.slice(at + 1).find(entry => Number(entry.getAttribute("aria-level")) <= Number(level)) ?? rows[at - 1];
+  const name = nameOf(id);
+  remove(id);
+  focusRow(tree, after?.dataset.treeId);
+  const shown = toaster.show({
+    message: `${name} removed.`, duration: 8000,
+    actions: <Button size="sm" variant="outline" tone="neutral" onClick={() => { toaster.dismiss(shown); restore(id); focusRow(tree, id); }}>Undo</Button>,
+  });
+}
+
+/** A copy of an element in its folder, named "… copy" (then "… copy 2"); focus goes to the copy. Its unsaved changes stay with the original. */
+function duplicateRow(id: string, row: HTMLElement) {
+  const source = element(id), home = parentOf(id);
+  if (!source || !home) return;
+  const taken = new Set((folder(home)?.elements ?? []).map(nameOf));
+  let name = `${nameOf(id)} copy`;
+  for (let n = 2; taken.has(name); n++) name = `${nameOf(id)} copy ${n}`;
+  const made = addToFolder({ ...source, name }, home);
+  if (made) focusRow(row.closest<HTMLElement>('[role="tree"]'), made);
+}
+
+function copyLink(id: string, toaster: ToasterApi) {
+  const link = `${location.origin}${location.pathname}#labs/library/${encodeURIComponent(variantOwner.get(id) ?? id)}`;
+  navigator.clipboard?.writeText(link).then(() => toaster.show({ message: "Link copied.", duration: 3000 }), () => toaster.show({ message: "Couldn't copy the link.", duration: 5000 }));
+}
+
+/** The context menu of the row it opened on: Open in new tab and Copy link; for an element also Rename, Duplicate and Move to; Delete for what can be taken out. */
+function rowMenu(row: HTMLElement, toaster: ToasterApi, onOpen: (id: string, newTab?: boolean) => void = open, rename?: (id: string) => void): ReactNode {
   const id = row.dataset.treeId!;
   const movable = isElement(id);
   return <>
     <MenuItem icon={<OpenIcon />} onClick={() => onOpen(id, true)}>Open in new tab</MenuItem>
+    <MenuItem icon={<LinkIcon />} onClick={() => copyLink(id, toaster)}>Copy link</MenuItem>
+    {movable ? <>
+      <MenuSeparator />
+      <MenuItem icon={<PencilIcon />} shortcut="F2" onClick={() => rename?.(id)}>Rename</MenuItem>
+      <MenuItem icon={<DuplicateIcon />} shortcut="⌘D" onClick={() => duplicateRow(id, row)}>Duplicate</MenuItem>
+    </> : null}
     {movable ? (
       <MenuSub icon={<MoveIcon />} label="Move to">
         {folderGroups().map((group, index) => (
@@ -149,8 +198,25 @@ function rowMenu(row: HTMLElement, toaster: ToasterApi, onOpen: (id: string, new
         ))}
       </MenuSub>
     ) : null}
+    {removable(id) ? <>
+      <MenuSeparator />
+      <MenuItem icon={<TrashIcon />} shortcut="⌫" onClick={() => deleteRow(id, row, toaster)}>Remove</MenuItem>
+    </> : null}
   </>;
 }
+
+/** The nodes with some rows changed: only the folders above a changed row are copied, so every other row keeps its node (and does not draw again). */
+function patched(nodes: TreeViewNode[], patches: ReadonlyMap<string, Partial<TreeViewNode>>, paths: ReadonlySet<string>): TreeViewNode[] {
+  let next: TreeViewNode[] | null = null;
+  nodes.forEach((node, index) => {
+    const patch = patches.get(node.id);
+    const children = node.children && paths.has(node.id) ? patched(node.children, patches, paths) : node.children;
+    if (!patch && children === node.children) return;
+    (next ??= [...nodes])[index] = { ...node, ...patch, children };
+  });
+  return next ?? nodes;
+}
+const selectChanged = (s: LibraryState) => Object.keys(s.changes);
 
 /**
  * The Library's tree alone, without a scroller: the Library's own Sidebar holds it in one, and the app's Home lists it under
@@ -179,7 +245,27 @@ export const LibraryTree = memo(function LibraryTree({ onOpen = open, label = "L
   const currentRow = useLibrary(selectCurrentRow);
   const expanded = useLibrary(selectExpanded);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const all = useMemo(() => topFolders().map(treeOf), [version]);
+  const base = useMemo(() => topFolders().map(treeOf), [version]);
+  // The row being renamed in place (double-click, F2 or the menu's Rename): an element's name, as the gallery's Rename.
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const changed = useLibrary(selectChanged, shallow);
+  // Changed rows carry the changed mark, and the renamed row its field: patches over the built nodes.
+  const all = useMemo(() => {
+    const patches = new Map<string, Partial<TreeViewNode>>();
+    for (const id of changed) if (isElement(id)) patches.set(id, { trailing: <ChangedMark id={id} /> });
+    if (renaming && isElement(renaming)) {
+      const id = renaming;
+      const done = () => { setRenaming(null); focusRow(area.current?.querySelector<HTMLElement>('[role="tree"]'), id); };
+      patches.set(id, { ...patches.get(id), actions: undefined, field: (
+        <EditableText label="Name" fill hint={false} defaultEditing value={nameOf(id)} onValueChange={name => renameElement(id, name)}
+          onEditingChange={editing => { if (!editing) done(); }} inputProps={{ autoFocus: true, onFocus: event => event.currentTarget.select() }} />
+      ) });
+    }
+    if (!patches.size) return base;
+    const paths = new Set<string>();
+    for (const id of patches.keys()) for (const above of pathOf(id)) paths.add(above);
+    return patched(base, patches, paths);
+  }, [base, changed, renaming]);
   const needle = query.trim().toLowerCase();
   const found = useMemo(() => { if (!needle) return null; const open: string[] = []; return { items: filtered(all, needle, open), open }; }, [all, needle]);
   const items = found?.items ?? all;
@@ -211,11 +297,25 @@ export const LibraryTree = memo(function LibraryTree({ onOpen = open, label = "L
     event.stopPropagation();
     onOpen(row.dataset.treeId!, true);
   };
+  const onDoubleClick = (event: MouseEvent<HTMLElement>) => {
+    const row = (event.target as Element).closest<HTMLElement>("[data-tree-id]");
+    if (!row || (event.target as Element).closest(".area-tree-view__chevron, .area-tree-view__actions") || !isElement(row.dataset.treeId!)) return;
+    setRenaming(row.dataset.treeId!);
+  };
+  // The tree's own keys stay (arrows, type-ahead, Enter opens); these act on the focused row.
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const row = (event.target as Element).closest<HTMLElement>('[role="treeitem"]');
+    const id = row?.dataset.treeId;
+    if (!row || !id || event.target !== row || event.altKey) return;
+    if (event.key === "F2" && isElement(id)) { event.preventDefault(); setRenaming(id); }
+    else if ((event.key === "Delete" || event.key === "Backspace") && !event.metaKey && !event.ctrlKey && removable(id)) { event.preventDefault(); deleteRow(id, row, toaster); }
+    else if (event.key.toLowerCase() === "d" && (event.metaKey || event.ctrlKey) && !event.shiftKey && isElement(id)) { event.preventDefault(); duplicateRow(id, row); }
+  };
   return (
-    <ContextMenu menuLabel="Row actions" itemSelector='[role="treeitem"]' menu={item => rowMenu(item as HTMLElement, toaster, onOpen)}>
-      <div ref={area} onClickCapture={onNewTabClick} onAuxClick={onNewTabClick} onPointerOver={onTreePointerOver}>
+    <ContextMenu menuLabel="Row actions" itemSelector='[role="treeitem"]' menu={item => rowMenu(item as HTMLElement, toaster, onOpen, setRenaming)}>
+      <div ref={area} onClickCapture={onNewTabClick} onAuxClick={onNewTabClick} onPointerOver={onTreePointerOver} onDoubleClick={onDoubleClick}>
         <TreeView aria-label={label} className="studio-sidebar__tree" stickyBranches items={items} currentId={current || undefined} selectedIds={selected}
-          expandedIds={found?.open ?? expanded} onExpandedChange={found ? undefined : setExpanded} onActivate={id => onOpen(id)} />
+          expandedIds={found?.open ?? expanded} onExpandedChange={found ? undefined : setExpanded} onActivate={id => onOpen(id)} onKeyDown={onKeyDown} />
       </div>
     </ContextMenu>
   );
