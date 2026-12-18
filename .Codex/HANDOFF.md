@@ -1,5 +1,24 @@
 # Handoff
 
+## Current state (2026-12-17)
+- **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
+  commits that main lacks. Anything below that says "uncommitted", "not pushed" or "nothing committed" for work dated
+  before 2026-12-17 is history, except the two items here.
+- **Library tree editing** (rename in place, the row menu, Delete and ⌘D, the changed mark; built 2026-12-15 in the
+  `component-polish-feel-7ac52a` worktree and left uncommitted) is now on branch
+  `claude/area-project-status-review-dee749`, rebased onto main with main's row naming kept. Build, typecheck, lint,
+  `tree-view.test.mjs`, `cohesion.test.mjs` and `check:docs` pass. Not verified: a real pointer double-click, real key
+  presses, the field's look in dark. The rename field was seen drawn in a capture.
+- **Still outside main:** Area Serif 0.86 in the `visual-experiments-gallery-bf6375` worktree (its session is live;
+  nine changed files and `hooks.py`, uncommitted). Untracked and left as they are: the icon sessions' research output
+  (`docs/research/icon-system-2026-12-03/rollout/` and others, about 155 MB), `PLAN.md` in the motion worktree, one
+  stash from 2026-11 (`area-eval-phase0`), which PR #233 superseded.
+- **Main's CI is red** on one behaviour test: "a touch long press opens the context menu" (Q3) opened nothing on the
+  runner (2026-12-18 run). Every other job passes.
+- **Status review, 2026-12-17:** every place in the app captured in light and dark, with what needs visual work, at
+  the review page (link in the session's report). Seen there: a launch hash for a project or a Library element lands
+  on Home's gallery (in a capture; not checked in a normal window).
+
 ## Current state (2026-12-15)
 - **Document blocks (2026-12-15, branch `claude/design-docs-block-toolkit-c43cad`, uncommitted, not owner-reviewed).**
   A design document is a Markdown file (`<name>.area.md`) with fenced `area:<block>` blocks; nineteen block kinds, all
