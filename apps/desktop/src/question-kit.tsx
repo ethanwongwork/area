@@ -22,7 +22,7 @@
  * workspace app and judging what the agent made.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Approval, AssetCard, Badge, Button, Chip, ChipGroup, ColorSwatchPicker, NumberField, Pagination, Select, Slider, Tooltip, ZoomControl, type ApprovalOption } from "@area/react";
+import { Approval, Badge, DesignCard, Button, Chip, ChipGroup, ColorSwatchPicker, NumberField, Pagination, Select, Slider, Tooltip, ZoomControl, type ApprovalOption } from "@area/react";
 import { CornerIcon, DismissIcon, EllipseIcon, RectangleIcon, HistoryIcon, LineStyleIcon, MaximizeIcon, MinimizeIcon, MoonIcon, ShadowIcon, SunIcon, TextSizeIcon } from "@area/icons";
 import { canvasAttributes, CANVAS_DEFAULTS, useStudio, type CanvasAxes } from "./studio.tsx";
 import { ScreenFigure, SHOWCASE, type Hold, type Region, type ScreenId } from "./setup-screen.tsx";
@@ -98,18 +98,18 @@ export function QuestionFrame({ name, shown, screen = "workspace", hold = SHOWCA
       onClick={() => { if (full) void document.exitFullscreen(); else void card.current?.requestFullscreen(); }} />)}
   </>;
   return (
-    // The feed's card in its interactive, larger form (owner, 2026-11-04: "keeps all controls on the inside of the frame
-    // … in buttons that appear on hover, also maybe move the label to the inside"): Asset card's overlay caption, the
-    // name on a plate at the bottom start and the controls on a plate at the top end, shown under the pointer or with
-    // focus (always on touch), the picture filling the card 8 in. The gallery's cards keep their names outside.
-    <AssetCard ref={card} className="qk-frame" {...CARD_SCOPE} container="basic" caption="overlay" fill="recessed" name={name} actions={bar} aspect="screen" frameProps={{ className: "qk-frame__view", "data-zoomed": scale ? "" : undefined }} headProps={CARD_CAPTION}
-      badge={was ? <Badge variant="plain">Before</Badge> : undefined}>
+    // The app's one container (owner, 2026-12-19: "move the rest onto the container"): Design card's boxed frame, the name
+    // along the top with Before as its mark, the controls at the end, the picture filling the 16:9 room. It was Asset
+    // card's overlay caption, the controls on plates over the picture (2026-11-04).
+    <DesignCard ref={card} className="qk-frame" {...CARD_SCOPE} look="frame" ground="surface" caption="head" room fill kind="part" name={name} detail={null}
+      actions={was ? <Badge variant="plain">Before</Badge> : undefined} controlsEnd={bar} captionProps={CARD_CAPTION}
+      designProps={{ "data-zoomed": scale ? "" : undefined }} style={{ "--area-design-card-ratio": "16 / 9" } as CSSProperties}>
       {visual ? (
         <div className="qk-frame__visual" {...scope} style={{ zoom } as CSSProperties}>{visual(changes => scopeOf(was ? {} : changes))}</div>
       ) : (
         <ScreenFigure className="qk-frame__screen" screen={screen} hold={hold} crossfade scope={scope} view={scale ? { scale, focus } : {}} onFit={setFitted} />
       )}
-    </AssetCard>
+    </DesignCard>
   );
 }
 

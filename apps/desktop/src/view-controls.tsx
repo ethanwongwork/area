@@ -5,7 +5,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Button, Menu, MenuItem, Segmented } from "@area/react";
-import { AspectRatioIcon, ChevronDownIcon, GridIcon, LayoutDashboardIcon, ListIcon } from "@area/icons";
+import { AspectRatioIcon, CardsIcon, ChevronDownIcon, GridIcon, LayoutDashboardIcon, ListIcon, TextAlignCenterIcon, WidthIcon } from "@area/icons";
 import { readStored, writeStored } from "./storage.ts";
 import { appScale } from "./app-scale.ts";
 
@@ -34,14 +34,35 @@ export function useViewOption<T extends string>(key: string, initial: T, allowed
 }
 
 /**
+ * The feed's two layouts (owner, 2026-12-17: "simplify the # of different layouts … there can be a single column feed view
+ * and a full width view"): Full width, the feed across the Canvas between its margins, and Column, the same sections in
+ * the reading column (768, centred, as Home). One choice for every page of the feed (Colors, Typography, the foundations,
+ * Tokens, Icons, the Feed kit), kept across them, so a page never has a layout of its own. `scope` goes on the Canvas
+ * (Workspace `canvasScope`), where styles/feed.css reads it; `control` at the end of the page's view controls.
+ */
+export type FeedLayout = "full" | "column";
+export const FEED_LAYOUTS: ReadonlyArray<{ value: FeedLayout; label: string }> = [{ value: "full", label: "Full width" }, { value: "column", label: "Column" }];
+export function useFeedLayout() {
+  const [layout, setLayout] = useViewOption<FeedLayout>("feed-layout", "full", ["full", "column"]);
+  const control = (
+    <Segmented size="sm" iconOnly aria-label="Layout" value={layout} onValueChange={next => setLayout(next as FeedLayout)}
+      items={[{ value: "full", label: "Full width", icon: <WidthIcon /> }, { value: "column", label: "Column", icon: <TextAlignCenterIcon /> }]} />
+  );
+  return { layout, scope: { "data-feed": layout } as Record<string, string>, control };
+}
+
+/**
  * The grid / list switch. With `waterfall` (Brand's assets, owner 2026-10-19) a segment after Grid lays the cards out as a
  * waterfall, each hugging its asset; with `fixed` (a gallery of images, 2026-11-01) one more crops them to one ratio.
  */
-export function ViewSwitch<M extends string = ViewMode>({ value, onChange, waterfall, fixed }: { value: M; onChange: (mode: M) => void; waterfall?: boolean; fixed?: boolean }) {
+export function ViewSwitch<M extends string = ViewMode>({ value, onChange, waterfall, fixed, cards }: { value: M; onChange: (mode: M) => void; waterfall?: boolean; fixed?: boolean;
+  /** A sheet of small plates (icons, glyphs) also offers each thing in the full container. */
+  cards?: boolean }) {
   return (
     <Segmented size="sm" iconOnly aria-label="View" value={value} onValueChange={next => onChange(next as M)}
       items={[
-        { value: "grid", label: "Grid", icon: <GridIcon /> },
+        { value: "grid", label: cards ? "Sheet" : "Grid", icon: <GridIcon /> },
+        ...(cards ? [{ value: "cards", label: "Cards", icon: <CardsIcon /> }] : []),
         ...(waterfall ? [{ value: "waterfall", label: "Waterfall", icon: <LayoutDashboardIcon /> }] : []),
         ...(fixed ? [{ value: "fixed", label: "Fixed ratio", icon: <AspectRatioIcon /> }] : []),
         { value: "list", label: "List", icon: <ListIcon /> },

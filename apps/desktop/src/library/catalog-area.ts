@@ -10,7 +10,6 @@
  */
 import { KIND_ORDER, kindOf } from "../pages/components.tsx";
 import { PATTERNS } from "../pages/examples.tsx";
-import { SECTIONS } from "../pages/illustrations.tsx";
 import { SCREENS } from "../setup-screen.tsx";
 import * as CHAT_KIT from "../chat-kit.tsx";
 import * as ACTIVITY_KIT from "../activity-kit.tsx";
@@ -34,7 +33,6 @@ function input(): AreaInput {
       { id: "chat-kit", name: "Chat kit", file: "apps/desktop/src/chat-kit.tsx", parts: partsOf(CHAT_KIT) },
       { id: "activity-kit", name: "Activity kit", file: "apps/desktop/src/activity-kit.tsx", parts: partsOf(ACTIVITY_KIT) },
     ],
-    illustrations: SECTIONS.map(section => ({ id: section.id, name: section.name, items: section.items.map(item => ({ id: item.id, name: item.name, frame: item.frame, from: item.from })) })),
     read: readerOf,
   };
 }

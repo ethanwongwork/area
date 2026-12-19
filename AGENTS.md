@@ -28,6 +28,8 @@ components and accurate specs matter more than speed.
     Appearance, `apps/desktop/src/app-look.ts`); the Inspector's settings reach only the specimens. Its
     layout was measured at type 13, Compact. Its UI follows `docs/PRODUCT_UI.md`.
   - `apps/docs` is archived: don't extend it or check work there.
+- **Priority (owner, 2026-12-19):** showing things and organizing them is the core; editing, creating and designing
+  them is secondary. Things are shown in one container (`docs/PRODUCT_UI.md`, "One container"), with few variations.
 - **Direction (owner, 2026-11-23):** Area becomes a layer beside other tools. It holds one system of
   every visual element, connects it to any tool, shows tool work as pictures, and has a chat that prepares
   briefs for agents. Read `docs/BRIEF.md` before changing the app's structure. The regions above stay

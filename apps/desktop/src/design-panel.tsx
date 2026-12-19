@@ -20,8 +20,9 @@
  * (PRODUCT_UI "Open component gaps": a sticky tab list). Only the row peeks under the stage; a click on any tab, the
  * open one too, scrolls the Canvas so the panel fills it (owner, 2026-11-06).
  */
+import { GalleryCard, GalleryGrid } from "./gallery-card.tsx";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
-import { AssetGrid, AssetGridItem, Avatar, Button, Code, CodeBlock, ColorSwatch, ConfirmDialog, Dialog, EmptyState, Input, Menu, MenuItem, TableLink, Tabs, Textarea } from "@area/react";
+import { Avatar, Button, Code, CodeBlock, ColorSwatch, ConfirmDialog, Dialog, EmptyState, Input, Menu, MenuItem, TableLink, Tabs, Textarea } from "@area/react";
 import { AddIcon, ChevronDownIcon } from "@area/icons";
 import SOURCES from "virtual:component-sources";
 import { useStudio } from "./studio.tsx";
@@ -204,10 +205,14 @@ function ReferencePicker({ onPick, onClose }: { onPick: (ref: string, name: stri
   const images = library?.items ?? [];
   return (
     <Dialog open onOpenChange={next => { if (!next) onClose(); }} title="Add image" description="Choose an image from your saved references: it goes at the end of the page.">
-      <AssetGrid aria-label="Saved references" {...CARD_SCOPE} style={{ "--area-asset-card-size": `${PICK_SIZE}px` } as CSSProperties}
-        onOpen={value => { const image = images.find(entry => `${entry.folder}/${entry.id}` === value); if (image) onPick(value, nameOf(image)); }}>
-        {images.slice(0, 60).map(entry => <AssetGridItem key={`${entry.folder}/${entry.id}`} value={`${entry.folder}/${entry.id}`} name={nameOf(entry)} media={url(entry.thumb)} container="framed" caption="above" aspect="square" />)}
-      </AssetGrid>
+      {/* The app's one card (src/gallery-card.tsx), as References draws its pictures; a click chooses. */}
+      <GalleryGrid label="Saved references">
+        {images.slice(0, 60).map(entry => (
+          <GalleryCard key={`${entry.folder}/${entry.id}`} name={nameOf(entry)} kind="fill" onOpen={() => onPick(`${entry.folder}/${entry.id}`, nameOf(entry))}>
+            <img className="studio-gallery-card__image" src={url(entry.thumb)} alt="" loading="lazy" decoding="async" />
+          </GalleryCard>
+        ))}
+      </GalleryGrid>
     </Dialog>
   );
 }

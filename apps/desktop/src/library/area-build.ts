@@ -51,8 +51,6 @@ export interface AreaInput {
   screens: ReadonlyArray<{ id: string; label: string }>;
   /** The kits' parts that draw on their own (no props): chat-kit.tsx, activity-kit.tsx. */
   kits: ReadonlyArray<{ id: string; name: string; file: string; parts: readonly string[] }>;
-  /** The Illustrations page's sections and their items (pages/illustrations.tsx `SECTIONS`). */
-  illustrations: ReadonlyArray<{ id: string; name: string; items: ReadonlyArray<{ id: string; name: string; frame: string; from: string }> }>;
   /** Reads a repository file's text when it is opened; undefined where the app cannot read that file. */
   read: (path: string) => (() => Promise<string>) | undefined;
 }
@@ -258,15 +256,8 @@ export function buildArea(input: AreaInput): Catalog {
     for (const part of kit.parts) add(into, `pattern-${slug(kit.id)}-${slug(part)}`, "pattern", sentence(part.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()), { kit: kit.id, part });
   }
 
-  /* Imagery: the Illustrations page's sections (its styles as illustration styles), and the imagery library. */
+  /* Imagery: the imagery library (its illustrations were removed with their page, 2026-12-17). */
   const imagery = top("area-imagery", "Imagery");
-  for (const section of input.illustrations) {
-    const into = sub(imagery, `area-imagery-${slug(section.id)}`, section.name);
-    for (const item of section.items) {
-      const kind = section.id === "styles" ? "illustration-style" : "illustration";
-      add(into, `${kind}-${slug(section.id)}-${slug(item.id)}`, kind, item.name, { section: section.id, item: item.id }, { keywords: [item.from, item.frame] });
-    }
-  }
   add(imagery, "photo-style-library", "photo-style", "Imagery library", { library: "brand" });
 
   /* Guidelines: the system's documents. */

@@ -599,6 +599,20 @@ Cursor's nav with Figma's tabs).
   the Inspector (`src/pages/feed-lab.tsx`, styles/feed.css). References takes Gallery (owner, 2026-11-01: "Yes, use
   Gallery"; its design viewer keeps its own ground); the margin is set on the whole Canvas, so the bar's path starts on
   the titles' line. Every other page keeps Canvas; Home and Settings read in the column.
+- **Two layouts, the same on every page of the feed** (owner, 2026-12-17: "simplify the # of different layouts …
+  there can be a single column feed view and a full width view"): Full width, the feed between the Canvas's margins, and
+  Column, the same sections in the reading column (768, centred). One switch at the end of the Canvas bar and one saved
+  choice for Colors, Typography, the foundations, Tokens, Icons and Labs › Feed (`useFeedLayout`, view-controls.tsx);
+  a page never has a layout of its own. References keeps its gallery margin.
+- **One container** (owner, 2026-12-18: "this is the only one that should be used"): every card on a feed page is
+  Design card's boxed frame (`Tile` in `src/tile.tsx`, the Library's frames): the name, one muted fact and the status
+  as a dot on its plate along the top, at most one dropdown, then Copy and More at the end; under it the room, the
+  light well, holds the visual. A color paints the room. No page draws another card. It has one small form, for sheets
+  of hundreds (icons, a typeface's glyphs): the room alone, a plate with no frame and no top row (`GlyphCell` in
+  `src/glyph-sheet.tsx`; owner, 2026-12-19: "icon sheets should have their own design variation for smaller icons").
+  Such a page also offers each thing in the full container (Icons' Cards view). Add no third form.
+- **A status badge is one word** (owner, 2026-12-17): Live, WIP, Review, Draft, Published, Changes, New, Blocked,
+  Failed, Archived, Deprecated (badge-catalogue.tsx). "In system", "In progress", "In review" and "Complete" are gone.
 - **Every page draws from one kit** (owner, 2026-11-01: "bring the rest of the system axes/categories up to speed … a
   big, expansive library of cohesive containers, visuals, text, titles, etc for all the pages in area"). A page's Canvas
   is made only of these blocks, each shown in Labs › Feed with the rule it follows; a page that needs something else adds
@@ -606,8 +620,10 @@ Cursor's nav with Figma's tabs).
   (`CanvasSection`), a page's lede (`.studio-lede`), prose and a note (`.studio-feed__prose`, `__note`). Frames: the
   **card**, square or 16:9, its name, badges and controls under it (`Tile`, Asset card); the **specimen card**, the same
   card on the unit grid for one token (a corner, an edge, a shadow, a control's height, an easing's curve), its drawing
-  in the middle, its value the badge (`SpecimenCard`, pages/foundation.tsx); the **colour card**, its name inside in its
-  ink; the **type card**, Aa on the frame inset; **collection cards** (2 × 2, strip); the **image gallery** (Grid,
+  in the middle, its value the badge (`SpecimenCard`, pages/foundation.tsx); the **colour card** and the **type card**
+  are that same square card on the same unit grid since 2026-12-17 (owner: "shadows, colors, type, etc … should all
+  follow the card style and grid style"): a colour's level under its card and its hex the badge (its name on the colour
+  is Colors' Label option), a face's Aa on the frame inset; **collection cards** (2 × 2, strip); the **image gallery** (Grid,
   Waterfall, Fixed ratio, List); the **table** (`FEED_TABLE`); the **scale table**, a ramp down the same table with its
   drawing at true size in the last column (`ScaleTable`: the space ramp and gaps as bars, durations as a crossing dot);
   the **code block** (`FEED_CODE`); **Settings rows**; the **Stage** and the **props table** (a family's Preview and

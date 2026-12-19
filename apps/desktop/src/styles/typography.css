@@ -88,13 +88,15 @@
     display: grid;
     grid-template-rows: minmax(0, 1fr);
     row-gap: var(--area-space-12);
-    aspect-ratio: 16 / 9;
+    /* Square, the feed's one specimen card (owner, 2026-12-17: "shadows, colors, type, etc … should all follow the card
+       style and grid style"); it was 16:9 on its own three-across grid. */
+    block-size: 100%;
     max-inline-size: 100%;
     min-inline-size: 0;
     box-sizing: border-box;
     /* Text the card inset from the card's outer edge, as a colour card's (owner, 2026-11-01: "a consistent card padding that
        applies to all the other cards too like color"): the frame already holds its view half that in (8), so the rest. */
-    padding: calc(var(--_card-inset) - var(--area-asset-card-inset));
+    padding: var(--area-space-12); /* the room's own inset: the frame holds the room 8 in (owner's container, 2026-12-18) */
     container-type: size;
     overflow: clip;
   }
@@ -108,6 +110,8 @@
      top or bottom of the card?"). A role's card sets its own size, the role's, and keeps its header above it. */
   .studio-type-card[data-sample="glyphs"] > .studio-type-card__sample { align-self: start; overflow: hidden; white-space: nowrap; line-height: 1; text-box: trim-both cap alphabetic; }
   .studio-type-card[data-sample="glyphs"] > .studio-type-card__sample:not([style*="font-size"]) { font-size: 50cqb; }
+  /* A face's "Aa" alone in the room stands in its middle, as a mark does in the one container (owner, 2026-12-18). */
+  .studio-type-card[data-sample="glyphs"]:not(:has(> .studio-type-card__head)) > .studio-type-card__sample { place-self: center; font-size: 40cqb; }
   /* A paragraph from under the header, cut where the card ends. */
   .studio-type-card[data-sample="paragraph"] > .studio-type-card__sample { align-self: start; overflow: clip; text-box: trim-start cap alphabetic; /* its first cap on the inset, as a colour card's level */ font-size: var(--area-title-sm-size); line-height: var(--area-title-sm-leading); text-wrap: pretty; }
 

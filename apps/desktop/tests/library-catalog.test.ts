@@ -33,7 +33,6 @@ const AREA = buildArea({
   patterns: [{ id: "analytics", label: "Analytics dashboard", description: "", families: [] }, { id: "mobile", label: "Mobile Today", description: "", families: [], bare: true }],
   screens: [{ id: "workspace", label: "Workspace" }],
   kits: [{ id: "chat-kit", name: "Chat kit", file: "apps/desktop/src/chat-kit.tsx", parts: ["Conversation"] }],
-  illustrations: [{ id: "styles", name: "Styles", items: [{ id: "real", name: "Real UI", frame: "styles", from: "" }] }],
   read: () => undefined,
 });
 const folders = new Map(AREA.folders.map(folder => [folder.id, folder]));

@@ -13,7 +13,7 @@ import { Code, ColorSwatch, Count, PanelSection, Table, TableCell, TableHeaderCe
 import { CopyIcon } from "@area/icons";
 import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
 import { CanvasSection, FEED_TABLE } from "../tile.tsx";
-import { ViewControls } from "../view-controls.tsx";
+import { useFeedLayout, ViewControls } from "../view-controls.tsx";
 import { CanvasSettings } from "../canvas-settings.tsx";
 import { Facts } from "../facts.tsx";
 import { CopyButton } from "../copy.tsx";
@@ -122,6 +122,7 @@ export function TokensPage() {
   const { item, select, query } = useStudio();
   const group = TOKEN_GROUPS.find(entry => entry.id === item)?.id as TokenGroup | undefined;
   const [chosen, setChosen] = useState<string | null>(null);
+  const feed = useFeedLayout();
   const scope = useRef<HTMLDivElement>(null);
   const listed = useMemo(() => TOKEN_LIST.filter(token => (!group || token.group === group)
     && (!query.trim() || matches(query, `${token.name} ${token.usedFor} ${token.setting ?? ""}`))), [group, query]);
@@ -145,8 +146,10 @@ export function TokensPage() {
       canvasActions={
         <ViewControls>
           <CopyButton label="Copy as design tokens" icon={<CopyIcon />} value={() => toDesignTokens(listed, values)} />
+          {feed.control}
         </ViewControls>
       }
+      canvasScope={feed.scope}
       canvas={
         <div ref={scope} className="studio-sections studio-tokens">
           {TIERS.map(tier => {

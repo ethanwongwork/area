@@ -163,6 +163,10 @@
   }
   .gallery-tile { scroll-margin-block: var(--_canvas-margin); }
   .gallery-asset { min-inline-size: 0; }
+  /* The one container (src/tile.tsx FrameTile; owner, 2026-12-18): Design card's boxed frame. What fills its room is the
+     app's tile view, so each page's stage rules still place it; a painted one takes the room's corner for its ring. */
+  .studio-frame-tile { min-inline-size: 0; scroll-margin-block: var(--_canvas-margin); }
+  .studio-frame-tile .area-design-card__design > .gallery-tile { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; block-size: 100%; border-radius: var(--_dc-inner); }
   /* Painted: the frame is the colour (Color). Its edge is Color swatch's own ring (color.css: `token-swatch-ring`, black
      10% / white 10%, at stroke-width, drawn inside; owner, 2026-10-12 and 2026-10-23: "match the inner stroke with the
      one used for swatch"), so a colour card is outlined as Area's swatches are, the lightest and darkest steps included,
