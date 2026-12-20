@@ -41,7 +41,12 @@ async function tap(page, selector) {
 // window.__touch records what the page saw, for the message of a failed long press.
 const likeIOS = page => page.eval(() => {
   window.__touch = [];
-  for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "contextmenu"]) addEventListener(type, event => { window.__touch.push(event.pointerType ? `${type}:${event.pointerType}` : type); }, true);
+  const note = event => {
+    const pointer = event.pointerType ? `:${event.pointerType}#${event.pointerId}${event.isPrimary ? "" : ":secondary"}` : "";
+    const state = event.newState ? `:${event.newState}` : "";
+    window.__touch.push(`${event.type}${pointer}${state}@${window.__clock.now()}`);
+  };
+  for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "touchcancel", "contextmenu", "mousedown", "click", "beforetoggle", "toggle"]) addEventListener(type, note, true);
   addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
 });
 async function openFile(page, key) {
@@ -356,7 +361,7 @@ behaviour("menu", ({ it, gap }) => {
         await page.waitFor(s => document.querySelector(s).closest(".area-context-menu").querySelector(".area-context-menu__menu")?.matches(":popover-open"), { args: ["#context-area"] }).catch(() => {});
         await page.settle();
         const m = await contextMenu("#context-area")(page);
-        assert.ok(m.open, `the long press opened nothing; the page saw ${JSON.stringify(await page.eval(() => window.__touch))}`);
+        assert.ok(m.open, `the long press opened nothing; the page saw ${JSON.stringify(await page.eval(() => ({ events: window.__touch, timers: window.__clock.pending() })))}`);
         assert.deepEqual(m.rows, ["Cut", "Copy", "Paste"]);
         assert.ok(Math.abs(m.left - x) <= 1 && Math.abs(m.top - y) <= 1, `opens at the press: ${JSON.stringify(m)} vs ${x},${y}`);
         assert.deepEqual(await page.eval(() => window.__log), []);

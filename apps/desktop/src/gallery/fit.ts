@@ -289,13 +289,14 @@ export function fitTiles(canvas: HTMLElement): () => void {
     natural: 0,
     group: MAX,
     widen: 1,
-    hugs: Boolean(tile.parentElement?.classList.contains("area-asset-card--hug")),
+    hugs: Boolean(tile.closest("[data-hug]")),
   }));
   if (!tiles.length) return () => {};
   // A fixed card after a waterfall keeps none of its sizes, and a grid none of an exact zoom's card minimum.
   for (const entry of tiles) {
     entry.tile.closest<HTMLElement>(".studio-grid--cards")?.style.removeProperty("--_card-min");
     entry.view.style.blockSize = "";
+    if (!entry.hugs) entry.tile.closest<HTMLElement>(".area-design-card")?.style.removeProperty("--area-design-card-room-size");
     entry.tile.closest<HTMLElement>(".studio-grid > *")?.style.removeProperty("grid-row-end");
     entry.tile.closest(".studio-grid")?.removeAttribute("data-placed");
   }
@@ -450,7 +451,8 @@ export function fitTiles(canvas: HTMLElement): () => void {
       const room = rooms[index]!;
       const width = room.outer;
       const tall = extents[index]!.h * scales[index]! + room.padBlock + HUG_ROOM * 2;
-      entry.view.style.blockSize = `${Math.round(Math.min(exact === undefined ? width * HUG_MAX : Infinity, Math.max(width * HUG_MIN, tall)))}px`;
+      // The frame's room is that tall (Design card's room size), and the view fills the room.
+      entry.tile.closest<HTMLElement>("[data-hug]")?.style.setProperty("--area-design-card-room-size", `${Math.round(Math.min(exact === undefined ? width * HUG_MAX : Infinity, Math.max(width * HUG_MIN, tall)))}px`);
     });
     placeWaterfall(hugging);
   };

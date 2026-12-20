@@ -276,6 +276,8 @@ function FrameTile({ label, value, status, detail, design: given, focus, span, s
   const placed = Boolean(design) && design !== "color";
   const screen = design === "screen";
   const wide = (aspect === "landscape" || shape === "wide" || (screen && shape !== "square"));
+  // Hug (Components' Waterfall): the room takes its specimen's height, which src/gallery/fit.ts writes as the room's size.
+  const hug = aspect === "hug" && !placed;
   // The fact after the name: muted words. A status is the dot after it, named by the value.
   const fact = status ? detail : detail ?? (value != null && value !== "" ? value : undefined);
   const mark = status && value != null && value !== "" ? <StatusBadge status={status} dot>{value}</StatusBadge> : undefined;
@@ -294,8 +296,8 @@ function FrameTile({ label, value, status, detail, design: given, focus, span, s
     ...(paint ? { "--area-design-card-room-paint": paint.background } : {}),
   } as CSSProperties;
   const shared = {
-    ...CARD_SCOPE, id, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, "data-stage": stage,
-    look: "frame" as const, ground: "surface" as const, caption: "head" as const, room: wide,
+    ...CARD_SCOPE, id, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, "data-stage": stage, "data-hug": hug ? "" : undefined,
+    look: "frame" as const, ground: "surface" as const, caption: "head" as const, room: wide || hug,
     name: label, detail: fact ?? null, actions: mark, controlsEnd: actions,
     kind: placed ? design as DesignLayout : "part" as const, fill: !placed, focus,
     designWidth: placed && screen ? SCREEN.w : undefined, designHeight: placed && screen ? SCREEN.h : undefined,
@@ -306,27 +308,27 @@ function FrameTile({ label, value, status, detail, design: given, focus, span, s
   const body = placed ? children : filled;
   if (option !== undefined) {
     return (
-      <ListBoxItem value={option} className="area-asset-grid__item gallery-asset" textValue={typeof label === "string" ? label : undefined} aria-label={ariaLabel}
+      <ListBoxItem id={id} value={option} className="area-asset-grid__item gallery-asset" textValue={typeof label === "string" ? label : undefined} aria-label={ariaLabel}
         onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}>
-        <DesignCard {...shared} className="studio-frame-tile" interactive>{body}</DesignCard>
+        <DesignCard {...shared} id={undefined} className="studio-frame-tile" interactive>{body}</DesignCard>
       </ListBoxItem>
     );
   }
   if (inert && onSelect) {
     return (
-      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile" interactive role="button" tabIndex={0} aria-pressed={selected} selected={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
+      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive role="button" tabIndex={0} aria-pressed={selected} selected={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}>{body}</DesignCard>
     );
   }
   if (onOpen && openOnClick && inert) {
     return (
-      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile" interactive role="button" tabIndex={0} selected={selected}
+      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive role="button" tabIndex={0} selected={selected}
         onClick={event => { if (!onControl(event)) onOpen(how(event)); }}
         onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(how(event)); } }}>{body}</DesignCard>
     );
   }
   return (
-    <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile" interactive={Boolean(onSelect || onOpen)} selected={selected} onPointerDown={onSelect} onFocusCapture={onSelect}
+    <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive={Boolean(onSelect || onOpen)} selected={selected} onPointerDown={onSelect} onFocusCapture={onSelect}
       onClick={onOpen && openOnClick ? event => { if (!onControl(event)) onOpen(how(event)); } : undefined}
       onDoubleClick={onOpen && !openOnClick ? event => { if (!(event.target as Element).closest("input, textarea, select, [contenteditable]")) onOpen(how(event)); } : undefined}>
       {body}
