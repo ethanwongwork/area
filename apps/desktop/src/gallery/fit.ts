@@ -296,7 +296,7 @@ export function fitTiles(canvas: HTMLElement): () => void {
   for (const entry of tiles) {
     entry.tile.closest<HTMLElement>(".studio-grid--cards")?.style.removeProperty("--_card-min");
     entry.view.style.blockSize = "";
-    if (!entry.hugs) entry.tile.closest<HTMLElement>(".area-design-card")?.style.removeProperty("--area-design-card-room-size");
+    if (!entry.hugs) entry.tile.closest<HTMLElement>(".area-design-card__room")?.style.removeProperty("block-size");
     entry.tile.closest<HTMLElement>(".studio-grid > *")?.style.removeProperty("grid-row-end");
     entry.tile.closest(".studio-grid")?.removeAttribute("data-placed");
   }
@@ -404,7 +404,10 @@ export function fitTiles(canvas: HTMLElement): () => void {
       if (!grid || entry.fluid) continue;
       const style = getComputedStyle(entry.view);
       // The card's width that holds the specimen whole: the specimen at the zoom, the view's padding and the frame's edges.
-      const frame = entry.tile.getBoundingClientRect().width - entry.view.clientWidth;
+      // Measured from the grid's own item (the card): the frame's mat and edge sit between it and the tile, and a
+      // minimum that left them out kept every specimen a little shrunk, so each was fitted again and again.
+      const item = entry.tile.closest<HTMLElement>(".studio-grid--cards > *") ?? entry.tile;
+      const frame = item.getBoundingClientRect().width - entry.view.clientWidth;
       const need = entry.natural * exact + parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd) + frame;
       grids.set(grid, Math.max(grids.get(grid) ?? 0, need));
     }
@@ -451,8 +454,11 @@ export function fitTiles(canvas: HTMLElement): () => void {
       const room = rooms[index]!;
       const width = room.outer;
       const tall = extents[index]!.h * scales[index]! + room.padBlock + HUG_ROOM * 2;
-      // The frame's room is that tall (Design card's room size), and the view fills the room.
-      entry.tile.closest<HTMLElement>("[data-hug]")?.style.setProperty("--area-design-card-room-size", `${Math.round(Math.min(exact === undefined ? width * HUG_MAX : Infinity, Math.max(width * HUG_MIN, tall)))}px`);
+      // The frame's room is that tall, and the view fills the room. Written as the room's own size, never as Design card's
+      // room-size variable on the card: a custom property set there made every element under the card work out its
+      // inherited tokens again, 150 ms a pass, and the Overview stopped answering (CI run 50591972225).
+      const space = entry.tile.closest<HTMLElement>(".area-design-card__room");
+      if (space) space.style.blockSize = `${Math.round(Math.min(exact === undefined ? width * HUG_MAX : Infinity, Math.max(width * HUG_MIN, tall)))}px`;
     });
     placeWaterfall(hugging);
   };
