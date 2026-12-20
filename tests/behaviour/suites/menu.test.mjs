@@ -21,6 +21,14 @@ async function withTouch(page, fn) {
   try { await fn(); } finally { await page.send("Emulation.setTouchEmulationEnabled", { enabled: false }); }
 }
 const touch = (page, type, points = []) => page.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
+// A press the page has seen: Input.dispatchTouchEvent can return before the page has handled the touch (nothing in
+// the page blocks on it), so a clock tick sent straight after it could run before the long press's timer was set, and
+// the hold then never counted (CI runs 50196012905, 50580435777). Wait for the pointerdown before moving the clock.
+async function touchDown(page, x, y) {
+  await page.eval(() => { window.__down = false; addEventListener("pointerdown", () => { window.__down = true; }, { once: true, capture: true }); });
+  await touch(page, "touchStart", [[x, y]]);
+  await page.waitFor(() => window.__down === true);
+}
 async function tap(page, selector) {
   const r = await page.rect(selector);
   await touch(page, "touchStart", [[r.cx, r.cy]]); await touch(page, "touchEnd"); await page.frames();
@@ -332,7 +340,7 @@ behaviour("menu", ({ it, gap }) => {
       const area = await page.rect("#context-area");
       const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
       await page.step("hold 500 ms and lift", async () => {
-        await touch(page, "touchStart", [[x, y]]);
+        await touchDown(page, x, y);
         await page.clock.tick(500);
         await touch(page, "touchEnd"); await page.frames();
         // The menu opens a task after the release (after the release's own light dismiss): on a loaded machine that
@@ -354,14 +362,14 @@ behaviour("menu", ({ it, gap }) => {
       const area = await page.rect("#context-area");
       const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
       await page.step("press, move 20 px, hold, lift", async () => {
-        await touch(page, "touchStart", [[x, y]]);
+        await touchDown(page, x, y);
         await touch(page, "touchMove", [[x, y + 10]]); await touch(page, "touchMove", [[x, y + 20]]);
         await page.clock.tick(500);
         await touch(page, "touchEnd"); await page.frames(); await page.settle();
         assert.equal((await contextMenu("#context-area")(page)).open, false);
       });
       await page.step("a tap", async () => {
-        await touch(page, "touchStart", [[x, y]]); await page.clock.tick(100);
+        await touchDown(page, x, y); await page.clock.tick(100);
         await touch(page, "touchEnd"); await page.frames(); await page.settle();
         assert.equal((await contextMenu("#context-area")(page)).open, false);
       });
