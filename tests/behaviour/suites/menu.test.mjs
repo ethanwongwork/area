@@ -35,7 +35,15 @@ async function tap(page, selector) {
   return r;
 }
 // iOS fires no contextmenu on a long press: the page swallows Chromium's, so only the component's own long press is left.
-const likeIOS = page => page.eval(() => addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) event.stopImmediatePropagation(); }, true));
+// It also shows no menu of its own, so the default is prevented too: left alone, Chromium's long press opens its own
+// menu once the hold passes its real-time threshold, which can cancel the touch (a pointercancel) before the finger
+// lifts (suspected on Linux since Edge 159: CI runs 50196012905, 50580435777, 50582588647; Edge 158 passed).
+// window.__touch records what the page saw, for the message of a failed long press.
+const likeIOS = page => page.eval(() => {
+  window.__touch = [];
+  for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "contextmenu"]) addEventListener(type, event => { window.__touch.push(event.pointerType ? `${type}:${event.pointerType}` : type); }, true);
+  addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+});
 async function openFile(page, key) {
   await page.press("Tab"); await page.press("Tab"); // Before, then File
   assert.equal((await page.active()).id, "trigger");
@@ -348,7 +356,7 @@ behaviour("menu", ({ it, gap }) => {
         await page.waitFor(s => document.querySelector(s).closest(".area-context-menu").querySelector(".area-context-menu__menu")?.matches(":popover-open"), { args: ["#context-area"] }).catch(() => {});
         await page.settle();
         const m = await contextMenu("#context-area")(page);
-        assert.ok(m.open, "the long press opened nothing");
+        assert.ok(m.open, `the long press opened nothing; the page saw ${JSON.stringify(await page.eval(() => window.__touch))}`);
         assert.deepEqual(m.rows, ["Cut", "Copy", "Paste"]);
         assert.ok(Math.abs(m.left - x) <= 1 && Math.abs(m.top - y) <= 1, `opens at the press: ${JSON.stringify(m)} vs ${x},${y}`);
         assert.deepEqual(await page.eval(() => window.__log), []);
