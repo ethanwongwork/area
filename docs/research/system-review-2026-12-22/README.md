@@ -1,0 +1,1477 @@
+# System review, 2026-12-22
+
+The single record of the review of Area's foundations, icons, components, states and motion. It is edited in place as
+work proceeds: change a finding's Status, a decision's answer or a coverage cell here, not in a new file.
+
+## 1. Status
+
+- **Date:** 2026-12-22. **Branch:** `claude/area-design-system-refinement-593ea9`, from main `448cf960`.
+- **Phase:** 1 of 4, audit, done. Sixteen read-only audits, an independent check of ten findings, a sweep of every gallery tile
+  and a sweep of the settings are merged here. No source file was changed.
+- **Next:** the owner answers section 7. Then Phase 2, in section 6's order.
+- **Status words:** "verified" means the independent check reproduced it with new code; "seen again" means a sweep met it too.
+- **Provisional:** PR #260 (card containers, badge work) was open and unmerged during the audit. Findings on Badge, Card,
+  Design card, Asset card, File tile, File image, File page and Folder need a recheck once it merges.
+
+| Phase | Work | Status |
+|---|---|---|
+| 1 | Audit, no edits | done |
+| 2 | Foundations: section 6 | not started |
+| 3 | Components and icons, in batches: section 8 | not started |
+| 4 | System pass: full checks, every family in light and dark | not started |
+
+Evidence is local and untracked, in `.cache/system-review/`: `findings/` (the auditors' full text), `renders/`, `baseline/`,
+`decisions/` (the owner's page, its pictures and `overrides.json`).
+
+## 2. Baseline
+
+Clean main, before any edit. Node v26.7.0, macOS.
+
+| Step | Result |
+|---|---|
+| Build | pass, 383 s |
+| Typecheck | pass |
+| Lint | pass, 0 errors, 66 warnings (all `exhaustive-deps`) |
+| Tests | pass, 43,761 of 43,761 |
+| Contracts | pass, 23 of 23 |
+| React; React 18 | pass, 952 of 952; 5 of 5 and 12 of 12 |
+| Desktop tests | **first run failed: 155 pass, 2 fail, 1 skipped; rerun passed 163 of 163** |
+| Desktop build, playgrounds, docs, app CSS | pass (docs 126 of 126 families; app CSS 13 known) |
+| Contrast | pass, 824 pairs, 66 themes |
+| Icons: tests, lint | pass, 122 of 122; 1,064 icons |
+| Output: tests, fidelity | pass, 18 of 18; identical |
+| Consumer | pass |
+| Behavior | pass, 562 of 562, with 4 known gaps open (C2.1 twice, C3 twice) |
+| Rendered | pass, 125 families, 1,377 tiles, 9 rules; cap centering 13 known, 0 new |
+
+The one failure: `files.test.ts` and `links.test.ts` raced to download Electron on a fresh checkout. A fresh clone can hit it too.
+
+| Built size | Bytes | Gzip |
+|---|---|---|
+| `packages/styles/dist/area.css` | 4,002,058 | 583,427 |
+| `packages/styles/dist/area.min.css` | 3,002,823 | 302,610 |
+| `packages/react/dist` | 1,370,073 | 422,300 |
+| `packages/icons/dist` | 14,102,637 | 5,338,014 |
+| `packages/tokens/dist` | 9,879,607 | 845,562 |
+
+Known failures, checked again by the settings sweep. All are still real:
+
+| Entry | Still real | Measured |
+|---|---|---|
+| `ladder-type12-compact` | yes | 20 / 24 / 24 / 32 / 40: small equals medium |
+| `pill-odd-half` | yes | Button at Pill: 14 on 30, 12 on 26, 18 on 38 at type 13; 16 on 34 at type 15. At type 12 the default heights are even and draw full pills |
+| `edge-groups/light` | yes | On the page: Buttons, Regions, Tracks 1.15, Media 1.10. Cards, Callouts, Dividers, Options and Tags 1.21 at Page 100, 1.20 at 90 |
+| `edge-groups/dark` | yes | Cards, Callouts, Dividers, Options, Tags 1.19; Buttons, Regions, Tracks 1.12; Media 1.07. At Page 24 only Media (1.14) stays under 1.2 |
+| `known-failures.json`, 13 cap centering | yes, all 13 | The app check at the defaults: 13 known, 0 new, 0 fixed |
+
+The first four are in `packages/tokens/src/sweeps/known-failures.ts`, the last in `scripts/rendered/`.
+
+## 3. Overall state
+
+At rest and at the defaults the system is cohesive: one control ladder, one field shell, one floating frame and one shadow ramp, in light and dark.
+The faults are in what a still picture does not show: pressing, keyboard focus, forms, right-to-left, forced colors, narrow widths and the largest type.
+Eight findings are P0, and most have small, known fixes. The independent check confirmed all ten findings it tested and narrowed several.
+Many visible faults come from a few shared rules, so section 6 comes before component work.
+The repository is not ready for strangers: it has no license outside the icons package, ships code marked AGPL, and its public history holds private data.
+
+## 4. Top ten problems
+
+1. A single-value Slider ignores clicks and drags; only its keys work. Slider range moves (M-01, verified).
+2. Closing a nested dialog closes its parent, and Escape "cancels" a confirm that is still running (floating/F-01, floating/F-07).
+3. The repository is not safe to share: its public history holds a photo's GPS location, images have no recorded right, there is no license outside icons, `@area/tokens` holds code marked AGPL, and the install steps fail (O-01, O-05, O-03, O-02, O-07).
+4. Keyboard users lose their place: no ring on a palette color or an Alert's link, an almost invisible one in List box, an unreachable zoom field, a Color picker that holds Escape, an invisible Tab stop per chart (SW-01, ST-01, SW-03, A1, PK-18, DA-04).
+5. Forced colors hide content: selected rows, chart series, color tracks, counts and one-time codes cannot be read (R-05, SS-02, SS-05, SS-06, ST-04, fields/F-04).
+6. Forms send or store the wrong value: range boxes, rejected files, disabled Time field and Calendar, dates typed in other languages (fields/F-01, fields/F-02, fields/F-03, fields/F-06, PK-4, PK-10).
+7. Text and marks under the contrast floor in light: status words, vivid inks, shortcuts on colored buttons, amber dots (C-01, C-02, ST-02, ST-03).
+8. Right-to-left, narrow widths and type 16 break content: codes and times reverse, text and menus leave their box, values are cut (fields/F-09, DA-06, CD-1, floating/F-04, R-07, SS-12).
+9. States that do not show or jump: no press on table rows and toned Board columns, an invalid Checkbox loses its red edge, Accordion snaps, toasts replay (DA-02, K-01, SW-05, M-02, M-03).
+10. Small misalignments that repeat everywhere: text 0.62 high beside icons, typed values 1px high, table cells on different centers (T-03, X-01, X-02).
+
+## 5. Counts by severity
+
+A merged finding counts once, in the area of its main ID, at the highest severity any auditor gave it. "Source" is the number before merging.
+
+| Area | P0 | P1 | P2 | P3 | Total | Source |
+|---|---|---|---|---|---|---|
+| Color and tokens | 1 | 4 | 9 | 6 | 20 | 21 |
+| Type | 0 | 2 | 7 | 6 | 15 | 15 |
+| Space, shape, stroke and depth | 0 | 0 | 7 | 7 | 14 | 16 |
+| Icons | 0 | 4 | 7 | 3 | 14 | 14 |
+| Motion and interaction | 1 | 2 | 9 | 5 | 17 | 17 |
+| Cohesion | 0 | 11 | 3 | 6 | 20 | 24 |
+| Code and architecture | 0 | 3 | 11 | 3 | 17 | 17 |
+| Open source | 2 | 8 | 4 | 0 | 14 | 14 |
+| Actions | 1 | 6 | 11 | 3 | 21 | 21 |
+| Fields | 0 | 10 | 13 | 6 | 29 | 30 |
+| Pickers | 0 | 9 | 15 | 5 | 29 | 31 |
+| Rows | 0 | 9 | 9 | 6 | 24 | 27 |
+| Floating surfaces | 1 | 6 | 11 | 4 | 22 | 25 |
+| Status | 1 | 5 | 16 | 5 | 27 | 28 |
+| Data | 0 | 12 | 14 | 5 | 31 | 36 |
+| Chat and design cards | 0 | 4 | 14 | 8 | 26 | 30 |
+| Tile sweep | 1 | 4 | 5 | 1 | 11 | 12 |
+| Settings sweep | 0 | 7 | 9 | 4 | 20 | 21 |
+| **Total** | **8** | **106** | **174** | **83** | **371** | **399** |
+
+Not counted: five known composition gaps and one pass from the four test screens (X-S1 to X-S3, X-S6 to X-S8).
+
+Merged:
+
+- K-09 = C-15
+- T-03 = S2, CD-6
+- X-10 = space/P3-2
+- R-06 = X-13
+- R-11 = X-15
+- M-05 = X-16
+- A5 = X-21
+- ST-10 = fields/F-10, DA-29
+- I-01 = PK-1
+- K-03 = PK-29
+- I-02 = R-14, CD-9
+- K-02 = R-19
+- K-10 = R-20, CD-17
+- X-04 = floating/F-02
+- M-12 = floating/F-16
+- R-17 = floating/F-25
+- C-02 = ST-06
+- K-01 = DA-01
+- X-02 = DA-03, DA-19
+- K-06 = DA-13
+- C-01 = CD-24
+- X-11 = SW-08
+- R-05 = SS-01
+
+Closer look, not merged: K-13 and CD-16 both list missing tiles for Asset card and Design card; DA-06 and R-17 share the left-to-right cause; A14 and C-04 share the same lines.
+
+## 6. Shared fixes (the Phase 2 work list)
+
+In order; SF-65 to SF-69 were added by the sweeps and sit where they belong. "Objective" means fix without asking: broken behavior, accessibility, misalignment, a wrong token, an inconsistency with Area's own rules, or provably dead code. "Needs owner" waits for the decision named. Where an objective fix also changes a look, the decision is named so the owner can see the render. Local findings with no shared fix are in section 8 and belong to Phase 3.
+
+| Fix | What | Resolves | Files | Ask? |
+|---|---|---|---|---|
+| | **P0 first, whatever the phase** | | | |
+| SF-01 | Slider reachable by pointer | M-01, DA-15 | `inset.css:645-656,685`, `slider.css`, `chart.css`, hit and forms suites, `tests/behaviour/hit-probe.mjs:26` | objective |
+| SF-02 | Nested dialogs close alone; running confirms hold | floating/F-01, floating/F-07, M-15 | `modal.ts`, `Dialog.tsx`, `Drawer.tsx`, `ConfirmDialog.tsx` | objective |
+| SF-03 | Three local P0s: Alert link ring, zoom field by keyboard, ring on a palette color | ST-01, A1, SW-01 | `alert.css`, `ZoomControl.tsx`, focus suite, `color-swatch-picker.css` | objective (opening focus: D-41). Three more P0s wait for the owner: C-01 (D-01), O-01 (D-63), O-02 (D-65) |
+| | **Tokens** | | | |
+| SF-04 | Vivid inks solved for gray grounds, with assertions | C-02 (+ST-06), ST-24, C-20, SS-14 | `packages/tokens` ink solve, `contrast/` | objective |
+| SF-05 | Soft-mark hover and press from the live wash | C-03, C-07, C-08, C-09 | `emit/base.ts:238,242`, `semantic/hues.ts`, `citation.css`, `input.css`, `badge.css`, `board.css` | objective |
+| SF-06 | One `<tone>-solid-pressed` | C-04, A14, K-15 | `emit/base.ts`, `button.css`, `calendar.css` | objective; the dark neutral solid (C-06) needs owner, D-03 |
+| SF-07 | Dark opaque rungs from the wash | C-05 | `emit/base.ts` | needs owner, D-02 |
+| SF-08 | Status marks read the mark role | ST-03 | `presence.css`, `indicator.css` | objective (contrast); look changes, D-06 |
+| SF-09 | One on-color plate pair; Kbd deepens on colored solids | C-10, ST-02 | `badge.css`, `chip.css`, `tag.css`, `button.css`, `alert.css`, `kbd.css`, `token.css` | objective (contrast); look changes, D-05 |
+| SF-10 | Dividers and frames read their stroke group | C-12, space/P3-3 | `asset-card.css`, `chart.css`, `tabs.css`, `token-row.css`, one demo | objective |
+| SF-11 | Pending opacity against text contrast | CD-11 | `opacity-pending` | objective |
+| SF-12 | Large control gap in Comfortable | S5 | `emit/base.ts:562`, `DESIGN_SYSTEM.md:816` | objective |
+| SF-13 | One edge in dark for resting and control roles | S3 | `axes/depth.ts` | needs owner, D-24 |
+| SF-14 | Outline button takes its host's ground | S4 | `button.css:465` | needs owner, D-25 |
+| SF-66 | Accent fills keep a readable end on their track | SS-11 | fill rules of Progress, Meter, Slider, Switch | needs owner, D-69 |
+| SF-67 | A floor for control edges at Edge contrast 0 | SS-16 | `axes/stroke-groups.ts` | needs owner, D-70 |
+| SF-68 | Material bundles join the contrast tests; `aero`'s gloss under text | SS-10 | `axes/material.ts`, `contrast/` | objective |
+| SF-15 | Base type: `strong, b`; delete "Geist Fallback" | T-02, T-12 | `base.css`, `fonts.css` | objective; the weight needs owner, D-17 |
+| SF-16 | Undefined references fail a check, in the app and in private slots | T-01, K-01 (+DA-01) | `check-token-refs.mjs`, `gallery.css`, `abstract-board.css`, `board.css` | objective |
+| | **Shared CSS rules** | | | |
+| SF-17 | Text beside an icon or Button takes the cap trim | T-03 (+S2, CD-6), PK-12 | `inset.css:358-375`, `rules/cap-centring.mjs` | objective |
+| SF-18 | Typed values on the control's center | X-01, PK-13 | `input.css`, `select.css`, `inset.css` | objective; check with Geist loaded |
+| SF-19 | A table row's controls and marks share one line | X-02 (+DA-03, DA-19) | `table.css`, `choice.css:77` | objective |
+| SF-20 | Nested squares keep an even inset | S1 | `inset.css:32-34` | objective; confirm at pill, D-26 |
+| SF-21 | Row icon specificity | X-04 (+floating/F-02) | `inset.css:122-123` | objective (written rule); look changes, D-09 |
+| SF-22 | Press outranks hover, and paints once; one real-press test per family | DA-02, DA-12, DA-16, DA-20, DA-30, R-11 (+X-15), A3, A5 (+X-21), ST-12, CD-18, SW-06, SW-10 | `table.css`, `tabs.css`, `mention.css`, `split-button.css`, `button-group.css`, `alert.css`, `card.css`, `queue.css`, `layers.css:227`, `segmented.css`, `alignment-picker.css` | objective; look changes in A3 and A5, D-13; SW-10's look, D-72 |
+| SF-69 | A pressed step on checked boxes | SW-12 | `choice.css` | needs owner, D-72 |
+| SF-23 | Unavailable means disabled or inactive | A10, A11, fields/F-11, fields/F-12, fields/F-16, SW-09 | `button.css`, `button-group.css`, `input-group.css`, `file-upload.css`, `color-picker.css` | objective; A10 changes a look, D-13 |
+| SF-65 | One focus ring per control: seen, not doubled, not cut, readable on a solid fill | SW-02, SW-03, SW-04, SW-07, X-11 (+SW-08), SS-21 | `reset.css:51`, `tree-view.css`, `list-box.css`, `input.css:156`, `input-group.css:44`, `code-block.css:296`, `calendar.css:137` | objective |
+| SF-24 | One forced-colors pass | R-05 (+SS-01), DA-10, DA-11, ST-04, ST-10 (+fields/F-10, DA-29), ST-11, fields/F-04, fields/F-04b, CD-15, CD-29, A21, SS-02, SS-03, SS-04, SS-05, SS-06, SS-07, SS-08, SS-09, SS-18 | `forced-colors.css`, `board.css`, `approval.css`, `meter.css`, `indicator.css`, `otp-field.css`, `choice.css`, `chart.css`, `color-picker.css`, `alignment-picker.css`, `switch.css` | objective; add the families to a forced-colors capture |
+| SF-25 | Right to left: physical centers and offsets, isolated numbers, codes and keys | A2, CD-1, CD-20, DA-05, DA-06, DA-27, R-17 (+floating/F-25), ST-25, fields/F-09, floating/F-03 | `segmented.css`, `plan.css`, `calendar.css:154`, `chart.css`, `code*.css`, `kbd.css`, `overlay.ts:248` | objective; test with Arabic or Hebrew |
+| SF-26 | Text that cannot fit is cut or wrapped, never spilled | A4, A8, PK-2, PK-14, X-07, ST-14, ST-22, DA-08, DA-21, DA-28, CD-13, R-01, R-09, T-11, fields/F-25, SS-12, SS-13, SS-15 | shared shell and label rule; the named files | objective |
+| SF-27 | The row fade shows only on cut names | R-03, R-04 | `nav.css`, `tree-view.css`, `apps/desktop/src/gallery/fit.ts` | objective; confirm D-47 |
+| SF-28 | Narrow containers fall back | R-07, R-08, R-13 | `pagination.css`, `stepper.css`, `breadcrumb.css` | objective, except Breadcrumb: needs owner, D-45 |
+| SF-29 | Floating surfaces fit the window | floating/F-04, floating/F-05, floating/F-06, floating/F-13, floating/F-22 | `overlay.css`, `menu.css`, `popover.css` | objective; a smaller menu width is D-33 |
+| SF-30 | UI text size on Panel, Toolbar, Titlebar | X-06, X-S5 | `panel.css`, `toolbar.css`, `titlebar.css` | objective |
+| SF-31 | Edge ghost and action columns | X-12, R-06 (+X-13), K-05 | `selection-bar.css`, `pagination.css`, `panel.css`, the quiet row action | objective |
+| SF-32 | Popup list base: regular weight, no padding when empty, empty row everywhere, row gap | PK-6, PK-7, PK-16, PK-17, floating/F-15 | `popup.css`, `menu.css`, `CustomSelect.tsx`, `ComposerMenu.tsx` | objective |
+| SF-33 | One mark recipe: baseline | ST-08, SS-17 | `inset.css`, `count.css`, `tag.css` | objective |
+| SF-34 | Choice rows: gap after a description, title-only name, single-line centering | fields/F-10b, fields/F-21, PK-31 | `choice.css`, `Checkbox.tsx`, `Radio.tsx` | objective for the name; the gap needs owner, D-30 |
+| SF-35 | One chat card edge | X-10 (+space/P3-2), SS-19 | `composer.css`, `approval.css` | needs owner, D-27 and D-71 |
+| SF-36 | Frame heights round to whole pixels | space/P3-1 | shared frame recipe | objective |
+| SF-37 | Plain variant inset; inherited row gap | CD-8, ST-05 | `plan.css`, `edit-summary.css`, `alert.css`, `inset.css:441` | objective |
+| SF-38 | Soft field hover edge; Slider range on Slider's rail | fields/F-13, fields/F-18 | `input.css`, `slider.css` | needs owner, D-10 and D-29 |
+| | **Motion** | | | |
+| SF-39 | Disclosures: Accordion height, Show code, fades on `fade-*` | M-02, M-06, M-07 | `accordion.css` | objective; Description list needs owner, D-59 |
+| SF-40 | Opacity and visibility read `fade-*`; tests read longhands | M-05 (+X-16), M-08, M-09, M-10, M-11 | `otp-field.css`, `drawer.css`, `scroll-to-latest.css`, `indicator.css`, `video-player.css`, `cohesion.test.mjs` | objective; M-11's length is D-62 |
+| SF-41 | One reveal rule for hover-revealed actions | M-04 | 20 rules in 19 families | objective by MOTION.md; confirm D-58 |
+| SF-42 | MOTION.md contradictions in one edit | M-13, M-14, M-16 | `docs/MOTION.md`, `accordion.css` | needs owner, D-60 and D-61; M-16 objective |
+| | **React helpers** | | | |
+| SF-43 | Anchored surfaces: arrow position, close when the trigger leaves | floating/F-08, M-12 (+floating/F-16) | `overlay.ts`, `popover.css`, `tooltip.css` | objective |
+| SF-44 | One list-key and typeahead helper; first focus on the field | floating/F-09, floating/F-10, floating/F-11, PK-19, K-04 | `Menu.tsx`, `ListBox.tsx`, `Overlays.tsx` | objective |
+| SF-45 | One hidden form input, one reset, one composition guard | fields/F-06, fields/F-14, PK-10, PK-20, PK-26, K-03 (+PK-29) | `form-value.tsx`, Number field, Time field, Calendar, Color picker, 15 listeners | objective |
+| SF-46 | Field's bridge everywhere | fields/F-05, fields/F-07 | `field-context`, `SliderRange.tsx`, `FileUpload.tsx` | objective |
+| SF-47 | Keys are claimed only with a draft | PK-18, fields/F-15 | `ColorPicker.tsx:78`, `ColorField.tsx` | objective |
+| SF-48 | Focus after a row is removed | CD-5, CD-4 | helper from `TagPicker.tsx:202` | objective |
+| SF-49 | A scroll region is a Tab stop only while it overflows, and is named | DA-04, DA-22, DA-25, R-16b | `Table.tsx`, `Chart.tsx`, `CodeBlock.tsx`, `ScrollArea.tsx` | objective |
+| SF-50 | Dates: value in the name, one locale, one parser | PK-3, PK-4, PK-5 | `DatePicker.tsx`, `DateRangePicker.tsx`, `Calendar.tsx` | objective |
+| SF-51 | `labels` for fixed words, locale for numbers | PK-22, DA-26, DA-33, fields/F-20, ST-18 | the named components | objective, additive; the collapse prop name is D-53 |
+| SF-52 | One safe ratio helper; nothing drawn at zero | ST-17, CD-7 | `Progress.tsx`, `Meter.tsx`, `Spinner.tsx`, `progress.css` | objective |
+| SF-53 | Per-family variant builders, a size check, pure marks | K-06 (+DA-13), DA-35 | `Card.tsx`, `CodeBlock.tsx`, `Dialog.tsx`, `variants.ts` | objective if kept internal, D-55 |
+| SF-54 | System defaults read in every family; handlers composed; native props passed | A15, floating/F-17, floating/F-19 | `Chip.tsx`, `Toolbar.tsx`, `SplitButton.tsx`, `Overlays.tsx`, `ConfirmDialog.tsx` | objective |
+| | **Icons** | | | |
+| SF-55 | CSS marks tied to `glyphs.ts` by a test | I-01 (+PK-1), I-02 (+R-14, CD-9), I-14, I-05 | `select.css`, `choice.css`, `plan.css`, `tree-view.css`, `NumberField.tsx` | objective for Select's path; one boxed check is D-34, Select's line D-35 |
+| SF-56 | Halo leftovers cleaned in one place | I-04, I-06, I-03 | `filled-geometry.mjs`, sources | objective |
+| SF-57 | Audit rules and construction reference match the current system | I-11, I-12 | `icons:audit`, `area-icon-construction` | objective |
+| | **Code, docs, repository** | | | |
+| SF-58 | Dead code out, linters on | K-07, K-08, K-12, K-17, K-14, A20, CD-23, M-17 | `tsconfig.base.json`, `eslint.config.mjs`, CI, the named files | objective |
+| SF-59 | Unread public tokens | K-09 (+C-15), C-14 | `packages/tokens` | needs owner, D-57 |
+| SF-60 | One name and one signature per job | K-02 (+R-19), K-10 (+R-20, CD-17), K-11, floating/F-23 | `vocabulary.mjs`, React types | needs owner, D-50, D-51, D-52 and D-54 |
+| SF-61 | Docs and comments match the code | C-16, C-18, C-19, T-15, space/P3-8, K-16, A16, A18, PK-23, R-21, floating/F-20, floating/F-21, floating/F-24, ST-20, ST-21, ST-23, ST-28, DA-31 | the named docs, in place | objective |
+| SF-62 | Gallery tiles: missing, narrow or empty | CD-16, K-13, fields/F-28, PK-24, PK-25, R-22, R-26, A17, DA-14, SS-20 | demos, `canvas.css:282-295`, `scripts/rendered` | objective; removing the ghost Split button tile is D-42 |
+| SF-63 | Package readiness that needs no choice | O-06, O-07, O-08, O-10, O-11 | READMEs, manifests, notices | objective; `private: true` until release |
+| SF-64 | License, history, credits, images | O-01, O-02, O-03, O-04, O-05, O-09, O-12, O-13, O-14 | repository | needs owner, D-63 to D-67 |
+
+Shared causes with no batch above, because each is one change or waits for its own decision: C-06, C-11, T-08, T-10, space/P3-5, PK-21, R-16, R-18, ST-15, ST-19, CD-28.
+
+## 7. Owner decisions
+
+Reply with the numbers that differ from the recommendation; "take the rest" covers the others, except D-64 and D-67, which need your words. "(Conductor)" marks a recommendation by the conducting session where the auditors gave none or disagreed. The same questions with pictures are on the review page https://claude.ai/artifact/UJcJjKaQUDLGhoT9Ly4Tmz (private to the owner; source in `.cache/system-review/decisions/`, D-01 to D-72). Its `overrides.json` holds the exact CSS each proposal injected and is the Phase 2 source for the proposals; entries marked `trial` need measuring before they are built. Renders are under `.cache/system-review/` and are not in git. A source such as `motion/1` is item 1 of that file's owner list; IDs after the semicolon are findings.
+
+
+### Color and state paint
+
+- **D-01 · Should Design card's status words and names leave the reference colors?** Options: keep; green words to `fg-success`; also names from #000 to `fg-default`.
+  Recommendation: Green to `fg-success` (the contrast floor is not optional); names are your call. Provisional: recheck after PR #260.
+  Source: color/D-1, chat-design/OD-1; C-01, C-13, CD-24. Render: `decisions/img/D-01.png`.
+- **D-02 · Should dark opaque hover, selected and pressed match the washes?** Options: keep the stronger opaque rungs; match the washes (outline and soft controls get quieter).
+  Recommendation: Match, following A4 of 2026-11-11.
+  Source: color/D-2; C-05. Render: `decisions/img/D-02.png`.
+- **D-03 · Should the dark neutral solid step down on hover and press?** Options: keep (barely visible); step down from #f3, against the "away from the page" rule.
+  Recommendation: Step down for this one fill.
+  Source: color/D-3; C-06. Render: `decisions/img/D-03.png`.
+- **D-04 · Should neutral Tag drop its warm plate?** Options: keep #f0efed (measured, 2026-11-03); `bg-mark`.
+  Recommendation: `bg-mark`.
+  Source: color/D-4; C-11. Render: `decisions/img/D-04.png`.
+- **D-05 · Should a shortcut on a colored solid sit on a deeper plate?** Options: keep the lighter plate (3.72-4.16:1); deepen (5.78-5.92:1).
+  Recommendation: Deepen for tones, neutral unchanged.
+  Source: status/D-1; ST-02. Render: `decisions/img/D-05.png`.
+- **D-06 · Should Away and the amber dots deepen in light?** Options: keep (1.74-2.08:1); the mark role (3.72:1).
+  Recommendation: The mark role.
+  Source: status/D-2; ST-03. Render: `decisions/img/D-06.png`.
+- **D-07 · Is Skeleton too faint at 1.07:1 in light?** Options: keep (plan B7.4); a stronger gray.
+  Recommendation: Keep.
+  Source: status/D-3. Render: `decisions/img/D-07.png`.
+- **D-08 · Should colored Alert and Badge edges follow Edge contrast?** Options: stay fixed and say so; scale with the setting.
+  Recommendation: Scale.
+  Source: status/D-4; ST-15. Render: `decisions/img/D-08.png`.
+- **D-09 · Should danger rows show a red icon, as the written rule says?** Options: leave gray and change the rule; apply it.
+  Recommendation: Apply it.
+  Source: floating/O-1; X-04, floating/F-02. Render: `decisions/img/D-09.png`.
+- **D-10 · Should a soft field's edge strengthen on hover?** Options: keep (it fades); one step above `edge-fields`.
+  Recommendation: Yes; 20% ink in the render is a trial value.
+  Source: fields/3; fields/F-13. Render: `decisions/img/D-10.png`.
+- **D-11 · Should Slider and Switch show an error?** Options: keep silent; an error edge on track and thumb.
+  Recommendation: Yes, edge only.
+  Source: fields/4; fields/F-17. Render: `decisions/img/D-11.png`.
+- **D-12 · Should Tag picker and Date range presets draw a plate on the chosen row?** Options: check alone; plate and check.
+  Recommendation: Yes for presets, no for Tag picker.
+  Source: pickers/OD-1. Render: `decisions/img/D-12.png`.
+- **D-13 · Accept three look changes that fix button states?** Options: soft Split button lighter on hover and press (A3); group press darker (A5); inactive solid label brighter (A10).
+  Recommendation: All three.
+  Source: actions, section 6; A3, A5, A10. Render: `decisions/img/D-13.png`.
+- **D-14 · Re-space the uneven colored ramps?** Options: leave `palette.json` (agreed 2026-11-01); re-space.
+  Recommendation: Leave.
+  Source: color/D-6. Render: `decisions/img/D-14.png`.
+- **D-15 · Raise the ink of Folder's count and File page's type word?** Options: keep 2.52:1 and call it decorative; `fg-muted`.
+  Recommendation: Raise, or say in the spec that the count must also be in text. Provisional: recheck after PR #260.
+  Source: chat-design/OD-2; CD-28. Render: `decisions/img/D-15.png`.
+- **D-16 · Should a selected file tile carry a tint as well as a stroke?** Options: keep (selected and focused look almost the same); add a tint through the system setting.
+  Recommendation: Decide after PR #260 (conductor). Provisional: recheck after PR #260.
+  Source: chat-design/OD-4. Render: `decisions/img/D-16.png`.
+- **D-69 · Should an accent fill in yellow or lime get a readable end on its track?** Options: keep the bright solids alone (1.17-1.34:1 on the track in light); the fill's end or edge takes `stroke-selected`, which clears 3:1.
+  Recommendation: The end or edge.
+  Source: sweep-settings, SS-11. Render: `renders/sweep-settings/set-accent-yellow-30-light.png`.
+- **D-72 · Should chosen items and checked boxes show a press?** Options: add the pressed plate to chosen Segmented options, underline Tabs, marker Nav, Table of contents and Alignment picker, as DESIGN_SYSTEM.md:274,277 asks; also a pressed step on checked Checkbox and Radio; record exceptions instead.
+  Recommendation: (Conductor) Add the press to chosen items, as the written rule asks; leave checked boxes as they are.
+  Source: sweep-tiles, SW-10, SW-12. Render: `renders/sweep/alignment-picker-light.png`, `renders/sweep/checkbox-light.png`.
+
+### Type
+
+- **D-17 · Which weight for bold inside prose, now 700?** Options: 500, the table's strong; 600.
+  Recommendation: 500.
+  Source: type, section 5; T-02. Render: `decisions/img/D-17.png`.
+- **D-18 · Shorten the reading measure from `80ch`?** Options: keep (about 96 characters); about `66ch`.
+  Recommendation: About `66ch`.
+  Source: type, section 5; T-10. Render: `decisions/img/D-18.png`.
+- **D-19 · Drop `title-md` and the display steps from the shipped tokens?** Options: keep, noted as for products and specimens; drop (breaking).
+  Recommendation: Keep.
+  Source: type, section 5; T-08. Render: `decisions/img/D-19.png`.
+- **D-20 · Mark offset B5.1 (Badge, Tag, Kbd): follow the mark recipe or the 0.1 rule?** Options: keep the whole-pixel baseline and widen the tolerance; redraw.
+  Recommendation: space.md: change the tolerance or note, not the drawing; type.md and pickers.md leave it open.
+  Source: pickers/OD-3; type, section 5; space/P3-5. Render: `decisions/img/D-20.png`.
+- **D-21 · Should sortable headings match plain headings (400, muted)?** Options: keep 500 and darker; match.
+  Recommendation: Match; the arrow already marks the column.
+  Source: data/2; DA-18. Render: `decisions/img/D-21.png`.
+
+### Space, stroke and depth
+
+- **D-22 · Are the stroke groups under the 1.2 tier final?** Options: keep (buttons, regions, tracks 1.15 / 1.13; media 1.10 / 1.07); strengthen.
+  Recommendation: Keep, and record it as the final answer.
+  Source: color/D-5. Render: `decisions/img/D-22.png`.
+- **D-23 · Should soft Surface stay invisible in dark at Layers 0?** Options: keep (2026-10-29); give it a ground.
+  Recommendation: Keep.
+  Source: space/O1. Render: `decisions/img/D-23.png`.
+- **D-24 · One edge instead of two on dark cards and controls?** Options: keep the rim you asked for on 2026-10-19; one line taking the brighter value.
+  Recommendation: One line.
+  Source: space/O2; S3. Render: `decisions/img/D-24.png`.
+- **D-25 · Should an outline button in dark take its host's ground?** Options: keep the darker fill; match the host.
+  Recommendation: Match.
+  Source: space/O3; S4. Render: `decisions/img/D-25.png`.
+- **D-26 · Move field actions 5 to 8px outward at type 16 pill?** Options: keep; move.
+  Recommendation: Move.
+  Source: space/O4; S1. Render: `decisions/img/D-26.png`.
+- **D-27 · Which edge do Composer and Approval take?** Options: the Cards edge (your 2026-09-30 words; two strengths stay); the Blocks edge its siblings use.
+  Recommendation: Blocks.
+  Source: cohesion/D1; X-10, space/P3-2. Render: `decisions/img/D-27.png`.
+- **D-28 · What corner does a Card inside a Card's well take?** Options: 4 (now, holding a Button with 8); Surface's nested 8.
+  Recommendation: Surface's rule, after PR #260. Provisional: recheck after PR #260.
+  Source: data/4. Render: `decisions/img/D-28.png`.
+- **D-29 · Give Slider range the track edge Slider has?** Options: no edge; `edge-tracks`.
+  Recommendation: Yes.
+  Source: fields/2; fields/F-18. Render: `decisions/img/D-29.png`.
+- **D-30 · Add 8 below each described option?** Options: keep (options run together); add.
+  Recommendation: Add.
+  Source: fields/1; fields/F-10b. Render: `decisions/img/D-30.png`.
+- **D-31 · Should Plan's steps box show in dark?** Options: leave (both #020202); add a ground.
+  Recommendation: Leave, unless you miss it.
+  Source: chat-design/OD-3. Render: `decisions/img/D-31.png`.
+- **D-32 · Take the mocks' directions: density 28, lighter lines, chat text 13, page title 16?** Options: take some or all; leave.
+  Recommendation: Decide after the P1 fixes.
+  Source: cohesion/D2. Render: `decisions/img/D-32.png`.
+- **D-33 · Should menus get a reading width below the window's?** Options: window cap only; a smaller cap (320 in the render is an illustration).
+  Recommendation: Window cap now, a measured value before a smaller one.
+  Source: floating/O-2; floating/F-04. Render: `decisions/img/D-33.png`.
+- **D-70 · Should Edge contrast 0 still leave an edge on empty controls?** Options: keep zero as documented (empty fields and boxes vanish); a floor for the Options and Fields groups; a warning in the setting.
+  Recommendation: (Conductor) A floor for Options and Fields: an empty field that cannot be seen is not a look choice.
+  Source: sweep-settings, SS-16. Render: `renders/sweep-settings/set-strokes-min-light.png`, `renders/sweep-settings/set-no-edges-no-depth-dark.png`.
+- **D-71 · Should Approval's frame follow Stroke width?** Options: follow Card; stay 1px and join DESIGN_SYSTEM's list of fixed frames.
+  Recommendation: (Conductor) Follow Card, so the setting reaches every frame.
+  Source: sweep-settings, SS-19. Render: no render yet.
+
+### Icons
+
+- **D-34 · Which boxed check do Checkbox, Tree view and Plan share, and at what size?** Options: `check-inset` at the icon weight (icons.md); Checkbox's measured 1.5 mark and its 14 box (rows.md); Plan lighter with the same path (chat-design.md).
+  Recommendation: Checkbox's measured mark for all three; Area's check glyph has about 25% less ink at 1× (conductor).
+  Source: icons/O-1, rows/D-4; I-02, CD-9, R-14. Render: `decisions/img/D-34.png`.
+- **D-35 · Should Select's check and chevron take Glyph's line?** Options: keep 1.125; match Glyph.
+  Recommendation: Match, with the path fix.
+  Source: pickers/OD-2; I-01, PK-1. Render: `decisions/img/D-35.png`.
+- **D-36 · Rename `file-user`, `folder-user`, `shield-user` to `*-person`?** Options: keep; rename with aliases.
+  Recommendation: Rename, by amendment 53.
+  Source: icons/O-2. Render: `decisions/img/D-36.png`.
+- **D-37 · Rename the other icons that break their family's pattern?** Options: `document-add/-check/-remove`, `bar-chart`, `pie-chart`, `monitor-settings/-off`, `phone-missed`, `unpin`, `moon-stars` (draws one star).
+  Recommendation: Rename, each with an alias (conductor).
+  Source: icons/O-3. Render: `decisions/img/D-37.png`.
+
+### Components: look
+
+- **D-38 · How should a loading Split button look?** Options: action full, menu half faded (now, 2026-11-07); keep the fill and dim only the chevron.
+  Recommendation: Dim only the chevron.
+  Source: actions/O1. Render: `decisions/img/D-38.png`.
+- **D-39 · Should a failed copy show on screen?** Options: announce only; "Copy failed" in the tooltip.
+  Recommendation: The tooltip.
+  Source: actions/O2. Render: `decisions/img/D-39.png`.
+- **D-40 · Take the rounded focus ring on Chip's action?** Options: square; rounded.
+  Recommendation: Rounded.
+  Source: actions/O3; A9. Render: `decisions/img/D-40.png`.
+- **D-41 · Where does focus go when the zoom menu opens?** Options: the current row, with the field reachable; the field.
+  Recommendation: The current row.
+  Source: actions/O4; A1. Render: `decisions/img/D-41.png`.
+- **D-42 · Ghost Split button with text: keep the advice or the tile?** Options: drop the tile; drop the advice.
+  Recommendation: Drop the tile.
+  Source: actions/O5; A17. Render: `decisions/img/D-42.png`.
+- **D-43 · What sits behind the floating copy button?** Options: a plain plate; a short fade.
+  Recommendation: The fade.
+  Source: data/3; DA-07. Render: `decisions/img/D-43.png`.
+- **D-44 · Put the sort arrow before the label in number columns?** Options: keep the box after the label; before.
+  Recommendation: Before.
+  Source: data/1; DA-17. Render: `decisions/img/D-44.png`.
+- **D-45 · Breadcrumb `nowrap`: what gives way first?** Options: the current page (2026-10-30; it can disappear); ancestors, after the page keeps a minimum.
+  Recommendation: Ancestors shorten.
+  Source: rows/D-1; R-13. Render: `decisions/img/D-45.png`.
+- **D-46 · Splitter's target: 4 at rest, or more?** Options: a written exception for resize edges; 8 at rest, as Panel's edge.
+  Recommendation: Keep 4 at rest with a wider invisible hit area, written as an exception (conductor).
+  Source: rows/D-3. Render: `decisions/img/D-46.png`.
+- **D-47 · Fade only names that are cut?** Options: always (now); only cut names, keeping the 2026-10-31 pick.
+  Recommendation: Only cut names.
+  Source: rows/D-5; R-03. Render: `decisions/img/D-47.png`.
+- **D-48 · Should Slider sm differ from md beyond its row?** Options: leave; a smaller thumb and rail.
+  Recommendation: Leave.
+  Source: fields/5; fields/F-22. Render: `decisions/img/D-48.png`.
+- **D-49 · AvatarGroup overflow: cap the number or widen the disc?** Options: cap at "+99" ("+9" at xs); a pill.
+  Recommendation: Cap; it keeps the circle.
+  Source: status/D-5; ST-07. Render: `decisions/img/D-49.png`.
+
+### Components: API names
+
+- **D-50 · One name for a heading's level?** Options: `headingLevel`; `level`; `titleAs`; others stay as aliases.
+  Recommendation: `headingLevel`.
+  Source: code, rows/D-2; K-02, R-19. Render: not visual.
+- **D-51 · Rename `onColor`, a boolean that reads as a handler?** Options: keep; rename with an alias.
+  Recommendation: Rename with an alias (conductor).
+  Source: code; K-11. Render: not visual.
+- **D-52 · Should every change callback pass the event?** Options: correct GOVERNANCE § 4; add an optional second argument.
+  Recommendation: rows.md: add it, not breaking.
+  Source: code; K-10, R-20, CD-17. Render: not visual.
+- **D-53 · Which names for Code block's controlled collapse?** Options: `expanded`, as Table; `collapsed`.
+  Recommendation: `expanded`.
+  Source: data/5; DA-26. Render: not visual.
+- **D-54 · Rename Composer menu's `emptyLabel` and `onPick`?** Options: keep; `emptyText` and `onSelect`, aliases for one release.
+  Recommendation: Rename.
+  Source: floating/O-3; floating/F-23. Render: not visual.
+- **D-55 · Are the three new variant builders public?** Options: public, as the others; internal.
+  Recommendation: Internal (conductor).
+  Source: code; K-06. Render: not visual.
+- **D-56 · When are the 80 `@deprecated` markers removed?** Options: a date or a version.
+  Recommendation: Remove at the first published version (conductor).
+  Source: code. Render: not visual.
+- **D-57 · Which unread public tokens stop being emitted?** Options: none; alpha ramps first (up to 38 KB gz); `<tone>-border-subtle` too.
+  Recommendation: Decide on the alpha ramps first.
+  Source: color/D-7, code; K-09, C-15, C-14. Render: not visual.
+
+### Motion
+
+- **D-58 · One clock for actions revealed on hover, now 0, 91 or 140 ms?** Options: instant, as MOTION.md says; 91 everywhere, softer.
+  Recommendation: Instant.
+  Source: motion/1; M-04. Render: `decisions/img/D-58.png`.
+- **D-59 · Should Description list's "Show more" ease?** Options: instant (recorded); the disclosure recipe.
+  Recommendation: The recipe.
+  Source: motion/2; M-06. Render: `decisions/img/D-59.png`.
+- **D-60 · Should a dialog opened from the keyboard only fade?** Options: keep and correct the sentence; Dialog fades, Drawer keeps its slide.
+  Recommendation: Dialog fades, Drawer slides.
+  Source: motion/3; M-13. Render: `decisions/img/D-60.png`.
+- **D-61 · Should keyboard changes on Tabs, Segmented, Checkbox and Switch be instant?** Options: keep and correct MOTION.md; instant.
+  Recommendation: Keep.
+  Source: motion/4; M-14. Render: `decisions/img/D-61.png`.
+- **D-62 · Video controls leave in 280 and enter in 140: keep?** Options: keep as a recorded exception; shorten.
+  Recommendation: Keep.
+  Source: motion/5; M-11. Render: none; both durations were read from the stylesheet.
+
+### Open source and repository
+
+- **D-63 · What happens to the public history with the GPS photo?** Options: rewrite history (every commit id changes); a fresh public repository from a clean snapshot, this one private; private meanwhile.
+  Recommendation: Make the repository private now and publish later from a clean snapshot (conductor).
+  Source: oss/1; O-01. Render: not visual.
+- **D-64 · Which license?** Options: MIT (icons use it); Apache 2.0 (adds a patent grant); MPL 2.0; none. Area Serif stays under the OFL.
+  Recommendation: Your choice; MIT is suggested, as icons already use it (conductor).
+  Source: oss/2; O-03. Render: not visual.
+- **D-65 · APCA code in the shipped files?** Options: remove from the runtime; take legal advice.
+  Recommendation: Remove from the runtime path (conductor).
+  Source: oss/3; O-02. Render: not visual.
+- **D-66 · Move or delete the reference images, heavy research and handoff history?** Options: keep; move to an archive or private storage; delete.
+  Recommendation: Move, leaving each README's conclusions.
+  Source: oss/4; O-05, O-12, O-13. Render: not visual.
+- **D-67 · Who supports it: issues, versions, contributions, the npm scope, security settings?** Options: your words.
+  Recommendation: None; needs your words (conductor).
+  Source: oss/5; O-08, O-09. Render: not visual.
+- **D-68 · Drop `@fontsource/redaction-50` and settle on one esbuild version?** Options: drop and align; keep.
+  Recommendation: Drop the font and align esbuild (conductor).
+  Source: code; K-16. Render: not visual.
+
+## 8. Findings
+
+IDs are the auditors'. Two files reused `F-`, so those read `fields/F-..` and `floating/F-..`; space's unnumbered P3 list reads `space/P3-..`; `X-S1` to `X-S8` and `data/note-1` are editor's IDs for findings without one. `SC/` is `packages/styles/src/components/`, `RC/` is `packages/react/src/components/`, `R/` in Pickers is `renders/pickers/`; other render paths are under `.cache/system-review/`. A bare file name is in `SC/` or `RC/`. In Cause, `SF-..` is the shared fix in section 6. "Provisional" means recheck after PR #260; "part provisional" means only its Badge, card, file or folder part.
+
+### Color and tokens
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| C-01 | P0 | Design card status words, light; `SC/design-card.css:396` | Green status words fail text contrast | `#259b35` on `green-150` (#b5fac0) is 2.99:1, 4.5 needed; `fg-success` on the same plate 4.59; the blue twin is 4.66 *Editor: color says P0, chat-design P1.* **Verified:** 2.99:1 at 11px on Home (8 badges), Labs › Library (8) and Systems (1). Light only, and only a soft success Badge in a Design card's title or a stack card's caption; the card's own gallery tiles show none | Read `fg-success`, keep the bright plate | local | open, verified, provisional |
+| C-02 | P1 | `fg-<tone>-vivid`; `field.css:43,81,85,86`, `choice.css:559,639-642,682-684`, `file-upload.css:80`, `badge.css:179,205,207-212`, `code-block.css:381,386`, `edit-summary.css:247,248` | Vivid tone inks are used as text and fail off white, in light | On #f7 / #f3 / #ee: danger 4.30 / 4.15 / 3.97, success 4.43 / 4.28 / 4.09, others 4.34-4.38 on #f7; warning and brown pass; dark passes (8.0 or more). The suite asserts vivid text only on `bg-code` | Solve the light ink against the grounds text sits on (1-2% black clears #f7, 2-3.6% clears #f3); selected rows read `fg-<tone>`; add `bg-subtle`, `bg-well`, `bg-component-hover` to the assertions | shared → SF-04 | open, seen again, part provisional |
+| C-03 | P1 | `packages/tokens/src/emit/base.ts:238,242`; `semantic/hues.ts:66-67` | The dark soft-mark hover still uses the old, stronger wash | 0.226 is 10% plus the former 14% wash; at today's 8% the formula gives 0.172. Hover jumps ΔE .13, press adds .013. Reaches Badge soft, Chip input, Mention, neutral label hue | Derive hover, pressed and the neutral hue from the live wash; correct the comment | shared → SF-05 | open, part provisional |
+| C-04 | P1 | `button.css:45,290,314,329,344,359,374,390`; `calendar.css:46` | Solid fills change direction between hover and press | Lightness rest / hover / press: orange .780 / .827 / .744; yellow dark .825 / .844 / .759; lime dark .847 / .861 / .775. Pressed APCA under the repo's 61 target: orange 58.2, yellow 55.5, lime 57.8; 24 of 144 custom pairs under 60 | One derived `<tone>-solid-pressed`, the hover step continued; replace nine literals; state the white-label exception | shared → SF-06 | open, seen again |
+| C-05 | P1 | `bg-hover/-active/-pressed` against `bg-component-*`, dark | Dark hover, selected and pressed differ between the two ladders | Hover #161616 / #1f1f1f; selected #242424 / #292929; pressed #2a2a2a / #414141 (gaps .038, .019, .091; light agrees within .009) | Derive the opaque dark rungs from the same wash over their rest fill | shared → SF-07 | open |
+| C-06 | P2 | Neutral solid, dark | Barely responds to hover and press | #f3 / #fa / #fff: ΔE .021 and .015; visible step is .02 | Step down instead of up | shared | open |
+| C-07 | P2 | `citation.css:59-60` | Citation's hover is almost invisible in light | Rest #f0f0f0, hover #eeeeee, ΔE about .006 *Conflict: data.md says Citation's hover and press both show.* | `bg-mark-hover` and `bg-mark-pressed`, after C-03 | local → SF-05 | open |
+| C-08 | P2 | `input.css:326`, soft file input | Hover reads the pressed fill; no press rule | Read in source | Rest `bg-hover`, hover `bg-active`, press `bg-pressed` | local → SF-05 | open |
+| C-09 | P2 | `badge.css:232`; `board.css:182` | Two presses skip the pressed role | Badge lays the hover wash over the hover fill; a neutral Board card presses at the selected fill | Use the pressed roles | local → SF-05 | open, seen again, part provisional |
+| C-10 | P2 | `badge.css:280,282`, `chip.css:270-273`, `tag.css:126,129`, `button.css:514-515`, `alert.css:219`, `kbd.css:90-120` | The same on-color plates are written out in five components | `currentColor` 12% and 20%; Kbd repeats 14% four times | One shared pair of private variables | shared → SF-09 | open, part provisional |
+| C-11 | P2 | `hue-neutral-bg` beside `bg-mark` | Two neutral plates with different hues | #f0efed against #f0f0f0: a neutral Tag beside a neutral Badge | `bg-mark` for both | shared | open, part provisional |
+| C-12 | P2 | `asset-card.css:579`, `chart.css:72`, `tabs.css:109`, `token-row.css:46` | Two divider grays | `border-divider` 1.30 / 1.64:1; the other 35 uses read `edge-dividers`, 1.21 / 1.18:1 | Move the four to `edge-dividers` unless a spec gives a reason | shared → SF-10 | open, part provisional |
+| C-13 | P2 | `design-card.css:303-307,314`; `apps/desktop/src/styles/library-element.css:88`, `library-gallery.css:162`; `app.css:260-262` | Near-duplicate literals beside roles | #f8f8f8 against `bg-well` #f7f7f7; name #000 against `fg-default` #282828; #6d6d6d against `fg-muted` #646464. Contrast fine (4.87 or more) | `bg-well` for #f8f8f8; the ink is an owner decision | local | open, part provisional |
+| C-14 | P2 | Semantic roles | Roles that paint the same thing at defaults | `edge-selected` = `edge-control`; `fg-placeholder` = `fg-subtle`; `border-faint` = `border-divider`; `<tone>-border-subtle` = `<tone>-surface-active` | Keep the first two (different jobs); the last is also unused | shared → SF-59 | open |
+| C-15 | P3 | `area.min.css` | Unused tokens are a tenth of the CSS | Accent ramp 210 KB (30.6 KB gz); alpha ramps 199 KB (38.0 KB gz, overlaps); `<tone>-border-subtle` 32 KB; `fg-*-strong` 14 KB. `axes.css` itself reads 46 accent `-full` steps | See K-09 | with K-09 → SF-59 | merged into K-09 |
+| C-16 | P3 | `docs/THEMING.md:483` | `bg-overlay` is documented as the dark scrim but is not | The scrim paints 50% black in dark, `bg-overlay` 65%; nothing reads it | Fix the sentence | shared → SF-61 | open |
+| C-17 | P3 | Violet ramp; `generate.ts` | Violet dips in chroma at 550 | .262 / .219 / .258 across 500-550-600; purple and indigo dip too, from `palette.json` | Smooth violet in code | local | open |
+| C-18 | P3 | `presets.ts` comment | Says cool and warm differ from neutral only in chroma | Lightness differs by up to about .007 | Fix the comment | shared → SF-61 | open |
+| C-19 | P3 | `DESIGN_SYSTEM.md:167,377`; `PRINCIPLES.md:67,71` | Color rules contradict the code | Selection is neutral since 2026-10-25, not accent; the off-track reads `fill-track`, not `edge-control`; two ink levels against three | Correct the docs | shared → SF-61 | open |
+| C-20 | P3 | Status marks on row plates, light | Dip under 3:1 | Success, caution, warning 3.00-3.06 on white, 2.70-2.76 hovered, 2.59-2.64 selected; matters only for a dot alone | Use the darker tint marks (550) there | shared → SF-04 | open |
+| C-21 | P3 | `link.css:57` | Link's disabled state uses an ink, not opacity | Reads `fg-disabled`; the comment gives the intent | Record the exception in the spec or align it | local | open |
+
+### Type
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| T-01 | P1 | `apps/desktop/src/styles/gallery.css:26`, gallery page titles | Titles draw at 400; the rule asks for a medium | Reads `--area-weight-medium`, which no file defines; computed 18 / 26 / 400. The scan found 12 such reads in the app **Verified:** all four gallery pages: Home, References, Systems and Projects | `--area-weight-strong`; run `check-token-refs.mjs` on the app; fix `--area-border-default`, `--area-bg-control`, `--area-radius-sm` and 8 reads in `abstract-board.css` | local → SF-16 | open, verified |
+| T-02 | P1 | No rule in `reset.css`, `base.css` or `message.css` | `<strong>` and `<b>` draw at 700, a weight Area does not have | 700 computed in Message content, in a bare `<p>` and in an Alert | `:where(strong, b)` at `weight-strong` in the base layer | shared → SF-15 | open |
+| T-03 | P2 | Alert, Toast, Breadcrumb, Board, Card list, Description list, Step, Stepper, Plan, Queue, Timeline, Turn notice, Inline list, Table group, Hover card, Message status, Setting row, File upload, Design card detail; every horizontal Inspector Field label | Text beside an icon sits high wherever it is not trimmed | 0.62 at type 13, 0.68 at 16, under 0.3 at 12; trimmed parts are within 0.1. Tried on Breadcrumb: 0.62 to 0.01, height 18 before and after | Add the parts to `inset.css`'s line slots and to `rules/cap-centring.mjs`; the trim does nothing on a flex box, so it goes on an inner text part | shared → SF-17 | open, part provisional |
+| T-04 | P2 | Inspector, "Shade" row; `option-marks.css:27` | Label sits far above its row's center | 2.61, every other label 0.61; cause not traced | Likely the swatch in `.studio-row__label` | local | open |
+| T-05 | P2 | `apps/desktop/src/styles/app.css:503`, `.studio-lede` | A component page's description is smaller than its section's | 12 / 16 against 13 / 20; the page also has no `h1` | `text-base` on its prose line | local | open |
+| T-06 | P2 | `apps/desktop/src/styles/doc.css:30` | Document headings are 500 where the weight table says 600 | 26 / 30 and 18 / 24, both 500; the file's comment says "all strong" | `weight-heading` at levels 1 and 2 | local | open |
+| T-07 | P2 | `apps/desktop/src/styles/data.css:17-30` | The kits' data labels are mono; the rule (A9.11) is the sans | Mono 11; `.studio-data__total` mono 18 at 500 | `--area-font-sans`, 400 on the total | local | open |
+| T-08 | P3 | Type ramp | Unused and close steps | No component reads `title-md` or display; Chart alone reads `title-sm`. At type 12, `title-sm` / `title-md` are 17 / 18 | Owner decision | shared | open |
+| T-09 | P3 | `design.css:314`, `materials.css:30`; also `elements.css` (about 20), `abstract-board.css` (9) and others | Literal type in app CSS | 10 / 14 and 13 / 1.5 are real UI; most others draw pictures | Move the two to the ramp | local | open |
+| T-10 | P2 | `.studio-feed__prose`, `.studio-lede`, `doc.css:43` | Feed prose runs about 96 characters a line | 796 wide at 15px; `80ch` holds about 96 because "0" is 0.663em. WCAG 1.4.8 (AAA) asks for 80 | About `66ch` | shared | open |
+| T-11 | P3 | 54 `text-overflow: ellipsis` rules | Cut text has no stated way to be read in full | Only Attachment was found passing a title; two Home buttons are cut with none | One rule in DESIGN_SYSTEM.md, then a helper | shared → SF-26 | open |
+| T-12 | P2 | `fonts.css:37-44` | "Geist Fallback" is defined and never used | No stack names it. Stack swapped: height change 0, widest button 4.1px | Delete the face, correct the comment | shared → SF-15 | open |
+| T-13 | P3 | `apps/desktop/src/index.html` | No preload for Geist; the CSP still allows `cdn.jsdelivr.net` | `font-display: swap` is set | Preload; drop the CSP entry | local | open |
+| T-14 | P3 | Area Serif | Lighter than Geist at the same weight | Stem of "l" per 1000: 78 / 84 at 400, 90 / 106 at 500, 105 / 128 at 600 | A pairing note only | local | open |
+| T-15 | P3 | `PageHeader.tsx:27-29`, `PRINCIPLES.md:151`, `typography.ts:46`, `docs/specs/typography.md` | Stale words about type | md is title-lg and lg title-xl in the CSS; base 14 with six sizes; Geist "from jsDelivr"; an old "Current Area ramp" | Correct them | shared → SF-61 | open |
+
+### Space, shape, stroke and depth
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| S1 | P2 | `inset.css:32-34`; Input action, Password, Search, Time field, Combobox, Number field | Field actions sit further from the side than from the top | Top / side: lg 4/5 at defaults; Comfortable lg 4/6; radius 14 lg 4/8; type 16 pill 4/9, 4/10, 4/12 | Leave out `--_corner-clear` on a side that ends in a nested square; keep it for text and bare chevrons | shared → SF-20 | open |
+| S2 | P2 | `inset.css:358-375`, `rules/cap-centring.mjs`; Alert, Toast, Queue, Plan, Edit summary, Board, Color picker, Code block, Panel heading, Prompt suggestions, compact Pagination, Video player, Calendar days | One-line heads center the line box, not the capitals | 0.62 high at type 13, 0.26 at 12px, 0.32 at 15px; Edit summary title baseline 74.5 against its buttons' 75.11 | See T-03; add the boxes to the check | with T-03 → SF-17 | merged into T-03 |
+| S3 | P2 | `packages/tokens/src/axes/depth.ts:193`, `tightShadow`; Card, Panel, Surface, Composer, Slider thumb, Badge modern, Segmented, Toggle group | Dark resting and control roles draw two edges | Levels across the left edge at 1x: Card 1, 9, 26, 2; Composer 1, 9, 51, 2; Menu, already fixed, 1, 48, 12 | `FRAMED_RIM` where a frame exists; a Board card has no border and keeps its rim | shared → SF-13 | open, part provisional |
+| S4 | P2 | `button.css:465`; Toast, Alert, Calendar schedule, fields in Dialog, Drawer, Popover | Outline buttons look like holes in dark floating and soft surfaces | Button L 0.085 on Toast 0.156 and Alert 0.20; light matches | Take the ground it sits on; fields may stay recessed | shared → SF-14 | open |
+| S5 | P2 | `packages/tokens/src/emit/base.ts:562` | The large control has a smaller gap than the medium in Comfortable | sm / md / lg: 8/8/6 at type 13, 10/10/6 at 16 | `max(6px, calc(6px - 2px * gap-step))` for lg; add Comfortable to `DESIGN_SYSTEM.md:816` | shared → SF-12 | open |
+| S6 | P2 | `number-field.css:122-123`, tile `trailing` | The trailing picker has the wrong inner corner | 6 where siblings have 4 (22px, 4 in from an 8 corner) | Use the nested corner | local | open |
+| S7 | P2 | `board.css`, card `box-shadow` ring | The card's edge blurs on fractional positions | Dark at 1x, top edge 8, 22, 18, 2: one line over two pixels | Draw the ring as an inset outline; check its focus ring | local | open |
+| S8 | P2 | `selection-bar.css:16,27,66` | Floating Selection bar is uneven around its buttons | 46 tall around 26: 10 above and below, 8 at the side; Toolbar is 42 with 8 all round | Height from its buttons (42); change the spec's minimum | local | open |
+| space/P3-1 | P3 | Card, inline Dialog, Surface, Popover, choice tiles | Fractional heights | Card 191.86 (28 of 39 instances), Dialog 107.23 (9 of 11), Surface 109.23, Popover 98.23, choice tiles 67.61; `DESIGN_SYSTEM.md:1135` says they round up | Apply the rounding rule in the shared frame recipe | shared → SF-36 | open, part provisional |
+| space/P3-2 | P3 | Composer, Approval against Plan, Queue, Edit summary, Code block | Two edge groups in chat | Cards edge L 0.937 against Blocks 12.5%; optional | See X-10 | with X-10 → SF-35 | merged into X-10 |
+| space/P3-3 | P3 | `apps/desktop/src/content/demos/scroll-area.tsx:10` | The demo frame is the strongest frame anywhere | `border-subtle`, L 0.858 | Cards edge | local → SF-10 | open |
+| space/P3-4 | P3 | Alignment picker cells | Fractional width | 34.66 (112 / 3) | None proposed | local | open |
+| space/P3-5 | P3 | The 13 known cap failures (B5.1) | Real, and follow the whole-pixel baseline choice of 2026-11-07 | +0.1 at type 13 sm and md, +0.38 at lg, +0.43 at type 12 | Change the tolerance or the note, not the drawing | shared | open, part provisional |
+| space/P3-6 | P3 | Date picker at type 16 | Uneven first inset, not traced | 38 / 40 / 40 to first content at sm / md / lg | Trace first | local | open |
+| space/P3-7 | P3 | Board card actions, Attachment video badge, Alignment cell, at pill | Nested corners use the floor, not concentric | 4 (8), 10 (16), 10 (14) | Use the concentric corner | local | open |
+| space/P3-8 | P3 | `DESIGN_SYSTEM.md:643,969-970` | Out of date | Dark cards #121212 and sidebars #0b0b0b (measure #020202); dividers "3, 7.5%" (are 4, 10%) | Correct the doc | shared → SF-61 | open |
+
+### Icons
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| I-01 | P1 | `select.css:45,63,70,77,84` | Select's check is an old drawing at a heavier line | `M3 8L6.5 11.5L13.5 4.5` (10.5 wide) against the glyph's `M2 8L6 12L14 4` (12 wide); line 1.125 against 1.0625; the chevron's line is 1.125 too *Conflict: pickers.md gives Glyph's line as 1.045 at type 13; icons.md says 1.045 is an out-of-date comment.* | Generate the data URIs from `glyphs.ts`, or test them against it | shared → SF-55 | open |
+| I-02 | P1 | `choice.css`; Tree view `check-inset`; Plan done ring | Boxed checks are three drawings | Checkbox `M5 8.5l2 2 4-5`, line 1.5, arm 51°; Tree `M5 8L7 10L11 6`, 1.0625, 45°; Plan `M5.5 8.25l1.75 1.75 3.25-4`, 1.25 *Editor: P1 here, P2 in rows and chat-design. Conflict on which drawing wins.* | One path and one line | shared → SF-55 | open |
+| I-03 | P1 | `file-diff`, `file-audio` | The badge sits in a different place in each style | Plus centered 11, 10 outline and 8, 9.25 filled; note head 4.5, 12 and 7, 11.25 (amendment 56: one placement) | Draw the filled one at the outline's place with the sign's halo | local → SF-56 | open |
+| I-04 | P1 | `folder-user` filled | A scrap of folder sits over the head | The halo pinches the top edge to a thin arc; the outline stops at x 10; `thin.mjs` passes at 0.4 | End the filled body where the outline ends | local → SF-56 | open |
+| I-05 | P2 | `NumberField.tsx:254` | The grip is not an Area icon | `M5 3v10M8 3v10M11 3v10`, no `stroke-width`, draws at 1 | Use an existing glyph (`grip` is the candidate) | local → SF-55 | open |
+| I-06 | P2 | `calendar-sync`, `folder-sync`, `chat-pen`, `database-search` | Halo cuts leave small bumps on filled bodies | By eye only, on `icons/sheets/zoom-c.png` | Clean up once in `filled-geometry.mjs`, review every icon with a halo | shared → SF-56 | open |
+| I-07 | P2 | `monitor-settings` | Stands 0.5 short | Foot at y 13.5; siblings 14 | Foot to 14 | local | open |
+| I-08 | P2 | `equal` | Narrower than `minus` | Bars 11 (2.5-13.5) against 12 (2-14); z -3.8 | 2-14 | local | open |
+| I-09 | P3 | `townhouse` | Windows are tight | Dots of 1.5, 2.5 apart, leave 1.0 | 2.75 or 3 apart | local | open |
+| I-10 | P3 | `package-check` outline | A stub right of its bottom corner | About 0.6 long; amendment 6 drops stubs under 2 | End at the corner | local | open |
+| I-11 | P2 | `icons:audit` | Most audit warnings are from old rules | 472 warnings, 0 errors; about 283 out of date: `radii/container` 183, `parts.dots-rings` 41, `gaps.scale` 59 of 61 | Update the three rules | shared → SF-57 | open |
+| I-12 | P2 | `PRINCIPLES.md:155`, `area-icon-construction` skill, `icon-system-2026-12-03/SYSTEM.md`, `docs/specs/icons.md`, comments | Icon docs describe the previous system | 1.125 against 1.0625; frame corner 1.5; 66 amendments never folded in | Fold amendments 1-66 into the skill's reference, then correct the lines. `LINT_WEIGHT` 1.125 is deliberate | shared → SF-57 | open |
+| I-13 | P3 | bell-add, folder-settings, git-branch-add, image-add, list-remove, server-settings, shield-add, shield-dismiss, tag-add | Only two keywords each | Nine icons | Add the words people search | local | open |
+| I-14 | P2 | `packages/react/tests/icon-weight.test.mjs` | No test ties CSS marks to the icons | It checks only the ratios between type steps, so I-01 passed | Compare path and line with `glyphs.ts` and `--area-weight-icon` | shared → SF-55 | open |
+
+### Motion and interaction
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| M-01 | P0 | `inset.css:645-656,685`; Slider, horizontal and vertical | Sliders cannot be used with a pointer | The label's `::after` (260 × 30) covers the range input. A click at 75% leaves 40 at 40; ten Sliders on its page did not move; arrow keys work. With `pointer-events: none` injected: 40 to 79 **Verified:** every single-value Slider ignores clicks and drags: 13 app tiles, and every variant and size mounted alone. Slider range works, because its wrapper handles the pointer. Removing the `::after` hit box from the pointer makes the click work. The suites miss it: the forms suite uses keys, and `tests/behaviour/hit-probe.mjs:26` accepts the label as a hit. Touch not tried **Sweep:** 22 enabled single Slider tiles did not move, 4 range tiles did; `z-index: 1` on the track also made each move | Take `.area-slider` out of the shared rule or keep it under the track; make the control 24 (44 coarse); add a click and drag test; make the hit probe require the control | shared → SF-01 | open, verified |
+| M-02 | P1 | `accordion.css:128-157` | Accordion snaps, and closing leaves a gap | Box is 120px on its first open frame; the next item jumps 264 to 384; on close 120px stay for 280 ms | `min-block-size: 0` on the content (measured fixed); add a height sample to the motion suite | local → SF-39 | open |
+| M-03 | P1 | `Toaster.tsx` `raise()`; `toast.css:56` | A visible toast replays its entrance when a dialog opens or closes | Opacity 1.00 to 0.00 to 0.95, translate 16px, over 350 ms, both ways **Verified:** modal dialogs only, because the toasts move to another host. Opening one drops a resting toast to opacity 0 and back over about 300 ms; closing does the same. In the app it was seen on closing the command palette | Mark shown items and scope the starting style, or `moveBefore` | local | open, verified |
+| M-04 | P2 | 20 rules in Asset card, Attachment, Board, Card, Code block, Design card, Edit summary, Message, Nav, Panel, Prompt suggestions, Property list, Queue, Scroll area, Setting row, Step, Table, Toolbar, Tree view | Actions revealed on hover arrive on three clocks | 0, 91 or 140 ms by family; MOTION.md says instant in | One shared reveal rule: instant in, `fade-fast` out; a cohesion test | shared → SF-41 | open, part provisional |
+| M-05 | P2 | `otp-field.css:41-43` | OTP field's edge leaves hover at half the speed of every other field | 140 against 70; the cohesion test reads only the shorthand | `quick, quick, fast`; widen the test to longhands | local → SF-40 | open |
+| M-06 | P2 | `edit-summary.css:201`; `description-list.css:179` | Two disclosures snap while their chevron turns | 0 to 40px and 18 to 70px in one frame; chevron 140 ms. The Description list spec (line 157) records instant rows | Add the code body to `accordion.css:173-198`; Description list is an owner decision | shared → SF-39 | open |
+| M-07 | P2 | `accordion.css:146,155,176,187` | Disclosure bodies lose their fade under reduced motion | No transition starts; Menu, Dialog and Toast keep 100-160 ms | Opacity and holds read `fade-slow` / `fade-moderate`; widen the test at `cohesion.test.mjs:1104` | shared → SF-39 | open |
+| M-08 | P2 | `drawer.css:34-43,117-119` | Drawer under reduced motion: panel pops, closing cuts everything | Scrim 160 ms, panel at full opacity on its first frame, no exit; Dialog fades 160 / 100 | Fade the panel on `fade-*`, hold `display` and `overlay`, delete the block | local → SF-40 | open |
+| M-09 | P2 | `scroll-to-latest.css:25-31` | Uses movement clocks for a fade | Shows on 210, hides on 140; reduced motion: no show, the hide is cut | `fade-base` and `fade-fast`; update spec line 63 | local → SF-40 | open |
+| M-10 | P2 | `indicator.css:86` | Indicator drops its fade under reduced motion | `transition: none`; the tokens would keep 100 ms | Delete the line | local → SF-40 | open |
+| M-11 | P2 | `video-player.css:189,283` | Controls fade out on a movement clock, slower than they enter | 140 in, 280 out; 0 under reduced motion, not 160 | `fade-moderate`; length is an owner decision | local → SF-40 | open |
+| M-12 | P2 | `overlay.ts:220-280` | A menu stays open after its trigger scrolls out of view | Page scrolled 250: menu open at y −102 (open since C5.2) | Close or hide once the trigger leaves its scroller's visible box | shared → SF-43 | open |
+| M-13 | P3 | Dialog, Drawer | A keyboard-opened dialog or drawer still scales or slides | Scale 210, slide 350; Menu fades only (140). MOTION.md contradicts itself | Owner decision | shared → SF-42 | open |
+| M-14 | P3 | Tabs, Segmented, Checkbox, Switch | Keyboard changes animate where the token table says instant | 210, 210, 140, 210 ms | Owner decision; correct MOTION.md | shared → SF-42 | open |
+| M-15 | P3 | `modal.ts` | Closing a modal moves it by the scrollbar's width | A drawer released at 200 draws at 185 with a 15px classic scrollbar | Release the lock when the exit ends | shared → SF-02 | open |
+| M-16 | P3 | MOTION.md, `accordion.css` | Nav groups snap but are not a documented exception | 92 to 30px in one frame, chevron 140 ms | Add Nav groups to the sentence | shared → SF-42 | open |
+| M-17 | P3 | `timing.ts:27`, `loading-delay.ts` | A loading mark can still flash | `minVisible: 400` has no consumer | Apply it or delete it | local → SF-58 | open |
+
+### Cohesion
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| X-01 | P1 | Input, Search field, Combobox, native Select; also Password and Color field's hex | Typed values sit 1px higher than the button-shaped controls beside them | Ink above / below at md: Button 11 / 10, Input 10 / 11; same at sm and lg **Verified:** only with Geist loaded, at type 13, in all three sizes. In the system font all controls agree, so check the fix with Geist. The proposed fix was not tested | `block-size: 100%` on `.area-input__control`; Select needs its own fix. At type 15 the same line makes Input 1px low | shared → SF-18 | open, verified |
+| X-02 | P1 | `table.css` body cells; `.area-checkbox:has(> input:only-child)` | Cells in a table row do not share a center | From the row top: Checkbox 16.5, text about 18.9, Badge 19.5, Tags 18.5, Progress 11.5, icon Button 22.5; an sm action makes the row 45, not 38 | Center one-line controls and marks on the first line; let the Button overhang as the header's does. The trial still leaves a 42 row | shared → SF-19 | open |
+| X-03 | P1 | `segmented.css:71` | Icon-only Segmented at full width does not fill its columns | Items 26 wide in 66 columns; text items 64 | `inline-size: auto` when both are set | local | open |
+| X-04 | P1 | `inset.css:122-123` | A danger menu row's icon is gray, not red | Label `oklab(0.521 0.196 0.064)`, icon `oklch(0.502 0 0)`; DESIGN_SYSTEM.md:485 and menu.md:415 ask for red. A Tree view selector raises the rule's specificity **Verified:** see floating/F-02 | Split the selector out or wrap in `:where()`; assert the ink | shared → SF-21 | open, verified |
+| X-05 | P1 | `Tabs.tsx:117`; Tabs in a Panel's bar | Tabs sit 7px above the bar's action | Center 16 against 23 in a 46 bar: 26 of tabs and an empty 14 panel | Render no panel when no item has content; drop `aria-controls` | local | open |
+| X-06 | P1 | Panel, Toolbar, Titlebar, Property list | Bare text in a Panel is 15/22 while everything around it is 13/18 | Eight other containers draw 13/18 | Set `ui-size` / `ui-leading` on the three roots | shared → SF-30 | open |
+| X-07 | P1 | `.area-combobox` | Combobox does not shrink to its parent | 256 in a 160 parent; five siblings are 160 | `max-inline-size: 100%` | local → SF-26 | open |
+| X-08 | P1 | Slider in a Setting row | Collapses to its thumb | 40.47 wide; the fields beside it 256 | The field width as its floor in that slot | local | open |
+| X-09 | P1 | `step.css:26-27` | Two Steps in a row overlap in a reply | 13.63 apart on an 18 line: boxes overlap by 4.4 | An outermost Step after another keeps the group's 4 (22 pitch) | local | open |
+| X-10 | P1 | Composer, Approval, Plan, Queue, Edit summary, Code block | Chat cards in one thread have two edge strengths, and the order flips in dark | Composer and Approval 238 / 51; the others 228 / 31; Card 233 / 25 *Editor: cohesion P1, space P3 (optional).* | Owner decision; recommended the Blocks edge | shared → SF-35 | open |
+| X-11 | P1 | Panel sm, first section action | The focus ring is cut | Button top and viewport top both at 64 *Editor: local in cohesion.md; SW-08 found it in three families.* | 2px of room at the viewport's top, or an inside ring | shared → SF-65 | open |
+| X-12 | P2 | Selection bar close, Pagination Next | Ghost controls at a column's end stop 5px short of it | 5 inside the table's edge; "Edge ghost buttons" says they pull out | Apply the rule to both | shared → SF-31 | open |
+| X-13 | P2 | Panel md, bar, section and row actions | Three columns | Icon centers from the panel's end: bar 24, heading 27, row 21; sm all 21 | See R-06 | with R-06 → SF-31 | merged into R-06 |
+| X-14 | P2 | Toast with `tone` only | The tone is invisible without an icon | Text, edge, ground and close identical across five tones | A default icon per tone | local | open |
+| X-15 | P2 | `tabs.css:242,247` | An unselected plate Tab shows no pressed fill | 0.964 pressed, same as hover; Button 0.913 | See R-11 | with R-11 → SF-22 | merged into R-11, seen again |
+| X-16 | P2 | `otp-field.css:42` | OTP slots fade in 140 ms; every other field 70 | The `input.css` comment says OTP keeps the shared transition | See M-05 | with M-05 → SF-40 | merged into M-05 |
+| X-17 | P2 | Composer | No way to fill its column except a CSS property | 480 beside a 736 Queue | Add `fullWidth` | local | open |
+| X-18 | P3 | List box | No icon slot | An icon child stacks above the words | Add the slot DESIGN_SYSTEM.md lists | local | open |
+| X-19 | P3 | Asset row in a Panel | Keeps its own 8 inset | Preview at 22, section text at 14 | Hang it as Nav and Tree view do | local | open |
+| X-20 | P3 | `popover.css:129` | A Popover's footer pushes its first child to the far start | Cancel and Action separate; Dialog's pair sits together | Scope to `.area-popover__step` | local | open |
+| X-21 | P3 | Outline Button group with a default child | Keeps the solid ring offset (2) and presses to 0.949, not 0.913 | Demos pass `variant="ghost"` | See A5; or set the variant from the group | with A5 → SF-22 | merged into A5 |
+| X-22 | P3 | Number field, Color field | Unit spacing differs | "13px" with no gap, "100 %" with one | Pick one | local | open |
+| X-S1 | known gap | Settings and chat screens | Custom flex frame, `100vh`, growing pane: no app shell | Known since 2026-11-10, still true | Candidate | shared | noted |
+| X-S2 | known gap | Settings screen | Custom 672 column with page margins: no reading column | Known gap | Candidate | shared | noted |
+| X-S3 | known gap | Table screen | Custom page margin on `main` | Known gap | Candidate | shared | noted |
+| X-S4 | P3 | Table screen, page-size Select | Custom 72 width: fields default to 256 and have no width prop | New | Decide with X-17 | shared | open |
+| X-S5 | P3 | Table screen, "Rows" | Bare text renders 15 beside 13: no text part; Stack sets no type | New | See X-06 | shared → SF-30 | open |
+| X-S6 | known gap | Chat screen | Custom 768 column and 16 padding, twice: no thread part | Known gap, still true | Candidate | shared | noted |
+| X-S7 | known gap | Chat screen | Turns 12 apart instead of 16: Stack offers 8, 12 and 24 | Known gap, still true | Candidate | shared | noted |
+| X-S8 | pass | Inspector screen | No custom rule needed inside the panels | Checked | None | local | noted |
+
+### Code and architecture
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| K-01 | P1 | `board.css:137-138` | Toned Board columns have no hover or press plate on their add row | Two slots nothing defines since `b4892c70` (2026-11-08), so the background is transparent; all nine hues, light and dark **Verified:** nine of ten colors paint nothing on hover or press; neutral paints | Read `--area-hue-<hue>-bg-hover` and `-bg-active`; fail any `var(--_x)` with no definition and no fallback | local → SF-16 | open, verified |
+| K-02 | P1 | AccordionItem, Accordion, Calendar, PanelSection, SettingsGroup; CardTitle, LinkGroups, PopoverTitle, SectionHeading; EmptyState, PageHeader, ShortcutList | Three names for a heading's level | `headingLevel`, `level`, `titleAs`; `vocabulary.mjs` has no job for it *Editor: an API name, not visible to an end user; rows says P2.* | `headingLevel`, the others as aliases for one release, a vocabulary entry | shared → SF-60 | open |
+| K-03 | P2 | 15 components' own reset listeners; 43 own-value states; 8 own open states | Form reset and own-value state are written per family | `useFormReset` (`form-value.tsx:11`) serves 8; the toggle body is identical in EditSummary, Plan, Queue, Step | Move the 15 onto `useFormReset`; use `useOpenState`; add `useControllableValue` | shared → SF-45 | open |
+| K-04 | P2 | Calendar, DatePicker, DateRangePicker, TimeField, Combobox, CommandPalette, TagPicker, CustomSelect, others | Helpers copied between files | `fromIso` in 3, `toIso` in 2, next-row loop in 3, `NO_ITEMS` in 6, `useIsoLayoutEffect` in 2 | One copy each, internal | shared → SF-44 | open |
+| K-05 | P2 | Board, Edit summary, Nav, Queue row actions; Custom select and Date picker triggers; size tiers; popup lists | CSS recipes copied between families | 63 identical blocks, 168 instances, about 11.7 KB. Quiet row actions also differ: Nav and Board hold the ink while a menu is open, the other two do not | Quiet row action first, then the field trigger; leave the one-line cut | shared → SF-31 | open |
+| K-06 | P2 | `Card.tsx:24`, `CodeBlock.tsx:11`, `Dialog.tsx:14` | Card, Code block and Dialog ship the whole manifest | Card 49,253 B, 47,722 of it `manifest.js`; Separator 1,529 B; 16 of 222 components affected *Editor: code P2, data P1.* | Per-family builders in `variants.ts`; a size check | shared → SF-53 | open, part provisional |
+| K-07 | P2 | `button.css:97-98`, `choice.css:215,224`, `kbd.css:105`; calendar, chip, code-block, meter, progress, tree-view, alert, badge-group | Dead selectors and slots | Three slots never read; nine hooks nothing sets; `--_overflow-anchor` never set | Delete the safe ones; replace hooks with their fallbacks; check the last in a browser first | local → SF-58 | open |
+| K-08 | P2 | react 3, output 1, tokens source 2 and tests 6, desktop 46 | Unused code TypeScript can already report | Also 12 token exports named nowhere else; `passwordFieldVariants` unused but public | Turn both flags on in `tsconfig.base.json`; delete | shared → SF-58 | open |
+| K-09 | P2 | `tokens.css`, `axes.css` | 1,355 of 2,982 emitted tokens are read by nothing in the repo | Upper bound. 104,951 B of 547,152 and 404,609 B of 1,908,364; axes.css gz 164,367 to 102,782. THEMING.md "Parked tokens" is stale | Owner decision; alpha ramps and `border-subtle` first | shared → SF-59 | open |
+| K-10 | P2 | `onValueChange`, `onOpenChange`, `onViewChange`, `onExpandedChange`, `onDismiss` | Callback signatures differ for the same job | Event optional in 10 families, required in the rest; `onOpenChange(open)` in all 26 while GOVERNANCE § 4 asks for the event | Correct the doc or the code | shared → SF-60 | open |
+| K-11 | P2 | `onColor` on Button, Badge, Code, Token; `Button.tsx:125` | Props whose names mislead | A boolean that reads as a handler; a Kbd is found by `render.name`, which minifying breaks | Owner decision on the name; a static marker for Kbd | local → SF-60 | open, part provisional |
+| K-12 | P2 | asset-card (21), choice (14), card (13), input (12) | Heavy selectors, and 91 empty rules | 181 of 6,079 selectors score 6 or more; empty rules exist for `check-manifest-parity` | Let the manifest mark a value as drawn by the base rule, then delete them | shared → SF-58 | open, part provisional |
+| K-13 | P2 | Asset card `mosaic=collage`; Design card `caption=stack`, `head`; Meter `tone=data`; Editable text `activation=focus`; Textarea `resize=both` | Manifest values with no demo or tile found | Text search; also three specs never name `fullWidth`, and infobox's spec is for a removed family | Confirm each, then add tiles | local → SF-62 | open, part provisional |
+| K-14 | P3 | `Overlays.tsx:230-235`; seven context values; 11 effects with no dependency list | Work done on import or on every render | Three window listeners at import in a `sideEffects: false` package; no slowdown measured | Attach on first tooltip mount; profile the rest first | shared → SF-58 | open |
+| K-15 | P3 | indicator, timeline, filter-bar, setting-row, color-picker, code-block, splitter, panel, design-card, scroll-area, choice | Literals equal to a token | The 6px dot is written two ways; `#000 10%` repeated in six Button tone rules | Reuse the token | local → SF-06 | open, part provisional |
+| K-16 | P3 | `apps/desktop/package.json`; `ARCHITECTURE.md:27` | Dependencies and stale docs | `@fontsource/redaction-50` is unused; two esbuild versions (0.28.2, ^0.25.0); "30 axes" where the registry holds 62 | Correct the doc; the rest is an owner decision | shared → SF-61 | open |
+| K-17 | P2 | `eslint.config.mjs`, `.github/workflows/ci.yml` | The hooks linter does not guard anything | 66 warnings (21 in `packages/react/src`); no CI step; the rule is "warn" | Resolve or explain, set to error, add to CI | shared → SF-58 | open |
+
+### Open source
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| O-01 | P0 | Public git history, one photo | A photo's GPS location is in public history | 933 image blobs parsed; this is the only one with GPS. The current file is stripped; tracked notes already say in public that the location is still in history *Editor: the file, blob and commits are left out here because this record is public once pushed; they are in `findings/oss.md`.* | Owner decision: rewrite history, delete old remote branches, ask GitHub to purge caches; until then treat the place as disclosed | local → SF-64 | open |
+| O-02 | P0 | `packages/tokens/dist/brand.js`, `colours.js`, `cli.js`, from `src/color/contrast.ts:22` | `@area/tokens` ships code marked AGPL 3 and W3-only | Bundles `apca-w3` 0.1.9 and `colorparsley`; `brand.js:5139,5161`. `@area/react` depends on it; the tarball has no notices *Auditor: blocks release.* | Keep the two test-only, or get legal advice | shared → SF-64 | open |
+| O-03 | P1 | Root; tokens, styles, react, output | No license for the repository or four of five packages | Only `packages/icons` has one (MIT) | Owner picks; one LICENSE at the root and in each package | shared → SF-64 | open |
+| O-04 | P1 | `packages/icons/README.md`, `THIRD_PARTY_NOTICES.md` | The icon credits claim more originality than the records support | Records show 43 icons redrawn from Fluent's center lines, 24 close, 21 partial; only globe and globe-off carry `data-source`. Geometry was not compared | Rebuild the list, set `data-source`, correct both texts; Fluent is MIT, so a notice is enough | shared → SF-64 | open |
+| O-05 | P1 | `docs/research/illustrations-2026-11-04/references/` (7), `video-player-references-2026-10-18/` (16, 5.5 MB), `companion-layer-2026-11-22/library-app-2/`; history only: a portrait and `archive/docs/batches/V01..V03/references/` | Other people's images are committed without a recorded right to redistribute | Third-party artwork and product captures with their video frames | Links and measured values instead; move images to private storage | shared → SF-64 | open |
+| O-06 | P2 | `THIRD_PARTY_NOTICES.md` | Root notices are incomplete | Omits Geist, Area Serif / Libre Baskerville, 11 other font families, Fluent System Icons; two fonts miss their copyright line | Complete them | shared → SF-63 | open |
+| O-07 | P1 | `packages/react/README.md`, "Install" | The install instructions fail as written | react and styles packed: `E404 ... @area/tokens`; `npm install @area/icons` is also a 404 | Exact pack and install commands for all three; mark icons unpublished | shared → SF-63 | open |
+| O-08 | P1 | All package manifests | Packages are not ready to publish | 0.0.0, no changelog or repository fields; no `prepack`: `npm pack` on icons succeeded with no `dist`; nothing stops an early publish | Shared metadata, a `prepack` that fails without `dist`, `private: true` until release | shared → SF-63 | open |
+| O-09 | P1 | Repository | No contributor or security documents | Community profile 28%: README only | Short versions; the owner turns on the security settings | shared → SF-64 | open |
+| O-10 | P1 | `packages/react/README.md` | A package user has no component documentation | Shows Button and Theme only; links are `../../docs/...`, outside the tarball | Absolute links, a component index, one form and one menu example | shared → SF-63 | open |
+| O-11 | P2 | `packages/react/src/index.ts`; `@area/tokens` exports | Internals sit in the public surface | `computePosition`, `placeDesign`, `chartTicks` and others; `dist/fixture/axes.html` is 2.49 MB of 9.88 MB | Decide what is supported; stop packing the fixture | local → SF-63 | open |
+| O-12 | P2 | `.Codex/HANDOFF.md`, specs, research scripts | Working notes read as private | 455 KB, 65,514 words; "owner" 3,408 times in specs; eight or more files hold `/Users/<name>/` paths | Keep Current state, archive the rest; fix or drop the broken scripts | shared → SF-64 | open |
+| O-13 | P1 | `docs/research` | The repository is mostly research | 211.0 MB tracked in 8,830 files; `docs` 179.1 MB; see section 13 | Archive separately, keep each README's conclusions | shared → SF-64 | open |
+| O-14 | P2 | CI, branches, README | Public signs of disorder | The last main run failed on one touch test; of five, one passed; 243 remote branches, about 239 merged; README points to 7 of 15 skills | Fix or quarantine the test with a reason, prune, correct the pointer | local → SF-64 | open |
+
+### Actions
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| A1 | P0 | `ZoomControl.tsx:102-106,115-119` | The typed zoom cannot be reached by keyboard | Eight ArrowUp presses never reach the input; Tab closes the menu. With a pointer the field works **Verified:** also typing "150", Home, End and Tab never reach the field. The app's own Canvas zoom control has no field, so it is not affected | Put the field in the arrow order, focus it when a digit is typed; add a behavior test | local → SF-03 | open, verified |
+| A2 | P1 | `segmented.css:158` | Segmented in RTL: the raised plate is drawn in the wrong place | Measured from the physical left, anchored with `inset-inline-start: 0`; the chosen option shows no plate | `left: 0`, as Nav and Tabs; an RTL test over all three | local → SF-25 | open |
+| A3 | P1 | `split-button.css:80-84` | Split button soft: hover and press are painted twice | Light rest / hover / press 247 / 232 / 198, Button soft 247 / 235 / 216; dark 22 / 49 / 94 against 22 / 40 / 58 | Set both washes to `none`; keep the hover edge | local → SF-22 | open |
+| A4 | P1 | `toggle-group.css:20` | Toggle group soft: toggles spill out of the track when narrow | Five labels in 180px; the last sit on bare page | `min-inline-size: 0` on the soft track's buttons | shared → SF-26 | open |
+| A5 | P1 | `button-group.css:46-58` | Button group with default (solid) children: pressing is too weak, and shows nothing on a selected child | Light: solid child presses to 238, ghost child 226; selected 238 and 238; dark 41 and 41. The stand-off ring overlaps the neighbor *Editor: actions P1, cohesion P3.* | `bg-component-pressed` in both rules; the ordinary focus offset | local → SF-22 | open |
+| A6 | P1 | `SplitButton.tsx:143-144` | Split button icon-only: the action can have no accessible name | With `<b>Search</b>` the tree reads `button ""` | Render non-string children in the hidden label, or narrow the type | local | open |
+| A7 | P1 | `ZoomControl.tsx:112,142` | Zoom control `stepper`: `disabled` disables only the percentage | Buttons report false, true, false; "Zoom in" still changed the zoom to 2 | Pass `disabled`, `inactive` and `loading` to both step buttons | local | open |
+| A8 | P2 | `button.css`, `segmented.css`, `chip.css`, `button-group.css` | Long labels overflow instead of ending in an ellipsis | In 180px eight controls run past the edge; Button's Documentation promises an ellipsis | One shell and label rule: `max-inline-size: 100%`, `min-inline-size: 0` | shared → SF-26 | open |
+| A9 | P2 | `chip.css:274-275` | Chip with an action and a remove: the focus ring is a square box tight on the text | Every other ring follows a rounded shape | The corner token and its own inline padding | local | open |
+| A10 | P2 | `button.css:246` | Inactive is not the same picture as disabled on a solid neutral Button | Label on fill: disabled 3.02:1, inactive 1.82 (light); 4.68 and 2.20 (dark) | Do not fade the children on neutral solid | local → SF-23 | open |
+| A11 | P2 | `button-group.css` | Seams beside an unavailable button are inconsistent | Two adjacent lines (226, 231): 2px; an inactive group keeps 226, a disabled one fades to 241 | Hide the disabled child's start border; match `[data-inactive]` with `:disabled` | local → SF-23 | open |
+| A12 | P2 | `chip.css:248` | Chip with an action and a remove: parts of the pill do nothing | On 75px the action answers 9-43, the remove 47-72; a click 3px in did nothing | Extend the action's hit area; with A9 | local | open |
+| A13 | P2 | `split-button.css`, ghost icon-only | Ignores the Pills setting | Keeps 8/8/10 | The pill-aware corner, or state the exemption | local | open |
+| A14 | P2 | `button.css` | Solid Button's press ignores the Pressed fill setting | Fixed black mixes, 18% and 10%; open in system-status-2026-11-18, still true | With C-04 | shared → SF-06 | open |
+| A15 | P2 | Chip, Toolbar, Split button (`SplitButton.tsx:63`) | Do not read their own system default | The other families in the batch do | The system-defaults hook | shared → SF-54 | open |
+| A16 | P2 | `pages.mjs`; link-groups, button-group, split-button, toggle-group, copy-button specs | Documentation and specs no longer match the code | Button `loading`, Link line, Link groups heading ink, press values, Toggle group sizes (26/30/38), deprecated `CopyStatus` | Edit in place | local → SF-61 | open |
+| A17 | P2 | Split button Documentation, tile `split-button-ghost-text` | Advice and gallery disagree | Docs say not to use ghost with text | Remove one | local → SF-62 | open |
+| A18 | P2 | Zoom control spec and tiles | The stepper and large size are not shown or fully specified | `stepper` has no tile; the spec lists sm and md only | Two tiles, update the spec | local → SF-61 | open |
+| A19 | P3 | Toolbar at 180px | Items shrink to one letter | "O..", "T..." | Document overflow as the answer, or a minimum label width | local | open |
+| A20 | P3 | `button.css`, `split-button.css` | Comments and empty rules | "Eight tones" where the manifest has seven | Fix, delete the empty rules | local → SF-58 | open |
+| A21 | P3 | `forced-colors.css`, Button | Unavailable states are uneven in forced colors | Neutral disabled is dimmed twice; an inactive toned Button looks available. Emulated only | GrayText at full opacity for disabled and inactive | shared → SF-24 | open, seen again |
+
+### Fields
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| fields/F-01 | P1 | `SliderRange.tsx:93-99,135-138` | Range number boxes overwrite the other end while you type | 20 to 80, typing "90" in Max gives [9, 9] then [9, 90] | Hold a draft, commit on blur or Enter, clamp the typed end | local | open |
+| fields/F-02 | P1 | `SliderRange.tsx:103-110,121` | Slider range reports values its own inputs do not hold | min 5 step 10: reported 30, input 35; 0.30000000000000004; pressing a resting thumb moves 20 to 22; a right-button press moves a handle | Map over the inset travel, snap from `min`, keep the grab offset, primary button only | local | open |
+| fields/F-03 | P1 | `FileUpload.tsx:31,54-66,92` | File upload's `name` submits the wrong files | Dropped files: empty entry; a rejected file is still submitted | Write accepted files back with a `DataTransfer`, or clear | local | open |
+| fields/F-04 | P1 | `otp-field.css:88`; `forced-colors.css:152-156` | One-time code is unreadable in forced colors | The transparent input text is drawn over the first slot **Sweep:** the raw code overprints the first slot | `forced-color-adjust: none` on the control | local → SF-24 | open, seen again |
+| fields/F-04b | P1 | `forced-colors.css:97-103`; `slider.css:599-621` | Slider range loses its rail and fill in forced colors | Only two loose circles remain **Sweep:** Slider range only; the single Slider's rail and fill are fine | Extend the slider rules to the range's pseudo-elements | shared → SF-24 | open, seen again |
+| fields/F-05 | P1 | `SliderRange.tsx:140` | Slider range has no name, and a Field around it does nothing | `aria-label` lands on a plain `div`; label and description reach no node | `role="group"` and Field's bridge | local → SF-46 | open |
+| fields/F-06 | P1 | `TimeField.tsx:326` | A disabled Time field still submits | `t=09:30`; known gap C3 | `disabled` on the hidden input | shared → SF-45 | open |
+| fields/F-07 | P1 | `FileUpload.tsx:44` | A Field around File upload does nothing | The button has no description, is not invalid or required; the zone stays neutral | Field's bridge | shared → SF-46 | open |
+| fields/F-09 | P1 | `time-field.css`, `otp-field.css`, `number-field.css` | Times and codes are reversed in RTL | "AM 30:9", 3-2-1, "px24" | `direction: ltr` on the content rows, shell mirrored; OTP arrow keys follow | shared → SF-25 | open |
+| fields/F-10b | P1 | `choice.css:644-656,686-698,753-769` | Options with descriptions run together | Title to its description 18.0, description to the next title 19.6 | 8 below a described option (27.6) | shared → SF-34 | open |
+| fields/F-08 | P2 | `NumberField.tsx:181-192` | Holding Shift or Alt mid-scrub jumps the number | 105 to 150 on one more pixel; known gap C4 | Restart the origin when the multiplier changes | local | open |
+| fields/F-10 | P2 | `color-swatch.css:75`, Color field | Color swatches go blank in forced colors | The color is the content **Sweep:** also inside List box, Panel, Property list and Custom select | See ST-10 | with ST-10 → SF-24 | merged into ST-10, seen again |
+| fields/F-11 | P2 | `input-group.css:16` | A disabled soft Input group gains the wrong edge | L 0.913 light, 0.321 dark; every other soft field drops it | Read `--_border-disabled` | local → SF-23 | open |
+| fields/F-12 | P2 | Input group | A read-only Input group looks editable | Stays 1.0 where a lone Input goes to 0.976; still answers hover | Include `[data-read-only]` in its `:has()` list | local → SF-23 | open |
+| fields/F-13 | P2 | `input.css:53,101` | The soft field's edge gets fainter on hover | About #dd on #f7 at rest, #e2 on hover; outline fields strengthen (0.913 to 0.870) | One step above `edge-fields`; nine families | shared → SF-38 | open |
+| fields/F-14 | P2 | `NumberField.tsx:268`, `TimeField.tsx:326` | `form` is ignored by Number field and Time field | Input, Color field and OTP submitted; these two did not | Pass `form` to the hidden input | shared → SF-45 | open |
+| fields/F-15 | P2 | `ColorField.tsx:74-75` | Color field swallows Enter and Escape | Enter does not submit; Escape arrives prevented with nothing edited | Claim the key only while a draft differs | local → SF-47 | open |
+| fields/F-16 | P2 | `file-upload.css:46` | Disabled File upload dims twice | Opacity 0.5 and disabled ink (L 0.722) | The field shell's disabled recipe | local → SF-23 | open |
+| fields/F-17 | P2 | Slider, Switch | Show no error | `invalid` is exposed, nothing changes; Checkbox and Radio turn red | Error edge on the track and thumb | local | open |
+| fields/F-18 | P2 | `slider.css:140` against `:599-609` | Slider range has no track edge | Slider's rail has 1px at 7.5% ink; the range none, so the setting skips it | The same edge, or Slider's rail | shared → SF-38 | open |
+| fields/F-19 | P2 | `time-field.css:13` | Time field ignores the field width inside a Field | 304 where siblings are 256 | Its content width there | local | open |
+| fields/F-20 | P2 | `TimeField.tsx:89-91,265-268,311` | `locale` does not translate Time field | `ko-KR` still draws "AM" | `Intl` day period and a `labels` prop | local → SF-51 | open |
+| fields/F-21 | P2 | `Checkbox.tsx:101,119-121`, `Radio.tsx:161-169` | A choice's description is read twice | In the name and as the description | `aria-labelledby` the title, as Switch | shared → SF-34 | open |
+| fields/F-24 | P2 | OTP field | A half-typed code passes `required` | 2 of 6 characters submitted | A validity message until complete | local | open |
+| fields/F-22 | P3 | Slider sm, md | Draw the same thumb (16), rail (4) and text | Recorded in `slider.md:135` | Leave | local | open |
+| fields/F-23 | P3 | `time-field.css:27` | In an empty Time field the colon is the darkest mark | Full ink beside placeholder dashes | Placeholder ink | local | open |
+| fields/F-25 | P3 | Number field | A long number is cut against its unit | "123,456,78px" at 144 wide | Fade or keep a gap | local → SF-26 | open |
+| fields/F-26 | P3 | Slider range, OTP, file row, Input group | Overflow in very narrow containers | Range overflows 144 by 44; six slots need 220 | Note the minimums in the specs | local | open |
+| fields/F-27 | P3 | Editable text | Named "undefined: Title" with only `aria-label` | `label` is required in its types | Prefer the native attribute | local | open |
+| fields/F-28 | P3 | Gallery | Missing tiles | Soft at sm and lg, Slider track and bar sizes, Slider range sizes and disabled, Textarea resize, Field auto and inline, large choice cards, `activation="focus"` | Add them | local → SF-62 | open |
+
+### Pickers
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| PK-1 | P1 | Select, open list, chosen option; `SC/select.css:45,63,70,77,84` | The check is an older, narrower drawing at a heavier line than Combobox, Custom select, Menu and List box. Confirmed in the render. | Path `M3 8L6.5 11.5L13.5 4.5` (10.5 x 7) at 1.125; the icon source is `M2 8L6 12L14 4` (12 x 8), drawn at 1.045 at type 13. `R/select-vs-combobox-check.png` (left Select) | Put the glyph's path in all five masks. The path is a plain defect; the line weight is the open owner note in `docs/specs/select.md` ("Open (owner)"), see pickers/OD-2. Add a test that the mask paths equal `glyphs.ts` | with I-01 → SF-55 | merged into I-01 |
+| PK-2 | P1 | Select, long value; `SC/select.css:33-36, 95-116` | A long option does not end in an ellipsis: the text runs under the chevron to the field's edge. The file's own comment and `select.md` (2026-09-28) promise the ellipsis; it was lost with `appearance: base-select` | 180 wide field, value of 67 characters: `R/select-long-a.png`, `R/fx-rest.png` (Custom select beside it truncates correctly) | Give the base-select its own `<button><selectedcontent>` in React with the ellipsis on it, or at least clip at the content box. Switching to `inline-block` does not fix it (tried) | local → SF-26 | open |
+| PK-3 | P1 | Date picker and Date range picker, `RC/DatePicker.tsx:157`, `RC/DateRangePicker.tsx:141` | With an `aria-label` or a Field label, a screen reader hears only the label: the chosen date is not in the name, value or description | AX tree: button "Start date", value none, description none, visible text "October 4, 2026"; the range is "Trip" with "Oct 4 - 10, 2026". Custom select in the same Field exposes value "Option two"; Model picker puts the value in the name | Name the button by label and value (`aria-labelledby` of the label and the trigger's text), keeping the placeholder when empty; add an AX assertion | shared by both date pickers → SF-50 | open |
+| PK-4 | P1 | Date picker, typed date, `RC/DatePicker.tsx:133-141` | Typed text goes to `new Date(text)`, which reads English and US order only. In German, Spanish or Japanese the picker rejects its own text; in British English it silently stores another day | `locale="de"`, open, Enter with nothing changed: field turns invalid (`R/fx-de.png`). `en-GB` with numeric options, typed `4/10/2026`: stores 10 April, shown `10/04/2026`. Typed `5`: stores 1 May 2001 | Treat unchanged text as the current value; parse by the locale's part order from `formatToParts`; reject text without day, month and year | local → SF-50 | open |
+| PK-5 | P2 | Date picker, Date range picker, Calendar, `RC/Calendar.tsx:126` | With no `locale`, the field formats in the browser's language and the calendar below it in `en-US` | Code: pickers pass `undefined` to `Intl`, Calendar's default turns it into `en-US`. Not rendered under another browser language | One default for all three. Same pass: `firstDayOfWeek` is Sunday for `de` too (`R/fx-de.png` starts "So"); derive or document it | shared → SF-50 | open |
+| PK-6 | P1 | Custom select with no items, `RC/CustomSelect.tsx:527,535` | An empty list opens as a blank sliver. `emptyText` is drawn only in the panel (filter, loading) form | Popup 180 x 10, no text: `R/fx-list-empty-cs.png` | Draw the shared empty row in both forms | local → SF-32 | open |
+| PK-7 | P1 | Calendar, caption menus, `SC/calendar.css:95` and the options' weight | In the month and year lists every option is 500 and the chosen one is 400, so the chosen month reads as the weakest | Computed: July, August, October, November 500; September 400. `R/open/calendar-caption-menus-{light,dark}-def.png` | Popups must not inherit the trigger's weight: set the regular weight on the shared popup or on Menu's row | shared: any Custom select inside strong text → SF-32 | open |
+| PK-8 | P1 | Color picker, gamut fields, `SC/color-picker.css:201` | Units have no end inset: "%" touches the next field and the degree sign is cut by the field's edge | "%" ends at 485.19 where the next field starts at 485.19; the degree sign ends at 640.0, the field's own edge. `R/cp-gamut.png` | `padding-inline-end: 0` is for fields without a unit; a field with a unit takes the opacity field's 8 end inset | local | open |
+| PK-9 | P1 | Custom select, grid of swatches, `SC/custom-select.css:170` | Captions truncate in the shipped example | "Orange" shows "Oran..." at the defaults (43 needed, 42 given). At type 16, Orange, Yellow, Green, Indigo and Purple all truncate. `R/open/custom-select-layout-grid-swatches-light-{def,large}.png` | Make the column minimum follow the type size (in `em` or the type token) instead of a fixed 48 | local; the picture grid's 76 has the same form | open |
+| PK-10 | P1 | Calendar, `name` with `disabled`, `RC/Calendar.tsx:364-366` | A disabled calendar still submits its value | `FormData` gives `cal=2026-10-04`. Known gap C3 in `tests/behaviour/suites/forms.test.mjs`, still true | Pass `disabled` to the hidden inputs; turn the gap into a test | local → SF-45 | open |
+| PK-11 | P2 | Color picker, RGB / HSL / OKLCH channel fields, `SC/color-picker.css:201-213` | Channels are as wide as their digits: numbers touch the divider and the columns move as a value changes | OKLCH fields 22.7 / 23.7 / 31.5 wide, input text ending 0 from the field's end; HSL 29 / 30 / 37 for 0 / 0 / 12. `R/cp-model-oklch.png`, `R/cp-model-hsl.png` | Reserve three digits (as opacity's 3.1ch) where they fit. The zero end inset copies Figma on purpose, so keep it only where width forces it | local | open |
+| PK-12 | P2 | Combobox, option description, `SC/combobox.css:36` | The description sits about 1 px above its label | Label box is cap-trimmed (568.1, 15.7 tall); description is an untrimmed 18 line at 567. `R/open/combobox-rich-light-def.png` | Give it the same cap trim as the label (Menu's row text) | shared with any second text in a Menu row → SF-17 | open |
+| PK-13 | P2 | Combobox lg, chevron, `packages/styles/src/inset.css:304-307` | The chevron ends 12 from the edge; Custom select lg ends 11 (sm and md are 8 in all) | Measured 12 and 11 at height 38 | Round the action's free space the same way as `--_chevron-inset`. The specs say 12, written at type 14; correct them to the formula | shared inset rule → SF-18 | open |
+| PK-14 | P2 | Combobox, long value at rest | The value is cut mid-letter with no ellipsis; Custom select, Tag and the date fields end in one | `R/fx-rest.png` | `text-overflow: ellipsis` on the unfocused input | shared: Input → SF-26 | open |
+| PK-15 | P2 | Color picker, Grid view; Color swatch picker, palette, `SC/color-swatch-picker.css:74` | A light seam shows above the last row; cells are fractional | Cells alternate 20.72 / 20.73 square (228 / 11). `R/cp-view-grid.png` **Sweep:** in dark the seam is a black hairline | Whole-pixel rows, or let cells overlap by 1 under the next row | local | open, seen again |
+| PK-16 | P2 | Custom select, loading with no items yet, `RC/CustomSelect.tsx:528` | The empty listbox adds 8 of padding under "Loading", so the row sits high | Popup 48 tall: loading section 38, then an empty 8 list. Combobox's is even. `R/open/custom-select-state-loading-light-def.png` | No padding on an empty list | shared: Menu's list → SF-32 | open |
+| PK-17 | P3 | Date range presets, `SC/date-range-picker.css:17` | Rows touch; list rows elsewhere are 1 apart | Rows at 564 / 594 / 624, 30 tall (gap 0); lists step 31 | `gap: var(--area-ui-row-gap)` | local → SF-32 | open |
+| PK-18 | P1 | Color picker inside a Popover, `RC/ColorPicker.tsx:78` | Escape in the hex field never closes the popover, even with nothing typed: a keyboard user is held until focus moves | Focus on "Fill hex", two Escapes: popover still open both times | `preventDefault` only when a draft exists | local → SF-47 | open |
+| PK-19 | P2 | List box typeahead, `RC/ListBox.tsx:205` | Pressing the same letter again does not go to the next option that starts with it. Menu (and so Model picker) has the same gap; Custom select is right | Known gap C2.1 in the list and menu suites, still failing as expected | One shared typeahead helper with Custom select's cycling | shared → SF-44 | open |
+| PK-20 | P2 | Color picker, gamut form, `RC/ColorPicker.tsx:443` | Form reset does not restore the first color; the spectrum form does | `page` = 0.96, changed to 0.9598, after reset still 0.9598 | Use the shared `useFormReset` | local → SF-45 | open |
+| PK-21 | P2 | Calendar, today ring at Surface 0 / Stroke 0 | Today has no mark at all; unchecked checkboxes in Filter bar's editor vanish the same way | `R/open/date-picker-default-light-noedge.png` (5 October), `R/open/filter-bar-behavior-edit-light-noedge.png` | A state mark should keep a floor when edges are off, or today gets a second cue (weight). `aria-current` is present | shared: state marks drawn by edge tokens | open |
+| PK-22 | P2 | Combobox, Tag picker, date pickers, Calendar | Fixed English words with no prop: "Create", "Remove", "added", "Clear", "Date", "Choose a date", "Presets", "Has events". Date pickers also cannot pass Calendar's `labels` | `RC/Combobox.tsx:266`, `RC/DatePicker.tsx:177-191`, `RC/DateRangePicker.tsx:163,182`, `RC/Calendar.tsx:276` | A `labels` prop, as Calendar's; pass it through | shared → SF-51 | open |
+| PK-23 | P3 | Stale notes: `SC/combobox.css:28-30`, `SC/custom-select.css` | Comments say the chosen row shows "the check alone"; plan B7.7 restored plate and check, and the code draws both | Read beside `RC/Combobox.tsx:274` | Correct the comments | local → SF-61 | open |
+| PK-24 | P3 | Tiles | Uneven coverage between siblings. Combobox: no medium, success, warning or read-only, and font names where the example vocabulary asks for "Option one". Tag picker: no read-only. Date range: no invalid, soft or sizes. Color swatch picker: no disabled. Select, Custom select and Combobox "Loading" tiles look like a placeholder until opened | `def/*/{light,dark}.png` | Add the missing states; use the placeholder words (`docs/DESIGN_SYSTEM.md`, "Example copy") | shared: a tile checklist per field → SF-62 | open |
+| PK-25 | P3 | Tiles that show nothing: Color picker Preview and Views; "Selection, neutral" on Calendar and Alignment picker | New and original are the same color, so the preview is one plain block; neutral is already the default | `R/cp-preview.png`, `R/dk2.png` | Give the preview a different original; retire or replace the neutral tiles | local → SF-62 | open |
+| PK-26 | P2 | Color picker hex field, `RC/ColorPicker.tsx:77` | Enter that confirms an input-method composition also commits the color (rest of Q1, fixed elsewhere) | Composed `00FF00`, Enter with key code 229: the color became 100% / 100% green mid-composition | The shared `composing(event)` guard | local → SF-45 | open |
+| PK-27 | P2 | Color picker, Views switch, type 16 | "Spectrum" truncates | Label needs 74, has 63 (`views`, `view-grid`) | Let the picker's width follow type, or shorten the word | local | open |
+| PK-28 | P2 | Color swatch picker, grid, `SC/color-swatch-picker.css:7` | A fixed column count overflows a narrow container | In 140 the grid's content is 176 | `repeat(auto-fill, ...)` capped at `columns`, with arrow keys reading the real count | local | open |
+| PK-29 | P3 | Color swatch picker, Alignment picker, Color picker reset, `RC/ColorSwatchPicker.tsx:69`, `RC/AlignmentPicker.tsx:56`, `RC/ColorPicker.tsx:205` | Three private reset listeners, which ignore a canceled reset, beside the shared hook | Code read | Use `useFormReset` | with K-03 → SF-45 | merged into K-03 |
+| PK-30 | P3 | Model picker, `RC/ModelPicker.tsx` | No `open` / `defaultOpen` / `onOpenChange` and no `disabled` of its own; its siblings have them | Code read against `docs/GOVERNANCE.md` | Add with the next API pass | local | open |
+| PK-31 | P2 | Filter bar editor, stacked checkboxes | The panel looks bottom-heavy | Each label is 24 tall with its 14 box at the top: 12 above the first box, 22 below the last. `R/open/filter-bar-behavior-edit-light-def.png` | Center a single-line choice in its 24 target | shared: Checkbox and Radio (forms batch owns it) → SF-34 | open |
+
+### Rows
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| R-01 | P1 | Setting row, any row whose label wraps · `packages/styles/src/components/setting-row.css:53` | The heading has a fixed height of one line, so a wrapped label prints over the description or the control. | Heading 18 tall, content 27–28 (type 13); 24 against 48 (type 16). `renders/rows/crops-overflow.png` (first). | `min-block-size` in place of `block-size`; the modified dot stays on the first line. | local → SF-26 | open |
+| R-02 | P1 | Setting row with a Button control · `packages/react/src/components/SettingRow.tsx:78` | The row's `aria-labelledby` replaces the Button's own name, so a button that shows "Action" is announced as the row's label only (WCAG 2.5.3). The prop's doc names Button as a supported control. | Accessibility tree: `button "A longer label…"`; markup `aria-labelledby="area-setting-…-label"` over the text "Action". `scratch-rows/ax.txt`. | For a control named by its content, reference the row's label and the control itself. No gallery tile shows a Button, add one. | local | open |
+| R-03 | P1 | Nav (vertical), Table of contents, Tree view · `nav.css:362`, `tree-view.css:176` | The end fade is always on, so a name that fits but ends within 24 of its slot still fades and reads as cut. The comment at nav.css:354 says it does not. | Nav "Item one": slot 51.7, text 51.7, faded; Tree "File one": 46.4 and 46.4, faded. Seen in the Nav Disabled and Inactive tiles. `renders/rows/proposal-row-fade.png` (current, proposed ×2). | One shared rule that fades only when the text overflows. A `scroll(self inline)` timeline did this in the test: 24 on the cut name, 0 on the fitting ones. Needs a fallback where scroll timelines are missing. | shared → SF-27 | open |
+| R-04 | P1 | Tree view in any container that sizes to its content; 11 of 11 gallery tiles · `tree-view.css:69` | `content-visibility: auto` leaves off-screen rows out of the width, so the tree comes out narrower than its names. The gallery measures tiles off screen, so names fade to stubs or vanish. | Project files 148 wide, 218 with `content-visibility: visible`; Collapsed 68 and 159 (label 4 of 63). `renders/rows/tree-view-light.png`, `tree-view-dark.png`. | Turn containment off when the tree is short, or while `fit.ts` measures; and give the demos a real width. The windowing gain on long trees must stay. | shared (component and gallery fit) → SF-27 | open, seen again |
+| R-05 | P1 | Nav, Tree view, current or selected row in forced colors · `packages/styles/src/forced-colors.css:111-119` | The row opts out of forced colors and takes Highlight, but only its label takes HighlightText. Icon, count, status letter and row action keep theme inks on the Highlight. | Label rgb(255 255 255); icon and count oklch(0.502), status oklab(0.504 …), action oklch(0.277) on rgba(5 0 73 / 0.8). `renders/rows/forced-nav.png`, `forced-tree.png`. The tree row also paints Highlight twice (row and plate), with square corners behind the round plate. | Set `color: HighlightText` on every part of the selected row; paint the tree's plate only. | shared → SF-24 | open, seen again |
+| R-06 | P1 | Panel md, section heading actions · `panel.css:252`, `panel.css:398-400` | The heading's action does not take the action column's hang, so it stands inside the row actions under it. The comment at panel.css:257 says they share a column. | Icon to panel edge in the gallery tiles, md: bar 16, heading 21, row 13. sm: 13, 13, 13. `renders/rows/panel-light.png`, `proposal-panel-column.png`. | Give the heading's actions the same `--_action-hang`. The bar's own place is settled (B4.2, 2026-11-14). | local → SF-31 | open |
+| R-07 | P1 | Pagination, pages layout in a narrow place · `pagination.css:45` | The list never wraps or shortens, so Next leaves the container. | 260 container: 125 over (type 13), 204 (type 16), 63 (type 12 Compact). `crops-overflow.png` (second). | Below the room it needs, drop to icon steps, then to the compact layout, with a container query. | local → SF-28 | open |
+| R-08 | P1 | Stepper, horizontal · `stepper.css` | Four short steps leave a 320 container; titles wrap a word a line and nothing falls back to vertical. | 34 over at type 13, 51 at 16, 87 at 16 Comfortable. `crops-overflow.png` (fourth), `fix-t16w.png`. The spec lists long horizontal titles as not verified. | Fall back to the vertical layout below a minimum step width, or hide the titles of steps that are not current. | local → SF-28 | open |
+| R-09 | P1 | Nav group heading, long · `nav.css:97`, `nav.css:116` | The heading has a fixed row height but its text wraps, so it runs into the row below. | 34 in 30 (type 13), 55 in 36 (16), 57 in 40 (16 Comfortable). `fix-t16w.png`, `nav-long-label.png`. | One line with the row fade (R-03), or `min-block-size` if it should wrap. Panel's heading wraps and grows: pick one rule for both. | shared with Panel → SF-26 | open |
+| R-10 | P2 | Tabs, marker, last tab focused · `tabs.css` | The ring reaches 8 past the tab, and the scrolling list cuts it when the tabs fill the list. Only the start side has room. Focus also makes a list that fits scroll. | List 134 wide, 142 scroll width while focused. `renders/rows/crops-tabs-end.png`. | The start side's room on the end side too. | local | open |
+| R-11 | P2 | Tabs, plate, pressed · `tabs.css:242` and `:248` | The hover rule is more specific than the press rule, so a pressed tab never takes its pressed fill. | Forced hover and active: oklch(0.964), the hover fill. Nav, Pagination and Tree press at 0.913. | Match the press rule's specificity to the hover rule's. | local → SF-22 | open, seen again |
+| R-12 | P2 | Nav separator in a horizontal nav · `Nav.tsx:232` | A vertical line is exposed as a horizontal separator. | Accessibility tree: `separator orientation=horizontal`. | Set `aria-orientation="vertical"` from the nav's orientation. | local | open |
+| R-13 | P2 | Breadcrumb `nowrap` with a long ancestor | Ancestors never shrink, so the current page is pushed out completely. | 200 wide, ancestor 208 wide: the current page is not visible. `crops-overflow.png` (third). | See rows/D-1. | local → SF-28 | open |
+| R-14 | P2 | Tree view, checkbox mode · `tree-view.css`, `.area-tree-view__check` | The tree draws its own check instead of Checkbox's, and the sizes differ. Confirms the other auditor's note. | 16 against 14 at type 13, both densities; equal (20) at type 16. Unchecked fill: none against white. `renders/rows/proposal-tree-check.png`. | Read Checkbox's size, fill and glyph tokens. | with I-02 → SF-55 | merged into I-02 |
+| R-15 | P2 | Description list, justified surface, "Show more" | The control starts further in than the terms above it. | Chevron 40 and term 36 (type 13); 44 and 36 (16); equal at Compact. | Start from the surface's own inset. | local | open |
+| R-16 | P2 | Panel resize edge · `Panel.tsx:104` | Double-click resets the width but Enter does not, while Splitter does both. The Splitter spec lists the two keyboards as matching. | Panel at 260 (the end): Enter leaves 260. Splitter at 269: Enter gives 120. | Handle Enter as the double-click. | shared | open |
+| R-16b | P2 | Scroll area · `ScrollArea.tsx:136` (open item C5.5, still true) | A viewport with nothing to scroll is still a Tab stop, with no role or name. | "Short": 40 content in 40, reached by Tab. | Be a Tab stop only when it overflows. | shared (every list inside one) → SF-49 | open |
+| R-17 | P2 | Token row, Shortcut list, in RTL | Codes and key combinations are reordered. | `#FFFFFF` reads `FFFFFF#`; ⌘K reads K⌘. `renders/rows/fix-rtl.png`. | `direction: ltr` with `unicode-bidi: isolate` on token values and Kbd groups. Belongs to Code and Kbd. | shared → SF-25 | open |
+| R-18 | P2 | Token row, swatch near the plate's color · `token.css:37` | The swatch's edge is too faint to show it. | Edge 5% of the ink. Tiles neutral/25 and neutral/50 in light and neutral/850 in dark show no swatch. `token-row-light.png`, `token-row-dark.png`. | A slightly stronger inner edge, set with the Color auditor (Code's swatch). | shared | open |
+| R-19 | P2 | Heading level prop | One idea, four spellings, and one family with none. | `headingLevel` (Accordion, Panel section, Settings group), `level` (Section heading), `titleLevel` (Panel), `titleAs` (Shortcut list, Page header); Reference list fixes level 3 (`ReferenceList.tsx:34`). | One name with aliases. See rows/D-2. | with K-02 → SF-60 | merged into K-02 |
+| R-20 | P2 | `onOpenChange` · `Accordion.tsx:29`, `Step.tsx:18`, `Panel.tsx:169`, `Nav.tsx:112` | It passes only `open`; GOVERNANCE section 4 asks for `(open, event)`. Tree view's differing name is a recorded deviation. | Source lines. | Add the event as a second argument (not breaking). | with K-10 → SF-60 | merged into K-10 |
+| R-21 | P3 | Stale comments | Page header's `size` doc says sm title-xs, md title-sm, lg title-md, but the CSS default is title-lg (`PageHeader.tsx:28`, `page-header.css:18`). Section heading says the lede is 8 under the title (`SectionHeading.tsx:17`); the CSS works out a wider gap. Panel's `bareBar` and `bareFooter` are not marked deprecated. | Source lines. | Correct the comments. | local → SF-61 | open |
+| R-22 | P3 | Gallery gaps | No tile for Nav trough, Titlebar sm, Tabs md by name, Tabs plate lg or vertical plate, or Tree checkbox sm. Two Nav tiles are both shown as "Default". Pagination's Medium and Icon steps tiles look the same. | Tile list from the capture. | Add or rename tiles. | local → SF-62 | open |
+| R-23 | P3 | Tabs, vertical | The first tab's baseline and the panel's first line do not meet. | 0.6 off at type 13, 1.3 at 16. | Put the panel's first line on the tab's line. | local | open |
+| R-24 | P3 | Breadcrumb link | The hover plate is wider than the area that takes the click. | Plate 6 past the text each side; a point 4 past misses the link. | Let the target cover the plate. | local | open |
+| R-25 | P3 | Accordion, closed items · `Accordion.tsx:90` | A closed item is still listed as a named region. | Closed regions appear in the accessibility tree; the content is `until-found`. | Set the role only while open. | local | open |
+| R-26 | P3 | Separator, inset tile | "Item one" wraps to two lines in its own tile. | `separator-light.png`. | Give the demo a width. | local → SF-62 | open |
+
+### Floating surfaces
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| floating/F-01 | P0 | `Dialog.tsx:149`, `Drawer.tsx:176`; ConfirmDialog and any nested dialog | Closing a nested dialog also closes its parent | Two open, one Escape, 0 open; the inner Cancel does the same; also inside a Drawer. Typed content can be lost **Verified:** all ten cases (inner Dialog and ConfirmDialog, inside a Dialog and a Drawer) end with none open, however the inner one is closed. Mounted alone: no app tile nests dialogs. Dialogs rendered as siblings were not tested | Act only when `event.target === event.currentTarget`, in `modal.ts`; add a nested test. `CommandPalette.tsx:323` has the same shape, not reproduced | shared → SF-02 | open, verified |
+| floating/F-02 | P1 | `inset.css:122-123` | A danger row's icon is never red | (0,3,0) beats (0,2,0); same in the app's Menu tile, both themes **Verified:** also in the app tile `menu/icons`; the tile `menu/danger` has no icon and does not show it | See X-04 | with X-04 → SF-21 | merged into X-04, verified |
+| floating/F-03 | P1 | `overlay.ts:248` | In RTL a submenu opens off its row | LTR first row 265, RTL 224: 41 too high | Mirror `align` only when the side is top or bottom | shared → SF-25 | open |
+| floating/F-04 | P1 | `menu.css`, `overlay.css:71` | A long label makes a menu wider than the window | 1278 in a 1200 viewport; the truncation never starts | Cap at the viewport less 8 each side | shared → SF-29 | open |
+| floating/F-05 | P1 | `overlay.css:71` | A tall popover runs off the screen with no way to scroll | 62 to 1182 in an 800 viewport; OK at 1144-1170 | The menus' height cap; the body scrolls. Hover card shares it | shared → SF-29 | open |
+| floating/F-06 | P1 | `popover.css:30` | Popover and hover card are cut off at 320 wide | 8 to 328; WCAG 1.4.10's width | Cap at `100vw` less 16 | shared → SF-29 | open |
+| floating/F-07 | P1 | `ConfirmDialog.tsx:71-79` | Escape cancels a confirm dialog whose action is already running | Log: `cancel`, closed, then closed again when it resolves | Ignore the native cancel while busy; report a close once | local → SF-02 | open |
+| floating/F-08 | P1 | `popover.css:67-70`; `tooltip.css:61` | The popover arrow points at nothing near a screen edge | Up to 153 from the trigger's center; C5.2 still open. Tooltip not measured | The position engine writes the anchor's center; clamp clear of the corner | shared → SF-43 | open |
+| floating/F-09 | P2 | `Menu.tsx:141` | ArrowUp on a just-opened context menu lands on the second-to-last row | Focus on Show, not More | `index <= 0` goes to the last row | shared → SF-44 | open |
+| floating/F-10 | P2 | `Menu.tsx:150` | Typing two letters skips a match in hosted menus | "sh": context menu Show, anchored menu Share | One typeahead helper | shared → SF-44 | open |
+| floating/F-11 | P2 | `Overlays.tsx:92` | A popover with a header close focuses Close, not its field | By pointer and by keyboard; Dialog and Drawer focus the field | `focusInitial` for both; correct the spec | shared → SF-44 | open |
+| floating/F-12 | P2 | `command-palette.css:193` | The palette's footer hints are clipped at narrow widths | 320 wide, type 16: 327 in 286 | Wrap, or drop the last hint | local | open |
+| floating/F-13 | P2 | `popover.css:92-118`, Dialog, Drawer | At type 16, close buttons crowd the top edge | Top / side: Popover 0 / 4, Dialog and Drawer 2 / 6; at 13, 4 / 7 and 6 / 9 | A floor of 4 on both insets | shared → SF-29 | open |
+| floating/F-14 | P2 | `toast.css`, `Toaster.tsx` | Many toasts run off the top | 20 in 800: first at -88, no scroll | Scroll the region past the viewport's height | local | open |
+| floating/F-15 | P2 | `ComposerMenu.tsx:76-80` | Composer menu rows touch | Gaps 0; Menu's is 1 | The group as a column with `ui-row-gap` | local → SF-32 | open |
+| floating/F-16 | P2 | `overlay.ts`, `useAnchoredPosition` | An open menu follows its trigger off screen | Scrolled 500: trigger -200, menu -166, still open with focus (I4, I19) | See M-12 | with M-12 → SF-43 | merged into M-12 |
+| floating/F-17 | P2 | `ConfirmDialog.tsx:47-49` | ConfirmDialog drops native props | No rest spread; read from source | Pass the rest to Dialog | local → SF-54 | open |
+| floating/F-18 | P2 | `Toggletip.tsx` | A controlled Toggletip shows its note but says collapsed | `aria-expanded="false"` with `open` | Take it from the open state | local | open |
+| floating/F-19 | P2 | `Overlays.tsx` | Some handlers on Tooltip are dropped silently | `onPointerEnter` never fired; Popover and HoverCard same order in source | Compose the handlers | shared → SF-54 | open |
+| floating/F-20 | P2 | `pages.mjs:1530`; confirm-dialog, overlay, tooltip, context-menu specs; `Toggletip.tsx:27` | Docs contradict the build | The scrim does not cancel; the delay is 300, not 500; `open` / `defaultOpen` exist | Edit in place | shared → SF-61 | open |
+| floating/F-21 | P3 | `Drawer.tsx:23` | Comment says `size` sets the height from the bottom | Bottom sm and md both take their content's height | Correct it | local → SF-61 | open |
+| floating/F-22 | P3 | `command-palette.css:21,50`, `context-menu.css:20` | `100vh` where Dialog uses `100dvh` | No mobile browser tested | `dvh` everywhere | shared → SF-29 | open |
+| floating/F-23 | P3 | Composer menu | `emptyLabel` and `onPick` where the shared words are `emptyText` and `onSelect` | GOVERNANCE.md § 4 | Owner decision | local → SF-60 | open |
+| floating/F-24 | P3 | Command palette, Composer menu | Empty words differ | "No results", "No matches" | Choose one in WRITING.md | shared → SF-61 | open |
+| floating/F-25 | P3 | Kbd in a menu, RTL | A shortcut reads "C ⌘" | `Kbd` sets no direction | See R-17 | with R-17 → SF-25 | merged into R-17 |
+
+### Status
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| ST-01 | P0 | `alert.css:101,131,186`, `reset.css:51` | The link in an Alert shows no focus ring | `outline-style: none` in single-line and multiline; 2px in the banner **Verified:** the app's single-line tile and the single-line and multiline forms mounted alone; the banner keeps its ring. `.area-alert__content` clips, so the ring must sit inside **Sweep:** 0 pixels change, both themes | Move the ring rule to `.area-alert__link a:focus-visible`, inset where the content clips; add to the focus suite | local → SF-03 | open, verified |
+| ST-02 | P1 | `kbd.css:95-109` | A shortcut inside a colored solid Button is under 4.5:1 | Info 3.79, success 3.77, danger 4.16, discovery 3.72; neutral 9.19 **Sweep:** 3.77, also on blue and green Buttons on Accent | Deepen the plate, as Code: 5.78-5.92 at 12%; keep neutral | shared → SF-09 | open, seen again |
+| ST-03 | P1 | `presence.css:27`, `indicator.css` | Amber status marks are too faint in light | Away 2.08:1, warning dot 2.08, caution dot 1.74; 3:1 needed **Sweep:** Away falls to 1.55 at Page 90 flat; the other presences fall to 2.29-2.36 in dark at Page 24, Layers 100 | Read `fg-<tone>-mark`: 3.72; keep solids for counts | shared → SF-08 | open, seen again |
+| ST-04 | P1 | `indicator.css:114` | Notification counts are blank in forced colors | Every pill is an empty box; emulated in Chromium **Sweep:** every count, light and dark | `forced-color-adjust: none` on the count | local → SF-24 | open, seen again |
+| ST-05 | P1 | `alert.css:217-220`, `inset.css:441-444` | Actions in a multiline Alert sit twice as far down as in a Toast | 16 against 8; 96 tall, would be 88 | Clear the inherited row gap or the margin | shared → SF-37 | open |
+| ST-06 | P1 | `badge.css:179,205,207-212` | Colored text in plain and outline Badges fails off white | On #f7 4.30-4.43, #f3 4.15-4.28, #ee 3.97-4.09; dots 2.80-2.86 on #f7 | See C-02 | with C-02 → SF-04 | merged into C-02, provisional |
+| ST-07 | P1 | `Avatar.tsx:109` | A large overflow number is cut in AvatarGroup, and reads wrong at xs | 127 more reads "+12" in the 18 disc | Cap through `formatCount`; the full number stays in the name | local | open |
+| ST-08 | P2 | `count.css:57`, `tag.css:35` | Marks do not share a line in running text | Badge y 0.00, Kbd 0.02, Count and Tag 0.56; the line grows to 18.56 | `baseline` in the one mark recipe | shared → SF-33 | open |
+| ST-09 | P2 | `token.css`, `code.css:44` | A code chip with a swatch is taller and pushes lines apart | 21.38 against 17.19 in an 18 line | `min-block-size: 0`, size to the line | local | open |
+| ST-10 | P2 | `meter.css:98`, Code swatch, Skeleton; also Color swatch | Color keys and placeholders vanish in forced colors | Legend swatches, code swatch and skeletons draw nothing | `forced-color-adjust: none` and a CanvasText edge; an outline on Skeleton | shared → SF-24 | open, seen again |
+| ST-11 | P2 | `badge.css:287`; Kbd sm | Badge edges collide with the text in forced colors | Plain has no padding; at sm the text backing covers the edges | No edge on plain; system colors on sm | shared → SF-24 | open, provisional |
+| ST-12 | P2 | `alert.css:249-250` | Pressing the close button of a colored Alert shows nothing | Hover and press both 12%; Tag and Badge go to 20% | 20% for press; update alert.md | local → SF-22 | open |
+| ST-13 | P2 | `turn-notice.css:15,57` | Long turn notices align differently, and an error sits on a half pixel | Stopped: action at y 23; error y 0; text 4.61 against 4.00 | First-line alignment for every status, rule at half a line | local | open |
+| ST-14 | P2 | `empty-state.css` | A long unbroken name overflows an Empty state | In 160 wide it spills on both sides | `overflow-wrap: anywhere` | local → SF-26 | open |
+| ST-15 | P3 | `alert.css:299-307` | Colored Alert edges ignore Edge contrast | Info 1.40 and danger 1.41 at 0, 4 and 8; neutral 1.07 / 1.31 / 1.59 | Scale the tone borders, or say they stay | shared | open |
+| ST-16 | P2 | `Presence.tsx`, `outside.busy` | "Busy, out of office" draws a question mark | The same mark as Unknown | The out-of-office arrow in the danger ink | local | open |
+| ST-17 | P2 | `Progress.tsx:23` | Progress with `max={0}` draws a full bar | 0 / 0 is NaN; Meter and Spinner guard it | One safe ratio helper | shared → SF-52 | open |
+| ST-18 | P2 | `Timestamp.tsx` | Timestamp words are wrong at the edges | Seven days ago gives today's weekday; future dates too; Today and Yesterday stay English | `days < 7` and `>= 0`; `Intl.RelativeTimeFormat` | local → SF-51 | open |
+| ST-19 | P2 | `Avatar.tsx:91-109`, `BadgeGroup.tsx` | The two groups size their overflow item in different ways | sm avatars get a 30 disc beside 26 | Read the first child's size | shared | open |
+| ST-20 | P2 | `documentation/status.mjs:122,185,192,230,232` | Documentation contradicts the code | Tag sizes, Alert title ink, Indicator `hidden` | Correct five lines; check sizes against the manifest | local → SF-61 | open |
+| ST-21 | P2 | alert, badge, count, progress, kbd, empty-state, timestamp, indicator specs | Specs still list old values as current | For example alert.md:80 corner 12 (now 10); indicator.md:219 500 (now 400) | Edit in place; print sizes from the capture | shared → SF-61 | open, part provisional |
+| ST-22 | P2 | `badge.css:39,221` | A long Badge leaves its container; a long Tag does not | 439 wide in 120 | `max-inline-size: 100%` by default | shared → SF-26 | open, provisional |
+| ST-23 | P2 | `Badge.tsx`, badge.md, `badge.css:283` | Badge comments and spec disagree with its look | Icon ink; plain is 500, the table says 400 | Correct the text | local → SF-61 | open, provisional |
+| ST-24 | P2 | Count soft, Kbd, Badge soft neutral on `bg-component-active` | Quiet gray marks drop just under 4.5:1 on a selected row | 4.48 on #ee; 4.65 on #f3 | Settle with C-02 and C-03 | shared → SF-04 | open, part provisional |
+| ST-25 | P3 | Count, Indicator, BadgeGroup, AvatarGroup | Plus signs flip in RTL | "99+" shows as "+99" | Isolate the number left to right | shared → SF-25 | open |
+| ST-26 | P3 | Badge with `avatar`, sm and md | An initial fills its disc | 11px letter in a 10 or 14 disc | Scale the letter, or images only at sm | local | open, provisional |
+| ST-27 | P3 | Meter segments | A shortened legend label has no full text, and shares can mislead | 1 of 1,234,568 shows 0% | A `title`; "<1%" | local | open |
+| ST-28 | P3 | `Presence.tsx` | Props have no descriptions | `status`, `size`, `outOfOffice` | Add three lines | local → SF-61 | open |
+
+### Data
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| DA-01 | P1 | `board.css:137-138`, tile `board/colors` | The add row of a colored column gives no hover or press | Real mouse: nine hues stay transparent. With the fix hover is 1.06-1.15:1 light, 1.41-1.46 dark; words 4.52 or more. `board.md:215` is wrong **Verified:** see K-01 | See K-01; correct the spec line | with K-01 → SF-16 | merged into K-01, verified |
+| DA-02 | P1 | `table.css:116` against `:125` | An interactive row never shows a press under a mouse | Hover and press both .964 light, .24 dark; forced press .913 | Give the press rule the same weight; with DA-20; a real-press test | local → SF-22 | open |
+| DA-03 | P1 | `choice.css:77`, `table.css:175` | Selection checkboxes sit above their row's words | −2.5 at sm, md, lg; −2 at type 12; −1.5 at 16. Tried: +0.5, heights unchanged | A flex box one `--_cell-line` tall; see X-02 | with X-02 → SF-19 | merged into X-02, seen again |
+| DA-04 | P1 | `Chart.tsx:453-454`, `Table.tsx:212-228` | Every chart adds an invisible Tab stop | All six fixture charts: `tabIndex 0`, client width 0 (WCAG 2.4.7) **Sweep:** by real Tab, both themes; 12 chart tiles | A plain `<table>` for the hidden copy, or no region at zero width; a Tab-order test | shared → SF-49 | open, seen again |
+| DA-05 | P1 | `Chart.tsx`, `chart.css` | Axis labels land on the plot or outside it in RTL | `text-anchor` follows direction; `-500,000` reads `500,000-` | `direction: ltr` on the plot's `svg` (tried) | local → SF-25 | open |
+| DA-06 | P1 | `code-block.css`, `code.css` | Source text is reordered in RTL | `;const x = 1`, `accent--` | `direction: ltr` and `isolate`, on the whole component | shared → SF-25 | open |
+| DA-07 | P1 | `code-block.css`, floating actions; tile `code-block/flush` | The copy button sits on top of the code | Action 910-936, first line 708-997 | The block's fill behind the action; edge is an owner decision | local | open, seen again |
+| DA-08 | P1 | `.area-code-block__title` | A long filename runs under the language and the copy button | 423 in a 206 box | Truncate in its own box; not trialed successfully | local → SF-26 | open |
+| DA-09 | P1 | `code-block.css` gutter | A wrapped line's number and diff mark float in the middle | 27 down a 54 tall line | `align-items: flex-start` (tried) | local | open, seen again |
+| DA-10 | P1 | Ghost Button in a selected Table row | Unreadable in forced colors | `oklch(.277 0 0)` on Highlight; extent not checked | HighlightText inside a selected row, or system button colors | shared → SF-24 | open |
+| DA-11 | P1 | `board.css` | Cards and columns lose every edge in forced colors | No `forced-colors` rule; Card and Surface keep theirs | A system-color border on both | local → SF-24 | open, seen again |
+| DA-12 | P1 | `mention.css:51-58`, `Mention.tsx:45` | A disabled mention looks and hovers like a live one | Plate 6% to 10.6%; `disabled` with `href` is ignored | Exclude `:disabled`; disabled ink; say a link cannot be disabled | local → SF-22 | open |
+| DA-13 | P1 | `Card.tsx:24`, `CodeBlock.tsx:11` | Card and Code block ship the whole manifest | Card 49,253 B, 97% manifest; Code block 79,253, 47,799 of it | See K-06 | with K-06 → SF-53 | merged into K-06, part provisional |
+| DA-14 | P1 | Card tiles; `card.css:122`, `canvas.css:282-295` | Several tiles draw the card far narrower than its demo asks | Asked 300, drawn 127-158; feature 600, drawn 426. Cause likely, not proven | A definite width on the tile's stage | shared → SF-62 | open, provisional |
+| DA-15 | P1 | `chart.css` legend items | Wrapped legend toggles are too small and too close | 14 tall, 18 apart; WCAG 2.5.8 asks 24 | The hit-target helper and a row gap | local → SF-01 | open |
+| DA-16 | P2 | Mention link or button | Shows no press | Hover and press both 10.6% **Sweep:** neutral soft Badge as a link or button does the same (C-09) | A press step for the soft plate | local → SF-22 | open, seen again |
+| DA-17 | P2 | `table.css`, sortable numeric heading | Does not line up with its numbers | 667 against 689: the arrow's box holds 22 | Arrow before the label in end-aligned columns | local | open |
+| DA-18 | P2 | Table sortable headings | Heavier and darker than plain ones | 500 and .446 against 400 and .502 | Take the heading's weight and ink | local | open |
+| DA-19 | P2 | `table.css:141`, sm Button in a body cell | Sits 3.5 below the row's text | 73.5 against 77; the row is 44 | The heading's overhang; back to 38. See X-02 | with X-02 → SF-19 | merged into X-02 |
+| DA-20 | P2 | `table.css` | Hovering or pressing a control in a row also reacts as the row | Press half hidden today by DA-02 | Exclude nested controls, as Board | local → SF-22 | open |
+| DA-21 | P2 | Table group heading | A long one neither wraps nor truncates | 535 wide in a 326 table | Wrap or truncate | local → SF-26 | open |
+| DA-22 | P2 | Table wrapper | A scrolling table named by its `<caption>` is an unnamed focus stop | `role="region"`, no name | Name it from the caption's id | local → SF-49 | open |
+| DA-23 | P2 | Chart legend | Small faults | A wrapped label is centered; no hover; pressing the last series does nothing, silently | `text-align: start`, a hover, mark it unavailable | local | open, seen again |
+| DA-24 | P2 | `Chart.tsx:443,449` | Data-table rows have no row headers | The x value is a plain `cell` | `th scope="row"` | local | open |
+| DA-25 | P2 | `CodeBlock.tsx:248` | The code region is a named element with no role | A Tab stop even when nothing scrolls | `role="region"`, a stop only while it overflows | shared → SF-49 | open |
+| DA-26 | P2 | Code block collapse | Gaps in the API | Fixed English; no controlled form; `defaultCollapsed` alone cannot be opened (56 tall, 0 toggles) | Labels, a controlled pair, a guard | local → SF-51 | open |
+| DA-27 | P2 | Mention, Citation | Parts swap sides in RTL | One plate breaks apart; "+2" reads "2+" | `isolate` on the mention and on the count | local → SF-25 | open |
+| DA-28 | P2 | Figure caption | An unbroken word overflows | 176 past a 168 figure | `overflow-wrap: anywhere` | local → SF-26 | open |
+| DA-29 | P2 | Code swatch | Disappears in forced colors and leaves a gap | `renders/data/fc-code.png` | See ST-10 | with ST-10 → SF-24 | merged into ST-10, seen again |
+| DA-30 | P2 | `card.css:514-517` | Pressing a Button inside a linked card shrinks the whole card | Scale 0.985 | Board's exclusion | local → SF-22 | open, provisional |
+| DA-31 | P2 | Timeline, Card, Code block, Chart specs and docs; Table and Board tiles | Records and examples no longer match | Card corners "12, 16, 24" measure 8, 10, 12; Code block size is 11 on 16; Table Loading tile cuts a column | Edit in place, fix the tiles | local → SF-61 | open, part provisional |
+| DA-32 | P3 | Board cards, CardList, CardCarousel | Lists without markers have no `role="list"` | Known Safari behavior, not tested here | Add it, as Timeline | local | open, part provisional |
+| DA-33 | P3 | Table, Chart | Hard-coded English and number format | "sorted ascending"; `en-US` default; from source | Labels and the locale | local → SF-51 | open |
+| DA-34 | P3 | Code block linked line numbers | 8 × 18 with no space between | Not Tab stops, by the docs | None proposed | local | open |
+| DA-35 | P3 | Timeline, TimelineItem, Surface | No `/* @__PURE__ */` mark | No size effect measured | Add it | local → SF-53 | open |
+| data/note-1 | P3 | Chart, kind number | A long number does not shrink | Coverage table only; no ID in the source file | None proposed | local | open |
+
+### Chat and design cards
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| CD-1 | P1 | `plan.css:121,174` | Plan: every mark is broken in RTL | Tick, cross and pie leave their ring; done looks like pending. `calendar.css:154` has the same pair | Physical `left: 50%` or grid centering (tried); an RTL assertion | local → SF-25 | open |
+| CD-2 | P1 | `edit-summary.css:117,134-149` | The row's focus ring is cut by its own actions | The plate covers the right third | Ring above the plate, or inset the plate by the focus width | local | open |
+| CD-3 | P1 | `attachment.css:14,31` | File and quote cards overflow at type 15 and 16 | Badge bottom against card bottom: -8 at 13, -4 at 14, +2 at 15, +8 at 16 | Height follows type (80 at 16) | local | open |
+| CD-4 | P1 | `VideoPlayer.tsx:268-272` | Focus is lost on the first play | `activeElement` becomes `body`; the player's keys stop | Move focus to Play / Pause or the player root | local → SF-48 | open |
+| CD-24 | P1 | `design-card.css:396` | Green status word fails contrast in light | 2.99:1 at 12px, painted; confirms color | See C-01 | with C-01 | merged into C-01, provisional |
+| CD-5 | P2 | Queue, PromptSuggestions, Attachment, EditSummary | Removing a row drops focus to the page | Four controls ended at `body`; TagPicker already moves to the neighbor. Auditor: close to P1 | One helper from TagPicker's rule; Composer supplies Attachment's list | shared → SF-48 | open |
+| CD-6 | P2 | Edit summary, Queue, Message | Button words sit 0.6px below the row's words | 1149 / 1149.61; 377 / 377.61; 1064.36 / 1064.97 | See T-03 | with T-03 → SF-17 | merged into T-03 |
+| CD-7 | P2 | `progress.css`, `.area-progress__bar`; Plan segmented | Value 0 draws a sliver | 0.50px at 62.5 wide; 0 at 84.00 | Round away from zero, or hide at 0 | shared → SF-52 | open |
+| CD-8 | P2 | Plan plain, Edit summary plain | Title and rows are on two columns | 411 against 408; 765 against 768 | One inset for head and rows | shared → SF-37 | open |
+| CD-9 | P2 | Checkbox (`choice.css:785`), Tree view, Plan (`plan.css:75`) | Three ticks and two boxes | Boxes 14, 16, 12 ring; ticks 6 × 5, 6 × 4, 5 × 4; lines 1.5, 1.0625, 1.25 | See I-02 | with I-02 → SF-55 | merged into I-02 |
+| CD-11 | P2 | Queue sending; Message | Text of a sending row is 4.06:1 in light | `opacity-pending` 0.6; dark 6.47 **Sweep:** 3.64 at Page 90 | Raise the light value, or `fg-muted` | shared → SF-11 | open, seen again |
+| CD-13 | P2 | Composer `mode` | A long plain Button runs under the send button | At 200 wide; shipped pickers are clean to 240 | Let any Button in the leading group shrink | local → SF-26 | open |
+| CD-14 | P2 | Message prose | Bare links take the browser's blue | rgb(0,0,238) light, rgb(158,158,255) dark; quotes have no paint | Link's inline paint | local | open |
+| CD-15 | P2 | `.area-approval__option` | Answers have no edge in forced colors | Bare text beside a bordered Cancel | A `ButtonBorder` edge | local → SF-24 | open, seen again |
+| CD-16 | P2 | Prompt suggestions, Plan, Edit summary, Video player, Box model; Design card, Asset card, Folder, File page, File image, File tile | Shipped variants without a tile | GOVERNANCE.md:66,267: one per variant and size | Add tiles | shared → SF-62 | open, part provisional |
+| CD-18 | P2 | `queue.css:61-67` | Retry changes ink on hover | .502 to .277; the 13 other controls keep theirs | Remove the resting override | local → SF-22 | open |
+| CD-20 | P2 | Edit summary | Counts reverse in RTL | "+12 −3" reads "12+ 3−" | Isolate each count | local → SF-25 | open |
+| CD-21 | P2 | `EditSummary.tsx:69-70,77-81` | Controls that do nothing | A file without `diff` is a button; Undo / Keep show with no handler | Plain text; hide without a handler | local | open |
+| CD-22 | P2 | Video player | A failed source gives no message | Error code 4, nothing said or shown | The family's quiet notice, announced | local | open |
+| CD-25 | P2 | `design-card.css:371-384` | A solid Button in `controlsEnd` loses its icon | rgb(0,0,0) on #282828; gone in dark | Override ghost and soft only | local | open, provisional |
+| CD-30 | P2 | Box model | Values overlap | At type 15 and 16 in 280 wide by 6.5 and 15.9px; at 200 wide from 13 up | Scale bands with type, a minimum width, drop words first | local | open |
+| CD-10 | P3 | Composer footer | A click on the empty footer does not focus the field | `active = body` | Focus the field | local | open |
+| CD-12 | P3 | Composer disabled | Looks more framed than enabled | L 0.913 against 0.949; set on purpose (`composer.md:61`) | None proposed | local | open |
+| CD-17 | P3 | Queue, Prompt suggestions, others | `onDismiss` differs | An id, a suggestion, nothing | See K-10 | with K-10 → SF-60 | merged into K-10 |
+| CD-19 | P3 | Queue | Every row's button is named "Send now" or "Retry" | Remove already names its row | Add the row's text | local | open |
+| CD-23 | P3 | `VideoPlayer.tsx:197` | Seven dead branches | `const filled = true` | Delete | local → SF-58 | open |
+| CD-26 | P3 | Design card children | Free text under the card does not wrap or cut | Confirm this is supported use | Wrap | local | open, provisional |
+| CD-27 | P3 | Asset card | A broken image shows the browser's box | Rendered | A fallback | local | open, provisional |
+| CD-28 | P3 | Folder, File page | The count and type word are 2.52:1 in light, 3.78:1 in dark | A recorded choice (`folder.md:57`) | Owner decision | shared | open, seen again, provisional |
+| CD-29 | P3 | Folder | In forced colors its edge is several times thicker than File page's | `renders/chat-design/states/forced-files.png` | One width | local → SF-24 | open, seen again, provisional |
+
+### Tile sweep
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| SW-01 | P0 | Color swatch picker `layout-palette`, Color picker `view-grid`; `color-swatch-picker.css`, last palette rule | The palette shows no keyboard focus | By Tab and by arrow keys, light and dark: the 2px outline is computed, but 0 pixels change strongly, because the swatch paints over it. `renders/sweep/z-palette-focus.png` | Draw the ring on the swatch, as its hover and selected rings are. Tried: focus ink inside 2px white reads clearly | local → SF-03 | open |
+| SW-02 | P1 | Tree view, all tiles; Context menu `tree`; Panel `resizable-sidebar`; `reset.css:51`, `tree-view.css:109` | Tree rows draw two focus rings | Rows have no `area-` class, so the reset leaves the default ring on beside the row's own. In a Panel the outer one is cut to a stray line. `renders/sweep/z-tree-ring.png` | Cover tree rows in the reset, or `outline: none` on the row; add Tree view to the reset's test | shared → SF-65 | open |
+| SW-03 | P1 | List box: default, disabled-option, follows-focus, multiple | Keyboard focus on an option is almost invisible | The chosen option's plate moves from L 0.940 to 0.925 in light, 0.240 to 0.280 in dark, with no outline. Options take real focus; list-box.md:80 asks for an outline. `renders/sweep/z-listbox-video.png` *Conflict: sweep-settings.md counts List box among rows whose focus sign is the hover plate.* | The inset ring the grid layout has | local → SF-65 | open |
+| SW-04 | P1 | `input-group/action`; `input-group.css:44` | A focused button shows a cropped bar inside a second ring | The button's ring is cut by 2 on three sides; input-group.md:59 asks for one ring. `renders/sweep/z-focus1-light.png` | While a button holds focus, drop the group's ring and draw the button's inside. Tried: moving the button's ring alone is not enough | local → SF-65 | open |
+| SW-05 | P1 | `checkbox/invalid`, Radio `invalid`; `choice.css:582-585,667,730` | An invalid Checkbox loses its red edge on hover; Radio has no hover change | Edge contrast 4.45 to 1.99:1 in light, 10.14 to 2.87:1 in dark; 3 needed. `renders/sweep/z-clips.png` | Keep the danger edge on hover for both; change only the fill | local | open |
+| SW-06 | P2 | Segmented options, soft Toggle group, Board's neutral add row; `--area-bg-pressed-track`, `layers.css:227` | Pressing on a track adds almost nothing in light | Hover 5% ink, press black at 5.39%: 232.7 and about 230.9 over the Board ground. Dark is clear. The comment promises 8.5%. `renders/sweep/segmented-light.png` | Solve the pair together: lower the track's hover or relax the cap; correct the comment | shared → SF-22 | open |
+| SW-07 | P2 | Input action, Password field, Combobox, Number field steppers and trailing select, Tag picker remove, Time field list button; `input.css:156` | Two rings when a control inside a field has focus | The field's ring uses `:focus-within`; DESIGN_SYSTEM.md asks for one indicator. `renders/sweep/z-tree-ring.png` | Show the field's ring only while its text control holds focus; with SW-04 | shared → SF-65 | open |
+| SW-08 | P2 | Panel `collapsible`; Property list `fills`, `single`; Code block `linked`, `code-block.css:296` | Focus rings are cut at the edge of scrolling bodies | Cut 2 at the top on first toggles and actions, 2 at the left on the `fills` drag handle, 4 at the top on the first line number. `renders/sweep/z-clips.png` | See X-11; ring room at the start edges, or rings inside | with X-11 → SF-65 | merged into X-11 |
+| SW-09 | P2 | `color-picker/disabled`; `color-picker.css:242` | A disabled Color picker dims its fields twice | Root at 0.5 and disabled ink (L 0.722) in the fields; the format select keeps normal ink (0.277). `renders/sweep/color-picker-light.png` | Set `--_ink` back to the default in that rule; not tried | local → SF-23 | open |
+| SW-10 | P2 | Chosen Segmented option (`segmented.css:129`), selected underline Tab (`tabs.css:74`), current marker Nav and Table of contents, every Alignment picker cell | Pressing shows nothing | Paint is the same hovered and pressed; DESIGN_SYSTEM.md:274,277 asks for a press. `renders/sweep/alignment-picker-light.png` | Add the pressed plate, or record the exceptions in the specs | shared → SF-22 | open |
+| SW-11 | P2 | Video player; `video-player.css:167` | The seek bar's focus ring looks like a larger thumb | Ring and thumb are both near-white; the thumb seems to grow from about 14 to 18. `renders/sweep/z-listbox-video.png` | Separate them with a dark gap | local | open |
+| SW-12 | P3 | Checkbox, Radio; also the Checkbox in Panel; `choice.css` | A checked box has no pressed step | Fill 0.257, 0.203 hovered, 0.203 pressed; dark 0.965, 0.986, 0.986. Solid Buttons press further. `renders/sweep/checkbox-light.png` | Optional: the solid fills' pressed step | shared → SF-69 | open |
+
+### Settings sweep
+
+| ID | Sev | Where | What is wrong | Evidence | Fix | Cause | Status |
+|---|---|---|---|---|---|---|---|
+| SS-01 | P1 | File tile (grid, multiple, drop), List box, Filter bar's active chip, the close button of a selected Tab; `forced-colors.css`, about 111-122 | Forced colors: the parts of a selected row keep theme ink on Highlight | File name 1.3:1 light, 1.99 dark; description 1.91 and 1.18; List box's check 1.3 and 1.99; the chip's chevron 1.91 and 1.18. `renders/sweep-settings/forced-focus-selected.png` | See R-05: everything inside takes HighlightText; probably fixes DA-10 too | with R-05 → SF-24 | merged into R-05 |
+| SS-02 | P1 | Nav, List box (list and grid), Tree view, and rows built on them (Stepper, Count, Titlebar) | Forced colors: the focus ring disappears on the selected row | Light 1.30 (Nav), 1.57 (List box), 1.21 (Tree); dark 2.08, 1.45, 1.43; 3 needed. A Tree row's action button is 1.06. `renders/sweep-settings/forced-focus-selected.png` | HighlightText for an inset ring on a selected row | shared → SF-24 | open |
+| SS-03 | P1 | Checkbox and Radio `thumbnail`; `choice.css:384` | Forced colors: a chosen picture card has no selected sign | Every card draws the same 1px CanvasText edge. `renders/sweep-settings/forced-light*.png` | A 2px Highlight edge on the checked card | shared → SF-24 | open |
+| SS-04 | P1 | Invalid Checkbox, light; `forced-colors.css:67-70` | Forced colors: an invalid box loses its edge | `Mark` is yellow on white, 1.07:1. A box in an invalid group shows no sign at all | Keep CanvasText and the dashed border; cover the group | shared → SF-24 | open |
+| SS-05 | P1 | Chart; `chart.css:201` | Forced colors: every series looks the same | All series and legend keys are CanvasText, so a stacked area is one solid shape | Dashes, patterns or direct labels, or `forced-color-adjust: none` on series marks | local → SF-24 | open |
+| SS-06 | P1 | Color picker's area, hue and alpha tracks | Forced colors: the tracks are blank | Gradients are removed; only the thumbs remain. Same cause as ST-10, not in its list | `forced-color-adjust: none` on the tracks | local → SF-24 | open |
+| SS-07 | P1 | Alignment picker; `alignment-picker.css:145` | Forced colors: the unselected dots vanish | Canvas on Canvas, so eight positions cannot be seen | CanvasText dots | local → SF-24 | open |
+| SS-21 | P1 | Calendar, so also Date picker and Date range picker; `calendar.css:137` | With Focus ring on Inset, the ring is invisible on a selected day | A neutral ring inside a neutral fill, 1.00:1 in light and dark; the only one of 505 parts that fails at Inset alone. `renders/sweep-settings/calendar-inset-focus.png` | The fill's own label color for an inset ring on a solid fill | local; or a shared rule for solid fills → SF-65 | open |
+| SS-08 | P2 | Switch, disabled and on; `switch.css:199-202` | Forced colors: the switch looks empty | A white thumb on a white track; the checked rule outranks the disabled one | GrayText for both | local → SF-24 | open |
+| SS-09 | P2 | Switch, off and hovered | Forced colors: the outline nearly disappears | The hover layer (`track::before`) paints over the 1px edge | No hover layer in forced colors | local → SF-24 | open |
+| SS-10 | P2 | Material `aero`, light; solid Button and everything that holds one; `axes/material.ts` | The gloss runs behind the button's label | Upper half of the label 3.55 to 3.71:1 against 14:1 below the gloss line; 4.5 needed. `jelly` stays above 8:1. `renders/sweep-settings/material-solid-crop.png` | Lower the sheen until its brightest point under text clears 4.5; add bundles to the contrast tests | shared → SF-68 | open |
+| SS-11 | P2 | Progress, Meter, Slider bar, Switch; Spinner and Timeline's icon; Selection or Buttons on Accent, light, yellow or lime | Accent fills barely show on their track | Against #e2e2e2: yellow 1.33 at strength 30 and 1.34 at 100, lime 1.17 and 1.18, orange 1.61. At yellow 30, Spinner and Timeline's icon are 1.73 on white. `renders/sweep-settings/set-accent-yellow-30-light.png` | A fill's end or edge takes `stroke-selected`, which clears 3:1 | shared → SF-66 | open |
+| SS-12 | P2 | Panel (default, flush, bare bar); `panel.css` | Paired number fields cut their value at type 16 | W 320 and H 240 lose 2.3 and 1.6px at type 16, 16.3 and 15.6 of about 30px at Comfortable: "320" shows as "32". `renders/sweep-settings/trunc-16-comfy.png` | Let the panel's width follow type, or stack the row when the value does not fit | local → SF-26 | open |
+| SS-13 | P2 | Panel, Property list; fill rows at type 16, Comfortable, pill | The % unit is cut through | 4.7px in Panel, 6.4 and 8.4 in Property list, measured in the app; the hex value also loses up to 3px. `renders/sweep-settings/trunc-16-comfy.png` | As SS-12 | local → SF-26 | open |
+| SS-14 | P2 | Tree view's status letters, light | Under 4.5:1 on deep plates | 4.32 at Page 90; 4.41 there with flat layers; 4.26 at Selected fill 100; 4.02 with every fill at 100 | Solve this ink on the deepest selected plate, as other row inks are | shared → SF-04 | open |
+| SS-15 | P2 | Approval's picture answers; Composer; File tile sm; full-width Toggle group; Tree view, at type 16, Comfortable | Short labels are cut | Up to 21px lost: "Option t..." makes two answers look alike; Composer's permission and effort labels disappear. Some of it is the tile's fixed width. `renders/sweep-settings/trunc-16-comfy.png` | First let Approval's picture labels wrap | local → SF-26 | open |
+| SS-16 | P2 | Unchecked Checkbox and Radio; outline Input, Number field, Select, Textarea, OTP; File page, Folder; `axes/stroke-groups.ts` | Edge contrast 0 removes the edge of empty controls | They vanish on the page; File page and Folder figures drop to 1.07:1. Contrast More restores the control edges. Zero is a documented choice. `renders/sweep-settings/set-strokes-min-light.png` | A floor for the Options and Fields groups, or a warning in the setting | shared → SF-67 | open |
+| SS-17 | P3 | Token row's value, Citation's "+2"; type 12, Compact | Text sits 0.55px high | Their main labels are at 0.00 and 0.44 | The shared mark baseline at that line height | local → SF-33 | open |
+| SS-18 | P3 | Stepper, Turn notice, Description, Inline and Reference lists, Dialog footer, File upload, pill Citation, Message, Popover's arrow | Forced colors: decorative lines drawn as fills are lost | Text still reads; the arrow keeps a non-system edge | One CanvasText rule for lines drawn as fills | shared → SF-24 | open |
+| SS-19 | P3 | Approval's frame | Ignores Stroke width | 1px at 2 and at 0, while Card and Surface follow; not in DESIGN_SYSTEM's list of fixed frames | Follow Card, or add it to the list | local → SF-35 | open |
+| SS-20 | P3 | `check:rendered:corners` | The corners check has gaps | Type 16, Comfortable, pill cannot finish: OTP's alphanumeric tile does not fit at scale 1 (0.977). Seven "new" centering failures at five corners, and most of 25 at type 12 Compact, are the known baseline cause. Dark ground 24 adds two edge failures that look clean (Drawer, floating Titlebar), not traced further | None given; make the tile fit and list the whole subset in the baseline (editor) | local → SF-62 | open |
+
+### Conflicts between auditors
+
+| Topic | One says | Another says |
+|---|---|---|
+| Citation's states | color C-07: hover ΔE about .006, almost invisible | data: hover and press both show; the tile sweep read hover at L 0.925 and press at 0.913 in light |
+| Focus on a List box option | tiles SW-03: almost invisible, P1; the spec asks for an outline | settings: the hover plate is the row's focus sign, passed with menus |
+| Glyph's line at type 13 | icons I-01: 1.0625, and 1.045 is out of date | pickers PK-1: 1.045 |
+| Which boxed check wins (D-34) | icons O-1: `check-inset` at the icon weight | rows D-4: Tree view takes Checkbox's; chat-design CD-9: Plan may stay lighter. The conductor recommends Checkbox's mark for all three |
+| Row height with an sm action | cohesion X-02: 45 | data DA-19: 44 |
+| Size of `packages/icons/dist` | baseline: 14,102,637 bytes | code: 48 MB |
+| Gzip of `area.css` and `area.min.css` | baseline: 583,427 and 302,610 | code and open source: 569,566 and 291,567 (gzip -9) |
+| Severity | C-01 P0, X-10 P1, A5 P1, DA-13 P1, R-06 P1, I-02 P1, K-02 P1, X-11 P1 | CD-24 P1, space/P3-2 P3, X-21 P3, K-06 P2, X-13 P2, CD-9 and R-14 P2, R-19 P2, SW-08 P2 |
+
+Resolved by the independent check (`findings/verify.md`):
+
+- **Slider with a pointer:** M-01 stands for the single Slider. The fields audit's pass came from a suite that drives keys only. Slider range works.
+- **Typed values in Input:** X-01 stands with Geist loaded, at type 13. In the system font all controls agree. Why the type and space audits measured 0.1 and 0.02 was not traced.
+
+## 9. Coverage
+
+Built from the auditors' own tables. "Pass" means nothing found by the checks that ran, not proof of absence.
+
+### (a) Tokens and settings
+
+Color:
+
+| Item | Result |
+|---|---|
+| Ramp: neutral | pass (chroma 0; mid ΔL .036-.055, median .049; ends .009-.015) |
+| Ramps: cool, warm | pass, with C-18 (comment only) |
+| Ramps: red, orange, yellow, chartreuse, lime, green, mint, teal, cyan, sky, blue, indigo, purple, pink, brown | pass: monotone; uneven steps are a recorded property (color/D-6) |
+| Ramp: violet (generated) | finding C-17 |
+| Alpha ramps, accent ramp | unused, C-15 |
+| Surfaces: page, surface, subtle, well, component, float, tile, code | pass |
+| Text inks: default, quiet, muted, subtle, placeholder, disabled | pass (duplicate: C-14) |
+| Tone inks `fg-<tone>` | pass (4.5 or more on page, subtle and own tints) |
+| Tone inks `fg-<tone>-vivid` | finding C-02 |
+| Tone surfaces, borders, solids | surfaces pass; solids C-04 |
+| Status marks | pass at rest (3:1 on white); 2.6-2.8 on row plates in light, C-20 |
+| Label hues `hue-*` | pass; neutral C-03, C-11 |
+| Edges and stroke groups | known decision color/D-5; divider grays C-12 |
+| Focus ring | pass (3:1 or more on every asserted ground) |
+| Selection, indicator | pass; docs C-19 |
+| Data series | pass by the repo's own sweeps; low-contrast fills are documented as needing labels |
+| Brand, support tokens | defaults alias correctly; a set brand not checked beyond the repo's tests |
+| States: hover, selected, pressed (wash and opaque) | light pass; dark C-05 |
+| States: soft mark | C-03 |
+| States: solid | C-04, C-06 |
+| States: disabled, pending, read-only, hover ink | pass |
+| Axes: neutral, accent, strength, solid, status colors, label tint, tone tint, tone contrast, layers, card tone, tint, stroke groups, surface, series, emphasis, fill steps, hover/selected stroke, selected tint, focus ring, material, contrast | checked only through the repo's sweeps, which pass. Not painted one by one: too many combinations for this pass |
+| Raw color values, `packages/styles/src` | C-01, C-10, rest justified |
+| Raw color values, `apps/desktop/src` | C-13; `abstract-board.css` is artwork, left |
+| Raw color values, `packages/react/src` | pass (data values only) |
+| Forced colors, wide-gamut output, the running app | not checked here |
+
+Space, shape, stroke and depth (125 families, light, at type and density 12/28, 13/28, 13/32, 13/36, 16/36 and corners 0, 10, 14, pill; dark at the defaults only):
+
+| Item | Result |
+|---|---|
+| control heights, sides, corners (density, type-size, radius, pills) | pass |
+| icon-to-label gap | finding S5 |
+| field end insets (inset.css) | finding S1 |
+| one-line centering (inset.css) | finding S2 |
+| nested corners | pass, except S6 |
+| stroke-groups, all 12 at default width | pass, except S3, space/P3-2, space/P3-3 |
+| elevation and depth roles, all 8 | pass (one ramp), except S3 |
+| layers and floating ground | pass, except S4; owner decision space/O1 |
+| material | not checked: off by default, source read only |
+| surface / stroke width 0, Hairline, 2 | not checked: no capture taken |
+| Contrast More, forced colors | not checked: belongs to the color and accessibility audits |
+| ui-scale | not checked: no capture taken |
+
+Motion tokens:
+
+| Token | Result |
+|---|---|
+| `duration-instant / quick / fast / base / moderate / slow` | pass: 0 / 70 / 140 / 210 / 280 / 350 measured on running transitions |
+| `duration-loop` | pass: no loop runs under reduced motion or Motion 0 |
+| `fade-fast / base / moderate / slow` | pass as tokens (100 / 160 / 160 / 160 reduced; 0 at Motion 0); families that miss them: M-07 to M-11 |
+| `hover-in`, `press-in`, give | pass: 91 ms; labels hold their size (existing suite) |
+| `ease-out`, `effects`, `exit`, `in-out`, `drawer` | pass: the curves read off running transitions match MOTION.md |
+| `ease-linear` | pass (loops) · `ease-spring` deprecated, unused in components |
+| Easing's other values (Standard, Snappy, Gentle, Spring), Speed other than 0 and 210 | not checked live (curve and duration are substituted by token; unit-tested) |
+
+Settings, from the settings sweep (125 families, 1,377 tiles; a static copy of each tile with the built CSS). 173 combinations of paint in light and 173 in dark,
+at rest; 37 of geometry, light only; 17 of focus on 505 parts, both themes; 16 of motion. Where fewer values are named than exist, the values between were not run.
+The app itself ran at 8 corners in both themes. Forced colors and `prefers-contrast: more` ran at the defaults, both themes.
+Not run: `ui-scale`, exact brand colors, material levers one by one, geometry in dark, hover and press across settings, and most pairs of settings.
+
+| Setting | Default | All values | Paint, light and dark | Geometry, light | Focus and motion |
+|---|---|---|---|---|---|
+| `theme` | light | 3 | light and dark on every run; `system` not run | - | - |
+| `neutral` | neutral | 3 | cool, warm | - | - |
+| `tint-hue` | auto | 362 | accent, 0, 90, 180, 270 | - | - |
+| `tint-hue-dark` | same | 363 | accent, 0, 90, 180, 270 | - | - |
+| `tint-light` | auto | 102 | 0, 100 | - | - |
+| `tint-dark` | auto | 102 | 0, 100 | - | - |
+| `ink-tint` | 50 | 101 | 0, 100 | - | - |
+| `accent` | blue | 83 | yellow, lime, red | - | - |
+| `accent-strength` | 100 | 8 | 30 | - | - |
+| `solid-light` | auto | 15 | 200, 850 | - | - |
+| `solid-dark` | auto | 15 | 200, 850 | - | - |
+| `label-tint` | 0 | 101 | 100 | - | - |
+| `status-colours` | fixed | 2 | match | - | - |
+| `tone-contrast` | 4.5 | 6 | 4, 3.5, 3, 2.75, 2.5 | - | - |
+| `tone-tint` | 100 | 5 | 0, 50, 130, 160 | - | - |
+| `series-lightness` | 350 | 2 | 400 | - | - |
+| `action` | neutral | 2 | accent | - | - |
+| `selection` | neutral | 2 | accent | - | - |
+| `ground-light` | 100 | 11 | 90 | - | - |
+| `ground-dark` | 8 | 25 | 0, 24 | - | - |
+| `layers-light` | 50 | 101 | 0, 100 | - | - |
+| `layers-dark` | 0 | 101 | 100 | - | - |
+| `card-tone-light` | auto | 202 | -100, 0, 100 | - | - |
+| `card-tone-dark` | auto | 202 | -100, 0, 100 | - | - |
+| `type` | 13 | 5 | 12, 14, 15, 16 | 12, 14, 15, 16 | - |
+| `regular-weight` | 400 | 8 | 470 | 430, 470 | - |
+| `density` | 32 | 3 | 28, 36 | 28, 36 | - |
+| `radius` | 10 | 9 | 0, pill | 0, 2, 4, 6, 8, 12, 14, pill | 0, pill |
+| `surface` | 1 | 6 | 0, hairline, 0.5, 1.5, 2 | 0, hairline, 0.5, 1.5, 2 | - |
+| `shadow-rest` | 0 | 9 | 8 | - | - |
+| `elevation` | 8 | 9 | 0 | - | - |
+| `stroke` | 4 | 17 | 0, 8 | - | - |
+| `shadow-resting` | 3 | 9 | 0, 8 | - | - |
+| `shadow-hover` | 3 | 9 | 0, 8 | - | - |
+| `shadow-field` | 0 | 9 | 8 | - | - |
+| `shadow-size` | 4 | 9 | 0, 8 | - | - |
+| `shadow-softness` | 2 | 9 | 0, 8 | - | - |
+| `shadow-light` | 0 | 5 | 1, 2, 3, 4 | - | - |
+| `shadow-color` | black | 3 | warm, cool | - | - |
+| `stroke-cards` | 4 | 17 | 0, 8 | - | - |
+| `stroke-blocks` | 5 | 17 | 0, 8 | - | - |
+| `stroke-callouts` | 4 | 17 | 0, 8 | - | - |
+| `stroke-floating` | 5 | 17 | 0, 8 | - | - |
+| `stroke-regions` | 3 | 17 | 0, 8 | - | - |
+| `stroke-dividers` | 4 | 17 | 0, 8 | - | - |
+| `stroke-fields` | 5 | 17 | 0, 8 | - | - |
+| `stroke-buttons` | 3 | 17 | 0, 8 | - | - |
+| `stroke-options` | 4 | 17 | 0, 8 | - | - |
+| `stroke-tracks` | 3 | 17 | 0, 8 | - | - |
+| `stroke-tags` | 4 | 17 | 0, 8 | - | - |
+| `stroke-media` | 2 | 17 | 0, 8 | - | - |
+| `focus-ring` | hug | 5 | gap, halo, inset, bold | - | gap, halo, inset, bold |
+| `stroke-hover` | 2 | 5 | 0, 1, 3, 4 | - | - |
+| `selected-stroke` | 2 | 3 | 1, 3 | 3, 1 | 1 |
+| `selected-tint` | none | 3 | tint, neutral | - | - |
+| `fill-hover` | 50 | 76 | 25, 100 | - | - |
+| `fill-selected` | 25 | 101 | 0, 100 | - | - |
+| `fill-pressed` | 100 | 76 | 25 | - | - |
+| `danger-hover` | tint | 2 | neutral | - | - |
+| `motion` | 210 | 11 | 0, 300 | - | motion 210, 0, 30, 90, 150, 300 |
+| `easing` | subtle | 5 | standard, snappy, gentle, spring | - | motion standard, snappy, gentle, spring |
+| `feedback` | subtle | 3 | off, pronounced | - | motion off, pronounced |
+| `contrast` | unset | 9 | 0, 4, 8 | 8 | 8 |
+| `pills` | unset | set | none, all | none, all | - |
+| `material` | unset | 7 | none, glass, tactile, jelly, soft, aero, glow | - | - |
+
+### (b) Type styles
+
+| Item | Result |
+|---|---|
+| 11 ramp roles × 15 type/density pairs (`ramp.mjs`) | measured; T-08, else pass |
+| Role use in `packages/styles/src` | T-08 |
+| Literal sizes, lines, weights, tracking in component CSS (`static.txt`) | pass: 5 lines, each documented or a trick |
+| The same in app CSS | T-09 |
+| Weights: 400 / 500 / 600 and Regular weight | T-01, T-02, T-06; Regular weight's stops not rendered |
+| Type census, 125 families, light (41 styles) | pass, except T-02 (demos do not show it) |
+| Census in dark | not run: type is the same CSS in both modes. Seven dark screens saved, Table's inspected |
+| Screens: Home, Components, Button, Table, Feed, Chat, Settings, Themes, Typography, Tokens, Colors, Docs, References | T-01, T-04 to T-07 |
+| Component Documentation tab | not checked: the auditor's link opened Preview instead |
+| Settings link | `#…/settings/typography` and `#…/themes` gave the same census, so the group page itself is not confirmed |
+| Icon and text centering: Button, Menu, Input, Tabs, Badge, Tag, Nav, rows, at 12, 13, 16 | T-03; controls pass |
+| Icon and text at 14 and 15, and at densities 28 and 36 | not measured |
+| Tabular figures (captures and CSS) | pass |
+| Line length and wrapping | T-10 |
+| Truncation | T-11 (CSS and source read; not every component forced to overflow) |
+| Hyphenation | none declared anywhere; no fault seen |
+| Font loading and fallback | T-12, T-13 |
+| Area Serif: use, metrics, pairing | T-14; pass on x-height |
+
+### (c) Icon families
+
+963 sources (12 aliases) plus 101 turned names: 1,064 names, all seen on contact sheets in both styles.
+
+| Category | Names | Sources | Result |
+|---|---|---|---|
+| Arrows | 45 | 15 | pass |
+| Chevrons | 26 | 9 | pass |
+| Undo & transfer | 23 | 19 | pass |
+| Marks & symbols | 27 | 27 | finding: I-08 |
+| Status & alerts | 24 | 23 | finding: I-13 (keywords) |
+| Controls | 42 | 37 | pass |
+| View & zoom | 23 | 21 | pass |
+| Layout & panels | 46 | 38 | pass |
+| Edit & clipboard | 21 | 21 | name only: icons/O-3 |
+| Draw & color | 23 | 23 | pass |
+| Type | 44 | 44 | pass |
+| Lists & paragraphs | 23 | 21 | finding: I-13 (keywords) |
+| Design tools | 127 | 102 | pass |
+| Shapes | 15 | 14 | pass |
+| Files & documents | 45 | 45 | finding: I-03; names icons/O-2, icons/O-3 |
+| Folders & storage | 34 | 34 | finding: I-04, I-06, I-13; name icons/O-2 |
+| Chat & mail | 36 | 36 | finding: I-06; name icons/O-3 |
+| People | 25 | 25 | pass |
+| Reactions | 25 | 24 | finding: I-13 (keywords) |
+| AI & agents | 14 | 14 | pass |
+| Media | 49 | 47 | finding: I-13 (keywords) |
+| Devices | 30 | 30 | finding: I-07; name icons/O-3 |
+| Keys | 13 | 10 | pass |
+| Signal & power | 23 | 23 | pass |
+| Code | 35 | 35 | finding: I-13 (keywords) |
+| Data & charts | 12 | 12 | name only: icons/O-3 |
+| Places & travel | 49 | 49 | finding: I-09 |
+| Security | 19 | 19 | finding: I-13; name icons/O-2 |
+| Time & calendar | 20 | 20 | finding: I-06 |
+| Commerce | 28 | 28 | finding: I-10 |
+| Weather & nature | 31 | 31 | name only: icons/O-3 |
+| Science | 17 | 17 | pass |
+| Objects | 50 | 50 | pass |
+
+Not checked: 20 px renders, the 10 explore and 7 status drawings, dark mode, icons in the running app.
+
+### (d) Component families
+
+One row per stylesheet: 129 families. Each cell merges the auditor's rows for that family's variants and sizes. IDs are findings; `pass` means none; `NC` means not checked; `(NC 4/6)` means 4 of 6 variant and size rows were not checked; `*` means some rows were checked in part (one size, rest state only, source or the gallery only). The auditors marked some families with no states of their own as not checked under States; those count as NC. In Motion, `*` means read in the stylesheet and swept in the app, not driven, and `none` means no motion of its own. `~` means the tile or settings sweep filled at least one cell the auditors left: measured by script on a tile that shows that variant and size, not judged by eye. The auditors swept settings at a few extremes; the later settings sweep is in (a). `SW-` and `SS-` findings sit under States and Settings. Tiles is the number of gallery tiles swept, and the theme in which someone looked at the family's sheet. `slider` includes Slider range, `choice` is Checkbox and Radio, `token` is Code's token form. "Cross-family" lists findings the shared audits made on that family.
+
+| Family | Batch | Anatomy | Completeness | States | Content | Behavior | Settings | API | Examples | Motion | Cross-family | Tiles |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| abbreviation | Status | pass | pass | pass | pass | pass | pass | pass | pass | none | – | 1, not viewed |
+| accordion | Rows | pass | pass | pass | pass | R-25 | pass | R-19, R-20 | pass | M-02, M-07 | – | 10, dark |
+| alert | Status | ST-05 | pass | ST-12, ST-01 | pass | ST-01 | ST-15 | pass | ST-20, ST-21 | pass* | T-03, S4, S2 | 16, light |
+| alignment-picker | Pickers | pass | pass | SW-10 | pass | pass | SS-07* | PK-29 | PK-25 | pass* | space/P3-4, space/P3-7 | 6, light |
+| approval | Chat and design cards | pass | pass | CD-15 | pass | pass | SS-15, SS-19 | pass | pass | pass* | X-10, space/P3-2 | 9, not viewed |
+| asset-card | Chat and design cards | pass~ | pass | CD-27 | pass | pass | pass | pass | CD-16 | M-04* | C-12, K-12, K-13 | 34, not viewed |
+| asset-row | Rows | pass | pass | pass~ | pass | pass | pass | pass | pass | none | X-19 | 5, not viewed |
+| attachment | Chat and design cards | pass (NC 1/13) | pass (NC 1/13) | pass (NC 1/13) | pass (NC 1/13) | CD-5 (NC 1/13) | CD-3 (NC 1/13) | pass (NC 1/13) | pass (NC 1/13) | M-04* | space/P3-7 | 7, not viewed |
+| avatar | Status | pass (NC 1/21) | pass | pass | ST-07 (NC 1/21) | pass | ST-07 (NC 1/21) | ST-19 | ST-21 | none | – | 14, light |
+| badge | Status | ST-26 (NC 1/20) | pass | ST-24, ST-06 (NC 1/20) | ST-22 (NC 1/20) | pass | ST-11 (NC 1/20) | ST-23 | ST-21, ST-23 | pass* | C-02, C-09, C-10, S3, space/P3-5 | 85, not viewed |
+| badge-group | Status | pass | pass | pass | pass | pass | ST-25 | ST-19 | pass | none | – | 4, not viewed |
+| board | Data | pass | pass | DA-11, DA-01, SW-06 | pass | DA-32 | pass~ | pass* | DA-31 | M-04* | K-01, T-03, S7, C-09, space/P3-7, S2 | 13, dark |
+| box-field | Fields | pass | pass | pass~ | pass (NC 2/3) | pass* | pass~ | pass | pass | none | – | 10, not viewed |
+| box-model | Chat and design cards | pass | pass | pass | CD-30 | pass | CD-30 | pass | CD-16 | none | – | 4, not viewed |
+| breadcrumb | Rows | pass | pass | pass | R-13 | R-24 | pass | pass | pass | pass* | T-03 | 3, dark |
+| button | Actions | pass* | pass | A10, A21* | A8 | pass* | A14, A21, SS-10 (NC 1/13) | pass | A16 | pass | C-04, C-06, S4, K-11 | 45, light |
+| button-group | Actions | pass | pass | A5, A11 | A8 | pass | pass | pass | A16 | none | X-21 | 11, not viewed |
+| calendar | Pickers | PK-7 | pass | PK-21 | pass | PK-10 | SS-21* | PK-5, PK-22 | PK-25 | pass* | C-04, S2, S4, CD-1 | 15, dark |
+| card | Data | pass (NC 6/12) | pass | DA-30 (NC 6/12)~ | pass (NC 8/12)* | DA-32 (NC 6/12) | pass (NC 6/12)~ | DA-13 | DA-14, DA-31 (NC 6/12) | M-04* | S3, space/P3-1, K-06, K-12 | 26, not viewed |
+| chart | Data | DA-23 | pass | DA-23 (NC 8/15) | DA-05, DA-23 (NC 10/15)* | DA-04, DA-15, DA-24 (NC 8/15) | SS-05 (NC 8/15)~ | DA-33* | DA-31 | none | C-12 | 16, light |
+| chip | Actions | pass* | pass | A9* | A8 | A12, A9* | pass | A15 | pass | pass* | C-10 | 24, not viewed |
+| choice | Fields | fields/F-10b (NC 14/36) | pass | SW-05, SW-12 (NC 14/36)~ | fields/F-10b (NC 32/36) | fields/F-21* | SS-03, SS-04, SS-16 (NC 14/36)~ | pass | pass (NC 14/36) | M-14 | C-02, I-02, X-02, space/P3-1, K-07, K-12 | 49 (Checkbox 28, Radio 21), light |
+| citation | Data | pass | pass | pass | DA-27 | pass | SS-17, SS-18~ | pass* | pass | pass* | C-07 | 9, not viewed |
+| code | Data | pass | pass | DA-29 | DA-06 | pass | pass~ | pass* | pass | none | – | 6, not viewed |
+| code-block | Data | DA-07, DA-09 | pass | SW-08 (NC 1/4)~ | DA-06, DA-08* | DA-25, DA-34 | pass (NC 1/4)~ | DA-13, DA-26 | DA-07, DA-31 | M-04 | C-02, S2, K-06 | 17, dark |
+| color-field | Fields | pass (NC 2/6) | pass | fields/F-11, fields/F-10, fields/F-13 (NC 2/6)~ | pass (NC 4/6) | fields/F-15* | pass (NC 2/6)~ | fields/F-15 | pass | none | X-01 | 9, not viewed |
+| color-picker | Pickers | PK-8, PK-11, PK-15 | pass | SW-01, SW-09 | PK-11 | PK-18, PK-20, PK-26 | PK-27, SS-06* | PK-20 | PK-25 | pass* | S2, space/P3-1 | 16, dark |
+| color-swatch | Pickers | pass | pass | pass | pass | pass | pass~ | pass | pass | none | – | 5, not viewed |
+| color-swatch-picker | Pickers | PK-15 | pass | SW-01 | PK-28 | pass | pass* | PK-29 | PK-24 | pass* | – | 6, dark |
+| combobox | Pickers | PK-12, PK-13 | pass | SW-07 | PK-14 | pass | pass* | PK-22 | PK-23, PK-24 | none | X-01, X-07, S1 | 12, light |
+| command-palette | Floating surfaces | pass | pass | pass~ | floating/F-12 | pass (NC 1/2) | floating/F-12~ | floating/F-22 | NC | pass* | – | 8, not viewed |
+| composer | Chat and design cards | pass | pass* | CD-12 | CD-13 | CD-10 | SS-15 | pass | pass | pass* | S3, X-10, X-17, space/P3-2 | 16, not viewed |
+| composer-menu | Floating surfaces | floating/F-15 | pass | pass | pass | NC | pass | floating/F-23 | NC | none | – | 4, not viewed |
+| confirm-dialog | Floating surfaces | pass (NC 1/2) | pass | floating/F-07 | pass (NC 1/2) | floating/F-01, floating/F-07 | pass~ | floating/F-17 | floating/F-20 | none | space/P3-1 | 3, not viewed |
+| context-menu | Floating surfaces | pass | pass | SW-02 (NC 1/1) | NC | floating/F-09, floating/F-10 | NC | pass | floating/F-20 | pass | – | 4, dark |
+| copy-button | Actions | pass | pass | actions/O2 | A8 | pass | pass | pass | A16 | pass | – | 8, not viewed |
+| count | Status | ST-08 | pass | ST-24 | ST-25 | pass | SS-02 | pass | ST-21 | none | space/P3-5 | 11, not viewed |
+| custom-select | Pickers | PK-16 | pass | pass | PK-6, PK-9 | pass | PK-9* | pass | pass | pass | K-05 | 20, light |
+| date-picker | Pickers | pass | pass | pass | pass | PK-3, PK-4, PK-5 | SS-21* | PK-22 | PK-24 | pass | K-05, space/P3-6 | 14, light |
+| date-range-picker | Pickers | PK-17 | pass | pickers/OD-1 | pass | PK-3, PK-5 | SS-21* | PK-22 | PK-24 | none | – | 9, not viewed |
+| description-list | Rows | R-15 | pass | pass (NC 1/3)~ | pass (NC 1/3) | pass (NC 1/3) | SS-18 (NC 1/3) | pass | pass | M-06 | T-03 | 9, not viewed |
+| design-card | Chat and design cards | pass (NC 3/24) | pass | CD-24, CD-25 (NC 3/24) | CD-26 | pass | pass (NC 4/24)~ | pass | CD-16 | M-04* | C-01, C-13, T-03, K-13 | 8, light |
+| dialog | Floating surfaces | pass | pass | pass~ | pass (NC 2/3) | floating/F-01 | floating/F-13, SS-18~ | pass | NC | M-13 | K-06, space/P3-1 | 11, not viewed |
+| drawer | Floating surfaces | pass | pass | pass (NC 4/5)~ | pass (NC 3/5) | floating/F-01 (NC 1/5) | floating/F-13 (NC 3/5) | floating/F-21 | NC | M-08, M-15 | space/P3-1 | 8, not viewed |
+| edit-summary | Chat and design cards | CD-6, CD-8 | pass | CD-2 | CD-20 | CD-5, CD-21 | pass | CD-21 | CD-16 | M-04, M-06 | C-02, T-03, S2, K-05 | 6, not viewed |
+| editable-text | Fields | pass (NC 1/4) | pass | pass | pass | pass (NC 3/4)* | pass (NC 1/4)~ | fields/F-27 | pass | pass* | K-13 | 7, not viewed |
+| empty-state | Status | pass | pass | pass | ST-14 | pass | pass | pass | ST-21 | none | – | 6, not viewed |
+| field | Fields | pass (NC 2/4) | pass | pass (NC 2/4) | pass (NC 3/4) | fields/F-05, fields/F-07* | pass (NC 2/4)~ | pass | pass | none | C-02, T-03 | 14, not viewed |
+| figure | Data | pass | pass | pass | DA-28 | pass | pass~ | pass* | pass | none | – | 3, not viewed |
+| file-image | Chat and design cards | pass | pass | pass | pass | pass | pass | pass | CD-16 | none | – | 5, not viewed |
+| file-page | Chat and design cards | CD-28 | pass | pass | pass | pass | SS-16 | pass | CD-16 | none | – | 6, not viewed |
+| file-tile | Chat and design cards | pass | pass | chat-design/OD-4 | pass | pass | SS-01, SS-15 | pass | CD-16 | none | – | 9, not viewed |
+| file-upload | Fields | pass | pass | fields/F-16 | fields/F-26 (NC 2/5) | fields/F-03, fields/F-07 | SS-18~ | fields/F-03, fields/F-07 | fields/F-03 | pass* | C-02, T-03 | 8, not viewed |
+| filter-bar | Pickers | PK-31 | pass | pass | pass | pass | SS-01* | pass | pass | none | – | 4, not viewed |
+| folder | Chat and design cards | CD-28 | pass | CD-29 | pass | pass | SS-16 | pass | CD-16 | pass* | – | 7, not viewed |
+| hatnote | Status | pass | pass | pass | pass | pass | pass | pass | pass | none | – | 1, not viewed |
+| hover-card | Floating surfaces | pass | pass | pass | floating/F-06 | pass | pass | floating/F-19 | NC | none | T-03, K-07 | 4, not viewed |
+| indicator | Status | pass (NC 1/11) | pass | ST-03* | ST-25 (NC 1/11) | ST-04 | ST-03, ST-04 (NC 1/11) | pass | ST-20 | M-10 | – | 37, not viewed |
+| inline-list | Rows | pass | pass | pass~ | pass (NC 1/2) | pass (NC 1/2) | SS-18~ | pass | pass | none | T-03 | 5, not viewed |
+| input | Fields | pass (NC 2/6) | pass | fields/F-13, SW-07 (NC 2/6)~ | pass (NC 4/6) | pass* | SS-16 (NC 2/6)~ | pass | pass | pass | C-08, S1, X-01 | 25, not viewed |
+| input-group | Fields | pass (NC 2/6) | pass | fields/F-11, fields/F-12, fields/F-13, SW-04 (NC 2/6)~ | fields/F-26 (NC 4/6) | pass* | pass (NC 2/6)~ | fields/F-12 | pass | none | – | 12, dark |
+| kbd | Status | pass (NC 2/6) | pass | ST-24, ST-02 | pass | pass | ST-11 | pass | ST-21 | none | C-10, K-07, space/P3-5 | 18, not viewed |
+| link | Actions | pass~ | pass | pass~ | pass | pass | pass~ | pass | A16 | pass* | C-21 | 15, not viewed |
+| link-groups | Actions | pass~ | pass | pass | pass | pass | pass | pass | A16 | none | – | 2, not viewed |
+| list-box | Pickers | pass | pass | SW-03 | pass* | PK-19 | SS-01, SS-02* | pass | pass | none | X-18 | 8, dark |
+| mention | Data | pass | pass | DA-12, DA-16 | DA-27 | pass | pass | DA-12 | pass | pass* | – | 13, light |
+| menu | Floating surfaces | floating/F-02 | pass | pass~ | floating/F-04 (NC 1/3) | floating/F-16, floating/F-09, floating/F-10, floating/F-03 | floating/F-03~ | pass | NC | M-12 | X-04 | 17, dark |
+| message | Chat and design cards | CD-6 | pass* | pass | CD-14 | pass | SS-18 | pass | pass | M-04* | T-02, T-03 | 8, light |
+| meter | Status | pass | pass | pass | ST-27 | ST-10 | ST-10, SS-11 | pass | pass | none | K-13 | 10, not viewed |
+| model-picker | Pickers | pass | pass | pass | pass | pass | pass* | PK-30 | pass* | none | – | 3, not viewed |
+| nav | Rows | pass | R-22 | R-05, SW-10* | R-03, R-09 | R-12 | SS-02 | R-20 | R-22 | M-04, M-16 | K-05 | 18, dark |
+| number-field | Fields | pass (NC 2/7) | pass | fields/F-13, SW-07 (NC 2/7)~ | fields/F-09, fields/F-25 (NC 5/7) | fields/F-08, fields/F-14* | SS-16 (NC 2/7)~ | fields/F-14 | pass | pass* | S1, S6, I-05, X-22 | 20, light |
+| otp-field | Fields | pass (NC 2/6) | pass | fields/F-13 (NC 2/6)~ | fields/F-04, fields/F-09 (NC 4/6) | fields/F-24* | SS-16, SS-20 (NC 2/6)~ | pass | pass | M-05* | – | 16, dark |
+| overlay | Floating surfaces | pass | pass | pass | floating/F-05 | floating/F-03 | floating/F-03 | pass | floating/F-20 | pass | M-12 | not reached |
+| page-header | Rows | pass | pass | pass~ | pass (NC 2/3) | pass | pass~ | R-19, R-21 | pass | none | – | 7, not viewed |
+| pagination | Rows | pass (NC 1/5) | pass (NC 1/5) | pass (NC 1/5) | R-07 (NC 1/5) | pass (NC 1/5) | pass (NC 1/5) | pass | R-22 | pass* | S2, X-12 | 10, dark |
+| panel | Rows | R-06 | pass | SW-02, SW-08 | pass | R-16 | SS-12, SS-13 | R-19, R-20, R-21 | pass | M-04* | S2, S3, X-05, X-06, X-11 | 14, light |
+| password-field | Fields | pass (NC 2/6) | pass | fields/F-13, SW-07 (NC 2/6)~ | pass (NC 4/6) | pass* | pass (NC 2/6)~ | pass | pass | none | S1, X-01 | 11, light |
+| plan | Chat and design cards | CD-9, CD-7, CD-8 | pass | chat-design/OD-3 | CD-1 | pass | pass | pass | CD-16 | M-07 | I-02, T-03, S2, X-10 | 6, light |
+| popover | Floating surfaces | floating/F-08 | pass | pass | floating/F-05, floating/F-06, floating/F-08* | floating/F-11 | floating/F-13, SS-18 (NC 1/3)~ | floating/F-19* | NC | pass | X-20, space/P3-1 | 10, light |
+| popup | Floating surfaces | pass | pass | pass | floating/F-05 | pass | pass | pass | pass | none | – | not reached |
+| presence | Status | pass | pass | ST-03, ST-16 | pass | pass | ST-03 | ST-28 | ST-21 | none | – | inside Avatar and Indicator |
+| preview-frame | Chat and design cards | pass | pass | pass | pass | pass | pass | pass | pass | none | – | not reached |
+| progress | Status | pass | pass | pass | pass | pass | SS-11 | ST-17 | ST-21 | pass | – | 7, dark |
+| prompt-suggestions | Chat and design cards | pass | pass | pass | pass | CD-5 | pass | CD-17 | CD-16 | M-04* | S2 | 4, not viewed |
+| property-list | Rows | pass | pass | SW-08* | pass | pass* | SS-13 | pass | pass | M-04* | X-06 | 3, light |
+| queue | Chat and design cards | CD-6 | pass* | CD-11, CD-18 | pass | CD-5, CD-19 | pass | CD-17 | pass | M-04, M-07 | T-03, S2, K-05, X-10 | 4, dark |
+| reference-list | Rows | pass | pass | pass | pass | pass | SS-18 | R-19 | pass | none | – | 5, not viewed |
+| scroll-area | Rows | pass | pass | pass | pass (NC 1/2) | R-16b | pass~ | pass | pass | M-04* | space/P3-3 | 5, not viewed |
+| scroll-to-latest | Chat and design cards | pass | pass | pass | pass | pass | pass | pass | pass | M-09 | – | 1, light |
+| search-field | Fields | pass (NC 2/6) | pass | fields/F-13 (NC 2/6)~ | pass (NC 4/6) | pass* | pass (NC 2/6)~ | pass | pass | none | S1, X-01 | 10, not viewed |
+| section-heading | Rows | pass | pass | pass~ | pass | pass | pass | R-19, R-21 | pass | none | – | 3, not viewed |
+| segmented | Actions | A2 | pass | SW-06, SW-10 | A2, A8 | pass | pass | pass | pass | M-14 | S3, X-03 | 8, light |
+| select | Pickers | PK-1 | pass | pass | PK-2 | pass | SS-16* | pass | PK-24 | pass* | I-01, X-01 | 11, light |
+| selection-bar | Rows | pass | pass | pass | pass | pass | pass | pass | pass | none | S8, X-12 | 3, light |
+| separator | Rows | pass | pass | pass (NC 1/4)~ | NC | NC | pass (NC 1/4)~ | pass | R-26 (NC 1/4) | none | – | 5, not viewed |
+| setting-row | Rows | pass | pass | pass | R-01 | R-02 | R-01 | R-19 | pass | M-04* | T-03, X-08 | 9, dark |
+| shortcut-list | Rows | pass | pass | pass~ | R-17 | pass | pass | R-19 | pass | none | – | 5, not viewed |
+| skeleton | Status | pass (NC 2/7) | pass | pass (NC 2/7) | pass | pass | ST-10, status/D-3 (NC 2/7) | pass | ST-21 | pass | – | 11, not viewed |
+| slider | Fields | fields/F-22, fields/F-18 (NC 4/21)* | pass | fields/F-17, fields/F-04b, fields/F-18 (NC 10/21)~ | fields/F-26 (NC 19/21) | fields/F-01, fields/F-02, fields/F-05 (NC 1/21)* | fields/F-04b, SS-11 (NC 10/21)~ | fields/F-02, fields/F-05 | pass | M-01 | S3, X-08 | 27, light |
+| spinner | Status | pass | pass | pass | pass | pass | SS-11 | pass | ST-21 | pass | – | 18, not viewed |
+| split-button | Actions | pass | pass | A3, actions/O1 | pass | A6* | A13* | A6, A15 | A16, A17 | pass* | – | 12, light |
+| splitter | Rows | pass | pass | pass~ | pass (NC 1/2) | R-16, rows/D-3 (NC 1/2) | pass~ | pass | pass | pass | – | 4, not viewed |
+| stack | Rows | pass | pass | pass~ | NC | NC | pass~ | pass | pass | none | – | 13, not viewed |
+| step | Rows | pass | pass | pass~ | pass (NC 1/2) | pass (NC 1/2) | pass~ | R-20 | pass | M-07 | T-03, X-09 | 12, not viewed |
+| stepper | Rows | pass | pass | pass* | R-08 | pass | R-08, SS-02, SS-18 | pass | pass | pass* | T-03 | 8, dark |
+| surface | Data | pass (NC 4/9) | pass | pass | pass (NC 4/9)* | pass | pass (NC 4/9)~* | DA-35* | pass (NC 4/9) | none | S3, space/P3-1 | 10, not viewed |
+| switch | Fields | pass (NC 7/13) | pass | fields/F-17 (NC 8/13)~ | pass (NC 12/13) | pass* | SS-08, SS-09, SS-11 (NC 8/13)~ | pass | pass | M-14 | – | 22, light |
+| table | Data | DA-03, DA-17, DA-18, DA-19 | pass | DA-02, DA-10, DA-20 (NC 2/7)~* | DA-21 (NC 5/7) | DA-22, DA-04 | DA-03 (NC 2/7)~* | DA-33* | DA-31 | M-04* | T-03, X-02 | 14, dark |
+| table-of-contents | Rows | pass | pass | SW-10 | R-03 | pass | pass | pass | pass | none | – | 4, light |
+| tabs | Rows | R-23 (NC 1/8) | R-22 (NC 1/8) | R-11, SW-10 (NC 1/8)* | pass (NC 1/8) | R-10 (NC 1/8)* | SS-01 (NC 1/8) | pass | R-22 | M-14 | C-12, X-05, X-15 | 11, dark |
+| tag | Status | ST-08 | pass | pass | pass | pass | pass | pass | ST-20 | pass* | C-10, C-11, space/P3-5 | 16, light |
+| tag-picker | Pickers | pass | pass | SW-07, pickers/OD-1 | pass | pass | pass* | PK-22 | PK-24 | pass* | – | 12, dark |
+| textarea | Fields | pass (NC 3/8) | pass | fields/F-13 (NC 3/8)~ | NC | pass (NC 2/8)* | SS-16 (NC 3/8)~ | pass | pass (NC 2/8) | none | K-13 | 13, dark |
+| time-field | Fields | pass (NC 2/6) | pass | fields/F-23, fields/F-13, SW-07 (NC 2/6)~ | fields/F-09, fields/F-19 (NC 4/6) | fields/F-06, fields/F-14* | pass (NC 2/6)~ | fields/F-06, fields/F-14, fields/F-20 | fields/F-20 | none | S1 | 15, dark |
+| timeline | Data | pass | pass | pass | pass | pass | SS-11 | DA-35* | DA-31 | none | T-03 | 5, light |
+| timestamp | Status | pass | pass | pass | pass | pass | pass | ST-18 | ST-21 | none | – | 1, not viewed |
+| titlebar | Rows | pass | pass | pass (NC 1/4)~ | pass (NC 1/4) | pass (NC 1/4) | SS-02 (NC 1/4) | pass | R-22 | none | X-06 | 4, not viewed |
+| toast | Floating surfaces | pass | pass | pass | floating/F-14 (NC 1/3) | pass (NC 1/3) | pass (NC 1/3)~ | pass | NC | M-03 | S2, S4, X-14 | 12, light |
+| toggle-group | Actions | pass | pass | SW-06 | A4 (NC 6/9) | pass | SS-15 | pass | A16 | none | S3 | 10, light |
+| toggletip | Floating surfaces | pass | pass | pass~ | NC | pass (NC 1/2) | pass~ | floating/F-18 | floating/F-20 | pass* | – | 6, not viewed |
+| token | Status | ST-09 (NC 1/4) | pass | pass (NC 1/4) | pass (NC 1/4) | pass | ST-10 (NC 1/4) | pass | ST-09 | none | – | not reached |
+| token-row | Rows | R-18 | pass | pass | R-17 | pass | SS-17 | pass | pass | pass* | C-12 | 6, not viewed |
+| toolbar | Actions | pass~ | pass | pass~ | A19 (NC 2/8) | pass (NC 2/8) | pass~ | A15 | pass | M-04* | X-06 | 10, dark |
+| tooltip | Floating surfaces | pass | pass | pass | pass (NC 1/2) | pass | pass (NC 1/2) | floating/F-19 | floating/F-20 | none | – | 8, dark |
+| tree-view | Rows | R-14 (NC 1/4) | pass (NC 1/4) | R-05, SW-02 (NC 1/4) | R-03, R-04 (NC 1/4) | pass (NC 1/4) | SS-02, SS-14, SS-15 (NC 1/4) | R-20 | R-04, R-22 | M-04* | I-02 | 11, dark |
+| turn-notice | Status | ST-13 | pass | pass | ST-13 | pass | SS-18 | pass | pass | none | T-03 | 3, not viewed |
+| video-player | Chat and design cards | pass | pass* | SW-11 (NC 3/6) | pass | CD-4, CD-22 | pass (NC 3/6)~ | CD-23 | CD-16 | M-11* | S2 | 6, dark |
+| zoom-control | Actions | pass | pass | A7 | A8 | A1, A7 | pass | A7 | A18 | none | – | 5, not viewed |
+
+The source tables hold 5,664 cells. The auditors left 774 not checked; the sweeps filled 232 (Anatomy 12, States 88, Settings 132), so **542 are still not checked** and 272 are checked in part. Still not checked, by column: Anatomy 73 of 708, Completeness 4 of 708, States 92 of 708, Content 179 of 708, Behavior 41 of 708, Settings 103 of 708, API 1 of 708, Examples 49 of 708.
+
+Four of the 129 stylesheet families were not reached by either sweep: `overlay`, `popup`, `preview-frame` and `token`. The sweeps cover the 125 families on the Components overview,
+and these have no entry there: Overlay and Popup are shared parts, seen only inside Menu, Dialog and other hosts; Preview frame is deprecated and folded into Asset card; Token is Code's token form.
+Two more stylesheets have no entry of their own but were reached: `choice` through Checkbox and Radio, `presence` through Avatar and Indicator. (125 is 129 less these six, plus Checkbox and Radio.)
+
+Still open after the sweeps:
+
+- Variants or sizes with no tile, most of the open Anatomy, States and Settings cells: soft fields at sm and lg, Slider track and bar at sm and lg, choice cards at lg, card layouts away from md, chart kinds away from md.
+- Content, Behavior, Completeness, API and Examples cells: the sweeps did not test these, so they stand as the auditors left them.
+- 67 families' tile sheets were rendered but not looked at; 58 were viewed, in one theme each, 30 of them reduced.
+- Content behind a trigger (closed menus, dialogs, drawers, popovers) was measured only where a tile shows it open.
+- States: Property list's Effects tile in light; hover and press on Chart's hidden table and Slider range; seven controls with no usable click point (`findings/sweep-tiles.md`, section 1).
+- Settings: hover and press across settings, geometry in dark, UI scale, exact brand colors. The static copy cannot show faults in what React measures (sliding plates, overflow counts, virtual rows).
+- Forced colors: emulated in Chromium at the defaults for all 125 families, never on Windows.
+- Touch, a real screen reader, Safari, Firefox and 200% zoom: no family. Window widths other than 1440: not swept.
+- Documentation entries were searched for claims, not read line by line.
+
+### (e) Motion, cohesion, code and open source
+
+Motion logic:
+
+| Where | Result |
+|---|---|
+| overlay.ts placement, origin, `data-opened-by`, scroll follow | pass; anchor gone is M-12 |
+| Overlays.tsx tooltip timing · Menu.tsx submenu intent · HoverCard | pass, live |
+| Toaster.tsx (FLIP, removal, host move) | M-03; stacking and dismiss pass |
+| Drawer.tsx swipe | pass; M-15 |
+| Slider.tsx click, drag | logic passes; unreachable by pointer (M-01) |
+| Splitter.tsx drag | pass |
+| ScrollToLatest.tsx smooth scroll | pass: jumps under reduced motion |
+| timing.ts constants | pass, except `LOADING.minVisible` (M-17) |
+| CommandPalette, ContextMenu waiting on `animation.finished` before resetting | read only; they reset content after the exit, no input waits on it |
+| VideoPlayer idle timer, ScrollArea hide timer, Chip, TagPicker, NumberField repeat | read only |
+
+Cohesion groups (renders under `renders/cohesion/`):
+
+| Group | Families | Result | Render |
+|---|---|---|---|
+| Buttons and triggers | button, copy-button, split-button, button-group, toggle-group, segmented, chip, model-picker, zoom-control, tabs, pagination, toolbar, choice* | finding: X-03, X-05, X-15 | `sheet-buttons-{light,dark}.png` |
+| Fields | input, search-field, number-field, password-field, otp-field, time-field, color-field, select, custom-select, combobox, date-picker, date-range-picker, tag-picker, input-group, box-field, textarea, composer, field, alignment-picker, slider | finding: X-01, X-07, X-08, X-16, X-17 | `sheet-fields-{light,dark}.png`, `probe-light.png` |
+| Rows and lists | menu, list-box, nav, tree-view, table, setting-row, asset-row, token-row, property-list, shortcut-list, description-list, prompt-suggestions, accordion, plan, queue, step, edit-summary, file-upload, timeline | finding: X-02, X-04, X-06, X-09, X-13, X-18, X-19 | `sheet-rows-{light,dark}.png` |
+| Floating surfaces | menu, context-menu, popover, popup, overlay, tooltip, toggletip, hover-card, dialog, confirm-dialog, drawer, command-palette, toast, composer-menu, calendar, color-picker, selection-bar | finding: X-12, X-14; geometry passes | `live-*-light.png`, `sheet-floating-{light,dark}.png` |
+| Status | badge, badge-group, count, tag, presence, spinner, progress, meter, kbd, indicator, token, code, mention, citation, skeleton, alert, turn-notice | finding: X-14 (Toast); marks pass | `sheet-status-{light,dark}.png` |
+| Cards and frames | card, surface, design-card, asset-card, file-tile, file-page, file-image, folder, panel, figure, preview-frame, board, approval, attachment, code-block, plus the framed table, plan, queue, edit-summary, description-list, composer | finding: X-10, X-11 | `sheet-cards-{light,dark}.png` |
+| Seen only inside the four screens | titlebar, page-header, breadcrumb, filter-bar, message, stack, scroll-area, link, switch, avatar, color-swatch-picker, color-swatch | finding: X-06, X-12; not measured per size | `screen-*-{light,dark}.png` |
+
+Code:
+
+| Area | tokens | styles | react | icons | output | desktop (as consumer) |
+|---|---|---|---|---|---|---|
+| 1 Dead code | finding K-08, K-09 | finding K-07 | finding K-08 | pass (scripts only; the 1,064 icons are the product) | finding K-08 | finding K-08 (unused locals only; unused exports not checked) |
+| 2 Duplicates, literals | not checked (repeated logic) | finding K-04, K-05, K-15 | finding K-03, K-06 | not checked | not checked | not checked |
+| 3 Specificity, wrappers | n/a | finding K-05, K-12 | not checked beyond a grep (needless wrappers need the rendered tree) | n/a | n/a | pass: `check-app-css` 13 known, 0 new |
+| 4 API | n/a | n/a | finding K-02, K-10, K-11 | not checked | n/a | n/a |
+| 5 Agreement | n/a | finding K-07 | finding K-07, K-13 | n/a | n/a | finding K-13 |
+| 6 Size and cost | finding K-09 | measured | finding K-06, K-14 | measured | measured | finding K-16 |
+
+Open source:
+
+| # | Item | Result |
+|---|---|---|
+| 1 | Licenses, notices, fonts, icon provenance | finding: O-02, O-03, O-04, O-05, O-06 |
+| 2 | Package metadata, versions, changelog, community files | finding: O-07, O-08, O-09 |
+| 3 | Public API and its documentation | finding: O-10, O-11 (export maps read; not every export's docs) |
+| 4 | Secrets | pass: pattern scan of the tree and of all history (`git log --all -p -G`) for GitHub, AWS, Google, Slack, OpenAI/Anthropic, Notion, Figma, npm tokens and private keys: none. No `.env`, key or cookie file ever tracked. A pattern scan, not a dedicated scanner |
+| 4 | Personal data | finding: O-01, O-12 |
+| 4 | Product captures | pass for the 1,794 JSON captures (distinct text, title and label strings reviewed; signed-in product captures are redacted). Finding for images: O-05 |
+| 5 | Leanness | finding: O-13, O-14 |
+| 6 | Clean-project install | **partly checked.** Four tarballs packed. Following the README literally (react + styles) failed: O-07. Installing all four, the Vite build, typecheck and page sizes: **not checked**; the permission check refused that command and gave no reason, so its parts were not re-run another way |
+| - | Images | sampled about 12 by eye, not all 700+ |
+
+## 10. Candidates
+
+Not defects, not started. Each needs intake first and is the owner's call.
+
+- Button: a link form (`href`) (actions/C1). Button group, Toggle group, Segmented: vertical; a count in an option (actions/C2).
+- Link: a visited style (actions/C3). Chip: a maximum width (actions/C4).
+- Fields: clear on Input; a growing Textarea; typed date field; date and time picker; formatted entry; a form-level error summary; a maximum number of choices; read-only Slider; label at the start for Checkbox and Radio; translated words for Number field and Box field.
+- Select and Custom select: a clear button (pickers/C-1); loading more or a virtual list (pickers/C-2). Tag picker: a limit (pickers/C-3).
+- Date pickers: segmented typed date, time with date, typed range (pickers/C-4). Filter bar: remove an item (pickers/C-5).
+- Color swatch picker: a "none" choice and a visible label (pickers/C-6). List box: `name` and `required` (pickers/C-7).
+- Tabs: an overflow menu or edge cue, icon-only, panels kept mounted. Pagination: `disabled`. Tree view: windowing (I17).
+- Menu: link items, a radio group value, open on hover. Dialog: initial and return focus, full screen when small, a close reason. Popover: modal, detached triggers. Tooltip: follow the pointer. Toast: update or promise, placement, a maximum shown.
+- New families: Menubar, Navigation menu, Tour.
+- Meter: a success tone (status/K-1). Progress: a visible label and value (status/K-2). AvatarGroup: a list behind "+N" (status/K-3). Timestamp: a full date on hover (status/K-4).
+- Table: a `selected` prop on a row. Chart: a reference line. Code block: a controlled collapse (DA-26). Board: a line of text in an empty column.
+- Composer: a queue button while loading, a character limit (chat-design/CA-1). Message: an edit state (chat-design/CA-2). Queue: reorder and edit (chat-design/CA-3). Video player: buffering, replay, speed, captions (chat-design/CA-4).
+- Composition parts the test screens lacked: app shell, reading column, thread (X-S1 to X-S3, X-S6, X-S7).
+
+## 11. Already right
+
+Checked; leave alone.
+
+- The neutral ramp, one ladder for light and dark, the near-black dark page, the contrast gate, the focus ring, disabled and pending paint.
+- The type ramp at every density, tabular figures, Area Serif's x-height beside Geist.
+- One control ladder (26 / 30 / 38 at the defaults), one field shell, one floating frame, one shadow ramp; no doubled borders in light.
+- Arrows, chevrons, keylines and the shared icon bases; the 12 and 10 px cuts; every icon has a category and keywords.
+- Motion curves and clocks, interruption, popover origins, press-through during exits, drags; no loop under reduced motion.
+- Ink stays fixed on hover, apart from Queue's Retry (CD-18).
+- Naming of `value`, `open` and their pairs; refs on 217 of 222 components; no `!important` in component CSS.
+- Card and Surface match in corner, inset and gap; Badge, Count, Tag and Kbd share 14 / 18 / 22.
+- From the sweeps: neutral hover and press plates agree across families (light 0.940 and 0.913, dark 0.240 and 0.374); light and dark behave alike in every state; no ladder runs backwards.
+- Across the settings swept: no overlap, no text outside its box and no child past a rounded parent in 37 geometry combinations, light; text contrast held apart from SS-10, SS-14 and the known IDs; rings clear 3:1 apart from SS-21 and rows marked by a plate.
+- Reduced motion and Motion 0 show no movement and no loops; Contrast More draws control edges even with strokes at 0; stroke width 2 leaving Table, Code block and Composer at 1px is a written rule.
+- Recorded choices that look odd but stand: Alignment picker's darker edge (A10.3), Tag picker without a chevron, soft Surface in dark, Panel's bar position (B4.2).
+- `@area/icons` as the model package: license, changelog, metadata. The secret scan of the tree and all history found none.
+
+## 12. Not verified
+
+- **The clean-project install.** Following the README failed at the first step: packing react and styles gives a 404 on `@area/tokens` (O-07). The fuller install, its Vite build, typecheck and page sizes could not be run in this session.
+- The real Electron window: the check and both sweeps used the built app in a headless browser. Touch on Slider (M-01) was not tried.
+- The independent check covered ten findings only. The fixes proposed for X-01 and SS-14 were not tried, and `system` theme was not run.
+- Safari, Firefox, Windows and Linux; Windows High Contrast; real touch; a real screen reader; Arabic or Hebrew text; 200% zoom.
+- The font swap itself, and fallbacks on Windows and Linux: Geist is installed on this Mac.
+- The line-slot fix (T-03) beyond Breadcrumb; an attempt on Field labels failed because they are flex boxes. It has no before and after render elsewhere.
+- Settings: geometry in dark, UI scale, exact brand colors, material levers one by one, hover and press across settings, and most pairs (section 9 a). OTP field has no app result at type 16, Comfortable, pill (SS-20).
+- Unproven lead from the tile sweep: the trigger in `date-picker/state-read-only` is 181 wide where siblings are 240; it may be the demo's placement.
+- Space: S7 was sampled at one card position.
+- Motion: overlays during compositor scrolling, Toast swipe, folder open, video controls, native Select's picker, the streaming cursor. Slider range's bare track moved nothing; intent unknown.
+- Icons: the component findings are from source; I-06 is by eye; the full lint was left to the baseline, which passed.
+- Code: K-09 is an upper bound; unused exports in the desktop app and repeated logic in tokens, icons and output were not checked. No slowdown was measured for K-14.
+- Open source: only about 12 of 700+ images were opened; icon geometry was not compared with Fluent's; whether the `@area` npm scope is free is unknown; the secret scan was a pattern scan.
+- Fields: re-picking the same file with a `name`; Editable text with real input. Pickers: another browser language. Floating: `CommandPalette`'s cancel, Tooltip's shifted arrow, handler order in Popover and Hover card.
+- Data: the cause of DA-14, the extent of DA-10, a fix for DA-08. Status: a real image in Avatar; Badge and Code on color.
+- Chat: Design card `reveal`, `fill` and `bare`; the source of CD-26's use.
+- X-02, X-01 at type 15 and ST-13 still need a final rule; their trials were partial.
+
+## 13. Repository size
+
+Measured by the open-source audit. Proposals only; nothing was moved or deleted (D-66).
+
+| What | Size |
+|---|---|
+| Tracked files | 211.0 MB in 8,830 files; pack size 150 MB |
+| `docs` / `apps` / `packages` | 179.1 / 18.4 / 6.7 MB |
+| `docs/research`: icon-review, astra, captures, serif-typeface | 53.4, 48.8, 20.4, 15.5 MB |
+| video-player-references, companion-layer, system-evaluation, illustrations | 5.5, 5.3, 4.7, 3.9 MB |
+| Largest files | `astra/library-range/index-3.json` 6.7 MB, `apps/docs/src/pilot-icons.tsx` 6.4 MB, `astra/option-schema/literals.json` 6.0 MB |
+| Tarballs | tokens 0.80, styles 1.05, react 0.31, icons 2.57 MB |
+
+- Move icon-review, astra and the image references to a separate archive; keep each README's conclusions here.
+- Stop packing `tokens/dist/fixture/axes.html` (2.49 MB).
+- Keep `apps/docs` for now: the app still uses its demo images and the capture script.
+- Prune about 239 merged remote branches.
