@@ -319,7 +319,8 @@ How the body animates with `hidden="until-found"`: after hydration closed conten
 `content-visibility: hidden` (not `display: none`), and React's first close writes `hidden=""`
 (`display: none`) before the effect turns it into `until-found`. Both are transitioned with
 `transition-behavior: allow-discrete`, so the content stays painted for the whole close and
-neither flip cuts the motion. The body clips (`overflow: clip`) only while it moves: clip lands
+neither flip cuts the motion; on open they flip at once (2026-12-22), so the content takes
+a Tab in the frame after the press. The body clips (`overflow: clip`) only while it moves: clip lands
 at once on close and is released by a 0s transition delayed one `slow` step after an open, so
 focus rings and shadows inside open content are never cut at rest. No `@starting-style`, so
 initial render and hydration do not animate. Inside `@supports (interpolate-size:
@@ -423,3 +424,7 @@ The chevron plate presses at `bg-pressed`, Notion's 10%, as the spec comment sai
 - The trigger's label-to-chevron gap is `2 × ui-cluster`: 12 / 16 / 20 (20 at type 16). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Opened content takes focus at once (system review, Phase 2)
+
+- `content-visibility` and `display` have no duration on open; they are still held for the whole close. Eased, the first frame computed `hidden`, so a Tab in the frame after Enter skipped the opened content (behaviour suite, "Enter opens the focused item…", failed on every run on a fast machine).

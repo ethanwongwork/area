@@ -137,13 +137,14 @@
   /* The body (docs/MOTION.md, accordion recipe): height and opacity open on slow and close on
      moderate, both ease-in-out, where the browser can interpolate to auto; elsewhere it snaps.
      content-visibility and display are held for the whole close (allow-discrete), so the content
-     stays painted while it shrinks. The body clips only while it moves: clip lands at once on close
+     stays painted while it shrinks, and flip at once on open (0s): eased, the first frame still held the closed value,
+     so a Tab right after Enter skipped the opened content (2026-12-22). The body clips only while it moves: clip lands at once on close
      and lifts one slow step after an open, so focus rings and shadows are never cut at rest. */
   @supports (interpolate-size: allow-keywords) {
     .area-accordion-item__content {
       interpolate-size: allow-keywords;
       transition-property: block-size, padding-block-end, opacity, content-visibility, display, overflow;
-      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), 0s;
+      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), 0s, 0s, 0s;
       transition-delay: 0s, 0s, 0s, 0s, 0s, var(--area-duration-slow);
       transition-timing-function: var(--area-ease-in-out);
       transition-behavior: allow-discrete;
