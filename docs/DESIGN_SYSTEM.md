@@ -617,7 +617,7 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
 | `border-decorative` | #f3 | Input group's frame and seams |
 | `border-float` | #ee (dark #4b) | A Material's frame (`material.css`); floating frames read the Floating group |
 | `border-card` | #ee | Board card's ring under increased contrast |
-| `border-divider`, `edge-control` | #e2 | `border-divider`: Chart's baseline, Token row's code edge, the Tabs track (beside `edge-dividers`), a containerless Asset card's frame. `edge-control`: control and field edges, off tracks, Box model's border box |
+| `border-divider`, `edge-control` | #e2 | `border-divider`: Chart's baseline (the value zero, over the gridlines), an outline Token row's edge (all that draws it), a containerless Asset card's frame. `edge-control`: control and field edges, off tracks, Box model's border box |
 | `border-faint` | #e2 | Disabled field edges (Input, Textarea, Number field, Select, Custom select, Date picker, Tag picker, OTP field, Composer, Input group) |
 | `border-subtle` | #d4 | Box model's margin line |
 | `edge-control-hover` | #d4 | Control edges on hover. At rest: Checkbox and Radio, Tree view's check, Slider and Color picker thumbs, Calendar tiles and its today ring |

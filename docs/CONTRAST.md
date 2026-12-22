@@ -98,7 +98,8 @@ a theme is **below WCAG AA for those words**, by the owner's choice, for brighte
 - `border-decorative`: seams inside a container (Panel, Code block and Command palette rules, Menu
   and Toolbar separators) and the edges of filled shapes; never the only control or state cue. Its
   design floor is not a required-indicator accessibility floor. `border-float` frames floating surfaces.
-- `border-divider`: rules that stand on their own (Separator, Tabs track, Table rows and frame).
+- `edge-dividers`: every rule between rows and sections (Separator, the Tabs track, Table rows), the Dividers stroke group.
+- `border-divider`: a line that carries something of its own: Chart's baseline, an outline Token row's edge.
 - `border-faint`, `border-subtle`, `border`, `border-hover`: supplementary visual definition.
 - `stroke-control`, `stroke-control-hover`, `stroke-selected`: strong endpoints for
   control identification and selection.

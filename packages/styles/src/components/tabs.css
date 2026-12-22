@@ -106,7 +106,7 @@
    * the tabs when an attachment pads the list.
    */
   .area-tabs--track .area-tabs__list {
-    background: linear-gradient(var(--area-edge-dividers), var(--area-border-divider)) left bottom / 100% var(--area-stroke-width) no-repeat content-box;
+    background: linear-gradient(var(--area-edge-dividers), var(--area-edge-dividers)) left bottom / 100% var(--area-stroke-width) no-repeat content-box;
   }
   /* The vertical track sits on the indicator's side, the start, as horizontal tabs put both at the
      bottom (audit D-21; was the end, opposite the rail). */

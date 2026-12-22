@@ -775,6 +775,7 @@ test('dividers only where intended, and a divider is the lightest line (owner 20
   // the lightest rung, border-decorative), so every divider takes one amount.
   const lightest = {
     '.area-separator': /background-color:\s*var\(--area-edge-dividers\)/,
+    '.area-tabs--track .area-tabs__list': /background:\s*linear-gradient\(var\(--area-edge-dividers\), var\(--area-edge-dividers\)\)/,
     '.area-nav__separator': /background-color:\s*var\(--area-edge-dividers\)/,
     '.area-inline-list--rule > .area-inline-list__item:not(:last-child)::after': /background-color:\s*var\(--area-edge-dividers\)/,
     '.area-file-upload-item__separator': /background-color:\s*var\(--area-edge-dividers\)/,

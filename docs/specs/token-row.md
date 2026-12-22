@@ -195,3 +195,8 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 - The value's start is `ui-cluster` (6 / 8 / 10). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+## The outline edge keeps its rung, 2026-12-22 (system review, SF-10)
+
+- C-12 listed the outline edge to move to a stroke group unless a spec gives a reason. It does: the edge is all that draws
+  the row, so a group set to 0 would erase it. It stays `border-divider`; nothing changed.

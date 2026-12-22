@@ -240,3 +240,9 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 - **What changed:** a legend that wraps stands its rows 24 apart (they were 18), and each toggle owns a 24 target through
   the shared rule (inset.css). A legend on one row looks as it did.
 - **Why:** DA-15 in `docs/research/system-review-2026-12-22`; WCAG 2.5.8. Held by the behaviour `hit` suite.
+
+## The baseline keeps its rung, 2026-12-22 (system review, SF-10)
+
+- The review listed the baseline with three rules to move to `edge-dividers` (C-12) unless a spec gives a reason. It does:
+  the baseline is the value zero. On the gridlines' own line a chart with bars above and below it loses its zero, and
+  Dividers stroke 0 would remove it. It stays `border-divider`; nothing changed.

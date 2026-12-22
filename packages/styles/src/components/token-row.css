@@ -44,7 +44,7 @@
   .area-token-row--outline.area-code {
     --_code-bg: transparent;
     --_code-edge: var(--area-border-divider);
-    /* No fill: the edge is all that draws the row, so it is a required edge (`stroke-width`), as subtle Code's. */
+    /* No fill: the edge is all that draws the row, so it is a required edge (`stroke-width`), as subtle Code's. So it stays on `border-divider`: a stroke group set to 0 would erase the row. */
     --_code-border: var(--area-stroke-width);
   }
 

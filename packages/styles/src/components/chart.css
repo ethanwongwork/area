@@ -69,6 +69,7 @@
 
   /* Strokes, all 1px: a gridline the Dividers group's line, the baseline the divider, a guide dashed 2 2. */
   .area-chart__grid { stroke: var(--area-edge-dividers); stroke-width: 1; shape-rendering: crispEdges; }
+  /* The baseline is the value zero, not a gridline, so it keeps a rung above the Dividers group (chart.md). */
   .area-chart__baseline { stroke: var(--area-border-divider); stroke-width: 1; shape-rendering: crispEdges; }
   .area-chart__guide { stroke: var(--_chart-guide); stroke-width: 1; stroke-dasharray: 2 2; pointer-events: none; }
   /* Axis labels: the data label style, muted, tabular. */

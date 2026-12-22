@@ -91,7 +91,7 @@ notion view tab  32 tall, padding 6/12, radius 20, 20px icon, 14/16.8 500;
 figma    button 24 tall, padding 0/8, radius 5, 11/16 450; rest 50% black;
          selected 550, 90% black on #f5; a hidden 550 copy reserves the bold width (tab-selected node 1)
 area  div.area-tabs (column; row when vertical, gap 16)
-  list  div.area-tabs__list[role=tablist] flex, gap 20 (md); with track, a 1px border-divider painted at the
+  list  div.area-tabs__list[role=tablist] flex, gap 20 (md); with track, a 1px edge-dividers painted at the
         bottom of its content box, under the tabs, so the indicator lies on it
     tab   button.area-tabs__tab[role=tab] 32px, padding 0, gap 6, fg-muted, 14/20 400
       icon  .area-tabs__icon 16px;  label .area-tabs__label (trimmed text; a column holding the text
@@ -136,7 +136,7 @@ Area (node trees): md 32px tall, 20px apart, selected ink rgb(40, 40, 40), rest 
 | indicator | 2px, `radius-full`, `fg-selection` (neutral: `fg-default`), whole tab | Owner (rounded underline spanning icon and count); Notion 2px in primary ink | Untitled 2px square-ended brand-600 |
 | hover | pending indicator `border-hover` #b4b4b4 / #585858; ink fixed | Foreground fixed on hover; Figma panel tab keeps 50% ink on hover | Figma paints a #f5 plate; Untitled hovers to the selected paint |
 | pressed | indicator `fg-muted` | Earlier Area value | — |
-| track | 1px **`border-divider`** #e2e2e2 / #333333 at `stroke-width`, painted at the bottom of the list's content box; **the indicator lies on it** | Second pass divider role; Radix and Primer inset 1px, Material and Ant under the indicator; owner 2026-10-21 | Was a border under the list, outside the scrolling list's clip, so the indicator stacked above it as a second line |
+| track | 1px **`edge-dividers`** (the Dividers group; its 1px gradient ended on `border-divider` #e2e2e2 / #333333 until 2026-12-22) at `stroke-width`, painted at the bottom of the list's content box; **the indicator lies on it** | Second pass divider role; Radix and Primer inset 1px, Material and Ant under the indicator; owner 2026-10-21 | Was a border under the list, outside the scrolling list's clip, so the indicator stacked above it as a second line |
 | focus | 2px `focus-color` ring the tab's full height, standing `--_focus-room` beside the label: (height − leading) / 2, 4 sm, 6 md, 10 lg; radius min(8, 0.4 × height); the bar lies along its bottom edge. Vertical: from a focus gap past the rail to the tab's end, which gains the room. The list pads its start by the ring's reach and takes it back with a negative margin, so the first ring is not clipped; the panel's ring takes the same room round its content | Owner round 75 (2026-10-27): "is the focus state correct it looks kinda funny" | Was Untitled's 2px inset outline, which assumes a padded tab: on Area's unpadded tab it cut the label's first and last letters |
 | disabled | 50% | Audit disabled rule; Untitled 50% | — |
 | icon, gap | icon tier per size; icon-to-label gap 6 at sm, md and lg (`--_tab-item-gap`, navigation.css:16, :38, :79-81); compact sm 4 | Area icon and gap tiers; peer Button (audit S14) | Was 4 (sm) / 8 (md, lg) |
@@ -180,7 +180,7 @@ Forced colours: tab focus is listed in `forced-colors.css:31`, and the selected 
 | Segmented | option ink, weight | muted / default, 500 on a fill | muted / default, 400, no fill | same ink rule; labels on fills take 500 |
 | Code block tabs | hover | plate, ink fixed | indicator, ink fixed | both keep ink fixed |
 | Button, Menu, Nav | disabled | 50% | 50% | match |
-| Separator | rule | `border-divider` 1px | track 1px | match; Menu separators take `border-decorative` (surface.css:1121), a rule inside a floating surface |
+| Separator | rule | `edge-dividers` 1px | track 1px | match; Menu separators take `border-decorative` (surface.css:1121), a rule inside a floating surface |
 
 ## Visual pass
 
@@ -372,3 +372,9 @@ status. Tile: Change words and unseen.
   tab's start is the rail plus the glyph edge (`ui-row-inset`, 8 at every density), and the list's room for an
   Indicator's overhang stays 8 at every density (a mark's).
 - Boundary written (plan B8.1): Tabs switch panels in place; a strip of places is Nav horizontal (COMPONENTS.md).
+
+## Dividers, 2026-12-22 (system review, SF-10)
+
+- **What changed:** the track is `edge-dividers`; its 1px gradient ran from `edge-dividers` to the firmer `border-divider`, so
+  it drew a line between the two. It is a little lighter, most in dark, and it follows Dividers stroke.
+- **Why:** C-12 in `docs/research/system-review-2026-12-22`: every rule reads its stroke group.
