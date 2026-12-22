@@ -212,7 +212,8 @@ Cards press at `bg-component-active`, or 9% of a coloured column's colour (7% in
 
 A column reads the hue role table (`--area-hue-<hue>-<role>`, packages/tokens/src/semantic/hues.ts; DESIGN_SYSTEM.md, "Every hue has the same roles"): `--_color` is `hue-<hue>-text`, the count's tint `hue-<hue>-bg`, and the ground
 `hue-<hue>-bg-translucent` (the base rule paints `--_ground`, no longer `color-mix(--_surface-tone 50%, transparent)`).
-The values are unchanged. The tints' hover and active steps the colour rules set were never read, and went. The card
+The values are unchanged. The tints' hover and active steps are the add row's plates (they were dropped here as unread, and the add row drew no
+plate in a coloured column until 2026-12-22, SF-16). The card
 ring keeps its Cards-stroke formula; at the defaults it equals `hue-<hue>-border-translucent` (the words at 10%).
 - 2026-11-11 · system evaluation A8.2 · the add row is a row (`ui-row`: 30 at the default, 28 Compact; was 34 at every density), its text the row's room from the top.
 

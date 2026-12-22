@@ -195,7 +195,7 @@
 }
 /* The clean copy of a screen being read into a design: drawn at its width, out of sight and reach. */
 .studio-design__capture { position: absolute; inset-block-start: 0; inset-inline-start: 0; visibility: hidden; pointer-events: none; contain: layout paint; }
-.studio-design__missing { display: inline-block; padding: var(--area-space-4); border: var(--area-stroke-width) dashed var(--area-border-default); color: var(--area-fg-muted); }
+.studio-design__missing { display: inline-block; padding: var(--area-space-4); border: var(--area-stroke-width) dashed var(--area-border); color: var(--area-fg-muted); }
 
 /* The Design view: a muted line under a heading (the chosen element's words, the hint before a choice). */
 .studio-design__about { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); overflow-wrap: anywhere; }

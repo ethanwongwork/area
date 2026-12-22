@@ -1229,7 +1229,7 @@ export const GalleryCommandPaletteSteps = () => <CommandPalette inline items={st
  * Context menu (docs/specs/context-menu.md): Menu, opened at the pointer. Right-click the
  * area, or focus it and press Shift+F10 (or the Menu key).
  */
-const contextArea: CSSProperties = { display: "grid", placeItems: "center", inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))", minBlockSize: "var(--area-space-96)", border: "var(--area-border-width) dashed var(--area-border-default)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-muted)" };
+const contextArea: CSSProperties = { display: "grid", placeItems: "center", inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))", minBlockSize: "var(--area-space-96)", border: "var(--area-border-width) dashed var(--area-border)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-muted)" };
 const pageActions = <>
   <MenuItem shortcut={<Kbd keys={["cmd", "l"]} size="sm" />} icon={<LinkIcon />}>Copy link</MenuItem>
   <MenuItem icon={<DocumentIcon />}>Duplicate</MenuItem>

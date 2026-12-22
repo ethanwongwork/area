@@ -481,7 +481,7 @@
   /* A second group of the Canvas bar's controls (Publish after a page's own) follows the first, 12 apart: the bar runs its
      groups from the end (canvas.css). */
   /* An image layer on a project's page (src/pages/project.tsx): the whole image, at most the tile's width. */
-  .studio-layer__image { display: block; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; border-radius: var(--area-radius-sm); }
+  .studio-layer__image { display: block; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; border-radius: var(--area-radius-small); }
 
   /* A step's semantic tokens (src/pages/color.tsx), one to a line. */
   .studio-used-by { display: grid; gap: var(--area-space-2); }

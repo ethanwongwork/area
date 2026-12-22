@@ -19,8 +19,8 @@ const large = (
 );
 /* A window: a plain box at a screen's true 1920 × 1080, its own edge and corner, a title bar and a row of content. */
 const screen = (
-  <div style={{ boxSizing: "border-box", inlineSize: 1920, blockSize: 1080, display: "grid", gridTemplateRows: "56px 1fr", border: "1px solid var(--area-border-default)", borderRadius: "var(--area-radius-container)", background: "var(--area-bg-surface)", overflow: "clip" }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 12, paddingInline: 24, borderBlockEnd: "1px solid var(--area-border-default)" }}>
+  <div style={{ boxSizing: "border-box", inlineSize: 1920, blockSize: 1080, display: "grid", gridTemplateRows: "56px 1fr", border: "1px solid var(--area-border)", borderRadius: "var(--area-radius-container)", background: "var(--area-bg-surface)", overflow: "clip" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, paddingInline: 24, borderBlockEnd: "1px solid var(--area-border)" }}>
       <span>David Tee</span>
     </div>
     <div style={{ display: "grid", placeItems: "center" }}><Button variant="solid">Continue</Button></div>
@@ -28,7 +28,7 @@ const screen = (
 );
 /* A phone: 390 × 844, its own corner. */
 const phone = (
-  <div style={{ boxSizing: "border-box", inlineSize: 390, blockSize: 844, display: "grid", alignContent: "start", gap: 16, padding: 24, border: "1px solid var(--area-border-default)", borderRadius: 48, background: "var(--area-bg-surface)" }}>
+  <div style={{ boxSizing: "border-box", inlineSize: 390, blockSize: 844, display: "grid", alignContent: "start", gap: 16, padding: 24, border: "1px solid var(--area-border)", borderRadius: 48, background: "var(--area-bg-surface)" }}>
     <strong>David Tee</strong><Button variant="solid">Continue</Button>
   </div>
 );

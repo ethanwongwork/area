@@ -21,7 +21,7 @@
 /* A raised box is the page in light and a control's fill in dark, where a shadow alone does not show on the card. */
 /* A raised shape keeps the card edge under its shadow: on a card's own ground, a light shadow (or any shadow in dark) left
    it unseen (final pass, 2026-11-25: Elevation's cards and mosaic cells drew blank). */
-.el-shapes--raised > span { border: var(--area-stroke-width, 1px) solid var(--area-edge-cards); border-radius: var(--area-radius-10); background: light-dark(var(--area-bg-page), var(--area-bg-control)); }
+.el-shapes--raised > span { border: var(--area-stroke-width, 1px) solid var(--area-edge-cards); border-radius: var(--area-radius-10); background: light-dark(var(--area-bg-page), var(--area-bg-component)); }
 
 /* Strokes: one rule a width, 160 long. */
 .el-strokes { display: grid; gap: var(--area-space-16); inline-size: 160px; } /* pick */
@@ -31,7 +31,7 @@
 .el-motion > svg { inline-size: 100%; block-size: 100%; }
 
 /* A grid's columns over a page: 240 wide, 16 margins, 8 gutters. */
-.el-grid { display: flex; gap: var(--area-space-8); box-sizing: border-box; inline-size: 240px; block-size: 140px; padding-inline: var(--area-space-16); border-radius: var(--area-radius-10); background: var(--area-bg-well, var(--area-bg-control)); } /* pick */
+.el-grid { display: flex; gap: var(--area-space-8); box-sizing: border-box; inline-size: 240px; block-size: 140px; padding-inline: var(--area-space-16); border-radius: var(--area-radius-10); background: var(--area-bg-well); } /* pick */
 .el-grid > span { flex: 1; background: color-mix(in oklab, var(--area-action-solid) 18%, transparent); }
 
 /* A material: a pane of glass over two colors. */
@@ -133,7 +133,7 @@
 .el-figure__play { position: absolute; display: grid; place-items: center; inline-size: 32px; block-size: 32px; border-radius: var(--area-radius-full); background: color-mix(in oklab, black 55%, transparent); color: white; } /* pick: a video's play mark, over any picture */
 /* A set: its first four two by two, each on a small plate. */
 .el-figure--group { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 8%; aspect-ratio: 1; block-size: auto; }
-.el-figure--group > span { display: grid; place-items: center; min-inline-size: 0; min-block-size: 0; overflow: clip; aspect-ratio: 1; border-radius: var(--area-radius-small); background: var(--area-bg-well, var(--area-bg-control)); }
+.el-figure--group > span { display: grid; place-items: center; min-inline-size: 0; min-block-size: 0; overflow: clip; aspect-ratio: 1; border-radius: var(--area-radius-small); background: var(--area-bg-well); }
 .el-figure--group > span > img, .el-figure--group > span > .el-mosaic-image { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .el-figure--group svg { inline-size: 50%; block-size: auto; }
 /* A mark: the large glyph scaled to the box. */
@@ -146,7 +146,7 @@
 
 /* One space: two blocks with the space between them marked at its true width (area-drawings.tsx, spacing). */
 .el-gap { display: flex; align-items: stretch; block-size: 64px; } /* pick: a control's height and a half */
-.el-gap > span:not(.el-gap__space) { inline-size: 48px; border-radius: var(--area-radius-small); background: var(--area-bg-control); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); }
+.el-gap > span:not(.el-gap__space) { inline-size: 48px; border-radius: var(--area-radius-small); background: var(--area-bg-component); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); }
 .el-gap__space { background: color-mix(in oklab, var(--area-action-solid) 24%, transparent); }
 .el-figure--group > span > .el-mosaic-paint { inline-size: 100%; block-size: 100%; }
 
@@ -161,6 +161,6 @@
 /* A motion played on its page (element-kit.tsx MotionDemo): the curve over a track a mark travels on, out and back, each
    move the motion's own time and easing, a held beat at each end. Still under reduced motion (the script never starts). */
 .el-motion-demo { display: grid; justify-items: center; gap: var(--area-space-24); }
-.el-motion-demo__track { position: relative; inline-size: 240px; block-size: var(--area-space-16); border-radius: var(--area-radius-full); background: var(--area-bg-control); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); } /* pick: a track the curve's width and a half */
+.el-motion-demo__track { position: relative; inline-size: 240px; block-size: var(--area-space-16); border-radius: var(--area-radius-full); background: var(--area-bg-component); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-control); } /* pick: a track the curve's width and a half */
 .el-motion-demo__mark { position: absolute; inset-block: 2px; inset-inline-start: 2px; aspect-ratio: 1; border-radius: var(--area-radius-full); background: var(--area-action-solid); transition: transform var(--_time) var(--_ease); }
 .el-motion-demo__mark[data-out] { transform: translateX(calc(240px - 16px)); } /* the track less the mark and its 2 + 2 inset */

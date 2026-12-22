@@ -6,7 +6,7 @@
 .lab-board { display: grid; gap: var(--area-space-32, 32px) }
 .lab-group { display: grid; gap: var(--area-space-12, 12px) }
 .lab-group__head { display: grid; gap: var(--area-space-4, 4px) }
-.lab-group__title { font: var(--area-text-lg-strong, 600 13px/1.4 var(--area-font-sans)); color: var(--area-fg-default) }
+.lab-group__title { font-size: var(--area-text-base-size); line-height: var(--area-text-base-leading); font-weight: var(--area-weight-strong); color: var(--area-fg-default) }
 .lab-group__parts, .lab-muted { color: var(--area-fg-muted); font-size: var(--area-text-base-size); line-height: var(--area-text-base-leading) }
 .lab-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--area-space-12, 12px) }
 .lab-column { display: grid; gap: var(--area-space-6, 6px); align-content: start; min-inline-size: 0 }

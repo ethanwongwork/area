@@ -209,7 +209,8 @@ The styles build runs two checks:
 
 - `scripts/check-manifest-parity.mjs` fails on any declared modifier, element or state
   without a selector, and on any `.block--*` or `.block__*` selector that is not declared.
-- `scripts/check-token-refs.mjs` fails on any undefined `var(--area-*)`.
+- `scripts/check-token-refs.mjs` fails on any undefined `var(--area-*)` or private `var(--_*)`, in the component CSS, the
+  desktop app's CSS and the values TSX writes.
 
 ## React (`packages/react`)
 

@@ -23,7 +23,7 @@
   overflow: hidden;
   /* The page title (owner's mock, 2026-12-07: 18 medium, measured; it was the surface title, 13). */
   font-size: var(--area-title-sm-size);
-  font-weight: var(--area-weight-medium);
+  font-weight: var(--area-weight-strong);
   line-height: var(--area-control-sm);
   letter-spacing: var(--area-title-sm-tracking, normal);
   color: var(--area-fg-default);

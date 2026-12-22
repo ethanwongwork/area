@@ -57,17 +57,18 @@
   }
   /* Custom colours (owner, round 7: "custom colors rather than semantic"), each Tag's ink of that colour: the hue's roles
      (semantic/hues.ts; components audit D5, 2026-11-07), the same tone tokens by name. Neutral keeps its 3% wash of the
-     default ink (its `bg-translucent`). The tints' unread hover and active steps went with the move. */
+     default ink (its `bg-translucent`). The tint's hover and pressed steps are the
+     add row's plates. */
   .area-board-column--neutral { --_color: var(--area-hue-neutral-text); --_ground: var(--area-hue-neutral-bg-translucent); --_ink: light-dark(color-mix(in oklab, var(--_color), black calc(var(--area-layer-light-page-darken) * 100%)), var(--_color)); }
-  .area-board-column--gray { --_color: var(--area-hue-gray-text); --_surface-tone: var(--area-hue-gray-bg); --_ground: var(--area-hue-gray-bg-translucent); }
-  .area-board-column--brown { --_color: var(--area-hue-brown-text); --_surface-tone: var(--area-hue-brown-bg); --_ground: var(--area-hue-brown-bg-translucent); }
-  .area-board-column--orange { --_color: var(--area-hue-orange-text); --_surface-tone: var(--area-hue-orange-bg); --_ground: var(--area-hue-orange-bg-translucent); }
-  .area-board-column--yellow { --_color: var(--area-hue-yellow-text); --_surface-tone: var(--area-hue-yellow-bg); --_ground: var(--area-hue-yellow-bg-translucent); }
-  .area-board-column--green { --_color: var(--area-hue-green-text); --_surface-tone: var(--area-hue-green-bg); --_ground: var(--area-hue-green-bg-translucent); }
-  .area-board-column--blue { --_color: var(--area-hue-blue-text); --_surface-tone: var(--area-hue-blue-bg); --_ground: var(--area-hue-blue-bg-translucent); }
-  .area-board-column--purple { --_color: var(--area-hue-purple-text); --_surface-tone: var(--area-hue-purple-bg); --_ground: var(--area-hue-purple-bg-translucent); }
-  .area-board-column--pink { --_color: var(--area-hue-pink-text); --_surface-tone: var(--area-hue-pink-bg); --_ground: var(--area-hue-pink-bg-translucent); }
-  .area-board-column--red { --_color: var(--area-hue-red-text); --_surface-tone: var(--area-hue-red-bg); --_ground: var(--area-hue-red-bg-translucent); }
+  .area-board-column--gray { --_color: var(--area-hue-gray-text); --_surface-tone: var(--area-hue-gray-bg); --_surface-tone-hover: var(--area-hue-gray-bg-hover); --_surface-tone-active: var(--area-hue-gray-bg-active); --_ground: var(--area-hue-gray-bg-translucent); }
+  .area-board-column--brown { --_color: var(--area-hue-brown-text); --_surface-tone: var(--area-hue-brown-bg); --_surface-tone-hover: var(--area-hue-brown-bg-hover); --_surface-tone-active: var(--area-hue-brown-bg-active); --_ground: var(--area-hue-brown-bg-translucent); }
+  .area-board-column--orange { --_color: var(--area-hue-orange-text); --_surface-tone: var(--area-hue-orange-bg); --_surface-tone-hover: var(--area-hue-orange-bg-hover); --_surface-tone-active: var(--area-hue-orange-bg-active); --_ground: var(--area-hue-orange-bg-translucent); }
+  .area-board-column--yellow { --_color: var(--area-hue-yellow-text); --_surface-tone: var(--area-hue-yellow-bg); --_surface-tone-hover: var(--area-hue-yellow-bg-hover); --_surface-tone-active: var(--area-hue-yellow-bg-active); --_ground: var(--area-hue-yellow-bg-translucent); }
+  .area-board-column--green { --_color: var(--area-hue-green-text); --_surface-tone: var(--area-hue-green-bg); --_surface-tone-hover: var(--area-hue-green-bg-hover); --_surface-tone-active: var(--area-hue-green-bg-active); --_ground: var(--area-hue-green-bg-translucent); }
+  .area-board-column--blue { --_color: var(--area-hue-blue-text); --_surface-tone: var(--area-hue-blue-bg); --_surface-tone-hover: var(--area-hue-blue-bg-hover); --_surface-tone-active: var(--area-hue-blue-bg-active); --_ground: var(--area-hue-blue-bg-translucent); }
+  .area-board-column--purple { --_color: var(--area-hue-purple-text); --_surface-tone: var(--area-hue-purple-bg); --_surface-tone-hover: var(--area-hue-purple-bg-hover); --_surface-tone-active: var(--area-hue-purple-bg-active); --_ground: var(--area-hue-purple-bg-translucent); }
+  .area-board-column--pink { --_color: var(--area-hue-pink-text); --_surface-tone: var(--area-hue-pink-bg); --_surface-tone-hover: var(--area-hue-pink-bg-hover); --_surface-tone-active: var(--area-hue-pink-bg-active); --_ground: var(--area-hue-pink-bg-translucent); }
+  .area-board-column--red { --_color: var(--area-hue-red-text); --_surface-tone: var(--area-hue-red-bg); --_surface-tone-hover: var(--area-hue-red-bg-hover); --_surface-tone-active: var(--area-hue-red-bg-active); --_ground: var(--area-hue-red-bg-translucent); }
 
   /* The group header is the region bar (40 at the defaults, as measured; plan B4.1); the title starts on the cards' text, the column's
      inset plus the card's (plan B8.2: 14 / 18 / 22 at type 13 Compact / Default / Comfortable; 18 measured). */
