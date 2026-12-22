@@ -813,7 +813,8 @@ and `emit/base.ts`; never copy a table into a component
     component inside keeps its own type. Test: `cohesion.test.mjs` ("a host's text rules leave components alone").
 - **Shared controls use the same tier's icon, text and gap tokens.**
 - **Icon-to-label gap:**
-  - 6 at sm, md and lg; 4 at xs, and at sm and md in Compact (lg keeps 6);
+  - 6 at sm, md and lg; 4 at xs, and at sm and md in Compact (lg keeps 6); in Comfortable sm, md and lg open together,
+    8 at type 13 (10 at type 16), so a larger control never has the smaller gap (2026-12-22; lg stayed 6);
   - list rows use `ui-cluster` (6 / 8 / 10 at Compact / Default / Comfortable; owner 2026-11-11, plan B2.3), one
     value for Menu, Nav, Tree view, the palette and every picker's options;
   - hosts (Button group, Toolbar) never re-tier a child's gap, and layout spacing never

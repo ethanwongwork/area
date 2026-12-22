@@ -555,11 +555,13 @@ function sizeDerivations(): Record<string, string> {
     [`${PREFIX}mark-box`]: v("type-box"),
     [`${PREFIX}mark-toggle`]: `calc(${v("type-box")} + 4px)`,
   };
+  // Icon to label: lg keeps 6 in Compact (it never tightens) and opens with md in Comfortable, so a larger control never
+  // has the smaller gap (system review S5, 2026-12-22; it was a flat 6 beside md's 8 at type 13, 10 at type 16).
   const tiers: Record<string, { line: string; room: number; floor: number; text: string; icon: string; gap: string }> = {
     xs: { line: v("type-small-leading"), room: 4, floor: 20, text: "text-xs", icon: v("type-icon-xs"), gap: "4px" },
     sm: { line: v("type-leading"), room: 4, floor: 24, text: "text-base", icon: v("type-icon"), gap: `calc(6px - 2px * ${gapStep})` },
     md: { line: v("type-leading"), room: 6, floor: 24, text: "text-base", icon: v("type-icon"), gap: `calc(6px - 2px * ${gapStep})` },
-    lg: { line: v("type-leading"), room: 10, floor: 24, text: "text-base", icon: v("type-icon"), gap: "6px" },
+    lg: { line: v("type-leading"), room: 10, floor: 24, text: "text-base", icon: v("type-icon"), gap: `max(6px, calc(6px - 2px * ${gapStep}))` },
     xl: { line: v("type-reading-leading"), room: 12, floor: 24, text: "text-lg", icon: `max(${v("type-icon")}, calc(24px + 8px * ${down}))`, gap: `calc(8px - 2px * ${gapStep})` },
   };
   for (const [tier, spec] of Object.entries(tiers)) {
