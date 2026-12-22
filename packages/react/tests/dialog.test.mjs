@@ -242,3 +242,24 @@ test("Dialog takes Drawer's sizes, a full height, and draws a rule under the hea
   assert.match(css, /\.area-dialog\[data-scrolled\] > \.area-dialog__header::after\s*\{\s*opacity:\s*1;?\s*\}/);
   assert.match(css, /\.area-dialog__header::after\s*\{[^}]*background-color:\s*var\(--area-edge-dividers\)/, "the rule is the separator's line");
 });
+
+// System review 2026-12-22, SF-02: React hands a nested dialog's `close` and `cancel` to every ancestor's handler. The
+// behaviour itself is in tests/behaviour/suites/modal.test.mjs ("Nested modals").
+test("a modal answers only its own close and cancel, in every component that draws a <dialog>", async () => {
+  const { ownEvent } = await import("../dist/modules/components/modal.js");
+  const outer = {}, inner = {};
+  assert.equal(ownEvent({ target: outer, currentTarget: outer }), true);
+  assert.equal(ownEvent({ target: inner, currentTarget: outer }), false);
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = new URL("../src/components/", import.meta.url);
+  let handlers = 0;
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".tsx"))) {
+    for (const [tag] of readFileSync(new URL(file, dir), "utf8").matchAll(/^\s*(?:return )?<dialog\s[\s\S]*?^\s*\{\.\.\.backdrop\}/gm)) {
+      for (const [handler] of tag.matchAll(/on(?:Close|Cancel)=\{.*\}/g)) {
+        handlers++;
+        assert.match(handler, /ownEvent\(event\)/, `${file}: ${handler}`);
+      }
+    }
+  }
+  assert.equal(handlers, 3, "Dialog's and Drawer's close and Command palette's cancel");
+});

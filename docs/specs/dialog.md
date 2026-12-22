@@ -371,3 +371,11 @@ The inline surface (no `trigger`, `open` or `defaultOpen`) dropped `aria-modal="
 page inert around it, and a screen reader that honours `aria-modal` hid the page around a documentation specimen
 (WAI-ARIA APG: `aria-modal` only on a dialog that really is modal). The native modal `<dialog>` is unchanged; a
 consumer's own modal `<dialog>` around the surface says it is modal itself. A consumer can still pass `aria-modal`.
+
+## Nested modals, 2026-12-22 (system review, SF-02)
+
+- **What changed:** closing a Dialog, Drawer or Confirm dialog opened from inside another closes that one alone, by
+  Escape, its close control, its buttons or its backdrop; focus returns to its trigger in the outer one. React hands
+  `close` and `cancel` to every ancestor's handler, so each modal now answers only its own (`ownEvent`, modal.ts; Dialog,
+  Drawer, Command palette).
+- **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite ("Nested modals").

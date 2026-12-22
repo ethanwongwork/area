@@ -4,7 +4,7 @@ import type { HTMLAttributes, MouseEvent, PointerEvent, ReactElement, ReactNode 
 import { drawerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { focusInitial, lockPageScroll, useBackdropDismiss } from "./modal.ts";
+import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
 import { useOpenState } from "./overlay.ts";
 import { DRAG_THRESHOLD, SWIPE } from "./timing.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
@@ -173,9 +173,10 @@ export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
       onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented) setOpen(true); },
     } as Record<string, unknown>) : null}
     <dialog ref={modal} id={modalId} className="area-drawer__modal" {...labelled} {...(isModal ? {} : { popover: "manual" })}
-      onClose={() => { if (open) setOpen(false); }}
-      // A non-modal dialog gets no platform Escape; give it the same close.
-      onKeyDown={event => { if (!isModal && event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}
+      onClose={event => { if (open && ownEvent(event)) setOpen(false); }}
+      // A non-modal dialog gets no platform Escape; give it the same close. An Escape inside a modal opened from it is
+      // that modal's.
+      onKeyDown={event => { if (!isModal && event.key === "Escape" && !event.defaultPrevented && (event.target as Element).closest("dialog") === event.currentTarget) { event.preventDefault(); setOpen(false); } }}
       // The surface covers only its edge: a press that starts and ends on the <dialog> itself is on the scrim.
       {...backdrop}>
       {surface}

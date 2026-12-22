@@ -254,3 +254,10 @@ starts at y 328.07. That is Dialog's, reported to the lead rather than changed h
 
 ## Behaviour engine (plan C5), 2026-11-15
 - C5.4 (owner's pick "Buttons or Escape only"): the scrim no longer cancels; Dialog's new `dismissOnBackdrop` is passed false. C5.3: the page keeps its scrollbar gutter while locked (modal.ts `lockPageScroll`). Verified by tests/behaviour modal suite.
+
+## A running action holds, 2026-12-22 (system review, SF-02)
+
+- **What changed:** while a promise from `onConfirm` is pending, Escape does nothing, as the backdrop and the disabled
+  Cancel already did; focus stays on the action, and `onOpenChange(false)` is said once, when it is done. It used to
+  report `onCancel` while the action went on. A failed action leaves it open, and Escape cancels again.
+- **Why:** floating/F-07 in `docs/research/system-review-2026-12-22`. `useModalHold` in modal.ts; held by the behaviour `modal` suite.

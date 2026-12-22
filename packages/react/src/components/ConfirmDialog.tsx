@@ -3,6 +3,7 @@ import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { confirmDialogVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
+import { useModalHold } from "./modal.ts";
 
 /** The two of Button's tones a confirmation takes. */
 type ConfirmTone = Extract<VariantProps<typeof MANIFESTS.button>["tone"], "neutral" | "danger">;
@@ -18,7 +19,7 @@ export interface ConfirmDialogProps {
   cancelLabel?: ReactNode;
   /** The action button's tone: `danger` for an action that destroys something, which turns the button red. */
   tone?: ConfirmTone;
-  /** Runs the action. Return a promise to keep the dialog open, the action busy, until it settles. */
+  /** Runs the action. Return a promise to keep the dialog open, the action busy, until it settles; Escape waits too. */
   onConfirm?: (event: MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
   /** Called when the person cancels: the button or Escape. */
   onCancel?: () => void;
@@ -66,17 +67,26 @@ export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(func
     if (!inline) cancelRef.current?.focus();
   }, [open, inline]);
 
+  // While the action runs nothing cancels it: Cancel is disabled and Escape does nothing, so no one is told it was
+  // cancelled while it goes on (system review 2026-12-22, floating/F-07).
+  useModalHold(cancelRef, busy && open);
+  const shown = useRef(open);
+  shown.current = open;
+
   const confirm = async (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
     const result = onConfirm?.(event);
     if (result && typeof (result as Promise<unknown>).then === "function") {
+      // Safari doesn't focus a pressed button: focus would be lost with Cancel's, which the wait disables.
+      button.focus({ preventScroll: true });
       setBusy(true);
       let done = false;
       // A failed action stays open and ready again; a finished one closes still busy.
-      try { await result; done = true; setOpen(false); } finally { if (!done) setBusy(false); }
+      try { await result; done = true; if (shown.current) setOpen(false); } finally { if (!done) setBusy(false); }
     } else setOpen(false);
   };
   return <Dialog ref={ref} role="alertdialog" className={confirmDialogVariants({}, className)} title={title} description={description}
-    showCloseButton={false} dismissOnBackdrop={false} {...(inline ? {} : { trigger, open, onOpenChange: (next: boolean) => { if (!next) onCancel?.(); setOpen(next); } })}
+    showCloseButton={false} dismissOnBackdrop={false} {...(inline ? {} : { trigger, open, onOpenChange: (next: boolean) => { if (!next && !busy) onCancel?.(); setOpen(next); } })}
     footer={<>
       <Button ref={cancelRef} variant="soft" tone="neutral" disabled={busy} onClick={() => { onCancel?.(); setOpen(false); }}>{cancelLabel}</Button>
       <Button variant={tone === "danger" ? "soft" : "solid"} tone={tone} loading={busy} onClick={confirm}>{confirmLabel}</Button>

@@ -9,7 +9,7 @@ import { announce } from "./announce.ts";
 import { highlightMatch } from "./highlight.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { composing } from "./composing.ts";
-import { anotherModalOpen, lockPageScroll, useBackdropDismiss } from "./modal.ts";
+import { anotherModalOpen, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
 
 export interface CommandItem {
   id: string;
@@ -320,7 +320,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
 
   if (inline) return surface;
   return <dialog ref={dialogRef} className="area-command-palette__modal" aria-label={label}
-    onCancel={event => { event.preventDefault(); escape(); }}
+    onCancel={event => { if (!ownEvent(event)) return; event.preventDefault(); escape(); }}
     {...backdrop}>
     {open ? (frozen.current = surface) : present ? frozen.current : null}
   </dialog>;

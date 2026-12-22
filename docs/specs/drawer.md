@@ -246,3 +246,9 @@ Quality audit 2026-12-11, Q16: swipe to close on touch (Drawer.tsx pointer handl
 `tests/behaviour/suites/overlay.test.mjs` (end, right to left, bottom, a short slow swipe, a fling, a vertical scroll of
 the body, reduced motion). A horizontally scrolling element inside a side drawer can't be panned by touch (the surface
 takes horizontal pans): unverified on a device, and no family puts one there today.
+
+## Nested modals, 2026-12-22 (system review, SF-02)
+
+- **What changed:** a modal opened from a Drawer closes alone (dialog.md, the same date). An Escape inside a modal opened
+  from a non-modal Drawer is that modal's: the Drawer took it and closed instead.
+- **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite.

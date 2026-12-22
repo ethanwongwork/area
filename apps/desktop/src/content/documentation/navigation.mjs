@@ -690,7 +690,7 @@ export default {
     keyboard: [
       ["Enter or Space", "On the trigger, opens the dialog."],
       ["Tab or Shift+Tab", "Moves through the dialog's controls; the page behind is inert while it is open."],
-      ["Escape", "Closes the dialog and returns focus to the trigger."],
+      ["Escape", "Closes the dialog and returns focus to the trigger. With one dialog open over another, closes the top one alone."],
     ],
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the modal's id."],
@@ -725,7 +725,7 @@ export default {
     keyboard: [
       ["Tab or Shift+Tab", "Moves between Cancel, the action and any content. Focus starts on Cancel, the least destructive choice."],
       ["Enter or Space", "Presses the focused button."],
-      ["Escape", "Cancels: closes without acting and calls onCancel."],
+      ["Escape", "Cancels: closes without acting and calls onCancel. Does nothing while the action runs."],
     ],
     aria: [
       ["role=\"alertdialog\"", "On the native modal."],

@@ -1,11 +1,11 @@
 /*
  * One modal rule for Dialog, Drawer, Confirm dialog and Command palette (plan C5.3, docs/specs/dialog.md "Modal").
  * The platform's showModal() supplies the focus trap, Escape, inertness and focus return; these helpers add what it
- * leaves to the page: where focus starts, a backdrop press that began on the backdrop, and a page that neither
- * scrolls nor shifts behind the modal.
+ * leaves to the page: where focus starts, a backdrop press that began on the backdrop, a page that neither scrolls nor
+ * shifts behind the modal, nested modals that close one at a time, and a modal that holds while its action runs.
  */
-import { useRef } from "react";
-import type { MouseEvent, PointerEvent } from "react";
+import { useEffect, useRef } from "react";
+import type { MouseEvent, PointerEvent, RefObject, SyntheticEvent } from "react";
 
 const CONTROL = "button:not(:disabled), [href], input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']), [contenteditable='true']";
 const visible = (node: HTMLElement) => node.getClientRects().length > 0 && !node.closest("[inert], [hidden]");
@@ -43,6 +43,40 @@ export function useBackdropDismiss(close: () => void, enabled = true) {
       began.current = false;
     },
   };
+}
+
+/**
+ * Whether a `close` or `cancel` belongs to the `<dialog>` whose handler this is. The native events don't bubble, but
+ * React hands them to every ancestor's handler, so a modal inside another closed them both (system review 2026-12-22,
+ * floating/F-01). Every `onClose` and `onCancel` on a `<dialog>` asks this first.
+ */
+export function ownEvent(event: Pick<SyntheticEvent, "target" | "currentTarget">): boolean {
+  return event.target === event.currentTarget;
+}
+
+/**
+ * Holds the modal around `inside` open while `held`: Escape does nothing. The key itself is stopped, on the document
+ * (focus may have left the dialog), because the platform lets a page cancel only the first of two close requests; the
+ * `cancel` is stopped too, for a close request that is no key (a system back gesture). A modal opened over this one
+ * still closes.
+ */
+export function useModalHold(inside: RefObject<Element | null>, held: boolean): void {
+  useEffect(() => {
+    const dialog = held ? inside.current?.closest("dialog") : null;
+    if (!dialog) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const at = event.target instanceof Element ? event.target.closest("dialog") : null;
+      if (!at || at === dialog) event.preventDefault();
+    };
+    const onCancel = (event: Event) => { if (event.target === dialog) event.preventDefault(); };
+    document.addEventListener("keydown", onKeyDown, true);
+    dialog.addEventListener("cancel", onCancel);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      dialog.removeEventListener("cancel", onCancel);
+    };
+  }, [inside, held]);
 }
 
 let locks = 0;

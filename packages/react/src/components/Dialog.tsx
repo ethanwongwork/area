@@ -4,7 +4,7 @@ import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { useOpenState } from "./overlay.ts";
-import { focusInitial, lockPageScroll, useBackdropDismiss } from "./modal.ts";
+import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
 import { cloneElement, forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { createVariants } from "../variants.ts";
@@ -146,7 +146,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
         id={modalId}
         className="area-dialog__modal"
         {...labelled}
-        onClose={() => { if (open) setOpen(false); }}
+        onClose={event => { if (open && ownEvent(event)) setOpen(false); }}
         // A click whose target is the <dialog> itself landed on the backdrop: the surface fills it. It closes only when
         // the press also began there: a drag out of the surface that ends on the scrim doesn't (audit E-20).
         {...backdrop}
