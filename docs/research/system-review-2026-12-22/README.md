@@ -8,7 +8,7 @@ work proceeds: change a finding's Status, a decision's answer or a coverage cell
 - **Date:** 2026-12-22. **Branch:** `claude/area-design-system-refinement-593ea9`, from main `448cf960`.
 - **Phase:** 1 of 4, audit, done. Sixteen read-only audits, an independent check of ten findings, a sweep of every gallery tile
   and a sweep of the settings are merged here. No source file was changed.
-- **Next:** the owner answers section 7. Then Phase 2, in section 6's order.
+- **Next:** Phase 2, in section 6's order. The owner answered section 7 on 2026-12-22 (see "Owner's answers" there).
 - **Status words:** "verified" means the independent check reproduced it with new code; "seen again" means a sweep met it too.
 - **Provisional:** PR #260 (card containers, badge work) was open and unmerged during the audit. Findings on Badge, Card,
   Design card, Asset card, File tile, File image, File page and Folder need a recheck once it merges.
@@ -16,7 +16,7 @@ work proceeds: change a finding's Status, a decision's answer or a coverage cell
 | Phase | Work | Status |
 |---|---|---|
 | 1 | Audit, no edits | done |
-| 2 | Foundations: section 6 | not started |
+| 2 | Foundations: section 6 | in progress |
 | 3 | Components and icons, in batches: section 8 | not started |
 | 4 | System pass: full checks, every family in light and dark | not started |
 
@@ -229,6 +229,19 @@ In order; SF-65 to SF-69 were added by the sweeps and sit where they belong. "Ob
 Shared causes with no batch above, because each is one change or waits for its own decision: C-06, C-11, T-08, T-10, space/P3-5, PK-21, R-16, R-18, ST-15, ST-19, CD-28.
 
 ## 7. Owner decisions
+
+### Owner's answers (2026-12-22)
+
+The owner took the recommendation on every decision except the two below, and added notes. These answers are dated owner decisions.
+
+- **D-06: keep.** Away and the amber dots stay as they are in light. SF-08 is not built; ST-03 is a recorded exception.
+- **D-69: keep the bright solids alone.** SF-66 is not built; SS-11 is a recorded exception.
+- **D-64: MIT.** Area Serif stays under the OFL.
+- **D-67:** the owner asked for a recommendation. Proposed by the conductor, not yet confirmed: GitHub Issues for bugs and requests; versions 0.x under semver until the owner calls 1.0; outside pull requests not accepted yet, issues welcome; security reports through GitHub's private vulnerability reporting; the npm scope checked and reserved by the owner before any publish.
+- **D-72 (as recommended), note:** the pressed plate shown behind an underline Tab does not look right. The pressed state on underline Tabs must be designed and shown again before it is kept.
+- **D-44 (as recommended), note:** the sort arrow looks slightly too large. Measure it against Table's other marks.
+- **D-48 (as recommended), question:** what differs between Slider sm and md. Answer: only the row, 4 shorter; thumb 16, rail 4 and text are the same (`slider.md:135`).
+- **D-58 (as recommended), note:** the revealed actions' backplates do not pair concentrically with their row's corner. Audit every hover-revealed action's plate radius against its host (inner radius = outer radius minus the inset) and fix the rule.
 
 Reply with the numbers that differ from the recommendation; "take the rest" covers the others, except D-64 and D-67, which need your words. "(Conductor)" marks a recommendation by the conducting session where the auditors gave none or disagreed. The same questions with pictures are on the review page https://claude.ai/artifact/UJcJjKaQUDLGhoT9Ly4Tmz (private to the owner; source in `.cache/system-review/decisions/`, D-01 to D-72). Its `overrides.json` holds the exact CSS each proposal injected and is the Phase 2 source for the proposals; entries marked `trial` need measuring before they are built. Renders are under `.cache/system-review/` and are not in git. A source such as `motion/1` is item 1 of that file's owner list; IDs after the semicolon are findings.
 
