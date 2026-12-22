@@ -129,7 +129,9 @@ export const MATERIAL_BUNDLES: Readonly<Record<string, Bundle>> = {
   },
   aero: {
     label: "Aero", description: "An accent gradient under a banded sheen, a double rim and a catch-light.",
-    levers: { gradient: 5, sheen: 6, stroke: 5, catch: 6, contact: 2 }, stroke: ["double"],
+    // Sheen 4, not 6 (2026-12-22, system review SS-10): the band crosses the label's upper half, and at 6 a neutral solid's
+    // words read 3.47:1 in light; at 4 they read 5:1 (material.test.ts).
+    levers: { gradient: 5, sheen: 4, stroke: 5, catch: 6, contact: 2 }, stroke: ["double"],
     switches: { "sheen-shape": "band", "gradient-color": "accent" }, targets: { catch: ["primary"] },
   },
   glow: {
