@@ -172,7 +172,7 @@
      paint, never in place of it: an image alone left the track blank (found in the Materials lab, 2026-10-18), so the
      well's image sits on the rail's top layer, over the fill. The bar's thumb is the fill's own end with its grip, not
      a raised part, so it takes no material. */
-  [data-area-material] .area-slider:not(.area-slider--bar) .area-slider__thumb { background-image: var(--area-material-primary-image); box-shadow: var(--area-material-primary-shadow), var(--area-shadow-control); }
+  [data-area-material] .area-slider:not(.area-slider--bar) .area-slider__thumb { background-image: var(--area-material-primary-image); box-shadow: var(--area-material-primary-shadow), var(--area-shadow-control-framed); }
   [data-area-material] .area-slider__rail { box-shadow: var(--area-material-wells-shadow); }
   [data-area-material] .area-slider__rail::after { content: ""; position: absolute; z-index: 3; inset: 0; background-image: var(--area-material-wells-image); }
 

@@ -544,7 +544,10 @@ role ([research](research/elevation-2026-10-14.md)):
   width 0, or what a Hairline leaves), and the frame takes the rim's strength instead (the brighter of the group's
   amount and the rim's, 16% at Shadow 8). Tooltip's role draws no rim: its inset line takes the strength. So a dark
   menu's edge is one 1px line (`check:rendered`, `dark-floating-edge`, asserts one step), where it was a two-tone 2px
-  edge.
+  edge. Since 2026-12-22 (owner; system review S3) what rests in the page follows: a Card, Panel, Surface and Composer draw
+  their frame alone in dark, and a raised thumb its own edge (`shadow-control-framed`: Segmented, Toggle group, Slider, a
+  trough's tab). The rim stands in where that line is missing or fainter than it (Stroke width 0, Cards stroke near 0). A
+  Board card has no border and keeps it (`shadow-resting-rim`).
 - **In dark, floating and modal surfaces sit a step above what is under them** (plan A7.2, owner 2026-11-11): they paint
   the floating ground, `bg-float`, the lightest layer under them (the raised layer or a Card's tone, at least L 0.12)
   plus 0.036 (#0c0c0c on the near-black page at the defaults); the page never lightens. In light `bg-float` is the

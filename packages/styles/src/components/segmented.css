@@ -58,7 +58,7 @@
     --_thumb-corner: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_thumb) * var(--area-radius-factor)), 2px))), calc(var(--_track-corner) - var(--_track-inset)), var(--area-pill-segmented) * var(--area-radius-full));
     --_thumb-bg: light-dark(var(--area-bg-surface), var(--area-bg-component-active)); /* spec: the white thumb in light */
     --_thumb-edge: var(--area-edge-selected);
-    --_thumb-shadow: var(--area-shadow-control);
+    --_thumb-shadow: var(--area-shadow-control-framed);
     gap: var(--_track-inset);
     block-size: var(--_track-height);
     padding: var(--_track-inset);

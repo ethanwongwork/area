@@ -198,7 +198,7 @@ headings, **Stroke** and **Shadow**, and the states under **States**:
 - Every role is the same nine slots at every setting (a lip, the dark rim, six soft layers, a highlight), transparent
   where unused, never `none`. The dark rim (owner, 2026-10-19: "make the shadow settings visible in dark mode") is
   `0 0 0 1px` white at the role's own strength × 2, at most 16%, transparent in light, so shadows read on the
-  near-black page.
+  near-black page. Where a frame is drawn the rim is not (DESIGN_SYSTEM.md, "One edge per side").
 - Under any raised contrast level, `border-width` is at least 1px, so Flat brings its frame
   back. The soft edge is drawn only while no frame is.
 - The ladder `shadow-1` … `4` is for apps. Components name roles.

@@ -534,7 +534,7 @@
     --_tab-max: calc(var(--area-nav-row, var(--area-ui-row)) * 8); /* pick: 224, a long name whole before it fades */
     --_plate-bg: var(--area-bg-page); /* the ground the trough sits on: the selected document is the page */
     --_plate-edge: var(--area-edge-selected);
-    --_plate-shadow: var(--area-shadow-control);
+    --_plate-shadow: var(--area-shadow-control-framed);
     /* The rows' own plates, restated for the trough: hover and press step from the trough as Segmented's options do. */
     --area-bg-component-hover: var(--area-bg-hover);
     --area-bg-component-active: var(--_plate-bg);

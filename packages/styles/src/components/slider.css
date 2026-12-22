@@ -189,7 +189,7 @@
     border: var(--_thumb-edge, var(--area-stroke-width)) solid var(--_thumb-border);
     border-radius: var(--_thumb-radius, var(--area-radius-full));
     background-color: var(--_thumb-paint, var(--_knob));
-    box-shadow: var(--_thumb-shadow, var(--area-shadow-control));
+    box-shadow: var(--_thumb-shadow, var(--area-shadow-control-framed));
     translate: round(nearest, calc(var(--_dir) * var(--_travel) * var(--_slider-ratio)), 1px) 0;
     pointer-events: none;
     transition:

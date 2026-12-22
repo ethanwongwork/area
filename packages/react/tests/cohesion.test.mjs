@@ -63,7 +63,7 @@ test('every surface takes its depth from its elevation role', () => {
   // `none`, because a role also sits inside lists (Board card's ring, the floating Toolbar's edge) where `none`
   // invalidates the whole box-shadow and drops the ring with it.
   const layers = value => { let depth = 0, count = 1; for (const ch of value) { if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) count++; } return count; };
-  const roles = ['control', 'field', 'resting', 'tooltip', 'lift', 'float', 'modal']; // lift: main's hover role (2026-10-19), was 'hover'
+  const roles = ['control', 'control-framed', 'field', 'resting', 'tooltip', 'lift', 'float', 'modal']; // lift: main's hover role (2026-10-19), was 'hover'
   for (const role of roles) {
     const values = [...css.matchAll(new RegExp(`--area-shadow-${role}:\\s*([^;]+);`, 'g'))].map(match => match[1].trim());
     // Derived: on :root, and again wherever an axis is set and under the OS contrast preference.
@@ -74,8 +74,11 @@ test('every surface takes its depth from its elevation role', () => {
       // The dark rim (2026-10-19): second, transparent in light, white in dark at the role's own step, capped.
       const second = (() => { let depth = 0, start = -1; for (let i = 0; i < value.length; i++) { const ch = value[i]; if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) { if (start < 0) start = i + 1; else return value.slice(start, i).trim(); } } return ''; })();
       // One edge per surface (plan A7.1): the floating and modal rims only where no frame is, Tooltip's none (its inset
-      // edge takes the strength); the rest a 1px rim.
-      const spread = role === 'float' || role === 'modal' ? 'max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\)' : role === 'tooltip' ? '0px' : '1px';
+      // edge takes the strength). What rests in the page the same since 2026-12-22 (system review S3), unless its frame is
+      // fainter than the rim; a plain control and a field keep a 1px rim.
+      const spread = role === 'float' || role === 'modal' ? 'max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\)' : role === 'tooltip' ? '0px'
+        : role === 'resting' || role === 'lift' ? 'max\\(max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\), clamp\\(0px, .*, 1px\\)\\)'
+        : role === 'control-framed' ? 'max\\(max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\), calc\\(1px - min\\(1px, var\\(--area-stroke-strength\\) \\* 1000px\\)\\)\\)' : '1px';
       assert.match(second, new RegExp(`^0 0 0 ${spread} light-dark\\(transparent, rgb\\(255 255 255 \\/ min\\(0\\.16, calc\\(var\\(--area-(elevation|shadow-resting-step|shadow-hover-step|shadow-field-step)\\) \\/ 100 \\* [\\d.]+ \\* 2\\)\\)\\)\\)$`), `--area-shadow-${role} has no dark rim at its step: ${second}`);
       assert.match(value, /^0 1px 0 0 /, `--area-shadow-${role} does not start with the lip`);
       assert.match(value, /, inset 0 1px 0 0 light-dark\(rgb\(255 255 255 \/ var\(--area-shadow-highlight-light\)\), rgb\(255 255 255 \/ var\(--area-shadow-highlight-dark\)\)\)$/, `--area-shadow-${role} does not end with the highlight`);
@@ -2312,4 +2315,13 @@ test('on-colour plates read the shared pair', () => {
     assert.doesNotMatch(text, /background(?:-color)?:[^;]*color-mix\([^;]*currentcolor (?:12|14|20)%, transparent/i, `${name} writes an on-colour plate by hand; use --_on-color-*`);
   }
   assert.match(css, /\.area-button--solid:not\([^{]*\) \.area-kbd\s*\{[^}]*--_on-color-key-deep/, "a coloured solid's keycap does not deepen");
+});
+
+/* A raised thumb with its own edge takes the control shadow without its rim, so dark draws one line (system review SF-13). */
+test('a thumb that draws its own edge reads the framed control shadow', () => {
+  for (const name of ['segmented', 'slider', 'nav']) {
+    const text = readFileSync(new URL(`../../styles/src/components/${name}.css`, import.meta.url), 'utf8');
+    assert.match(text, /var\(--area-shadow-control-framed\)/, name);
+    assert.doesNotMatch(text, /var\(--area-shadow-control\)/, `${name} draws a rim outside its edge`);
+  }
 });
