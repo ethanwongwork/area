@@ -509,8 +509,8 @@
    */
   .area-button.area-button--on-color {
     --_bg: transparent;
-    --_bg-hover: color-mix(in oklab, currentcolor 12%, transparent); /* pick */
-    --_bg-active: color-mix(in oklab, currentcolor 20%, transparent); /* pick */
+    --_bg-hover: var(--_on-color-hover);
+    --_bg-active: var(--_on-color-pressed);
     --_border: transparent;
     --_border-hover: transparent;
     --_toned: 0; /* its ink is its parent's: disabled dims it */

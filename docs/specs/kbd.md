@@ -319,3 +319,12 @@ the keycap read as touching its words.
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+## Deeper on a coloured solid, 2026-12-22 (system review, SF-09)
+
+- **What changed:** in a coloured solid Button the keycap's plate is 12% of the ink's opposite (black under a white label,
+  white under a black one), as Code's on-colour plate. It was 14% of the ink. Measured in the browser, both modes: info 5.80,
+  success 5.92, danger 5.78, discovery 5.82:1 (were 3.79, 3.77, 4.16, 3.72); warning 11.01, caution 12.84. A neutral solid
+  keeps its lighter plate (9.19 light, 12.51 dark) and takes the deep one as Action turns it into the accent.
+- **Why:** ST-02; the owner took D-05's recommendation. The four copies of the 14% plate are one private variable
+  (`base.css`, `--_on-color-key`).

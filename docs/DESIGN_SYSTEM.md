@@ -463,7 +463,8 @@ own step.
 - **Keycaps** are filled, not drawn: `bg-component-active`, no visible edge, the 24px box's
   corner, muted ink at 500.
   - Inside a Button the keycap is `currentColor` at 14% with the Button's ink, so it
-    survives hover, press and selection.
+    survives hover, press and selection. On a coloured solid its plate deepens instead, 12% of the ink's opposite, so
+    the key keeps 4.5:1 (5.78 to 5.92; owner, 2026-12-22).
   - In lists a shortcut is quiet: 12/16, 400, muted, and it takes a danger row's ink.
   - Escape is written "Esc".
   - A keycap set inside a plate takes the plate's corner less its inset (Approval's number square: 4 in a 10 plate,
@@ -660,8 +661,9 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   or white over swatches, colour areas, tracks and image wells. Code's on-colour edge is
   `currentColor` at 20%. On a ground Area knows, lines are opaque.
 - **Translucent fills follow the same rule.** They are `bg-hover`, `bg-active` and
-  `bg-pressed`; `bg-mark` and `bg-mark-hover`; `currentColor` 12% for a dismiss plate on a
-  pill; and `currentColor` 14% for a keycap in a Button. Everything else is an opaque rung.
+  `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour, in the ink
+  inherited there: 12% hovered and 20% pressed (a dismiss on a pill or an Alert, an on-colour Button), 14% for a keycap
+  in a Button. They are written once, in `base.css` (`--_on-color-*`). Everything else is an opaque rung.
 
 ## Size and shape
 

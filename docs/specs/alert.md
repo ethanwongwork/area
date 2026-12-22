@@ -367,3 +367,6 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   one-line layouts clip their text with 6 of room around it, so the ring is whole (where a browser has no
   `overflow-clip-margin`, the ring runs inside the link's box).
 - **Why:** ST-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, which reads the ring off a screenshot.
+
+- 2026-12-22 · system review SF-09 → the dismiss reads the shared on-colour plates (`base.css`): 12% of its ink hovered, 20%
+  pressed. Pressed was 12% too, so a press showed nothing.

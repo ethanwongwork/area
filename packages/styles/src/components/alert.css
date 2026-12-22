@@ -221,15 +221,14 @@
     display: inline-flex;
     flex: 0 0 auto;
     --_dismiss-ink: var(--_fg);
-    --_dismiss-plate: color-mix(in srgb, var(--_fg) 12%, transparent);
   }
 
   .area-alert--multiline .area-alert__dismiss { align-self: start; }
 
   .area-alert:not(.area-alert--neutral) .area-alert__dismiss > .area-button {
     --_fg: var(--_dismiss-ink);
-    --_bg-hover: var(--_dismiss-plate);
-    --_bg-active: var(--_dismiss-plate);
+    --_bg-hover: var(--_on-color-hover);
+    --_bg-active: var(--_on-color-pressed);
   }
 
   /*

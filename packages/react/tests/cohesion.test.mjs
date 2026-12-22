@@ -2301,3 +2301,15 @@ test('refs are merged by useMergedRefs, never by hand (quality 2026-12-11, A3)',
     for (const pattern of handMerge) assert.doesNotMatch(text, pattern, `${name} merges refs by hand; use useMergedRefs (merge-refs.ts)`);
   }
 });
+
+/* The plates painted on a colour are written once (base.css), so a hover, a press and a keycap agree everywhere (system review SF-09). */
+test('on-colour plates read the shared pair', () => {
+  const dir = new URL('../../styles/src/components/', import.meta.url);
+  // Badge's dismiss keeps its own copy of the same values until its open work lands.
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.css') || name === 'badge.css') continue;
+    const text = readFileSync(new URL(name, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(text, /background(?:-color)?:[^;]*color-mix\([^;]*currentcolor (?:12|14|20)%, transparent/i, `${name} writes an on-colour plate by hand; use --_on-color-*`);
+  }
+  assert.match(css, /\.area-button--solid:not\([^{]*\) \.area-kbd\s*\{[^}]*--_on-color-key-deep/, "a coloured solid's keycap does not deepen");
+});

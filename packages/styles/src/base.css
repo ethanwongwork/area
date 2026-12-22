@@ -14,6 +14,17 @@
     font-synthesis: none;
   }
 
+  /* The plates a control or a keycap paints on a colour, in the ink it inherits (`currentcolor` is read where they are
+     used, not here): hovered and pressed, and the keycap's own two. On a coloured solid the keycap's plate deepens, 12%
+     of the ink's opposite, as Code's on-colour plate: a wash of the ink itself took the words to 3.72 to 4.16:1
+     (owner, 2026-12-22). */
+  :where(:root) {
+    --_on-color-hover: color-mix(in oklab, currentcolor 12%, transparent); /* spec */
+    --_on-color-pressed: color-mix(in oklab, currentcolor 20%, transparent); /* spec */
+    --_on-color-key: color-mix(in oklab, currentcolor 14%, transparent); /* spec */
+    --_on-color-key-deep: oklch(from currentcolor calc(1 - l) 0 0 / 0.12); /* spec */
+  }
+
   /* Bold words in running text are Area's strong, 500 (DESIGN_SYSTEM.md, weight table; owner, 2026-12-22): the browser's
      own `bolder` drew 700, a weight Area does not have. In a heading they keep the heading's weight, which is already
      500 or 600. Zero specificity, so a component's or an app's own weight wins. */

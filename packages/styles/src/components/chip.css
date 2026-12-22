@@ -267,10 +267,10 @@
   .area-chip[data-invalid] .area-chip__dismiss { color: var(--area-fg-danger); }
   /* Foreground stays fixed on hover; a plate in the chip's own ink shows the target, as the
      Alert dismiss does on its tinted ground. */
-  .area-chip__dismiss[data-hover] { background: var(--_remove-hover, color-mix(in srgb, currentColor 12%, transparent)); }
-  @media (hover: hover) { .area-chip__dismiss:hover { background: var(--_remove-hover, color-mix(in srgb, currentColor 12%, transparent)); transition-duration: var(--area-hover-in); } }
+  .area-chip__dismiss[data-hover] { background: var(--_remove-hover, var(--_on-color-hover)); }
+  @media (hover: hover) { .area-chip__dismiss:hover { background: var(--_remove-hover, var(--_on-color-hover)); transition-duration: var(--area-hover-in); } }
   /* spec: pressed 20% of the ink, a step past the 12% hover (Notion's 5% → 10% press doubles it). */
-  .area-chip__dismiss:active { background: var(--_remove-active, color-mix(in srgb, currentColor 20%, transparent)); }
+  .area-chip__dismiss:active { background: var(--_remove-active, var(--_on-color-pressed)); }
   .area-chip__dismiss:focus-visible,
   .area-chip__action:focus-visible {
     /* Nested in the chip: the control's ring (Focus ring's offset, 0 at Hug), as Tag's remove and a field's actions
