@@ -486,3 +486,10 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 - **Not changed:** the opaque hover and selected plates stay a little firmer than the washes in dark (0.04 and 0.02 L). The
   8% wash over the page is #161616, the soft control's own rest fill, so a hover drawn from it would not show on a soft
   field or Button (0.035 L is the smallest dark step that reads).
+
+## Outline takes its host's ground in dark, 2026-12-22 (system review, SF-14)
+
+- **What changed:** an outline Button (and an outline Button group) has no fill of its own in dark, so on a Toast, an
+  Alert, a Dialog or a Popover it shows the surface under it. It painted `bg-surface`, L 0.085 on a Toast at 0.156 and
+  a soft Alert at 0.20. Light keeps the white fill; hover and press keep their plates. Outline fields stay recessed.
+- **Why:** S4; the owner took D-25's recommendation.
