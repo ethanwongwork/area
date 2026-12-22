@@ -127,12 +127,13 @@
     background-color: var(--_chart-fill);
   }
 
-  /* The legend: each series' key and name, a toggle that hides and shows it; items 16 apart, 4 between rows. */
+  /* The legend: each series' key and name, a toggle that hides and shows it; items 16 apart. Wrapped rows
+     stand 24 apart, so each toggle owns a 24 target (inset.css; system review 2026-12-22, DA-15: they stood 18 apart). */
   .area-chart__legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--area-space-4) calc(var(--area-ui-cluster) * 2);
+    gap: max(var(--area-space-4), calc(var(--area-space-24) - var(--area-text-xs-leading))) calc(var(--area-ui-cluster) * 2);
     min-inline-size: 0;
   }
   .area-chart--donut .area-chart__legend { justify-content: center; }

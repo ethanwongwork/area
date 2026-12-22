@@ -844,10 +844,12 @@ and `emit/base.ts`; never copy a table into a component
   axis keeps the part's own size or splits the gap. So a field's action, a chip's remove and breadcrumb parts are 24
   across and grow only in height under touch; joined items (Segmented, soft Toggle group, Split button's trigger,
   Number field's steppers) keep their width; Nav row actions 2 apart split the gap (a lone one takes 24); Steps in a
-  group split their 4; Checkbox and Radio controls are 24 tall, 44 across under touch. Two pairs sat too close to give
+  group split their 4; Checkbox and Radio controls are 24 tall, 44 across under touch. A single Slider's target is its native range input, grown on its short axis, never a box over it:
+  a covered range takes no press or drag (system review 2026-12-22). Two pairs sat too close to give
   each 24 without a visible change, and take the derived one (owner, 2026-11-13): Number field's abutting steppers sit
   with their centres the target floor apart (a gap of 24 − (H − 8): 2 at the default md, 6 Compact md, 8 Compact sm,
-  0 from a 32 field), each 24 across; Split button's trigger, which abuts its action, is never narrower than 24. Rows, grids, Button, Tabs, Calendar and Pagination keep their own size under touch; 44 there needs the touch
+  0 from a 32 field), each 24 across; Split button's trigger, which abuts its action, is never narrower than 24. A Chart's legend toggles
+  stand 24 apart when they wrap. Rows, grids, Button, Tabs, Calendar and Pagination keep their own size under touch; 44 there needs the touch
   size or more space. `tests/behaviour/suites/hit.test.mjs` probes every family at Compact, fine and coarse.
 
 **Radius is one setting**: 0 (Sharp), 2, 4, 6, 8, 10 (default since 2026-10-25; was 8), 12, 14 or pill, the corner

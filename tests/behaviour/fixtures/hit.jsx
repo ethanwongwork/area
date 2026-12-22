@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import {
   Theme, Button, InputAction, Input, NumberField, Chip, Nav, NavItem, SplitButton, MenuItem, Segmented, ToggleGroup, ToggleGroupItem,
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbEllipsis, BreadcrumbSeparator, BreadcrumbPage, ColorSwatchPicker,
-  Step, Tag, Badge, Toggletip, Tooltip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast,
+  Step, Tag, Badge, Toggletip, Tooltip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast, Chart,
 } from "@area/react";
 import "@area/styles/area.css";
 
@@ -33,6 +33,9 @@ const FAMILIES = {
   "tabs": <Tabs size="sm" items={[{ value: "a", label: "One" }, { value: "b", label: "Two" }]} defaultValue="a" />,
   "pagination": <Pagination size="sm" pageCount={5} defaultPage={2} />,
   "slider": <div style={{ inlineSize: 200 }}><Slider size="sm" aria-label="Volume" defaultValue={40} /></div>,
+  // Narrow, so its legend wraps onto rows (system review 2026-12-22, DA-15).
+  "chart": <div style={{ inlineSize: 220 }}><Chart size="sm" label="Visits" x="day" data={[{ day: "Mon", a: 3, b: 4, c: 2, d: 5, e: 1 }, { day: "Tue", a: 5, b: 2, c: 4, d: 3, e: 2 }]}
+    series={["Documentation", "Search", "Referrals", "Direct", "Ads"].map((label, i) => ({ key: "abcde"[i], label }))} /></div>,
   "tree-view": <TreeView size="sm" aria-label="Files" items={[{ id: "a", label: "Folder", children: [{ id: "b", label: "File" }] }]} />,
   "calendar": <Calendar aria-label="Calendar" today="2026-11-11" />,
   "toast": <Toast title="Saved" onDismiss={() => {}}>The page was saved.</Toast>,

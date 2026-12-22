@@ -253,17 +253,18 @@ export class Page {
     if (!r) throw new Error(`No element for ${selector}`);
     return { ...r, cx: r.x + r.width / 2, cy: r.y + r.height / 2 };
   }
-  /** Moves the mouse in `steps` straight segments, so enter, leave and move fire along the way. */
+  /** Moves the mouse in `steps` straight segments, so enter, leave and move fire along the way. Between `down` and `up`
+   *  the moves carry the held button, as a real drag's do (a native range input ignores moves without it). */
   async move(x, y, { steps = 6 } = {}) {
     const from = this.mouse;
-    for (let s = 1; s <= steps; s++) await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: from.x + (x - from.x) * s / steps, y: from.y + (y - from.y) * s / steps, button: "none", pointerType: "mouse" });
+    for (let s = 1; s <= steps; s++) await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: from.x + (x - from.x) * s / steps, y: from.y + (y - from.y) * s / steps, ...(this.held ?? { button: "none" }), pointerType: "mouse" });
     this.mouse = { x, y };
   }
   /** Walks the mouse through each point in turn (a path such as a diagonal toward a submenu). */
   async path(points, { steps = 4 } = {}) { for (const [x, y] of points) await this.move(x, y, { steps }); }
   async hover(selector, opts) { const r = await this.rect(selector); await this.move(r.cx, r.cy, opts); return r; }
-  async down(button = "left") { await this.send("Input.dispatchMouseEvent", { type: "mousePressed", ...this.mouse, button, buttons: button === "right" ? 2 : 1, clickCount: 1, pointerType: "mouse" }); }
-  async up(button = "left") { await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...this.mouse, button, buttons: 0, clickCount: 1, pointerType: "mouse" }); }
+  async down(button = "left") { this.held = { button, buttons: button === "right" ? 2 : 1 }; await this.send("Input.dispatchMouseEvent", { type: "mousePressed", ...this.mouse, button, buttons: button === "right" ? 2 : 1, clickCount: 1, pointerType: "mouse" }); }
+  async up(button = "left") { this.held = null; await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...this.mouse, button, buttons: 0, clickCount: 1, pointerType: "mouse" }); }
   /** A real press and release at the element's centre (or at { x, y }), after moving there. */
   async click(target, { button = "left", offset } = {}) {
     let x, y;
@@ -347,7 +348,7 @@ export class Page {
 
   /** Reloads the fixture (fresh state, fresh clock). `query` reaches the fixture as location.search. */
   async reload(query = "") {
-    this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 };
+    this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 }; this.held = null;
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
     // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
     await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });

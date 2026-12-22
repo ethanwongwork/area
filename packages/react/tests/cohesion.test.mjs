@@ -1885,7 +1885,7 @@ test('every interactive part under 24 carries the shared hit target, 44 under a 
   // The parts whose box falls under 24 at Compact (geometry.md G3, interaction.md I22, the behaviour hit suite).
   const SMALL = ['.area-input__action-button', '.area-number-field__step', '.area-chip__action', '.area-chip__dismiss', '.area-nav__actions > .area-button',
     '.area-split-button > .area-split-button__trigger', '.area-segmented__item', '.area-toggle-group--soft > .area-button', '.area-breadcrumb__link',
-    'button.area-breadcrumb__ellipsis', '.area-color-swatch-picker__cell', '.area-step__row', '.area-checkbox__control', '.area-radio__control'];
+    'button.area-breadcrumb__ellipsis', '.area-color-swatch-picker__cell', '.area-step__row', '.area-checkbox__control', '.area-radio__control', '.area-chart__legend-item'];
   // Parts that keep their own target, the recipe the shared one generalises.
   const OWN = [':is(a, button).area-badge::after', '.area-badge__dismiss::after', '.area-tag__dismiss::after', '.area-toggletip::after'];
   const shared = mediaRules.find(({ selector, body, media }) => !media && /--_hit:\s*var\(--area-space-24\)/.test(body));
@@ -1902,6 +1902,9 @@ test('every interactive part under 24 carries the shared hit target, 44 under a 
   assert.match(box.body, /block-size:\s*max\(100%, var\(--_hit-block, var\(--_hit\)\)\)/);
   const boxed = splitSelectors(box.selector).join(' ');
   for (const part of SMALL) assert.ok(boxed.includes(part), `${part} has no hit box`);
+  // A single Slider's target is its native input: a box over it takes the presses and the value never moves (2026-12-22, M-01).
+  assert.ok(!splitSelectors(box.selector.replace(/^:is\(|\)::(?:before|after)/g, '')).some(part => part.trim() === '.area-slider'), 'the label\'s hit box covers the range input');
+  assert.match(bodiesFor('.area-slider__control'), /block-size:\s*max\(100%, var\(--_hit\)\)/, 'the range input is not the hit target');
   for (const own of OWN) assert.ok(mediaRules.some(({ selector, body }) => splitSelectors(selector).includes(own) && /--area-space-24/.test(body)), `${own} lost its own target`);
 });
 

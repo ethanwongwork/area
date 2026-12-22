@@ -89,7 +89,7 @@ root          div.area-chart                  owns: kind, size (--_chart-height)
     tooltip   div.area-tooltip.area-chart__tooltip   Area's Tooltip: title, then a row per series (key 8, name, value)
   table       div.area-chart__table           Area's Table in the plot's place (view="table"); else a hidden one (.area-sr-only)
   empty       div.area-chart__empty           emptyText in the plot's place
-  legend      div.area-chart__legend          16 between items, 4 between rows
+  legend      div.area-chart__legend          16 between items; wrapped rows 24 apart
     legend-item button[aria-pressed]          key 8 (corner 2), 8 to its label; text-xs muted
     view      Button ghost sm (selected)      "Show table", at the legend's end
 number        div.area-chart.area-chart--number  4 between parts
@@ -119,7 +119,7 @@ at the top (half a label line clears the top tick), and 4 + one label line (14 a
 | Labels | text-xs (11/14 at type 13), the UI sans, tabular, fg-muted (owner, 2026-11-11, plan A9.11; was Geist Mono); y labels 8 from the plot, x labels 4 under | Kit (round 3, round 9); area-type-usage "a data label" | — |
 | Ticks | about one per 48 of height, at round steps (1, 2, 2.5, 5 × 10ⁿ) from zero | Kit `ticksFor` (4 on 192) | — |
 | X labels | bars: every category that fits (label + 16), else every second, third…; lines: about one per 96, the ends always | Kit `tickIdx` (one per 96) | Categories are each a name worth reading, so bars show them all where they fit |
-| Legend | key 8 square, corner 2, 8 to its words; items 16 apart, 4 between rows; text-xs, fg-muted; 12 under the plot | Kit legend (round 9: blocks 12 apart) | Words in the sans (area-type-usage: numbers in mono, words in Geist) |
+| Legend | key 8 square, corner 2, 8 to its words; items 16 apart, wrapped rows 24 from top to top; text-xs, fg-muted; 12 under the plot | Kit legend (round 9: blocks 12 apart) | Words in the sans (area-type-usage: numbers in mono, words in Geist) |
 | Hidden series | the key empties to the trough with the control edge, the words struck through; at least one stays | Chat app `._LegendItem[data-d-hidden]`; kit (opacity 0.4, one stays) | Opacity took the words under 4.5:1; the strike and the empty key say "off" at full contrast |
 | Tooltip | Area's Tooltip (inverse ground), the x in 500, then rows: key 8, name, value tabular, 8 apart (16 before the value) | Cursor chat tooltip (context, labels, values 500 tabular, 16 between label and value); the kit used `.area-tooltip` | The value stays regular: the tooltip's one strong line is its title |
 | Tooltip place | beside the x, 12 off, on the side with more room (a donut: outside its ring), held inside the plot's box; top at the plot's top | Tremor's crosshair tooltip | — |
@@ -234,3 +234,9 @@ the repository.
 ## System status step C, 2026-11-18 (shared sources)
 
 The repeated 128 and 192 became named plot heights. Nothing moved. Open for the owner: whether plot heights should follow type.
+
+## Legend targets, 2026-12-22 (system review, SF-01)
+
+- **What changed:** a legend that wraps stands its rows 24 apart (they were 18), and each toggle owns a 24 target through
+  the shared rule (inset.css). A legend on one row looks as it did.
+- **Why:** DA-15 in `docs/research/system-review-2026-12-22`; WCAG 2.5.8. Held by the behaviour `hit` suite.

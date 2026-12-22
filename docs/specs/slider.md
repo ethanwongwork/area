@@ -86,7 +86,8 @@ figma   div 172×16 channel track (radius-full, 8px end padding)
   thumb 16×16, 4px white border, 1px 20% black ring; focus 20×20 with a 1px blue outline
 area    label.area-slider  flex, align center, block --_height (tier), gap --_gap; transitions --_slider-ratio
   track  span, the control's place, tier height, size container (positions are shares of 100cqi)
-    control input[type=range]  inset 0, transparent, z 4: behaviour only; native thumb unpainted at the drawn size
+    control input[type=range]  over the whole track, transparent, z 4: the pointer's target, at least 24 on its short
+           axis (44 under touch); native thumb unpainted at the drawn size
     rail   span --_track 4px, centred, radius-full, --_track-fill, overflow clip
       buffer  to thumb/2 + travel × --_buffered: fill-toggle-hover on the rail, fill-track on track and bar troughs
       fill    to thumb × --_reach + travel × --_slider-ratio (reach ½: the thumb's centre; 1: its far edge)
@@ -561,3 +562,13 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - **C3.** Slider range: a form Reset puts back `defaultValue`.
 - Test: behaviour `forms`.
+
+## Pointer target, 2026-12-22 (system review, SF-01)
+
+- **What changed:** a single Slider takes presses and drags again, in every variant, size, label place and orientation. The
+  shared hit target (inset.css) drew its box on the label, over the range input, so only the keys worked. The input is
+  now the target itself: the track, at least 24 on its short axis and 44 under touch. Slider range keeps the box, since
+  its rail reads the pointer. Nothing visible moved.
+- **Why:** M-01 in `docs/research/system-review-2026-12-22`.
+- Held by `tests/behaviour/suites/slider.test.mjs` (real presses, drags and taps), the stricter `hit-probe.mjs` (a label
+  over a visible control no longer counts) and `cohesion.test.mjs`.
