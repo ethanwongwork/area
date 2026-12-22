@@ -206,7 +206,8 @@ neutral; Selection Accent puts the accent in state marks, selected edges and the
     (Card, Asset card, Design card, File tile, a File upload row, Asset row, Board card; owner,
     2026-11-11, "500 in the default ink for every item name"); and labels on fills, tracks and static
     marks: Buttons on every variant (owner 2026-10-08, kept 2026-11-11), Segmented options, every Badge,
-    Kbd, Citation, Indicator counts and Avatar initials; the selected Tab.
+    Kbd, Citation, Indicator counts and Avatar initials; the selected Tab; and bold words in running text, `<strong>`
+    and `<b>` (`base.css`; owner, 2026-12-22: the browser drew them at 700). In a heading they keep the heading's weight.
   - **600** (`weight-heading`) is for titles from `title-sm` up: a page's own title (Page header `md`
     and `lg`), a document's title and its larger headings. Never a row, a label or a control.
 - **A label over a run of rows** (a menu group, a nav section, a list section, a shortcut group, an

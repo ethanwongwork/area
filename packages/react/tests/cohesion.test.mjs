@@ -1639,6 +1639,9 @@ test('weights come from the one weight table (plan A9.5)', () => {
   // 600 heads a page: titles from title-sm up (Page header md and lg) and nothing in an interface's rows or controls.
   const heading = declarations('font-weight|--_[\\w-]*weight').filter(({ value }) => value.includes('--area-weight-heading'));
   assert.deepEqual([...new Set(heading.map(({ selector }) => selector))].sort(), ['.area-page-header', '.area-page-header--lg', '.area-page-header--md'], 'only page titles take weight-heading');
+  // Bold words in running text are Area's strong, not the browser's 700 (T-02, owner 2026-12-22); a heading keeps its own.
+  assert.match(ruleFor(':where(strong, b)')?.body ?? '', /font-weight:\s*var\(--area-weight-strong\)/);
+  assert.match(ruleFor(':where(h1, h2, h3, h4, h5, h6) :where(strong, b)')?.body ?? '', /font-weight:\s*inherit/);
   // 500: an item's name on a picture or file card (B1.2), a heading over a run of rows (A9.4), labels on fills.
   const strong = selector => rules.filter(rule => rule.selector.split(',').map(s => s.trim()).includes(selector)).map(rule => rule.body).join(';');
   for (const name of ['.area-asset-card__name', '.area-design-card__name', '.area-file-tile__name', '.area-asset-row__name', '.area-select optgroup', '.area-color-picker__heading', '.area-table__group-heading > th']) {

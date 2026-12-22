@@ -14,6 +14,12 @@
     font-synthesis: none;
   }
 
+  /* Bold words in running text are Area's strong, 500 (DESIGN_SYSTEM.md, weight table; owner, 2026-12-22): the browser's
+     own `bolder` drew 700, a weight Area does not have. In a heading they keep the heading's weight, which is already
+     500 or 600. Zero specificity, so a component's or an app's own weight wins. */
+  :where(strong, b) { font-weight: var(--area-weight-strong); }
+  :where(h1, h2, h3, h4, h5, h6) :where(strong, b) { font-weight: inherit; }
+
   /* A scope with its own Regular weight (plan A9.6) starts its text again at it: font-weight inherits as a number, so
      the body's 400 would otherwise stay. Zero specificity, so every component's own weight wins. */
   :where([data-area-regular-weight]:not(:root)) {
