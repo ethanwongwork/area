@@ -7,7 +7,8 @@
  * ladder for every group: a step is 2.5% of the text colour over whatever is under the stroke (4 is 10%, 8 is 20%),
  * mixed in sRGB as Cursor and Claude mix theirs (docs/research/control-edges-2026-10-27, "Groups by role"). Being
  * translucent, a stroke keeps its distance from any ground it sits on, light or dark. Edge contrast (`stroke`, depth.ts)
- * is the master over the groups: its 4 leaves each group's amount as set, 0 removes every group stroke and 8 doubles them.
+ * is the master over the groups: its 4 leaves each group's amount as set, 0 removes every group stroke but Fields and Options, which keep
+ * half (2026-12-22), and 8 doubles them.
  * Contrast More takes each one the rest of the way to the 3:1 control stroke, as it does every edge. One amount serves
  * light and dark; one width (Stroke width, surface.ts) serves the frames. Defaults are the owner's picks (Defined), but
  * Dividers and Tags moved 3 → 4 (7.5% → 10%, plan A10.3, 2026-11-11): at 7.5% a rule or a mark's ring was about a 7%
@@ -18,6 +19,7 @@
  */
 import { type AxisDefinition, PREFIX, tokens } from "./schema.ts";
 import { floatRimAlpha } from "./depth.ts";
+import { controlStrength } from "../color/layers.ts";
 
 const v = (name: string) => `var(${PREFIX}${name})`;
 
@@ -49,6 +51,10 @@ export const STROKE_GROUPS: readonly StrokeGroup[] = [
 /** A step of the ladder, as a share of the text colour (2.5% each). */
 export const STROKE_GROUP_STEP = 2.5;
 
+/** The groups whose stroke is an empty control's only edge: Edge contrast keeps half of it at 0 (color/layers.ts
+ * `controlStrength`). Their own amount still goes to 0. */
+const FLOORED: ReadonlySet<string> = new Set(["fields", "options"]);
+
 const steps = Array.from({ length: 17 }, (_, i) => i / 2);
 
 /** One axis per group: `data-area-stroke-<id>`, its step `--area-stroke-<id>-step`. */
@@ -72,7 +78,8 @@ export const STROKE_GROUP_AXES: readonly AxisDefinition[] = STROKE_GROUPS.map(gr
  */
 export function strokeGroupDerived(): Record<string, string> {
   return Object.fromEntries(STROKE_GROUPS.map(group => {
-    const share = `calc(${v(`stroke-${group.id}-step`)} * ${STROKE_GROUP_STEP}% * ${v("stroke-strength")})`;
+    const strength = FLOORED.has(group.id) ? controlStrength() : v("stroke-strength");
+    const share = `calc(${v(`stroke-${group.id}-step`)} * ${STROKE_GROUP_STEP}% * ${strength})`;
     // The floating frame in dark is the one edge a floating surface draws (plan A7.1): the group's amount or the Shadow
     // rim's (depth.ts floatRimAlpha), whichever is brighter, since the rim is no longer drawn outside a frame.
     const edge = group.id === "floating"

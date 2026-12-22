@@ -13,7 +13,7 @@
 import { PREFIX } from "../axes/schema.ts";
 import { MOTION_AXIS, duration } from "../axes/motion.ts";
 import { SOFT_EDGE, SOFT_EDGE_FILTER } from "../axes/surface.ts";
-import { type GroundEdge, HOLD, contrastMix, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover } from "../color/layers.ts";
+import { type GroundEdge, HOLD, contrastMix, controlStrength, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover } from "../color/layers.ts";
 import { depthDerived } from "../axes/depth.ts";
 import { strokeGroupDerived } from "../axes/stroke-groups.ts";
 import { accentDerived, statusDerived } from "../axes/accent.ts";
@@ -223,12 +223,12 @@ function derivedOnPage(): Record<string, string> {
     // axis: it changes emphasis while every axis keeps its own namespaces.
     // Each mixes from its edge at standard contrast (rawEdge), by the level, as every border-* does (color/layers.ts), so a
     // control edge and a seam move the same share at Medium and More (owner, 2026-10-18).
-    [`${PREFIX}edge-control-page`]: contrastMix(strokeEdge("faint"), `var(${PREFIX}stroke-control)`),
+    [`${PREFIX}edge-control-page`]: contrastMix(strokeEdge("faint", controlStrength()), `var(${PREFIX}stroke-control)`),
     // The hover edge a step past rest: border-subtle in light (#d4 after #e2). In dark border-subtle is the rest edge's own
     // value (both #333, today and in the Layers model), so a field's hover drew nothing; it takes `border` (#4b4b4b),
     // the dark step the model's edges use (hover and pressed sweep 2026-10-17: Custom select, Input, Select, Textarea).
     // The step itself is the Hover stroke setting (axes/states.ts; 2 is the step above, light subtle and dark border).
-    [`${PREFIX}edge-control-hover-page`]: contrastMix(strokeEdgeHover(), `var(${PREFIX}stroke-control-hover)`),
+    [`${PREFIX}edge-control-hover-page`]: contrastMix(strokeEdgeHover(controlStrength()), `var(${PREFIX}stroke-control-hover)`),
     [`${PREFIX}edge-selected-page`]: contrastMix(strokeEdge("faint"), `var(${PREFIX}stroke-control)`),
     [`${PREFIX}edge-accent`]: `color-mix(in srgb, var(${PREFIX}accent-border), var(${PREFIX}accent-indicator) calc(var(${PREFIX}contrast-more) * 100%))`,
     [`${PREFIX}fill-toggle-page`]: contrastMix(rawEdge("subtle"), `var(${PREFIX}stroke-control)`),
@@ -244,7 +244,7 @@ function derivedOnPage(): Record<string, string> {
     // 2026-10-19): its own setting, no longer switched on by a 0 frame.
     [`${PREFIX}shadow-edge`]: SOFT_EDGE,
     [`${PREFIX}shadow-edge-filter`]: SOFT_EDGE_FILTER,
-    [`${PREFIX}edge-control-strong-page`]: contrastMix(strokeEdge("hover"), `var(${PREFIX}stroke-control-hover)`),
+    [`${PREFIX}edge-control-strong-page`]: contrastMix(strokeEdge("hover", controlStrength()), `var(${PREFIX}stroke-control-hover)`),
     // The page, its layers, control fills on each ground, edges and inks: the Layers model (color/layers.ts), live over
     // the ground and layer-contrast settings and the Neutral cast. border-card (Card, Composer, Code block) is among
     // them: today's neutral-100 / 750, now a step from the page.

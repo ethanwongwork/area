@@ -913,8 +913,7 @@ export function rawEdge(k: keyof typeof EDGE_OFFSET.light): string {
  * rawEdge's × `stroke-strength` (1 at the default 4, so rawEdge exactly; 0 draws the ground). Fills drawn from an edge
  * (the rails, the toggle fills) read rawEdge and stay.
  */
-export function strokeEdge(k: keyof typeof EDGE_OFFSET.light): string {
-  const n = v("stroke-strength");
+export function strokeEdge(k: keyof typeof EDGE_OFFSET.light, n: string = v("stroke-strength")): string {
   const light = `calc(${v("layer-light-page")} - ${num(EDGE_OFFSET.light[k])} * ${n})`;
   const raised = v("layer-dark-raised");
   const dark = `calc(${raised} + (max(${num(EDGE_DARK_TODAY[k])}, calc(${raised} + ${num(EDGE_OFFSET.dark[k])})) - ${raised}) * ${n})`;
@@ -922,13 +921,22 @@ export function strokeEdge(k: keyof typeof EDGE_OFFSET.light): string {
 }
 
 /**
+ * Edge contrast for the edges that are all there is of an empty control (owner, 2026-12-22; system review SS-16): an
+ * outline field, an unchecked Checkbox or Radio, a soft field and a choice card. Under the default 4 it falls half as far
+ * as the setting, so at 0 they keep half their edge (#f0 on white) while every other stroke goes; from 4 up it is the
+ * setting's own. Every step still moves it.
+ */
+export const CONTROL_STROKE_FLOOR = 0.5;
+export const controlStrength = () => `max(${v("stroke-strength")}, calc(${num(CONTROL_STROKE_FLOOR)} + ${num(1 - CONTROL_STROKE_FLOOR)} * ${v("stroke-strength")}))`;
+
+/**
  * A control's edge under the pointer, through the Hover stroke setting (axes/states.ts): `stroke-hover-step` from 0 (the
  * rest edge, no change) to 4, 2 being the step Area always took (light faint → subtle, dark faint → border). Each step
  * moves the edge half that distance again, straight in lightness, so the steps are even (light 0.021, dark 0.046 L) and
  * Stroke strength still scales the whole edge.
  */
-export function strokeEdgeHover(): string {
-  const n = v("stroke-strength"), k = `(${v("stroke-hover-step")} / 2)`;
+export function strokeEdgeHover(n: string = v("stroke-strength")): string {
+  const k = `(${v("stroke-hover-step")} / 2)`;
   const lo = EDGE_OFFSET.light, d = EDGE_OFFSET.dark, t = EDGE_DARK_TODAY;
   const light = `calc(${v("layer-light-page")} - (${num(lo.faint)} + ${num(lo.subtle - lo.faint)} * ${k}) * ${n})`;
   const raised = v("layer-dark-raised");

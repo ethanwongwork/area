@@ -2325,3 +2325,11 @@ test('a thumb that draws its own edge reads the framed control shadow', () => {
     assert.doesNotMatch(text, /var\(--area-shadow-control\)/, `${name} draws a rim outside its edge`);
   }
 });
+
+/* An empty control keeps half its edge at Edge contrast 0 (system review SF-67); every other stroke goes. */
+test('Edge contrast 0 leaves an empty control its edge', () => {
+  const floor = /max\(var\(--area-stroke-strength\), calc\(0\.5 \+ 0\.5 \* var\(--area-stroke-strength\)\)\)/;
+  const value = name => css.match(new RegExp(`--area-${name}:\\s*([^;]+);`))?.[1] ?? '';
+  for (const name of ['edge-control-page', 'edge-control-hover-page', 'edge-control-strong-page', 'edge-fields', 'edge-options']) assert.match(value(name), floor, name);
+  for (const name of ['edge-cards', 'edge-dividers', 'edge-buttons', 'edge-selected-page']) assert.doesNotMatch(value(name), floor, name);
+});
