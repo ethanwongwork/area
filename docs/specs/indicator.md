@@ -567,3 +567,9 @@ From docs/research/system-status-2026-11-18 (section 3, step C1–C2). At the sh
 Presence sm stays 12 at every type, marked so: md and lg are the mark ladder's 16 and 20 (`mark-sm`, `mark-md`), which
 hold at every type, and sm is the step under them; no mark role is 12 (a `mark-xs` would name it; not added, as tokens
 are outside this pass). The glyph and ring already draw at `--area-weight-icon`.
+
+### Bright dots kept, 2026-12-22
+
+The owner kept the bright solids in light (D-06): warning 2.08:1 and caution 1.74:1 on white, Presence's Away 2.08. A
+recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner exceptions"), found by the system review
+(ST-03). SF-08 is not built.

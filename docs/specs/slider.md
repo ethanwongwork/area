@@ -572,3 +572,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Why:** M-01 in `docs/research/system-review-2026-12-22`.
 - Held by `tests/behaviour/suites/slider.test.mjs` (real presses, drags and taps), the stricter `hit-probe.mjs` (a label
   over a visible control no longer counts) and `cohesion.test.mjs`.
+
+- 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
+  track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
+  exceptions"); SF-66 is not built.

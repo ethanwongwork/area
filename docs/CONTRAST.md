@@ -44,8 +44,9 @@ layer, a well, a card or tile toned darker and a hovered row, not only on the wh
 where it read 4.15 to 4.38 (danger #e80945 → #da0840, success #00853c → #007d38, info #006df5 → #0066e7). In dark a light
 page lifts it for a well and a hovered row; the defaults hold. The change letters (`fg-change-*`) are solved on the deepest
 selected row too, and muted text on a mark in a selected row (a Count, a keycap; #646464 → #636363). Checked by the colour
-sweep (`VIVID_GROUNDS`) and `layers.test.ts`, at every ground, Layers and Card shade. The bright status dots stay under 3:1
-on a hovered row in light (2.70 to 2.76), since a word always says the state beside them.
+sweep (`VIVID_GROUNDS`) and `layers.test.ts`, at every ground, Layers and Card shade. The Badge's
+bright marks still dip under 3:1 on a hovered (2.70 to 2.76) or selected row in light (C-20): it matters where a dot
+stands alone, and the fix is Badge's darker tint marks.
 
 **Outlines, marks and dark vivid inks follow the ground too** (`HOLD`, color/layers.ts; plan B, 2026-11-19). The tone and
 hue outlines (`<tone>-border` at 1.3:1, `-border-strong` at 1.9:1 and, in dark, Lc 15), the light status and label marks
@@ -101,6 +102,19 @@ a theme is **below WCAG AA for those words**, by the owner's choice, for brighte
   Link, Citation, Button's tone variants, Badge, Calendar, Tree view, File upload, Edit summary, Chip, Turn notice, Tag,
   Stepper, Step, Queue, Color, Box model, Board and Attachment. A theme that lowers the floor lowers it for all of them.
   Field and Choice messages use the vivid inks, which never move.
+
+## Owner exceptions, 2026-12-22
+
+Two looks the owner kept after seeing the measured alternative (docs/research/system-review-2026-12-22, section 7). They
+are exceptions to the 3:1 mark target, not a new floor: no gate is lowered for them, no assertion covers them, and a new
+component does not take them as precedent.
+
+- **Bright status dots in light** (D-06, ST-03): Away in Presence reads 2.08:1 on white, Indicator's warning dot 2.08 and its
+  caution dot 1.74. They keep the bright solids; the mark role (`fg-<tone>-mark`) would read 3.72. A dot is never the only
+  sign: Presence and Indicator carry the state in their name.
+- **Bright accent fills on their track in light** (D-69, SS-11): with Selection or Action on Accent, a yellow, lime or orange
+  fill in Progress, Meter, Slider's bar and Switch reads 1.33, 1.17 and 1.61:1 on the #e2e2e2 track. They keep the bright
+  solid alone, with no darker end or edge. The value is also in the control's label or `aria-valuenow`.
 
 ## Roles
 

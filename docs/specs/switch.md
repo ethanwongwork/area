@@ -316,3 +316,7 @@ at 15, 16 at 16, every tier alike (sm and lg tracks are 4 either side of the tog
 
 - **What changed:** the switch keeps its shape at every type size: its thumb travels further on the taller tracks.
 - **Why:** the travel was fixed, so at type 16 the switch looked stubby next to its peers.
+
+- 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
+  track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
+  exceptions"); SF-66 is not built.
