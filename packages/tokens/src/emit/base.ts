@@ -21,6 +21,8 @@ import { toneDerived } from "../axes/tone-tint.ts";
 import { SEMANTIC_ALIASES } from "../semantic/aliases.ts";
 import { brandDefaultCss } from "../semantic/brand.ts";
 import { DATA_STATUS } from "../color/series.ts";
+import { solidPressedCss } from "../color/generate.ts";
+import { PRESSED_SOLIDS } from "../color/presets.ts";
 import { LABEL_MARK_TONES, TONE_FAMILY, hueRoleCss, markRung } from "../semantic/hues.ts";
 
 /** The words of an item still on its way (docs/THEMING.md, "System tokens outside the axes"). */
@@ -169,6 +171,11 @@ function darkWashCss(state: "hover" | "selected" | "pressed"): string {
   const s = `min(${num(DARK_SELECTED_MAX)}, ${h} + ${DARK_WASH.selected} * ${step("selected")})`;
   return state === "hover" ? `calc(${h})` : state === "selected" ? `calc(${s})` : `calc(${s} + ${DARK_WASH.pressed} * ${step("pressed")})`;
 }
+/** Every solid fill's press (`<tone>-solid-pressed`): its hover's step carried on, by the Pressed fill setting
+ * (color/generate.ts `solidPressed`). */
+const solidPressedDerived = (): Record<string, string> => Object.fromEntries(PRESSED_SOLIDS.map(tone =>
+  [`${PREFIX}${tone}-solid-pressed`, solidPressedCss(`var(${PREFIX}${tone}-solid)`, `var(${PREFIX}${tone}-solid-hover)`, `var(${PREFIX}fill-pressed-step)`)]));
+
 /**
  * A dark wash laid over the 10% soft mark (`bg-mark`, the neutral hue's tint): 10% + the wash × 90%. Hover stops at 22.6%
  * and the firmer states at 25.4%, the most these plates reached before they followed the Fill settings.
@@ -313,9 +320,11 @@ function derivedOnPage(): Record<string, string> {
     // Emphasis roles (axes/emphasis.ts). Each role is its neutral endpoint mixed toward the
     // accent by the role's 0/1 switch, so the default renders exactly the neutral paint and
     // a subtree that changes theme, neutral or accent re-derives the role here.
+    ...solidPressedDerived(),
     ...role("action", "action-accent", {
       "action-solid": ["neutral-solid", "accent-solid"],
       "action-solid-hover": ["neutral-solid-hover", "accent-solid-hover"],
+      "action-solid-pressed": ["neutral-solid-pressed", "accent-solid-pressed"],
       "fg-on-action": ["fg-on-neutral", "fg-on-accent"],
       "fg-action": ["fg-default", "fg-accent"],
     }),
@@ -326,6 +335,7 @@ function derivedOnPage(): Record<string, string> {
     ...role("selection", "selection-accent", {
       "selection-solid": ["neutral-solid", "accent-solid"],
       "selection-solid-hover": ["neutral-solid-hover", "accent-solid-hover"],
+      "selection-solid-pressed": ["neutral-solid-pressed", "accent-solid-pressed"],
       "fg-on-selection": ["fg-on-neutral", "fg-on-accent"],
       "fg-selection": ["fg-default", "fg-accent"],
       "selection-band": ["bg-component-hover", "accent-surface"],

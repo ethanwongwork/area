@@ -377,3 +377,8 @@ when it changes after the first render, once however many months show; the week 
 ## State paint (plan B7.2, B7.3), 2026-11-14
 
 - The chosen day presses one step past its hover (`--_selected-pressed`, the solid press on the Selection role); a day in a range band presses to the pressed wash over the band.
+
+## Chosen day's press, 2026-12-22 (system review, SF-06)
+
+- It reads `selection-solid-pressed`, the press every solid takes, in place of its own copy of Button's literals. In dark at
+  Selection Neutral it steps down (#e2 → #d1), as the solid Button.

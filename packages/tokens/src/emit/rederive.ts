@@ -19,7 +19,7 @@ import { type TokenMap } from "../axes/schema.ts";
 
 /** Tokens set outside the axes: by component and app stylesheets (Layers' grounds above all) and by inline styles. */
 export const OVERRIDABLE: readonly string[] = [
-  "--area-accent-solid-full", "--area-action-solid", "--area-action-solid-hover", "--area-asset-card-corner",
+  "--area-accent-solid-full", "--area-action-solid", "--area-action-solid-hover", "--area-action-solid-pressed", "--area-asset-card-corner",
   "--area-asset-card-inset", "--area-asset-card-name-inset", "--area-asset-card-size", "--area-asset-card-strip-height", "--area-asset-grid-gap", "--area-bg-component",
   "--area-bg-component-active", "--area-bg-component-hover", "--area-bg-component-pressed", "--area-bg-surface",
   "--area-border", "--area-border-card", "--area-border-decorative", "--area-border-divider", "--area-border-faint",

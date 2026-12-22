@@ -128,6 +128,8 @@ export type NeutralScaleId = (typeof NEUTRAL_SCALES)[number]["id"];
  */
 /** The tones Status colours can quiet with the accent (axes/accent.ts): the status meanings, not the tag colours. */
 export const STATUS_TONES: readonly string[] = ["danger", "warning", "caution", "success", "info", "discovery"];
+/** The solid fills a control presses, each with a `<tone>-solid-pressed`: Button's tones, the neutral and the accent. */
+export const PRESSED_SOLIDS: readonly string[] = ["neutral", "accent", ...STATUS_TONES];
 
 export const ROLE_SCALES = {
   accent: "blue",

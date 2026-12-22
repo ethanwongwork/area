@@ -338,7 +338,7 @@ Open questions:
 
 ## Interaction polish, 2026-10-16
 
-Solid presses one step past hover in the same direction (`--_solid-active`: neutral #1d → about #15 in light, #fa → #fff in dark; tones and accent 10% toward black; ChatGPT #0d → #30 → #41). Neutral ghost and outline press at `bg-component-pressed`, one step past selected (Notion presses at 10%, ChatGPT 12%; it shared selected's fill, 1.5% below hover); neutral soft's press wash is `bg-pressed` (10%). Selected toggles are unchanged. See [interaction polish](../research/interaction-polish-2026-10-16.md).
+Solid presses one step past hover in the same direction (`--_solid-active`, `<tone>-solid-pressed`: the hover's step carried on; neutral #28 → #1d → #13 in light, #f3 → #e2 → #d1 in dark; ChatGPT #0d → #30 → #41). Neutral ghost and outline press at `bg-component-pressed`, one step past selected (Notion presses at 10%, ChatGPT 12%; it shared selected's fill, 1.5% below hover); neutral soft's press wash is `bg-pressed` (10%). Selected toggles are unchanged. See [interaction polish](../research/interaction-polish-2026-10-16.md).
 
 ## Feedback log
 
@@ -466,3 +466,14 @@ Solid presses one step past hover in the same direction (`--_solid-active`: neut
 ## State paint (plan B7.1, B7.2), 2026-11-14
 
 - Open is pressed for every popup kind: `[aria-expanded="true"]` with any `aria-haspopup` holds `--_bg-active` and `--_wash-active` (was `aria-haspopup="menu"` only, and not on a selected toggle). An on toggle presses: neutral to `bg-component-pressed` (`--_surface-pressed`), a tone back to its hover tint (a wash past the selected tint measured 4.10:1 for danger words in light), a solid to `--_solid-active`. Until now pressing an on toggle showed nothing (A-13 superseded).
+
+## Solid press, 2026-12-22 (system review, SF-06)
+
+- **What changed:** every solid presses at `<tone>-solid-pressed`, its hover's step carried on in the hover's direction by
+  the Pressed fill setting. The nine literals (10% toward black, 18% for the light neutral, white for the dark one) are
+  gone. In dark the neutral solid steps down: #f3 → #e2 → #d1 (was #f3 → #fa → #fff). Orange presses to #facba6 (was #dc9c6d,
+  darker than its rest); yellow in dark to #fdca5c. White-labelled solids press a little less deep: blue #0253be
+  (was #0152bc).
+- **Why:** C-04, C-06, A14, K-15 in `docs/research/system-review-2026-12-22`; the owner took D-03's recommendation. A bright
+  fill lightened on hover and then pressed back past its rest, and its black label fell to Lc 55 to 58.
+- **Gate:** `contrast/assertions.ts` asserts each label on its press (4.5:1, Lc 60).

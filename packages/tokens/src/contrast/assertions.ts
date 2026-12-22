@@ -9,6 +9,7 @@
  * matter. See `../color/contrast.ts` for why both are enforced.
  */
 import { APCA, WCAG } from "../color/contrast.ts";
+import { PRESSED_SOLIDS } from "../color/presets.ts";
 import { LABEL_HUES } from "../semantic/hues.ts";
 
 export interface ContrastAssertion {
@@ -134,6 +135,8 @@ function tonalAssertions(): ContrastAssertion[] {
       apca: APCA.CONTENT,
       note: `${tone} solid button label, hover`,
     });
+    // Pressed too, at the label's own floors: the press carries the hover's step on (color/generate.ts `solidPressed`).
+    if (PRESSED_SOLIDS.includes(tone)) out.push({ fg: `fg-on-${tone}`, bg: `${tone}-solid-pressed`, wcag: WCAG.TEXT, apca: APCA.CONTENT, note: `${tone} solid button label, pressed` });
     // Tonal borders are held to the ambient tier, not the resting one.
     //
     // Same reading the neutral outline button already gets: an outline control is identified
@@ -251,9 +254,10 @@ function stateAssertions(): ContrastAssertion[] {
       out.push({fg:`fg-${tone}-vivid`,bg,wcag:WCAG.NON_TEXT,apca:0,note:`vivid ${tone} input edge`});
     }
   }
-  for (const bg of ["accent-solid", "accent-solid-hover"]) out.push({fg:"fg-on-accent",bg,wcag:WCAG.NON_TEXT,apca:0,note:"checked mark or switch thumb"});
+  for (const bg of ["accent-solid", "accent-solid-hover", "accent-solid-pressed"]) out.push({fg:"fg-on-accent",bg,wcag:WCAG.NON_TEXT,apca:0,note:"checked mark or switch thumb"});
   out.push({fg:"bg-surface",bg:"stroke-control",wcag:WCAG.NON_TEXT,apca:0,note:"increased-contrast unchecked switch thumb"});
   out.push({fg:"fg-on-neutral",bg:"neutral-solid-hover",wcag:WCAG.TEXT,apca:APCA.CONTENT,note:"neutral button hover label"});
+  out.push({fg:"fg-on-neutral",bg:"neutral-solid-pressed",wcag:WCAG.TEXT,apca:APCA.CONTENT,note:"neutral button pressed label"});
   for (const tone of TONES) for (const state of ["", "-hover", "-active"]) {
     const bg = `${tone}-surface${state}`;
     // The focus ring is a Selection role (2026-10-22): both endpoints hold on every tinted surface.

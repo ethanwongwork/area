@@ -22,7 +22,7 @@ import { apcaMagnitude, relativeLuminance, wcagContrastHex } from "./contrast.ts
 import { TONE_FLOORS, toneFloorApca, toneFloorId, toneFloorY } from "./layers.ts";
 import { type AlphaSolution, solveAlpha } from "./alpha.ts";
 import PALETTE from "./palette.json" with { type: "json" };
-import { ACCENT_STRENGTHS, SOLID_STEPS, type SolidStep, familyFor, mixOklab, withStrength } from "./generate.ts";
+import { ACCENT_STRENGTHS, SOLID_STEPS, type SolidStep, familyFor, mixOklab, solidPressed, withStrength } from "./generate.ts";
 
 export type Theme = "light" | "dark";
 export type ScaleKind = "neutral" | "chromatic";
@@ -177,8 +177,9 @@ const SOLID_CONTRAST_TARGET = 4.6;
  */
 const SOLID_APCA_TARGET = 61;
 
-/** A pressed accent Button: its hover moved this far toward black in OKLab (button.css `--_solid-active`). */
-const SOLID_PRESS = 0.1;
+/** Label tint's margin past the hover, toward black in OKLab: about a white-labelled accent's press (generate.ts
+ * `solidPressed`). */
+const LABEL_PRESS_MARGIN = 0.1;
 
 export function buildScale(spec: ScaleSpec, theme: Theme): BuiltScale {
   const family = spec.family ?? familyFor(spec.id);
@@ -480,8 +481,8 @@ function neutralSolid(steps: readonly ScaleStep[]): SolidChoice {
   const fg = "#ffffff";
   return {
     level: { light: steps[dark]!.level, dark: steps[light]!.level },
-    // Away from the page in each theme. LEVELS runs lightest first, so a higher index is
-    // darker: light deepens, dark lifts.
+    // Light deepens, away from the page. Dark steps down from near white, which has no room above it (owner,
+    // 2026-12-22: #f3 to #fa hardly showed).
     hover: {
       light: steps.find((x) => x.level === INVERSION.inverseFillHover.light)!.level,
       dark: steps.find((x) => x.level === INVERSION.inverseFillHover.dark)!.level,
@@ -527,13 +528,15 @@ function chooseSolid(
 
   const chosen = steps[index]!;
   const at = (i: number) => steps[Math.min(steps.length - 1, Math.max(0, i))]!.level;
+  // The press carries the hover's step on (generate.ts `solidPressed`), so a direction holds only if the label clears there too.
+  const holds = (i: number) => { const { hex } = steps[Math.min(steps.length - 1, Math.max(0, i))]!; return passes(hex) && passes(solidPressed(chosen.hex, hex)); };
 
   return {
     level: { light: chosen.level, dark: chosen.level },
-    // Prefer the page-relative direction; reverse it if the same label would fail.
+    // Prefer the page-relative direction; reverse it if the same label would fail there or on the press past it.
     hover: {
-      light: passes(steps[Math.min(steps.length - 1, index + 1)]!.hex) ? at(index + 1) : at(index - 1),
-      dark: passes(steps[Math.max(0, index - 1)]!.hex) ? at(index - 1) : at(index + 1),
+      light: holds(index + 1) ? at(index + 1) : at(index - 1),
+      dark: holds(index - 1) ? at(index - 1) : at(index + 1),
     },
     foreground: fg,
     wcag: Number(wcagContrastHex(fg, chosen.hex).toFixed(2)),
@@ -548,7 +551,7 @@ function chooseSolid(
  * Shade runs from light to deep for every colour"). Where neither does, a mid-tone, the first rung toward the own label's
  * side that carries it (darker for white, lighter for black), as every step did before the flip, when a light blue under
  * a white label slid to 550 and every orange to its one shade. Its hover follows `chooseSolid`'s rule for that label:
- * away from the page (darker in light, lighter in dark) when the label still clears there, else the other way.
+ * away from the page (darker in light, lighter in dark) when the label still clears there and on the press past it, else the other way.
  */
 function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | "#000000", theme: Theme): { level: Level; hover: Level; fg: "#ffffff" | "#000000" } {
   const passes = (hex: string, fg: string) => ACCENT_STRENGTHS.every(strength => {
@@ -566,14 +569,18 @@ function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | 
   }
   const at = (i: number) => steps[Math.min(steps.length - 1, Math.max(0, i))]!;
   const away = theme === "light" ? index + 1 : index - 1, back = theme === "light" ? index - 1 : index + 1;
-  return { level: steps[index]!.level, hover: passes(at(away).hex, fg) ? at(away).level : at(back).level, fg };
+  const holds = passes(at(away).hex, fg) && ACCENT_STRENGTHS.every(strength => {
+    const pressed = solidPressed(withStrength(steps[index]!.hex, strength), withStrength(at(away).hex, strength));
+    return wcagContrastHex(fg, pressed) >= SOLID_CONTRAST_TARGET && apcaMagnitude(fg, pressed) >= SOLID_APCA_TARGET;
+  });
+  return { level: steps[index]!.level, hover: holds ? at(away).level : at(back).level, fg };
 }
 
 /**
  * Label tint's end (axes/accent.ts, owner 2026-10-23: "the foreground being a lighter version of that color with some
  * slight hue, while still being accessible"): the most coloured rung on the label's side (the light end for a white
- * label, the dark end for black) that still carries the label's contract on the fill, its hover and its press (the hover
- * 10% toward black in OKLab, button.css) at every Accent strength, the fill and the label quieted together (the press
+ * label, the dark end for black) that still carries the label's contract on the fill, its hover, its press
+ * (generate.ts `solidPressed`) and a margin 10% past the hover toward black in OKLab (`LABEL_PRESS_MARGIN`) at every Accent strength, the fill and the label quieted together (the press
  * joined 2026-10-23: a lime label at 4 in dark measured 4.21:1 pressed). Null where no rung does (a bright fill white only just clears, as
  * blue's 500 at 4.66:1): the label stays as it is. Label tint mixes the label toward this rung in quarters.
  */
@@ -584,7 +591,7 @@ function tintedLabel(steps: readonly ScaleStep[], fill: Level, hover: Level, fg:
   for (const step of order) {
     const clears = ACCENT_STRENGTHS.every(strength => {
       const ink = withStrength(step.hex, strength), quiet = (level: Level) => withStrength(byLevel.get(level)!, strength);
-      return [quiet(fill), quiet(hover), mixOklab(quiet(hover), "#000000", SOLID_PRESS)].every(ground =>
+      return [quiet(fill), quiet(hover), solidPressed(quiet(fill), quiet(hover)), mixOklab(quiet(hover), "#000000", LABEL_PRESS_MARGIN)].every(ground =>
         wcagContrastHex(ink, ground) >= SOLID_CONTRAST_TARGET && apcaMagnitude(ink, ground) >= SOLID_APCA_TARGET);
     });
     if (!clears) break;

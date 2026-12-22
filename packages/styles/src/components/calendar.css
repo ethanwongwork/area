@@ -40,10 +40,8 @@
   .area-calendar {
     --_selected: var(--area-selection-solid);
     --_selected-hover: var(--area-selection-solid-hover);
-    /* spec: a press on the chosen day, one step past its hover the way every solid steps (DESIGN_SYSTEM.md, "Solid
-       fills"; Button's --_solid-active, on the Selection role): light 18% toward black, dark the white end; the accent
-       10% toward black (plan B7.2). */
-    --_selected-pressed: color-mix(in srgb, light-dark(color-mix(in oklab, var(--_selected-hover), #000 18%), #fff), color-mix(in oklab, var(--_selected-hover), #000 10%) calc(var(--area-selection-accent) * 100%));
+    /* A press on the chosen day, one step past its hover as every solid (DESIGN_SYSTEM.md, "Solid fills"; plan B7.2). */
+    --_selected-pressed: var(--area-selection-solid-pressed);
     --_on-selected: var(--area-fg-on-selection);
     --_band: var(--area-selection-band);
     --_band-hover: var(--area-selection-band-hover);

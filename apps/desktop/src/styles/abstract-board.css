@@ -156,7 +156,7 @@
 .sc-gold__rule { left: calc(59px / var(--z)); right: calc(60px / var(--z)); top: calc(928px / var(--z)); margin: 0; border: 0; border-block-start: 1px solid var(--area-border-card); }
 .sc-gold__actions { left: calc(61px / var(--z)); right: calc(60px / var(--z)); top: calc(993px / var(--z)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(33px / var(--z)); }
 .sc-gold__actions .area-button { font-family: var(--area-font-mono); }
-.sc-gold__cancel { --area-action-solid: color-mix(in oklab, var(--_gold), var(--area-brown-850) 16%); --area-action-solid-hover: color-mix(in oklab, var(--_gold), var(--area-brown-850) 22%); --area-fg-on-action: var(--area-yellow-50); }
+.sc-gold__cancel { --area-action-solid: color-mix(in oklab, var(--_gold), var(--area-brown-850) 16%); --area-action-solid-hover: color-mix(in oklab, var(--_gold), var(--area-brown-850) 22%); --area-action-solid-pressed: color-mix(in oklab, var(--_gold), var(--area-brown-850) 28%); --area-fg-on-action: var(--area-yellow-50); }
 .sc-gold__save, .sc-gold__close { --area-bg-surface: color-mix(in oklab, var(--_gold), white 30%); color: var(--area-fg-default); }
 
 /* 13 Location card */

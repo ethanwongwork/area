@@ -168,8 +168,8 @@ decide whether each is neutral or the accent. Action defaults to neutral, Select
 
 | Role | Tokens | Paints |
 |---|---|---|
-| Action: what you press to commit | `action-solid`, `-solid-hover`, `fg-on-action`, `fg-action` | A neutral solid Button's fill and everything built on it: Split button, Composer send, footer actions. Soft, outline and ghost Buttons stay neutral. |
-| Selection: what shows state | `selection-solid`, `-solid-hover`, `fg-on-selection`, `fg-selection`, `selection-surface`, `-band`, `-edge`, `stroke-selected`, `selection-highlight` | A selected container's edge (Card, Asset card, choice cards); Checkbox, Radio, Switch on; Slider, Progress and Spinner fills; Calendar selected days and range band; selected Chip; the Tabs indicator; the Nav marker; checks in Menu, Select, Combobox, Model picker and Tree view; Alignment picker bars; the swatch picker ring; the Avatar active ring; a linked code line; selected text (`::selection`: the accent's active surface, or the pressed wash at Neutral) |
+| Action: what you press to commit | `action-solid`, `-solid-hover`, `-solid-pressed`, `fg-on-action`, `fg-action` | A neutral solid Button's fill and everything built on it: Split button, Composer send, footer actions. Soft, outline and ghost Buttons stay neutral. |
+| Selection: what shows state | `selection-solid`, `-solid-hover`, `-solid-pressed`, `fg-on-selection`, `fg-selection`, `selection-surface`, `-band`, `-edge`, `stroke-selected`, `selection-highlight` | A selected container's edge (Card, Asset card, choice cards); Checkbox, Radio, Switch on; Slider, Progress and Spinner fills; Calendar selected days and range band; selected Chip; the Tabs indicator; the Nav marker; checks in Menu, Select, Combobox, Model picker and Tree view; Alignment picker bars; the swatch picker ring; the Avatar active ring; a linked code line; selected text (`::selection`: the accent's active surface, or the pressed wash at Neutral) |
 | Neither | — | Row plates (hover, current, selected), the Segmented thumb, surfaces, text, dividers and field chrome. On a row only the mark takes the role. |
 
 Each role is its neutral endpoint mixed toward the accent by the setting's 0/1 switch. The keyboard focus ring follows
@@ -356,8 +356,11 @@ own step.
   inside by its own edge, so it never overlaps a neighbour in a tight toolbar. A ring never sits flush on a solid fill of
   its own colour, and under Contrast More every ring is 3px and off by the gap ([Contrast](CONTRAST.md#focus)).
 
-- **Solid fills** step one way: hover is further from the page, pressed one more
-  (`--_solid-active` in `button.css`).
+- **Solid fills** step one way: the press carries on from the hover in the hover's own direction, as far again at Pressed
+  fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). Hover goes away from
+  the page, with two exceptions. A fill whose label would fall under its contrast that way, on hover or on the press, goes
+  the other way: a white-labelled solid (blue, green, red, purple) darkens in dark too. The dark neutral solid steps down
+  from #f3 (#e2, #d1; owner, 2026-12-22), since near white has no room above it: up to #fa and #fff it hardly showed.
 - **Hover changes one thing:** the plate, the edge or the underline. Ink and opacity stay
   fixed. Pointer hover sits under `@media (hover: hover)` so a tap leaves no stuck plate.
 - **Hover-revealed content hides only where there is hover** (plan B7.11, 2026-11-14): row actions, a Card's

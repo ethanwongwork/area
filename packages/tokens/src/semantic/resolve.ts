@@ -6,11 +6,11 @@
  * than against source data, because what ships is what has to be readable.
  */
 import { type BuiltScale, type Theme, WHITE, buildScale } from "../color/scale.ts";
-import { ALL_SCALES, CHROMATIC_SCALES, NEUTRAL_SCALES, ROLE_SCALES, STATUS_TONES } from "../color/presets.ts";
+import { ALL_SCALES, CHROMATIC_SCALES, NEUTRAL_SCALES, PRESSED_SOLIDS, ROLE_SCALES, STATUS_TONES } from "../color/presets.ts";
 import { type Role, type ScaleLookup, type ScaleView, resolveAliases } from "./aliases.ts";
 import { DEFAULT_LAYER_SELECTION, DEFAULT_TONE_FLOOR, FLOOR_ROLES, type LayerSelection, type ToneFloor, castOf, layerTokens, toneFloorId } from "../color/layers.ts";
 import { DEFAULT_TONE_TINT, type ToneTint } from "../color/curves.ts";
-import { ACCENT_HUES, DEFAULT_ACCENT_STRENGTH, type SolidPick, generatedSpec, hueScaleId, mixOklab, withStrength } from "../color/generate.ts";
+import { ACCENT_HUES, DEFAULT_ACCENT_STRENGTH, type SolidPick, generatedSpec, hueScaleId, mixOklab, solidPressed, withStrength } from "../color/generate.ts";
 import { SEMANTIC_ALIASES } from "./aliases.ts";
 import { resolveHueRoles } from "./hues.ts";
 
@@ -115,6 +115,8 @@ export function resolveWithRoles(selection: ThemeSelection, given: Partial<Recor
   // Status colours Match: every status tone's colour but its label at the Accent strength, as emit/base.ts derives it.
   if (selection.statusColours === "match") for (const [name, alias] of Object.entries(SEMANTIC_ALIASES))
     if (alias.role && STATUS_TONES.includes(alias.role) && !name.startsWith("fg-on-")) resolvedTokens[name] = withStrength(resolvedTokens[name]!, selection.accentStrength ?? DEFAULT_ACCENT_STRENGTH);
+  // Each solid's press, as emit/base.ts derives it at the default Pressed fill (`solidPressedDerived`).
+  for (const tone of PRESSED_SOLIDS) resolvedTokens[`${tone}-solid-pressed`] = solidPressed(resolvedTokens[`${tone}-solid`]!, resolvedTokens[`${tone}-solid-hover`]!);
   // Every label hue's roles (semantic/hues.ts), as emit/base.ts writes them, so the gate measures the table itself.
   const stepHex = (family: string, level: number) => scales[family]!.steps.find(step => step.level === level)!.hex;
   Object.assign(resolvedTokens, resolveHueRoles(resolvedTokens, stepHex, theme));

@@ -28,13 +28,9 @@ export function accentProblems(theme: "light" | "dark", accents: readonly string
         const t = resolveTheme({ theme, neutral: neutral.id, accent, accentStrength, solid: { light: pick, dark: pick }, labelTint }).tokens;
         ends[labelTint] = t;
         for (const a of pick === "auto" && labelTint === 0 ? ACCENTED : SOLID) {
-          // A label on the solid's hover is on its press too: the hover 10% toward black (button.css), 2026-10-23. WCAG
-          // only there: a black label on a pressed orange or yellow in dark reads Lc 58 at every Label tint, the press
-          // darkening toward the label; whether a press under a black label should lighten instead is the owner's call.
-          for (const [bg, state] of [[t[a.bg]!, ""], ...(/accent-solid-hover/.test(a.bg) && /on-accent/.test(a.fg) ? [[mixOklab(t[a.bg]!, "#000000", 0.1), " pressed"]] : [])] as Array<[string, string]>) {
-            const fg = t[a.fg]!, wcag = wcagContrastHex(fg, bg), apca = theme === "dark" && !state ? apcaMagnitude(fg, bg) : Infinity;
-            if (wcag < a.wcag || apca < a.apca) problems.push(`${neutral.id}/${accent}/${accentStrength}/${pick}/label ${labelTint}: ${a.fg} on ${a.bg}${state} ${wcag.toFixed(2)}:1${theme === "dark" ? ` Lc ${apca.toFixed(0)}` : ""}`);
-          }
+          // The press is a pairing of its own (`accent-solid-pressed`), at the same floors as the hover, since 2026-12-22.
+          const fg = t[a.fg]!, bg = t[a.bg]!, wcag = wcagContrastHex(fg, bg), apca = theme === "dark" ? apcaMagnitude(fg, bg) : Infinity;
+          if (wcag < a.wcag || apca < a.apca) problems.push(`${neutral.id}/${accent}/${accentStrength}/${pick}/label ${labelTint}: ${a.fg} on ${a.bg} ${wcag.toFixed(2)}:1${theme === "dark" ? ` Lc ${apca.toFixed(0)}` : ""}`);
         }
       }
       // Label tint's positions between the quarters: the label mixed from quarter 0's toward quarter 4's.
@@ -45,10 +41,8 @@ export function accentProblems(theme: "light" | "dark", accents: readonly string
         for (const position of LABEL_POSITIONS) {
           if (position % 25 === 0) continue;
           const fg = mixOklab(none[a.fg]!, full[a.fg]!, position / 100);
-          for (const [bg, state] of [[full[a.bg]!, ""], ...(/accent-solid-hover/.test(a.bg) ? [[mixOklab(full[a.bg]!, "#000000", 0.1), " pressed"]] : [])] as Array<[string, string]>) {
-            const wcag = wcagContrastHex(fg, bg), apca = theme === "dark" && !state ? apcaMagnitude(fg, bg) : Infinity;
-            if (wcag < a.wcag || apca < a.apca) problems.push(`${neutral.id}/${accent}/${accentStrength}/${pick}/label position ${position}: ${a.fg} on ${a.bg}${state} ${wcag.toFixed(2)}:1${theme === "dark" ? ` Lc ${apca.toFixed(0)}` : ""}`);
-          }
+          const bg = full[a.bg]!, wcag = wcagContrastHex(fg, bg), apca = theme === "dark" ? apcaMagnitude(fg, bg) : Infinity;
+          if (wcag < a.wcag || apca < a.apca) problems.push(`${neutral.id}/${accent}/${accentStrength}/${pick}/label position ${position}: ${a.fg} on ${a.bg} ${wcag.toFixed(2)}:1${theme === "dark" ? ` Lc ${apca.toFixed(0)}` : ""}`);
         }
       }
     }
