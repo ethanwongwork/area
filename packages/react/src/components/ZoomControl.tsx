@@ -1,6 +1,6 @@
 // ZoomControl: a canvas's zoom, shown as a percentage that opens a Menu to type a zoom, step in and out,
 // fit, or jump to a preset (Figma's "48%" zoom and view options). docs/specs/zoom-control.md.
-import { forwardRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { useOpenState } from "./overlay.ts";
 import { cx } from "../variants.ts";
@@ -8,6 +8,7 @@ import { Glyph } from "./Glyph.tsx";
 import { Input } from "./Input.tsx";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Menu, MenuItem, MenuSeparator } from "./Menu.tsx";
+import { enabledItems } from "./Overlays.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 import { composing } from "./composing.ts";
 
@@ -91,6 +92,26 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
     setOpen(next);
     if (next) { setText(percent(zoom)); setInvalid(false); }
   };
+  const input = useRef<HTMLInputElement | null>(null);
+  const typing = useRef(false); // focus came with a typed character: the field keeps it instead of selecting it
+  // The field is the first stop of the menu's arrow order, before the rows, and a number typed on a row goes into it: no
+  // key reached it (system review 2026-12-22, A1). The menu still opens on the current zoom's row.
+  const onMenuKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const node = input.current, at = event.target as HTMLElement;
+    if (!node || at === node || at.closest("[role='menu']") !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^[\d.]$/.test(event.key)) {
+      event.preventDefault();
+      typing.current = true;
+      setText(event.key); setInvalid(false);
+      node.focus();
+      return;
+    }
+    const rows = enabledItems(event.currentTarget);
+    if (event.key === "Home" || (event.key === "ArrowUp" && at === rows[0]) || (event.key === "ArrowDown" && at === rows.at(-1))) {
+      event.preventDefault();
+      node.focus();
+    }
+  };
   // Typed zoom: "150", "150%" or "1.5x"; Enter applies it and closes, as Figma's field.
   const onFieldKey = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter" && !composing(event)) {
@@ -101,22 +122,22 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
       event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover?.();
       return;
     }
-    // The field keeps its own keys (typing, editing, Home and End); ArrowDown moves on to the rows and
-    // Escape closes the menu, as the menu handles them.
-    if (event.key !== "ArrowDown" && event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
+    // The field keeps its own keys (typing, editing, Home and End); ArrowDown and ArrowUp move on to the first and
+    // the last row and Escape closes the menu, as the menu handles them.
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
   };
 
   const menu = (
-    <Menu className="area-zoom-control__menu" open={open} onOpenChange={openChange} align="end"
+    <Menu className="area-zoom-control__menu" open={open} onOpenChange={openChange} onKeyDown={field ? onMenuKey : undefined} align="end"
       trigger={<Button ref={ref} variant={variant} tone={tone} size={size} className={cx("area-zoom-control", stepper && "area-zoom-control--stepper", !stepper && className)}
         aria-label={ariaLabel ?? `Zoom ${shown}`} trailingIcon={stepper ? undefined : <Glyph name="chevron-down" />} {...rest}>
         <span className="area-zoom-control__value">{shown}</span>
       </Button>}>
       {field ? <>
         <div className="area-zoom-control__field">
-          <Input size="sm" variant="soft" fullWidth aria-label="Zoom" value={text} invalid={invalid} inputMode="decimal"
+          <Input ref={input} size="sm" variant="soft" fullWidth aria-label="Zoom" value={text} invalid={invalid} inputMode="decimal"
             onChange={event => { setText(event.target.value); setInvalid(false); }} onKeyDown={onFieldKey}
-            onFocus={event => { const input = event.currentTarget; requestAnimationFrame(() => input.select()); }} />
+            onFocus={event => { const node = event.currentTarget; if (typing.current) typing.current = false; else requestAnimationFrame(() => node.select()); }} />
         </div>
         <MenuSeparator />
       </> : null}

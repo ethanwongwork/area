@@ -105,7 +105,7 @@ Cells were 7px (md) before the second pass.
 |---|---|---|
 | hover | cell `bg-hover`; palette: 1px white 70% + the 15% line inside the swatch | `color.css`, palette hover (round 20) |
 | checked | `fg-selection` ring as above; palette: the white outline, raised | `color.css`, `:has(input:checked)` |
-| focus-visible | focus ring at the focus offset on the cell (palette: inset by its width, raised over the selection) | `color.css`, `:has(input:focus-visible)` |
+| focus-visible | focus ring at the focus offset on the cell (palette: inside by its width, on the swatch, with `focus-gap` of `bg-surface` between it and the colour; a chosen cell keeps its white outer line) | `color.css`, `:has(input:focus-visible)` |
 | disabled | cell 50% opacity, not-allowed; a disabled picker dims as a whole (the manifest's `disabled` state, on the root's `aria-disabled`) | `color.css` (audit F-14) |
 | forced colours | `Highlight` outline for checked (stroke-width) and focus (focus-width) | `color.css`, `forced-colors` |
 
@@ -281,3 +281,10 @@ changes instant)? Recommendation: keep the 100ms fade; it is short enough not to
 ## System status step C, 2026-11-18 (shared sources)
 
 Bare z-index 2 and 3 became named local layers. Nothing moved.
+
+## Palette focus, 2026-12-22 (system review, SF-03)
+
+- **What changed:** the palette shows where the keyboard is. The ring was on the cell, under the swatch that fills it; it is
+  now on the swatch, as its hover and chosen rings are, with the focus gap of surface inside it so it reads on any colour.
+  Color picker's grid view follows.
+- **Why:** SW-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, on nine colours from white to black.

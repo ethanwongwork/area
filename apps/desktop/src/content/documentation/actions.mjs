@@ -625,7 +625,9 @@ export default {
       ["Tab", "Moves focus to the button, and with stepper to Zoom out and Zoom in as well."],
       ["Enter or Space or Down", "On the button, opens the menu."],
       ["Enter", "In the field, applies the typed zoom and closes the menu."],
-      ["Down or Up", "Moves from the field to the rows, and between the rows."],
+      ["Down or Up", "Moves between the field and the rows, in a loop."],
+      ["Home", "On a row, moves to the field."],
+      ["0 or 9", "Any digit: on a row, starts a typed zoom in the field."],
       ["Escape", "Closes the menu."],
     ],
     aria: [

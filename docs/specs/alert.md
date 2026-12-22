@@ -360,3 +360,10 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - B4.2: the dismiss and the last end action are corner controls: they hang over the first line as far from the end as from the top, so their corner is the alert's less that (5 in a one-line alert's 10, 11 in a multiline one's 16, 4 in a banner's 10 at 6 in; they kept the small control's 6). A flush alert is square: its controls keep their own corner.
 - 2026-11-14 · system evaluation B6.7 (correction) · the one-line and default layouts are a wrapping row: the text asks for its whole line beside the icon, the actions wrap below it when they no longer fit (end-aligned, `ui-cluster` under the text, read on the controls), and the close sits out of the row in the top corner, as far from the top as from the side. The earlier pass kept the actions inline and cut the text; that is reversed. Pinned by `tests/behaviour/suites/wrap.test.mjs` (type 12, 13, 16 × every density, wide and narrow) and `popups.test.mjs`.
+
+## Link focus, 2026-12-22 (system review, SF-03)
+
+- **What changed:** the link shows Link's focus ring in every layout, 2 off the text; only the banner drew one. The
+  one-line layouts clip their text with 6 of room around it, so the ring is whole (where a browser has no
+  `overflow-clip-margin`, the ring runs inside the link's box).
+- **Why:** ST-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, which reads the ring off a screenshot.

@@ -124,3 +124,116 @@ behaviour("focus", ({ it }) => {
     }, { query: `?ring=${r}` });
   }
 });
+
+/*
+ * Rings read off the screen (system review 2026-12-22, SF-03): a computed outline says nothing of what is painted. An
+ * Alert's link had its ring clipped or removed and a palette cell's was covered by its own swatch, both with an outline
+ * in their computed style. This walks the ring's line on a screenshot, along the straight of each side, and reads what
+ * is drawn on it and just inside it.
+ */
+async function painted(page, selector) {
+  const spec = await page.eval(s => {
+    const el = document.querySelector(s), cs = getComputedStyle(el), b = el.getBoundingClientRect();
+    const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext("2d"); ctx.fillStyle = cs.outlineColor; ctx.fillRect(0, 0, 1, 1);
+    return { box: [b.x, b.y, b.right, b.bottom], style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), offset: parseFloat(cs.outlineOffset), ink: [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)] };
+  }, selector);
+  const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+  return page.eval(async (spec, data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+    const canvas = document.createElement("canvas"); canvas.width = bitmap.width; canvas.height = bitmap.height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true }); ctx.drawImage(bitmap, 0, 0);
+    const at = (x, y) => [...ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data.slice(0, 3)];
+    const lum = c => { const f = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    const [l, t, r, b] = spec.box, line = spec.offset + spec.width / 2, inside = spec.offset - 1;
+    const sides = { top: (k, d) => [l + (r - l) * k, t - d], bottom: (k, d) => [l + (r - l) * k, b + d], left: (k, d) => [l - d, t + (b - t) * k], right: (k, d) => [r + d, t + (b - t) * k] };
+    const out = {};
+    for (const [side, point] of Object.entries(sides)) {
+      let drawn = 0, least = Infinity; const N = 9;
+      for (let i = 0; i < N; i++) {
+        const k = 0.3 + 0.4 * i / (N - 1), on = at(...point(k, line));
+        if (ratio(on, spec.ink) < 1.25) drawn++;
+        least = Math.min(least, ratio(on, at(...point(k, inside))));
+      }
+      out[side] = { drawn: drawn / N, inside: Math.round(least * 100) / 100 };
+    }
+    return { ...spec, sides: out };
+  }, spec, data);
+}
+const whole = (name, m) => {
+  assert.notEqual(m.style, "none", `${name}: no outline`);
+  assert.ok(m.width >= 2, `${name}: ${m.width}px`);
+  for (const [side, s] of Object.entries(m.sides)) {
+    assert.equal(s.drawn, 1, `${name}: the ring's ${side} is ${Math.round(s.drawn * 100)}% drawn (${JSON.stringify(m)})`);
+    assert.ok(s.inside >= 3, `${name}: the ring's ${side} is ${s.inside}:1 on what it encloses; it needs 3:1`);
+  }
+};
+
+behaviour("focus", ({ it }) => {
+  for (const [label, scope] of [...THEMES.map(t => [`hug, ${t}`, `ring=hug&theme=${t}`]), ...THEMES.map(t => [`inset, ${t}`, `ring=inset&theme=${t}`]), ...THEMES.map(t => [`${t}, Contrast More`, `theme=${t}&contrast=more`])]) {
+    it(`${label}: an Alert link's ring is painted whole in every layout`, async page => {
+      for (const layout of ["single-line", "multiline", "banner"]) for (const tone of ["neutral", "danger"]) {
+        await focusBy(page, `#${layout}-${tone}`);
+        const m = await painted(page, `#${layout}-${tone}`);
+        await page.step(`${layout}, ${tone}`, () => whole(`${layout}, ${tone}`, m));
+      }
+    }, { query: `?part=alert&${scope}` });
+
+    it(`${label}: a palette color's ring is painted whole, on white, on black and on the chosen color, by Tab and by arrows`, async page => {
+      const swatch = "#palette .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch";
+      await focusBy(page, "#palette input");
+      for (let i = 0; i < 9; i++) {
+        await page.settle();
+        const name = await page.eval(() => document.activeElement.value), m = await painted(page, swatch);
+        await page.step(name, () => whole(name, m));
+        await page.press("ArrowRight");
+      }
+    }, { query: `?part=palette&${scope}` });
+  }
+
+  // The chosen color and the focused one part ways when Tab lands on a group with none chosen.
+  it("a palette with nothing chosen shows the ring on the first color", async page => {
+    await focusBy(page, "#palette input");
+    const m = await painted(page, "#palette .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch");
+    await page.step("ring", () => whole("first color", m));
+  }, { query: "?part=palette&value=none" });
+
+  // Zoom control's typed field (system review 2026-12-22, A1): no key reached it.
+  const field = page => page.eval(() => document.activeElement?.matches(".area-zoom-control__field input") ?? false);
+  const text = page => page.eval(() => document.activeElement?.textContent?.trim() || document.activeElement?.value);
+  async function openZoom(page) { await focusBy(page, "#zoom"); await page.press("Enter"); await page.settle(); }
+  it("zoom: the menu opens on the current zoom, and Up past the first row, Down past the last and Home reach the typed field, with a ring", async page => {
+    await openZoom(page);
+    assert.equal(await text(page), "Zoom to 100%", "opens on the checked preset");
+    for (const [keys, back, row] of [[["ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"], "ArrowDown", "Zoom in"], [["End", "ArrowDown"], "ArrowUp", "Zoom to 200%"], [["Home"], "ArrowDown", "Zoom in"]]) {
+      await page.step(keys.join(" "), async () => {
+        for (const key of keys) { assert.equal(await field(page), false, `the field was reached before ${key}`); await page.press(key); }
+        assert.equal(await field(page), true, JSON.stringify(await page.active()));
+        const ring = await page.eval(() => { const cs = getComputedStyle(document.activeElement.closest(".area-input")); return cs.outlineStyle === "none" ? 0 : parseFloat(cs.outlineWidth); });
+        assert.ok(ring >= 1, "the field shows its ring");
+        await page.press(back);
+        assert.equal(await text(page), row, `${back} goes on to the rows`);
+      });
+    }
+  }, { query: "?part=zoom" });
+  it("zoom: typing a number from the rows writes it in the field; Enter applies it and returns focus to the button", async page => {
+    await openZoom(page);
+    await page.step("type 150", async () => { await page.type("150"); await page.frames(); assert.equal(await field(page), true); assert.equal(await text(page), "150"); });
+    await page.step("Enter", async () => {
+      await page.press("Enter"); await page.settle();
+      assert.equal(await page.eval(() => window.__zoom), 1.5);
+      assert.equal(await page.eval(() => document.activeElement?.id), "zoom");
+      assert.equal(await page.eval(() => document.querySelectorAll(":popover-open").length), 0);
+    });
+  }, { query: "?part=zoom" });
+  it("zoom: letters still find a row, and Escape in the field closes the menu", async page => {
+    await openZoom(page);
+    await page.press("Home"); await page.press("Escape"); await page.settle();
+    assert.equal(await page.eval(() => document.querySelectorAll(":popover-open").length), 0);
+    assert.equal(await page.eval(() => document.activeElement?.id), "zoom");
+    await page.press("Enter"); await page.settle(); await page.press("z");
+    assert.equal(await field(page), false);
+    assert.match(await text(page), /^Zoom/);
+  }, { query: "?part=zoom" });
+});

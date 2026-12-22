@@ -104,7 +104,7 @@
      the owner's iOS screenshot, the ring is 3.5 of a 35 cell (10%), about 2.5 outside and 1 inside; at Area's ~20 cells
      that is 2: 1 outside, 1 inside (was 3). */
   @media (hover: hover) {
-    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:hover:not(:has(input:checked, input:disabled)) > .area-color-swatch {
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:hover:not(:has(input:checked, input:disabled, input:focus-visible)) > .area-color-swatch {
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), inset 0 0 0 2px rgb(0 0 0 / 0.15); /* spec */
       transition-duration: var(--area-hover-in);
     }
@@ -117,6 +117,20 @@
     box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fff, inset 0 0 0 2px rgb(0 0 0 / 0.15); /* spec: iOS white, 10% of the cell */
     transition-duration: var(--area-hover-in);
   }
-  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) { outline-offset: calc(var(--area-focus-width) * -1); z-index: var(--_layer-focus); }
-
+  /* Focused (system review 2026-12-22, SW-01): a cell's ring, inside by its own width, drawn on the swatch as the hover
+     and chosen rings are; on the cell it sat under the swatch that fills it and never showed. The colour can be any, so
+     the ring stands off it by the focus gap with the surface between, as a ring on a solid fill does (docs/CONTRAST.md,
+     Focus). A chosen colour keeps its white line outside. */
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) { z-index: var(--_layer-focus); outline: none; }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch {
+    --_focus-ground: inset 0 0 0 calc(var(--area-focus-width) + var(--area-focus-gap)) var(--area-bg-surface);
+    outline: var(--area-focus-width) solid var(--area-focus-color);
+    outline-offset: calc(-1 * var(--area-focus-width));
+    box-shadow: var(--_focus-ground);
+    transition-duration: 0s;
+  }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):has(input:focus-visible) > .area-color-swatch { box-shadow: 0 0 0 1px #fff, var(--_focus-ground); /* spec: the chosen ring's outer line */ }
+  @media (forced-colors: active) {
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch { outline-color: Highlight; }
+  }
 }

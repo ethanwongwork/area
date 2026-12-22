@@ -66,7 +66,9 @@ area    button.area-button--ghost.--neutral.--sm.area-zoom-control: span.__value
 ## Behavior and accessibility
 
 The button is Menu's trigger (`aria-haspopup="menu"`, `aria-expanded`), named "Zoom 48%". The field keeps its own
-keys (typing, editing, Home, End); ArrowDown moves to the rows and Escape closes the menu. Rows follow Menu: an action or
+keys (typing, editing, Home, End); ArrowDown and ArrowUp move to the first and the last row and Escape closes the menu.
+The field is the arrow order's first stop: ArrowUp from the first row, ArrowDown from the last and Home reach it, and a
+digit typed on a row starts a zoom in it. The menu opens on the current zoom's row. Rows follow Menu: an action or
 a preset closes the menu and returns focus to the button; a view toggle (`checked`) stays open. The page binds the
 shortcuts; the menu shows them.
 
@@ -129,3 +131,8 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
 ## State paint (plan B7.1), 2026-11-14
 
 - Its open plate is Button's open rule, now for every popup kind; no change in look.
+
+## The field by keyboard, 2026-12-22 (system review, SF-03)
+
+- **What changed:** keys reach the typed zoom (above); before, only a pointer did. Where the menu opens is unchanged.
+- **Why:** A1 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite.
