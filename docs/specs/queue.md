@@ -32,7 +32,7 @@ order.
 | actions | Send now (ghost sm) and Remove (icon), over the row's end on hover or focus; always on a failed row (Retry in place of Send now) and on touch. The last one ends as far from the row's end as from its top, never under 4, and the buttons' corner is the row's less that same inset | Cursor hover actions; Codex Steer + Delete; Edit summary's row buttons |
 | paused | not a prop or state of Queue: the app passes `title` ("N queued, paused") after the person stops a run, until the next send (`apps/desktop/src/chat/chat.tsx`, `session.queuePaused`) | Codex "Queue paused because you interrupted" |
 
-- A sending row dims its text by `opacity-pending` (0.6), the role Message shares.
+- A sending row dims its text by `opacity-pending` (0.72), the role Message shares.
 
 ## Feedback log
 
@@ -153,3 +153,9 @@ summary's row buttons (the row's corner less their inset).
 ## System status step C, 2026-11-18 (shared sources)
 
 0.6 became the `opacity-pending` role. Nothing moved.
+
+## Sending words stay readable, 2026-12-22 (system review, SF-11)
+
+- `opacity-pending` is 0.72 (was 0.6): the words were 4.06:1 on white, 3.42:1 at worst across the page and Layers settings;
+  now 5.9:1 on white and never under 4.5:1. Still plainly lighter than a sent item. CD-11 in
+  `docs/research/system-review-2026-12-22`.

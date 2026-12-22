@@ -68,10 +68,10 @@
   .area-message__stack > .area-message--user:not(:last-child) > .area-message__bubble,
   .area-message__stack > .area-message--user:not(:last-child) > .area-message__stack > .area-message__bubble:last-child { border-end-end-radius: var(--_bubble-meet); }
 
-  /* The person's message on its way (Queue's paint for a sending row): after the long wait the bubble dims to Queue's
-     60% and "Sending…" shows; until then the line keeps its place, unseen (Spinner's delay). Not sent: Turn notice's
+  /* The person's message on its way (Queue's paint for a sending row): after the long wait the bubble dims as Queue's row
+     does and "Sending…" shows; until then the line keeps its place, unseen (Spinner's delay). Not sent: Turn notice's
      error line, the words in the default ink, the mark in the danger ink, Retry after them. */
-  .area-message--sending { --_sending-opacity: var(--area-opacity-pending); /* Queue's sending opacity (Codex opacity-60) */ }
+  .area-message--sending { --_sending-opacity: var(--area-opacity-pending); /* Queue's sending paint */ }
   .area-message--sending:not([data-waiting]) > :is(.area-message__bubble, .area-message__stack) { opacity: var(--_sending-opacity); }
   .area-message--sending[data-waiting] > .area-message__status { visibility: hidden; }
   .area-message__status {

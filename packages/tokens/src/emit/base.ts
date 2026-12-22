@@ -23,6 +23,9 @@ import { brandDefaultCss } from "../semantic/brand.ts";
 import { DATA_STATUS } from "../color/series.ts";
 import { LABEL_MARK_TONES, TONE_FAMILY, hueRoleCss, markRung } from "../semantic/hues.ts";
 
+/** The words of an item still on its way (docs/THEMING.md, "System tokens outside the axes"). */
+export const OPACITY_PENDING = "0.72";
+
 /** 4px base with 2px, 6px and 10px half-steps for tight control interiors. */
 export const SPACE_RAMP = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96] as const;
 
@@ -107,7 +110,9 @@ export function baseTokens(): Record<string, string> {
   out[`${PREFIX}opacity-disabled`] = "0.5";
   // The one pending dimming (system status 2026-11-18, step C4): an item that is on its way and not yet there, a message
   // or a queued prompt being sent, dims its words to 0.6 (Codex's opacity-60). It was 0.6 written in Message and Queue.
-  out[`${PREFIX}opacity-pending`] = "0.6";
+  // The least that keeps a dimmed line of text at 4.5:1 on every ground, neutral and Layers setting, on the row's own
+  // hover plate too (system review CD-11, 2026-12-22; sweeps/colour.test.ts). It was 0.6, 4.06:1 on white in light.
+  out[`${PREFIX}opacity-pending`] = OPACITY_PENDING;
 
   // The scale an overlay enters from and leaves to (docs/MOTION.md, "Overlays"; owner 2026-11-07, system gaps C7): Dialog,
   // Command palette, Popover, Menu, Select's list, Tooltip and Hover card. Was 0.97 written in each (Radix Themes 0.97;

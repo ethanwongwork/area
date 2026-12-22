@@ -419,7 +419,7 @@ own step.
   `cursor: progress`) and ignores clicks. A loading Composer keeps its field editable and
   turns send into Stop.
 - **Pending is not disabled either** (system status 2026-11-18, step C4). An item still on its way (a Message being
-  sent, a queued prompt sending) dims its words by `opacity-pending` (0.6); its actions and its status stay at full
+  sent, a queued prompt sending) dims its words by `opacity-pending` (0.72, the least that keeps them at 4.5:1); its actions and its status stay at full
   opacity. A partial opacity is always a role (`opacity-disabled`, `opacity-pending`), a fade's own 0 and 1, or a
   keyframe's step; a different meaning keeps its own measured value with its reason on the line (Property list's dragged
   row, 0.4, the place a row leaves while it moves; Indicator's pulse ring, from 0.6 in its keyframes).

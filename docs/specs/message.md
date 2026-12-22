@@ -64,7 +64,7 @@ actions     six 32 × 32 buttons, radius 8, no gap, icons 20 (16 for regenerate 
 | status line | 4 under the bubble (the person's actions' gap), a control-sm row (24) so it is one height with or without Retry, at the column's end | Message's own user gap | — |
 | stack | 2 apart; where two of the person's bubbles meet, their end corners (top-end of the lower, bottom-end of the upper) are a quarter of the bubble's corner: 4 at 16, 3 at compact 12; a bubble with a status line under it keeps them | gap: the reference's `--cds-message-bubble-stack-gap: 2px`; the meeting corner is set per look there with no default (chat-apps.md), so Area derives it from its own corner and the Radius setting | the person's bubbles line up on the column's end, so only the end corners meet |
 
-- Sending dims the bubble by `opacity-pending` (0.6), the role Queue shares. The status line's icon gap is `gap-md` (6, Compact 4, Comfortable 8 at type 13).
+- Sending dims the bubble by `opacity-pending` (0.72), the role Queue shares. The status line's icon gap is `gap-md` (6, Compact 4, Comfortable 8 at type 13).
 
 ## Visual pass
 
@@ -193,3 +193,9 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ## System status step C, 2026-11-18 (shared sources)
 
 0.6 became the `opacity-pending` role; the status gap took `gap-md` (off the density waiting list). Nothing moved at the defaults.
+
+## Sending words stay readable, 2026-12-22 (system review, SF-11)
+
+- `opacity-pending` is 0.72 (was 0.6): the words were 4.06:1 on white, 3.42:1 at worst across the page and Layers settings;
+  now 5.9:1 on white and never under 4.5:1. Still plainly lighter than a sent item. CD-11 in
+  `docs/research/system-review-2026-12-22`.

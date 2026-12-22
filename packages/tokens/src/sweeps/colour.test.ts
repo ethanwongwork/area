@@ -7,6 +7,9 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import { ASSERTIONS } from "../contrast/assertions.ts";
+import { alphaOver } from "../color/layer-checks.ts";
+import { wcagContrastHex } from "../color/contrast.ts";
+import { OPACITY_PENDING } from "../emit/base.ts";
 import { resolveTheme } from "../semantic/resolve.ts";
 import { DEFAULT_LAYER_SELECTION } from "../color/layers.ts";
 import { GROUND_PAIRS, LAYERS, STATE_STEP, colourCombos, lightDarkens, paintedTokens, runColourSweep } from "./colour-sweep.ts";
@@ -76,6 +79,21 @@ describe("colour sweep: nothing fails but what known-failures.ts lists", () => {
 
   it("finds no malformed or missing colour anywhere", () => {
     expect(sweep.colour.filter(f => /well-formed|missing|translucent/.test(f.rule)).slice(0, 10)).toEqual([]);
+  });
+});
+
+describe("a pending item's words stay readable (opacity-pending, system review CD-11)", () => {
+  it("clears 4.5:1 on every ground, neutral and Layers setting: a Queue row, its hover plate, a dimmed Message bubble", () => {
+    const a = Number(OPACITY_PENDING);
+    let worst = Infinity;
+    for (const c of colourCombos()) {
+      if (c.accent !== "blue" || c.strength !== 100 || c.status !== "fixed" || c.floor !== 4.5 || c.tint !== 100) continue;
+      const t = paintedTokens(c), fg = t["fg-default"]!;
+      // [the dimmed box's own fill, what is under it]: a Queue row dims its words alone, a Message its whole bubble.
+      for (const [plate, host] of [["bg-surface", "bg-surface"], ["bg-component-hover", "bg-component-hover"], ["bg-component", "bg-page"], ["bg-component", "bg-surface"]] as const)
+        worst = Math.min(worst, wcagContrastHex(alphaOver(fg, a, t[host]!), alphaOver(t[plate]!, a, t[host]!)));
+    }
+    expect(worst).toBeGreaterThanOrEqual(4.5);
   });
 });
 
