@@ -563,6 +563,9 @@ def coincident(L, P, tol=1.0, least=2.0):
     return found
 
 
+END_IN = 4      # 0.94 (F4): a drawn-back stroke's cut this far inside the letter's ink from the edge it lay on
+
+
 def inset_ends(L, S):
     """A stroke whose straight side lies on one of its letter's edges (two edges on one line: renderers anti-alias
     each, so the seam shows; in the Light, Ɍ's stroke runs on along R's bowl bar, its top on the counter's floor for
@@ -592,7 +595,11 @@ def inset_ends(L, S):
         # where the letter's edge it lies along begins, seen from the stroke's outer end
         ends_ = [(e_[0] - cx) * u[0] + (e_[1] - cy) * u[1] for _, edge, _ in coincident(L, P) for e_ in edge]
         end_s = min(ends_) if outer == 0 else max(ends_)
-        R_ = 7                                                 # the stroke ends' soft corner (charset.soft_ends)
+        # 0.94 (F4): the stroke's end is squared last (square.py), so its straight side ran 7 units along the edge it
+        # was drawn back from (the rounded cap's radius, R_ 7: Rstroke's top on R's counter floor, 1 apart once
+        # squared, audit_axis seam); drawn back to the edge's near end itself, its square cut lay on the letter's
+        # upright edge there. It stops END_IN units short of the edge, inside the letter's ink
+        R_ = -END_IN
         shift = (s1 - (end_s + R_)) if outer == 0 else ((end_s - R_) - s0)
         if shift <= 0:
             out.append(P)

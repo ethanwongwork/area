@@ -1137,6 +1137,14 @@ def tarrow(p, s=1.0, white=None, sh=1.0):
     the hairline's law sh and the plain stroke's s), flat (a share of w0), kind ("one", "both", "bar", "ret"), rise
     (ret: the riser's top over the axis), rot (degrees), at (where the arrow's middle goes). One contour."""
     w0, w1 = p["w0"] * sh, p["w1"] * s
+    # 0.94 (arrows, the owner's "0.83 taper"): law "arrow": the whole arrow (join, free ends, a shaft between two
+    # heads) scales by one factor, so thin:thick stays the Regular's (charset.ARROW_JOIN over ARROW_END: 0.707, 0.83's 0.717) at every weight: the sign
+    # stroke's law s, or the hairline's sh where that is heavier (the Light), so the join never falls under the
+    # master's hairline. Without it the join took sh and the ends s (0.83 to 0.93: the contrast grew to the Bold and
+    # turned over at the Light)
+    k_ = max(s, sh) if p.get("law") == "arrow" else None
+    if k_ is not None:
+        w0, w1 = p["w0"] * k_, p["w1"] * k_
     L, kind = p["L"], p.get("kind", "one")
     flat = p.get("flat", 0.5) * w0
     H = _head(L, p["arm"], p["half"], w0, w1, flat)
@@ -1150,7 +1158,7 @@ def tarrow(p, s=1.0, white=None, sh=1.0):
         mir = lambda q: (2 * mx - q[0], q[1])
         # 0.83 (Regular pass, consistency 0a): a shaft with no free end is straight, one width from crotch to crotch
         # (`shaft`, of the hairline's law: it was w0 at the heads swelling to w1 at the middle, a lens)
-        ws = p["shaft"] * sh if p.get("shaft") else None
+        ws = p["shaft"] * (sh if k_ is None else k_) if p.get("shaft") else None
         S1 = meet(((Qx, (ws or w0) / 2), (-1, 0)), H["in1"])         # the shaft's top meets arm 1's inside
         S2 = (S1[0], -S1[1])
 

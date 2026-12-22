@@ -30,8 +30,24 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     ufo = derive.derive()
     normalize.normalize(ufo)                 # one value per shared part (flags, feet, stems, u's arch)
-    ufo.save(derive.OUT, overwrite=True)
-    ttf = compileTTF(ufo, removeOverlaps=True, flattenComponents=True)   # no nested components
+    # 0.94 (Q1, owner 2026-12-17): every flat cut's corners square (square.py), the last outline step. The static
+    # Regular is squared here; the masters' engine reads the Regular as normalize left it (its rules pair points by
+    # number) and every master is squared on the Regular's plan in variable()
+    import copy
+    import square as SQUARE
+    static = copy.deepcopy(ufo)
+    sq = SQUARE.square_font(static)
+    print("square: static Regular, corners made square per layer", sq)
+    # a square corner reaches up to 5 units past its rounded one: the collision pass (spacing.open_all, the one
+    # normalize ran last) once more on the square outlines; the pairs it opens are the Regular's kerning everywhere
+    import charset as CHARSET
+    import spacing as SPACING
+    reopened = SPACING.open_all(static, CHARSET.COVERAGE)
+    print(f"square: {len(reopened)} pairs opened to {SPACING.MIN_GAP} on the square corners", reopened[:40])
+    ufo.kerning.clear()
+    ufo.kerning.update(static.kerning)
+    static.save(derive.OUT, overwrite=True)
+    ttf = compileTTF(static, removeOverlaps=True, flattenComponents=True)   # no nested components
     unhinted(ttf)
     head = ttf["head"]                       # Windows clips outside these: cover every glyph
     ttf["OS/2"].usWinAscent = max(head.yMax, ttf["hhea"].ascent)
@@ -46,10 +62,10 @@ def main():
     ttf.save(os.path.join(OUT, "AreaSerif-Regular.woff2"))
     print("built", path)
     if os.environ.get("AREA_BOLD", "1") != "0":
-        variable(ufo)
+        variable(ufo, static)
 
 
-def variable(ufo):
+def variable(ufo, static=None):
     """0.76: the Bold master (bold.py: the Regular's own points, moved by rule) and the two as one variable font,
     weight 400 to 700. The Regular's files above are untouched. Overlaps stay in (both masters must keep one
     structure); the glyphs that have them are flagged for the rasteriser."""
@@ -70,12 +86,24 @@ def variable(ufo):
         del thin_ufo.layers["mid"]
     import overlap as OVERLAP
     reg_vf = OVERLAP.vf_source(ufo)             # 0.81: struck glyphs as letter and strokes, overlapping
+    # 0.94 (Q1): every master's cut corners square, on the plan read on the Regular (square.py), before the masters'
+    # kerning (its collision passes read the square outlines: a square corner reaches up to 8 units past a Bold
+    # rounded one), the masters' engine having run on the Regular as normalize left it
+    import square as SQUARE
+    n_sq, sq_bad = SQUARE.square_masters(reg_vf, [("Bold", bold_ufo), ("Light", light_ufo)]
+                                         + ([(WAX.LOW_NAME, thin_ufo)] if thin_ufo is not None else []))
+    print(f"square: {n_sq} corners made square in the variable font's Regular, carried to every master; "
+          f"{len(sq_bad)} glyphs not carried: {'; '.join(sq_bad)}")
+    # 0.94 (F4): the separate inks squaring brought together moved apart again (square.keep_apart), and the Light's
+    # named sides set again on the square outlines (square.light_sides)
+    print(f"square: parts kept apart {[(m, [k[:1] + k[3:] for k in kept]) for m, _l, kept in SQUARE.APART_LOG]}")
+    print(f"square: Light sides set again on the square outlines {SQUARE.light_sides(static if static is not None else reg_vf, light_ufo, BOLD.LIGHT_STEM)}")
     # the weight beside each master is the references' weight its same-weight fit is measured against (Georgia Pro
     # Light / Bold, Serrif 300 / 700), not an Area axis value: the Bold master is 800 on the 0.82 axis (weightaxis.py)
     km = {"Light": (light_ufo, 300), "Bold": (bold_ufo, 700)}
     if thin_ufo is not None:                    # its same-weight fit: none stored (Georgia Pro has nothing under 300)
         km[WAX.LOW_NAME] = (thin_ufo, WAX.THIN_WEIGHT)
-    kern = kern_masters(ufo, km, reg_vf)
+    kern = kern_masters(static if static is not None else ufo, km, reg_vf)   # 0.94: the square Regular
     notes.append(kern["Bold"])
     lnotes.append(kern["Light"])
     if thin_ufo is not None:

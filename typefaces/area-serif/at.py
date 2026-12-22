@@ -400,6 +400,12 @@ RING_C = {55.0: 1.35, 78.0: 1.5, 140.0: 1.5}    # the Light's 1.35: its letters'
 RIGHT_LEFT = LD.CAP_HAIR / LD.SMALL_STEM        # 58 / 66, 0.91's right over left
 FOOT_RIGHT = LD.SIGN / LD.CAP_HAIR              # 64 / 58, 0.91's foot over the right side
 CUT_TOP = LD.THIN_DIAG / LD.HAIR                # 48 / 53, 0.91's cut over the top
+# 0.94 (F3; A2's audit, build/r094/A2/audit.md item 1: "the ring's right side into the a never thins", 0.80 to 0.88 of
+# the stem round the foot and 1.20 where it meets the a's stem; the reference thins to 0.37 at the bottom of the turn):
+# the foot's stroke at its lowest point is FOOT_THIN of the master's a stem (was FOOT_RIGHT of the right side, 1.10),
+# so the ring falls from its right side to one thin place where it turns into the a and the stem meets it at its own
+# width. None: 0.93's foot
+FOOT_THIN = 0.42
 
 
 def ring_c(stem):
@@ -567,6 +573,177 @@ def fair_join(seg, kE):
     return best[1]
 
 
+# 0.94 (A3; the owner: "thick-to-thin transitions subtle, smooth round arcs, the join thin where strokes meet"). After
+# F3's foot the widest ink at the junction (the a's stem, its bowl's bottom and the ring's foot) still stood 1.27 / 1.17 /
+# 1.07 / 1.02 of the stem at 300 / 400 / 600 / 800 (build/r094/A3/before-after.md): a.ss03's counter turned into the stem
+# tangent over 161 units, so the white beside the stem's foot opened far above the crotch and the largest circle there
+# reached left of the stem's edge, and the foot's inner turn (a.ss03's 93 units up) opened the right side at the same
+# height. At a join of a stem (width w) and a stroke with a neck n, sharp corners leave w + n^2 / 4w: the junction keeps
+# its stem's width only where both sides of the stem stay straight to the neck. So, each a share of this master's a
+# stem, the same at every master:
+#   - CORNER_UP, CORNER_MEET: the counter's lower right turns into the stem as one round quarter that meets the stem's
+#     edge at a corner (the inner crotch), CORNER_UP of the a stem over the counter's bottom; its two tangents meet
+#     CORNER_MEET of the way in from the bottom extreme, its handles at the inside tension IN_T. Solved (dev trials,
+#     A3/tools/jx.py, with the two below): the roundest turn whose junction stays within the stem at 300 with a margin
+#     (0.9 / 0.7 left the Bold's turn a straight diagonal; 0.9 / 0.85 rounds it but leaves 0.991 at 300; 0.75, or a
+#     run on the counter's level run or on the bowl's thin, left the Bold's turn a flat place and cramped its foot's
+#     inner turn).
+#   - CROTCH_NECK: the crotch under it solved for the ladder's branch neck (NECK_BOT, parts.NECK_BRANCH 39 / 78), the
+#     nearest distance from the crotch to the counter, as every branch (0.93: a.ss03's height, its neck 0.58 / 0.47 /
+#     0.38 / 0.32 of the master's stem from 300 to 800, now 0.50 of the a stem at each).
+#   - CROTCH_IN: the crotch, where the bowl's outer edge meets the foot's, stands CROTCH_IN of the a stem in from the
+#     stem's left edge: below the bowl the stem is already the foot, thinning as it turns into the ring (the stem's
+#     left edge does not run on below the crotch as d's does). Solved with the two above: 0.2 left 0.995 of the stem at
+#     300; 0.25 leaves 0.987 / 0.936 / 0.885 / 0.861 / 0.845 at 300 / 400 / 600 / 700 / 800 (A3/before-after.md).
+#   - FOOT_UP: the foot's inner turn's upright run FOOT_UP of the crotch's height over the foot's inside, so the stem's
+#     right edge stays straight past the neck: 1.3, the least that lets the turn leave the straight gently (curvecheck's
+#     ease: at 1.0, level with the crotch, the Regular's left at 0.56 of its tightest against 0.45; 1.6 reaches the
+#     junction's circle).
+# None / 0: 0.93's a (a.ss03's counter, crotch and foot turn)
+CORNER_UP = 0.9
+CORNER_MEET = 0.8
+CROTCH_NECK = NECK_BOT
+NECK_HAIR = LD.NECK / LD.HAIR       # and never over the ladder's neck over its hairline (39 / 53) of the a's bowl's bottom,
+                                    # so the bowl thins into the join at every weight (the Bold's bowl bottom is 54, 0.46 of
+                                    # its a stem: 0.50 put its neck at 59, a swell into the crotch; at the Regular both give 37)
+CROTCH_IN = 0.25                    # A3's; A4 (ROUND_JOIN) uses ROUND_CROTCH_IN
+FOOT_UP = 1.3
+# 0.94 (A4; the owner: "keep refining and smoothening out the curves"; A3's join ended in a sharp corner, the counter's
+# 28 / 20 / 12 degree corner on the stem at 300 / 400 / 800 with a radius of 11 to 36 beside it, and at 700 to 800 the
+# bowl rose as a diagonal into a crotch 22 to 27 degrees wide). The letter a's own join, measured on B6 (A4/before-after.md):
+# its counter runs into the stem tangent, one round turn (rise 1.0 to 3.2 of the stem, its tightest radius 84 to 101);
+# its crotch a corner on the stem's edge, the bowl's outer edge arriving 50 degrees over level (opening 39 to 42 degrees
+# against the stem's edge at every weight). The @'s a does the same, each a share of this master's a stem or an angle,
+# the same at every master:
+#   - ROUND_JOIN: the counter's turn into the stem is smooth (round_turn), not A3's corner (`corner`, CORNER_UP).
+#   - CROTCH_ANGLE: the bowl's outer edge arrives at the crotch 50 degrees over level (the letter a's), and the bowl's
+#     lower right is one round arc from its bottom extreme: the crotch stands where that arc's two tangents are equally
+#     long (a circle's), tan(25) of its run over the bottom; its handle at the crotch a circle's share (0.634) of its
+#     tangent, the bottom's at the bowl's own curvature (`extreme_handle`), then `fair_join`. (A3's crotch was solved for
+#     the neck: at the Bold it stood 0.86 of the stem over the bottom, reached by a diagonal.)
+#   - ROUND_CROTCH_IN: the crotch 0.35 of the a stem in from the stem's left edge (0.25 left the Light's junction at
+#     1.018 of the stem; 0.4 to 0.6 squeezed the foot's stroke between the crotch and the foot's inner turn into a second
+#     thin place at 600 to 800, A2's profile: 3 maxima).
+#   - TURN_MIN: the counter's turn rises 1.1 of the a stem over the counter's bottom, more where the branch neck
+#     (CROTCH_NECK, NECK_HAIR) asks (the Light: 1.17): the roundest turn whose junction stays inside the stem at 300
+#     (1.3 left the Light at 1.002).
+#   - TURN_B, TURN_AT: the turn is two curves (round_turn): the counter's bottom extreme moves TURN_B of the turn's run
+#     towards the stem (the turn's box 1.9 wide over high at the Light, too flat for one curve to leave the bottom at the
+#     bottom's own curvature and still ease off the straight), the bowl's lower left quarter solved again to it, and a
+#     node where the turn is TURN_AT of the way round the ellipse that fills its box.
+#   - FOOT_ROUND: the foot's inner turn rises at least 1.3 of its own run (with the crotch lower, FOOT_UP alone left the
+#     Bold's inner turn a box: 26 up against 46 across).
+ROUND_JOIN = True
+CROTCH_ANGLE = 50.0
+ROUND_CROTCH_IN = 0.35
+TURN_MIN = 1.1
+TURN_B = 0.2
+TURN_AT = 0.65
+FOOT_ROUND = 1.3
+
+def neck_height(c1, x, y_lo, want):
+    """0.94 (A3): the crotch's height at x whose nearest distance to the counter is `want` (its neck), between the
+    bowl's bottom and where the counter meets the stem's edge."""
+    pts = []
+    n = len(c1)
+    on = [i for i, q in enumerate(c1) if q[2]]
+    for j, i in enumerate(on):
+        e = on[(j + 1) % len(on)]
+        sg = [c1[(i + t) % n][:2] for t in range(((e - i) % n) + 1)]
+        if len(sg) == 4:
+            pts += [A.bez(sg, t / 60) for t in range(61)]
+        else:
+            pts += [sg[0], sg[-1]]
+    d = lambda y: min(math.dist((x, y), q) for q in pts)     # noqa: E731
+    a, b = y_lo, c1[10][1]                       # from the bowl's bottom to where the counter leaves the stem's edge
+    for _ in range(40):
+        m = (a + b) / 2
+        if d(m) > want:
+            a = m
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def round_turn(c1, up):
+    """0.94 (A4): the counter's turn from its bottom into the stem's edge, `up` over the bottom, smooth on the stem's
+    straight (node 10 smooth, as the letter a's counter meets its stem). The bottom extreme moves TURN_B of the turn's
+    run towards the stem; the turn is two curves through a node TURN_AT of the way round the ellipse that fills the
+    turn's box; the bowl's lower left quarter is solved again to the moved extreme. Handles by the ring's solver (Ring,
+    the inside tension IN_T): one curvature across the new node, the bottom extreme and the left extreme (the upper left
+    quarter kept), the turn easing off the straight, no flat place, no inflection. Returns the counter's 16 points."""
+    c1 = [list(q) for q in c1]
+    b0, e = c1[0], c1[10]
+    b = (b0[0] + TURN_B * (e[0] - b0[0]), b0[1])
+    T = (e[0], b[1] + up)
+    W, H = T[0] - b[0], T[1] - b[1]
+    ph = math.radians(TURN_AT * 90)
+    M = (b[0] + W * math.cos(ph), T[1] - H * math.sin(ph))
+    dM = A.unit((-W * math.sin(ph), -H * math.cos(ph)))
+    q3, q4, q5, q6 = c1[3], c1[4], c1[5], c1[6]
+    top = (c1[9][0], c1[9][1])
+    ch = Ring([(top, (0.0, -1.0)), (T, (0.0, -1.0)), (M, dM), (b, (-1.0, 0.0)), ((q3[0], q3[1]), (0.0, 1.0)),
+               ((q6[0], q6[1]), (1.0, 0.0))],
+              ["L", "C", "C", "C", "F"], [False, True, True, True, True, False], IN_T)
+    ch.lens[4] = [math.dist(q3[:2], q4[:2]), math.dist(q6[:2], q5[:2])]
+    ch.tight = {2: 1.1, 3: 1.1, 4: 1.15}
+    ch.solve()
+    S = ch.segs()
+    s1, s2, s3 = S[1], S[2], S[3]
+    out = [[b[0], b[1], "curve", True], list(s3[1]) + [None, False], list(s3[2]) + [None, False]] + c1[3:10] + \
+          [[T[0], T[1], "line", True], list(s1[1]) + [None, False], list(s1[2]) + [None, False],
+           [M[0], M[1], "curve", True], list(s2[1]) + [None, False], list(s2[2]) + [None, False]]
+    return [tuple(q) for q in out]
+
+
+def counter_dist(c1, K):
+    """0.94 (A4): the nearest distance from K to the counter (points as construct's c1)."""
+    pts = []
+    n = len(c1)
+    on = [i for i, q in enumerate(c1) if q[2]]
+    for j, i in enumerate(on):
+        e = on[(j + 1) % len(on)]
+        sg = [c1[(i + t) % n][:2] for t in range(((e - i) % n) + 1)]
+        if len(sg) == 4:
+            pts += [A.bez(sg, t / 80) for t in range(81)]
+        else:
+            pts += [(sg[0][0] + (sg[-1][0] - sg[0][0]) * t / 20, sg[0][1] + (sg[-1][1] - sg[0][1]) * t / 20) for t in range(21)]
+    return min(math.dist(K, q) for q in pts)
+
+
+def corner(c1, up):
+    """0.94 (A3): the counter's turn from its bottom extreme (node 0) into the stem's edge (node 10), `up` over the
+    bottom, one quarter whose tangents meet CORNER_MEET of its level run in from the extreme; node 10 a corner (the
+    inner crotch); the straight from the counter's right extreme (node 9) down to it grows by what the turn gives up."""
+    c1 = [list(q) for q in c1]
+    b, e, h1, h2 = c1[0], c1[10], c1[11], c1[12]
+    e[1] = b[1] + up
+    M = (b[0] + CORNER_MEET * (e[0] - b[0]), b[1])
+    # the handle at the bottom extreme solved for the counter's own curvature there (the quarter before it), as
+    # parts.bowl's BOWL_EXTREME_ONE, never past the tangents' meeting point; the corner's handle the share of its reach
+    # nearest the inside tension IN_T that leaves no flat place inside the turn (its curvature only falling from the
+    # corner to the extreme: at IN_T the Light's fell to a radius of 272 and rose to 146 again)
+    p1, p2 = c1[1], c1[2]
+    kb = (2 / 3) * abs(p2[1] - b[1]) / max(abs(p1[0] - b[0]), 1e-6) ** 2
+    best = None
+    for j in range(0, 66):
+        s_ = 0.30 + 0.01 * j
+        q1 = (e[0] + s_ * (M[0] - e[0]), e[1] + s_ * (M[1] - e[1]))
+        for f_ in (1.0, 0.97, 1.03, 0.94, 1.06, 0.91, 1.09):    # the extreme's curvature within 1.2x of the counter's
+            L_ = min(f_ * math.sqrt((2 / 3) * abs(q1[1] - b[1]) / kb), M[0] - b[0])
+            sg = ((e[0], e[1]), q1, (b[0] + L_, b[1]), (b[0], b[1]))
+            ks = [abs(A.curvature(sg, t / 40)) for t in range(41)]
+            rise = max(max(0.0, ks[i + 1] - ks[i]) for i in range(40)) / (max(ks) or 1e-9)
+            key = (round(rise, 3), abs(f_ - 1), abs(s_ - IN_T))
+            if best is None or key < best[0]:
+                best = (key, q1, L_)
+    _, q1, L_ = best
+    h1[0], h1[1] = q1
+    h2[0], h2[1] = b[0] + L_, b[1]
+    e[3] = False
+    return [tuple(q) for q in c1]
+
+
 # ------------------------------------------------------------------ the construction
 def construct(R, nudge=0.0):
     """R: readings (this master's, or mixed). Returns ([outer segments, counter points], info).
@@ -606,6 +783,29 @@ def construct(R, nudge=0.0):
     oy = cy + LIFT * H - (c0[5][1] + c0[11][1]) / 2
     a = [[(q[0] + ox, q[1] + oy) + tuple(q[2:]) for q in P] for P in a]
     c0, c1 = a
+    y_kj = None
+    crotch_in = ROUND_CROTCH_IN if ROUND_JOIN else CROTCH_IN
+    if ROUND_JOIN:
+        # 0.94 (A4): the crotch where the bowl's lower right, one round arc arriving CROTCH_ANGLE over level, meets
+        # the stem; the counter's turn TURN_MIN of the a stem up, higher where the branch neck asks
+        xk_ = c1[10][0] + crotch_in * astem
+        Eb_ = (c0[11][0], c0[11][1])
+        y_kj = Eb_[1] + (xk_ - Eb_[0]) * math.tan(math.radians(CROTCH_ANGLE) / 2)
+        want = min(CROTCH_NECK * astem, NECK_HAIR * athin)
+        lo, hi = TURN_MIN * astem, (c1[9][1] - c1[0][1]) * 0.9
+        if counter_dist(round_turn(c1, lo), (xk_, y_kj)) < want:
+            for _ in range(16):
+                m_ = (lo + hi) / 2
+                if counter_dist(round_turn(c1, m_), (xk_, y_kj)) < want:
+                    lo = m_
+                else:
+                    hi = m_
+            lo = hi
+        c1 = round_turn(c1, lo)
+        a = [c0, c1]
+    elif CORNER_UP is not None:
+        c1 = corner(c1, CORNER_UP * astem)
+        a = [c0, c1]
     ym = (c0[5][1] + c0[11][1]) / 2               # the slant turns about the a's middle height
     S = lambda p: (p[0] + (p[1] - ym) * kx, p[1])                          # noqa: E731
     Sd = lambda d: A.unit((d[0] + d[1] * kx, d[1]))                        # noqa: E731
@@ -641,22 +841,41 @@ def construct(R, nudge=0.0):
         K = (xl, y)
         h2 = (xl - lv[0], y - lv[1])
         return [K, h2, extreme_handle(Eb, h2, k_bot, K), Eb]
+    xk = xl + crotch_in * astem
     if BRANCH_OWN:
         # 0.93 (S1, G7): the bottom crotch a.ss03's own: its height over the bowl's outer bottom, its handle and the
         # bottom's handle, scaled with the a (the solved branch put the Bold's handle 16 under the bowl: an inflection)
         a0_ = R["a"][0]
         y_kb = Eb[1] + k * (a0_[14][1] - a0_[11][1])
-        h2_ = (xl + k * (a0_[13][0] - a0_[14][0]), y_kb + k * (a0_[13][1] - a0_[14][1]))
-        sb_ = [(xl, y_kb), h2_, extreme_handle(Eb, h2_, k_bot, (xl, y_kb)), Eb]   # the extreme's handle at the bowl's
+        Kb0 = (xl, y_kb)
+        if y_kj is not None:
+            y_kb = y_kj
+        elif CROTCH_NECK is not None:
+            y_kb = neck_height(c1, xk, Eb[1], min(CROTCH_NECK * astem, NECK_HAIR * athin))
+        # 0.94 (A3): a.ss03's crotch handle stretched with the branch's run, level and upright apart (a part made
+        # longer keeps its pieces): moved to the new crotch unstretched, its line met the bottom's level 70 units short
+        # and pinched the Bold's bottom extreme (curvature 1.71x across it)
+        sx_, sy_ = (xk - Eb[0]) / (xl - Eb[0]), (y_kb - Eb[1]) / (Kb0[1] - Eb[1])
+        h2_ = (xk + k * (a0_[13][0] - a0_[14][0]) * sx_, y_kb + k * (a0_[13][1] - a0_[14][1]) * sy_)
+        sb_ = [(xk, y_kb), h2_, extreme_handle(Eb, h2_, k_bot, (xk, y_kb)), Eb]   # the extreme's handle at the bowl's
                                                                                     # curvature (parts.bowl)
+        if y_kj is not None:                     # 0.94 (A4): the bowl's lower right one round arc into the crotch
+            th_k = math.radians(CROTCH_ANGLE)
+            K_ = (xk, y_kb)
+            mk = (y_kb - Eb[1]) / math.sin(th_k)                       # the crotch to the tangents' meeting point
+            h2_ = (xk - math.cos(th_k) * 0.634 * mk, y_kb - math.sin(th_k) * 0.634 * mk)
+            sb_ = list(fair_join((K_, h2_, extreme_handle(Eb, h2_, k_bot, K_), Eb), k_bot))
     else:
         y_kb = PARTS.solve_true(branch, near_bot, NECK_BOT * (astem * math.cos(math.radians(SLANT))), Eb[1] + 20, qt(10)[1] - 20)
         sb_ = branch(y_kb)
-    Kb = (xl, y_kb)
+        Kb0 = (xl, y_kb)
+    Kb = (xk, y_kb)
     seg_bot = (sb_[3], sb_[2], sb_[1], sb_[0])
     # ---- the foot (C4): two quarters on one centre, from the stem to the foot's lowest point level with the bowl's
     wf_ = FOOT_RIGHT * tr                          # bottom; built upright, slanted with the a (0.93: 0.91's share of the
                                                    # right side, FOOT * h before)
+    if FOOT_THIN:                                  # 0.94 (F3): the ring's one thin place at the turn into the a
+        wf_ = FOOT_THIN * R["stem"]
     r_in = min(max((y_kb - Eb[1]) - wf_, A.SOFT), FOOT_IN)
     r_up = r_in
     if FOOT_OWN:
@@ -665,6 +884,11 @@ def construct(R, nudge=0.0):
         # the white between the stem and the ring pinched to a point at its bottom)
         a0_ = R["a"][0]
         r_in, r_up = k * (a0_[24][0] - a0_[27][0]), k * (a0_[27][1] - a0_[24][1])
+    ys0 = Eb[1] + wf_ + r_up                        # 0.93's foot turn
+    if FOOT_UP is not None:                       # 0.94 (A3): the inner turn starts FOOT_UP of the way from the
+        r_up = max(FOOT_UP * (y_kb - (Eb[1] + wf_)), A.SOFT)     # foot's inside up to the crotch
+        if FOOT_ROUND and ROUND_JOIN:
+            r_up = max(r_up, FOOT_ROUND * r_in)
     foot = (xr + r_in, Eb[1])
     fi = (foot[0], foot[1] + wf_)
     ys = fi[1] + r_up
@@ -674,6 +898,7 @@ def construct(R, nudge=0.0):
     b0, b1 = slide(shs(bowl_l[0]), shs(bowl_l[1])) if not upright else bowl_l
     Kb_, foot_, fi_, Sb_, Tl_ = S(Kb), S(foot), S(fi), S(Sb), S(Tl)
     top_r, ys_ = S((xr, yt)), S((xr, ys))
+    Kb0_, ys0_ = S(Kb0), S((xr, ys0))
     sD = Sd(D)
     # the counter: its point list as segments, slanted, its left extreme slid, the curve into the stem cut upright
     import symbols as _SY
@@ -733,21 +958,35 @@ def construct(R, nudge=0.0):
     td = (tg[0] * math.cos(tt_) - tg[1] * math.sin(tt_), tg[0] * math.sin(tt_) + tg[1] * math.cos(tt_))
     nt = (-td[1], td[0])
     T2 = (T1[0] + nt[0] * CUT_TOP * tt, T1[1] + nt[1] * CUT_TOP * tt)     # 0.93 (S1): on the ring's top (CUT * h)
-    P = Ring([(Kb_, sD), (foot_, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
-             ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
-    P.tight = {2: 1.05}
-    Q = Ring([(top_r, sD), (ys_, sD), (fi_, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
-             ["L"] + ["C"] * 6, [False, True, True, True, True, True, True, False], IN_T)
-    Q.tight = {3: 1.1, 6: 1.05}
-    if upright:
-        Q.mono = {6: 1}                           # 0.93 (S1): the inner edge into the tail only tightens (no flat between the masters)
-    P.solve()
-    for qi, pi in ((3, 2), (4, 3), (5, 4)):
-        ra, rb = P._reach(pi)
-        qa, qb = Q._reach(qi)
-        Q.kinds[qi] = "F"
-        Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
-    Q.solve()
+    def rings(kb, y_s, fixed=None):
+        P = Ring([(kb, sD), (foot_, Rt), (Po["r"], U), (Po["t"], L), (Po["l"], D), (Po["b"], Rt), (T1, td)],
+                 ["C"] * 6, [False, True, True, True, True, True, False], OUT_T)
+        P.tight = {2: 1.05}
+        Q = Ring([(top_r, sD), (y_s, sD), (fi_, Rt), (Pi["r"], U), (Pi["t"], L), (Pi["l"], D), (Pi["b"], Rt), (T2, td)],
+                 ["L"] + ["C"] * 6, [False, True, True, True, True, True, True, False], IN_T)
+        Q.tight = {3: 1.1, 6: 1.05}
+        if upright:
+            Q.mono = {6: 1}                       # 0.93 (S1): the inner edge into the tail only tightens (no flat between the masters)
+        if fixed:                                 # 0.94 (A3): the ring past the foot as solved from 0.93's joins
+            for i in range(1, 6):
+                P.kinds[i], P.lens[i] = "F", list(fixed[0][i])
+            for i in range(2, 7):
+                Q.kinds[i], Q.lens[i] = "F", list(fixed[1][i])
+        P.solve()
+        if not fixed:
+            for qi, pi in ((3, 2), (4, 3), (5, 4)):
+                ra, rb = P._reach(pi)
+                qa, qb = Q._reach(qi)
+                Q.kinds[qi] = "F"
+                Q.lens[qi] = [P.lens[pi][0] / ra * qa, P.lens[pi][1] / rb * qb]
+        Q.solve()
+        return P, Q
+    P, Q = rings(Kb0_, ys0_)
+    if (Kb_, ys_) != (Kb0_, ys0_):
+        # 0.94 (A3): the ring is solved at 0.93's crotch and foot turn, then only its two segments at the junction (the
+        # outer edge from the crotch to the foot, the inner from the stem's edge to the foot's inside) are solved again
+        # at the new ones, so the ring itself (and the a's clearance from it) is 0.93's
+        P, Q = rings(Kb_, ys_, ([list(l_) if l_ else None for l_ in P.lens], [list(l_) if l_ else None for l_ in Q.lens]))
     sP, sQ = P.segs(), Q.segs()
     if not upright:
         sP = split_x(sP[0]) + list(sP[1:])        # the foot's outside leaves the slanted stem: a node where it is upright
@@ -768,7 +1007,7 @@ def construct(R, nudge=0.0):
     outer = A.soft_cut(outer, k_cut, A.SOFT)
     info = {"k": k, "dx": dx, "dy": dy, "width": Wd, "ring": (tl, tr, tt, tb), "a_stem": astem,
             "a_thin": athin, "a_h": ah, "a_wide": s_w, "white": (white, white), "shares": sh,
-            "crotches": (Sb[1], y_kb), "foot": foot, "stem": (xl, xr, yt)}
+            "crotches": (Sb[1], y_kb), "crotch_x": xk, "foot": foot, "stem": (xl, xr, yt)}
     ring_in = [A.bez(sg, t / 40) for sg in sQ2[2:] for t in range(41)]      # the ring's inside, past the foot
     info["clear"] = min(math.dist(p, q) for p in (top_r, Tl_) for q in ring_in)
     info["nudge"] = nudge
@@ -829,7 +1068,100 @@ def outline(R):
     if A.signed_area(C) > 0:
         C = A._reverse(C)
     cs = [line_handles(P), line_handles([list(q) for q in C])]
-    return even(cs), info
+    cs = even(cs)
+    if RING_KEEP and ROUND_JOIN:
+        cs = keep_ring(R, cs)
+    if ROUND_JOIN:
+        C_ = cs[1]
+        for i_ in (12, 15, 12, 15, 12):          # the new node and the bottom extreme share a curve: by turns
+            C_ = even_node(C_, i_)
+        cs = [cs[0], C_]
+    return cs, info
+
+
+def even_node(P, i, reach=4):
+    """0.94 (A4): one curvature across the smooth node i between two curves on whole units: of the whole-unit places
+    within `reach` of its two handles (along its axis at an extreme) that keep them on one line through the node (under 1 degree), the pair with the
+    nearest curvatures and no inflection (the counter's new node: rounding and `even` left it at 1.3 to 1.9x)."""
+    n = len(P)
+    q = P[i]
+    if not (q[2] and q[3]) or P[i - 1][2] is not None or P[(i + 1) % n][2] is not None:
+        return P
+    sa = lambda h: ((q[0], q[1]), h, P[i - 2][:2], P[i - 3][:2])                       # noqa: E731
+    sb = lambda h: ((q[0], q[1]), h, P[(i + 2) % n][:2], P[(i + 3) % n][:2])          # noqa: E731
+    infl = lambda s_: (lambda ks: min(max(ks), -min(ks)) > 1e-7)([A.curvature(s_, t / 20) for t in range(21)])  # noqa: E731
+    best = None
+    ha, hb = P[i - 1], P[(i + 1) % n]
+    level = abs(ha[1] - q[1]) < 0.5 and abs(hb[1] - q[1]) < 0.5         # an extreme keeps its handles on its axis
+    upright = abs(ha[0] - q[0]) < 0.5 and abs(hb[0] - q[0]) < 0.5
+    rx = range(0, 1) if upright else range(-reach, reach + 1)
+    ry = range(0, 1) if level else range(-reach, reach + 1)
+    for dx in rx:
+        for dy in ry:
+            ca = (ha[0] + dx, ha[1] + dy)
+            ua = (ca[0] - q[0], ca[1] - q[1])
+            la = math.hypot(*ua)
+            if la < 2:
+                continue
+            for ex in rx:
+                for ey in ry:
+                    cb = (hb[0] + ex, hb[1] + ey)
+                    ub = (cb[0] - q[0], cb[1] - q[1])
+                    lb = math.hypot(*ub)
+                    if lb < 2:
+                        continue
+                    g1 = math.degrees(math.acos(max(-1, min(1, -(ua[0] * ub[0] + ua[1] * ub[1]) / (la * lb)))))
+                    if g1 > 1.0:
+                        continue
+                    s1, s2 = sa(ca), sb(cb)
+                    k1, k2 = abs(A.curvature(s1, 0.0)), abs(A.curvature(s2, 0.0))
+                    r = max(k1, k2) / max(min(k1, k2), 1e-9)
+                    key = (infl(s1) or infl(s2), round(r, 2) > 1.15, r + 0.05 * (abs(dx) + abs(dy) + abs(ex) + abs(ey)))
+                    if best is None or key < best[0]:
+                        best = (key, ca, cb)
+    if best is None:
+        return P
+    P = [list(x) for x in P]
+    P[i - 1][0], P[i - 1][1] = best[1]
+    P[(i + 1) % n][0], P[(i + 1) % n][1] = best[2]
+    return [tuple(x) for x in P]
+
+
+# 0.94 (A4): the ring is 0.93's. `construct` solves it at 0.93's joins and re-solves only its two junction segments, but
+# `even` (loops.even_nodes, rounds over every smooth node of the contour) carried the new joins' curvatures round the
+# ring: its inner edge moved up to 3.0 units at the mid master and 2.1 at the Bold (A3/before-after.md). So the ring's
+# nodes and handles from its right extreme round to its inner right extreme (outer contour points RING_PTS) are taken
+# from the same construction run at 0.93's joins and evened, where that leaves no more curvecheck faults.
+RING_KEEP = True
+RING_PTS = range(17, 49)
+_JOINS_093 = {"ROUND_JOIN": False, "CORNER_UP": None, "CROTCH_NECK": None, "FOOT_UP": None, "CROTCH_IN": 0.0}
+
+
+def keep_ring(R, cs):
+    import curvecheck as K
+    g = globals()
+    old = {k: g[k] for k in _JOINS_093}
+    try:
+        g.update(_JOINS_093)
+        outer, counter, _ = construct_clear(R)
+        P = A.to_points(outer)
+        if A.signed_area(P) < 0:
+            P = A._reverse(P)
+        C = [[round(q[0]), round(q[1]), q[2], q[3]] for q in counter]
+        if A.signed_area(C) > 0:
+            C = A._reverse(C)
+        ref = even([line_handles(P), line_handles([list(q) for q in C])])
+    finally:
+        g.update(old)
+    if len(ref[0]) != len(cs[0]) or [q[2] for q in ref[0]] != [q[2] for q in cs[0]]:
+        return cs
+    new = [list(cs[0]), cs[1]]
+    for i in RING_PTS:
+        new[0][i] = ref[0][i]
+    yr = (-1000, 2000)
+    if len(K.report("at", new, yr)[0]) <= len(K.report("at", cs, yr)[0]):
+        return new
+    return cs
 
 
 def line_handles(P):

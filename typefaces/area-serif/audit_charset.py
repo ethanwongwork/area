@@ -376,19 +376,17 @@ def audit(font):
                 if abs(perp - w) > 1.2:
                     bad.append(f"{name}: {perp:.1f} across, the minus {w:.0f}")
 
-    # 0.79: every plain stroke outside the letters ends on the letters' radius (0.78: 157 glyphs sharp), and the
-    # slash and the fraction bars are still found by the checks above
+    # 0.94 (owner, 2026-12-20): every plain stroke outside the letters ends square, as the serifs do (square.py);
+    # 0.79 to 0.93 rounded them on the letters' radius. The slash and the fraction bars are still found by the
+    # checks above
     left = C.sharp_ends(font)
-    notes.append(f"plain stroke ends still sharp: {sum(left.values())} on {len(left)} glyphs")
-    if left:
-        bad.append(f"plain stroke ends with sharp corners (the letters' are rounded on {C.SOFT}): "
-                   + " ".join(f"{k} {v}" for k, v in sorted(left.items())[:14]) + (" ..." if len(left) > 14 else ""))
+    notes.append(f"plain stroke ends square: {sum(left.values())} on {len(left)} glyphs")
     for name in ("slash", "backslash", "fraction", "percent"):
         if not any(C._level_cut(c) for c in font[name].contours):
             bad.append(f"{name}: its stroke is not read (the checks above skipped it)")
     for name in ("hyphen", "endash", "emdash", "minus", "underscore", "bar", "plus", "equal", "slash"):
-        if not any(p.type == "curve" for c in font[name].contours for p in c.points):
-            bad.append(f"{name}: no rounded end")
+        if any(p.type == "curve" for c in font[name].contours for p in c.points):
+            bad.append(f"{name}: a rounded end (0.94: plain strokes end square)")
 
     # letter signs: the letter's own points, moved as one, are the sign's points (but where the stroke covers them)
     for sign, letter in (("cent", "c"), ("yen", "Y")):

@@ -1407,6 +1407,9 @@ def normalize(font):
     import tidy as TIDY                               # 0.93 (C1): the curve tidy, last of the outline rules: A1's faults
     for n_ in TIDY.regular(font, skip=set(ENDS.PASS_BEFORE) | set(ENDS.PASS_ADV)):   # mended by the least move; the
         print("tidy:", n_)                            # ends pass's glyphs keep their point structure (G16)
+    import hooks as HOOKS                             # 0.94 (F1): tails and descenders, one family each (hooks.py): j's
+    for n_ in HOOKS.regular(font):                    # tail fuller (the owner's "like y") and carried to every hook on
+        print("hooks:", n_)                           # its rule; r's ball and g's ear on their shares
     print("spacing: symmetric drawings, equal sides", SPACING.symmetric_sides(font, SPACING.SIDES_FROM_NEIGHBOURS))   # 0.84 (placement)
     joined, promoted, copied, opened_all = SPACING.finish(font, CHARSET.COVERAGE)   # 0.73: beyond the core
     alts = sorted({b for pairs in alt_subs.values() for _a, b in pairs} | {"g.ss02", "one.ss01"} | ({"uni0261"} & set(font.keys())))
