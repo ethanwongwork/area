@@ -216,8 +216,8 @@
           max(l, pow(calc(4.6 * (pow(var(--area-layer-light-muted), 3) + 0.05) - 0.05), 0.333333)) c h)
         calc(25% * var(--area-fill-pressed-step))),
       color-mix(in oklab, var(--area-bg-component-active),
-        oklch(from color-mix(in oklab, var(--area-bg-component-active), var(--area-fg-default) 14%)
-          min(l, pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) c h)
+        oklch(from var(--area-bg-component-active)
+          min(l + 0.04, pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) c h)
         calc(25% * var(--area-fill-pressed-step)))); /* spec */
     /* The press on a control fill (plan B7.4): Segmented's and soft Toggle group's options on their track, Board's add
        row. The translucent pressed wash (`wash-pressed-*`, emit/base.ts), capped at the alpha where the muted label keeps

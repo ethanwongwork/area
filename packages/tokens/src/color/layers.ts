@@ -156,8 +156,9 @@ export const CONTROL_STEP = { light: { base: 0.018, perStep: 0.0015 }, dark: { b
  *   selected  past hover by 0.625 s a step (light) or s (dark), 0 to 4 (1: today's #eeeeee; 0 paints hover's plate, as
  *             Notion and ChatGPT do)
  *   pressed   a quarter of the way a step from the selected fill to the firmest press, 1 to 4 (4, the owner's pick): the
- *             selected fill moved 12% toward the ink in light (ChatGPT's), 14% in dark, stopped where muted text keeps
- *             4.6:1 (styles/layers.css), so each step is its own plate on every ground
+ *             selected fill moved 12% toward the ink in light (ChatGPT's) and by the press room, L 0.04, in dark (14%
+ *             toward the ink, twice the selected step, until 2026-12-22), stopped where muted text keeps 4.6:1
+ *             (styles/layers.css), so each step is its own plate on every ground
  *
  * Every step moves at least 0.012 L in light, so neighbours read apart; inks are solved against the selected fill, so a
  * firmer one darkens them as far as it needs. `FILL_MULTIPLE` is the defaults, the numbers the contrast gate checks.

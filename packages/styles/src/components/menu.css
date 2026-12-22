@@ -142,14 +142,14 @@
      layer's pressed fill passes L 0.396, 6.1× the excess (fitted over every accent and neutral; 0.06 at the defaults).
      It holds at rest too, so the ink stays fixed across states (state sweep 2026-10-17: 3.97:1 pressed at the defaults,
      3.2:1 at dark 24 + 8). The deepest fill is the pressed one, and its lightness is restated here from layers.css
-     ("Pressed": the selected fill toward the body ink, 12% in light and 14% in dark at Pressed 4, stopped where muted
+     ("Pressed": the selected fill toward the body ink, 12% in light, and L 0.04 lighter in dark, at Pressed 4, stopped where muted
      text keeps 4.6:1). OKLab mixing is linear in L, so the restatement is exact. Until 2026-10-23 it was the 2026-10-16
      pressed (3% and 7%), which the Pressed setting and the press room outgrew: the state sweep found 4.39:1 pressed at
      the defaults (#cd073c on #e2e2e2, PR #152, which restated the firmest press) and 4.18:1 at light warm, Contrast 8,
      Hover 1, Selected 0. It follows the Pressed step, so Danger hover's red plate keeps the grey plate's lightness. */
   .area-menu__item--danger {
     --_danger-fill-light: calc(var(--area-layer-light-raised-fill-2) + 0.25 * var(--area-fill-pressed-step) * (max(var(--area-layer-light-raised-fill-2) + 0.12 * (var(--area-layer-light-body) - var(--area-layer-light-raised-fill-2)), pow(calc(4.6 * (pow(var(--area-layer-light-muted), 3) + 0.05) - 0.05), 0.333333)) - var(--area-layer-light-raised-fill-2))); /* spec: layers.css, Pressed */
-    --_danger-fill-dark: calc(var(--area-layer-dark-raised-fill-2) + 0.25 * var(--area-fill-pressed-step) * (min(var(--area-layer-dark-raised-fill-2) + 0.14 * (var(--area-layer-dark-body) - var(--area-layer-dark-raised-fill-2)), pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) - var(--area-layer-dark-raised-fill-2))); /* spec: layers.css, Pressed */
+    --_danger-fill-dark: calc(var(--area-layer-dark-raised-fill-2) + 0.25 * var(--area-fill-pressed-step) * (min(var(--area-layer-dark-raised-fill-2) + 0.04, pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) - var(--area-layer-dark-raised-fill-2))); /* spec: layers.css, Pressed */
     --_danger-darken: max(0, calc(1 - min(1, pow(max(0, (pow(var(--_danger-fill-light), 3) + 0.05) / (4.6 + 0.12 * var(--area-row-danger-tint)) - 0.05) / 0.178261, 0.333333)) / (1 - var(--area-layer-light-vivid-darken)))); /* spec */
     --_danger-lift: clamp(0, calc((var(--_danger-fill-dark) - 0.396) * 6.1), 1); /* spec */
     color: light-dark(color-mix(in oklab, var(--area-fg-danger-vivid), black calc(var(--_danger-darken) * 100%)), color-mix(in oklab, var(--area-fg-danger-vivid), white calc(var(--_danger-lift) * 100%)));

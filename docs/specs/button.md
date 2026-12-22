@@ -477,3 +477,12 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 - **Why:** C-04, C-06, A14, K-15 in `docs/research/system-review-2026-12-22`; the owner took D-03's recommendation. A bright
   fill lightened on hover and then pressed back past its rest, and its black label fell to Lc 55 to 58.
 - **Gate:** `contrast/assertions.ts` asserts each label on its press (4.5:1, Lc 60).
+
+## Dark press, 2026-12-22 (system review, SF-07)
+
+- **What changed:** `bg-component-pressed` in dark is one press room past selected, L 0.04: #333 on the page (was #414141).
+  Every family that presses an opaque plate follows: ghost, outline and selected neutral Buttons, rows, Tabs, Menu.
+- **Why:** C-05. The press was 0.09 L past selected where the translucent press is about 0.02 and light's about 0.03.
+- **Not changed:** the opaque hover and selected plates stay a little firmer than the washes in dark (0.04 and 0.02 L). The
+  8% wash over the page is #161616, the soft control's own rest fill, so a hover drawn from it would not show on a soft
+  field or Button (0.035 L is the smallest dark step that reads).

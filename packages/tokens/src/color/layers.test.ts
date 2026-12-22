@@ -3,6 +3,7 @@
  * keeps controls, selection and frames visible; the CSS that ships computes the same lightness as the model; and the
  * defaults reproduce Area's light theme as it was. docs/research/layers-2026-10-16/.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   DARK_FILL_FLOOR, GROUND_DARK_STEPS, GROUND_LIGHT_STEPS, HUED_INKS, LAYER_STEPS, VIVID_ROLES, castOf, DEFAULT_FILL, FILL_STEPS, type FillSelection, groundLightness, layerHex, layerLightness, layerLightnessCss, layerTokens,
@@ -314,12 +315,17 @@ describe("layers: the dark washes keep their order at every setting", () => {
   });
 });
 
-// Pressed (styles/layers.css): the selected fill moved 12% (light) or 14% (dark) toward the body ink, stopped where muted text
+// Pressed (styles/layers.css): the selected fill moved 12% toward the body ink (light) or by PRESS_ROOM (dark), stopped where muted text
 // keeps 4.6:1. The inks are solved with PRESS_ROOM to spare on the deepest (light) or lightest (dark) ground, so on every
 // ground, at every fill step, card tone and Layers setting, the firmest press moves at least that far past selected (dark:
 // as far as white text allows, 0.563 L, on the lightest grounds). The layer map (2026-10-22) found it equal to selected on
 // recessed in light at Layers 4 to 8 and on raised in dark from 16 + 8.
 describe("layers: a press has room on every ground", () => {
+  it("the stylesheet presses by the room the inks are solved with", () => {
+    const css = readFileSync(new URL("../../../styles/src/layers.css", import.meta.url), "utf8");
+    const pressed = /--area-bg-component-pressed: light-dark\(([\s\S]*?); \/\* spec/.exec(css)![1]!;
+    expect(pressed).toContain(`min(l + ${PRESS_ROOM.dark}, `);
+  });
   const whiteLimit = Math.cbrt((1 + 0.05) / 4.6 - 0.05);
   for (const theme of THEMES) it(theme, () => {
     const problems: string[] = [];
@@ -328,7 +334,7 @@ describe("layers: a press has room on every ground", () => {
       const bound = theme === "light" ? Math.cbrt(4.6 * (muted + 0.05) - 0.05) : Math.cbrt(Math.max(0, (muted + 0.05) / 4.6 - 0.05));
       for (const ground of ["page", "raised", "recessed", "card", "tile", "well"] as const) {
         const selected = m.fill[ground][2];
-        const pressed = theme === "light" ? Math.max(selected - 0.12 * (selected - body), bound) : Math.min(selected + 0.14 * (body - selected), bound);
+        const pressed = theme === "light" ? Math.max(selected - 0.12 * (selected - body), bound) : Math.min(selected + PRESS_ROOM.dark, bound);
         // Dark fills stop where white text keeps 4.6:1 pressed (DARK_FILL_CEILING, 2026-10-23), so the room is always there.
         const room = theme === "light" ? PRESS_ROOM.light : PRESS_ROOM.dark;
         if (Math.abs(pressed - selected) < room - 1e-6) problems.push(`${tone} ${f.hover}/${f.selected} ${g}/${n} ${ground}: press ${(pressed - selected).toFixed(4)}`);
@@ -486,7 +492,7 @@ describe("layers: every grey tint and fill position is usable", () => {
             if (Number.isInteger(f.selected) && f.selected > 0 && Math.abs(selected - hover) < 0.008) problems.push(`${g}/${n} ${f.hover}/${f.selected} ${ground}: selected reads as hover`);
             // The firmest press keeps PRESS_ROOM past selected, as "a press has room on every ground" measures it.
             const muted = m.ink.muted ** 3, bound = theme === "light" ? Math.cbrt(4.6 * (muted + 0.05) - 0.05) : Math.cbrt(Math.max(0, (muted + 0.05) / 4.6 - 0.05));
-            const press = theme === "light" ? Math.max(selected - 0.12 * (selected - m.ink.body), bound) : Math.min(selected + 0.14 * (m.ink.body - selected), bound);
+            const press = theme === "light" ? Math.max(selected - 0.12 * (selected - m.ink.body), bound) : Math.min(selected + PRESS_ROOM.dark, bound);
             if (Math.abs(press - selected) < PRESS_ROOM[theme] - 1e-6) problems.push(`${g}/${n} ${f.hover}/${f.selected} ${ground}: press ${(press - selected).toFixed(4)}`);
           }
         }
