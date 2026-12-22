@@ -478,3 +478,6 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ## State paint (plan B7.11), 2026-11-14
 
 - The section chevron hides only inside `@media (hover: hover)`; the `(hover: none)` rule is gone.
+
+- 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
+  frame is missing or fainter (Stroke width 0, Cards stroke near 0).

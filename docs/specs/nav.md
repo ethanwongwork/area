@@ -534,3 +534,6 @@ close; Tabs switches views of one page.
   Nothing visible changes; two actions still split their 2.
 - **Test:** `tests/behaviour/fixtures/hit.jsx` has a Tooltip-wrapped lone action; `npm run test:behaviour -- hit`.
 - 2026-11-25 · final pass → a trough's mutation is measured at the next animation frame: measured at once it forced the whole page's layout inside the click (114 ms on the Library's card open, dev build) → `Nav.tsx`.
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.

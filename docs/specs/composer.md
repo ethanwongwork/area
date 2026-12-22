@@ -287,3 +287,6 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q2.** Escape folds an expanded field only when no input method is composing.
 - **Q20.** A drop or a paste of files is said through the shared announcer ("2 files added").
 - New behaviour suite `composer` (keys, focus, submit, IME guards, files).
+
+- 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
+  frame is missing or fainter (Stroke width 0, Cards stroke near 0).

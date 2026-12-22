@@ -330,3 +330,6 @@ Action buttons press at `bg-component-pressed`, one step past selected (Notion p
 
 - On a soft field the file button hovers at `bg-active` and presses at `bg-pressed`. It hovered at the pressed wash and had
   no press of its own (C-08 in `docs/research/system-review-2026-12-22`).
+
+- 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
+  it vanished. From the default up nothing changes.

@@ -382,3 +382,6 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   submit.
 - Tests: `radio.test.mjs` (the plain group is now a radiogroup; the assertion that it wasn't was turned round);
   behaviour `pickers`, `forms`.
+
+- 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
+  it vanished. From the default up nothing changes.

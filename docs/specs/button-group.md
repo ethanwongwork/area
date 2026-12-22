@@ -99,3 +99,6 @@ and `color` over 100ms.
 - **Why:** the system evaluation's motion items (docs/research/system-evaluation-2026-11-11, section 5, A5), owner-approved
   2026-11-11; the rules are in docs/MOTION.md (Tokens, Roles, Recipes) and kept by cohesion.test.mjs and
   tests/behaviour/suites/motion.test.mjs. The motion tables above are history; these values are current.
+
+- 2026-12-22 · SF-14 (D-25) → the outline group takes its host's ground in dark, as the outline Button does; light keeps the
+  surface fill.

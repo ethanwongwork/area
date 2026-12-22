@@ -268,3 +268,6 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 ## Selection paint (plan B7.4), 2026-11-14
 
 - Unselected press reads `bg-pressed-track` (was 7.5% / 16.5% literals).
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.

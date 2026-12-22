@@ -438,3 +438,6 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 
 - **What changed:** the check's line now follows the type size's icon weight; the dash keeps its crisp 2px bar.
 - **Why:** a fixed line read heavier than the icons beside it at type 12 and lighter at type 16.
+
+- 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
+  it vanished. From the default up nothing changes.

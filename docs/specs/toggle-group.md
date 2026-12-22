@@ -217,3 +217,6 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   hidden required value (`form-value.tsx`) that stops a submit with none pressed and focuses the first toggle; a form
   Reset puts back `defaultValue`. Nothing renders for a group without `name` or `required`.
 - Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.

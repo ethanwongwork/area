@@ -267,3 +267,6 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - A neutral card presses at `bg-component-pressed`, as every row does. It pressed at the selected fill, one small step past
   hover (C-09 in `docs/research/system-review-2026-12-22`). Coloured columns are unchanged.
+
+- 2026-12-22 · SF-13 (D-24) → a card has no border, so it draws the resting rim itself (`shadow-resting-rim`) in dark; its
+  look there is unchanged.
