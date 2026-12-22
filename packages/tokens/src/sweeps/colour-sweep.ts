@@ -17,7 +17,7 @@
  * than their defaults, Card tone, Tint and the accent hues past the set below (accents.test.ts sweeps those at the
  * default Layers).
  */
-import { apcaMagnitude, wcagContrastHex } from "../color/contrast.ts";
+import { APCA, WCAG, apcaMagnitude, wcagContrastHex } from "../color/contrast.ts";
 import { ASSERTIONS, type ContrastAssertion } from "../contrast/assertions.ts";
 import {
   DEFAULT_LAYER_SELECTION, FILL_STEPS, FLOOR_ROLES, HOLD, HUED_INKS, TONAL_Y, VIVID_ROLES, VIVID_Y, castChroma, castOf, heldSelectedHex, holdDark,
@@ -81,7 +81,7 @@ export function lightDarkens(c: ColourCombo): { vivid: number; tonal: number; fl
   const m = layerLightness("light", c.ground, c.layers), chroma = castFor(c.neutral).light.chroma;
   const deepest = Math.min(m.recessed, m.card, m.tile, m.well);
   return {
-    vivid: tintedDarken(Math.min(m.page, m.card), chroma, VIVID_Y),
+    vivid: tintedDarken(Math.min(deepest, m.fill.page[1]), chroma, VIVID_Y),
     tonal: tintedDarken(deepest, chroma, TONAL_Y),
     floor: toneFloorDarken(deepest, c.floor, chroma),
   };
@@ -151,6 +151,8 @@ const assertionFloor = (fg: string, bg: string) => {
   return a;
 };
 /** Each extra pairing borrows the floor its own assertion on bg-surface (or bg-page, for icons) declares. */
+/** The grounds a vivid ink is words on past the code block: a recessed panel, a well and a hovered row (C-02, 2026-12-22). */
+export const VIVID_GROUNDS = ["bg-page", "bg-surface", "bg-subtle", "bg-well", "bg-component-hover"] as const;
 export const GROUND_PAIRS: ReadonlyArray<{ fg: string; bg: string; floor: ContrastAssertion }> = (() => {
   const out: Array<{ fg: string; bg: string; floor: ContrastAssertion }> = [];
   const declared = new Set(ASSERTIONS.map(a => `${a.fg}|${a.bg}`));
@@ -160,6 +162,7 @@ export const GROUND_PAIRS: ReadonlyArray<{ fg: string; bg: string; floor: Contra
     if (declared.has(`${a.fg}|${bg}`)) continue;
     out.push({ fg: a.fg, bg, floor: assertionFloor(a.fg, a.bg) });
   }
+  for (const role of VIVID_ROLES) for (const bg of VIVID_GROUNDS) out.push({ fg: `fg-${role}-vivid`, bg, floor: { fg: `fg-${role}-vivid`, bg, wcag: WCAG.TEXT, apca: APCA.CONTENT, note: `${role} vivid words off the code block` } });
   return out;
 })();
 

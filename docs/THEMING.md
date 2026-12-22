@@ -226,7 +226,7 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   `FILL_STEPS`, checked against the CSS in `layers.test.ts`). Inks are solved against the deepest ground's selected fill
   pressed by the press room (`PRESS_ROOM`, 2026-10-23: 0.012 L in light, 0.04 in dark, the smallest steps Area ships
   that read), so a press shows on every ground: it had equalled selected on recessed surfaces in light at Layers 4 to 8
-  and on raised ones in dark from 16 + 8. At the defaults muted text is #646464 (was #666666) and the page's firmest press
+  and on raised ones in dark from 16 + 8. At the defaults muted text is #636363 (#646464 until 2026-12-22, when a Count in a selected row joined the grounds it is solved on) and the page's firmest press
   L 0.913 (was 0.925). A rule, not a setting: a press that cannot show is not a viable look.
 - The dark translucent washes (`bg-hover`, `bg-active`, `bg-pressed`, for plates over a ground a component can't know)
   are white at 4% a Hover step and 6% more a Selected step: 8% hover and 14% selected at the defaults (plan A4, owner

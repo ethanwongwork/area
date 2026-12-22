@@ -117,7 +117,7 @@ The dismiss beside the products' icon buttons under the pointer:
 | shell · fill / edge | tone surface + tone border; neutral `bg-component` #f7f7f7 + `border-decorative` #f3f3f3 | Semantic roles (`surface.css:284-289`) | The edge is a container seam, which the second pass kept decorative (rules take `border-divider`) |
 | text · size | 14/20 (`ui-size`) | Peer: Toast (`inset.css:184-188`), menus and rows use UI body | — |
 | title · weight / ink | 500, the tone ink (`surface.css:571`) | Surface title at body size (audit S2, owner 2026-09-30) | Was 400 before the type pass |
-| description · ink | **`fg-muted` #646464 in every tone** (`surface.css:177, 293`) | Second pass, decision 5: supporting text takes the muted role | Was the tone ink at 0.85 opacity on tones, an opacity rather than a role |
+| description · ink | **`fg-muted` #636363 in every tone** (`surface.css:177, 293`) | Second pass, decision 5: supporting text takes the muted role | Was the tone ink at 0.85 opacity on tones, an opacity rather than a role |
 | dismiss · control | **a ghost small Button** (`size="sm" variant="ghost" tone="neutral" iconOnly`) with the Area `dismiss` glyph, in a `span.area-alert__dismiss` wrapper (`primitives.tsx:197-201`, `surface.css:703-709`) | The close recipe for rectangular surfaces (audit S9, owner): Popover and Toast | Was a hand-built button with a Fluent filled glyph |
 | dismiss · size | 28 (`control-sm`) | Button sm; Notion's icon button is 28 (`notion--icon-button--hover`) | Figma 24, ChatGPT 36 |
 | dismiss · radius | **`radius-control-sm` 6**, Button's own | Notion 6 on 28; peers Popover and Toast close | — |

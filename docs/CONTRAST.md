@@ -38,6 +38,15 @@ lowers a page's luminance at the same lightness: a red tint at 8 on a 92 page ha
 `layers.test.ts` checks every vivid and tonal ink, of every named accent and every hue at full and lowest strength, on
 every tinted page (hues in 15° steps, Tint 1 to 16).
 
+**The vivid inks are solved on the grounds they are words on** (2026-12-22; system review C-02). `fg-<tone>-vivid` colours
+validation messages, plain and outline Badges, diff markers and danger rows, so in light it is solved on the recessed
+layer, a well, a card or tile toned darker and a hovered row, not only on the white page: 4.63:1 or more at the defaults,
+where it read 4.15 to 4.38 (danger #e80945 → #da0840, success #00853c → #007d38, info #006df5 → #0066e7). In dark a light
+page lifts it for a well and a hovered row; the defaults hold. The change letters (`fg-change-*`) are solved on the deepest
+selected row too, and muted text on a mark in a selected row (a Count, a keycap; #646464 → #636363). Checked by the colour
+sweep (`VIVID_GROUNDS`) and `layers.test.ts`, at every ground, Layers and Card shade. The bright status dots stay under 3:1
+on a hovered row in light (2.70 to 2.76), since a word always says the state beside them.
+
 **Outlines, marks and dark vivid inks follow the ground too** (`HOLD`, color/layers.ts; plan B, 2026-11-19). The tone and
 hue outlines (`<tone>-border` at 1.3:1, `-border-strong` at 1.9:1 and, in dark, Lc 15), the light status and label marks
 (`fg-<tone>-mark`, which the hue icons read, 3:1) and the dark vivid inks (`fg-<role>-vivid`, syntax, 4.5:1 and Lc 60 on

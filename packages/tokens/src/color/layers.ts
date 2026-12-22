@@ -261,6 +261,9 @@ export const CAST_FADE = { light: 0.024, dark: 0.18 } as const;
  * scale a light gray's luminance by 0.872, whose cube root is 0.955 (0.954 to round safe). Soft Badge and Count set
  * muted text on it, so muted is solved on it too (Layers sweep 2026-10-16: #666 on #e0e0e0, 4.35:1, at 95 + 0). */
 export const MARK_SHADE = 0.954;
+/** A Count, a keycap or a soft neutral Badge in a selected row sets muted text on the mark over the selected fill: 4.48:1
+ * at the defaults until 2026-12-22 (system review ST-24). Solved there at a hair over 4.5, for the 8-bit rounding. */
+export const MARK_ROW_TARGET = 4.54;
 /** The soft mark under the pointer (`bg-mark-hover`, 10.7% black: an interactive soft Badge, "+N more"). Its plate is
  * the ground's sRGB channels × 0.893, composited exactly (a constant lightness factor missed by a hair on some grays).
  * Muted is solved on it over the page, aiming 4.5 on white, where #666666 already clears it (4.52:1 as hex), rising
@@ -274,11 +277,12 @@ export const markHoverTarget = (page: number) => 4.5 + Math.min(INK_TARGET.text 
  * L 0.2). */
 export const washedLightness = (L: number, keep: number) => Math.cbrt((((1.055 * (L ** 3) ** (1 / 2.4) - 0.055) * keep + 0.055) / 1.055) ** 2.4);
 /** The roles with a vivid ink (`fg-<role>-vivid`: validation, danger rows, syntax). Each is chosen for 4.6:1 on white
- * (scale.ts chooseVivid; the code ground is white in light), so its luminance is at most VIVID_Y. On a gray light page
+ * (scale.ts chooseVivid; the code ground is white in light), so its luminance is at most VIVID_Y. On a gray light ground
  * the inks mix toward black in OKLab, which scales luminance by (1 − d)³ exactly, by just enough to keep 4.6:1 on the
- * page, or on a Card toned darker than it (Card tone; 2026-10-23); on white d is 0, so the light theme as it was is
- * unchanged (sweep: 3.83:1 at 90). On the recessed layer they measure about 4.3:1 at the defaults (white's ink on L
- * 0.976); solving them there would darken them at the defaults, an open choice. Dark needs no change. */
+ * deepest ground they sit on: the recessed layer, a card or tile toned darker, a well, and a hovered row on the page
+ * (system review C-02, 2026-12-22). They are words there, not only on white: a validation message under a field on a
+ * recessed panel, a plain Badge in a hovered row, a danger row. Solved on the page alone, they measured 4.15 to 4.38:1
+ * at the defaults; now 4.63 or more, 4.4% toward black (danger #e80945 → #da0840). Dark needs no change. */
 export const VIVID_ROLES = ["accent", "danger", "warning", "caution", "success", "info", "discovery", "pink", "brown"] as const;
 export const VIVID_Y = (1 + 0.05) / INK_TARGET.text - 0.05;
 /** The tonal inks (`fg-<role>`: outline Buttons and Badges, links, statuses) are darker; the brightest in any accent is
@@ -365,7 +369,8 @@ export const TINT_LIFT = { layer: { from: 0.3, perL: 4 }, fill: { from: 0.315, p
  *   dark   its linear sRGB scaled up for the WCAG floor on the lightest ground (`hold`: the raised layer, a lighter card,
  *          a tile, a well or a floating surface, plus the tint margin), then, where an APCA floor applies, its encoded
  *          sRGB scaled up for it, which is exact in APCA's luminance. Neither leaves sRGB (each stops at the brightest
- *          channel's 1). The vivid inks are held on the code ground (`code`: the raised layer or a lighter card).
+ *          channel's 1). The vivid inks are held on `code`: the code block's ground (the raised
+ *          layer or a lighter card), a well or a hovered row.
  *
  * The targets are the policy floors with the quantisation margin the solvers use (semantic/stroke.ts: 1.31, 1.91, Lc 15.1;
  * INK_TARGET), so a rounded hex never lands under them. At the defaults the light outlines move only on the recessed
@@ -416,10 +421,15 @@ export interface LayerLightness {
   edge: Record<keyof typeof EDGE_OFFSET.light, number>;
   ink: { body: number; muted: number; subtle: number; disabled: number; edge: number; edgeHover: number };
   /** How far the vivid and tonal inks mix toward black (light) and tinted labels toward white (dark), 0 to 1. */
-  vividDarken: number; tonalDarken: number; tintLift: number; tintLiftFill: number;
+  vividDarken: number; tonalDarken: number;
+  /** The darken muted words take where they sit a step deeper than muted is solved for (Board's neutral column): the page's own. */
+  pageDarken: number;
+  /** The tonal inks' darken on the deepest selected row (`fg-change-*`). */
+  rowDarken: number; tintLift: number; tintLiftFill: number;
   /** The ground a held colour is solved on (HOLD), untinted: the deepest in light, the lightest in dark. */
   hold: number;
-  /** The code ground the dark vivid inks are held on: the raised layer or a lighter card (light: the page or a darker card). */
+  /** The lightest ground the dark vivid inks are words on: a code block (the raised layer or a lighter card), a well or a
+   * hovered row (since 2026-12-22, C-02; only a lighter page moves them). Light: the page or a darker card. */
   code: number;
 }
 
@@ -453,7 +463,7 @@ export function layerLightnessAt(theme: "light" | "dark", g: number, n: number, 
     // Text is solved on the deepest selected fill pressed by PRESS_ROOM, so a press has room on every ground.
     const firmest = deepest - FM.light[2] * s - PRESS_ROOM.light;
     // Muted sits on hovered, selected and pressed rows (a count in a selected sidebar row) and on the soft-mark plate.
-    const muted = Math.min(INK_TODAY.light.muted, inkOn("light", firmest, INK_TARGET.text), inkOn("light", MARK_SHADE * deepest, INK_TARGET.text), inkOn("light", washedLightness(markGround, MARK_HOVER_KEEP), markHoverTarget(markGround)));
+    const muted = Math.min(INK_TODAY.light.muted, inkOn("light", firmest, INK_TARGET.text), inkOn("light", MARK_SHADE * deepest, INK_TARGET.text), inkOn("light", MARK_SHADE * Math.min(fill.page[2], fill.card[2]), MARK_ROW_TARGET), inkOn("light", washedLightness(markGround, MARK_HOVER_KEEP), markHoverTarget(markGround)));
     const ink = {
       body: Math.min(INK_TODAY.light.body, inkOn("light", firmest, INK_TARGET.text)),
       muted,
@@ -462,7 +472,7 @@ export function layerLightnessAt(theme: "light" | "dark", g: number, n: number, 
       disabled: page + DISABLED_SHARE.light * (muted - page),
       edge: edgeInk, edgeHover: edgeInk + INK_TODAY.light.edgeHover,
     };
-    return { page, raised, recessed, card, tile, frame, frameRaised, well, float, plate: card - PLATE_STEP.light, stripe: page - 0.6 * s, step: s, fill, edge, ink, vividDarken: darkenFor(Math.min(page, card), VIVID_Y), tonalDarken: darkenFor(deepest, TONAL_Y), tintLift: 0, tintLiftFill: 0, hold: deepest, code: markGround };
+    return { page, raised, recessed, card, tile, frame, frameRaised, well, float, plate: card - PLATE_STEP.light, stripe: page - 0.6 * s, step: s, fill, edge, ink, vividDarken: darkenFor(Math.min(deepest, fill.page[1]), VIVID_Y), pageDarken: darkenFor(markGround, VIVID_Y), rowDarken: darkenFor(deepest - FM.light[2] * s, TONAL_Y), tonalDarken: darkenFor(deepest, TONAL_Y), tintLift: 0, tintLiftFill: 0, hold: deepest, code: markGround };
   }
   // The floor arrives over the first whole step of Layer contrast (positions 0 to 12), as the CSS has it, so a position
   // past Flat doesn't jump a black page's layers to 0.12 at once.
@@ -500,7 +510,7 @@ export function layerLightnessAt(theme: "light" | "dark", g: number, n: number, 
   };
   const toWhite = (L: number, { from, perL }: { from: number; perL: number }) => Math.min(1, Math.max(0, (L - from) * perL));
   const tintLift = toWhite(Math.max(raised, card, tile, well, float), TINT_LIFT.layer), tintLiftFill = toWhite(top[1], TINT_LIFT.fill);
-  return { page, raised, recessed, card, tile, frame, frameRaised, well, float, plate: Math.max(card + PLATE_STEP.dark, DARK_FILL_FLOOR), stripe: raised + 0.5 * s, step: s, fill, edge, ink, vividDarken: 0, tonalDarken: 0, tintLift, tintLiftFill, hold: Math.max(raised, card, tile, well, float), code: Math.max(raised, card) };
+  return { page, raised, recessed, card, tile, frame, frameRaised, well, float, plate: Math.max(card + PLATE_STEP.dark, DARK_FILL_FLOOR), stripe: raised + 0.5 * s, step: s, fill, edge, ink, vividDarken: 0, pageDarken: 0, rowDarken: 0, tonalDarken: 0, tintLift, tintLiftFill, hold: Math.max(raised, card, tile, well, float), code: Math.max(raised, card, well, fill.page[1]) };
 }
 
 /** The Neutral setting's tint: the hue and chroma of its own ramp, at 50 in light and 900 in dark. */
@@ -688,10 +698,13 @@ function inkApcaDarkCss(bg: string, lc: number): string {
 export function layerLightnessCss(): Record<string, string> {
   const gl = v("ground-light"), gd = v("ground-dark"), nl = v("layers-light"), nd = v("layers-dark");
   // The grounds the hued inks darken for (VIVID_ROLES, TONAL_ROLES), darker by HUED_INK_MARGIN of the light tint
-  // (tintedDarken): the deepest one text sits on for the tonal inks, the page or a darker Card tone for the vivid ones.
+  // (tintedDarken): the deepest one text sits on, and for the vivid inks a hovered row on the page too.
   const tint = `${num(HUED_INK_MARGIN)} * max(0, ${v("cast-chroma-light")} - ${num(HUED_INK_FREE)})`;
-  const tintedTonal = `calc(min(${v("layer-light-recessed")}, ${v("layer-light-card")}, ${v("layer-light-tile")}, ${v("layer-light-well")}) - ${tint})`;
-  const tintedVivid = `calc(min(${gl}, ${v("layer-light-card")}) - ${tint})`;
+  const deepestText = `min(${v("layer-light-recessed")}, ${v("layer-light-card")}, ${v("layer-light-tile")}, ${v("layer-light-well")})`;
+  const tintedVivid = `calc(min(${deepestText}, ${v("layer-light-page-fill-1")}) - ${tint})`;
+  const tintedTonal = `calc(${deepestText} - ${tint})`;
+  const tintedPage = `calc(min(${gl}, ${v("layer-light-card")}) - ${tint})`;
+  const tintedRow = `calc(min(${["recessed", "card", "tile", "well"].map(g => v(`layer-light-${g}-fill-2`)).join(", ")}) - ${tint})`;
   // The held colours' grounds (HOLD): light's is the tonal inks' own; dark's the lightest ground, lighter by the same margin.
   const tintDark = `${num(HUED_INK_MARGIN)} * max(0, ${v("cast-chroma-dark")} - ${num(HUED_INK_FREE)})`;
   const sl = v("layer-light-step"), sd = v("layer-dark-step");
@@ -758,7 +771,7 @@ export function layerLightnessCss(): Record<string, string> {
   const deepest = `min(${v("layer-light-recessed")}, ${v("layer-light-card")}, ${v("layer-light-tile")}, ${v("layer-light-well")})`, markGround = `min(${v("layer-light-page")}, ${v("layer-light-card")})`;
   Object.assign(out, {
     "layer-light-body": inkLight(firmestLight, INK_TARGET.text, INK_TODAY.light.body),
-    "layer-light-muted": `min(${inkLight(firmestLight, INK_TARGET.text, INK_TODAY.light.muted)}, ${inkLight(`calc(${num(MARK_SHADE)} * ${deepest})`, INK_TARGET.text, INK_TODAY.light.muted)}, ${inkLightCss(`pow(pow(calc((calc(1.055 * pow(pow(${markGround}, 3), ${num(1 / 2.4)}) - 0.055) * ${num(MARK_HOVER_KEEP)} + 0.055) / 1.055), 2.4), ${num(1 / 3)})`, `calc(4.5 + min(${num(INK_TARGET.text - 4.5)}, calc((1 - ${markGround}) * ${MARK_HOVER_RAMP})))`, INK_TODAY.light.muted)})`,
+    "layer-light-muted": `min(${inkLight(firmestLight, INK_TARGET.text, INK_TODAY.light.muted)}, ${inkLight(`calc(${num(MARK_SHADE)} * ${deepest})`, INK_TARGET.text, INK_TODAY.light.muted)}, ${inkLight(`calc(${num(MARK_SHADE)} * min(${v("layer-light-page-fill-2")}, ${v("layer-light-card-fill-2")}))`, MARK_ROW_TARGET, INK_TODAY.light.muted)}, ${inkLightCss(`pow(pow(calc((calc(1.055 * pow(pow(${markGround}, 3), ${num(1 / 2.4)}) - 0.055) * ${num(MARK_HOVER_KEEP)} + 0.055) / 1.055), 2.4), ${num(1 / 3)})`, `calc(4.5 + min(${num(INK_TARGET.text - 4.5)}, calc((1 - ${markGround}) * ${MARK_HOVER_RAMP})))`, INK_TODAY.light.muted)})`,
     // Subtle (SUBTLE_TODAY): on the deepest hover fill at the most, never darker than muted; disabled (DISABLED_SHARE).
     "layer-light-subtle": `max(${v("layer-light-muted")}, ${inkLight(deep(1), INK_TARGET.text, SUBTLE_TODAY.light)})`,
     "layer-light-disabled": `calc(${gl} + ${num(DISABLED_SHARE.light)} * (${v("layer-light-muted")} - ${gl}))`,
@@ -771,13 +784,15 @@ export function layerLightnessCss(): Record<string, string> {
     "layer-dark-disabled": `max(calc(${v("layer-dark-raised")} + ${num(DISABLED_SHARE.dark)} * (${v("layer-dark-muted")} - ${v("layer-dark-raised")})), ${inkApcaDarkCss(v("layer-dark-raised"), DARK_INK_APCA.disabled)})`,
     "layer-dark-edge": inkDark(top(0), INK_TARGET.edge, INK_TODAY.dark.edge),
     "layer-light-vivid-darken": `calc(1 - min(1, ${root3(`max(0, (${cube(tintedVivid)} + 0.05) / ${num(INK_TARGET.text)} - 0.05) / ${num(VIVID_Y)}`)}))`,
+    "layer-light-page-darken": `calc(1 - min(1, ${root3(`max(0, (${cube(tintedPage)} + 0.05) / ${num(INK_TARGET.text)} - 0.05) / ${num(VIVID_Y)}`)}))`,
+    "layer-light-row-darken": `calc(1 - min(1, ${root3(`max(0, (${cube(tintedRow)} + 0.05) / ${num(INK_TARGET.text)} - 0.05) / ${num(TONAL_Y)}`)}))`,
     "layer-light-tonal-darken": `calc(1 - min(1, ${root3(`max(0, (${cube(tintedTonal)} + 0.05) / ${num(INK_TARGET.text)} - 0.05) / ${num(TONAL_Y)}`)}))`,
     // The status and label tones' darken, for the Tone contrast floor's target and bound (axes/tone-floor.ts); the
     // tonal one's at 4.5 and wherever Contrast is raised.
     "layer-light-floor-darken": `calc(1 - min(1, ${root3(`max(0, (${cube(tintedTonal)} + 0.05) / ${floorAt("target", INK_TARGET.text)} - 0.05) / ${floorAt("y", TONAL_Y)}`)}))`,
     "layer-light-hold": tintedTonal,
     "layer-dark-hold": `calc(max(${v("layer-dark-raised")}, ${v("layer-dark-card")}, ${v("layer-dark-tile")}, ${v("layer-dark-well")}, ${v("layer-dark-float")}) + ${tintDark})`,
-    "layer-dark-code": `calc(max(${v("layer-dark-raised")}, ${v("layer-dark-card")}) + ${tintDark})`,
+    "layer-dark-code": `calc(max(${v("layer-dark-raised")}, ${v("layer-dark-card")}, ${v("layer-dark-well")}, ${v("layer-dark-page-fill-1")}) + ${tintDark})`,
     // The APCA luminance a held colour reaches on each (apcaTextY): the hover outlines' on the lightest ground, the vivid inks' on code.
     "layer-dark-hold-apca": apcaTextYCss(v("layer-dark-hold"), HOLD.dark.strokeHoverApca),
     "layer-dark-code-apca": apcaTextYCss(v("layer-dark-code"), HOLD.dark.vividApca),

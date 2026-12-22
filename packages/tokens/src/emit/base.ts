@@ -194,6 +194,13 @@ export function derivedTokens(): Record<string, string> {
   return out;
 }
 
+/** A tone's ink where it sits on a selected row (a change letter): in light it takes the rest of the darken the deepest
+ * selected fill needs past the page's own (system review SS-14, 2026-12-22: 4.02:1 with every fill at 100). */
+const onSelectedRow = (tone: string): string => {
+  const ink = `var(${PREFIX}fg-${tone})`;
+  return `light-dark(color-mix(in oklab, ${ink}, #000 max(0%, calc(100% - 100% * (1 - var(${PREFIX}layer-light-row-darken)) / (1 - var(${PREFIX}layer-light-tonal-darken))))), ${ink})`;
+};
+
 function derivedOnPage(): Record<string, string> {
   return {
     // The Elevation roles, from Depth and the Edge and Depth levers (axes/depth.ts): every input is an axis, so they
@@ -401,11 +408,11 @@ function derivedOnPage(): Record<string, string> {
     // a Tab's label, Edit summary's counts. Cursor 3.27.22's git decorations (workbench.glass.main.js): added green
     // #70B489, modified amber #F1B467, removed red #FC6B83, untracked #88C0D0 and renamed cyan; Area has no cyan, so
     // untracked and renamed take info's blue, its nearest hue, and git's letter tells them apart.
-    [`${PREFIX}fg-change-added`]: `var(${PREFIX}fg-success)`,
-    [`${PREFIX}fg-change-modified`]: `var(${PREFIX}fg-warning)`,
-    [`${PREFIX}fg-change-deleted`]: `var(${PREFIX}fg-danger)`,
-    [`${PREFIX}fg-change-untracked`]: `var(${PREFIX}fg-info)`,
-    [`${PREFIX}fg-change-renamed`]: `var(${PREFIX}fg-info)`,
+    [`${PREFIX}fg-change-added`]: onSelectedRow("success"),
+    [`${PREFIX}fg-change-modified`]: onSelectedRow("warning"),
+    [`${PREFIX}fg-change-deleted`]: onSelectedRow("danger"),
+    [`${PREFIX}fg-change-untracked`]: onSelectedRow("info"),
+    [`${PREFIX}fg-change-renamed`]: onSelectedRow("info"),
     // The changed lines' plates, one pair for a Diff and a Code block (plan B7.4): the solid status colour mixed into the
     // ground, 14% / 12% in light and 24% in dark (owner, round 73: the status surfaces left added and removed alike).
     // Translucent, so they read on any code ground. Not registered: they read other roles.

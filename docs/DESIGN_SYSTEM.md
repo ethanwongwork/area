@@ -186,7 +186,7 @@ neutral; Selection Accent puts the accent in state marks, selected edges and the
   than a description: a placeholder (`fg-placeholder` is the subtle ink), a menu's shortcut, a timestamp, an empty
   value, line numbers; never a description. All three are text and keep 4.5:1 on every ground they sit on (and the
   dark APCA content floor, Lc 60), so subtle is a narrow step: solved on the deepest ground's hover fill, it is a hair
-  off muted in light at Layer contrast 50 (#696969 against #646464), and in dark at the defaults the APCA floor leaves
+  off muted in light at Layer contrast 50 (#696969 against #636363), and in dark at the defaults the APCA floor leaves
   no room under muted, so it is muted's #b9b9b9 there (a step appears on lighter dark grounds). Dark muted steps back
   from #c5c5c5 (1.49 off the default ink) to #b9b9b9 (1.70), the darkest grey the APCA floor allows on the fills it
   sits on (plan A3.1); light keeps its 2.5. Disabled ink (`fg-disabled`) is for disabled text only, a share of the way from its ground to muted, so

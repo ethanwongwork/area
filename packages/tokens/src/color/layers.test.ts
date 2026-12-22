@@ -109,7 +109,7 @@ describe("layers: the shipped CSS computes what the model does", () => {
         ["float", m.float], ["float-fill-0", m.fill.float[0]], ["float-fill-1", m.fill.float[1]], ["float-fill-2", m.fill.float[2]],
         ["body", m.ink.body], ["muted", m.ink.muted], ["subtle", m.ink.subtle], ["disabled", m.ink.disabled], ["edge", m.ink.edge],
         ["hold", m.hold],
-        ...(theme === "light" ? [["vivid-darken", m.vividDarken], ["tonal-darken", m.tonalDarken]] as Array<[string, number]> : [["tint-lift", m.tintLift], ["tint-lift-fill", m.tintLiftFill], ["code", m.code],
+        ...(theme === "light" ? [["vivid-darken", m.vividDarken], ["page-darken", m.pageDarken], ["row-darken", m.rowDarken], ["tonal-darken", m.tonalDarken]] as Array<[string, number]> : [["tint-lift", m.tintLift], ["tint-lift-fill", m.tintLiftFill], ["code", m.code],
           ["hold-apca", apcaTextY(m.hold, HOLD.dark.strokeHoverApca)], ["code-apca", apcaTextY(m.code, HOLD.dark.vividApca)]] as Array<[string, number]>),
       ];
       for (const [k, x] of pairs) expect(c[p + k], `${theme} ${g}/${n} fill ${f.hover}/${f.selected} card ${tone} ${k}`).toBeCloseTo(x, 6);
@@ -132,15 +132,16 @@ describe("layers: inks with a hue follow the ground", () => {
     const t = resolveTheme({ theme: "light", neutral: "neutral", accent: String(hue), accentStrength, statusColours: "match" }).tokens;
     for (const { token, darken } of HUED_INKS) inks[darken === "floor" ? "tonal" : darken].add(t[token]!);
   }
-  it("light: vivid and tonal inks keep 4.5:1 on every page and the grounds on it, and are unchanged on white", () => {
+  it("light: vivid and tonal inks keep 4.5:1 on every page and the grounds on it, and tonal ones are unchanged on white", () => {
     const problems: string[] = [];
     for (const g of GROUND_LIGHT_STEPS) for (const n of LAYER_STEPS) {
       // On the page and on the deepest ground text sits on, the recessed layer or a card at every Card tone.
       for (const tone of ["auto", ...CARD_TONE_STEPS] as CardTone[]) {
         const m = layerLightness("light", g, n, undefined, tone);
-        if (g === 100 && tone === "auto" && (m.vividDarken !== 0 || m.tonalDarken !== 0)) problems.push(`${g}/${n}: darkens on white`);
-        // Tonal inks on the deepest ground text sits on, vivid ones on the page or a darker Card tone (VIVID_ROLES).
-        for (const [kind, d, ground] of [["vivid", m.vividDarken, Math.min(m.page, m.card)], ["tonal", m.tonalDarken, Math.min(m.recessed, m.card, m.tile)]] as const) {
+        if (g === 100 && tone === "auto" && (m.pageDarken !== 0 || m.tonalDarken !== 0)) problems.push(`${g}/${n}: darkens on white`);
+        // Tonal inks on the deepest ground text sits on, vivid ones on a hovered row too (VIVID_ROLES), tonal ones on the deepest selected row (`fg-change-*`).
+        for (const [kind, d, ground] of [["vivid", m.vividDarken, Math.min(m.recessed, m.card, m.tile, m.well, m.fill.page[1])], ["tonal", m.tonalDarken, Math.min(m.recessed, m.card, m.tile)],
+          ["tonal", m.rowDarken, Math.min(m.fill.recessed[2], m.fill.card[2], m.fill.tile[2], m.fill.well[2])]] as const) {
           const bg = layerHex("light", ground, { chroma: 0, hue: 0 });
           for (const ink of inks[kind]) if (wcagContrastHex(mixOklab(ink, "black", d), bg) < 4.5) problems.push(`${g}/${n} tone ${tone}: ${kind} ${ink} on ${bg}`);
         }
@@ -153,7 +154,7 @@ describe("layers: inks with a hue follow the ground", () => {
   it("light: vivid and tonal inks keep 4.5:1 on every tinted page", () => {
     const problems: string[] = [];
     for (const g of GROUND_LIGHT_STEPS) for (const n of LAYER_STEPS) for (let hue = 0; hue < 360; hue += 15) for (const step of [1, 2, 4, 8, 12, 16]) {
-      const m = layerLightness("light", g, n), grounds = { vivid: m.page, tonal: Math.min(m.recessed, m.card, m.tile) };
+      const m = layerLightness("light", g, n), grounds = { vivid: Math.min(m.recessed, m.card, m.tile, m.well, m.fill.page[1]), tonal: Math.min(m.recessed, m.card, m.tile) };
       for (const kind of ["vivid", "tonal"] as const) {
         const bg = layerHex("light", grounds[kind], { chroma: step * TINT_STEP, hue }), d = tintedDarken(grounds[kind], step * TINT_STEP, kind === "vivid" ? VIVID_Y : TONAL_Y);
         for (const ink of inks[kind]) if (wcagContrastHex(mixOklab(ink, "black", d), bg) < 4.5) problems.push(`${g}/${n} hue ${hue} tint ${step}: ${kind} ${ink} on ${bg}`);
@@ -250,7 +251,8 @@ describe("layers: the floating ground", () => {
 
 // Layers 4 was the default until the defaults review (2026-10-25), which made Flat (0) the default; 4 still draws Area as it was.
 describe("layers: Layers 4 is Area as it was", () => {
-  // Muted text is #646464, not #666666, since 2026-10-23: it is solved on the recessed selected fill pressed by PRESS_ROOM,
+  // Muted text is #636363 since 2026-12-22 (a Count or a keycap in a selected row read 4.48:1; MARK_ROW_TARGET); it was
+  // #646464, not #666666, from 2026-10-23: it is solved on the recessed selected fill pressed by PRESS_ROOM,
   // so a sidebar row's press shows (it equalled selected at the defaults).
   it("light 100 + 4 reproduces the light theme", () => {
     const t = layerTokens("light", { groundLight: 100, groundDark: 8, layersLight: 4, layersDark: 4 }, { chroma: 0, hue: 0 });
@@ -258,7 +260,7 @@ describe("layers: Layers 4 is Area as it was", () => {
       "bg-page": "#ffffff", "bg-surface": "#ffffff", "bg-subtle": "#f7f7f7", "bg-stripe": "#fafafa", "bg-code": "#ffffff",
       "bg-component": "#f7f7f7", "bg-component-hover": "#f3f3f3", "bg-component-active": "#eeeeee",
       // The placeholder is the subtle ink since plan A3.2 (2026-11-11): a hair lighter than muted at Layers 4.
-      "fg-default": "#282828", "fg-muted": "#646464", "fg-placeholder": "#696969", "fg-subtle": "#696969", "fg-disabled": "#a5a5a5",
+      "fg-default": "#282828", "fg-muted": "#636363", "fg-placeholder": "#696969", "fg-subtle": "#696969", "fg-disabled": "#a5a5a5",
       "border-decorative": "#f3f3f3", "border-card": "#eeeeee", "border-float": "#eeeeee", "border-faint": "#e2e2e2", "border-divider": "#e2e2e2",
       "border-subtle": "#d4d4d4", "border": "#c5c5c5", "border-hover": "#b4b4b4", "stroke-control": "#838383", "stroke-control-hover": "#747474",
     });

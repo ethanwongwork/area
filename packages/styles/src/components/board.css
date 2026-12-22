@@ -33,7 +33,7 @@
     --_ground: transparent;
     /* The colour as text (the count, the add row): the tone's words already follow a light page (the Layers model darkens
        them); in dark the column's ground is translucent, so they lighten with the dark layers as before (Layers sweep
-       2026-10-16: 4.06:1 at dark 24 + 8). Neutral darkens with the light page as the vivid inks do. */
+       2026-10-16: 4.06:1 at dark 24 + 8). Neutral darkens with the light page (`layer-light-page-darken`). */
     --_ink: light-dark(var(--_color), color-mix(in oklab, var(--_color), white calc(var(--area-layer-dark-tint-lift) * 100%)));
     display: flex;
     flex-direction: column;
@@ -58,7 +58,7 @@
   /* Custom colours (owner, round 7: "custom colors rather than semantic"), each Tag's ink of that colour: the hue's roles
      (semantic/hues.ts; components audit D5, 2026-11-07), the same tone tokens by name. Neutral keeps its 3% wash of the
      default ink (its `bg-translucent`). The tints' unread hover and active steps went with the move. */
-  .area-board-column--neutral { --_color: var(--area-hue-neutral-text); --_ground: var(--area-hue-neutral-bg-translucent); --_ink: light-dark(color-mix(in oklab, var(--_color), black calc(var(--area-layer-light-vivid-darken) * 100%)), var(--_color)); }
+  .area-board-column--neutral { --_color: var(--area-hue-neutral-text); --_ground: var(--area-hue-neutral-bg-translucent); --_ink: light-dark(color-mix(in oklab, var(--_color), black calc(var(--area-layer-light-page-darken) * 100%)), var(--_color)); }
   .area-board-column--gray { --_color: var(--area-hue-gray-text); --_surface-tone: var(--area-hue-gray-bg); --_ground: var(--area-hue-gray-bg-translucent); }
   .area-board-column--brown { --_color: var(--area-hue-brown-text); --_surface-tone: var(--area-hue-brown-bg); --_ground: var(--area-hue-brown-bg-translucent); }
   .area-board-column--orange { --_color: var(--area-hue-orange-text); --_surface-tone: var(--area-hue-orange-bg); --_ground: var(--area-hue-orange-bg-translucent); }
@@ -86,9 +86,9 @@
     --_tone-fg: var(--_color);
   }
   /* The neutral column's count is muted text on the mark over the column's 3% tint, a step deeper than the mark the
-     Layers model solves muted for: it darkens with the light page as the vivid inks do (4.36:1 at 95 + 0 before). */
+     Layers model solves muted for: it darkens with the light page (4.36:1 at 95 + 0 before). */
   .area-board-column--neutral .area-board-column__count {
-    --_tone-fg: light-dark(color-mix(in oklab, var(--area-fg-muted), black calc(var(--area-layer-light-vivid-darken) * 100%)), var(--area-fg-muted));
+    --_tone-fg: light-dark(color-mix(in oklab, var(--area-fg-muted), black calc(var(--area-layer-light-page-darken) * 100%)), var(--area-fg-muted));
   }
   .area-board-column__actions { display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto; }
 

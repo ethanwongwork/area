@@ -101,7 +101,7 @@ keeps the same fill and ink on the current tab (`primer--underline-nav-counter--
 | text | 12/16 (`control-xs`) | Primer 12, Fluent medium 12, shadcn 12; Badge md | Notion sets its count in its 14px heading text; Area keeps the count a step below the label, as Badge |
 | weight | 400, plain and soft (soft was 500 until 2026-11-01) | Owner 2026-11-01: a count's digits at 500 read larger than the regular label beside them; Notion 400 | Primer 600 |
 | numerals | tabular | shadcn, Chakra, Indicator | — |
-| plain ink | `fg-muted` #646464 | Notion's neutral count rgb(95, 94, 89) (muted heading ink); Nav trailing ink | — |
+| plain ink | `fg-muted` #636363 | Notion's neutral count rgb(95, 94, 89) (muted heading ink); Nav trailing ink | — |
 | soft plate | `light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))` /* spec */ | Primer 12% of neutral 8 = #f0 on white = 6% black | Translucent so it stays visible on the hover and selected row plates (#f3 / active); dark 10% white, not measured. Not needed for readability: plain `fg-muted` holds its floor on the selected plate (2026-11-25, below) |
 | which variant | plain for a count of things; soft for a count that asks for attention | Owner, 2026-11-25 | From 2026-11-01 to 11-25 the app drew every count after a label soft sm ("one count everywhere") |
 | soft ink | `fg-muted` | Badge neutral soft (muted metadata) | Primer uses default ink |
@@ -251,3 +251,9 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
   8.36, selected 7.42. Plain is readable on every row state, so no plate is needed for that.
 - **Supersedes:** the 2026-11-01 note's "the desktop app draws every count that follows a label as Count soft sm"
   for counts of things. The 2026-11-07 shape decisions (pill, text side, one digit a circle) stand for soft.
+
+## In a selected row, 2026-12-22 (system review, SF-04)
+
+- **What changed:** the muted ink is #636363 at the defaults, was #646464 (1/255 darker), everywhere it is used.
+- **Why:** ST-24. A soft Count, a keycap or a soft neutral Badge in a selected row sets muted text on the mark over the
+  selected fill (#e0e0e0), and it read 4.48:1; now 4.55. The Layers model solves muted there too (`MARK_ROW_TARGET`).
