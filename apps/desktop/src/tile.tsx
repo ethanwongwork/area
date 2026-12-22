@@ -21,7 +21,7 @@
  * (src/gallery/fit.ts) still finds component specimens.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { Badge, Count, DesignCard, ListBoxItem, SectionHeading, type DesignFocus, type DesignLayout } from "@area/react";
+import { Badge, DesignCard, ListBoxItem, SectionHeading, type DesignFocus, type DesignLayout } from "@area/react";
 import { AlertCircleFilledIcon, ArchiveIcon, CircleCheckDashedIcon, CircleDashedIcon, CircleProgressIcon, EllipseIcon, ErrorFilledIcon, StatusAvailableFilledIcon } from "@area/icons";
 import { feedScale, feedScaleWithin } from "./app-scale.ts";
 import { specimenScope } from "./specimen-scope.tsx";
@@ -396,13 +396,12 @@ export function TileGrid({ span, cards, waterfall, min, className, children }: {
 }
 
 /**
- * A count after a label in the feed: Area's Count, plain and small (a count of things is a muted number, no plate:
- * owner, 2026-11-25, "counts maybe dont need a badge backplate"; it was soft from 2026-11-01, "one count everywhere"),
- * overhanging the label's line equally above and below (styles/canvas.css .studio-count), so a title or a card name
- * sits where it would without one.
+ * A count after a label in the feed: the number at the label's own size in the secondary ink, regular weight (owner,
+ * 2026-12-21: "the same size as the header text just a secondary fg"), as Section heading's own count demo draws it.
+ * It was Area's Count, plain and small (2026-11-25; soft from 2026-11-01), a size under the title it followed.
  */
 export function FeedCount({ count }: { count: number }) {
-  return <span className="studio-count"><Count size="sm" count={count} max={9999} /></span>;
+  return <span className="studio-count">{count > 9999 ? "9999+" : count}</span>;
 }
 
 /**

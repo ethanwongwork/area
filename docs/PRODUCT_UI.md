@@ -583,7 +583,9 @@ Cursor's nav with Figma's tabs).
   okay if other badges are pills"): every number that follows a label (a section title, a card name, a Sidebar row) is
   Count soft sm, 14 tall at type 13, 11/14 regular on the mark plate, the corner setting's corner for its height (4), never
   a pill by default. It overhangs a title's line equally (tile.tsx FeedCount, `.studio-count`), so the title keeps its
-  place. Section and card counts were muted numbers, the Sidebar's plain md; Count soft was 500 and a pill. A system whose
+  place. Section and card counts were muted numbers, the Sidebar's plain md; Count soft was 500 and a pill. Since 2026-12-21 a count
+  after a title, a group label or a card name in the feed is not a mark: it is the number at the label's own size in the
+  secondary ink, regular weight (owner: "the same size as the header text just a secondary fg"); a Sidebar row keeps Count. A system whose
   themes still list `count` among their pills keeps pill counts until that theme changes (Themes › Shape › Pills).
 - **Galleries of images have three views** (owner, 2026-11-01, after Are.na): **Grid** (the default), every card one
   square footprint and each image whole inside it at its own ratio (Asset card `fit="contain"`), so nothing is cropped and
