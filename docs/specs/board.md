@@ -84,7 +84,7 @@ area    div.area-board[role=group][aria-label] (flex, 12 gap, scrolls sideways)
 | State | Change | Evidence |
 |---|---|---|
 | card hover | neutral: `bg-component-hover`; in a colour: the colour at 6% in the surface; ink fixed; actions show | owner round 8, 2026-10-12 |
-| card pressed | neutral: `bg-component-active`; in a colour: 9% (7% in dark); not while its own actions are pressed | interaction polish 2026-10-16 |
+| card pressed | neutral: `bg-component-pressed`, the row press; in a colour: 9% (7% in dark); not while its own actions are pressed | interaction polish 2026-10-16 |
 | card focus | the focus ring round the card (from the title link's `:focus-visible`); actions show | — |
 | card actions | ghost, muted ink, no plate; hover and pressed raise the ink to `fg-default`; stay shown while their menu is open | owner round 30 |
 | add hover / pressed | see Decisions › add row; focus ring on the button | interaction polish 2026-10-16 |
@@ -261,3 +261,8 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   `region` was not used: a page with several boards would fill the landmarks list. Nothing drawn changes.
 - Held by `tests/behaviour/suites/board.test.mjs` ("the board is a group named by its aria-label") and
   `packages/react/tests/board.test.mjs`.
+
+## A neutral card's press, 2026-12-22 (system review, SF-05)
+
+- A neutral card presses at `bg-component-pressed`, as every row does. It pressed at the selected fill, one small step past
+  hover (C-09 in `docs/research/system-review-2026-12-22`). Coloured columns are unchanged.

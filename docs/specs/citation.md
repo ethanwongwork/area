@@ -84,7 +84,7 @@ area     a.area-citation--footnote (inline, 0.704em, line-height 1, super, 0 1px
 |---|---|---|---|
 | pill | 20 tall (`mark-label-md`; 14 at Compact), round; sides from the height, icon side (h − icon) / 2 and text side (h − 4) / 2 (4 / 8 at 20, 1 / 5 at 14; the text side at both ends without an icon), 4 gap (citation.css:18-36) | prompt-kit h-5 with ChatGPT's and prompt-kit's 4 / 8; spacing audit 2026-10-17 (Badge's rule) | ChatGPT 18 at 9px text; AI Elements about 22 |
 | fill / ink | `bg-component-hover` (#f3) / `fg-muted` | ChatGPT #f3 / rgb(93) | Area's muted role |
-| hover / pressed | hover `bg-component-active`, pressed `bg-component-pressed`; the ink stays (citation.css:60-61) | ChatGPT darkens the plate; interaction polish 2026-10-16 | ChatGPT also darkens the ink; Area keeps the foreground fixed (DESIGN_SYSTEM.md) |
+| hover / pressed | pressed `bg-mark-hover`, hover half way to it from the resting `bg-mark`; the ink stays (citation.css) | ChatGPT darkens the plate; interaction polish 2026-10-16 | ChatGPT also darkens the ink; Area keeps the foreground fixed (DESIGN_SYSTEM.md) |
 | type | 12 / 16 500 (`text-xs`) | AI Elements (text-xs medium) and prompt-kit (text-xs); owner, round 7: "maybe even 12" | ChatGPT 9px; was 11 in round 7 |
 | name | cut at 15 characters with an ellipsis | ChatGPT `max-w-[15ch]` | — |
 | favicon | 12 round, at most the plate less 4 (10 at Compact's 14, the 10px cut) | ChatGPT `size-3` round; owner 2026-10-17 ("go with 10px icons") | — |
@@ -198,3 +198,10 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ## Motion pass, 2026-12-09
 
 - The pill gives under a pointer press as a small Button does; its favicon, label and count keep their size (`give.css`; docs/MOTION.md, "Feedback"). A footnote, which draws no plate, stays still.
+
+## Hover and press from the soft mark, 2026-12-22 (system review, SF-05)
+
+- **What changed:** the pill hovers half way from `bg-mark` to `bg-mark-hover` and presses at `bg-mark-hover` (light #f0 /
+  #eaeaea / #e4 on white; dark white 10% / 13.6% / 17.2%). Hover was the opaque `bg-component-active`, #eee on #f0.
+- **Why:** C-07 in `docs/research/system-review-2026-12-22`: hover hardly showed in light. The review proposed
+  `bg-mark-pressed` for the press; the pill's muted words measure 4.15:1 on it, so the press stops at `bg-mark-hover`, 4.65:1.

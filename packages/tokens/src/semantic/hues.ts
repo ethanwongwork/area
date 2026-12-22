@@ -62,20 +62,22 @@ export const GRAY_ACCENT_RUNG = 500;
 export const NEUTRAL_HUE = {
   /** Tag's default (Notion's un-coloured select, rgba(42,28,0,.07); dark white 10%). */
   bg: { light: [42, 28, 0, 0.07], dark: [255, 255, 255, 0.1] },
-  /** bg with the hover and selected washes laid over it, as bg-mark-hover is (light 7% + 5% of 93%, dark 10% + 14% of 90%). */
-  "bg-hover": { light: [42, 28, 0, 0.1165], dark: [255, 255, 255, 0.226] },
-  "bg-active": { light: [42, 28, 0, 0.1351], dark: [255, 255, 255, 0.271] },
+  /** bg with the hover and selected washes laid over it, as bg-mark-hover is (light 7% + 5% of 93%; dark 10% + 8% and 14% of
+   * 90%). The dark alphas are the default fills'; the CSS takes the live ones (emit/base.ts `darkMarkAlpha`). */
+  "bg-hover": { light: [42, 28, 0, 0.1165], dark: [255, 255, 255, 0.172] },
+  "bg-active": { light: [42, 28, 0, 0.1351], dark: [255, 255, 255, 0.226] },
 } as const;
 /** Board's neutral column ground: the default ink at 3%. */
 export const NEUTRAL_GROUND_SHARE = 0.03;
 /** The translucent ring's share of the hue's words: Board's card ring at the default Cards stroke (4 × 2.5%). */
 export const RING_SHARE = 0.1;
 
-const rgba = ([r, g, b, a]: readonly number[]) => `rgb(${r} ${g} ${b} / ${a})`;
-const pair = (paint: { light: readonly number[]; dark: readonly number[] }) => `light-dark(${rgba(paint.light)}, ${rgba(paint.dark)})`;
+const rgba = ([r, g, b, a]: readonly number[], alpha: number | string = a!) => `rgb(${r} ${g} ${b} / ${alpha})`;
+const pair = (paint: { light: readonly number[]; dark: readonly number[] }, dark?: string) => `light-dark(${rgba(paint.light)}, ${rgba(paint.dark, dark)})`;
 
-/** One hue's roles as CSS: tone aliases, palette steps and mixes, all re-derived wherever their inputs change. */
-export function hueRoleCss(prefix: string): Record<string, string> {
+/** One hue's roles as CSS: tone aliases, palette steps and mixes, all re-derived wherever their inputs change. `darkAlpha` is
+ * the neutral hue's live dark hover and active alpha, from the Fill settings' washes. */
+export function hueRoleCss(prefix: string, darkAlpha: Record<"bg-hover" | "bg-active", string>): Record<string, string> {
   const v = (name: string) => `var(${prefix}${name})`;
   const out: Record<string, string> = {};
   for (const hue of LABEL_HUES) {
@@ -85,8 +87,8 @@ export function hueRoleCss(prefix: string): Record<string, string> {
       out[name("icon")] = v("fg-muted");
       out[name("border")] = v("border");
       out[name("bg")] = pair(NEUTRAL_HUE.bg);
-      out[name("bg-hover")] = pair(NEUTRAL_HUE["bg-hover"]);
-      out[name("bg-active")] = pair(NEUTRAL_HUE["bg-active"]);
+      out[name("bg-hover")] = pair(NEUTRAL_HUE["bg-hover"], darkAlpha["bg-hover"]);
+      out[name("bg-active")] = pair(NEUTRAL_HUE["bg-active"], darkAlpha["bg-active"]);
       out[name("accent")] = v("neutral-solid");
       out[name("on-accent")] = v("fg-on-neutral");
       out[name("bg-translucent")] = `color-mix(in oklab, ${v("fg-default")} ${NEUTRAL_GROUND_SHARE * 100}%, transparent)`;

@@ -169,6 +169,15 @@ function darkWashCss(state: "hover" | "selected" | "pressed"): string {
   const s = `min(${num(DARK_SELECTED_MAX)}, ${h} + ${DARK_WASH.selected} * ${step("selected")})`;
   return state === "hover" ? `calc(${h})` : state === "selected" ? `calc(${s})` : `calc(${s} + ${DARK_WASH.pressed} * ${step("pressed")})`;
 }
+/**
+ * A dark wash laid over the 10% soft mark (`bg-mark`, the neutral hue's tint): 10% + the wash × 90%. Hover stops at 22.6%
+ * and the firmer states at 25.4%, the most these plates reached before they followed the Fill settings.
+ */
+export const DARK_MARK = { rest: 0.1, maxHover: 0.226, max: 0.254 } as const;
+export const darkMarkAlpha = (wash: number, state: "hover" | "selected" | "pressed"): number =>
+  Math.min(state === "hover" ? DARK_MARK.maxHover : DARK_MARK.max, DARK_MARK.rest + (1 - DARK_MARK.rest) * wash);
+const markWashCss = (state: "hover" | "selected" | "pressed"): string =>
+  `min(${state === "hover" ? DARK_MARK.maxHover : DARK_MARK.max}, ${DARK_MARK.rest} + ${1 - DARK_MARK.rest} * ${darkWashCss(state)})`;
 
 export function derivedTokens(): Record<string, string> {
   const out = derivedOnPage();
@@ -238,13 +247,15 @@ function derivedOnPage(): Record<string, string> {
         return [`${PREFIX}${name}`, contrastMix(held, `var(${PREFIX}fg-${name.replace(/-border(-strong)?$/, "")})`)];
       })),
     // The neutral soft-mark plate (audit S6a): Badge soft, Chip input, soft Count. Translucent, so a mark stays visible
-    // on a hovered or selected row plate; hover lays bg-hover's 5% wash over it (6% + 5% of 94% = 10.7%).
+    // on a hovered or selected row plate; hover lays the hover wash over it (light 6% + 5% of 94% = 10.7%; dark 10% + 8% of
+    // 90% = 17.2%, live from the wash since 2026-12-22: it kept the 14% wash plan A4 had replaced, 22.6%, so a press hardly
+    // moved past it). Light stays at the default wash: the muted ink is solved on it (color/layers.ts MARK_HOVER_KEEP).
     [`${PREFIX}bg-mark`]: "light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))",
-    [`${PREFIX}bg-mark-hover`]: "light-dark(rgb(0 0 0 / 0.107), rgb(255 255 255 / 0.226))",
-    // The soft mark pressed (plan B7.4): past hover by the Pressed fill's share of the mark's equal step, 15.4% black and
-    // 24% white at the default 4 (Chip input's measured press, as far as its label holds 4.5:1 at dark 24 + 8), and
-    // 11.9% / 23% at 1, so every Pressed step shows past hover.
-    [`${PREFIX}bg-mark-pressed`]: `light-dark(rgb(0 0 0 / calc(0.107 + 0.01175 * var(${PREFIX}fill-pressed-step))), rgb(255 255 255 / calc(0.226 + 0.0035 * var(${PREFIX}fill-pressed-step))))`,
+    [`${PREFIX}bg-mark-hover`]: `light-dark(rgb(0 0 0 / 0.107), rgb(255 255 255 / ${markWashCss("hover")}))`,
+    // The soft mark pressed (plan B7.4): in light past hover by the Pressed fill's share of the mark's equal step, 15.4%
+    // black at the default 4 and 11.9% at 1; in dark the pressed wash over the mark, 24.1% white (Chip input's measured
+    // press, as far as its label holds 4.5:1 at dark 24 + 8). Every Pressed step shows past hover.
+    [`${PREFIX}bg-mark-pressed`]: `light-dark(rgb(0 0 0 / calc(0.107 + 0.01175 * var(${PREFIX}fill-pressed-step))), rgb(255 255 255 / ${markWashCss("pressed")}))`,
     // The quiet ink of icon actions (audit S6b): neutral outline and ghost Buttons, their groups and Split button.
     [`${PREFIX}fg-quiet`]: `color-mix(in oklab, var(${PREFIX}fg-default), var(${PREFIX}fg-muted) 75%)`,
     // Editable fields keep their 1px edge and colour it with the focus role, plus a halo of
@@ -375,7 +386,7 @@ function derivedOnPage(): Record<string, string> {
     ...Object.fromEntries(LABEL_MARK_TONES.map(tone => [`${PREFIX}fg-${tone}-mark`, `light-dark(${holdLightCss(`var(${PREFIX}${TONE_FAMILY[tone]}-${markRung(TONE_FAMILY[tone]!)})`, HOLD.light.mark)}, var(${PREFIX}fg-${tone}))`])),
     // Every label hue's full set of roles (components audit D5; semantic/hues.ts): text, icon, border, the tint and its
     // steps, the accent and its words, and the translucent ground and ring. Tag, Board and Link read these.
-    ...hueRoleCss(PREFIX),
+    ...hueRoleCss(PREFIX, { "bg-hover": markWashCss("hover"), "bg-active": markWashCss("selected") }),
     // The change words' inks (components audit D6, 2026-11-07; Governance § 4, "Change words"): Tree view's status letter,
     // a Tab's label, Edit summary's counts. Cursor 3.27.22's git decorations (workbench.glass.main.js): added green
     // #70B489, modified amber #F1B467, removed red #FC6B83, untracked #88C0D0 and renamed cyan; Area has no cyan, so

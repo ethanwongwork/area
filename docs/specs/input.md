@@ -107,7 +107,7 @@ hint): 28 tall, padding 4 10, radius 10, fill rgb(40), ink rgb(250), opacity 0 a
 | gap | **6** at sm, md and lg (`gap-sm/md/lg`, `input.css:18`, `:234-236`); also the file button's end margin (`input.css:138`); compact sm 4 | Notion 6 at 28, Figma 6 at 32 | ChatGPT 8 at 36. Was 8 (sm 4) until audit S14 |
 | action · box | field height − 8: 20 / 24 / 32 (`input.css:19`), corner field radius − 4, concentric (md 24 box, 4 ring, radius 4, measured); hover `bg-component-hover`, pressed `bg-component-active`; on soft fields the translucent `bg-hover` / `bg-active` (`input.css:206-211`); disabled: `fg-disabled` ink, no hover, not-allowed cursor (audit B-8) | Audit B-7 B + C (owner); row-plate rule; NumberField steppers | Was a fixed 24 with `radius-small` 6; the opaque #f3 all but vanished on the #f7 soft fill |
 | action · hint | a real Tooltip on the shared engine (`AnchoredTooltip`: `popover="manual"`, 500ms delay, bottom side, end-aligned, 4 from the action); describes the button only when `aria-label` names it (`describes`) | Peer: [Tooltip](tooltip.md); second pass item 17; audit S16 (owner 2026-09-30) | Was a second tooltip style, then a CSS-revealed absolute span (`input.css`, removed); was announced twice |
-| file button | the field's action plate at rest: `--_action` tall (the field less a 4px ring), the action's concentric corner, `bg-component` (the soft wash on a soft field), hover and press one and two steps up; label `fg-default` 500 at a Button's inset for that height; the field's start inset measures it (inset.css) | Native pickers, shadcn and Untitled UI set the action apart; B-33: 500 on a fill | Was a bare 400 label in the field's ink (visual pass 2026-10-26); before that `fg-accent` |
+| file button | the field's action plate at rest: `--_action` tall (the field less a 4px ring), the action's concentric corner, `bg-component`, hover and press one and two steps up (on a soft field the washes `bg-hover`, `bg-active`, `bg-pressed`); label `fg-default` 500 at a Button's inset for that height; the field's start inset measures it (inset.css) | Native pickers, shadcn and Untitled UI set the action apart; B-33: 500 on a fill | Was a bare 400 label in the field's ink (visual pass 2026-10-26); before that `fg-accent` |
 | placeholder | `fg-placeholder` #646464 | UUI neutral-500; contrast | Notion's resting search text rgb(161,158,153) is 2.6:1 on white; kept (third pass): the contrast floor wins |
 
 ## States
@@ -325,3 +325,8 @@ Action buttons press at `bg-component-pressed`, one step past selected (Notion p
 ## Motion pass, 2026-12-08
 
 - Input's action button gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+## Soft file selector, 2026-12-22 (system review, SF-05)
+
+- On a soft field the file button hovers at `bg-active` and presses at `bg-pressed`. It hovered at the pressed wash and had
+  no press of its own (C-08 in `docs/research/system-review-2026-12-22`).

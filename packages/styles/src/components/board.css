@@ -177,9 +177,10 @@
   @media (hover: hover) {
     .area-board-column:not(.area-board-column--neutral) .area-board-card:hover { --_card-bg: color-mix(in oklab, var(--_color) 6%, var(--area-bg-surface)); /* spec */ }
   }
-  /* Pressed, a step past hover (layers.css, "Pressed"): the card's next row rung, or 9% of the column's colour
+  /* Pressed, a step past hover (layers.css, "Pressed"): the row's
+     press, or 9% of the column's colour
      (the hover's 6% and as much again by half); the card's own actions press on their own. */
-  .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: var(--area-bg-component-active); transition-duration: var(--area-press-in); }
+  .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
   .area-board-column:not(.area-board-column--neutral) .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: light-dark(color-mix(in oklab, var(--_color) 9%, var(--area-bg-surface)), color-mix(in oklab, var(--_color) 7%, var(--area-bg-surface))); /* spec: 7% in dark, where 9% left a tinted badge at 4.41:1 at dark 24 + 8 */ }
 
   .area-board-card__heading { display: flex; align-items: flex-start; gap: var(--area-gap-md); min-inline-size: 0; }

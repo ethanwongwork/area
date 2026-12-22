@@ -56,9 +56,12 @@
   }
   /* Without a favicon the text keeps the text side at the start too. */
   .area-citation:not(:has(> .area-citation__icon)) { --_pad-start: var(--_pad-end); }
-  /* The plate darkens on hover and press; the ink stays (DESIGN_SYSTEM.md, fixed foreground). */
-  @media (hover: hover) { .area-citation:hover { background-color: var(--area-bg-component-active); transition-duration: var(--area-hover-in); } }
-  .area-citation:active { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
+  /* The plate darkens on hover and press; the ink stays (DESIGN_SYSTEM.md, fixed foreground). Both are the soft mark's own
+     steps, so they show on any ground (hover was the opaque selected plate, #eee on a #f0 rest). A pill's words are muted,
+     so it spends one mark step on the two states: the press is `bg-mark-hover`, the firmest plate they keep 4.5:1 on
+     (4.15:1 on `bg-mark-pressed`), and hover is half of it. */
+  @media (hover: hover) { .area-citation:hover { background-color: color-mix(in srgb, var(--area-bg-mark), var(--area-bg-mark-hover)); transition-duration: var(--area-hover-in); } }
+  .area-citation:active { background-color: var(--area-bg-mark-hover); transition-duration: var(--area-press-in); }
   /* The label carries the pill's baseline, whatever comes first (a favicon has none), as Badge's label: it fills the
      content box, so placing it at the top keeps the cap where the recipe put it. */
   @supports (text-box: trim-both cap alphabetic) {

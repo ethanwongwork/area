@@ -265,7 +265,9 @@ Pressed; [Theming](THEMING.md#settings), interaction states), each built on the 
 presses need their own role. On a control fill (Segmented's and soft Toggle group's options on their track, Board's add
 row) the press is `bg-pressed-track`: the pressed wash, capped where the muted label keeps 4.6:1 on that ground's
 control fill (`layers.css`, solved from the fill's lightness; 8.5% black on the page's control fill at the defaults).
-On a soft mark (Chip input) it is `bg-mark-pressed`, past `bg-mark-hover` by the Pressed fill's share. A changed line
+On a soft mark (Chip input) it is `bg-mark-pressed`: past `bg-mark-hover` by the Pressed fill's share in light, the
+pressed wash over the mark in dark (hover 17%, pressed 24% white). A mark whose words are muted (Citation) presses at
+`bg-mark-hover` and hovers half way there, since its words fall under 4.5:1 past it. A changed line
 is `bg-change-added` / `bg-change-deleted` in Diff and Code block alike. A literal stays only where no theme role can
 hold (media chrome, colour gradients and the swatch palette's ring on arbitrary colours, a solid's dark press), and is
 marked `spec`.

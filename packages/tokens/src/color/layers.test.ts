@@ -15,7 +15,8 @@ import { wcagContrastHex } from "./contrast.ts";
 import { CHROMATIC_SCALES, NEUTRAL_SCALES } from "./presets.ts";
 import { ACCENT_HUES } from "./generate.ts";
 import { resolveTheme } from "../semantic/resolve.ts";
-import { DARK_WASH, darkWashAlphas } from "../emit/base.ts";
+import { NEUTRAL_HUE } from "../semantic/hues.ts";
+import { DARK_WASH, darkMarkAlpha, darkWashAlphas } from "../emit/base.ts";
 import { THEMES, groundsOf, MIN, casts, mixOklab, alphaOver, problemsFor, cssLightness } from "./layer-checks.ts";
 
 describe("layers: every combination is usable", () => {
@@ -303,6 +304,9 @@ describe("layers: the dark washes keep their order at every setting", () => {
       if (p > 1 && w.pressed - darkWashAlphas(h, sel, p - 1).pressed < 0.002) problems.push(`${id}: pressed step ${p} reads as ${p - 1}`);
     }
     const d = darkWashAlphas(2, 1, 4);
+    // The soft mark and the neutral hue lay the same washes over their 10% (system review C-03, 2026-12-22).
+    expect((["hover", "selected", "pressed"] as const).map(s => Number(darkMarkAlpha(d[s], s).toFixed(4)))).toEqual([0.172, 0.226, 0.2413]);
+    expect([NEUTRAL_HUE["bg-hover"].dark[3], NEUTRAL_HUE["bg-active"].dark[3]]).toEqual([0.172, 0.226]);
     expect([d.hover, d.selected, d.pressed].map(x => Number(x.toFixed(4)))).toEqual([0.08, 0.14, 0.157]); // plan A4 (2026-11-11): 8% / 14%; 14% / 19% / 20.7% before
     expect(problems).toEqual([]);
   });

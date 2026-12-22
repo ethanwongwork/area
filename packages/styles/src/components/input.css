@@ -323,8 +323,9 @@
   /* On the soft field's fill the plate is the wash steps, as the action's there. */
   .area-input--soft .area-input__control::file-selector-button { background-color: var(--area-bg-hover); }
   @media (hover: hover) {
-    .area-input--soft:not([data-disabled]) .area-input__control::file-selector-button:hover { background-color: var(--area-bg-pressed); }
+    .area-input--soft:not([data-disabled]) .area-input__control::file-selector-button:hover { background-color: var(--area-bg-active); }
   }
+  .area-input--soft:not([data-disabled]) .area-input__control::file-selector-button:active { background-color: var(--area-bg-pressed); }
 
   .area-input[data-disabled] .area-input__control::file-selector-button {
     color: var(--area-fg-disabled);
