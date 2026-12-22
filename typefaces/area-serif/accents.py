@@ -320,9 +320,96 @@ def acutes(font, log):
             cs = [mirror(s) for s in cs]
         cs = place(cs, x_mid, y_low=y_low)
         write(font[name], cs)
+        if not name.startswith(("grave", "dblgrave")):     # the graves as drawn: their acute's mirror, rounded
+            true_joins(font[name])                         # either way, fails the Light's stretch (a node bent 12.7
+                                                           # degrees: the engine's grave law), a fallback
+        BUILT[name] = [[(p.x, p.y, p.type) for p in c.points] for c in font[name].contours]
         now = ink(font, name)
         log.append(f"{name} {was[2] - was[0]:.0f} x {was[3] - was[1]:.0f} > {now[2] - now[0]:.0f} x {now[3] - now[1]:.0f}"
                    f" (top {was[3]:.0f} > {now[3]:.0f})")
+
+
+ACUTE_NAMES = ("acutecomb", "acute", "acutecomb.case", "acute.case", "gravecomb", "grave", "gravecomb.case",
+               "grave.case", "hungarumlautcomb", "hungarumlaut", "hungarumlautcomb.case", "hungarumlaut.case",
+               "dblgravecomb", "dblgravecomb.case")
+JOIN_TURN = 20.0             # a handle within this of its straight's line is a join, not a corner
+
+
+def mirror_of(font, name, partner, x_mid, y_low):
+    """0.94 (F3): the glyph `name` as `partner` turned over about the upright (run the other way, each node's type from
+    what now comes before it), on whole units with its ink's middle at x_mid (to the half unit) and its lowest point at
+    y_low: a grave is its acute's mirror image to the unit (true_joins' rounding on the grave alone left one node 12.7
+    degrees off in the Light's stretch, a fallback)."""
+    from ufoLib2.objects import Contour, Point
+    pb = ink(font, partner)
+    K = round(x_mid + (pb[0] + pb[2]) / 2)
+    dy = round(y_low - pb[1])
+    g = font[name]
+    g.clearContours()
+    for c in font[partner].contours:
+        P = [Point(K - p.x, p.y + dy, p.type, smooth=p.smooth) for p in reversed(c.points)]
+        for i, p in enumerate(P):
+            if p.type:
+                p.type = "curve" if P[i - 1].type is None else "line"
+        g.appendContour(Contour(points=P[-1:] + P[:-1]))
+
+
+def true_joins(g):
+    """0.94 (F3; A2's audit item 4.6: every capital acute carried a 2.9 degree corner at its head's top, a handle 1
+    over the node (off the extreme), and an 8.4 degree kink where the upper edge runs into the cut's soft corner, 15.5
+    at 300): on whole units, (1) a node whose two handles both lie within 4 degrees of level (or upright) is an extreme:
+    both handles level (upright) with it; (2) a curve's handle at a straight's end lies on the straight's line: the
+    whole-unit place nearest the line from its own length to 4 longer (a 3-unit handle rounded turns up to 15 degrees);
+    the node smooth where its two sides then run on. The wedge's own geometry is exact: this is its rounding."""
+    out = 0
+    for c in g.contours:
+        P = c.points
+        n = len(P)
+        for i, p in enumerate(P):
+            if not p.type:
+                continue
+            a, b = P[i - 1], P[(i + 1) % n]
+            if a.type is None and b.type is None:
+                for ax in (1, 0):                          # level (y kept), then upright (x kept)
+                    da = (a.x - p.x, a.y - p.y)
+                    db = (b.x - p.x, b.y - p.y)
+                    if all(abs(d[1 - ax]) > 0 and math.degrees(math.atan2(abs(d[ax]), abs(d[1 - ax]))) < 4
+                           for d in (da, db)) and da[1 - ax] * db[1 - ax] < 0:
+                        for h in (a, b):
+                            if ax == 1 and h.y != p.y:
+                                h.y = p.y
+                                out += 1
+                            elif ax == 0 and h.x != p.x:
+                                h.x = p.x
+                                out += 1
+                        p.smooth = True
+                continue
+            for q, h in ((a, b), (b, a)):
+                if not (q.type and h.type is None) or (q.x, q.y) == (p.x, p.y):
+                    continue
+                d = unit((q.x, q.y), (p.x, p.y))          # along the straight, on past p
+                L = math.hypot(h.x - p.x, h.y - p.y)
+                if L < 0.5:
+                    continue
+                ang = lambda x, y: abs(math.degrees(math.atan2((x - p.x) * d[1] - (y - p.y) * d[0],   # noqa: E731
+                                                                (x - p.x) * d[0] + (y - p.y) * d[1])))
+                if ang(h.x, h.y) > JOIN_TURN or ang(h.x, h.y) < 0.75:
+                    continue
+                best = None
+                for dx in range(-6, 7):
+                    for dy in range(-6, 7):
+                        x, y = h.x + dx, h.y + dy
+                        lv = math.hypot(x - p.x, y - p.y)
+                        if lv < L - 0.5 or lv > L + 4:
+                            continue
+                        key = (round(ang(x, y), 1), abs(lv - L))
+                        if best is None or key < best[0]:
+                            best = (key, x, y)
+                if best and best[0][0] < ang(h.x, h.y):
+                    h.x, h.y = best[1], best[2]
+                    p.smooth = best[0][0] < 2.5
+                    out += 1
+    return out
 
 
 def arm_vertex(beta, L, D=D_HEAD, T=T_END, r=SOFT):

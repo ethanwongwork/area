@@ -1811,7 +1811,7 @@ def arrows(font, m, adv):
     depth = eb[2] - crotch_x
 
     def tap(**k):
-        d = dict(L=L, arm=ARROW_ARM, half=ARROW_HALF, w0=TAPER_JOIN, w1=TAPER_END * w, flat=TAPER_FLAT)
+        d = dict(L=L, arm=ARROW_ARM, half=ARROW_HALF, w0=ARROW_JOIN, w1=ARROW_END * w, flat=ARROW_FLAT, law="arrow")
         d.update(k)
         return dict(build="tarrow", params=d)
     put_built(font, "arrowright", tap(at=[L / 2, cy]), 0, [0x2192], lsb=side, rsb=side)
@@ -1844,6 +1844,22 @@ TAPER_END = 1.0
 TAPER_JOIN = LD.CAP_HAIR
 TAPER_FLAT = 0.42 * 78.0 / TAPER_JOIN   # a head's point cut flat, over the join: 0.84 (item 5) the letters' vertex
                                    # flat (v's 33, signs.LETTER_FLAT), 0.762 of the hairline; it was 0.5 (21.5)
+# 0.94 (arrows; the owner, 2026-12-15, picked "0.83 taper" from the arrows' stages: the arrows had gone "too rounded
+# and out of place", 0.83's had "more of a thick to thin transition"). 0.90's ladder raised TAPER_JOIN (CAP_HAIR 47 ->
+# 58) and the sign stroke (58 -> 64) together, so the arrows ran 58 -> 64 (thin:thick 0.91, near monoline). The arrow
+# family (every glyph built by signs.tarrow: the eight arrows, the two-headed ones, tab, back tab, return) takes 0.83's
+# law again on today's ladder: the join the lowercase hairline (HAIR 53, as 0.83's was its 43), the free end so the
+# stroke's middle is the sign stroke (2 x 64 - 53 = 75; 0.83: 43 -> 60 about its 52), thin:thick 0.707 (0.83's 0.717):
+# 0.83's law scaled by the sign stroke then and now (64 / 52), so the arrow's grey is the neighbouring signs'; 0.83's
+# absolute 43 -> 60 would sit under every thin step but the tip. (Exactly 0.717, an end of 74, put the Bold engine's
+# generic pass on a degenerate point in the up-down arrow, bold.keep_tangents; 73 and 75 both clear it.) The point's
+# flat stays the letters' vertex (33: ARROW_FLAT of the join). The masters scale the whole arrow by one law
+# (signs.tarrow, law "arrow"): the sign stroke's, or the hairline's where that is heavier (the Light: 0.85 over 0.75),
+# so the join never falls under the master's hairline and thin:thick is the Regular's at every weight. The check and
+# the cross keep TAPER_* (they are not arrows)
+ARROW_JOIN = LD.HAIR                                  # 53
+ARROW_END = (2 * LD.SIGN - ARROW_JOIN) / LD.SIGN      # of the sign stroke: 75
+ARROW_FLAT = 0.42 * 78.0 / ARROW_JOIN                 # the point's flat, over the join: the letters' vertex (33), as 0.84
 SHAFT_BOTH = 1.0                   # 0.83 (consistency 0a): a shaft between two heads, one width; 0.84 pass 6: of the sign stroke
 TAB_BAR = 1.0                      # 0.83 (consistency 0b): the tab arrows' bar, one width; 0.84 pass 6: the sign stroke (was 57)
 
@@ -2375,8 +2391,61 @@ def interface(font, m, adv):
 # crossbar runs on to the E's stem), the leg's outer edge moved out a little more so the leg keeps its thickness
 # across at the new lean (its level width times cos of the old lean over cos of the new); the E stays. æ is a and e joined at a's stem (no such fault: left).
 AE_BALANCE = 0.9      # "more or less equal": at 1.0 the leg leant 36 degrees, an italic stroke beside upright E (looked at)
+AE_PARTS = True         # 0.94 (F3): the foot serif whole to its own top, the bracket with the leg (ae_wide), the leg's
+AE_LEG_Y = 150          # outer edge on to the cap height at the apex (ae_apex); the leg's edges read at AE_LEG_Y
 AE_FOOT = 30            # under this height the A half moves whole (the foot serif; its brackets lean with the leg: at 100
                         # the inner bracket met the steeper leg with a corner, curvecheck infinite)
+
+
+def ae_apex(g, top=None):
+    """0.94 (F3; A2's audit item 4, 5): where the A half's outer leg meets the E's top bar, the leg's straight runs on
+    to the bar's top: a short upright step (under 20 units) between the bar's top corner and the leg's line goes, its
+    corner moved along the leg's line to the cap height (the leg met the bar 12 under its top: a notch)."""
+    from ufoLib2.objects import Point
+    top = CAP_HEIGHT if top is None else top
+    for c in g.contours:
+        P = c.points
+        n = len(P)
+        for i in range(n):
+            p, q, r = P[i], P[(i + 1) % n], P[(i + 2) % n]
+            for a, b, cc in ((p, q, r), (r, q, p)):
+                if a.type and q.type == "line" and (b is q) and a.y == top and abs(q.x - a.x) < 0.5 \
+                        and 0 < top - q.y < 20 and cc.type in ("line",) and cc.y < q.y - 100:
+                    t = (top - cc.y) / (q.y - cc.y)
+                    a.x = round(cc.x + (q.x - cc.x) * t)
+                    del P[(i + 1) % n]
+                    return f"AE apex: step {top - q.y:.0f} gone"
+    return "AE apex: no step"
+
+
+def ae_extremes(g, near=16.0):
+    """0.94 (F3; A2's audit item 4): the A half's leaning (its inner bracket sheared with the leg) leaves the
+    bracket's level / upright extreme a little inside its curve (off-extreme 1.2, a handle past its curve 5): a smooth
+    node whose two handles both run within `near` degrees of one axis, on opposite sides, takes them onto that axis
+    (lengths kept): the node is the extreme again."""
+    n_ = 0
+    for c in g.contours:
+        P = c.points
+        n = len(P)
+        for i, p in enumerate(P):
+            a, b = P[i - 1], P[(i + 1) % n]
+            if not p.type or a.type or b.type:
+                continue
+            for ax in (0, 1):                              # 0: upright (x kept), 1: level (y kept)
+                da, db = (a.x - p.x, a.y - p.y), (b.x - p.x, b.y - p.y)
+                if any(math.hypot(*d) < 1 for d in (da, db)):
+                    continue
+                off = [math.degrees(math.atan2(abs(d[ax]), abs(d[1 - ax]))) for d in (da, db)]
+                if max(off) < near and min(off) > 0.5 and da[1 - ax] * db[1 - ax] < 0:
+                    for h, d in ((a, da), (b, db)):
+                        L = math.hypot(*d)
+                        if ax == 0:
+                            h.x, h.y = p.x, round(p.y + math.copysign(L, d[1]))
+                        else:
+                            h.x, h.y = round(p.x + math.copysign(L, d[0])), p.y
+                    p.smooth = True
+                    n_ += 1
+    return n_
 
 
 def ae_wide(A_cut, E_part, apex_x, e_stem_x):
@@ -2401,10 +2470,30 @@ def ae_wide(A_cut, E_part, apex_x, e_stem_x):
 
     # the leg's two edges as lines (read under the crossbar and over it, where the leftmost span is the leg alone)
     ya, yb = AE_FOOT + 40, ytop - 250
+    if AE_PARTS:                       # 0.94 (F3): read over the foot's brackets (at 70 the inner edge was the bracket's)
+        ya = AE_LEG_Y
     (oa, ia), (ob, ib) = scan_h(A_cut, ya)[0], scan_h(A_cut, yb)[0]
     edge = lambda p, q, y: p + (q - p) * (y - ya) / (yb - ya)          # noqa: E731
+    # 0.94 (F3; A2's audit item 4): the foot serif whole (every point to its top, read on the drawing: the height most
+    # points under 80 share, 37), not to AE_FOOT (30): its top edge's points (34 to 37) were moved with the leg, so its
+    # left end ran 16 past the serif and its right end's soft corner took the crossbar's stretch (a 41 x 7 spike).
+    # And the stretch right of the leg starts over the inner bracket (its top, where the leg's inner edge leaves the
+    # line), so the bracket's points lean with the leg as one (its node was a 16 to 21 degree corner)
+    foot_top, br_top = AE_FOOT, AE_FOOT
+    if AE_PARTS:
+        import collections
+        ys_ = collections.Counter(round(p[1]) for _v, P in A_cut.segments for p in P if 10 < p[1] < 80)
+        foot_top = max(AE_FOOT, ys_.most_common(1)[0][0]) if ys_ else AE_FOOT
+        br_top = foot_top
+        for yy in range(int(ya), int(foot_top), -1):
+            sp_ = scan_h(A_cut, yy)
+            if sp_ and abs(sp_[0][1] - edge(ia, ib, yy)) > 0.75:
+                br_top = yy
+                break
 
     def mapx(x, y):
+        if AE_PARTS and y <= foot_top + 0.5:
+            return x - d * f(foot_top), y
         sp = (edge(oa, ob, y), edge(ia, ib, y))
         if x >= apex_x - 1 and abs(x - sp[1]) < 3 and y > AE_FOOT:
             # the counter's top corner, where the leg's inner edge meets the stem's line: slid down the new inner edge
@@ -2417,12 +2506,12 @@ def ae_wide(A_cut, E_part, apex_x, e_stem_x):
                 else:
                     hi_ = mid
             return x, lo_
-        if x > sp[1] + 1.0 and y > AE_FOOT:
+        if x > sp[1] + 1.0 and y > (br_top if AE_PARTS else AE_FOOT):
             # right of the leg (the crossbar, the counter, the cut by the apex): stretched about the apex, nothing at
             # or right of it moves
             k = max(0.0, (apex_x - x) / max(apex_x - sp[1], 1e-6))
             return x - d * f(y) * min(1.0, k), y
-        outer = x < (sp[0] + sp[1]) / 2 and y > AE_FOOT
+        outer = x < (sp[0] + sp[1]) / 2 and y > (foot_top if AE_PARTS else AE_FOOT)
         return x - d * f(y) - (e * f(y) if outer else 0.0), y
 
     class _P(FilterPen):
@@ -2467,6 +2556,9 @@ def diphthongs(font, m):
     A_cut, d_ = ae_wide(A_cut, E_noserif, apex[0], es[0])
     dx += d_
     put(font, "AE", union(moved(A_cut, d_), moved(E_noserif, dx)), dx + font["E"].width)
+    if AE_PARTS:
+        ae_apex(font["AE"])
+        ae_extremes(font["AE"])
     E_bare = op(E, union(rect(-100, CAP_HEIGHT - 80, es[0], 1000), rect(-100, -100, es[0], 80)),
                 pathops.PathOp.DIFFERENCE)
     ox0, _, ox1, _ = bounds(O)
@@ -4610,7 +4702,7 @@ def more_symbols(font, m, adv):
     # the hairline where the arms run into it; the return key's shaft turns up at its tail into a riser to the up
     # arrow's point, the stroke widening from the head along shaft and riser to the riser's round end
     L_ = ARROW_LENGTH * cy
-    tp = dict(L=L_, arm=ARROW_ARM, half=ARROW_HALF, w0=TAPER_JOIN, w1=TAPER_END * w, flat=TAPER_FLAT)
+    tp = dict(L=L_, arm=ARROW_ARM, half=ARROW_HALF, w0=ARROW_JOIN, w1=ARROW_END * w, flat=ARROW_FLAT, law="arrow")   # 0.94: the arrows' law
     put_built(font, "uni21E5", dict(build="tarrow", params=dict(tp, kind="bar", bar_w=TAB_BAR * w, at=[L_ / 2, cy])), 0, [0x21E5], lsb=44, rsb=44)
     made.append("uni21E5")
     put_built(font, "uni21E4", dict(build="tarrow", params=dict(tp, kind="bar", bar_w=TAB_BAR * w, at=[L_ / 2, cy], rot=180)), 0, [0x21E4],

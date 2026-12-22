@@ -5648,8 +5648,16 @@ def bold_font(reg, stem=STEM, **over):
     import ends as _ENDS93
     reg_new = reg
     _ENDS93.MASTER_INIT.clear()
+    import hooks as _HOOKS
+    # 0.94 (F3): every engine step before hooks.master reads a glyph whose points hooks.py's Regular pass changed in
+    # number (g's ear, 58 > 64) at the points it had (reg_eng: hooks.undo_structural), so steps that pair the Regular's
+    # points with the master's (the ends pass's drawing before, its init_new, the guards) find them; F2 read g's
+    # 64 against the master's 58 and the loop and link moved up to 12 units
+    reg_eng = _HOOKS.undo_structural(reg_new) if _HOOKS.DELTA else reg_new
     if _ENDS93.PASS_BEFORE:
-        reg = _ENDS93.before_font(reg_new)
+        reg = _ENDS93.before_font(reg_eng)
+    if _HOOKS.DELTA:                                           # 0.94 (F1): the engine draws from the Regular before
+        reg = _HOOKS.undo_regular(reg if reg is not reg_new else copy.deepcopy(reg_eng))   # hooks.py's pass too
     adv_hold = {}                                              # ? and ¿: drawn from the new drawing, advance held
     font = copy.deepcopy(reg)
     reports, notes, maps = {}, [], {}
@@ -5754,8 +5762,8 @@ def bold_font(reg, stem=STEM, **over):
                 _ENDS93._set_pts(g_b, _ENDS93._before_pts(g.name, _ENDS93._tpts(g)))
                 adv_hold[g.name] = _chain(g_b)[1] - w
             sp_ = _ENDS93.TERM_SPECS.get(g.name, {}).get("m_800" if stem >= REG_STEM else "m_300", {})
-            if g.name in _ENDS93.PASS_BEFORE and sp_.get("init_new") and g.name in reg_new:
-                on_, _wn = _chain(reg_new[g.name])             # T1d (G19): where the engine draws the redrawn region
+            if g.name in _ENDS93.PASS_BEFORE and sp_.get("init_new") and g.name in reg_eng:
+                on_, _wn = _chain(reg_eng[g.name])             # T1d (G19): where the engine draws the redrawn region
                 if [len(P) for P in on_] == [len(P) for P in out]:
                     _ENDS93.MASTER_INIT[g.name] = [[(a_[0] - b_[0], a_[1] - b_[1]) for a_, b_ in zip(A_, B_)]
                                                    for A_, B_ in zip(on_, out)]
@@ -7037,13 +7045,17 @@ def bold_font(reg, stem=STEM, **over):
             lined.append(f"{g.name}{' (mid)' if lay is layer else ''} {sum(a != b for P_, Q_ in zip(old_, new_) for a, b in zip(P_, Q_))}")
     notes.append(f"handles back on one line at smooth nodes: {len(lined)} glyphs ({', '.join(lined)})")
     # 0.93 (T1): the ball joins (T8) and the named terminals (T10) on this master (ends.py), each glyph kept only where it adds no fault
-    notes += _ENDS93.master_pass(font, 800 if stem >= REG_STEM else 300, stem, reg_new)
+    notes += _ENDS93.master_pass(font, 800 if stem >= REG_STEM else 300, stem, reg_eng)
     # 0.93 (C1): the curve tidy (tidy.py) on this master and its mid layer, handles only (no point added or taken
     # away, so the masters keep the Regular's structure); each glyph kept where ends.guard_master reads no fault more
     import tidy as _TIDY
-    notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX_BOLD if stem > REG_STEM else _TIDY.MOVE_MAX, stem=stem)
+    notes += _TIDY.master(font, reg_eng, maxdev=_TIDY.MOVE_MAX_BOLD if stem > REG_STEM else _TIDY.MOVE_MAX, stem=stem)
     if layer is not None and len(layer) and stem > REG_STEM:
-        notes += _TIDY.master(font, reg_new, maxdev=_TIDY.MOVE_MAX, layer="mid")
+        notes += _TIDY.master(font, reg_eng, maxdev=_TIDY.MOVE_MAX, layer="mid")
+    # 0.94 (F1): tails and descenders on this master's own points (hooks.py): j's tail at the neck law and carried to
+    # every hook on its rule, g's ear on the Regular's shape at the neck law, J's Light hook evened, t's and a's cuts on
+    # the tip's law, r's ball and g's ear on their shares; the mid layer's hooks and ear at its own share
+    notes += ["hooks: " + x for x in _HOOKS.master(font, reg_new, v["f"], master_ladder(v)["TIP"] / LD.TIP, stem)]
     notes.append(marks_on_ink(reg, font, ink_moved))          # 0.89 (W3): marks on their letter's ink
     notes += fixed_advances(reg, font, layer)                 # 0.87 (W1): the fixed-width system, last
     for n_, d_ in adv_hold.items():                            # T1d (G16): ? and ¿ at the advance of the drawing before

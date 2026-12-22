@@ -4218,3 +4218,149 @@ downloads, no outlines kept). Folders: `build/r093/` (`PLAN.md` the plan and dec
 ### Version, build and the review page (R1)
 
 Version 0.930 in the name table. Final full build (R1, build 2; build 1 carried the reverted ear trial): 0 glyphs on a fallback in the Light and the Bold, the variable font built (`build/r093/R1/full2.log`); snapshot `build/r093/R1/snap`. Against 0.91 (`build/r093/R1/identity.txt`): Regular 90 glyphs changed (largest point move 43, §), Light 78 (34, §), Bold 102 (51, §); advances changed only in ¼ 645 > 641, ‰ 1002 > 992, ¾ 663 > 659, the fraction slash (Light 23 > 33, Bold 57 > 43) and the kept 5 (Light 534 > 535, its superior and inferior 1 unit). `fit_kerning.json` untouched; every kerning pair that moved involves a changed glyph, except 5 Bold pairs moved 1 unit by the Bold rule from the new y and 2. Typeaudit diff `build/r093/R1/typeaudit_diff.md`; ends before and after `build/r093/R1/ends_before_after.md`. Review page `build/pages082/area-serif-evaluation.html` (4.68 MB; the 0.92 page kept as `area-serif-evaluation-092.html`), made by `tools/run_page_093.sh` and `tools/p093_changes.py`; screenshots in `build/r093/R1/page/`.
+
+## 0.94 arrows (2026-12-15)
+
+The owner picked "0.83 taper" from the arrows' stages (build/r094/W1): today's arrows read "too rounded and out of
+place". 0.90's ladder had raised the join (CAP_HAIR 47 > 58) and the sign stroke (58 > 64) together, so the arrows ran
+58 > 64 (thin:thick 0.91). The arrow family (signs.tarrow: ← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ↵ ⇤ ⇥) takes 0.83's law on today's
+ladder: join the lowercase hairline (53), free end 75 (the stroke's middle the sign stroke, 64; thin:thick 0.707, 0.83's
+0.717), point flat 33 as before (`charset.ARROW_JOIN`, `ARROW_END`, `ARROW_FLAT`). The masters scale the whole arrow by
+one law (`law: "arrow"`): the sign stroke's, or the hairline's where heavier (the Light), so the join never falls under
+the master's hairline. → measured (shaft by the head / at the tail): 0.793, 0.778, 0.780, 0.784 at 300, 400, 600, 800
+(0.83: 0.761; 0.93: 1.00 to 0.83). The check and cross keep TAPER_*; every other sign is point-identical. Side effects:
+↖ ↗ ↘ ↙ advance +10 to +12, ↵ +3, ⌃ (sides follow the up arrow's ink) 4 narrower. An end of exactly 74 tripped the
+Bold engine's generic pass on ↕ (bold.keep_tangents, a degenerate point); 75 clears it. Sheet: build/r094/W2/arrows-094.png.
+
+## 0.94 tails and descenders (2026-12-15)
+
+The audit (build/r094/A1/audit.md) found the hooked descenders were not one family: j's neck was thin against y's
+(ball / neck 1.85 vs 1.44), the capital hooks had a heavier ball (93), the g ear's neck fell to 33 at 300 and its
+entry dipped at 600, t's Bold tail kinked (3.99x), and the cut ends kept one length (29.7) at every weight. 0.94 puts
+them on one construction per family, in `hooks.py` (its docstring holds the rules H1 to H5 and their constants), run
+on the Regular at the end of normalize and on each master in bold.bold_font (the masters' engine reads the Regular
+before this pass, `hooks.undo_regular`).
+
+- **H1, the hanging tail.** j's neck is its ball over `TAIL_RATIO` 1.45 at 400 (y 1.44, J 1.45), times the ball
+  ends' neck law in a master (`neck_law`: x0.85 at 300, x1.25 at 800). The inside's lowest node rises until the neck
+  reads it, then the tail's nodes go to one curvature. Ball position, reach and curl hold. Every hook on j's rule takes
+  j's finished tail point for point: ȷ ɉ ŋ ɲ ʃ fj ffj, the capitals Ƒ Ɲ Ŋ (ball 93 > 81), and turned over ɋ ɽ ɖ ʈ Ɋ Ɽ
+  Ʈ. A capital on a stem narrower than j's keeps its own outer turn's fullness (the Bold Ŋ, stem 68 against j's
+  140, pinched to 30 under j's turn), and the inner straight end never rises past the point before it. ɏ takes y's
+  contour. ʃ goes from 41 to 38 points (j's span), the same in every master.
+- **H2, g's ear.** (Current since F4: the ear by its law, section "0.94 fourth pass (F4)" below; `hooks.ear_law`.)
+  F1: the Regular's underside scaled by ball ratio about the ball's lowest node; the root slid down the bowl until the
+  neck read the law (the Light at least 0.70 of its stem), with no jump over 1.25.
+- **H3.** The Light J's one kink (2.14x) by handle lengths only, to 1.20.
+- **H4.** t's tail cut and a's exit cut on the tip's law (x0.859 at 300, x1.368 at 800).
+- **H5.** g's ear ball on its share (83.6); r's ball joins under 1.25 in the masters by handle lengths.
+
+Measured on build/r094/F1/snap against build/r094/W2/snap (A1's tools, `build/r094/F1/meas/before-after.md`):
+j's ball / neck 1.84 / 1.85 / 2.02 > 1.47 / 1.46 / 1.63 at 300 / 400 / 800; the capital hooks' ball 93 > 81 and
+jumps up to 3.24 > 1.18; g's ear neck 33 > 41 at 300 (0.74 of the stem), 54 > 67 at 800, its entry now rising 300 to 800 (42, 54, 59, 61, 62, 71); t's Bold jump
+3.99 > 1.00, cut 29.7 > 25.5 / 41.2; the Light J 2.14 > 1.20; r's joins 2.73 > 1.25 (300) and 3.91 > 1.15 (800).
+
+Left: c's and e's 12-unit lower flats are not on the tip law; ƒ's lower tail (a slanted stroke) is not on j's rule;
+r's ball stays 98.2 (scaling it to its 94.2 share thinned the arm's neck 39 > 31); the Bold J keeps two 1.3 to 1.4
+jumps (the rule asked only the Light); the J's Light neck reads 48 > 42 (evening the kink by handles thins it). The
+Light's side-bearing check now finds a and g's right sides off by under 1 unit (a 21.9 > 22.6, g 45.0 > 44.1): the
+bearings were fitted to the old outlines. Checks: qa.py's summary as 0.93 + arrows; pathlint warnings 51 > 47; the
+Bold's hooks with a ball 11 > 7 faults.
+
+### 0.94 second pass (F2)
+
+The owner asked for g's ear to read as one stroke out of the round top of the bowl, not a ball pinched on. In
+`hooks.py`: **the ear as one stroke** (`ear_stroke`): its upper root slides up the bowl's oval (the oval's own cubic
+cut there, so the bowl is unchanged and runs on into the ear), the ear's top is one cubic from the ball's top to that
+root, cut at its inflection and its lowest point (g 58 > 64 points in every master, ǥ with it, `carry_holders` and
+`_undo_struck` for the overlap layer), the lower root a smooth crotch; the neck the Regular's ball / neck in each
+master (`EAR_MARGIN`). **j's neck** is now each master's own ball over 1.45 (F1's ball-ends neck law left the Bold at
+1.62), its raised node solved to one curvature, and a capital copy on another stem re-solves any node it made worse.
+**The Light J's bottom** by sliding its outer lowest node and one handle (neck held). **c's and e's lower flats** on
+the tip law (12 > 10 at 300, 16 at 800). **r's ball** on its share (98.2 > 94.2) scaled about its first node, so the
+arm's neck holds. **Sides** of a reshaped letter read again by `bold.side_change` (`held_sides`).
+
+Measured (F1 > F2, `build/r094/F2/before-after.md`): the Light J neck 42 > 48, ball / neck 1.65 > 1.44; j at 800 1.63 >
+1.42 (neck 70 > 80) with every copy the same, Ƒ Ɲ Ɋ 1.64 / 1.58 / 1.64 > 1.44 / 1.40 / 1.44; g's ear ball / neck at
+300 to 800 1.86 1.68 1.73 1.75 1.71 1.69 > 1.62 1.67 1.69 1.69 1.71 1.71, jumps at most 1.23.
+
+Left: ƒ's lower tail (a slanted stroke, 2.1 to 2.25) is still not on j's rule; the ear's thickness profile does not
+match r's arm within 10% (the ball sits under one diameter from the bowl, so the two cannot share a profile at
+1.60 to 1.75); the Bold mid layer no longer holds g and ǥ (600 interpolates); Ƒ and Ɋ at 600 to 700 read jumps of 1.29
+to 1.37 between masters that are each under 1.25.
+Regressions in the last build: the masters' engine maps g from the Regular by point index, and the Regular's g is now
+64 points, so the Light's and Bold's loop and link moved (up to 12 units; the Light loop reads 1.28x, qa's Light curve
+continuity fails); r's arm neck reads 38.4 against parts.py's 39 with the ball on its share. Both need one more build.
+
+### 0.94 third pass (F3)
+
+Both F2 regressions are fixed. **g:** the owner asked for the ear to "stick out" and attach to the bowl, not run on
+from it, so F2's one-stroke ear is off (`hooks.EAR_ONE_STROKE`). The ear is F1's again, planted on a whole round
+bowl. g is 58 points again and its loop and link equal F1's in every master. The engine also reads the drawing from
+before any structural change (`hooks.undo_structural`, bold.py `reg_eng`), so a later change in point count can't
+move the masters. The masters keep F2's neck law, the Light no thinner than 0.70 stem. Readings: ball / neck 1.65 /
+1.67 / 1.76 (600) / 1.67; the Bold's underside node is evened 1.54 > 1.17. **r:** `parts.slide_necks` takes the arm's
+neck from 38.4 to 39.1.
+
+**Thick to thin** (`hooks.py` H6, `stroke_profile` and `fit_stroke`: named free points fitted to a thickness profile,
+no curvature fault added, found by geometry, never by index):
+- **J:** one dip at the bottom of the turn.
+- **t:** one even taper to a thinner cut (29.7 > 17.0 in the Regular, on the tip law in each master; no swell, at most
+  0.052 stem per 10 units). The new tail goes to tbar, f_t, f_f_t, ŧ and l.ss04's family (`ends.l_hooks`).
+- **@:** the ring thins to 0.42 stem where it turns into the a (`at.FOOT_THIN`).
+- **ʔ ʕ Ɂ ɂ:** the arm rises evenly from the stem (join 96 > 68).
+- **ŋ:** still j's tail.
+
+**Æ:** the A half's foot serif moves whole and its bracket leans with the leg (`charset.ae_wide`); its extreme is
+restored (`ae_extremes`); the leg's line runs on to the cap height (`ae_apex`). The acute's handles lie on their
+straights and its extremes are level (`accents.true_joins`, acutes only: on a grave the Light's stretch fails). The
+fault finder reads 670 > 453 over its glyphs; Æ goes 11 > 5 / 5 / 3.
+
+**Left:**
+- ƒ and the top hooks;
+- Ƒ and Ɋ at 600 to 700;
+- the @ junction at 1.17 stem;
+- Æ's E serif corners, held for the squaring.
+
+Measured: `typefaces/area-serif/build/r094/F3/before-after.md`.
+
+## 0.94 square serif corners (Q1, 2026-12-18)
+
+Owner 2026-12-17: every cut corner square. `square.py`, called from `build.py`, reads each 7-unit corner by its shape
+and replaces it with the point where its two edges meet: on the static Regular after `normalize`, and on every master
+on the Regular's plan, point for point, after the masters' kerning (the masters' engine still runs on the rounded
+drawing, so no point-number rule and no saved owner edit moves). Marks keep their ink edge toward the base and the
+stacked marks their gap; the collision pass runs again on the square outlines (pairs opened, advances unchanged).
+Arrows, the ampersand, ∂, 6 and 9 held. Measured: `typefaces/area-serif/build/r094/Q1/before-after.md`.
+
+### 0.94 fourth pass (F4, 2026-12-18)
+
+**g's ear by its law** (owner: "yes raise it"; outside 400 "the continuation of the arc that the ear pokes out of is
+inconsistent, and the shape of the ear is wrong and different"; R1's recipe, `build/r094/R1/report.md`). One
+construction in every master and the mid layer, nothing searched per master (`hooks.ear_law`, constants `EAR_*`):
+the bowl's upper-right quarter is one cubic from its right extreme (upright, at the upper counter's centre height) to
+its top (level), at the top-left quarter's tension, and the ear's two roots are cut on it, so the bowl runs on unchanged
+under the ear. The roots' middle sits 53 degrees round the counter's centre. The ear is a centreline leaving the quarter
+at 50 degrees and arriving at the ball's centre at -45, with a width (the top from half a neck to the ball's radius, the
+underside to 1.4 half-necks, a pocket under the ball); the ball is 0.90 of the master's r ball, the neck the ball over
+1.67, the ball's centre 66 units right of the bowl's right extreme and 10 over its top. The union is refitted as five
+cubics between its own extremes; crisp crotches; 58 points and the same node roles everywhere. gstroke's merged ear
+run follows (`carry_run`), and the marks over g move with its ink (`marks_follow`, -4 in the Regular).
+
+R1's checks on the variable font at 300 to 800 (8 weights; `build/r094/F4/before-after.md`): one-arc misfit 14.9 > 0.95
+units, the roots' middle drift 18.8 > 0.3 degrees, rise drift 18.2 > 3.0 degrees, end / neck spread 7.5 > 4.0%; the
+end-frame overlay coincides. The ear stands higher: g's ink top 533 / 530 / 530 > 591 / 599 / 622 at 300 / 400 / 800 (the
+ball's centre now 10 over the bowl's top, was 37 to 57 under it); the ball's right ink at 400 554 > 547. Advances: Light g 564 > 570, Bold g 670 > 645 (the side read again on the new ear).
+
+**Leftovers.** The acute family in the Light and the Bold on true joins after the engine, the graves too
+(`hooks.marks_master`; a glyph whose mend would turn on the way from the Regular keeps the engine's drawing). l.ss04's
+family takes each master's t's hook (`hooks.l_hooks_master`). A squared corner no longer joins a glyph's separate
+inks: each keeps the white it had (`square.keep_apart`: the Bold ˝ and ® at 800, parts meet > ok). The Light's named
+sides are set again on the square outlines (`square.light_sides`: E F t z, 5 sides off > 1, the question mark's
+standing miss). A drawn-back struck stroke stops 4 inside the letter's ink (`overlap.END_IN`: Ɍ's seam gone).
+
+**Left:** ƒ's lower tail and Ƒ Ɋ ɋ at 600 to 700 (the mid layer), the top hooks ƭ ƙ ɦ ɓ ƥ, and the @'s junction (1.17
+stem) were not reached.
+
+
+**0.94, F5 (the hook family, marks over g).** Ƒ now takes J's finished hook point for point in every master, since its stem is J's. Ɋ keeps j's tail point for point on its inner edge, and its wider stem goes to the outer turn's first cubic. At 500 to 700, Ɋ's largest curvature jump reads 1.02 / 1.10 / 1.19, against 1.22 / 1.33 / 1.37 before. Ƒ reads as J does: 1.23 / 1.30 / 1.36, the Bold's own ball join on J. ƒ's lower ball and neck are set to j's, and its top to f's. The marks over g rise by g's top anchor to keep 62 from the ear: 22 in the Light and Regular, 54 in the Bold. Left: the top hooks ƭ ƙ ɦ ɓ ƥ (j's neck on the arch's top made a lump in the Bold) and the @ junction (1.17 of the stem at 400; it is the a's bowl joining its stem, and the foot's levers do not reach it).
