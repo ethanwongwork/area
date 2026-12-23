@@ -130,7 +130,6 @@ export function resolveWithRoles(selection: ThemeSelection, given: Partial<Recor
 export function viewOf(scale: BuiltScale): ScaleView {
   return {
     byLevel: { ...Object.fromEntries(scale.steps.map((s) => [s.level, s.hex])), white: WHITE },
-    alphaByLevel: Object.fromEntries(scale.alphas.map((a) => [a.level, a.hex8])),
     solid: { level: scale.solid.level, hover: scale.solid.hover },
     stroke: scale.stroke,
     vivid: scale.vivid,

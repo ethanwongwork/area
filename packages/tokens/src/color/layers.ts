@@ -161,19 +161,17 @@ export const CONTROL_STEP = { light: { base: 0.018, perStep: 0.0015 }, dark: { b
  *             (styles/layers.css), so each step is its own plate on every ground
  *
  * Every step moves at least 0.012 L in light, so neighbours read apart; inks are solved against the selected fill, so a
- * firmer one darkens them as far as it needs. `FILL_MULTIPLE` is the defaults, the numbers the contrast gate checks.
+ * firmer one darkens them as far as it needs.
  */
 export const FILL_STEPS = { hover: { min: 1, max: 4, default: 2 }, selected: { min: 0, max: 4, default: 1 }, pressed: { min: 1, max: 4, default: 4 } } as const;
 export interface FillSelection { hover: number; selected: number }
 export const DEFAULT_FILL: FillSelection = { hover: FILL_STEPS.hover.default, selected: FILL_STEPS.selected.default };
-/** The rest, hover and selected multiples of the step for a fill selection. */
+/** The rest, hover and selected multiples of the step for a fill selection. At the defaults, light: rest s, hover 1.5 s,
+ * pressed / selected 2.125 s darker; dark: hover + s, pressed / selected + 2 s over the rest fill. */
 export function fillMultiples(f: FillSelection = DEFAULT_FILL): { light: [number, number, number]; dark: [number, number, number] } {
   const lh = Math.max(1.25, 1.5 + 0.375 * (f.hover - 2)), dh = 0.5 * f.hover;
   return { light: [1, lh, lh + 0.625 * f.selected], dark: [0, dh, dh + f.selected] };
 }
-/** Light fills: rest s, hover 1.5 s, pressed / selected 2.125 s darker (today's 50 / 75 / 100 on white). Dark: hover
- * + s, pressed / selected + 2 s over the rest fill. The defaults of `fillMultiples`. */
-export const FILL_MULTIPLE = fillMultiples();
 /**
  * Room for a press past the selected fill on every ground (2026-10-23). The inks are solved on the deepest ground's selected
  * fill moved this much further (light: the recessed layer, or a darker card; dark: the raised layer, or a lighter card), so
@@ -977,11 +975,6 @@ export const GROUND_EDGES = {
   "fill-track": "raw", "fill-track-hover": "raw",
 } as const satisfies Record<string, "mixed" | "raw">;
 export type GroundEdge = keyof typeof GROUND_EDGES;
-/** The tokens that read an edge role by name: restated with the roles wherever the shift is set. */
-export const GROUND_EDGE_ALIASES = [
-  "input-edge", "input-edge-hover", "input-edge-soft", "textarea-edge", "textarea-edge-hover", "textarea-edge-soft",
-  "select-edge", "select-edge-hover", "selection-edge", "token-edge",
-] as const;
 /** An edge role on the ground under it: its `-page` value moved by the edge shift (see GROUND_EDGES). `composer-edge`, the
  * frame of Composer, Approval and a host's own question card, is the chat cards' Blocks edge in light and moves only in
  * dark, where it is the card edge, which reads stronger (owner, 2026-12-23). */

@@ -741,12 +741,3 @@ export function assertScale(scale: BuiltScale): void {
     }
   }
 }
-
-/** Every scale, for one theme. */
-export function buildScales(specs: readonly ScaleSpec[], theme: Theme): BuiltScale[] {
-  return specs.map((spec) => {
-    const scale = buildScale(spec, theme);
-    assertScale(scale);
-    return scale;
-  });
-}

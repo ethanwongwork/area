@@ -55,12 +55,3 @@ export function solveAlpha(target: Rgb, background: Rgb): AlphaSolution {
 function toLab(rgb: Rgb): Oklab {
   return rgbToOklab(rgb, SRGB);
 }
-
-/** Formats a solved alpha step as `#rrggbbaa`. */
-export function formatAlpha({ alpha, rgb }: AlphaSolution): string {
-  const hex = (v: number) =>
-    Math.round(Math.min(1, Math.max(0, v)) * 255)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${hex(rgb[0])}${hex(rgb[1])}${hex(rgb[2])}${hex(alpha)}`;
-}

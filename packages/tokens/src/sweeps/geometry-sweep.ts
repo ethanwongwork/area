@@ -71,7 +71,6 @@ export function resolverFor(leaves: Record<string, string>): (name: string) => n
 }
 
 const presets = (id: string) => axisById(id)!.presets as ReadonlyArray<{ id: string; tokens: Record<string, string> }>;
-export const GEOMETRY_AXES = { type: "type", density: "density", radius: "radius", surface: "surface", focus: "focus-ring", selected: "selected-stroke" } as const;
 export const CONTRAST_LEVELS = [0, 0.5, 1] as const;
 export const TIERS = ["xs", "sm", "md", "lg", "xl"] as const;
 /** The 2× device pixel (emit/css.ts), where Hairline is half a CSS pixel. */

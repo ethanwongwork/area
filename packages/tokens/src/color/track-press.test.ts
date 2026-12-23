@@ -12,7 +12,6 @@ import { THEMES, alphaOver, casts, contrast, groundLightnesses } from "./layer-c
 import { SRGB, parseHex, rgbToOklab } from "./oklab.ts";
 import { darkWashAlphas } from "../emit/base.ts";
 
-const encode = (y: number) => y <= 0.0031308 ? 12.92 * y : 1.055 * y ** (1 / 2.4) - 0.055;
 const lightness = (hex: string) => rgbToOklab(parseHex(hex), SRGB).L;
 const hoverStep = (hover: number) => Math.max(1.25, 1.5 + 0.375 * (hover - 2));
 type Fills = { hover: number; selected: number; pressed: number };

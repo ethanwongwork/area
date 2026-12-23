@@ -40,7 +40,6 @@ export const ACCENT_HUES: readonly number[] = Array.from({ length: 72 }, (_, i) 
 /** A generated family's scale id. */
 export const hueScaleId = (hue: number) => `hue-${hue}`;
 const HUE_ID = /^hue-(\d+)$/;
-export const isHueScale = (id: string) => HUE_ID.test(id);
 
 /** A named family's hue: its 500 rung's. */
 export const anchorHue = (id: string) => FAMILIES[id]!["500"]!.oklch.H;
