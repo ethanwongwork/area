@@ -51,3 +51,7 @@ SOFTWARE
 
 NOTE: Usage of the fonts and icons referenced in Fluent UI React is subject to the terms listed at https://aka.ms/fluentui-assets-license
 
+## geist
+
+The Geist and Geist Mono fonts in `dist/fonts/geist` are not covered by this package's MIT license. Copyright (c) 2023
+Vercel, in collaboration with basement.studio. SIL Open Font License 1.1: the full text is `dist/fonts/geist/LICENSE.txt`.

@@ -1,7 +1,12 @@
 # Third-party notices
 
-Area's icons are Area's own drawings (MIT, `LICENSE`), except the ones below, which reproduce another library's ink. Each carries
-`source` in `@area/icons/meta` and `icons.json` (the library and the icons it reproduces).
+Area's icons are MIT (`LICENSE`). The ones in the table reproduce another library's ink. Each carries `source` in
+`@area/icons/meta` and `icons.json` (the library and the icons it reproduces).
+
+More icons follow Fluent System Icons without reproducing its ink. The drawing records say 43, mostly folders, were
+redrawn on Fluent's center lines (24 close, 21 in part), and that `quote` and `call` take part of their shape from it.
+The records give the count, not every name, so they are not listed and carry no `source` yet. Fluent's notice below
+covers them.
 
 | Area icon | Reproduces | Notes |
 | --- | --- | --- |
