@@ -46,6 +46,8 @@ test("Code block: controlled, translated, and never folded with no way to open i
   assert.match(render(h(CodeBlock, { ...props, collapsible: true, defaultOpen: false, labels: { show: "Afficher" } })), /data-collapsed=""[^]*Afficher/);
   assert.match(render(h(CodeBlock, { ...props, collapsible: true, open: false, defaultOpen: true })), /data-collapsed=""/);
   assert.doesNotMatch(render(h(CodeBlock, { ...props, collapsible: true, open: true, defaultCollapsed: true })), /data-collapsed/);
+  assert.match(render(h(CodeBlock, { ...props, collapsible: true })), /data-open=""/);
+  assert.doesNotMatch(render(h(CodeBlock, props)), /data-open|data-collapsed/, "a block that can't fold has neither");
   assert.match(render(h(CodeBlock, { ...props, linkLines: true, labels: { line: n => `Ligne ${n}` } })), /aria-label="Ligne 2"/);
 });
 

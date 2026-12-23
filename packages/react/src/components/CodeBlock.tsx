@@ -258,7 +258,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     : {};
 
   return (
-    <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : {})}
+    <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : collapsible ? { "data-open": "" } : {})}
       style={collapsedLines === undefined ? style : { ...style, ["--area-code-block-lines" as string]: Math.floor(collapsedLines) }} {...rest}>
       {header}
       <div className="area-code-block__body" {...panel}>

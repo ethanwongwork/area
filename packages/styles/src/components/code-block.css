@@ -525,7 +525,7 @@
       overflow-y: hidden;
       transition: max-block-size var(--area-duration-slow) var(--area-ease-in-out);
     }
-    .area-code-block:not([data-collapsed]) .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {
+    .area-code-block[data-open] .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {
       max-block-size: max-content;
     }
     .area-code-block[data-collapsed] .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {

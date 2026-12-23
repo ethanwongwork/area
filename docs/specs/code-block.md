@@ -491,4 +491,4 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 
 ### 2026-12-23 · The controlled fold is `open` (owner decision, D-53)
 
-- `expanded`, `defaultExpanded` and `onExpandedChange`, added on 2026-12-22 and never released, are `open`, `defaultOpen` and `onOpenChange`, the word GOVERNANCE.md gives every fold. The owner chose the rename; the old names have no alias, and the family is off the vocabulary's list of deviations. `defaultCollapsed` stays.
+- `expanded`, `defaultExpanded` and `onExpandedChange`, added on 2026-12-22 and never released, are `open`, `defaultOpen` and `onOpenChange`, the word GOVERNANCE.md gives every fold. The owner chose the rename; the old names have no alias, and the family is off the vocabulary's list of deviations. `defaultCollapsed` stays. A collapsible block carries `data-open` while its code shows, as `data-collapsed` while it is folded.
