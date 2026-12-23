@@ -1076,7 +1076,7 @@ Four shared parts in `packages/styles/src/inset.css` (plan B4.1–B4.4, 2026-11-
   by its text side. A soft, solid or outline Button keeps its plate on the column. `align="start" | "end"` applies it;
   Card's header action and Message's actions use it, and so do an inline Selection bar's clear and Pagination's steps
   (2026-12-22, SF-31); a pager set among other controls (Approval's head) keeps its box (`--_edge-pull: 0`). A Panel
-  heading's actions hang on the row actions' column. A quiet row action (Nav, Board, Queue, Edit summary) is one rule in
+  heading's ghost Button hangs on the row actions' column; a Segmented or an outline Button there ends on the column. A quiet row action (Nav, Board, Queue, Edit summary) is one rule in
   `button.css`: ink only, held while a menu it opened is open.
 - **One collapsible head** for the chat cards that fold (Plan, Queue): a row tall, the title the text's size, strong,
   default ink, cut short; the chevron 4 after the title (as Step's and Reasoning's lines); a count or status at the end

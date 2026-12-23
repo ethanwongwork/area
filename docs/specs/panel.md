@@ -507,3 +507,7 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 - `headingLevel` is the title's level, as every family's; `titleLevel` stays as an alias. `onOpenChange(open, event)` on a section and `onWidthChange(width, event)` pass the event. Enter on the resize edge puts `defaultWidth` back (resizable-panel.md).
 - `bareBar` and `bareFooter` are marked deprecated: they have been the default since the bars lost their rules.
 - An Asset row directly in a section hangs by its own inset (asset-row.md).
+
+### 2026-12-23 · Only a ghost Button hangs in a heading (S4-03)
+
+- A heading's action hangs into the row actions' column only when it is a ghost Button, whose glyph is what is seen. A Segmented, an outline or a solid Button ends on the column, as the fields under it; it ran 8 past them.

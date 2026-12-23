@@ -2445,7 +2445,11 @@ test('ghost controls at a column\'s end pull out, and a heading\'s actions share
   assert.match(bodiesFor('.area-selection-bar > .area-selection-bar__clear.area-button'), /margin-inline-end:\s*calc\(-1 \* var\(--_pull-end\)\)/);
   assert.match(bodiesFor('.area-pagination__item:first-child > .area-pagination__step.area-button'), /margin-inline-start:[^;]*var\(--_pull-start\)/);
   assert.match(bodiesFor('.area-pagination__item:last-child > .area-pagination__step.area-button'), /margin-inline-end:[^;]*var\(--_pull-end\)/);
-  assert.match(bodiesFor('.area-panel__heading > .area-panel__actions'), /margin-inline-end:\s*calc\(-1 \* var\(--_action-hang\)\)/);
+  // Only a ghost Button hangs: a control that draws its own edge ends on the column (S4-03, 2026-12-23; hang.test in rows-nav).
+  const hang = rules.filter(rule => /^\.area-panel__heading > \.area-panel__actions/.test(rule.selector) && /margin-inline-end/.test(rule.body));
+  assert.equal(hang.length, 1);
+  assert.match(hang[0].selector, /:has\(> \.area-button--ghost\):not\(:has\(> \.area-button--ghost ~ :is\([^)]*\)[^{]*\.area-segmented/);
+  assert.match(hang[0].body, /margin-inline-end:\s*calc\(-1 \* var\(--_action-hang\)\)/);
 });
 
 test('a popup sets its own weight, and an empty list takes no room (SF-32)', () => {

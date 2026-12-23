@@ -265,8 +265,10 @@
   .area-panel__heading-text { flex: 1; min-inline-size: 0; margin: 0; font: inherit; }
   .area-panel__actions { display: flex; align-items: center; gap: var(--area-space-4); flex-shrink: 0; }
   /* On the row actions' column: the heading's hang into the end inset is theirs (`--_action-hang`, below; SF-31, 2026-12-22).
-     Its icon stood 21 from the panel's edge over row actions at 13. */
-  .area-panel__heading > .area-panel__actions { margin-inline-end: calc(-1 * var(--_action-hang)); }
+     Its icon stood 21 from the panel's edge over row actions at 13. Only a ghost Button hangs, since what is seen of it,
+     its glyph, then lands on the column. A control that draws its own edge or plate (a Segmented, an outline Button) ends on
+     the column itself, as the fields under it do (system pass 2026-12-23, S4-03). */
+  .area-panel__heading > .area-panel__actions:has(> .area-button--ghost):not(:has(> .area-button--ghost ~ :is(.area-button:not(.area-button--ghost), .area-segmented, .area-toggle-group, .area-select, .area-custom-select, .area-input, .area-switch, .area-badge, .area-count))) { margin-inline-end: calc(-1 * var(--_action-hang)); }
 
   /*
    * spec (docs/specs/inspector.md, collapsible sections): the title is a disclosure button
