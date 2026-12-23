@@ -17,7 +17,7 @@ Button's.
 
 Not this component: copying announced by a Toast (Notion's and Figma's "Copy link" menu rows; a Menu item calls
 `navigator.clipboard` and the app shows a Toast); a whole row that copies (Token row, which shares the behaviour
-through `useCopy` and `CopyStatus`).
+through `useCopy`).
 
 ## Variants
 
@@ -64,7 +64,8 @@ Inset equations are Button's (`docs/specs/button.md`).
 | feedback · announcement | the shared announcer, polite, "Copied to clipboard" / "Copy failed" (`useCopy` says it) | Code block's (audit G-21); components audit D1 | was a polite live region beside the button until 2026-11-07 |
 | feedback · motion | the check enters from scale 0.6 with opacity over `duration-fast`, ease-out; the copy glyph returns at once | Code block, MOTION.md (2026-10-07) | moved from code.css to copy-button.css |
 | default variant / tone / size | ghost / neutral / sm | Code block's copy (the approved instance); ChatGPT's ghost icon buttons | ChatGPT's 32 / 20 icon is Button md's role; sm is Code block's, and `size` is open |
-| glyphs | Fluent copy and check cuts (Code block's); `icon` / `copiedIcon` override | Code block | the app passes Area's CopyIcon and CheckIcon |
+| feedback · failure | "Copy failed" (`failedLabel`) in a Tooltip under the button for the same 2000 ms; the copy glyph stays | owner, D-39, 2026-12-23 | said once by the announcer, so the Tooltip is hidden from assistive technology |
+| glyphs | Area's `copy` and `check` Glyphs; `icon` / `copiedIcon` override | Area's icon set | Fluent cuts until 2026-12-15 |
 | icon-only name | `label`, "Copy" | shadcn's sr-only "Copy"; ChatGPT "Copy" | — |
 | value | a string, or a function read at the click | Code block reads highlighted HTML back off its cells at the click | — |
 
@@ -74,7 +75,7 @@ Inset equations are Button's (`docs/specs/button.md`).
 |---|---|---|
 | rest, hover, press, focus, disabled | Button's | button.md |
 | copied (`data-copy-state="copied"`) | the icon is the check, entering scaled; the announcer says "Copied to clipboard" | above |
-| failed (`data-copy-state="failed"`) | the copy glyph stays; the announcer says "Copy failed" | Code block |
+| failed (`data-copy-state="failed"`) | the copy glyph stays; "Copy failed" shows in a Tooltip under the button and the announcer says it | D-39 |
 
 ## Behavior and accessibility
 
@@ -120,3 +121,11 @@ two-second clock. `onClick` runs first; `preventDefault()` there skips the copy.
 The result moved from a sibling `span.area-sr-only[aria-live=polite]` to the shared announcer (`announce` / `useAnnouncement` (packages/react/src/components/announce.ts; DESIGN_SYSTEM.md, "Announcements")): `useCopy` takes
 `copiedLabel` / `failedLabel` and says the result when it settles, so Copy button renders only its Button. `CopyStatus`
 is deprecated (renders nothing; Governance § Deprecated). No visible change.
+
+### 2026-12-23 · A failed copy shows (D-39, A16)
+
+- **What changed:** when the clipboard refuses, `failedLabel` shows in Area's Tooltip under the button, 4 away, for the
+  two seconds. Before, only a screen reader heard it and the button looked as if nothing had been pressed. It closes if
+  the button scrolls away. At rest and after a copy that works the button is still the whole render.
+- The spec no longer names `CopyStatus` as the shared behaviour, nor Fluent's glyphs.
+- Held by the behaviour suite `actions`.
