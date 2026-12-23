@@ -1,6 +1,6 @@
 import { forwardRef, useId, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
-import { useFormReset } from "./form-value.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { boxFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
@@ -49,6 +49,8 @@ export interface BoxFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "def
   readOnly?: boolean;
   /** Submits the four values as one CSS shorthand ("8 16 8 16"). */
   name?: string;
+  /** The id of a form elsewhere on the page that the values submit with. */
+  form?: string;
 }
 
 type Part = { key: string; label: string; indices: number[]; icon: ReactNode; wide?: boolean };
@@ -90,7 +92,7 @@ const EMPTY: BoxValue = [0, 0, 0, 0];
 export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps>(function BoxField(
   { kind = "sides", label, hideLabel, value, defaultValue = EMPTY, onValueChange,
     independent, defaultIndependent = false, onIndependentChange, toggle = true,
-    size, variant, min = 0, max, step, unit, disabled, readOnly, name, className, ...rest }, ref,
+    size, variant, min = 0, max, step, unit, disabled, readOnly, name, form, className, ...rest }, ref,
 ) {
   const labelId = useId();
   const [internal, setInternal] = useState<BoxValue>(defaultValue);
@@ -104,7 +106,7 @@ export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps
   useFormReset(rootRef, () => {
     if (value === undefined) setInternal(initial.current.values);
     if (independent === undefined) setInternalIndependent(initial.current.independent);
-  });
+  }, { form });
   const noun = label.toLowerCase();
 
   const update = (indices: number[], next: number | null, event?: SyntheticEvent) => {
@@ -139,7 +141,6 @@ export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps
         icon={<Glyph name={kind === "sides" ? "sides" : "corners"} />} /> : null}
       {fields.slice(2)}
     </div>
-    {name ? <input type="hidden" name={name} disabled={disabled}
-      value={values.every(part => part != null) ? values.join(" ") : ""} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={values.every(part => part != null) ? values.join(" ") : ""} />
   </div>;
 });

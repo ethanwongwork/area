@@ -8,7 +8,7 @@ import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
 type ToggleGroupVariants = VariantProps<typeof MANIFESTS.toggleGroup>;
 
@@ -70,10 +70,10 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRoot = useMergedRefs(rootRef, ref);
   const initial = useRef(defaultValue ?? []);
-  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } });
+  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } }, { form });
   // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.
   const formParts = <>
-    {name ? value.map(item => <input key={item} type="hidden" name={name} form={form} disabled={disabled} value={item} />) : null}
+    <FormValue name={name} form={form} disabled={disabled} value={value} />
     <RequiredValue required={required} value={value.join(" ")} form={form} disabled={disabled}
       control={() => rootRef.current?.querySelector<HTMLElement>("button:not(:disabled)")} />
   </>;

@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
@@ -107,6 +108,7 @@ export const Checkbox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         aria-readonly={readOnly || undefined}
         {...(invalidState ? { "data-invalid": "" } : {})}
         {...(indeterminate ? { "data-indeterminate": "" } : {})}
+        form={group?.form}
         {...rest}
         // A read-only box keeps its state: the click that would toggle it is cancelled (as Switch's).
         onClick={(event: MouseEvent<HTMLInputElement>) => { if (readOnly) { event.preventDefault(); return; } onClick?.(event); }}
@@ -131,6 +133,8 @@ export const Checkbox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
 }));
 
 interface CheckboxGroupContextValue {
+  /** The form the fieldset names, which the browser never hands its inputs. */
+  form?: string;
   /** The checked values, when the group holds them (`value` or `defaultValue`); otherwise each Checkbox holds its own. */
   value?: readonly string[];
   name?: string;
@@ -196,13 +200,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
   };
 
   // A form reset returns an uncontrolled group to its first values, as Radio group's does.
-  useEffect(() => {
-    const form = root.current?.form ?? root.current?.closest("form");
-    if (!form || value !== undefined || initial.current === undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setUncontrolledValue(initial.current); });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(root, () => { if (value === undefined && initial.current !== undefined) setUncontrolledValue(initial.current); });
 
   return (
     <fieldset
@@ -220,7 +218,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
       <legend className="area-checkbox-group__legend">{label}</legend>
       {description ? <span className="area-checkbox-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-checkbox-group__options">
-        <CheckboxGroupContext.Provider value={{ value: selected, name, disabled, readOnly, toggle }}>
+        <CheckboxGroupContext.Provider value={{ value: selected, name, disabled, readOnly, toggle, form: rest.form }}>
           {children}
         </CheckboxGroupContext.Provider>
       </div>

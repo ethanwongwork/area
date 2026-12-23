@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import { ColorSwatch } from "./ColorSwatch.tsx";
@@ -60,14 +61,7 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
   const selected = value ?? localValue;
   const count = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
 
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = root.current?.closest("form");
-    if (!form) return;
-    const reset = () => setLocalValue(defaultValue ?? "");
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value, defaultValue, options]);
+  useFormReset(root, () => { if (value === undefined) setLocalValue(defaultValue ?? ""); });
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);

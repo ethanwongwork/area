@@ -1,5 +1,6 @@
 import { ratioOf } from "./number-math.ts";
 import type { VariantProps } from "../variants.ts";
+import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { MANIFESTS } from "../variants.ts";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -202,16 +203,7 @@ export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   const markSteps = stepMarks && interval > 0 ? Math.round((upper - lower) / interval) : 0;
   const markCount = markSteps >= 2 && markSteps <= 25 ? markSteps + 1 : 0;
 
-  useEffect(() => {
-    const form = input.current?.form;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (!event.defaultPrevented && value === undefined && input.current) {
-        setLocalValue(input.current.valueAsNumber);
-      }
-    });
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [value, rest.form]);
+  useFormReset(input, () => { if (value === undefined && input.current) setLocalValue(input.current.valueAsNumber); });
 
   useEffect(() => {
     if (value === undefined && input.current && input.current.valueAsNumber !== localValue) {

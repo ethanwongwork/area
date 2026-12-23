@@ -212,3 +212,11 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · One ring, the segment's own dropped (SF-65)
 
 - The segment is the field's text control, so the field shows the one ring and the segment its editing surface; both drew one since the review of 2026-11-11.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.

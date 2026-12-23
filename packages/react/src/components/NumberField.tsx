@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
@@ -100,13 +101,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
   const inputId = id ?? `area-number-${generatedId}`;
-  useEffect(() => {
-    if (controlled) return;
-    const form = inputRef.current?.form;
-    const reset = () => { setInternal(defaultValue); setDraft(null); setError(false); };
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [controlled, defaultValue]);
+  useFormReset(inputRef, () => { if (!controlled) { setInternal(defaultValue); setDraft(null); setError(false); } });
   const validStep = Number.isFinite(step) && step > 0 ? step : 1;
   const digits = Math.min(10, Math.max(0, fractionDigits ?? Math.max((String(validStep).split(".")[1] ?? "").length, (String(numeric ?? 0).split(".")[1] ?? "").length)));
   const symbols = new Intl.NumberFormat(locale, { numberingSystem: "latn" }).formatToParts(12345.6);
@@ -265,7 +260,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
       onKeyDown={handleKeyDown} onBlur={event => { commitDraft(event); onBlur?.(event); }} onFocus={onFocus}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} />
     {error && <span id={`${inputId}-parse-error`} className="area-sr-only">Enter a valid number or calculation</span>}
-    {name && <input type="hidden" name={name} value={mixed || numeric == null ? "" : String(numeric)} disabled={disabled} />}
+    <FormValue name={name} form={rest.form} disabled={disabled} value={mixed || numeric == null ? "" : String(numeric)} />
     {/* No unit beside "Mixed" or an empty value: it would read as part of the placeholder. */}
     {unit && display !== "" && <span className="area-number-field__unit" aria-hidden="true">{unit}</span>}
     {trailing != null && trailing !== false ? <span className="area-number-field__trailing">{trailing}</span> : null}

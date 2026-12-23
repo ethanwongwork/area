@@ -8,7 +8,7 @@ import { Popover } from "./Popover.tsx";
 import { useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.datePicker>;
 
@@ -151,7 +151,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   };
 
   // A form reset returns an uncontrolled picker to its first date.
-  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
+  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
 
   const shown = format(selected);
   const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
@@ -162,7 +162,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
     <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
   const hidden = <>
-    {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={selected ?? ""} />
     {/* A button can't be required, so a hidden required value is (plan C3). */}
     <RequiredValue required={required} value={selected ?? ""} form={form} disabled={disabled || readOnly} control={() => document.getElementById(triggerId)}
       onInvalid={() => setMissing(true)} />

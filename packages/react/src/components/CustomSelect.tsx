@@ -16,7 +16,7 @@ import { highlightMatch } from "./highlight.tsx";
 import { useTypeahead } from "./list-keys.ts";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
-import { RequiredValue } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 import { NO_ITEMS } from "./shared.ts";
 const PAGE = 10;
 
@@ -269,18 +269,11 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   };
 
   // A form reset returns an uncontrolled select to its first value.
-  useEffect(() => {
-    const owner = triggerRef.current?.form;
-    if (!owner) return;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (event.defaultPrevented) return;
-      if (value === undefined) setOwnValue(initial.current);
-      if (values === undefined) setOwnValues(initialValues.current);
-      setMissing(false);
-      close();
-    });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
+  useFormReset(triggerRef, () => {
+    if (value === undefined) setOwnValue(initial.current);
+    if (values === undefined) setOwnValues(initialValues.current);
+    setMissing(false);
+    close();
   });
 
   useLayoutEffect(() => {
@@ -492,9 +485,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       <span className="area-custom-select__chevron" aria-hidden="true"><Glyph name="chevron-down" /></span>
     </button>
     {/* The form gets the option's value, never its label. */}
-    {name ? multiple
-      ? chosen.map(entry => <input key={entry} type="hidden" name={name} form={form} disabled={disabled} value={entry} />)
-      : <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={multiple ? chosen : selected ?? ""} />
     {/* A button can't be required, so a hidden required value is (plan C3). */}
     <RequiredValue required={required} value={multiple ? chosen.join(" ") : selected ?? ""} form={form} disabled={disabled || readOnly}
       control={() => triggerRef.current} onInvalid={() => setMissing(true)} />

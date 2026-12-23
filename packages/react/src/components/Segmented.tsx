@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
@@ -65,13 +66,7 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const initial = useRef(localValue);
   const hidden = useRef<HTMLInputElement | null>(null);
   // A form reset returns an uncontrolled control to its first value, as the pickers do (audit C-9).
-  useEffect(() => {
-    const owner = hidden.current?.form;
-    if (!owner || controlledValue !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setLocalValue(initial.current); });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [controlledValue]);
+  useFormReset(hidden, () => { if (controlledValue === undefined) setLocalValue(initial.current); });
   const value = controlledValue ?? localValue;
   const entry = options.find(option => option.value === value && !option.disabled) ?? options.find(option => !option.disabled);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -157,7 +152,7 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         // docs/PRODUCT_UI.md); the label is already its name, so the tooltip only shows.
         return iconOnly ? <Tooltip key={option.value} side="bottom" describes={false} trigger={button}>{option.label}</Tooltip> : button;
       })}
-      {name ? <input ref={hidden} type="hidden" name={name} form={form} disabled={disabled} value={value ?? ""} /> : null}
+      <FormValue inputRef={hidden} name={name} form={form} disabled={disabled} value={value ?? ""} />
     </div>
   );
 }));

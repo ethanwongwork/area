@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent } from "react";
 import { alignmentPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -48,14 +49,7 @@ export const AlignmentPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Alignm
   const [localValue, setLocalValue] = useState<AlignmentPosition>(defaultValue);
   const selected = value ?? localValue;
 
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = root.current?.closest("form");
-    if (!form) return;
-    const reset = () => setLocalValue(defaultValue);
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value, defaultValue]);
+  useFormReset(root, () => { if (value === undefined) setLocalValue(defaultValue); });
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);

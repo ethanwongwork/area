@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
@@ -72,14 +73,7 @@ export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   const value = checked ?? local;
   const blocked = !!(disabled || readOnly || loading);
 
-  useEffect(() => {
-    const form = input.current?.form;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (!event.defaultPrevented && checked === undefined) setLocal(initial.current);
-    });
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [checked, rest.form]);
+  useFormReset(input, () => { if (checked === undefined) setLocal(initial.current); });
 
   return (
     <label

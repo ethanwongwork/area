@@ -14,7 +14,7 @@ import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
-import { RequiredValue } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 import { NO_ITEMS } from "./shared.ts";
 
 export interface TagOption {
@@ -158,17 +158,10 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   };
 
   // A form reset returns an uncontrolled picker to its first tags.
-  useEffect(() => {
-    const owner = inputRef.current?.form;
-    if (!owner) return;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (event.defaultPrevented) return;
-      if (value === undefined) setOwn(initial.current);
-      setText(""); setOpen(false); setActive(-1); setMissing(false);
-    });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(inputRef, () => {
+    if (value === undefined) setOwn(initial.current);
+    setText(""); setOpen(false); setActive(-1); setMissing(false);
+  });
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -287,7 +280,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         onKeyDown={handleKeyDown}
         onBlur={event => { onBlur?.(event); close(); }} />
     </div>
-    {name ? chosen.map(item => <input key={item} type="hidden" name={name} form={form} disabled={disabled} value={item} />) : null}
+    <FormValue name={name} form={form} disabled={disabled} value={chosen} />
     {/* The text field can't hold the tags, so a hidden required value does (plan C3). */}
     <RequiredValue required={required} value={chosen.join(" ")} form={form} disabled={disabled || readOnly} control={() => inputRef.current}
       onInvalid={() => setMissing(true)} />

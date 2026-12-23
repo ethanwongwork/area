@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { stepEnabled } from "./list-keys.ts";
@@ -125,18 +126,11 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     setText(next?.label ?? "");
   };
   // A form reset returns an uncontrolled combobox to its first value and text (audit B-12).
-  useEffect(() => {
-    const owner = inputRef.current?.form;
-    if (!owner) return;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (event.defaultPrevented) return;
-      if (value === undefined) setOwnValue(initial.current.value);
-      if (inputValue === undefined) setOwnText(initial.current.text);
-      setOpen(false); setActive(-1); setShowAll(false);
-    });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [value, inputValue]);
+  useFormReset(inputRef, () => {
+    if (value === undefined) setOwnValue(initial.current.value);
+    if (inputValue === undefined) setOwnText(initial.current.text);
+    setOpen(false); setActive(-1); setShowAll(false);
+  });
   // A selection made from outside (controlled value) shows its label in the field.
   useEffect(() => {
     if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
@@ -303,7 +297,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         onClick={() => { if (open) close(); else { inputRef.current?.focus(); openList(true, "selected"); } }}
         icon={<Glyph name="chevron-down" />} />} />
     {/* The form gets the option's value, not its label; typed text only where custom values are allowed (audit B-12). */}
-    {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} />
     {/* The popup holds the loading and empty rows beside the listbox, which owns only options and groups (Q14); the
         listbox is `display: contents`, so its rows stack in the popup as before. */}
     <ScrollArea ref={listRef} popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>

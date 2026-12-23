@@ -283,3 +283,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.

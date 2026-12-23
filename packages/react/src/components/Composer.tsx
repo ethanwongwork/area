@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { ChangeEvent, ClipboardEvent, DragEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from "react";
@@ -182,13 +183,7 @@ export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Composer
     if (value === undefined) setOwnValue("");
   };
   // A form reset clears an uncontrolled composer, as the native textarea would (audit G-15).
-  useEffect(() => {
-    const owner = inputRef.current?.form;
-    if (!owner || value !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setOwnValue(defaultValue); });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [value, defaultValue]);
+  useFormReset(inputRef, () => { if (value === undefined) setOwnValue(defaultValue); });
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onInputKeyDown?.(event);
     if (event.defaultPrevented) return;

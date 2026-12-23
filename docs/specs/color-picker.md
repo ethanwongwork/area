@@ -415,3 +415,15 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-23 · A composition is left alone (SF-45)
+
+- The value fields read `composing`: an Enter or Escape that belongs to an input method neither commits nor cancels. The gamut picker resets with its form.

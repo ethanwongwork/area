@@ -2302,7 +2302,7 @@ test('timings come from timing.ts: no literal setTimeout delay of 50 ms or more 
   assert.deepEqual(found, []);
 });
 test('every Enter handler on a text entry checks composing() (plan C4)', () => {
-  const families = ['CommandPalette.tsx', 'Approval.tsx', 'ColorField.tsx', 'DatePicker.tsx', 'EditableText.tsx', 'ZoomControl.tsx', 'NumberField.tsx', 'Composer.tsx', 'TagPicker.tsx', 'Combobox.tsx', 'SearchField.tsx'];
+  const families = ['CommandPalette.tsx', 'Approval.tsx', 'ColorField.tsx', 'DatePicker.tsx', 'EditableText.tsx', 'ZoomControl.tsx', 'NumberField.tsx', 'Composer.tsx', 'TagPicker.tsx', 'Combobox.tsx', 'SearchField.tsx', 'ColorPicker.tsx'];
   const sources = Object.fromEntries(componentSources().map(({ name, source }) => [name, source]));
   for (const name of families) {
     assert.ok(sources[name], `${name} exists`);
@@ -2518,4 +2518,14 @@ test('every anchored surface says how it closes when its trigger leaves view (SF
 test('list keys come from list-keys.ts: no run of letters, no wrapping loop and no second empty list of a family\'s own (SF-44)', () => {
   assert.deepEqual(bypasses(/TYPEAHEAD\.reset|\+ rows\.length \* 2\) %/, ['list-keys.ts']), []);
   assert.deepEqual(bypasses(/const (NO_ITEMS|useIso\w*)\b/, ['shared.ts', 'layout-effect.ts']), []);
+});
+
+test('one hidden input, one reset listener (SF-45): FormValue and useFormReset, so form and disabled always reach the form', () => {
+  assert.deepEqual(bypasses(/addEventListener\("reset"/, ['form-value.tsx']), []);
+  assert.deepEqual(bypasses(/type="hidden"/, ['form-value.tsx']), []);
+  // Every use passes the control's own form and disabled.
+  for (const [file, code] of Object.entries(reactSources)) for (const [use] of code.matchAll(/<FormValue\b[\s\S]*?\/>/g)) {
+    assert.match(use, /\bform=/, `${file}: ${use}`);
+    assert.match(use, /\bdisabled=/, `${file}: ${use}`);
+  }
 });

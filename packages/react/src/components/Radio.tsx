@@ -1,4 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
@@ -14,6 +15,8 @@ import { MANIFESTS, radioGroupVariants, radioVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
 import type { ChoiceProps } from "./choice.ts";
 interface RadioGroupContextValue {
+  /** The form the fieldset names, which the browser never hands its inputs. */
+  form?: string;
   name?: string;
   value?: string;
   disabled?: boolean;
@@ -87,13 +90,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
 
   // A form reset returns an uncontrolled group to its first value, as Switch and Slider do
   // (audit C-9); the radios are controlled by the group, so the native reset alone can't.
-  useEffect(() => {
-    const form = root.current?.form ?? root.current?.closest("form");
-    if (!form || value !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setUncontrolledValue(initial.current); });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(root, () => { if (value === undefined) setUncontrolledValue(initial.current); });
 
   return (
     <fieldset
@@ -118,7 +115,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
       <legend className="area-radio-group__legend" id={legendId}>{label}</legend>
       {description ? <span className="area-radio-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-radio-group__options">
-        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, required, onChange: change }}>
+        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, required, onChange: change, form: rest.form }}>
           {children}
         </RadioGroupContext.Provider>
       </div>
@@ -164,6 +161,7 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
         aria-labelledby={titled}
         aria-describedby={resolvedDescription}
         onChange={change}
+        form={group?.form}
         {...rest}
       />
       {leadingVisual ? <span className="area-radio__visual" aria-hidden="true">{leadingVisual}</span> : null}

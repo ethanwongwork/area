@@ -288,3 +288,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
   now on the swatch, as its hover and chosen rings are, with the focus gap of surface inside it so it reads on any colour.
   Color picker's grid view follows.
 - **Why:** SW-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, on nine colours from white to black.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.

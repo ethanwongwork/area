@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { composing } from "./composing.ts";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, SyntheticEvent } from "react";
 import { normalizeHexColor } from "./ColorField.tsx";
@@ -75,6 +77,7 @@ function DraftInput({ value, valid, onCommit, ...rest }: { value: string; valid:
   return <Input {...rest} value={shown} spellCheck={false} autoCapitalize="off" invalid={!valid(shown)}
     onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+      if (composing(event)) return;
       if (event.key === "Enter") { commit(); event.preventDefault(); }
       if (event.key === "Escape") { setDraft(null); event.preventDefault(); }
     }} />;
@@ -99,6 +102,8 @@ export interface ColorPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   onValueChange?: (value: string, event?: SyntheticEvent) => void;
   /** Submits the hex with a form under this name. */
   name?: string;
+  /** The id of a form elsewhere on the page that the hex submits with. */
+  form?: string;
   /** Nothing can be changed, and the picker is drawn dimmed. */
   disabled?: boolean;
   /** Edit opacity: an opacity track and a percentage beside the color value. */
@@ -168,7 +173,7 @@ export const ColorPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPicke
 });
 
 const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps>(function SpectrumPicker(
-  { variant, label = "Color", value, defaultValue = "#8D4DF3", onValueChange, name, disabled, alpha = true,
+  { variant, label = "Color", value, defaultValue = "#8D4DF3", onValueChange, name, form, disabled, alpha = true,
     model: modelProp, defaultModel = "hex", onModelChange, views = ["spectrum"], view: viewProp, defaultView, onViewChange,
     grid = AREA_COLOR_GRID, contrast, preview, eyedropper = true, header,
     swatches = [], swatchesLabel = "Saved colors", onAddSwatch, className, style,
@@ -199,13 +204,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
     if (color !== lastEmitted.current) setHsva(hexToHsv(color));
     lastEmitted.current = color;
   }, [color]);
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = root.current?.closest("form");
-    const reset = () => { setLocal(initial); setHsva(hexToHsv(initial)); lastEmitted.current = initial; };
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [value, initial]);
+  useFormReset(root, () => { if (value === undefined) { setLocal(initial); setHsva(hexToHsv(initial)); lastEmitted.current = initial; } }, { form });
 
   function emit(next: Hsva, mapped = false, event?: SyntheticEvent) {
     if (disabled) return;
@@ -420,7 +419,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
       {swatches.length > 0 && <ColorSwatchPicker label={`${groupName} ${swatchesLabel.toLowerCase()}`} size="md" columns={9} items={swatches} value={color} disabled={disabled}
         onValueChange={(next, event) => { const picked = normalizeHexColor(next); if (picked) emit(hexToHsv(picked), false, event); }} />}
     </div>}
-    {name && <input type="hidden" name={name} value={color} disabled={disabled} />}
+    <FormValue name={name} form={form} disabled={disabled} value={color} />
   </div>;
 });
 
@@ -442,7 +441,7 @@ const PLANE = 128;
  * value as three exact fields. A point past the reach is held at it, so the thumb never leaves what can be painted.
  */
 const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps & { gamut: ColorGamut }>(function GamutPicker(
-  { variant, label = "Color", gamut, oklch, defaultOklch, onOklchChange, onValueChange, name, disabled, header,
+  { variant, label = "Color", gamut, oklch, defaultOklch, onOklchChange, onValueChange, name, form, disabled, header,
     swatches = [], swatchesLabel = "Saved colors", className, style,
     value: _value, defaultValue: _defaultValue, alpha: _alpha, model: _model, defaultModel: _defaultModel, onModelChange: _onModelChange,
     views: _views, view: _view, defaultView: _defaultView, onViewChange: _onViewChange, grid: _grid, contrast: _contrast, preview: _preview,
@@ -457,6 +456,9 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
   };
   const [local, setLocal] = useState<OklchValue>(() => hold(defaultOklch ?? { l: high, c: 0, h: 0 }));
   const color = oklch ? hold(oklch) : local;
+  const root = useRef<HTMLDivElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
+  useFormReset(root, () => { if (!oklch) setLocal(hold(defaultOklch ?? { l: high, c: 0, h: 0 })); }, { form });
   const canvas = useRef<HTMLCanvasElement | null>(null);
 
   function emit(next: OklchValue, event?: SyntheticEvent) {
@@ -513,7 +515,7 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
       fractionDigits={digits} unit={unit} value={n} disabled={disabled} onValueCommit={next => { if (next !== null) emit(set(next)); }} />
   );
 
-  return <div {...rest} ref={ref} role="group" aria-label={groupName} aria-disabled={disabled || undefined}
+  return <div {...rest} ref={mergedRef} role="group" aria-label={groupName} aria-disabled={disabled || undefined}
     className={colorPickerVariants({ variant }, className)} style={rootStyle} data-gamut="">
     {header && <div className="area-color-picker__header">{header}</div>}
     <div className="area-color-picker__body">
@@ -545,6 +547,6 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
       <ColorSwatchPicker label={`${groupName} ${swatchesLabel.toLowerCase()}`} size="md" columns={9} items={swatches} value={hex} disabled={disabled}
         onValueChange={(next, event) => { const picked = normalizeHexColor(next); if (picked) { const [l, c, h] = rgbToOklch(hexToRgb(picked), color.h); emit({ l, c, h }, event); } }} />
     </div>}
-    {name && <input type="hidden" name={name} value={`oklch(${color.l} ${color.c} ${color.h})`} disabled={disabled} />}
+    <FormValue name={name} form={form} disabled={disabled} value={`oklch(${color.l} ${color.c} ${color.h})`} />
   </div>;
 });

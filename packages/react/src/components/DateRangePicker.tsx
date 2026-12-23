@@ -9,7 +9,7 @@ import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
 import { useOpenState } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.datePicker>;
 
@@ -115,7 +115,7 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   const label = rest["aria-label"];
   // A form reset returns an uncontrolled picker to its first range (plan C3).
   const initial = useRef(defaultValue);
-  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
+  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
 
   const format = (range: CalendarRange | null) => {
     const start = fromIso(range?.start), end = fromIso(range?.end);
@@ -147,8 +147,8 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   </button>;
   const hidden = <>
     {name ? <>
-    <input type="hidden" name={`${name}-start`} form={form} disabled={disabled} value={selected?.start ?? ""} />
-    <input type="hidden" name={`${name}-end`} form={form} disabled={disabled} value={selected?.end ?? ""} />
+    <FormValue name={`${name}-start`} form={form} disabled={disabled} value={selected?.start ?? ""} />
+    <FormValue name={`${name}-end`} form={form} disabled={disabled} value={selected?.end ?? ""} />
   </> : null}
     {/* A button can't be required, so a hidden required value is (plan C3). */}
     <RequiredValue required={required} value={selected ? `${selected.start}/${selected.end}` : ""} form={form} disabled={disabled || readOnly}

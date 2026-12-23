@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { Button } from "./Button.tsx";
@@ -116,6 +117,8 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
    * per date.
    */
   name?: string;
+  /** The id of a form elsewhere on the page that the value submits with. */
+  form?: string;
   /** No day can be chosen, and the calendar is drawn dimmed. */
   disabled?: boolean;
 };
@@ -124,7 +127,7 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
 export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
   const { selectionMode = "single", value, defaultValue, onValueChange, variant, days, layout = "month", caption = "label", weekdayStyle = "short", markers, month, defaultMonth, onMonthChange,
     visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale = "en-US", showOutsideDays = true,
-    fixedWeeks = false, today: todayProp, name, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {
+    fixedWeeks = false, today: todayProp, name, form, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {
       selectionMode?: "single" | "range" | "multiple"; value?: unknown; defaultValue?: unknown; onValueChange?: (value: unknown, event: MouseEvent<HTMLButtonElement>) => void };
   const id = useId();
   // Today is read after mount so server and client render the same markup.
@@ -156,13 +159,7 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
   const moveFocus = useRef(false);
 
   // A form reset returns an uncontrolled calendar to its first value, as the other pickers do (audit F-13).
-  useEffect(() => {
-    const form = grid.current?.closest("form");
-    if (!form || value !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) { setLocal(initial.current); setPendingStart(null); } });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(grid, () => { if (value === undefined) setLocal(initial.current); setPendingStart(null); }, { form });
 
   const minDate = min ? fromIso(min) : null, maxDate = max ? fromIso(max) : null;
   const unavailable = (d: Date) => !!disabled || (minDate !== null && d < minDate && toIso(d) !== min) || (maxDate !== null && d > maxDate && toIso(d) !== max) || !!isDateUnavailable?.(toIso(d));
@@ -361,8 +358,9 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
   return <div {...rest} ref={mergedRef}
     role="group" aria-label={ariaLabel} aria-disabled={disabled || undefined} className={calendarVariants({ variant, days, layout, caption }, className)}>
     {week ? renderWeek() : <div className="area-calendar__months">{Array.from({ length: visibleMonths }, (_, i) => renderMonth(addMonths(visible, i), i))}</div>}
-    {name && selectionMode === "single" && <input type="hidden" name={name} value={single ?? ""} />}
-    {name && selectionMode === "range" && <><input type="hidden" name={`${name}-start`} value={range?.start ?? ""} /><input type="hidden" name={`${name}-end`} value={range?.end ?? ""} /></>}
-    {name && selectionMode === "multiple" && [...(many ?? [])].map(iso => <input key={iso} type="hidden" name={name} value={iso} />)}
+    {selectionMode === "range" ? <>
+      <FormValue name={name && `${name}-start`} form={form} disabled={disabled} value={range?.start ?? ""} />
+      <FormValue name={name && `${name}-end`} form={form} disabled={disabled} value={range?.end ?? ""} />
+    </> : <FormValue name={name} form={form} disabled={disabled} value={selectionMode === "multiple" ? [...(many ?? [])] : single ?? ""} />}
   </div>;
 });

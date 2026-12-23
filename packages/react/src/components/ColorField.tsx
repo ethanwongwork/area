@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, SyntheticEvent } from "react";
@@ -50,14 +51,7 @@ export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const draftInvalid = draft !== "" && normalizeHexColor(draft) === null;
 
   useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]);
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = inputRef.current?.form;
-    if (!form) return;
-    const reset = () => { setLocalValue(initial); setDraft(displayHex(initial)); };
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value, initial, alpha]);
+  useFormReset(inputRef, () => { if (value === undefined) { setLocalValue(initial); setDraft(displayHex(initial)); } });
 
   function commit(event?: SyntheticEvent) {
     let next = draft === "" && !required ? "" : normalizeHexColor(draft);
@@ -97,6 +91,6 @@ export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
         if (value === undefined) setLocalValue(next);
         if (next !== committed) onValueChange?.(next, event);
       }} />
-    {name && <input type="hidden" name={name} value={committed} disabled={disabled} form={rest.form} />}
+    <FormValue name={name} value={committed} disabled={disabled} form={rest.form} />
   </InputGroup>;
 }));
