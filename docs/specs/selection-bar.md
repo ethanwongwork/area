@@ -46,7 +46,7 @@ either).
 ## Anatomy
 
 ```
-root     <div role=group>   owns: flex row, 8 gap (compact 6), min height = control md + 2 × inset, corner, paint
+root     <div role=group>   owns: flex row, 8 gap (compact 6), min height = control md (floating: control sm) + 2 × inset, corner, paint
   count  <span>              owns: "3 selected", UI type, strong, tabular figures, 4 in when floating
   actions <div>              owns: the actions, 8 apart, wrapping
   clear  <button>            owns: ghost icon-only sm Button, dismiss glyph; inline at the row's end
@@ -153,3 +153,7 @@ The app has no multi-select list today (Components, Icons and Imagery select one
 ### 2026-12-22 · The clear is an edge ghost button (SF-31)
 
 - Inline, its glyph ends on the list's edge; it stopped 5 short. Floating is unchanged.
+
+### 2026-12-23 · Floating, as tall as its buttons (S8)
+
+- The floating bar kept the inline row's 30 inside its inset, so its 26 buttons stood 10 from the top and 8 from the end, in a 46 bar. It is `control-sm` + 2 × the inset: 36 / 42 / 50 at type 13 Compact / Default / Comfortable (measured), the same inset all round, and its corner stays concentric (8 + 8). Inline is unchanged.

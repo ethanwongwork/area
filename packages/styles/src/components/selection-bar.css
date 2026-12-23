@@ -65,6 +65,10 @@
    * stands 12 from the bar's edge (the inset 8 + 4), as text inside a frame does in the agent chat's cards.
    */
   .area-selection-bar--floating {
+    /* As tall as its small Buttons and the inset round them, 26 + 2 × 8 at the default (2026-12-23, S8: it kept the
+       inline row's 30, so the Buttons stood 10 from its top and 8 from its end). */
+    --_height: var(--area-control-sm);
+    --_radius: var(--area-radius-control-sm);
     --_inset: var(--area-ui-cluster); /* spec: 8, compact 6, the floating Toolbar's */
     --_count-inset: var(--area-space-4);
     --_bg: var(--area-bg-float);
