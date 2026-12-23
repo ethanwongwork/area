@@ -133,9 +133,10 @@ component does not take them as precedent.
 - `edge-control`, `edge-control-hover`, `edge-selected`, `edge-accent`, `fill-toggle`:
   presentation roles selecting quiet or strong endpoints according to contrast preference.
   `input-edge-soft` (a soft field's resting edge: the Fields stroke group's, or the strong edge) and `composer-edge`
-  (Composer's frame: the card edge, or the strong stroke) follow the same switch, so every field reaches 3:1 under
-  increased contrast (boundary sweep, 2026-10-15). Area's own Composer draws the Blocks group's edge since 2026-12-22,
-  which takes that switch too; the `composer-edge` role stays for hosts that read it.
+  (Composer's frame, or the strong stroke) follow the same switch, so every field reaches 3:1 under
+  increased contrast (boundary sweep, 2026-10-15). `composer-edge` is the frame of Composer, of Approval and of a host's own
+  question card: in light the Blocks group's edge (owner, D-27, 2026-12-22), which takes that switch too, and in dark the
+  card edge, which reads stronger (owner, 2026-12-23: "restore the stronger dark edge").
 - `edge-<group>` (the twelve stroke groups, axes/stroke-groups.ts, 2026-10-30): a decorative amount of the text colour
   at standard contrast, which a group may set to 0; the level takes each one the rest of the way to `stroke-control`
   (3:1), so More restores every group's edge whatever its amount. A required boundary never rides a group (the fixed

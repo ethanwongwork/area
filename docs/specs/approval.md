@@ -386,3 +386,8 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 ### 2026-12-23 · The stronger dark edge comes back (owner)
 
 - Owner, 2026-12-23: "restore the stronger dark edge". In dark the frame is the card edge again (`composer-edge`), 1.64:1 on the page and 2.61:1 on a gallery well, where the Blocks edge read 1.26:1 on both; light keeps the Blocks edge, 1.27:1. Composer and Approval still draw one edge. This supersedes the dark half of D-27; Plan, Queue, Edit summary and Code block keep the Blocks edge in both themes.
+
+### 2026-12-23 · The edge is one token
+
+- `composer-edge` holds both halves (the Blocks edge in light, the card edge in dark), so a host's own question card that reads it
+  matches; it held the card edge in both modes, and the app's question set stood on a lighter edge in light. Nothing moves in Area's own.

@@ -982,10 +982,13 @@ export const GROUND_EDGE_ALIASES = [
   "input-edge", "input-edge-hover", "input-edge-soft", "textarea-edge", "textarea-edge-hover", "textarea-edge-soft",
   "select-edge", "select-edge-hover", "selection-edge", "token-edge",
 ] as const;
-/** An edge role on the ground under it: its `-page` value moved by the edge shift (see GROUND_EDGES). */
+/** An edge role on the ground under it: its `-page` value moved by the edge shift (see GROUND_EDGES). `composer-edge`, the
+ * frame of Composer, Approval and a host's own question card, is the chat cards' Blocks edge in light and moves only in
+ * dark, where it is the card edge, which reads stronger (owner, 2026-12-23). */
 export function onGround(role: GroundEdge): string {
   const page = v(`${role}-page`), keep = GROUND_EDGES[role] === "mixed" ? ` * (1 - ${v("contrast-more")})` : "";
-  return `light-dark(oklab(from ${page} calc(l - ${v("edge-shift-light")}${keep}) a b), oklab(from ${page} calc(l + ${v("edge-shift-dark")}${keep}) a b))`;
+  const light = role === "composer-edge" ? v("edge-blocks") : `oklab(from ${page} calc(l - ${v("edge-shift-light")}${keep}) a b)`;
+  return `light-dark(${light}, oklab(from ${page} calc(l + ${v("edge-shift-dark")}${keep}) a b))`;
 }
 /** How far a ground moves the edges on it (the model of `edge-shift-light` / `-dark`): its distance past the page (light)
  * or the raised layer (dark), 0 on the page and every lighter (light) or darker (dark) ground. */

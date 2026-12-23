@@ -15,7 +15,7 @@
     padding: calc(var(--_composer-inset) - var(--area-stroke-width));
     /* spec (audit S7a, owner 2026-09-30): a surface standing alone on the page takes Card's
        edge (#ee, dark 750); was border-decorative #f3, the faintest edge in the system. */
-    --_chat-ink: light-dark(var(--area-edge-blocks), var(--area-composer-edge)); /* Composer's and Approval's one edge: the chat cards' in light, and in dark the card edge, which reads stronger (owner, 2026-12-23) */
+    --_chat-ink: var(--area-composer-edge); /* Composer's and Approval's one edge: the chat cards' in light, and in dark the card edge, which reads stronger (owner, 2026-12-23) */
     --_composer-edge: var(--_chat-ink); /* both turn to the strong control stroke under increased contrast */
     border: var(--area-stroke-width) solid var(--_composer-edge);
     /*

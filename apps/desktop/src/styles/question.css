@@ -123,7 +123,7 @@
   /* Bars stacked as the answer rows are: a row's height each (Slider's bar is the control's, the row's at every
      density), 4 apart as a grid's plates. */
   .qk-stack--bars { gap: var(--area-space-4); }
-  /* Several questions in one card (SetQuestion): the question card's own shell (the Composer's edge and field fill, the
+  /* Several questions in one card (SetQuestion): the question card's own shell (Composer's and Approval's edge, `composer-edge`, and field fill, the
      unit's corner, Approval's 12 mat), its head, foot and every answer plate on the card's text edge, the questions 16
      apart, each a plain Approval. Its head reads as a question card's: the name strong, the count muted. */
   .qk-set {

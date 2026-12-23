@@ -54,6 +54,9 @@ test("Composer fills its column with fullWidth, its group when it has rows aroun
 
 test("Composer and Approval draw one edge: the chat cards' in light, the card edge in dark (owner, 2026-12-23)", () => {
   const [composer, approval] = ["composer", "approval"].map(name => readFileSync(new URL(`../../styles/src/components/${name}.css`, import.meta.url), "utf8").match(/--_chat-ink:\s*([^;]+);/)?.[1]);
-  assert.equal(composer, "light-dark(var(--area-edge-blocks), var(--area-composer-edge))");
+  assert.equal(composer, "var(--area-composer-edge)");
   assert.equal(approval, composer);
+  // The token holds the rule, so a host's own question card follows it: every declaration of it, on the page and per ground.
+  const layers = readFileSync(new URL("../../styles/src/layers.css", import.meta.url), "utf8"), axes = readFileSync(new URL("../../tokens/dist/css/axes.css", import.meta.url), "utf8");
+  for (const sheet of [layers, axes]) for (const [, value] of sheet.matchAll(/--area-composer-edge:\s*([^;]+);/g)) assert.match(value, /^light-dark\(var\(--area-edge-blocks\), oklab\(from var\(--area-composer-edge-page\) calc\(l \+/);
 });

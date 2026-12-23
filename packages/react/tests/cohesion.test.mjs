@@ -456,7 +456,7 @@ test('soft fields draw a boundary under increased contrast', () => {
   // Since 2026-10-30 the edge is the Fields stroke group's (axes/stroke-groups.ts), which carries the contrast switch.
   assert.match(css, /--area-input-edge-soft:\s*var\(--area-edge-fields\)/, 'input-edge-soft is not the Fields group\'s edge');
   assert.match(css, /--area-edge-fields:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Fields edge lost its contrast switch');
-  // Composer is a field too: its frame is the chat cards' (the Blocks group's, owner D-27), which turns to the strong
+  // Composer is a field too: its frame is `composer-edge` (in light the chat cards' Blocks edge, owner D-27), which turns to the strong
   // control stroke under increased contrast as the Fields edge does.
   assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--_chat-ink\)/, 'Composer leaves the chat cards\' edge');
   assert.match(css, /--area-edge-blocks:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge lost its contrast switch, so Composer has no strong edge under increased contrast');
@@ -708,7 +708,7 @@ test('a list opened from a field takes the field\'s corner; Menus keep the list 
 test('every ground moves the edges and restates every edge role and its readers', () => {
   const tokens = readFileSync(new URL('../../tokens/dist/css/tokens.css', import.meta.url), 'utf8');
   const root = Object.fromEntries([...tokens.matchAll(/(--area-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
-  const roles = Object.keys(root).filter(name => root[name].includes(`oklab(from var(${name}-page)`) && root[name].includes('--area-edge-shift-light'));
+  const roles = Object.keys(root).filter(name => root[name].includes(`oklab(from var(${name}-page)`) && /--area-edge-shift-(light|dark)/.test(root[name]));
   assert.ok(roles.length >= 18, `only ${roles.length} edge roles read the edge shift`);
   const readers = new Set(roles);
   for (let grew = true; grew;) {

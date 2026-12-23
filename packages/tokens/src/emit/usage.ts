@@ -243,7 +243,7 @@ const ENTRIES: Entry[] = [
   [/^focus-ring-(width|offset|inside-solid)$/, m => ({ kind: "setting", usage: `The Focus ring setting's ${m[1]!.replace("-", " ")}, which the focus roles derive from.`, rules: [SETTINGS_SCOPE, FOCUS_MORE] })],
   [/^focus-solid-(offset|inside)$/, m => ({ kind: "role", usage: m[1] === "offset" ? "The focus ring's offset on a solid fill: off it by the gap, or inside it under Inset." : "Whether a solid fill's ring runs inside it in the fill's own ink (1 under Inset, else 0).", rules: [FOCUS_SOLID] })],
   [/^field-(focus-\w[\w-]*|error-color)$/, m => ({ kind: "role", usage: `An editable field's ${m[1]!.replaceAll("-", " ")}.`, rules: m[1]!.startsWith("focus") ? [FIELD_FOCUS] : [r("Invalid inputs retain their danger edge/context.", CONTRAST("focus"))] })],
-  [/^composer-(edge|focus-color)$/, m => ({ kind: "component", usage: `Composer's ${m[1] === "edge" ? "frame" : "focus edge"}.`, rules: [m[1] === "edge" ? r("`composer-edge`\n  (Composer's frame: the card edge, or the strong stroke) follow the same switch", CONTRAST("roles")) : r("Composer keeps the quiet neutral edge (`composer-focus-color`).", CONTRAST("focus"))] })],
+  [/^composer-(edge|focus-color)$/, m => ({ kind: "component", usage: `Composer's ${m[1] === "edge" ? "frame" : "focus edge"}.`, rules: [m[1] === "edge" ? r("`composer-edge`\n  (Composer's frame, or the strong stroke) follow the same switch", CONTRAST("roles")) : r("Composer keeps the quiet neutral edge (`composer-focus-color`).", CONTRAST("focus"))] })],
   [/^selected-tint$/, () => ({ kind: "role", usage: "The tint a selected plate or card takes.", rules: [SAME_ROLE] })],
 
   // Shadows.
