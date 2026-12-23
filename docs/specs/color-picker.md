@@ -431,3 +431,11 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 ### 2026-12-23 · Claims a key only with a draft (SF-47)
 
 - Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.
+
+### 2026-12-23 · Its words, its value fields and its palette (PK-8, PK-11, PK-15, PK-22, PK-27)
+
+- Additive `labels` (ColorPickerLabels) translate every fixed word: views, channel names, the parts' names and how they join the picker's, the area, the buttons, the contrast check and the gamut note. The defaults read as before.
+- A value field with a unit keeps the opacity field's end inset; the degree sign touched the edge.
+- Channel fields share the row equally and only a longer number takes from the others, so the columns hold still between one and two digits. Three digits in all three do not fit beside the opacity field at the picker's width.
+- The view switcher's options share the row unless a word needs more ("Spectrum" was cut at type 16).
+- The palette has no seam between its cells (color-swatch-picker.md, same date).

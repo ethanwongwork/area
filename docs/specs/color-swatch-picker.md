@@ -58,7 +58,7 @@ captures cover tags and status dots (Badge) but no colour picker; ChatGPT has no
 ## Anatomy
 
 ```
-area   div.area-color-swatch-picker[role=radiogroup]  inline-grid, repeat(columns, cell), gap 4
+area   div.area-color-swatch-picker[role=radiogroup]  inline-grid, up to `columns` cells across (auto-fill), gap 4
   cell   label.area-color-swatch-picker__cell  cell square, radius = swatch radius + 4 (concentric); owns hover, ring, focus
     input  input[type=radio]  covers the cell, opacity 0
     swatch span.area-color-swatch  cell − 8, aria-hidden
@@ -292,3 +292,8 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Narrow places, and no seam (PK-15, PK-28)
+
+- `columns` is the most a grid draws; a narrower place gets fewer, and Up and Down read the columns drawn. Six columns ran 36 past a 140 column.
+- In a palette each color runs 1 under the cells after it, so a cell of fractional width leaves no hairline. The hovered, chosen and focused cell keeps to its own box.

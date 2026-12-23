@@ -154,6 +154,7 @@
      16 apart: the label's 20px line set the row); the label's line overflows the row, centred. */
   .area-color-picker__channel-label { color: var(--area-fg-muted); text-align: center; font-variant-numeric: tabular-nums; }
   .area-color-picker__views { inline-size: 100%; }
+  .area-color-picker__views.area-segmented { grid-auto-columns: minmax(max-content, 1fr); } /* equal shares, unless a word needs more: "Spectrum" was cut at type 16 (PK-27) */
   .area-color-picker__grid { inline-size: 100%; }
   /* Contrast check: Figma's ratio row above the area and the failing band drawn on it. */
   .area-color-picker__contrast { display: flex; align-items: center; gap: var(--area-ui-cluster); min-block-size: var(--area-control-sm); }
@@ -199,6 +200,7 @@
   /* Figma's value text runs to the field's end; only the start keeps the 8px gutter. The
      opacity field is 54px with its % centred in a 14px box at the end. */
   .area-color-picker__fields.area-input-group > .area-number-field { padding-inline-end: 0; }
+  .area-color-picker__fields.area-input-group > .area-number-field:has(> .area-number-field__unit) { padding-inline-end: var(--area-ui-cluster); } /* a unit keeps opacity's inset: "°" touched the edge (PK-8) */
   /* The opacity part is Color field's (batch 9): as wide as three tabular digits and "%", the number
      at the inset and "%" 8 from the end. A fixed 54 (Figma's, at 11px) squeezed "100" under the "%" at
      Area's 14px. */
@@ -206,10 +208,11 @@
   .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__control { flex: 0 0 auto; field-sizing: content; min-inline-size: 3.1ch; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */ }
   .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__unit { margin-inline: 0; }
   .area-color-picker__fields.area-input-group[data-model="hex"] > .area-color-picker__text-field { flex-grow: 2; }
-  /* Channel fields hug their digits and share what is left: equal shares gave OKLCH's three fields
-     23px each beside its wider select, too narrow for "150" at 14px (Figma fits at 11px with a fixed
-     57px select). */
-  .area-color-picker__fields.area-input-group > .area-number-field:not(.area-color-picker__opacity) { flex: 1 1 auto; inline-size: auto; min-inline-size: max-content; }
+  /* Channel fields take equal shares, and only one whose digits need more takes it from the others: a share alone gave
+     OKLCH's three fields 23px each beside its wider select, too narrow for "150" at 14px (Figma fits at 11px with a fixed
+     57px select), and a width that followed the digits moved every column as a value changed (PK-11). Three digits in all
+     three do not fit beside the opacity field. */
+  .area-color-picker__fields.area-input-group > .area-number-field:not(.area-color-picker__opacity) { flex: 1 1 0px; inline-size: auto; min-inline-size: max-content; }
   .area-color-picker__fields.area-input-group > .area-number-field:not(.area-color-picker__opacity) > .area-number-field__control { flex: 1 1 auto; field-sizing: content; min-inline-size: 1ch; }
   .area-color-picker__fields input { font-variant-numeric: tabular-nums; }
   /* Saved colours (2026-10-23): ColorSwatchPicker md, a 20 chip in a 28 cell, the row's size as the picker is ten rows
@@ -232,7 +235,7 @@
   /* The save button sits on the header's end inset (the region bar's room), so a picker's ghost actions share one column. */
   .area-color-picker__heading > .area-button { margin-inline-end: calc(var(--_header-end) - var(--_inset)); }
   .area-color-picker__swatches > .area-color-swatch-picker {
-    gap: 0; margin-inline: calc(var(--_cell-inset) * -1);
+    gap: 0; inline-size: auto; margin-inline: calc(var(--_cell-inset) * -1);
     grid-template-columns: repeat(auto-fill, var(--_cell));
   }
   .area-color-picker[aria-disabled="true"] { opacity: var(--area-opacity-disabled); }

@@ -150,7 +150,7 @@ export { ComposerMenu, type ComposerMenuProps, type ComposerMenuItem, type Compo
 export { Queue, type QueueProps, type QueueItem } from "./components/Queue.tsx";
 export { Timestamp, formatTimestamp, TIMESTAMP_GAP, type TimestampProps } from "./components/Timestamp.tsx";
 
-export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";
+export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorPickerLabels, type ColorChannelName, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";
 export { AREA_COLOR_GRID } from "./components/color-grid.ts";
 export { Calendar, type CalendarLabels, type CalendarProps, type CalendarRange } from "./components/Calendar.tsx";
 

@@ -36,13 +36,18 @@ export interface ColorSwatchPickerProps extends Omit<HTMLAttributes<HTMLDivEleme
    * the width.
    */
   layout?: VariantProps<typeof MANIFESTS.colorSwatchPicker>["layout"];
-  /** Number of columns in grid layout. */
+  /** The most columns in grid layout (6), fewer where they do not fit, and the number in a palette. */
   columns?: number;
   /** Disables every swatch. */
   disabled?: boolean;
   /** A form cannot submit without a swatch chosen. */
   required?: boolean;
 }
+
+const drawnColumns = (node: HTMLElement) => {
+  const tracks = getComputedStyle(node).gridTemplateColumns;
+  return tracks && tracks !== "none" ? tracks.split(" ").length : undefined;
+};
 
 /** A single color choice backed by native radio inputs. */
 export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorSwatchPickerProps>(function ColorSwatchPicker(
@@ -59,7 +64,7 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
   const initial = defaultValue ?? "";
   const [localValue, setLocalValue] = useState(initial);
   const selected = value ?? localValue;
-  const count = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
+  const columnCount = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
 
   useFormReset(root, () => { if (value === undefined) setLocalValue(defaultValue ?? ""); });
 
@@ -77,6 +82,8 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
       const horizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
       const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
       if ((layout === "grid" || layout === "palette") && !horizontal) {
+        // The columns drawn: a grid in a narrow place has fewer than `columns` (PK-28).
+        const count = layout === "grid" ? drawnColumns(root.current!) ?? columnCount : columnCount;
         const rows = Math.ceil(options.length / count);
         const column = index % count;
         const currentRow = Math.floor(index / count);
@@ -109,7 +116,7 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
 
   return <div ref={mergedRef} {...rest} role="radiogroup" aria-label={rest["aria-label"] ?? label} aria-disabled={disabled || undefined}
     className={colorSwatchPickerVariants({ size, layout }, className)}
-    style={{ ...style, "--_columns": count } as CSSProperties} onKeyDown={move}>
+    style={{ ...style, "--_columns": columnCount } as CSSProperties} onKeyDown={move}>
     {options.map((option, index) => <label className="area-color-swatch-picker__cell" key={option.value}>
       <input ref={node => { inputs.current[index] = node; }} type="radio" name={name ?? generatedName}
         value={option.value} checked={selected === option.value} disabled={disabled || option.disabled}

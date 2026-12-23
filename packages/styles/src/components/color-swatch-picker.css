@@ -4,7 +4,9 @@
     --_cell: var(--area-control-sm);
     --_swatch-size: calc(var(--_cell) - var(--area-space-8));
     display: inline-grid;
-    grid-template-columns: repeat(var(--_columns), var(--_cell));
+    /* As many columns as asked for, fewer where the place is narrower (PK-28: six ran 36 out of a 140 column). */
+    grid-template-columns: repeat(auto-fill, var(--_cell));
+    inline-size: calc(var(--_columns) * (var(--_cell) + var(--area-space-4)) - var(--area-space-4));
     gap: var(--area-space-4);
     padding: 0;
     border-radius: var(--area-radius-container);
@@ -14,7 +16,7 @@
   .area-color-swatch-picker--md { --_cell: var(--area-control-sm); }
   .area-color-swatch-picker--lg { --_cell: var(--area-control-md); }
   .area-color-swatch-picker--grid { display: inline-grid; }
-  .area-color-swatch-picker--row { display: inline-flex; flex-wrap: wrap; }
+  .area-color-swatch-picker--row { display: inline-flex; flex-wrap: wrap; inline-size: auto; }
   .area-color-swatch-picker__cell {
     position: relative;
     display: grid;
@@ -90,9 +92,11 @@
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring);
     pointer-events: none;
   }
-  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell { inline-size: auto; block-size: auto; aspect-ratio: 1; border-radius: 0; }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell { inline-size: auto; block-size: auto; aspect-ratio: 1; border-radius: 0; place-items: start; }
+  /* A cell's share of the width is rarely whole, so each color runs 1 (--_under) under the cells after it and no
+     seam shows between them (PK-15); one that wears a ring keeps to its own cell. */
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell > .area-color-swatch {
-    inline-size: 100%; block-size: 100%; --_radius: 0px; --_inner-radius: 0px; --_edge: 0px; box-shadow: none; outline: none;
+    inline-size: calc(100% + var(--_under)); block-size: calc(100% + var(--_under)); --_under: 1px; --_radius: 0px; --_inner-radius: 0px; --_edge: 0px; box-shadow: none; outline: none;
     /* The rings are the swatch's (its colour layer inherits them): in at once, out on fast (motion, 2026-10-07). */
     transition: box-shadow var(--area-duration-fast) var(--area-ease-effects);
   }
@@ -105,12 +109,14 @@
      that is 2: 1 outside, 1 inside (was 3). */
   @media (hover: hover) {
     .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:hover:not(:has(input:checked, input:disabled, input:focus-visible)) > .area-color-swatch {
+      --_under: 0px;
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), inset 0 0 0 2px rgb(0 0 0 / 0.15); /* spec */
       transition-duration: var(--area-hover-in);
     }
   }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked) { z-index: var(--_layer-chosen); background: none; box-shadow: none; }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked) > .area-color-swatch {
+    --_under: 0px;
     --_radius: var(--area-radius-min); /* spec: iOS's lightly rounded outline; 2, so the colour's corners barely move */
     --_inner-radius: var(--_radius);
     overflow: visible;
@@ -123,6 +129,7 @@
      Focus). A chosen colour keeps its white line outside. */
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) { z-index: var(--_layer-focus); outline: none; }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch {
+    --_under: 0px;
     --_focus-ground: inset 0 0 0 calc(var(--area-focus-width) + var(--area-focus-gap)) var(--area-bg-surface);
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: calc(-1 * var(--area-focus-width));
