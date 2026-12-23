@@ -34,7 +34,7 @@ export const GalleryBoardCardProperties = () => (
     <BoardCard href="#board" icon={<DocumentIcon />} title="Title">
       <Tag color="blue">Tag</Tag>
       <span>Oct 14</span>
-      <Avatar size="sm" fallback="DT" aria-label="David Tee" />
+      <Avatar size="xs" fallback="DT" aria-label="David Tee" />
     </BoardCard>
   </BoardColumn>
 );

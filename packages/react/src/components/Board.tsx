@@ -49,7 +49,7 @@ export const BoardColumn = /* @__PURE__ */ forwardRef<HTMLElement, BoardColumnPr
         {count != null ? <Badge size="sm" className="area-board-column__count">{count}</Badge> : null}
         {actions ? <div className="area-board-column__actions">{actions}</div> : null}
       </div>
-      <ul className="area-board-column__cards">{children}</ul>
+      <ul role="list" className="area-board-column__cards">{children}</ul>
       {footer ?? (onAdd ? (
         <div className="area-board-column__footer">
           <button type="button" className="area-board-column__add" onClick={onAdd}>

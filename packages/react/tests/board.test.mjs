@@ -9,7 +9,7 @@ test("a column is a section named by its plain title, with a count Badge, action
   assert.match(html, /^<div role="group" class="area-board" aria-label="Tasks"><section class="area-board-column area-board-column--purple" aria-labelledby="([^"]+)-title"><div class="area-board-column__header"><span id="\1-title" class="area-board-column__title">Work<\/span>/);
   assert.match(html, /<span class="area-badge[^"]*area-board-column__count"[^>]*>(?:(?!<\/span>).)*46/);
   assert.match(html, /<div class="area-board-column__actions"><button>More<\/button><\/div>/);
-  assert.match(html, /<ul class="area-board-column__cards"><li class="area-board-card"><div class="area-board-card__heading"><a class="area-board-card__title" href="\/a">Design review<\/a><\/div><\/li><\/ul>/);
+  assert.match(html, /<ul role="list" class="area-board-column__cards"><li class="area-board-card"><div class="area-board-card__heading"><a class="area-board-card__title" href="\/a">Design review<\/a><\/div><\/li><\/ul>/);
   assert.doesNotMatch(html, /area-board-column__add/);
 });
 
