@@ -69,6 +69,7 @@ Computed in the gallery at the default (type 13), 2026-12-23. The captures of 20
 | **item** corner | 6 | 8 on the outside only | 8 | 6 | 8 |
 | **pressed** paint | the surface, 1px edge, lift | `bg-component-active`, 1px edge | `bg-component-active` | as soft | as soft |
 | **icon** size | 16 | 16 | 16 | 16 | 16 |
+
 The outline group matches ButtonGroup's captures (`button-group/area--variant-outline`, `area--commands`): same height, fill,
 seams and corner per tier.
 
@@ -79,7 +80,7 @@ seams and corner per tier.
 | soft look | Segmented's track, one recipe (`segmented.css` "One track", plan B8.1): `bg-component`, the Buttons group's edge at `border-width`, 2 inset and gap, the tier's corner on the track (a pill, `radius-full`, at Pills `segmented`), items the track's corner less 2, never under `radius-floor`; hover the `bg-hover` wash; pressed raised (surface, `edge-selected` hairline, `shadow-1`; the active fill in dark); unpressed `fg-muted`, pressed default ink | Figma's filled controls (track #f5, hover #e6, the chosen option a white plate with a shadow); peer Segmented | Was ButtonGroup soft (owner, review round 5): its hover was one rung from rest (247 → 243) and pressed one more (238) |
 | outline look | ButtonGroup outline, its edges and corners; hover `bg-component-hover`, pressed `bg-component-active` and body ink | Untitled UI (stroked toggle group); peer ButtonGroup | Untitled's pressed equals its hover; Area keeps them one step apart |
 | apart look | ghost toggles 8 apart (`ui-cluster`, 6 compact) | Peer Toolbar group gap | shadcn's spacing is a free number |
-| pressed (outline, ghost) | Button's selected fill (`bg-component-active`) and body ink; unpressed the quiet ink | Peer Button, Toolbar | Untitled's selected = its hover fill; Area keeps hover and selected one step apart (shared state paint) |
+| pressed (outline, ghost) | Button's selected fill (`bg-component-active`) and body ink; unpressed the muted ink | Peer Button, Toolbar | Untitled's selected = its hover fill; Area keeps hover and selected one step apart (shared state paint) |
 | sizes | ButtonGroup's tiers: 26 / 30 / 38 (28 / 32 / 40 at type 14), icon 16, its text and corners | Peer ButtonGroup | — |
 | keyboard | one Tab stop, ← → (↑ ↓) between toggles, Home / End, wraps; Space / Enter presses | Radix, React Aria; peer Toolbar | — |
 | single | at most one; pressing the pressed toggle releases it; `aria-pressed` buttons | Radix `type="single"` | Radix gives single items `role=radio`; Area keeps toggle buttons, since a released state is valid (a radio group always has an answer: Segmented) |
