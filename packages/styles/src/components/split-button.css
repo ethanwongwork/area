@@ -81,7 +81,10 @@
     --_bg-hover: var(--area-bg-component-hover);
     --_bg-active: var(--area-bg-component-pressed); /* the row press plate, past the selected plate (plan B7.3; was the selected plate) */
     --_border: var(--area-edge-buttons);
-    --_border-hover: transparent;
+    --_border-hover: var(--area-edge-buttons);
+    /* The fills above are the whole step: a soft Button's washes over them painted each state twice (2026-12-22). */
+    --_wash-hover: none;
+    --_wash-active: none;
   }
 
   /*

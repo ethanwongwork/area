@@ -378,3 +378,7 @@ status. Tile: Change words and unseen.
 - **What changed:** the track is `edge-dividers`; its 1px gradient ran from `edge-dividers` to the firmer `border-divider`, so
   it drew a line between the two. It is a little lighter, most in dark, and it follows Dividers stroke.
 - **Why:** C-12 in `docs/research/system-review-2026-12-22`: every rule reads its stroke group.
+
+### 2026-12-22 · A plate Tab's press shows under a mouse (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. The plate Tab's hover rule outranked its press; the press is now as heavy and later. The chosen underline Tab still shows no press: treatments are with the owner (D-72).

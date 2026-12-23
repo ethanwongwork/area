@@ -265,7 +265,9 @@ Pressed; [Theming](THEMING.md#settings), interaction states), each built on the 
 presses need their own role. On a control fill (Segmented's and soft Toggle group's options on their track, Board's add
 row) the press is `bg-pressed-track`: the pressed wash, capped where the muted label keeps 4.6:1 on that ground's
 control fill (`layers.css`, solved from the fill's lightness; 8.5% black on the page's control fill at the defaults).
-On a soft mark (Chip input) it is `bg-mark-pressed`: past `bg-mark-hover` by the Pressed fill's share in light, the
+Those same options
+hover at `bg-hover-track`, half of that press (2026-12-22: the hover wash reached the capped press, so a press under a
+mouse showed nothing). On a soft mark (Chip input) it is `bg-mark-pressed`: past `bg-mark-hover` by the Pressed fill's share in light, the
 pressed wash over the mark in dark (hover 17%, pressed 24% white). A mark whose words are muted (Citation) presses at
 `bg-mark-hover` and hovers half way there, since its words fall under 4.5:1 past it. A changed line
 is `bg-change-added` / `bg-change-deleted` in Diff and Code block alike. A literal stays only where no theme role can
@@ -274,11 +276,14 @@ marked `spec`.
 
 Three rules hold the table together (plan B7.1–B7.3, 2026-11-14; `cohesion.test.mjs` holds each):
 
-- **Every hover plate has a pressed plate** one step past it: `bg-component-hover` presses to `bg-component-pressed`,
+- **Every hover plate has a pressed plate** one step past it, and the press outranks the hover (2026-12-22; a mouse
+  press is always a hover too, so a hover rule made heavier by its exclusions hid it on Table's rows and plate Tabs): `bg-component-hover` presses to `bg-component-pressed`,
   `bg-hover` to `bg-pressed`, a glass or a band to its own firmer step. A control that answers the pointer with its
   ink or its edge alone (Nav's row actions, a field) has no plate to press.
 - **Press shows on every item, selected and current included**: a click on the current page, the chosen value or an
-  on toggle is still a click. The selected plate presses to the pressed plate; an on toggle in a tone steps back to
+  on toggle is still a click. The selected plate presses to the pressed plate, a chosen option on a track too (Segmented,
+  Toggle group), and a current row without a plate shows it while held (marker Nav, Table of contents; owner
+  2026-12-22); an on toggle in a tone steps back to
   its hover tint (a step past its firmest tint took the tone's words under 4.5:1); a chosen solid (a Calendar day, a solid toggle) presses a step past its hover, as every solid.
 - **Open is pressed** ("Open"): a trigger whose popup shows (`aria-expanded="true"` with any `aria-haspopup`, a
   toggle tip that is pinned, a picker's `data-open`) holds its pressed paint until the popup closes, so the press that

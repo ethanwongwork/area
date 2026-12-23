@@ -537,3 +537,7 @@ close; Tabs switches views of one page.
 
 - 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
   the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.

@@ -110,7 +110,7 @@
   .area-board-column__footer { display: flex; flex-direction: column; padding: 0 var(--_column-inset) var(--_column-inset); }
   .area-board-column__add {
     --_add-ink: var(--area-fg-muted);
-    --_add-plate: var(--area-bg-hover);
+    --_add-plate: var(--area-bg-hover-track);
     /* Pressed as firm as the muted label allows on a gray ground (`bg-pressed-track`, layers.css; plan B7.4). */
     --_add-plate-active: var(--area-bg-pressed-track);
     appearance: none;

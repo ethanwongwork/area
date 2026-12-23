@@ -229,6 +229,10 @@
         calc(1 - (1.055 * pow(calc(4.6 * (pow(var(--area-layer-light-muted), 3) + 0.05) - 0.05), 0.416667) - 0.055) / (1.055 * pow(l, 1.25) - 0.055))))),
       oklch(from var(--area-bg-component) 1 0 0 / max(0, min(var(--area-wash-pressed-dark),
         calc((1.055 * pow(max(0.0031308, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.416667) - 1.055 * pow(l, 1.25)) / (1.055 - 1.055 * pow(l, 1.25))))))); /* spec */
+    /* The hover on the same tracks: half the press, so where the cap holds the press down (5.4% black on a Board column's
+       ground in light) the hover comes down with it and the press still shows (system review 2026-12-22, SW-06: hover
+       5% and press 5.4% were one colour). At the defaults 4.2% black on the page's track, 7.8% white in dark. */
+    --area-bg-hover-track: color-mix(in srgb, var(--area-bg-pressed-track) 50%, transparent);
   }
   /* The translucent pressed plate is derived with its twins in tokens (emit/base.ts), from the Pressed fill setting. */
 

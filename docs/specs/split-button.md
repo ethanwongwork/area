@@ -143,7 +143,7 @@ Notion's menu surface:
 | divider paint · solid | label ink at 24% | Fluent draws its on-brand stroke; Area's near-black solid would lose Notion's dark 11% line | Notion is darker than its fill; one rule must serve near-black and coloured fills |
 | divider paint · soft, outline | tone control line (`--_line`, neutral 226) | shadcn separator and outline borders (lab 90.95 ≈ 226) | The seam counts as a control edge, a written exception to "a rule inside a container is never darker than its edge" (audit S8, owner) |
 | action | Button unchanged (label, icon, insets) | Button spec | Notion's 28px part is 8px sides with 14px text; Area's sm is 14/20 text (Button's scale; was 12px until small controls moved to 14/20) |
-| paint · soft (neutral) | a soft Button group's: `bg-component` fill, the quiet ink (75% mix toward muted), no hairline; hover `bg-component-hover`, press `bg-component-active` (split-button.css:70-77) | Peer: [Button group](button-group.md) soft | Audit S15b (owner). Was two soft Buttons: body ink, a #f3 hairline and a translucent hover wash. The divider stays `edge-control` #e2 (S8) |
+| paint · soft (neutral) | a soft Button group's: `bg-component` fill, the quiet ink (75% mix toward muted), the Buttons group's edge; hover `bg-component-hover`, press one step past it, each painted once (no wash over the fill, 2026-12-22) | Peer: [Button group](button-group.md) soft | Audit S15b (owner). Was two soft Buttons: body ink, a #f3 hairline and a translucent hover wash. The divider stays `edge-control` #e2 (S8) |
 | hover | each part on its own | Notion: hovering one part leaves the other at rest | — |
 | menu position | 4px below, aligned to the group's end edge; flips when it would overflow | Notion 3.99 below, 0.33 from the end | — |
 | menu surface | Area Menu (radius, shadow, inset) | Peer Menu | Notion 10px radius, 360 wide |
@@ -302,3 +302,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ## State paint (plan B7.1, B7.3), 2026-11-14
 
 - Soft neutral parts press to `bg-component-pressed` (was the selected plate); the trigger holds it while its menu is open (Button's rule).
+
+### 2026-12-22 · A soft Split button paints each state once (SF-22)
+
+- Its fills are the whole step: the soft Button's washes are off, and the hover edge is the Buttons group's, as at rest (finding A3).

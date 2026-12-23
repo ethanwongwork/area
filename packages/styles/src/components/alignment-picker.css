@@ -103,11 +103,11 @@
   /* Owner, 2026-10-04: the soft hover plate comes back alongside the preview glyph. bg-hover, the
      translucent plate on a component's own track (as Segmented); was removed after Figma's capture
      showed no cell fill. */
-  .area-alignment-picker__cell[data-preview] { --_mark: var(--area-fg-muted); background: var(--area-bg-hover); }
+  .area-alignment-picker__cell[data-preview] { --_mark: var(--area-fg-muted); background: var(--area-bg-hover-track); }
   @media (hover: hover) {
     .area-alignment-picker__cell:hover:not(:has(input:checked, input:disabled)) {
       --_mark: var(--area-fg-muted);
-      background: var(--area-bg-hover);
+      background: var(--area-bg-hover-track);
     }
     .area-alignment-picker__cell:hover:not(:has(input:checked, input:disabled)) .area-alignment-picker__dot {
       inline-size: var(--area-icon-md);
@@ -126,6 +126,9 @@
       background: var(--_mark);
     }
   }
+  /* Pressed, the chosen cell too (DESIGN_SYSTEM.md, "Press shows on every item"; owner 2026-12-22): the press on a
+     control's own track, twice the hover. */
+  .area-alignment-picker__cell:active:not(:has(input:disabled)) { background: var(--area-bg-pressed-track); }
   /* Bar lengths on whole, even pixels so a centred bar sits exactly in the 16 box (MOTION.md,
      crispness 5): 60 / 100 / 40% of 16 measured 9.6 / 16 / 6.4 and centred on 0.2px offsets;
      now 10 / 16 / 6 (12 / 20 / 8 at a 20 icon). spec: Figma's 9.59 / 16 / 6.40. */

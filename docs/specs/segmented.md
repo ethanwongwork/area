@@ -99,7 +99,7 @@ tab keeps its 50% ink and gains an rgb(245) plate (`tabs/figma--panel-tab--hover
 | item · unselected ink | **`fg-muted` rgb(102)** (`segmented.css:74-76`) | Target-product agreement: ChatGPT rgb(93), Figma 50% black, Notion view tabs rgb(125, 122, 117) | Was `fg-default` (second pass, decision 2) |
 | item · selected ink | `fg-default` rgb(40) (`segmented.css:115`) | Two-ink rule: selected default, unselected muted (DESIGN_SYSTEM.md, Shared state paint) | — |
 | item · hover ink | fixed | Area rule: foreground fixed on hover; Figma panel tab keeps its ink | ChatGPT darkens 93 → 13 (decision 16) |
-| item · hover fill | `bg-hover` light-dark(#1414140d, #fcfcfc24) (`segmented.css:93-98`) | Audit rule: translucent hover on a track | Dark value was 20% white; now 14%, solved against the dark page rung (decision 1) |
+| item · hover fill | `bg-hover-track`, half of `bg-pressed-track` (2026-12-22; was `bg-hover`) | Audit rule: translucent hover on a track | Dark value was 20% white; now 14%, solved against the dark page rung (decision 1) |
 | item · pressed fill | `bg-pressed-track` (layers.css): the pressed wash capped where the muted label keeps 4.6:1 on the track; 8.5% black on the page's track and 15.7% white in dark at the defaults | Interaction polish 2026-10-16; plan B7.4 2026-11-14 | 7.5% / 16.5% literals until 2026-11-14 (the Pressed fill, Layers and tint didn't move them) |
 | track · height | tier 28 / 32 / 40 | Control tier; decision 18 | ChatGPT 36; Figma 32 / 24 |
 | track · inset / gap | 2 / 2, at every density (the track recipe's `--_track-inset`) | Figma toolbar mode switch 2 / 2 | ChatGPT's thumb fills the track; Figma's view toggle has no inset |
@@ -114,7 +114,7 @@ tab keeps its 50% ink and gains an rgb(245) plate (`tabs/figma--panel-tab--hover
 
 | State | Slot · property changes | Evidence |
 |---|---|---|
-| hover (unselected) | `bg-hover` plate; ink fixed | not captured for Area; `tabs/figma--panel-tab--hover` |
+| hover (unselected) | `bg-hover-track` plate; ink fixed | not captured for Area; `tabs/figma--panel-tab--hover` |
 | pressed (unselected) | `bg-pressed-track` | not captured |
 | selected | surface (active fill in dark), edge, `shadow-control`, default ink; weight unchanged | all `area--*` (light); dark measured live 2026-09-30 |
 | focus-visible | 2px focus ring, 2px offset (`segmented.css:120-123`); forced colours Highlight | not captured |
@@ -141,7 +141,7 @@ and mode switch are native radios in a `fieldset` with a hidden legend: the same
 |---|---|---|---|---|
 | Tabs | unselected / selected ink | `fg-muted` / `fg-default` | same | match (second pass) |
 | Solid Button | label on a fill | 14/20 500 (soft, outline and ghost 400) | 14/20 500 | match (labels on fills and tracks are 500) |
-| AlignmentPicker | hover on its own track | `bg-hover` | `bg-hover` | match |
+| AlignmentPicker | hover on its own track | `bg-hover-track` | `bg-hover-track` | match |
 | Toolbar | mode switch inside a bar | — | 2 / 2 construction | Figma's toolbar switch matches it |
 | Chip | selection | `bg-component-active` + hover edge | raised surface | differ by design (track vs free set) |
 
@@ -271,3 +271,11 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 
 - 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
   the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.

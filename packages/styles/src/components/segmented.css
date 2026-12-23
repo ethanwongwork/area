@@ -120,7 +120,7 @@
   .area-segmented__item[data-selected] { transition-duration: var(--area-hover-in); }
   @media (hover: hover) {
     .area-segmented__item:hover:not([data-selected]):not(:disabled) {
-      background-color: var(--area-bg-hover);
+      background-color: var(--area-bg-hover-track);
       transition-duration: var(--area-hover-in);
     }
   }
@@ -169,6 +169,9 @@
   }
   .area-segmented[data-plate] .area-segmented__item { position: relative; z-index: 1; }
   .area-segmented[data-plate] .area-segmented__item[data-selected] { background-color: transparent; border-color: transparent; box-shadow: none; }
+  /* The chosen option presses too (DESIGN_SYSTEM.md, "Press shows on every item"; owner 2026-12-22): the pressed plate,
+     over its raised one. */
+  .area-segmented .area-segmented__item[data-selected]:active:not(:disabled) { background-color: var(--area-bg-component-pressed); }
 
   .area-segmented__item:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);

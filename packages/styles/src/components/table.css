@@ -119,8 +119,10 @@
 
   /* Pressed (product UI rule 3, docs/PRODUCT_UI.md; DESIGN_SYSTEM.md "Shared state paint"): the row
      takes the pressed fill while held, one step firmer than selected, landing at once like the hover; a selected row
-     presses too (plan B7.2): the cells' fill lies over the row's selected plate. */
-  .area-table--interactive tbody tr:active td {
+     presses too (plan B7.2): the cells' fill lies over the row's selected plate. A control in the row (its checkbox, a
+     button; every one but the row's own link) presses on its own, as on Board's card. That exclusion also gives the press
+     more weight than the hover, whose `:not()` outranked it: a row under a mouse never showed its press (2026-12-22). */
+  .area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td {
     background-color: var(--area-bg-component-pressed);
     transition-duration: var(--area-press-in);
   }
@@ -218,8 +220,8 @@
   .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-active); }
   .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-active); }
   /* The overhang presses with the cells, a selected row's included (plan B7.2), after the selected overhang it covers. */
-  .area-table--flush.area-table--interactive tbody tr:active td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
-  .area-table--flush.area-table--interactive tbody tr:active td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
+  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
+  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
   /* The overhang fades with the fill (docs/MOTION.md, "Hover plate"). */
   .area-table--flush tbody td { transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects); }
 
@@ -268,7 +270,7 @@
   @media (hover: hover) {
     .area-table--sticky-first-column.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover { --_row-paint: var(--area-bg-component-hover); }
   }
-  .area-table--sticky-first-column.area-table--interactive tbody tr:active { --_row-paint: var(--area-bg-component-pressed); }
+  .area-table--sticky-first-column.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) { --_row-paint: var(--area-bg-component-pressed); }
   /* The column's seam: a rule at its end, drawn only while columns are scrolled under it (ChatGPT's TableScroller
      `animation-range: min(2px, 50%) …`, a scroll-linked seam). Where scroll timelines are missing it always shows. */
   .area-table--sticky-first-column > * > tr > :first-child::after {

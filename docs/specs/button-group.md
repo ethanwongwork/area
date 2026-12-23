@@ -102,3 +102,7 @@ and `color` over 100ms.
 
 - 2026-12-22 · SF-14 (D-25) → the outline group takes its host's ground in dark, as the outline Button does; light keeps the
   surface fill.
+
+### 2026-12-22 · A grouped solid's press and ring (SF-22)
+
+- A neutral solid presses to `bg-component-pressed` (it pressed to the selected plate), an on child still presses, and focus takes the ordinary ring offset, which no longer overlaps the next button (finding A5, X-21).

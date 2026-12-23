@@ -115,7 +115,7 @@ container 6 − inset 4) = 4 (container 8 until 2026-10-08). *The 80 × 80 table
 | unselected mark | 2px dot `fg-muted` rgb(102) | Owner (prior decision) | — |
 | selected mark | three 2px bars in a 16px box, aligned by column; `fg-selection` (neutral: `fg-default`; `alignment-picker.css:23`) | Owner (prior decision, 2026-09-26 tone note); Figma's alignment glyphs are black | Was `fg-accent` |
 | selected backplate | none (`alignment-picker.css:52-54`) | Owner (prior decision) | Figma fills the selected cell (rgb 245) |
-| hover | `bg-hover` light-dark(#1414140d, #fcfcfc24) plate plus the position's glyph in `fg-muted` on unselected, enabled cells (`alignment-picker.css`, hover block; static hook `data-preview`) | Audit rule: translucent hover on a component's own track (as Segmented); glyph preview from Figma | Figma draws no hover fill; owner asked for the soft plate back with the glyph (2026-10-04) |
+| hover | `bg-hover-track` plate (half of `bg-pressed-track`, 2026-12-22) plus the position's glyph in `fg-muted` on unselected, enabled cells (`alignment-picker.css`, hover block; static hook `data-preview`) | Audit rule: translucent hover on a component's own track (as Segmented); glyph preview from Figma | Figma draws no hover fill; owner asked for the soft plate back with the glyph (2026-10-04) |
 
 ## States
 
@@ -139,7 +139,7 @@ native (group `disabled` also sets `aria-disabled`); an uncontrolled picker rest
 
 | Peer | Shared role | Area value in peer | AlignmentPicker | Match / reason |
 |---|---|---|---|---|
-| Segmented | hover on its own track | `bg-hover` | `bg-hover` | match |
+| Segmented | hover on its own track | `bg-hover-track` | `bg-hover-track` | match |
 | ColorSwatchPicker | picker cell ladder | `control-xs/sm/md` 24 / 28 / 32, plate + ring (`color.css:83-85`) | (control + icon) / 2: 22 (min 20) / 24 / 28, bars (`alignment-picker.css:15-17`) | differs by design (audit F-31 A, owner 2026-09-30): two ladders kept; a swatch cell holds a chit, an alignment cell a mark |
 | Radio / Checkbox / Chip | selection paint | Selection role, the accent by default (neutral before 2026-10-22) | `fg-selection` bars | match |
 | Input (soft) | field fill | `input-bg-soft` | same | match |
@@ -205,7 +205,7 @@ Contract: `docs/MOTION.md`; research finding: "Alignment picker … hover has no
 
 | Interaction | Before | After |
 |---|---|---|
-| Cell hover plate (`bg-hover`) | none: snapped in and out | in: instant (`:hover` 0s, under `hover: hover`); out: `background-color` on fast 100, ease-out (`--area-transition`, plate only) |
+| Cell hover plate (`bg-hover-track`) | none: snapped in and out | in: instant (`:hover` 0s, under `hover: hover`); out: `background-color` on fast 100, ease-out (`--area-transition`, plate only) |
 | Hover preview glyph (dot → three bars, `fg-muted`) | swaps at once | unchanged: a preview, not a plate; the dot returns at once while the plate fades |
 | Press | none | instant (`:active` 0s) |
 | Choose (pointer or arrow keys) | glyph and plate swap at once | unchanged: the chosen cell's plate drops at once (`:has(input:checked)` 0s) |
@@ -320,3 +320,11 @@ Cells are not selectable. See [interaction polish](../research/interaction-polis
 ## Selection paint (plan B7.6), 2026-11-14
 
 - Stated a glyph grid (plan B7.6): the chosen cell shows the mark in `fg-selection`, no edge.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.

@@ -2148,8 +2148,8 @@ test('an open trigger holds its pressed paint, never the focus edge (plan B7.1)'
 test('press shows on a selected or current item (plan B7.2)', () => {
   // A rule whose press leaves out the selected item must have a sibling that presses it: the selected plate to the
   // pressed plate, a chosen solid past its hover. Two indicators are not plates: underline Tabs (the selected bar is the
-  // strongest mark already). Segmented's press is a literal until plan B7.4 gives it the pressed role; it joins then.
-  const EXEMPT = /^\.area-tabs(--vertical)? \.area-tabs__tab:active.*::after$|^\.area-tabs__tab:active.*::after$|^\.area-segmented__item:active/;
+  // strongest mark already; a press for it is with the owner, D-72, 2026-12-22).
+  const EXEMPT = /^\.area-tabs(--vertical)? \.area-tabs__tab:active.*::after$|^\.area-tabs__tab:active.*::after$/;
   const CHOSEN = /\[data-selected\]|\[aria-selected="true"\]|\[aria-current[^\]]*\]|:checked|\[aria-pressed="true"\]/;
   const key = part => (withoutNot(part).split(/[\s>+~]+/).at(-1).match(/\.[\w-]+/g) ?? []).at(-1);
   const pressedChosen = rules.flatMap(({ selector }) => splitList(selector)).filter(part => /:active/.test(withoutNot(part)) && CHOSEN.test(withoutNot(part)));
@@ -2170,7 +2170,7 @@ test('press shows on a selected or current item (plan B7.2)', () => {
   assert.match(bodiesFor('.area-button--solid[data-selected]'), /--_bg-active:\s*var\(--_solid-active\)/, 'an on solid toggle shows no press');
   assert.match(bodiesFor('.area-button'), /--_surface-pressed:\s*var\(--area-bg-component-pressed\)/);
   // No row's press excludes its selected or current state any more.
-  for (const selector of ['.area-menu__item:active:not([data-disabled], [data-inactive])', '.area-tree-view [role="treeitem"]:active:not([data-disabled])', '.area-table--interactive tbody tr:active td', 'button.area-approval__option:active', '.area-pagination__page[aria-current="page"]:active'])
+  for (const selector of ['.area-menu__item:active:not([data-disabled], [data-inactive])', '.area-tree-view [role="treeitem"]:active:not([data-disabled])', '.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td', 'button.area-approval__option:active', '.area-pagination__page[aria-current="page"]:active'])
     assert.match(ruleFor(selector)?.body ?? '', /var\(--area-bg-component-pressed\)/, `${selector} is not the pressed plate`);
   assert.match(ruleFor('.area-calendar__day[data-selected]:active:not(:disabled, [aria-disabled="true"])')?.body ?? '', /var\(--_selected-pressed\)/, 'the chosen day does not press');
 });
@@ -2178,21 +2178,43 @@ test('press shows on a selected or current item (plan B7.2)', () => {
 test('every hover plate has a pressed plate one step past it (plan B7.3)', () => {
   // Each :hover rule that paints a plate (the row plate, the translucent wash, a band, a firmer plate on a plate) has an
   // :active rule for the same element (its selector with the states and their exclusions removed) that paints it.
-  const PLATE = /var\(--(area-bg-component-hover|area-bg-hover|area-bg-component-active|_bg-hover|_band-hover|area-bg-component-raised-hover)\)/;
+  const PLATE = /var\(--(area-bg-component-hover|area-bg-hover|area-bg-hover-track|area-bg-component-active|_bg-hover|_band-hover|area-bg-component-raised-hover)\)/;
   const base = part => withoutNot(part).replace(/:is\(:active, \[aria-expanded="true"\]\)/g, '').replace(/:hover|:active/g, '').replace(/(^|[\s>+~(])button(?=\.)/g, '$1').replace(/\s+/g, ' ').trim();
-  // Open, for another worker of plan B7 in this wave: Alignment picker's glyph cells (B7.6) join with that change.
-  const OPEN_PRESS = /^\.area-alignment-picker__cell:hover/;
-  const pressed = new Set();
-  for (const { selector, body } of rules) if (statePaints(body).length || /--_bg-active|box-shadow/.test(body))
-    for (const part of splitList(selector)) if (/:active/.test(withoutNot(part))) pressed.add(base(part));
+  // The press must also win (system review 2026-12-22, SF-22): a hover's `:not()` made it more specific than the press on
+  // Table's rows and plate Tabs, so a row under a mouse never showed it. A pressed part keeps its heaviest, latest rule.
+  const specificity = part => {
+    let ids = 0, classes = 0, types = 0;
+    const heaviest = list => splitList(list).map(specificity).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).at(-1);
+    let rest = '';
+    for (let i = 0; i < part.length; i++) {
+      const fn = part.slice(i).match(/^:(not|is|has|where|dir|nth-child)\(/);
+      if (!fn) { rest += part[i]; continue; }
+      let depth = 1, j = i + fn[0].length; const from = j;
+      for (; depth; j++) { if (part[j] === '(') depth++; if (part[j] === ')') depth--; }
+      if (fn[1] === 'dir' || fn[1] === 'nth-child') classes++;
+      else if (fn[1] !== 'where') { const [a, b, c] = heaviest(part.slice(from, j - 1)); ids += a; classes += b; types += c; }
+      i = j - 1;
+    }
+    types += (rest.match(/::[\w-]+/g) ?? []).length; rest = rest.replace(/::[\w-]+/g, '');
+    classes += (rest.match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length; rest = rest.replace(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g, '');
+    return [ids, classes, types + (rest.match(/[a-z][\w-]*/gi) ?? []).length];
+  };
+  const outranks = (a, b) => (a.weight[0] - b.weight[0] || a.weight[1] - b.weight[1] || a.weight[2] - b.weight[2] || a.order - b.order) > 0;
+  const pressed = new Map();
+  rules.forEach(({ selector, body }, order) => { if (statePaints(body).length || /--_bg-active|box-shadow/.test(body))
+    for (const part of splitList(selector)) if (/:active/.test(withoutNot(part))) {
+      const press = { weight: specificity(part), order }, known = pressed.get(base(part));
+      if (!known || outranks(press, known)) pressed.set(base(part), press);
+    } });
   let checked = 0;
-  for (const { selector, body } of rules) {
+  for (const [order, { selector, body }] of rules.entries()) {
     if (!statePaints(body).some(({ value }) => PLATE.test(value))) continue;
     for (const part of splitList(selector)) {
       if (!/:hover/.test(withoutNot(part))) continue;
       checked++;
-      if (OPEN_PRESS.test(part)) continue;
       assert.ok(pressed.has(base(part)), `${part} has a hover plate and no pressed plate`);
+      if (/:not\([^()]*:active/.test(part)) continue; // the hover steps aside for the press itself
+      assert.ok(outranks(pressed.get(base(part)), { weight: specificity(part), order }), `${part} outranks its press, so a press under a mouse never shows`);
     }
   }
   assert.ok(checked >= 25, `only ${checked} hover plates checked`);

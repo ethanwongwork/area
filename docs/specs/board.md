@@ -70,7 +70,7 @@ area    div.area-board[role=group][aria-label] (flex, 12 gap, scrolls sideways)
 | header | the region bar (inset.css, plan B4.1): 38 / 40 / 44 at type 13 Compact / Default / Comfortable (40 measured), the title 18 from the column's edge (on the cards' text), the count 6 after it, actions at the end | Notion; owner round 7 | It was 40 at every density |
 | title | plain text, UI type, `weight-strong` | owner round 7 ("just regular text") | was a Tag in the column's tone |
 | count | a soft Badge sm; in a colour, that tone's soft Badge: its resting tint under its words (`<tone>-surface`, `fg-<tone>`); neutral: muted, darkened with a light page | owner round 7; 2026-11-03 | was the colour at 12% under the colour's ink |
-| add row | "Add new": full width, start-aligned, a card's size (8 10, min 36 at type 14), `radius-row`, the add glyph; neutral: muted, hover `bg-hover`, pressed `bg-pressed-track` (plan B7.4); in a colour: the tone's words, hover and pressed the tone's own hover and pressed tints | owner round 7; 2026-10-12; 2026-10-16; 2026-10-18; 2026-11-03 | hover and pressed were the ink at 6% and 12% |
+| add row | "Add new": full width, start-aligned, a card's size (8 10, min 36 at type 14), `radius-row`, the add glyph; neutral: muted, hover `bg-hover-track`, pressed `bg-pressed-track` (plan B7.4); in a colour: the tone's words, hover and pressed the tone's own hover and pressed tints | owner round 7; 2026-10-12; 2026-10-16; 2026-10-18; 2026-11-03 | hover and pressed were the ink at 6% and 12% |
 | card | `inset-surface-sm` less 2 by `inset-surface-sm` padding (6 10 / 8 10 / 12 14 at type 13 Compact / Default / Comfortable; 8 10 at the default), `bg-surface`, `radius-row` (8 at the default, 6 compact), `shadow-edge` + `shadow-resting` (Elevation's resting role) and the colour's 1px ring at 8% (Contrast takes it to the card frame, or the colour's ink) | Notion; owner 2026-10-18 (corner) | Notion's corner is 10; Area's row plate is 8 |
 | card title | UI type, `weight-strong` | Notion 15/22.5 500 | Area's ramp has no 15 |
 | icon | `icon-md` glyph in a square one UI line tall, `fg-muted` | Notion's 18 icon in a 24 button | Area's UI icon in a box one title line tall |
@@ -270,3 +270,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - 2026-12-22 · SF-13 (D-24) → a card has no border, so it draws the resting rim itself (`shadow-resting-rim`) in dark; its
   look there is unchanged.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.

@@ -418,3 +418,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
   ascending". `aria-sort` is unchanged. No change at rest.
 - Held by `tests/behaviour/suites/table.test.mjs` (new): Tab order through the sort buttons, Enter and Space, `aria-sort`
   on the sorted column alone, the rows' order and what is said.
+
+### 2026-12-22 · A row's press shows under a mouse (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. The row's hover rule outranked its press. The press now wins, and pressing a control inside the row presses that control alone.

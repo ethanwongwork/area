@@ -282,6 +282,9 @@
     color: var(--area-fg-default);
     font-weight: var(--area-weight-regular);
   }
+  /* The current row has no plate at rest and still presses (DESIGN_SYSTEM.md, "Press shows on every item"; owner
+     2026-12-22); the Table of contents' rows are these. */
+  .area-nav--marker .area-nav__item[aria-current]:not([aria-current="false"]):active:not([data-disabled], [data-inactive]) { background-color: var(--area-bg-component-pressed); }
 
   /* The marker is drawn on every marker row and painted only on the current one, so it lands at
      once and fades out on fast (MOTION.md, "Selected"). It is centred by layout (inset-block 0 and
@@ -536,7 +539,7 @@
     --_plate-edge: var(--area-edge-selected);
     --_plate-shadow: var(--area-shadow-control-framed);
     /* The rows' own plates, restated for the trough: hover and press step from the trough as Segmented's options do. */
-    --area-bg-component-hover: var(--area-bg-hover);
+    --area-bg-component-hover: var(--area-bg-hover-track);
     --area-bg-component-active: var(--_plate-bg);
     --area-bg-component-pressed: var(--area-bg-pressed-track);
     position: relative;

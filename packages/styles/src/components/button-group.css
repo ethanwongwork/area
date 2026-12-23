@@ -49,12 +49,15 @@
   }
   .area-button-group > .area-button--solid.area-button--neutral:not([data-selected]) {
     --_fg: var(--area-fg-quiet);
+    --_bg-active: var(--area-bg-component-pressed); /* a neutral ghost's press, past the selected plate (2026-12-22; it was the selected plate) */
   }
   .area-button-group > .area-button--solid[data-selected] {
     --_bg: var(--_surface-active);
     --_bg-hover: var(--_surface-active);
-    --_bg-active: var(--_surface-active);
+    --_bg-active: var(--_surface-pressed); /* a selected child still presses, as every on toggle (2026-12-22) */
   }
+  /* Its quiet skin takes the ordinary ring, not a solid's stand-off one, which overlapped the next button (2026-12-22). */
+  .area-button-group > .area-button--solid:focus-visible { outline-color: var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* The group fill is the rest fill only: a pressed toggle keeps Button's selected fill,
      which a same-specificity group rule loaded later used to overwrite. */
   .area-button-group > .area-button:not([data-selected]) { --_bg: var(--_group-bg); }

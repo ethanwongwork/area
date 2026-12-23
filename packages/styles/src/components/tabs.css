@@ -244,7 +244,9 @@
   /* The plate's paint is public (owner, 2026-12-07: the desktop app's tabs are "the outline + white fill"):
      --area-tabs-plate-fill, and --area-tabs-plate-edge, a hairline inside the plate, none by default. */
   .area-tabs--plate .area-tabs__tab[data-selected] { background-color: var(--area-tabs-plate-fill, var(--area-bg-component-active)); box-shadow: inset 0 0 0 var(--area-border-width) var(--area-tabs-plate-edge, transparent); }
-  .area-tabs--plate .area-tabs__tab:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
+  /* As heavy as the hover rule above, which hid the press under a mouse (2026-12-22). */
+  .area-tabs--plate .area-tabs__tab:active:not([data-disabled]):not([data-selected]),
+  .area-tabs--plate .area-tabs__tab[data-selected]:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
   /* The sliding plate: the list's indicator takes the selected tab's whole box and corner, behind the labels, as
      Segmented's plate does (segmented.css). */
   .area-tabs--plate .area-tabs__list { isolation: isolate; }
