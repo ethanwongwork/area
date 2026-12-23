@@ -77,6 +77,15 @@ behaviour("data-display", ({ it }) => {
     await same(page, "control", "el.firstElementChild ? getComputedStyle(el.firstElementChild).marginBlock + el.getBoundingClientRect().height : ''", "a Button");
   }, { fresh: false });
 
+  it("a Citation's \"+2\" stands on its name's baseline at every type", async page => {
+    const off = await page.eval(() => [...document.querySelectorAll("[data-more]")].map(at => {
+      const foot = el => { const i = Object.assign(document.createElement("span"), { style: "display:inline-block;inline-size:0;block-size:0;vertical-align:baseline" }); el.prepend(i); const y = i.getBoundingClientRect().bottom; i.remove(); return y; };
+      return [at.dataset.more, Math.round((foot(at.querySelector(".area-citation__count")) - foot(at.querySelector(".area-citation__label"))) * 100) / 100];
+    }));
+    assert.deepEqual(off.filter(([, by]) => Math.abs(by) > 0.1), []);
+    assert.equal(off.length, 5);
+  }, { fresh: false });
+
   const copy = () => [...document.querySelectorAll("[data-code]")].map(at => {
     const box = el => at.querySelector(el).getBoundingClientRect(), line = box(".area-code-block__line"), button = box(".area-code-block__actions .area-button"), block = box(".area-code-block");
     const ground = getComputedStyle(at.querySelector(".area-code-block__actions"), "::before");

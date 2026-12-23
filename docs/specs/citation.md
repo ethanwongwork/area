@@ -213,3 +213,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · "+N" on the name's baseline (review of Phase 3, R3-05)
+
+- The "+N" is a text part of the mark recipe, as the name is. It was centred as a line of its own, so at type 12 it stood 1 above the name (0.55 above the pill's middle, the name 0.43 under it). At the default type nothing moves by a pixel. Test: `data-display.test.mjs`, types 12 to 16.

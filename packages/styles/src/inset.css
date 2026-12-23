@@ -234,7 +234,7 @@
      the recipe puts it (Count and Indicator's count are their own text). */
   @supports (text-box: trim-both cap alphabetic) {
     .area-badge > .area-badge__label, .area-tag > .area-tag__label, .area-kbd > .area-kbd__key,
-    .area-citation:not(.area-citation--footnote) > .area-citation__label, .area-count, .area-indicator.area-indicator--count {
+    .area-citation:not(.area-citation--footnote) > :is(.area-citation__label, .area-citation__count), .area-count, .area-indicator.area-indicator--count {
       text-box: trim-both cap alphabetic;
       padding-block: var(--_mark-cap-above) var(--_mark-cap-below);
     }

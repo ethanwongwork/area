@@ -63,9 +63,10 @@
   @media (hover: hover) { .area-citation:hover { background-color: color-mix(in srgb, var(--area-bg-mark), var(--area-bg-mark-hover)); transition-duration: var(--area-hover-in); } }
   .area-citation:active { background-color: var(--area-bg-mark-hover); transition-duration: var(--area-press-in); }
   /* The label carries the pill's baseline, whatever comes first (a favicon has none), as Badge's label: it fills the
-     content box, so placing it at the top keeps the cap where the recipe put it. */
+     content box, so placing it at the top keeps the cap where the recipe put it. The "+1" after it is the same text part (2026-12-23:
+     centred as a line of its own, it stood 1 above the name at type 12, where the recipe rounds the other way). */
   @supports (text-box: trim-both cap alphabetic) {
-    .area-citation:not(.area-citation--footnote) > .area-citation__label { align-self: baseline; }
+    .area-citation:not(.area-citation--footnote) > :is(.area-citation__label, .area-citation__count) { align-self: baseline; }
   }
   .area-citation:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
 

@@ -28,6 +28,7 @@ function App() {
         <Table size={size} aria-label={`Marks ${type} ${size}`}><tbody><tr><td>Text</td><td>Text</td></tr>
           {MARKS.map(([name, mark]) => <tr key={name} data-row={name}><td>Text</td><td>{mark}</td></tr>)}<tr><td>Text</td><td>Text</td></tr></tbody></Table>
       </div>)}
+      <Citation data-more={type} label="Text" more={2} href="#a" />
       <div data-code={`${type}/${density}`}><CodeBlock code={LONG} /></div>
     </div>)}
     {[["td", TableCell], ["th", RowName]].map(([at, Name]) => <div key={at} data-heading={at}>
