@@ -420,7 +420,7 @@
   .area-code-block__line:target {
     background-color: var(--area-bg-active);
     /* The current line: neutral ink, as the Nav and Tree view markers are; at the line's start, the left in every direction. */
-    box-shadow: inset var(--area-space-2) 0 0 0 var(--_target-marker, var(--area-fg-selection));
+    box-shadow: inset var(--area-space-2) 0 0 0 var(--area-fg-selection);
   }
 
   /*

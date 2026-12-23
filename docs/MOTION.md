@@ -169,7 +169,7 @@ and components import them, never a literal (`cohesion.test.mjs`, "timings come 
 | `PRESS_REPEAT` | 400, then every 60 | Number field steppers |
 | `DRAG_THRESHOLD` | 5 px or 200 ms | press-drag-release pickers (plan C1.2) |
 | `TOAST` | 5000 | Toaster's default |
-| `LOADING` | 300 short, 1000 long, 400 minimum visible | `useLoadingDelay` (the minimum is not applied yet) |
+| `LOADING` | 300 short, 1000 long | `useLoadingDelay` |
 | `SCROLLBAR_HIDE` | 600 | Scroll area |
 | `MEDIA_IDLE` | 2000 | Video player controls |
 | `APPEAR_GUARD` | 500 | Approval ignores presses just after it appears |

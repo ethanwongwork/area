@@ -67,7 +67,7 @@
   .area-meter--segmented > .area-meter__track { display: flex; gap: var(--area-space-2); /* spec: dataviz 2px surface gap */ background-color: transparent; outline: none; /* parts, not a trough: no Tracks edge */ }
   .area-meter__segment,
   .area-meter__rest { flex: 0 1 0; min-inline-size: var(--area-space-2); block-size: 100%; }
-  .area-meter__rest { background-color: var(--_progress-track, var(--area-fill-track)); }
+  .area-meter__rest { background-color: var(--area-fill-track); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="1"] { background-color: var(--_meter-1); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="2"] { background-color: var(--_meter-2); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="3"] { background-color: var(--_meter-3); }

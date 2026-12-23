@@ -111,7 +111,7 @@
     border-radius: var(--_day-radius);
     background: var(--_day-fill, transparent); color: inherit;
     box-shadow: var(--_day-edge, none);
-    font: inherit; font-size: var(--_day-text, var(--area-text-sm-size)); line-height: var(--_day-leading, var(--area-text-sm-leading));
+    font: inherit; font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     /* Motion (docs/MOTION.md): the plate, ink and today edge leave a state on fast ease-out and

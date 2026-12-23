@@ -99,15 +99,6 @@
     color: inherit;
   }
 
-  /* A destructive menu row is itself a colour treatment. Keep its shortcut on
-   * the same translucent backplate instead of falling back to the generic
-   * unboxed menu shortcut. */
-  .area-menu__item--danger .area-kbd--on-color {
-    background-color: var(--_on-color-key);
-    border-color: transparent;
-    color: inherit;
-  }
-
   .area-menu__item--danger .area-menu__shortcut {
     /* The shortcut is an explicit destructive affordance, not muted metadata. */
     color: inherit;

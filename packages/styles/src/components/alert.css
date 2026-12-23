@@ -50,7 +50,6 @@
     align-self: start;
     inline-size: var(--area-icon-md);
     block-size: var(--area-ui-leading);
-    margin-inline-start: var(--_alert-icon-start, 0px);
     color: var(--_alert-icon, var(--_fg));
   }
 

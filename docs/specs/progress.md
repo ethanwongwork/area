@@ -73,7 +73,7 @@ Read from the nodes of `area--size-small`, `-medium`, `-large`, `area--accent`,
 
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
-| rail · colour | **`fill-track`** (display.css:311), the Layers ground's faint edge (layers.ts:227); #e2e2e2 when S5 set it; `--_progress-track` overrides | Audit S5 (owner 2026-09-30): one off-track grey with Switch and Slider (slider.css:32, switch.css:27) | Figma #e6 and Untitled #e5. Was `fill-toggle` mixed 20% toward `bg-surface` ≈ #dd, and before that `bg-component-active` #eee |
+| rail · colour | **`fill-track`** (display.css:311), the Layers ground's faint edge (layers.ts:227); #e2e2e2 when S5 set it | Audit S5 (owner 2026-09-30): one off-track grey with Switch and Slider (slider.css:32, switch.css:27) | Figma #e6 and Untitled #e5. Was `fill-toggle` mixed 20% toward `bg-surface` ≈ #dd, and before that `bg-component-active` #eee |
 | rail · thickness | 4 / 6 / 8 at every type and density (progress.css, marked "at every type": a line's thickness) | Figma 4 = sm; Untitled 8 = lg | Default md sits between |
 | radius | `radius-full` | Figma and Untitled both round a thin bar to a pill | — |
 | fill | `selection-solid` (display.css:306), neutral by default | Owner; emphasis roles (D1) | Figma and Untitled use brand blue: a theme's Selection accent |

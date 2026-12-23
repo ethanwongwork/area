@@ -129,7 +129,7 @@ Day states: `notion--day--hover--light`, `notion--day-today--rest--light`,
 |---|---|---|---|
 | cell, day | **36, 32**; compact 32, 28 | Owner (2026-09-27: too compact); compact pass 2026-10-01 (Notion's geometry) | Notion 32 / 28; shadcn `--cell-size` 32 |
 | day · radius | radius-control-md (8), capped at 0.4 × the day (`calendar.css:10`) | Button md beside it (32, radius 8); audit S4 and F-12 (owner) | Notion 6 at 28px days. Was radius-control-sm (6) |
-| day · type | **12/16** 400, tabular (`--_day-text`), the caption role, not the small control text | Owner (third pass): numbers too large | Notion 14; the month title keeps 14/20 |
+| day · type | **12/16** 400, tabular, the caption role, not the small control text | Owner (third pass): numbers too large | Notion 14; the month title keeps 14/20 |
 | weekday | 12/16 400, fg-muted | Notion 12/18 in a tertiary ink | Area small text; secondary ink is fg-muted |
 | month label | 14/20 **500** | Notion 500 | Surface title at body size (batch 7; audit S2) |
 | nav | Button ghost sm (28; 24 compact), Area chevron | Notion 24px, radius 3 | Area's control tier; Breadcrumb's chevron |

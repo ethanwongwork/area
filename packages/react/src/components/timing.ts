@@ -25,8 +25,8 @@ export const PRESS_REPEAT = { delay: 400, interval: 60 } as const;
 export const DRAG_THRESHOLD = { px: 5, ms: 200 } as const;
 /** Toast: how long one without an action stays. */
 export const TOAST = { duration: 5000 } as const;
-/** Loading marks: wait `short` or `long` before showing, then stay at least `minVisible` so they never flash. */
-export const LOADING = { short: 300, long: 1000, minVisible: 400 } as const;
+/** Loading marks: wait `short` or `long` before showing. */
+export const LOADING = { short: 300, long: 1000 } as const;
 /** Scroll area: the bar hides this long after scrolling stops. */
 export const SCROLLBAR_HIDE = 600;
 /** Video player: the controls hide after this long without input. */
