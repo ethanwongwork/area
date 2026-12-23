@@ -379,3 +379,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
   `close` and `cancel` to every ancestor's handler, so each modal now answers only its own (`ownEvent`, modal.ts; Dialog,
   Drawer, Command palette).
 - **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite ("Nested modals").
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.

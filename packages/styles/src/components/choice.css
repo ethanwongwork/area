@@ -849,7 +849,9 @@
   /* Whole pixels, so stacked cards land on the grid: a card's trimmed title and description sum to a fraction (48.61 at
      the default), rounded up here (plan A11.1, 2026-11-11; Dialog's calc-size rule). A minimum, so a card in a stretched
      row still stretches; without calc-size the card is as tall as its content, as before. After the 24 lane above, which
-     it replaces on a card; a preview keeps its own minimum. */
+     it replaces on a card; a preview keeps its own minimum. The height too (SF-36, 2026-12-22): a minimum of `auto` is
+     0 outside a flex column, so tiles in a grid stayed 67.61. */
+  :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft) { block-size: calc-size(auto, round(up, size, 1px)); }
   :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft):not(.area-checkbox--preview, .area-radio--preview) {
     min-block-size: calc-size(auto, round(up, size, 1px));
   }

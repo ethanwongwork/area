@@ -2420,6 +2420,12 @@ test('marks sit on the line\'s baseline in running text (SF-33)', () => {
   for (const mark of ['.area-count', '.area-tag']) assert.match(bodiesFor(mark), /vertical-align:\s*baseline/, mark);
 });
 
+test('every frame as tall as its content is a whole number of pixels (SF-36)', () => {
+  const whole = /block-size:\s*calc-size\(auto, round\(up, size, 1px\)\)/;
+  assert.match(bodiesFor(':where(.area-card, .area-surface, .area-popover, .area-dialog)'), whole);
+  assert.match(bodiesFor(':is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft)'), whole);
+});
+
 test('the chat cards draw one edge (SF-35, D-27)', () => {
   for (const card of ['area-plan', 'area-queue', 'area-edit-summary', 'area-approval'])
     assert.ok(rules.some(rule => rule.selector.split(/,\s*/).includes(`.${card}`) && /border:[^;]*var\(--_chat-ink\)/.test(rule.body)), card);

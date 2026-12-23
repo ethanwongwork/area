@@ -68,6 +68,10 @@
     --_fr-title-tracking: var(--area-text-base-tracking);
     --_fr-pair-gap: var(--area-space-4);
   }
+  /* A frame as tall as its content is a whole number of pixels (SF-36, 2026-12-22; DESIGN_SYSTEM.md, Geometry): trimmed text
+     sums to a fraction, so a card ended between pixels and moved everything under it off the grid. A height of its own, a
+     stretched row and a family's own rule win. */
+  :where(.area-card, .area-surface, .area-popover, .area-dialog) { block-size: calc-size(auto, round(up, size, 1px)); }
   /* Chat cards (plan B1.3): one card for the transcript's Plan, Queue, Edit summary, Approval, Composer, Code block and
      the person's bubble. The corner is the around role over the medium control at the bar inset; a card of rows holds
      them as a Menu does, 4 from its outer edge with the edge counted once, so their words start 12 in at every density

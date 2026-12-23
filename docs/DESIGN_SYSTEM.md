@@ -1162,7 +1162,8 @@ fails one that does.
 - **Every derived inset lands on a whole pixel** (plan A11.1, 2026-11-11): it goes through `round(nearest, …, 1px)`,
   so text starts on the pixel grid (10, not 10.38, for a cap-centred side in a 30 row). A cap-centred slot joins
   inset.css's list, or rounds as it does; a content-sized card whose trimmed text sums to a fraction rounds its height up
-  (`calc-size(auto, round(up, size, 1px))`, as Dialog and the choice cards). `cohesion.test.mjs` fails a padding that
+  (`calc-size(auto, round(up, size, 1px))`: Card, Surface, Popover, Dialog and the choice cards, one rule in `surface.css`
+  and one in `choice.css`, SF-36). `cohesion.test.mjs` fails a padding that
   reads `1cap` outside `round()`. A cap centred vertically in a row stays on its exact centre: the vertical cap rule
   (0.1 px) outranks the grid there.
 - **Glyphs draw at native sizes** (plan A11.3): a glyph's box reads an `icon-*` token or a native size (16, 20, 24, 32;

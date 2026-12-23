@@ -448,3 +448,6 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 - An option with a description is named by its title (and its meta) and described by the description; the description was read twice.
 - A one-line option's box and label are centred in its 24 target; they were at its top. A wrapped label starts where it did.
 
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.

@@ -170,3 +170,7 @@ their screens are the evidence for the rules, not for an API.
 
 - 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
   frame is missing or fainter (Stroke width 0, Cards stroke near 0).
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.
