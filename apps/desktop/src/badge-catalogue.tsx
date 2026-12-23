@@ -8,7 +8,7 @@
  * and tones from it.
  *
  * The rules:
- *   words   the shortest name for it, one or two words ("Draft", not "Not published"; "3 changes", not "3 unpublished
+ *   words   the shortest name for it, one word ("Live", "WIP", "Review", "Deprecated"; owner, 2026-12-17: "simple 1 word badges that give status"), a count the one exception ("Draft", not "Not published"; "3 changes", not "3 unpublished
  *           changes"); a badge never says what its card's name or the page already says.
  *   plate   every badge on its tone's soft plate; only the Sidebar draws a status bare, its mark alone.
  *   icon    a status's mark and nothing else: the mark is the Sidebar's whole badge, so the card's badge carries it to teach
@@ -44,16 +44,14 @@ export const BADGE_GROUPS: readonly BadgeGroup[] = [
     id: "status", title: "Status badges",
     lede: "Where a thing is in its work: its mark and the state's word on the tone's plate; in the Sidebar, the mark alone.",
     badges: [
+      { label: "Live", status: "published", on: ["System", "Theme", "Component", "Icon", "Element"], means: "In the system and in use." },
       { label: "Published", status: "published", on: ["Project", "Design", "Version"], means: "Done and out." },
-      { label: "Live", status: "published", on: ["System", "Theme"], means: "The version in use." },
-      { label: "Complete", status: "published", on: ["Component"], means: "Confirmed by the owner." },
-      { label: "Approved", status: "published", on: ["Icon", "Design"], means: "Reviewed and kept." },
-      { label: "Active", status: "progress", on: ["Project", "Design", "Component"], means: "Being worked on." },
-      { label: "In review", status: "review", on: ["Component", "Icon", "Design"], means: "Waiting for a yes." },
+      { label: "WIP", status: "progress", on: ["Project", "Design", "Component", "Element"], means: "Being worked on." },
+      { label: "Review", status: "review", on: ["Component", "Icon", "Design"], means: "Waiting for a yes." },
       { label: "Changes", status: "changes", on: ["Component", "Icon", "Design"], means: "Reviewed; something to fix." },
       { label: "Draft", status: "draft", on: ["Project", "Design", "Page"], means: "Not yet published." },
       { label: "3 changes", status: "draft", on: ["System", "Theme"], means: "Unpublished changes to the live version." },
-      { label: "To do", status: "none", on: ["Component", "Icon", "Design"], means: "Listed, not started (Unrefined, Not reviewed)." },
+      { label: "New", status: "none", on: ["Component", "Icon", "Design"], means: "Listed, not started." },
       { label: "Blocked", status: "blocked", on: ["Project", "Design", "Component"], means: "Waiting on something else." },
       { label: "Failed", status: "blocked", on: ["Export", "Import"], means: "A run that did not finish." },
       { label: "Archived", status: "archived", on: ["Project", "Design", "System"], means: "Put away; read-only." },

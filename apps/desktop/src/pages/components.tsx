@@ -92,9 +92,9 @@ const DERIVED = new Map(FAMILIES.flatMap(family => {
 }));
 /** A derived edit on the Stage: the playground, where the tile started, and what the Properties set. */
 interface DerivedEdit { playground: Playground; from: Config; to: Config }
-const STATUS_LABEL = { complete: "Complete", review: "In review", unrefined: "Unrefined" } as const;
+const STATUS_LABEL = { complete: "Live", review: "Review", unrefined: "WIP" } as const;
 /** Each status as the app's one status badge (tile.tsx `STATUS`): complete is done, review in review, unrefined not started. */
-const STATUS_MARK = { complete: "published", review: "review", unrefined: "none" } as const;
+const STATUS_MARK = { complete: "published", review: "review", unrefined: "progress" } as const;
 type Status = keyof typeof STATUS_LABEL;
 const manifestOf = (family: Family) => family.manifest ? (MANIFESTS as unknown as Record<string, ManifestLike>)[family.manifest] : undefined;
 /* What a family exports from @area/react: its recorded names, else its own name when the package
@@ -219,7 +219,7 @@ function CopyCode({ code, name }: { code?: string; name: string }) {
   if (!code) return null;
   return (
     <Tooltip side="bottom" describes={false} trigger={
-      <Button variant="ghost" tone="neutral" size="sm" iconOnly className="studio-bar-icon" icon={done ? <CheckIcon /> : <CopyIcon />}
+      <Button variant="soft" tone="neutral" size="sm" iconOnly icon={done ? <CheckIcon /> : <CopyIcon />}
         aria-label={done ? "Copied" : `Copy ${name} code`}
         onClick={async () => { try { await navigator.clipboard.writeText(code); setDone(true); } catch {} }} />
     }>{done ? "Copied" : "Copy code"}</Tooltip>
@@ -521,7 +521,7 @@ export function ComponentsPage() {
     : sortBy(sortBy(shown, entry => entry.name), entry => TILES.get(entry.slug)!.length, arrangement.descending);
   const groups: Array<[string, Family[]]> = arrangement.group === "kind" ? groupBy(sorted, kindOf, KIND_ORDER)
     : arrangement.group === "review"
-    ? [["In review", sorted.filter(entry => statusOf(entry) === "review")], ["Components", sorted.filter(entry => statusOf(entry) !== "review")]]
+    ? [["Review", sorted.filter(entry => statusOf(entry) === "review")], ["Components", sorted.filter(entry => statusOf(entry) !== "review")]]
     : arrangement.group === "status" ? groupBy(sorted, entry => STATUS_LABEL[statusOf(entry)], (arrangement.descending && arrangement.sort === "status" ? [...STATUS_ORDER].reverse() : STATUS_ORDER).map(name => STATUS_LABEL[name]))
     : arrangement.group === "letter" ? groupBy(sorted, entry => entry.name[0]!.toUpperCase())
     : [["Components", sorted]];
@@ -737,7 +737,7 @@ export function ComponentsPage() {
               options={[{ value: "system", label: `In ${system.name}` }, { value: "all", label: "With left out" }]} />
           ) : null}
           <ViewFilter label="Status" value={status} onChange={setStatus}
-            options={[{ value: "all", label: "All statuses" }, { value: "complete", label: "Complete" }, { value: "review", label: "In review" }, { value: "unrefined", label: "Unrefined" }]} />
+            options={[{ value: "all", label: "All statuses" }, { value: "complete", label: "Live" }, { value: "review", label: "Review" }, { value: "unrefined", label: "WIP" }]} />
           <ArrangeMenu arrangement={arrangement} sorts={SORTS} groups={GROUPS} directions={DIRECTIONS[arrangement.sort]} />
           {mode === "grid" ? zoomControl : null}
           {mode === "grid" ? cardsControl : null}
@@ -807,8 +807,8 @@ export function ComponentsPage() {
                 <Facts label="Library" items={[
                   ["Families", FAMILIES.length],
                   [`In ${system.name}`, FAMILIES.filter(familyIn).length],
-                  ["Complete", counts.complete],
-                  ["In review", counts.review],
+                  ["Live", counts.complete],
+                  ["Review", counts.review],
                   counts.unrefined ? ["Unrefined", counts.unrefined] : null,
                   ["Tiles", total],
                 ]} />

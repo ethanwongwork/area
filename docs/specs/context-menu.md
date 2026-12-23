@@ -170,3 +170,12 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
   edge sits at the pointer and it grows leftward, flipping to the right when the left lacks room.
 - **Tab (C1.1, I2).** Tab closes the menu and lets focus move on, as Menu's and Split button's do (it used to return focus
   to where the menu opened). The pointer moves focus to the row under it (the hosted Menu), so one row reads highlighted.
+
+## Long press after the browser's click, 2026-12-19
+
+- **What failed.** On Linux with Edge 159 the long press opened the menu and the browser closed it at once (CI run
+  50589730377: release, open, mousedown, closed). The mouse events a browser makes from a touch (mousedown, mouseup,
+  click) arrived after the release's own task there, and that mousedown, just outside a menu opened at the press, was a
+  light dismiss. On macOS, and on Edge 158, they arrive before it.
+- **Now.** `useLongPress` fires after that click (which it still swallows), or after `LONG_PRESS_CLICK` (100 ms) where
+  the browser makes none. Held by the `menu` suite's long-press tests; still unverified on a real iOS device.

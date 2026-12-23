@@ -186,7 +186,9 @@ const OVER_MEDIA = "light-dark(#f8f8f8, var(--area-bg-component))"; /* spec */
 function statusOfId(id: string): ReactNode {
   if (isWithin(id, DISCOVER_ROOT)) return null;
   const system = statusOf(id) === "system";
-  return <Badge variant="soft" size="sm" tone={system ? "success" : "info"}>{system ? "In system" : "In progress"}</Badge>;
+  // A dot on its plate, named by its word (owner, 2026-12-18: "the live badge can just be a dot in a backplate").
+  const word = system ? "Live" : "WIP";
+  return <Badge variant="soft" size="sm" dot tone={system ? "success" : "info"} role="img" aria-label={word} title={word} />;
 }
 
 /** What a frame's room holds, and how. */
@@ -295,8 +297,9 @@ function Framed({ item, onOpen, view, small = false }: { item: ElementItem; onOp
   const picks: ReactNode[] = [];
   if (!small) {
     const names = variants.map(entry => entry.name.split(" / ").pop()!);
+    // One dropdown a frame (owner, 2026-12-18: "just 1 dropdown for the cards"): its variants, or what its kind is used for.
     if (names.length > 1) picks.push(<VariantPick key="variant" name={item.name} names={names} value={variant} onChange={setVariant} />);
-    if (room.kind === "color") picks.push(<FramePick key="format" label={`${item.name} format`} value={format} onChange={setFormat} items={FORMATS} />);
+    else if (room.kind === "color") picks.push(<FramePick key="format" label={`${item.name} format`} value={format} onChange={setFormat} items={FORMATS} />);
     else if (group === "components" && picture.type === "part") picks.push(<FramePick key="stage" label={`${item.name} stage`} value={(dark ?? context.theme === "dark") ? "dark" : "light"} onChange={next => setDark(next === "dark")} items={THEMES} />);
     else if (item.kind === "typeface") picks.push(<FramePick key="weight" label={`${item.name} weight`} value={weight ?? "400"} onChange={setWeight} items={WEIGHTS} />);
   }

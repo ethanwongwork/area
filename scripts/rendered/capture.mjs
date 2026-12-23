@@ -202,6 +202,16 @@ export async function openSection(page, slug) {
   }
   await page.eval(`document.getElementById("family-${slug}").scrollIntoView({ block: "start" })`, { label: "scroll to the section", ms: WAIT_MS });
   await settle(page, "settle the open section");
+  // The section's cards are fitted before anything is measured: until then the app hides every stage (canvas.css,
+  // [data-fit]:not([data-fitted])), and a busy page on the CI runner was once measured in that moment, so Approval's
+  // nine stages read as hidden at rest and the next family's page hung (CI run 50706905788). A section still unfitted
+  // after 10 s fails the attempt, which is tried again in a fresh browser.
+  for (let tries = 0; ; tries++) {
+    const unfitted = await page.eval(`document.querySelectorAll("#family-${slug} [data-fit]:not([data-fitted]), #family-${slug}[data-fit]:not([data-fitted])").length`, { label: "the section's fit", ms: WAIT_MS });
+    if (!unfitted) break;
+    if (tries === 100) throw new Error(`${slug}: the section's cards were not fitted after 10 s`);
+    await wait(100);
+  }
   return true;
 }
 

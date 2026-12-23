@@ -22,7 +22,9 @@
  * a vignette its frame; a component grows up to 2.4× its tile's scale and is centred on what it paints. Each figure is
  * drawn once it nears the view and again when its card changes size or the theme changes.
  *
- * Location: #system/<system>/illustrations/<section>/<illustration>.
+ * The page that listed these (System › Illustrations) was removed on 2026-12-17 (owner: "illustrations looks old, can you
+ * remove it"). The figures stay as pictures only: the Library draws a reference or a shared example with one
+ * (library/area-drawings.tsx ILLUSTRATION), always as Real UI.
  */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -335,115 +337,4 @@ export function Figure({ item, look: pageLook, theme }: { item: Illustration; lo
   const axes = JSON.stringify(look.axes);
   useEffect(() => { const stage = host.current?.querySelector<HTMLElement>(".af-stage"); if (stage) axesOn(stage, look.axes); }, [axes]);
   return <div ref={host} className="ill-figure" data-frame={item.frame} inert aria-hidden="true" />;
-}
-
-/* ---- The page ----------------------------------------------------------------------------------------------- */
-
-export function IllustrationsPage() {
-  const { item, select, query, theme } = useStudio();
-  const [sectionId, chosenId] = (item ?? "").split("/");
-  const view = SECTIONS.find(section => section.id === sectionId);
-  const [selected, setSelected] = useState<string>();
-  useEffect(() => setSelected(chosenId), [sectionId, chosenId]);
-  const [look, setLookState] = useState<Look>(() => {
-    // Real UI is the default (owner, 2026-11-04: "maybe can just rely on real ui, but scaled down to fit").
-    const saved = readStored<Partial<Look>>("illustrationsStyle", {});
-    return { fidelity: saved.fidelity ?? "real", axes: { ...BASE, ...saved.axes } };
-  });
-  const setLook = (next: Look) => { setLookState(next); writeStored("illustrationsStyle", next); };
-  const current = styleOf(look);
-  const shown = useMemo(() => (view ? [view] : SECTIONS)
-    .map(section => ({ ...section, items: section.items.filter(entry => matches(query, entry.name, section.name, entry.from)) }))
-    .filter(section => section.items.length), [view, query]);
-  const all = SECTIONS.flatMap(section => section.items.map(entry => ({ section, entry })));
-  const chosen = selected ? all.find(({ section, entry }) => `${section.id}:${entry.id}` === selected || entry.id === selected) : undefined;
-  const total = shown.reduce((sum, section) => sum + section.items.length, 0);
-  const tree = (group: Section["group"]) => SECTIONS.filter(section => section.group === group)
-    .map(section => ({ id: section.id, label: section.name, trailing: <Count count={section.items.length} /> }));
-
-  return (
-    <Workspace
-      sidebar={<SidebarList>
-        <SidebarTree label="Illustrations" count={SECTIONS.reduce((sum, section) => sum + section.items.length, 0)} current={view?.id} onSelect={select}
-          groups={[{ id: "library", label: "Library", items: tree("library") }, { id: "components", label: "Components", items: tree("components") }]} />
-      </SidebarList>}
-      canvasTitle={view ? view.name : "All illustrations"}
-      canvasActions={
-        <ViewControls>
-          {/* The style every figure is drawn in (Styles shows each); the Inspector mixes its axes. */}
-          <ViewFilter label="Style" value={current?.id ?? "custom"} onChange={id => { if (id !== "custom") setLook(lookOf(id)); }}
-            options={[...STYLES.map(entry => ({ value: entry.id, label: entry.name })), ...(current ? [] : [{ value: "custom", label: "Custom" }])]} />
-        </ViewControls>
-      }
-      canvas={
-        <div className="studio-sections studio-illustrations">
-          {shown.map(section => {
-            const frame = section.items[0]!.frame;
-            const shape = GALLERY.has(frame) ? "square" : FRAMES[frame].shape;
-            return (
-              <CanvasSection key={section.id} id={`illustrations-${section.id}`} title={view ? undefined : section.name} count={section.items.length} lede={view ? undefined : section.lede}>
-                <TileGrid span={shape === "wide" ? "wide" : "unit"} cards={GALLERY.has(frame)} className={GALLERY.has(frame) ? "ill-grid--gallery" : `ill-grid--${section.id}`}>
-                  {section.items.map(entry => {
-                    const key = `${section.id}:${entry.id}`;
-                    return (
-                      <Tile key={key} span={shape === "wide" ? "wide" : "unit"} shape={shape} stage="screen" design={false} inert label={entry.name}
-                        selected={chosen?.entry === entry} onSelect={() => { setSelected(key); if (entry.look) setLook(entry.look); }} data-key={key}>
-                        <Figure item={entry} look={look} theme={theme} />
-                      </Tile>
-                    );
-                  })}
-                </TileGrid>
-              </CanvasSection>
-            );
-          })}
-          {total ? null : <p className="studio-muted">Nothing matches “{query}”.</p>}
-        </div>
-      }
-      inspector={{
-        theme: <>
-          <PanelSection heading="Illustration style">
-            <RowField label="Style" orientation="horizontal" reset={false}>
-              <Select size="sm" value={current?.id ?? "custom"} onChange={event => { if (event.currentTarget.value !== "custom") setLook(lookOf(event.currentTarget.value)); }}>
-                {STYLES.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
-                {current ? null : <option value="custom">Custom</option>}
-              </Select>
-            </RowField>
-            {STYLE_AXES.map(axis => (
-              <RowField key={axis.id} label={axis.label} orientation="horizontal" reset={false}>
-                <Select size="sm" value={look.axes[axis.id]} disabled={look.fidelity !== "line"}
-                  onChange={event => setLook({ fidelity: "line", axes: { ...look.axes, [axis.id]: event.currentTarget.value } })}>
-                  {axis.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </Select>
-              </RowField>
-            ))}
-          </PanelSection>
-          <CanvasSettings axes={["type", "density", "radius"]} />
-        </>,
-        design: chosen ? (
-          <>
-            <Selection preview={<div className="ill-preview" data-shape={FRAMES[chosen.entry.frame].shape} data-frame={GALLERY.has(chosen.entry.frame) ? "gallery" : undefined}><Figure item={chosen.entry} look={look} theme={theme} /></div>} />
-            <PanelSection heading="Illustration">
-              <Facts label="Illustration" items={[
-                ["Name", chosen.entry.name],
-                ["Kind", FRAMES[chosen.entry.frame].label],
-                ["Section", chosen.section.name],
-                chosen.entry.frame === "sheet" || chosen.entry.frame === "component" ? ["Drawn from", chosen.entry.from] : null,
-                ["Frame", `${FRAMES[chosen.entry.frame].w} × ${FRAMES[chosen.entry.frame].h}`],
-                ["Style", current?.name ?? "Custom"],
-              ]} note={chosen.entry.frame === "styles" ? chosen.entry.from : undefined} />
-            </PanelSection>
-          </>
-        ) : (
-          <PanelSection heading={view ? view.name : "Illustrations"}>
-            <Facts label="Illustrations" items={[
-              ["Illustrations", view ? view.items.length : all.length],
-              ...(view ? [] : SECTIONS.filter(section => section.group === "library").map(section => [section.name, section.items.length] as [string, number])),
-              view ? null : ["Components", SECTIONS.filter(section => section.group === "components").reduce((sum, section) => sum + section.items.length, 0)],
-              ["Style", current?.name ?? "Custom"],
-            ]} note={current ? STYLES.find(entry => entry === current)!.about : "A mix of the axes in the Theme view."} />
-          </PanelSection>
-        ),
-      }}
-    />
-  );
 }

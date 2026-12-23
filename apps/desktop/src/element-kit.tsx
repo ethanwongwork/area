@@ -13,13 +13,14 @@
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AssetCard, Badge, Button, Card, CardDescription, CardTitle, FileImage, Input, Skeleton } from "@area/react";
+import { Badge, Button, Card, CardDescription, CardTitle, FileImage, Input, Skeleton } from "@area/react";
 import {
   AddIcon, BellIcon, BookmarkIcon, CalendarIcon, ChatIcon, CodeIcon, CopyIcon, FolderIcon, GlobeIcon, GridIcon, HeartIcon, HomeIcon, ImageIcon,
   LayersIcon, LinkIcon, LockIcon, MailIcon, PersonIcon, PlayIcon, SearchIcon, SendIcon, SettingsIcon, ShareIcon, SparkleIcon, StarIcon, SystemIcon, TagIcon,
 } from "@area/icons";
 import { CARD_SCOPE, Tile } from "./tile.tsx";
 import { GlyphCell, GlyphGrid, GlyphSheet } from "./glyph-sheet.tsx";
+import { Collage, GalleryCard } from "./gallery-card.tsx";
 import { ScreenFigure, type ScreenId } from "./setup-screen.tsx";
 import { MobileScreen } from "./content/examples/mobile.tsx";
 import { EasingCurve } from "./pages/foundation.tsx";
@@ -637,15 +638,14 @@ export function ElementCard({ item, context, label, detail, selected, onSelect, 
   const picture = drawn.picture;
   if (picture.type === "image" || picture.type === "group") {
     return (
-      <AssetCard {...CARD_SCOPE} container="basic" caption="outside" aspect={wide ? "screen" : "square"} interactive={Boolean(onSelect || onOpen)} selected={selected}
-        name={name} actions={fact ? <span className="el-fact">{fact}</span> : undefined} headProps={{ className: "gallery-tile__caption" }} data-key={item.id}
-        role={onSelect ? "button" : undefined} tabIndex={onSelect ? 0 : undefined} aria-pressed={onSelect && !opens ? selected : undefined} aria-label={onSelect ? ariaLabel : undefined}
-        onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(event.metaKey || event.ctrlKey) : undefined}
-        onKeyDown={onSelect ? event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } } : undefined}
-        badge={item.kind === "video" ? <Badge variant="plain" iconOnly icon={<PlayIcon />} aria-label="Video" /> : undefined}
-        {...(picture.type === "group" ? { group: picture.items } : picture.src ? (ratio ? { media: picture.src, fit: "natural" as const, mediaRatio: ratio } : { media: picture.src, fit: picture.fit ?? "cover" }) : { children: <span className="el-placeholder"><FileImage size="lg" /></span> })}
-        // A picture not (yet) there holds its own shape in Flow, so the card is the box its place was made for.
-        {...(ratio && picture.type === "image" && !picture.src ? { frameProps: { style: { aspectRatio: String(ratio) } } } : {})} />
+      // The app's one card (src/gallery-card.tsx): the name and its fact along the top, the picture filling the room.
+      <GalleryCard name={typeof named === "string" ? named : item.name} detail={fact || undefined} kind="fill" ratio={ratio ?? (wide ? 16 / 9 : 1)} selected={selected}
+        status={item.kind === "video" ? <Badge variant="plain" iconOnly icon={<PlayIcon />} aria-label="Video" /> : undefined}
+        onOpen={onSelect || onOpen ? how => { onSelect?.(); if (!onSelect) onOpen?.(how.newTab); } : undefined}>
+        {picture.type === "group" ? <Collage cells={picture.items.slice(0, 4).map((src, index) => <img key={index} src={typeof src === "string" ? src : undefined} alt="" loading="lazy" />)} />
+          : picture.src ? <img className="studio-gallery-card__image" src={picture.src} alt="" loading="lazy" decoding="async" />
+          : <span className="el-placeholder"><FileImage size="lg" /></span>}
+      </GalleryCard>
     );
   }
   const value = fact ? <span className="el-fact">{fact}</span> : null;

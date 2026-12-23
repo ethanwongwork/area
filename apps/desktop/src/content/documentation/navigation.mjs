@@ -260,6 +260,7 @@ export default {
       ["Do", "Give the tree an aria-label that says what the hierarchy is; it is a single Tab stop."],
       ["Do", "Put a row's controls in actions: the tree takes them out of the Tab order and Right reaches them. Set data-pinned on one that must stay visible, such as a lock."],
       ["Do", "Keep labels as plain text: typeahead matches the start of each label."],
+      ["Do", "Rename a row in place by giving its node a field (an Editable text that starts editing) while it is renamed; keys and clicks inside the field stay in it."],
       ["Do", "Use size sm for a file tree or a list of changes in a panel, guides when the levels run deep, and status for how each item changed: added, modified, deleted, untracked or renamed."],
       ["Do", "Set unseen on a row changed since it was last looked at; it draws a dot and leaves the status alone."],
       ["Do", "Set stickyBranches on a long, deep tree in a scrolling panel, so the folders you're inside stay in view; set --area-tree-view-sticky-top when something else is pinned above it."],

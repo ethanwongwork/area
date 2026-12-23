@@ -28,6 +28,12 @@ export interface TreeViewNode {
    * `removed` is the deprecated spelling of `deleted`.
    */
   status?: TreeViewStatus;
+  /**
+   * Takes the label's place while the row is renamed in place: an Editable text or an input. Clicks and keys inside it
+   * stay in it (they neither activate the row nor move through the tree); the label stays the row's name for
+   * type-ahead and filtering.
+   */
+  field?: ReactNode;
   /** Changed since it was last looked at: a dot before the status, apart from it (never a colour of the status). */
   unseen?: boolean;
 }
@@ -267,7 +273,9 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
     {/* The mark is always drawn and shown by aria-checked, so it can fade both ways (MOTION.md). */}
     {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true"><Glyph name="check-inset" /></span>}
     {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
-    <span className="area-tree-view__label" id={part("label")}>{node.label}</span>
+    {node.field
+      ? <span className="area-tree-view__label" id={part("label")} data-field="" onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{node.field}</span>
+      : <span className="area-tree-view__label" id={part("label")}>{node.label}</span>}
     {node.trailing && <span className="area-tree-view__trailing" id={part("trailing")}>{node.trailing}</span>}
     {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only" id={part("unseen")}>Unseen</span></span>}
     {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only" id={part("status")}>{CHANGE_MARK[status].word}</span></span>; })()}

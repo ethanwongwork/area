@@ -35,6 +35,7 @@ in the manifest where the manifest can express it.
 | composition | no icon | Filters and outlines; the checkbox takes the icon column | Checkbox filters |
 | composition | trailing text | Status letters, counts | Project files (A, M); Checkbox filters (counts) |
 | composition | actions | Row controls at the end (Figma layers: lock, visibility) | Layers with row controls |
+| composition | field | A field in the label's place while a row is renamed in place (Figma layers: double-click a name) | The app's layer tree |
 | state | expanded / collapsed | Branches | Project files / Collapsed |
 | state | selected, current | `aria-selected`, `aria-current` (fill and main ink); in navigation mode a selected row steps back to the hover plate while focus is outside the tree, the current row never (V15) | Project files |
 | state | checked | `aria-checked` in checkbox mode | Checkbox filters |
@@ -76,6 +77,9 @@ area     div[treeitem] 32px, radius 8, padding-start 8 + depth × 22 (20 at pass
   unseen   6 dot in accent-indicator at the row's end, before the status (components audit D6)
   status   git's letter A M D U R, 12 w500 tabular, in fg-change-<status>; the word is read out
   actions  end of row; controls shown on hover, focus and selection
+  field    in the label's place while renaming: not faded or cut; an Editable text's side padding sits outside the
+           label's line, so the name does not move as editing starts; clicks and keys inside stay inside
+  trailing a flex box, so a mark in it (a dot, a badge) sits on the row's centre
 
 Columns (pass 3), from the row edge: 8, 30, 52, 74, … (start 8, step 22). Depth n puts its
 chevron on column n, its icon on n + 1 and its label on n + 2.
@@ -389,3 +393,14 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
   its own name and → reaches it.
 - Rows without actions keep their content as their name, so their markup is unchanged.
 - Held by `tests/behaviour/suites/tree.test.mjs` (the computed names in the browser) and `tree-view.test.mjs`.
+
+## Rename in place, 2026-12-15
+
+- What changed: a node takes `field`, drawn in the label's place (`.area-tree-view__label[data-field]`): no fade, no cut,
+  and clicks, double-clicks and keys inside it stop at the label, so typing neither opens the row nor moves through the
+  tree. `label` stays the row's name for type-ahead. The trailing part is a flex box (a 6 dot in it sat 1 below the row's
+  centre on the text's middle line).
+- Why: the app's layer tree renames a row where it is (owner, 2026-12-07: the tree "as robust and responsive as" the
+  reference's). The tree does not own the field or the rename; the consumer gives an Editable text and takes its value.
+- Measured in the app's Sidebar (type 13, row 26): the name's first glyph at x 134 before and while editing; the field
+  126 to 258, 26 tall; the changed dot's centre 0 off the row's.

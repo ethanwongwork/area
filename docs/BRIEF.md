@@ -23,6 +23,10 @@ What carried over from the Sep 27 brief and what changed is listed [at the end](
 
 ## Summary
 
+**Priority (owner, 2026-12-19):** "the core of the product is visualizing things and organizing them, and the secondary
+part is editing, creating, and designing them." Seeing and arranging what exists comes first in every screen; editing
+tools follow and never crowd it. So things are shown in one container, with few variations.
+
 Area keeps what your product looks like, and why, in one place you own. It hands that to every tool that makes things
 for you, and shows you in pictures what those tools did with it.
 
