@@ -58,13 +58,10 @@
   .area-queue__item:focus-within { --_row-plate: var(--area-bg-component-hover); transition-duration: 0s; }
   /* Row actions change ink, not plate (Nav's, Board's and Edit summary's rule): muted ghost buttons, the default ink on
      hover and press (round 51: their own plate was the row's grey, so the hover could not be seen). */
-  .area-queue__item .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
   /* A corner control in the row (inset.css, plan B4.2): concentric with the row's corner at its distance, (row − H) / 2
      (6 in the 8 row at the defaults; it was 4). */
   .area-queue__item { --_cc-corner: var(--area-radius-row); }
   .area-queue__item .area-button { --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
-  @media (hover: hover) { .area-queue__item .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-queue__item .area-button.area-button--ghost:active { --_fg: var(--area-fg-default); }
   .area-queue__text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Sending: the row dims (Codex opacity .6) with a spinner; failed: a mark in the danger ink. */
   .area-queue__status { display: inline-flex; flex: none; align-items: center; justify-content: center; inline-size: var(--area-icon-sm); color: var(--area-fg-muted); }

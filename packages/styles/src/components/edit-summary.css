@@ -94,9 +94,6 @@
   /* Row actions change ink, not plate (Nav's and Board's rule, cohesion test): the row already shows the pointer, so
      Undo and Keep are muted ghost buttons whose hover and press are the default ink. A plate of their own would be the
      row's grey again, so their hover could not be seen. */
-  .area-edit-summary__file .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-edit-summary__file .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-edit-summary__file .area-button.area-button--ghost:active { --_fg: var(--area-fg-default); }
   .area-edit-summary__name {
     display: flex;
     flex: 1;

@@ -52,6 +52,10 @@
     list-style: none;
   }
   .area-pagination__item { display: flex; }
+  /* The steps are edge ghost buttons (inset.css; SF-31, 2026-12-22): what is seen, the chevron, stands on the edge of the
+     list the pager moves through; it stopped the button's gutter short of it. A host that sets the pager among other controls gives --_edge-pull: 0. */
+  .area-pagination__item:first-child > .area-pagination__step.area-button { margin-inline-start: calc(-1 * var(--_pull-start) * var(--_edge-pull, 1)); }
+  .area-pagination__item:last-child > .area-pagination__step.area-button { margin-inline-end: calc(-1 * var(--_pull-end) * var(--_edge-pull, 1)); }
   /* Layout: `pages` lists the numbers; `compact` replaces them with the status (below). */
   .area-pagination--pages {}
   .area-pagination--compact {}

@@ -249,9 +249,6 @@
   }
   .area-board-card__actions:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--_card-bg)); }
   .area-board-card__actions > .area-button { --_height: var(--_card-action); --_radius: max(var(--area-radius-floor), calc(var(--area-radius-row) - var(--_card-action-inset))); }
-  .area-board-card__actions .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-board-card__actions .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-board-card__actions .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
   .area-board-card:is(:focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: 0s; }
   @media (hover: hover) { .area-board-card:hover > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: var(--area-hover-in); } }
 }

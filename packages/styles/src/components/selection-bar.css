@@ -56,6 +56,8 @@
   /* Inline, the clear sits at the row's end, where a close sits; floating, the bar hugs its content, so it follows
      the actions. */
   .area-selection-bar__clear { flex: none; margin-inline-start: auto; }
+  /* An edge ghost button (inset.css; SF-31, 2026-12-22): its glyph ends on the list's or the table's edge. */
+  .area-selection-bar > .area-selection-bar__clear.area-button { margin-inline-end: calc(-1 * var(--_pull-end)); }
 
   /*
    * Floating: the floating Toolbar's surface (toolbar.css `--surface`; DESIGN_SYSTEM.md, Elevation: shadow-float and the
@@ -74,5 +76,5 @@
     max-inline-size: 100%;
     margin-inline: auto;
   }
-  .area-selection-bar--floating .area-selection-bar__clear { margin-inline-start: 0; }
+  .area-selection-bar--floating > .area-selection-bar__clear.area-button { margin-inline: 0; }
 }

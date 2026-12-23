@@ -149,3 +149,7 @@ The app has no multi-select list today (Components, Icons and Imagery select one
 - The floating bar takes the one floating stack (popup.css): the Floating edge inside (`--_float-frame`) before `--_float-shadow`, the same values as before. The dark edge check samples only the floating form (the inline bar draws no surface).
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · The clear is an edge ghost button (SF-31)
+
+- Inline, its glyph ends on the list's edge; it stopped 5 short. Floating is unchanged.

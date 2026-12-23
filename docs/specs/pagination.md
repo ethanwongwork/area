@@ -275,3 +275,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The steps are edge ghost buttons (SF-31)
+
+- Previous's and Next's chevrons stand on the pager's edges (they stood 5 to 11 inside). A host with controls beside the pager (Approval's head) sets `--_edge-pull: 0`.

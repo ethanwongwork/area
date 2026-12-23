@@ -541,3 +541,7 @@ close; Tabs switches views of one page.
 ### 2026-12-22 · The chosen item presses (SF-22, D-72)
 
 - Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.
+
+### 2026-12-22 · One quiet row action (SF-31)
+
+- The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.

@@ -320,11 +320,14 @@ test('row actions change ink, not plate: Nav, Board cards, Edit summary files an
   // Nav's rule (owner, review rounds 27 and 29), and Board's card actions since round 30 ("cardactions need to be
   // fixed"): the row or card already shows the pointer, so its actions are ghost squares whose hover is ink only, and
   // Board's sit on the card's own paint rather than a floating plate.
-  for (const scope of ['.area-nav__actions', '.area-board-card__actions', '.area-edit-summary__file', '.area-queue__item']) {
-    const body = ruleFor(`${scope} .area-button.area-button--ghost`)?.body ?? '';
-    assert.match(body, /--_bg-hover:\s*transparent/, `${scope}: a hover plate`);
-    assert.match(body, /--_fg:\s*var\(--area-fg-muted\)/, `${scope}: not muted at rest`);
-  }
+  // One rule for the four since 2026-12-22 (SF-31): Queue's and Edit summary's copies dropped the ink while a menu was open.
+  const quiet = ':is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost';
+  const body = ruleFor(quiet)?.body ?? '';
+  assert.match(body, /--_bg-hover:\s*transparent/, 'a hover plate');
+  assert.match(body, /--_fg:\s*var\(--area-fg-muted\)/, 'not muted at rest');
+  assert.match(ruleFor(`${quiet}:is(:active, [aria-expanded="true"][aria-haspopup])`)?.body ?? '', /--_fg:\s*var\(--area-fg-default\)/, 'no press ink, or none while its menu is open');
+  for (const scope of ['.area-nav__actions', '.area-board-card__actions', '.area-edit-summary__file', '.area-queue__item'])
+    assert.ok(!rules.some(rule => rule.selector.startsWith(`${scope} .area-button.area-button--ghost`)), `${scope} restates the quiet row action`);
   const plate = ruleFor('.area-board-card__actions')?.body ?? '';
   assert.match(plate, /background-color:\s*var\(--_card-bg\)/);
   assert.doesNotMatch(plate, /box-shadow|outline:/);
@@ -2395,5 +2398,12 @@ test('a container sets the UI\'s text (SF-30)', () => {
     assert.match(body, /font-size:\s*var\(--area-ui-size\)/, `${root}: bare text in it is the page's`);
     assert.match(body, /line-height:\s*var\(--area-ui-leading\)/, `${root}: no UI line`);
   }
+});
+
+test('ghost controls at a column\'s end pull out, and a heading\'s actions share the row actions\' column (SF-31)', () => {
+  assert.match(bodiesFor('.area-selection-bar > .area-selection-bar__clear.area-button'), /margin-inline-end:\s*calc\(-1 \* var\(--_pull-end\)\)/);
+  assert.match(bodiesFor('.area-pagination__item:first-child > .area-pagination__step.area-button'), /margin-inline-start:[^;]*var\(--_pull-start\)/);
+  assert.match(bodiesFor('.area-pagination__item:last-child > .area-pagination__step.area-button'), /margin-inline-end:[^;]*var\(--_pull-end\)/);
+  assert.match(bodiesFor('.area-panel__heading > .area-panel__actions'), /margin-inline-end:\s*calc\(-1 \* var\(--_action-hang\)\)/);
 });
 

@@ -448,9 +448,6 @@
    * already says where the pointer is, so a second plate on it is not needed (it was the translucent wash, audit
    * S11c). Focus keeps Button's ring.
    */
-  .area-nav__actions .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-nav__actions .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-nav__actions .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
   /* An expandable item's chevron: collapsed points along the reading direction, so it mirrors in
      right-to-left text (audit D-13). It turns on fast ease-out, the one chevron rule (MOTION.md).
      A popup trigger (a menu's ⋯) also carries aria-expanded, so it is left unrotated. */

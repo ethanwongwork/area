@@ -264,6 +264,9 @@
    * in the same column as every row's action (Figma: 180 and 208 in its 240 panel, 4 apart). */
   .area-panel__heading-text { flex: 1; min-inline-size: 0; margin: 0; font: inherit; }
   .area-panel__actions { display: flex; align-items: center; gap: var(--area-space-4); flex-shrink: 0; }
+  /* On the row actions' column: the heading's hang into the end inset is theirs (`--_action-hang`, below; SF-31, 2026-12-22).
+     Its icon stood 21 from the panel's edge over row actions at 13. */
+  .area-panel__heading > .area-panel__actions { margin-inline-end: calc(-1 * var(--_action-hang)); }
 
   /*
    * spec (docs/specs/inspector.md, collapsible sections): the title is a disclosure button

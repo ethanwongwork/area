@@ -592,4 +592,13 @@
     --_leading: var(--area-control-lg-leading);
   }
 
+
+  /*
+   * The quiet row action (SF-31, 2026-12-22; one rule for Nav, Board, Queue and Edit summary, which each had their own): a
+   * ghost Button in a row that already draws the pointer's plate changes its ink and draws no plate, muted at rest and the
+   * default ink under the pointer, on a press and while a menu it opened stays open (Queue and Edit summary dropped it then).
+   */
+  :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
+  @media (hover: hover) { :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
+  :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
 }
