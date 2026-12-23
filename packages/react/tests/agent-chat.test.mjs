@@ -45,7 +45,7 @@ test("a StepGroup folds its steps on the rule; Reasoning reads Thinking, then Th
 
 test("an Edit summary names itself, totals its files and speaks its counts", () => {
   const html = renderToString(h(EditSummary, { title: "Edited 1 file", added: 3, removed: 1, onKeepAll: () => {}, onUndoAll: () => {} },
-    h(EditSummaryFile, { name: "button.css", added: 3, removed: 1, diff: h(Diff, { hunks: [] }) })));
+    h(EditSummaryFile, { name: "button.css", added: 3, removed: 1, onUndo: () => {}, onKeep: () => {}, diff: h(Diff, { hunks: [] }) })));
   const id = html.match(/<section[^>]*aria-labelledby="([^"]+)"/)[1];
   assert.match(html, new RegExp(`id="${id}" class="area-edit-summary__title">Edited 1 file`));
   assert.match(html, /<span aria-hidden="true">\+3<\/span><span class="area-sr-only">3 added<\/span>/);

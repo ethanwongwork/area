@@ -48,11 +48,11 @@ export interface EditSummaryFileProps extends Omit<HTMLAttributes<HTMLDivElement
   open?: boolean;
   /** Whether the diff shows at first (uncontrolled). */
   defaultOpen?: boolean;
-  /** Called when pressing the file's name shows or hides its diff. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when pressing the file's name shows or hides its diff, with the click that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
-/** One changed file: its name and +N −N (a button that opens its diff), and Undo and Keep. */
+/** One changed file: its name and +N −N (a button when it has a diff to open), and Undo and Keep when they are handled. */
 export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSummaryFileProps>(function EditSummaryFile(
   { name, added, deleted, removed, icon, status: statusProp, state: stateProp, onKeep, onUndo, diff, open: openProp, defaultOpen = false, onOpenChange, className, ...rest }, ref,
 ) {
@@ -64,33 +64,40 @@ export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSu
   const diffId = useId();
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
-  const toggle = () => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); };
-  // Undo and Keep settle the file, and leave: focus goes to the next pending file's, else back to this file's name (SF-48).
-  const settle = (event: MouseEvent<HTMLButtonElement>, act?: () => void) => {
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next, event); };
+  // Undo and Keep settle the file, and leave: focus goes to the next pending file's, else back to this file's name
+  // while it opens a diff, else to the row, whose words say what it is now (SF-48).
+  const settle = (event: MouseEvent<HTMLButtonElement>, act: () => void) => {
     const button = event.currentTarget, row = button.closest(".area-edit-summary__file");
     const place = [...(button.parentElement?.children ?? [])].indexOf(button);
     focusAfterRemoval(button, { row, pick: file => file.querySelectorAll<HTMLElement>(".area-edit-summary__actions > button")[place],
-      fallback: () => row?.querySelector<HTMLElement>(".area-edit-summary__name") });
-    act?.();
+      fallback: () => {
+        const own = row?.querySelector<HTMLElement>("button.area-edit-summary__name") ?? (row as HTMLElement | null);
+        if (own && own === row) own.tabIndex = -1;
+        return own;
+      } });
+    act();
   };
+  const label = <>
+    {icon ? <span className="area-edit-summary__icon" aria-hidden="true">{icon}</span> : null}
+    <span className="area-edit-summary__base">{base}</span>
+    {folder ? <span className="area-edit-summary__folder"><bdi>{folder}</bdi></span> : null}
+    <Counts added={added} deleted={deleted ?? removed ?? 0} />
+    {diff ? <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span> : null}
+  </>;
   return (
     <>
       <div ref={ref} className={["area-edit-summary__file", className].filter(Boolean).join(" ")} data-open={diff && open ? "" : undefined}
         data-kept={state === "kept" ? "" : undefined} data-undone={state === "undone" ? "" : undefined} {...rest}>
-        <button type="button" className="area-edit-summary__name" aria-expanded={diff ? open : undefined} aria-controls={diff ? diffId : undefined}
-          onClick={() => { if (diff) toggle(); }}>
-          {icon ? <span className="area-edit-summary__icon" aria-hidden="true">{icon}</span> : null}
-          <span className="area-edit-summary__base">{base}</span>
-          {folder ? <span className="area-edit-summary__folder"><bdi>{folder}</bdi></span> : null}
-          <Counts added={added} deleted={deleted ?? removed ?? 0} />
-          {diff ? <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span> : null}
-        </button>
-        {state === "pending" ? (
+        {/* Without a diff there is nothing to open, so the name is words, not a button (CD-21). */}
+        {diff ? <button type="button" className="area-edit-summary__name" aria-expanded={open} aria-controls={diffId} onClick={toggle}>{label}</button>
+          : <span className="area-edit-summary__name">{label}</span>}
+        {state === "pending" ? onUndo || onKeep ? (
           <span className="area-edit-summary__actions">
-            <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onUndo)} aria-label={`Undo ${name}`}>Undo</Button>
-            <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onKeep)} aria-label={`Keep ${name}`}>Keep</Button>
+            {onUndo ? <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onUndo)} aria-label={`Undo ${name}`}>Undo</Button> : null}
+            {onKeep ? <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onKeep)} aria-label={`Keep ${name}`}>Keep</Button> : null}
           </span>
-        ) : <span className="area-edit-summary__status">{state === "kept" ? "Kept" : "Undone"}</span>}
+        ) : null : <span className="area-edit-summary__status">{state === "kept" ? "Kept" : "Undone"}</span>}
       </div>
       {/* Kept in the tree while closed, so aria-controls names it and its close eases (accordion.css, disclosure bodies). */}
       {diff ? <div id={diffId} className="area-edit-summary__diff" hidden={!open}>{diff}</div> : null}

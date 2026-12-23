@@ -103,7 +103,7 @@ struck through.
 
 ## Behavior and accessibility
 
-The file name is a button (`aria-expanded`) that opens its diff; Undo and Keep are separate Buttons labelled with the
+The file name is a button (`aria-expanded`) that opens its diff, or plain words when the file has none; Undo and Keep are separate Buttons labelled with the
 file ("Undo button.css"); Undo all and Keep all show only when the caller passes their handlers. The card is a
 `section` named by its title. The diff is a focusable `figure` named by its `aria-label`, such as "Changes to <file>" (a sideways scroll needs the
 keyboard); added and deleted lines carry visually hidden "Added"
@@ -411,3 +411,9 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ### 2026-12-23 · A stop only while it scrolls (SF-49)
 
 - The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · The ring whole, and no control that does nothing (CD-2, CD-21)
+
+- The row's focus ring is drawn over the row (`::after`). It was the row's own outline, and the actions' backing covered its end, about a third of it.
+- A file without `diff` has nothing to open, so its name is text, not a button. Undo and Keep show only with `onUndo` and `onKeep`. A row with nothing to press takes no hover plate, as a design row takes none.
+- When a settled file has no name button, focus goes to its row, which wears the same ring. `onOpenChange` passes the click as a second argument (D-52).
