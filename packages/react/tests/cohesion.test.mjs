@@ -2179,8 +2179,8 @@ test('an open trigger holds its pressed paint, never the focus edge (plan B7.1)'
 
 test('press shows on a selected or current item (plan B7.2)', () => {
   // A rule whose press leaves out the selected item must have a sibling that presses it: the selected plate to the
-  // pressed plate, a chosen solid past its hover. Two indicators are not plates: underline Tabs (the selected bar is the
-  // strongest mark already; a press for it is with the owner, D-72, 2026-12-22).
+  // pressed plate, a chosen solid past its hover. An underline Tab has no plate: its bar presses, chosen or not (owner,
+  // D-72, 2026-12-23), checked below, since the chosen one's bar is the list's.
   const EXEMPT = /^\.area-tabs(--vertical)? \.area-tabs__tab:active.*::after$|^\.area-tabs__tab:active.*::after$/;
   const CHOSEN = /\[data-selected\]|\[aria-selected="true"\]|\[aria-current[^\]]*\]|:checked|\[aria-pressed="true"\]/;
   const key = part => (withoutNot(part).split(/[\s>+~]+/).at(-1).match(/\.[\w-]+/g) ?? []).at(-1);
@@ -2194,6 +2194,9 @@ test('press shows on a selected or current item (plan B7.2)', () => {
     assert.ok(pressedChosen.some(other => key(other) === key(part)), `${part} leaves the selected or current item without a press`);
   }
   assert.ok(checked >= 2, `only ${checked} exclusions checked`);
+  const chosenBar = rules.filter(({ selector }) => /^\.area-tabs:not\(\.area-tabs--plate\).*\[data-selected\]:active.*::after$/.test(selector));
+  assert.equal(chosenBar.length, 2, "the chosen underline Tab's bar presses, drawn by the list or by the tab");
+  for (const { selector, body } of chosenBar) assert.match(body, /background-color:\s*var\(--area-fg-muted\)/, `${selector} is not the unchosen bar's pressed ink`);
   // Button: an on toggle presses one press room past its fill; a solid one a step past its hover.
   const toggle = bodiesFor('.area-button[data-selected]');
   assert.match(toggle, /--_bg-active:\s*var\(--_surface-pressed\)/, 'an on toggle shows no press');

@@ -47,6 +47,28 @@ behaviour("press", ({ it }) => {
     const { hover, press } = await states(page, "#table-button", "#table-cell");
     assert.deepEqual(press.rgb, hover.rgb);
   });
+  // D-72 (owner, 2026-12-23): the chosen underline Tab's bar steps to the muted ink an unchosen one's presses to.
+  it("the chosen underline Tab presses its bar alone: no plate, the label's ink kept", async page => {
+    const paint = () => page.eval(() => {
+      const list = document.querySelector("#tabs-line [role=tablist]"), tab = list.querySelector("[role=tab][data-selected]"), next = list.querySelector("[role=tab]:not([data-selected])");
+      return { bar: getComputedStyle(list, "::after").backgroundColor, ink: getComputedStyle(tab).color, plate: getComputedStyle(tab).backgroundColor, other: getComputedStyle(next, "::after").backgroundColor, drawn: list.hasAttribute("data-indicator") };
+    });
+    const chosen = "#tabs-line [role=tab][data-selected]", other = "#tabs-line [role=tab]:not([data-selected])";
+    const rest = await paint();
+    assert.ok(rest.drawn, "the list draws the bar");
+    await page.hover(chosen); await page.settle();
+    assert.deepEqual(await paint(), rest, "hover leaves the chosen tab as it was");
+    await page.down(); await page.settle();
+    const press = await paint();
+    await page.up(); await page.settle();
+    assert.notEqual(press.bar, rest.bar, "the bar did not press");
+    assert.deepEqual({ ...press, bar: rest.bar }, rest, "something but the bar changed");
+    assert.deepEqual(await paint(), rest, "the bar did not come back");
+    await page.hover(other); await page.down(); await page.settle();
+    assert.equal((await paint()).other, press.bar, "not the ink an unchosen tab presses to");
+    await page.up();
+  });
+
   it("a disabled Mention keeps its fill", async page => {
     const { rest, hover, press } = await states(page, "#mention-off");
     assert.deepEqual([hover.rgb, press.rgb], [rest.rgb, rest.rgb]);

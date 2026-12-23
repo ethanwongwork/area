@@ -135,7 +135,7 @@ Area (node trees): md 32px tall, 20px apart, selected ink rgb(40, 40, 40), rest 
 | rest / selected ink | `fg-muted` #636363 / `fg-default` #282828 | Second pass: unselected options muted (Figma 50% black, Notion tertiary) | Untitled selected brand-700 |
 | indicator | 2px, `radius-full`, `fg-selection` (neutral: `fg-default`), whole tab | Owner (rounded underline spanning icon and count); Notion 2px in primary ink | Untitled 2px square-ended brand-600 |
 | hover | pending indicator `border-hover` #b4b4b4 / #585858; ink fixed | Foreground fixed on hover; Figma panel tab keeps 50% ink on hover | Figma paints a #f5 plate; Untitled hovers to the selected paint |
-| pressed | indicator `fg-muted` | Earlier Area value | — |
+| pressed | indicator `fg-muted`, the chosen tab's too; no plate, the label keeps its ink | Earlier Area value; chosen: owner, 2026-12-23 | — |
 | track | 1px **`edge-dividers`** (the Dividers group; its 1px gradient ended on `border-divider` #e2e2e2 / #333333 until 2026-12-22) at `stroke-width`, painted at the bottom of the list's content box; **the indicator lies on it** | Second pass divider role; Radix and Primer inset 1px, Material and Ant under the indicator; owner 2026-10-21 | Was a border under the list, outside the scrolling list's clip, so the indicator stacked above it as a second line |
 | focus | 2px `focus-color` ring the tab's full height, standing `--_focus-room` beside the label: (height − leading) / 2, 4 sm, 6 md, 10 lg; radius min(8, 0.4 × height); the bar lies along its bottom edge. Vertical: from a focus gap past the rail to the tab's end, which gains the room. The list pads its start by the ring's reach and takes it back with a negative margin, so the first ring is not clipped; the panel's ring takes the same room round its content | Owner round 75 (2026-10-27): "is the focus state correct it looks kinda funny" | Was Untitled's 2px inset outline, which assumes a padded tab: on Area's unpadded tab it cut the label's first and last letters |
 | disabled | 50% | Audit disabled rule; Untitled 50% | — |
@@ -382,3 +382,8 @@ status. Tile: Change words and unseen.
 ### 2026-12-22 · A plate Tab's press shows under a mouse (SF-22)
 
 - System review, decision D-13: a mouse press is always a hover too. The plate Tab's hover rule outranked its press; the press is now as heavy and later. The chosen underline Tab still shows no press: treatments are with the owner (D-72).
+
+### 2026-12-23 · The chosen underline Tab presses its bar (D-72)
+
+- **What changed:** pressing the chosen underline Tab steps its bar to `fg-muted`, the ink an unchosen tab's bar presses to. It showed no press. No plate, and the label keeps its ink.
+- **Why:** owner's pick, 2026-12-23 ("go with the underline stepping to muted ink"): of three candidates, a plate behind the label did not look right on an underline.

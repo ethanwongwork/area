@@ -25,7 +25,8 @@ function App() {
       <thead><tr><TableHeaderCell>Label</TableHeaderCell><TableHeaderCell>Action</TableHeaderCell></tr></thead>
       <tbody><tr id="table-row"><TableCell id="table-cell"><TableLink href="#x">Item one</TableLink></TableCell><TableCell><Button id="table-button" size="sm" variant="ghost">Action</Button></TableCell></tr></tbody>
     </Table>
-    <div id="tabs-plate"><Tabs aria-label="Label" selection="plate" defaultValue="0" items={[{ label: "Item one" }, { label: "Item two" }]} /></div>
+    <div id="tabs-line"><Tabs aria-label="Label" defaultValue="one" items={[{ value: "one", label: "Item one" }, { value: "two", label: "Item two" }]} /></div>
+    <div id="tabs-plate"><Tabs aria-label="Label" selection="plate" defaultValue="one" items={[{ value: "one", label: "Item one" }, { value: "two", label: "Item two" }]} /></div>
     <p>Body text <Mention id="mention" kind="page" href="#x">Item one</Mention> body text <Mention id="mention-off" onClick={() => {}} disabled>Item two</Mention></p>
     <div id="split"><SplitButton menu={null} menuLabel="More">Action</SplitButton></div>
     <ButtonGroup aria-label="Label"><Button id="group-off" variant="solid" tone="neutral">Item one</Button><Button id="group-on" variant="solid" tone="neutral" selected>Item two</Button></ButtonGroup>

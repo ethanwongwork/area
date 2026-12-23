@@ -171,7 +171,8 @@
     transition:
       translate var(--area-duration-base) var(--area-ease-in-out),
       inline-size var(--area-duration-base) var(--area-ease-in-out),
-      block-size var(--area-duration-base) var(--area-ease-in-out);
+      block-size var(--area-duration-base) var(--area-ease-in-out),
+      background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   .area-tabs--vertical .area-tabs__list[data-indicator]::after {
     inline-size: var(--area-space-2);
@@ -182,6 +183,13 @@
     translate: calc(var(--_ind-x) + var(--_ind-w) - var(--area-space-2)) calc(var(--_ind-y) + var(--area-space-4));
   }
   .area-tabs__list[data-indicator] > .area-tabs__tab[data-selected]::after { background-color: transparent; }
+  /* Pressing the chosen tab steps its bar to the muted ink, the ink an unchosen tab's bar presses to; no plate, and the
+     label keeps its ink (owner, 2026-12-23, D-72). The sliding bar when React draws it, else the tab's own. */
+  .area-tabs:not(.area-tabs--plate) > .area-tabs__list:not([data-indicator]) .area-tabs__tab[data-selected]:active:not([data-disabled])::after { background-color: var(--area-fg-muted); }
+  .area-tabs:not(.area-tabs--plate) > .area-tabs__list[data-indicator]:has(.area-tabs__tab[data-selected]:active:not([data-disabled]))::after {
+    background-color: var(--area-fg-muted);
+    transition-duration: var(--area-duration-base), var(--area-duration-base), var(--area-duration-base), var(--area-press-in);
+  }
 
   /* Focus (owner, round 75: "is the focus state correct it looks kinda funny"). The ring was Untitled's inset outline,
      which assumes a padded tab; Area's tab is its label alone, so the ring cut through the label's first and last letters

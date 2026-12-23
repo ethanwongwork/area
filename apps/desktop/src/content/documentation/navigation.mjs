@@ -102,7 +102,7 @@ export default {
     },
     // Spec: States.
     states: {
-      selected: "The default ink at 500 and the indicator in the Selection role, or with selection=\"plate\" the active fill behind the tab; hover and press take their fills, the ink fixed. The selected tab is the list's only Tab stop.",
+      selected: "The default ink at 500 with the indicator in the Selection role, or with selection=\"plate\" the active fill. A press mutes the indicator or deepens the plate; the label keeps its ink. The list's only Tab stop.",
       disabled: "Dims, ignores input and is skipped by the arrow keys; native disabled.",
     },
     // Source: primitives.tsx Tabs onKeyDown.
