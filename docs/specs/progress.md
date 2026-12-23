@@ -209,3 +209,7 @@ segmented bar reads Progress sm, so it holds too.
 - 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
   track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
   exceptions"); SF-66 is not built.
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.

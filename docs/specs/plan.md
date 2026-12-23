@@ -385,3 +385,7 @@ before; the current item's Spinner follows the Spinner's rule.
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.

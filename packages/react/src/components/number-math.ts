@@ -59,6 +59,15 @@ export function clampNumber(value: number, min?: number, max?: number): number {
   return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, value));
 }
 
+/**
+ * How far `value` is from `min` to `max`, 0 to 1. The one ratio every bar, ring and rail draws (SF-52): held to the range,
+ * and 0 where there is no range (`max` 0, or not above `min`) or no number, never NaN, which a bar drew as full.
+ */
+export function ratioOf(value: number, max: number, min = 0): number {
+  const range = max - min;
+  return range > 0 && Number.isFinite(value) ? Math.min(1, Math.max(0, (value - min) / range)) : 0;
+}
+
 export function steppedNumber(value: number, delta: number, step: number, min?: number, max?: number): number {
   const precision = Math.min(10, Math.max(...[value, step, min ?? 0].map(number => (String(number).split(".")[1] ?? "").length)));
   return clampNumber(Number((value + delta * step).toFixed(precision)), min, max);

@@ -1,3 +1,4 @@
+import { ratioOf } from "./number-math.ts";
 import type { VariantProps } from "../variants.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { MANIFESTS } from "../variants.ts";
@@ -159,9 +160,9 @@ export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   const upper = Math.max(lower, finiteNumber(max, 100));
   const bufferedRatio = buffered === undefined || upper <= lower
     ? undefined
-    : Math.min(1, Math.max(0, (finiteNumber(buffered, lower) - lower) / (upper - lower)));
+    : ratioOf(finiteNumber(buffered, lower), upper, lower);
   // An origin inside the range, as a ratio: the CSS puts the fill between it and the value, either way, so it eases too.
-  const originRatio = origin === undefined || upper <= lower ? undefined : Math.min(1, Math.max(0, (finiteNumber(origin, lower) - lower) / (upper - lower)));
+  const originRatio = origin === undefined || upper <= lower ? undefined : ratioOf(finiteNumber(origin, lower), upper, lower);
   const interval = step === "any" ? 0 : finiteNumber(step, 1);
   // The glide: the pointer's exact place on the track while it drags (null otherwise).
   const glides = (glide ?? true) && interval > 0 && (upper - lower) / interval <= 60;
@@ -196,7 +197,7 @@ export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   }, [pressed]);
   const shown = dragged ?? current;
   latest.current = current;
-  const painted = upper > lower ? ((shown - lower) / (upper - lower)) * 100 : 0;
+  const painted = ratioOf(shown, upper, lower) * 100;
   // One mark per value, the two ends included (a bar draws them all as dots; a rail's ticks leave the ends to the rail).
   const markSteps = stepMarks && interval > 0 ? Math.round((upper - lower) / interval) : 0;
   const markCount = markSteps >= 2 && markSteps <= 25 ? markSteps + 1 : 0;

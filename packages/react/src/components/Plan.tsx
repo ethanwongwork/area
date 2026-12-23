@@ -1,4 +1,5 @@
 // Plan: a plan's progress, what is done, now and next; folds to its head. Spec: docs/specs/plan.md.
+import { ratioOf } from "./number-math.ts";
 import { forwardRef, useId, useState } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { planVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -58,7 +59,7 @@ export interface PlanProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
 
 const SPOKEN = { complete: "Done", current: "In progress", pending: "Not started", cancelled: "Cancelled" } as const;
 /** An item's share of the bar: done whole, current by its progress, the rest empty. */
-const shareOf = (item: PlanItem) => statusOf(item) === "complete" ? 1 : item.status === "current" ? Math.min(1, Math.max(0, item.progress ?? 0)) : 0;
+const shareOf = (item: PlanItem) => statusOf(item) === "complete" ? 1 : item.status === "current" ? ratioOf(item.progress ?? 0, 1) : 0;
 
 /** What is done, what it is doing, what is next, and a count; folds to its head. */
 export const Plan = /* @__PURE__ */ forwardRef<HTMLElement, PlanProps>(function Plan(

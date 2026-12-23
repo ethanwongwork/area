@@ -2,6 +2,7 @@
 // docs/research/video-player-2026-10-17.md). Play, the scrubber, the time, mute with its volume, then captions, picture in
 // picture and full screen when the video and the browser offer them; a round play before the first play. The controls
 // hide 2 s after the last movement while playing, never while paused or while focus is inside.
+import { ratioOf } from "./number-math.ts";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, KeyboardEvent, ReactNode, VideoHTMLAttributes } from "react";
@@ -170,7 +171,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
     if (/^[0-9]$/.test(key)) return run(() => seek(v.duration * Number(key) / 10));
   };
 
-  const played = duration ? (time / duration) * 100 : 0;
+  const played = ratioOf(time, duration) * 100;
   const rangeStyle = (fill: number, buffer = 0) => ({ "--_played": `${fill}%`, "--_loaded": `${buffer * 100}%` }) as CSSProperties;
   const shape = layout ?? "bar";
   const part = videoPlayerVariants.element;

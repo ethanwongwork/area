@@ -1,6 +1,7 @@
 import { forwardRef, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, PointerEvent, SyntheticEvent } from "react";
 import { sliderRangeVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { ratioOf } from "./number-math.ts";
 import { Input } from "./Input.tsx";
 import { Slider } from "./Slider.tsx";
 import { useFormReset } from "./form-value.tsx";
@@ -131,7 +132,7 @@ export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRang
     move(event, handle);
   };
 
-  const ratio = (n: number) => max === min ? 0 : (n - min) / (max - min);
+  const ratio = (n: number) => ratioOf(n, max, min);
   const field = (label: string, current: number, lower: number, upper: number, set: (n: number, event: SyntheticEvent) => void) => inputs
     ? <Input className="area-slider-range__input" size={size} aria-label={`${label} value`} type="number" min={lower} max={upper} step={step}
       value={current} disabled={disabled} onChange={event => { set(event.currentTarget.valueAsNumber, event); final(latest.current); }} />

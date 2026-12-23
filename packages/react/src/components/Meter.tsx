@@ -4,6 +4,7 @@
 // (owner 2026-10-30, docs/research/inspector-panel-2026-10-30).
 import { forwardRef, useId } from "react";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import { ratioOf } from "./number-math.ts";
 import { meterVariants, progressVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 
 type MeterVariants = VariantProps<typeof MANIFESTS.meter>;
@@ -48,7 +49,7 @@ export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   size?: MeterVariants["size"];
 }
 
-const percent = (part: number, whole: number) => `${whole > 0 ? Math.round((part / whole) * 100) : 0}%`;
+const percent = (part: number, whole: number) => `${Math.round(ratioOf(part, whole) * 100)}%`;
 
 export const Meter = /* @__PURE__ */ forwardRef<HTMLDivElement, MeterProps>(function Meter(
   { value, min = 0, max: maxProp, segments, label, description, valueText, tone, size, className, ...rest },
@@ -61,7 +62,7 @@ export const Meter = /* @__PURE__ */ forwardRef<HTMLDivElement, MeterProps>(func
   const max = maxProp ?? (segments ? min + total : 100);
   const clamped = Math.min(max, Math.max(min, segments ? min + total : value!));
   const range = max - min;
-  const pct = range > 0 ? ((clamped - min) / range) * 100 : 0;
+  const pct = ratioOf(clamped, max, min) * 100;
   const shown = valueText === undefined ? (segments && maxProp === undefined ? String(total) : `${Math.round(pct)}%`) : valueText;
 
   const header = label || shown != null ? (

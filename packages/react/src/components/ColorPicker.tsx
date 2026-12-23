@@ -9,6 +9,7 @@ import { InputGroup } from "./InputGroup.tsx";
 import { NumberField } from "./NumberField.tsx";
 import { Select } from "./Select.tsx";
 import { Segmented } from "./Segmented.tsx";
+import { ratioOf } from "./number-math.ts";
 import { Glyph } from "./Glyph.tsx";
 import { useAnnouncement } from "./announce.ts";
 import { AREA_COLOR_GRID } from "./color-grid.ts";
@@ -502,7 +503,7 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
 
   const hex = hexOf(color);
   const rootStyle = {
-    "--_saturation": `${color.c / gamut.chroma * 100}%`, "--_brightness": `${(high - color.l) / (high - low) * 100}%`, "--_swatch-color": hex,
+    "--_saturation": `${ratioOf(color.c, gamut.chroma) * 100}%`, "--_brightness": `${ratioOf(high - color.l, high - low) * 100}%`, "--_swatch-color": hex,
     // The hue track's colours, at a lightness and chroma where every hue shows.
     "--_ok-l": 0.75, "--_ok-c": 0.12, "--_ok-h": color.h,
     ...style,

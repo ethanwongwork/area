@@ -402,3 +402,7 @@ Media glass became one shared recipe, so the white tints and #000 are written on
 ### 2026-12-22 · The bar leaves on the fade clock (SF-40, D-62)
 
 - In on `fade-fast`, out on `fade-moderate`: the one exit slower than its enter, recorded in docs/MOTION.md.
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.

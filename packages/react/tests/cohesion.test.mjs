@@ -2497,3 +2497,14 @@ test('what stands on the system selection takes its text colour in forced colour
   const rule = css.slice(css.lastIndexOf('}', at), at);
   for (const part of ['nav__item', 'nav__actions', 'tree-view', 'table', 'menu__item', 'list-box__item', 'custom-select__option', 'tabs__tab', 'segmented__item', 'chip']) assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} keeps its theme ink on Highlight`);
 });
+
+/* --- React helpers (system review 2026-12-22): one helper per job, and no family writes its own again ------------- */
+
+/** The families' React sources, comments removed: { file: code }. */
+const reactSources = Object.fromEntries(readdirSync(new URL('../src/components/', import.meta.url)).filter(file => /\.tsx?$/.test(file))
+  .map(file => [file, readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+const bypasses = (pattern, except = []) => Object.entries(reactSources).filter(([file, code]) => !except.includes(file) && pattern.test(code)).map(([file]) => file);
+
+test('every bar, ring and rail takes its share from ratioOf, which is 0 where there is no range (SF-52)', () => {
+  assert.deepEqual(bypasses(/\/\s*(max|total|whole|duration|\(max - min\)|\(upper - lower\)|\(high - low\))\)? ?\* ?100|\/ \((max - min|upper - lower)\)/, ['number-math.ts', 'color-math.ts']), []);
+});

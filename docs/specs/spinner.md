@@ -258,3 +258,7 @@ From docs/research/system-status-2026-11-18 (section 3, step C1–C2). At the sh
 
 - **What changed:** the spinner grows with the type size like the icons beside it, and its line follows the icon weight.
 - **Why:** it stayed 12 / 16 / 24 with a fixed line, so it shrank and thinned next to everything else at larger type.
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
