@@ -25,6 +25,7 @@ function App() {
     <Box id="fit-button"><Button>{LONG}</Button></Box>
     <Box id="fit-chip"><Chip>{LONG}</Chip></Box>
     <Box id="fit-badge"><Badge>{LONG}</Badge></Box>
+    <p id="marks"><Badge variant="plain">Plain</Badge> <Badge size="sm">Small</Badge> <Count variant="soft" size="sm" count={3} /></p>
     <Box id="fit-tag"><Tag>{LONG}</Tag></Box>
     <Box id="fit-segmented"><Segmented aria-label="Label" defaultValue="a" options={["a", "b", "c", "d"].map(value => ({ value, label: `Option ${value} long` }))} /></Box>
     <Box id="fit-toggles"><ToggleGroup aria-label="Label" variant="soft">{["a", "b", "c", "d", "e"].map(v => <ToggleGroupItem key={v} value={v}>{`Option ${v}`}</ToggleGroupItem>)}</ToggleGroup></Box>

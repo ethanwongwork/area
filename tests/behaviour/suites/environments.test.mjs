@@ -151,4 +151,18 @@ behaviour("environments", ({ it }) => {
     await page.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] }); await page.settle();
     assert.equal(await page.eval(() => getComputedStyle(document.querySelector(".area-otp-field__control")).color), "rgba(0, 0, 0, 0)");
   });
+  it("forced colours: a plain Badge has no edge, and a small mark's words hide none (S4-06)", async page => {
+    await page.send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] }); await page.settle();
+    const seen = await page.eval(() => { const probe = document.createElement("i"); probe.style.cssText = "forced-color-adjust:none;color:Canvas"; document.body.append(probe); const canvas = getComputedStyle(probe).color; probe.remove();
+      const get = (s, k) => getComputedStyle(document.querySelector(`#marks ${s}`))[k];
+      return { canvas, plain: get(".area-badge--plain", "borderTopColor"), small: get(".area-badge--sm", "borderTopColor"), label: get(".area-badge--sm .area-badge__label", "forcedColorAdjust"), ink: get(".area-badge--sm .area-badge__label", "color"), count: get(".area-count", "forcedColorAdjust"), countEdge: get(".area-count", "borderTopColor") }; });
+    assert.equal(seen.plain, seen.canvas); assert.notEqual(seen.small, seen.canvas); assert.notEqual(seen.ink, seen.canvas);
+    assert.equal(seen.label, "none"); assert.equal(seen.count, "none"); assert.notEqual(seen.countEdge, seen.canvas);
+  });
+  it("a material's page image is the window's: one glow, held, over the page's ground (S4-08)", async page => {
+    const seen = await page.eval(() => { document.documentElement.setAttribute("data-area-material", "glow"); const r = getComputedStyle(document.documentElement), b = getComputedStyle(document.body); return { repeat: r.backgroundRepeat, hold: r.backgroundAttachment, ground: r.backgroundColor, body: b.backgroundColor }; });
+    const clear = color => /, 0\)$/.test(color);
+    assert.deepEqual([seen.repeat, seen.hold], ["no-repeat, repeat", "fixed"]);
+    assert.ok(clear(seen.body) && !clear(seen.ground), JSON.stringify(seen));
+  });
 });

@@ -316,7 +316,9 @@
   .area-badge__dismiss:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   @media (forced-colors: active) {
     .area-badge { background: Canvas; color: CanvasText; border-color: CanvasText; }
-    .area-badge--plain { border-color: transparent; } /* no box of its own to edge */
+    .area-badge--plain { border-color: Canvas; } /* no box of its own to edge; forced colors draw a transparent border in the text's color */
+    /* The plate behind forced text is a line tall, taller than a small badge, and hid its top and bottom edge. */
+    .area-badge__label { forced-color-adjust: none; color: inherit; }
     /* The disc is the ::before; painting the slot drew a square (audit C-28). */
     .area-badge__dot::before { forced-color-adjust: none; background: CanvasText; }
     @media (hover: hover) { :is(a, button).area-badge:hover { background: Canvas; border-color: LinkText; } }

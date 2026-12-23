@@ -849,3 +849,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
   (`--on-color`) and the paint are unchanged.
+
+### 2026-12-23 · Forced colours: the words hide no edge (S4-06)
+
+- A `plain` badge has no edge: a transparent border is drawn in the text's colour there, so it takes the page's.
+- The plate a browser puts behind forced text is a line tall and covered a small mark's top and bottom edge. The words name the system colours themselves and have no plate.

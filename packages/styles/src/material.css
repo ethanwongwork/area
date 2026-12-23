@@ -31,6 +31,11 @@
   /* The page levers (grain, page glow) on the element that sets the material; a product that paints its own page
      lays --area-material-page over its ground. */
   [data-area-material] { background-image: var(--area-material-page); }
+  /* On the document's root the page is the window: one glow, the grain tiled, both held as the page scrolls, over the page's
+     ground, which the body leaves to the root. The root's image repeated every document height, and the ground stopped
+     where a short page ended (system pass 2026-12-23, S4-08). */
+  :root[data-area-material] { background-color: var(--area-bg-page); background-repeat: no-repeat, repeat; background-attachment: fixed; }
+  :root[data-area-material] > body { background-color: transparent; }
 }
 
 @layer area.components {

@@ -120,7 +120,7 @@
   }
 
   @media (forced-colors: active) {
-    .area-count--soft { --_count-edge: var(--area-border-width); border: var(--_count-edge) solid CanvasText; }
+    .area-count--soft { --_count-edge: var(--area-border-width); border: var(--_count-edge) solid CanvasText; /* its own system colors: the plate forced colors put behind text hid a small count's edge */ forced-color-adjust: none; background: Canvas; color: CanvasText; }
   }
   .area-count--pill { --_count-pill: 1; }
   .area-count--rounded { --_count-pill: 0; }
