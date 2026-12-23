@@ -207,3 +207,8 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · Links, quotes and rules in a reply (CD-14)
+
+- A bare `a` (markdown's) takes Link's inline paint: the text's ink and a line under it. It was the browser's blue, rgb(0, 0, 238) in light. An element with a class of its own is a component and keeps its paint. The person's bubble too.
+- A bare `blockquote` is Attachment's quote: a 3 rule in the dividers' edge at its start, the row gap, the muted ink. It was a 40 indent. A bare `hr` is a line in the dividers' edge.

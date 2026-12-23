@@ -118,6 +118,37 @@
     .area-message--assistant > .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):last-child { text-box: trim-end cap text; }
     .area-message--assistant > .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):only-child { text-box: trim-both cap text; }
   }
+  /* The reply's own links and quotes (markdown's `a` and `blockquote`; CD-14, 2026-12-23), never a component's: a link is
+     Link's inline paint (link.css), its ink and a line under it, where the browser drew its blue; a quote is an
+     Attachment quote's, a 3 rule in the dividers' edge and the muted ink, where the browser drew a 40 indent. */
+  :is(.area-message__content, .area-message__bubble) a:not([class]) {
+    color: inherit;
+    text-decoration: underline currentColor var(--area-stroke-width);
+    text-underline-offset: var(--area-underline-offset);
+    text-decoration-skip-ink: auto;
+    border-radius: var(--area-radius-min);
+  }
+  :is(.area-message__content, .area-message__bubble) a:not([class]):focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
+  .area-message__content > blockquote:not([class]) {
+    --_quote-rule: 3px; /* spec: Attachment's quote (attachment.css) */
+    position: relative;
+    margin-inline: 0;
+    padding-inline-start: calc(var(--_quote-rule) + var(--area-gap-row));
+    color: var(--area-fg-muted);
+  }
+  .area-message__content > blockquote:not([class])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--_quote-rule);
+    border-radius: var(--area-radius-full);
+    background-color: var(--area-edge-dividers);
+  }
+  .area-message__content > blockquote:not([class]) > :first-child { margin-block-start: 0; }
+  .area-message__content > blockquote:not([class]) > :last-child { margin-block-end: 0; }
+  .area-message__content > blockquote:not([class]) > * + * { margin-block-start: var(--area-space-8); /* a join in reading text, at every density */ }
+  .area-message__content > hr:not([class]) { block-size: 0; border: 0; border-block-start: var(--area-stroke-width) solid var(--area-edge-dividers); }
   .area-message__content > * + * { margin-block-start: var(--area-text-lg-prose-gap); }
   .area-message__content > :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: calc(var(--area-text-lg-prose-gap) + var(--area-space-8)); }
   .area-message__content > :is(h1, h2, h3, h4, h5, h6) + *,
@@ -193,6 +224,7 @@
     .area-message__cursor,
     .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, blockquote):has(+ .area-message__cursor:last-child)::after,
     .area-message__content > :is(ul, ol):has(+ .area-message__cursor:last-child) > li:last-child::after { forced-color-adjust: none; background-color: CanvasText; }
+    .area-message__content > blockquote:not([class])::before { background-color: CanvasText; }
   }
   @keyframes area-message-pulse { 50% { opacity: 0.3; } }
 }
