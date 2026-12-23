@@ -328,3 +328,7 @@ at 15, 16 at 16, every tier alike (sm and lg tracks are 4 either side of the tog
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The error edge (D-11)
+
+- An invalid Switch wears the fields' error edge round its track, on or off; the hover layer stops inside the edge. Disabled drops it; in forced colors it is dashed.

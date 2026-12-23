@@ -355,6 +355,25 @@
     opacity: var(--area-opacity-disabled);
   }
 
+  /* Invalid (D-11): the fields' error edge, on the trough and on the knob that sits over it. The fill keeps the
+     selection's colour and covers the edge up to the value; a label-inside bar's fill is a grey plate, so its edge is drawn
+     over it, round the whole bar as a field's is. Disabled drops it, as a field does. */
+  .area-slider:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) { --_thumb-border: var(--area-fg-danger-vivid); }
+  .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"]:not(:focus-visible) ~ .area-slider__rail,
+  .area-slider:not([data-disabled], .area-slider--bar, .area-slider--inside) .area-slider__control[aria-invalid="true"] ~ .area-slider__rail {
+    outline: var(--area-stroke-width) solid var(--area-fg-danger-vivid);
+    outline-offset: calc(-1 * var(--area-stroke-width));
+  }
+  .area-slider--inside:not([data-disabled]) .area-slider__control[aria-invalid="true"] ~ .area-slider__rail::after {
+    --_layer-edge: 3; /* over the fill, inside the rail (DESIGN_SYSTEM.md, "Local stacking") */
+    content: "";
+    position: absolute;
+    z-index: var(--_layer-edge);
+    inset: 0;
+    border: var(--area-stroke-width) solid var(--area-fg-danger-vivid);
+    border-radius: inherit;
+  }
+
   /* --- Sizes -------------------------------------------------------------- */
 
   .area-slider--sm { --_height: var(--area-control-sm); --_thumb: var(--area-icon-sm); --_gap: var(--area-gap-sm); --_text: var(--area-control-sm-text); --_leading: var(--area-control-sm-leading); --_bar-radius: var(--area-radius-control-sm); }
@@ -562,6 +581,15 @@
   /* The bar's thumb end over colours is unpainted: the fill ends rounded itself, its grip the white pill above. */
   .area-slider--bar[data-gradient] .area-slider__thumb { --_thumb-paint: transparent; }
 
+  /* In a Setting row's control slot, sized by what is in it, a slider has no width of its own and fell to its thumb (X-08):
+     it takes the group's control column, or a field's width, and fills the slot where the row stacks. */
+  .area-setting-row__control > :is(.area-slider:not(.area-slider--vertical), .area-slider-range) {
+    flex: 1 1 auto;
+    inline-size: var(--area-setting-row-control, var(--area-input-inline-size));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   /* SliderRange (audit C-12): two native range inputs on one rail. The fill is the Selection
      role, so a theme's accent reaches it; the rail's height follows the size tier. Each handle is a Slider whose own
      rail is hidden; the range draws one rail and the fill between the two thumbs' centres, easing with them. */
@@ -597,6 +625,7 @@
   .area-slider-range--sm { --_range-height: var(--area-control-sm); }
   .area-slider-range--md { --_range-height: var(--area-control-md); }
   .area-slider-range--lg { --_range-height: var(--area-control-lg); --_range-thumb: calc(var(--area-icon-lg) + var(--area-space-4)); }
+  .area-slider-range:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) .area-slider-range__track::after { outline-color: var(--area-fg-danger-vivid); } /* as Slider's (D-11) */
   .area-slider-range[data-disabled] .area-slider-range__track { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
   .area-slider-range[data-disabled] .area-slider-range__track .area-slider { opacity: 1; }
   .area-slider-range__track::after {
@@ -660,4 +689,14 @@
   }
   .area-slider-range--bar.area-slider-range--sm { --_range-radius: var(--area-radius-control-sm); }
   .area-slider-range--bar.area-slider-range--lg { --_range-radius: var(--area-radius-control-lg); }
+}
+
+/* Dashed is the sign where colours are forced, as a field's: on the knob and on the rail, in the layer that redraws both
+   (forced-colors.css). */
+@layer area.utilities {
+  @media (forced-colors: active) {
+    .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"] ~ .area-slider__thumb { border-style: dashed; }
+    .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"]:not(:focus-visible) ~ .area-slider__rail,
+    .area-slider-range:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) .area-slider-range__track::after { outline-style: dashed; }
+  }
 }

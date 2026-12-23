@@ -610,3 +610,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Slider range: its name, its number fields and its values (SF-46, fields/F-01, F-02)
 
 - Slider range is a named group and reads its Field. A number typed in one end is a draft until Enter or blur and never pushes the other end. Values follow the native step grid, a press on a handle doesn't move it, and only the primary button drags.
+
+### 2026-12-23 · The error edge, and a width in a Setting row (D-11, X-08)
+
+- An invalid Slider wears the fields' error edge (`fg-danger-vivid`) on its rail and its knob, Slider range on its rail and both knobs. It said so only through `aria-invalid`. The fill keeps the selection's color and covers the edge up to the value; a label-inside bar draws the edge over its grey fill, all the way round. Disabled drops it; in forced colors the edge is dashed.
+- In a Setting row's control slot, which is sized by its content, a Slider or Slider range takes the group's control column (`--area-setting-row-control`) or a field's width, and fills the slot where the row stacks. It fell to its thumb.
+- Minimum width: Slider range with its number fields needs about 190 (two fields, two gaps and an 80 rail); below that use `inputs={false}`.
