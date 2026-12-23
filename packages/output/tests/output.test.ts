@@ -18,6 +18,7 @@ import { before, describe, it } from "node:test";
 import { parse, print } from "../src/css.ts";
 import { canonical, readDefinition, type SystemDefinition } from "../src/definition.ts";
 import { generate } from "../src/generate.ts";
+import { namedManifests } from "../src/inventory.ts";
 import { loadLibrary, withChanges, type Library } from "../src/library.ts";
 import { matches, merge3 } from "../src/merge.ts";
 import { answer } from "../src/mcp.ts";
@@ -145,6 +146,23 @@ describe("generation", () => {
     for (const [path, text] of Object.entries(files)) if (path.startsWith("design-system/react/")) {
       assert.ok(!/from ["']@area\//.test(text), `${path} imports Area's packages`);
       for (const m of text.matchAll(/from ["']\.\/([A-Za-z-]+)["']/g)) assert.ok(Object.keys(files).some(f => f.startsWith(`${path.slice(0, path.lastIndexOf("/") + 1)}${m[1]}.`)), `${path} imports ${m[1]}`);
+    }
+  });
+
+  it("gives a component that reads its named manifest the system's own, and holds what it names", () => {
+    // Card, Dialog and Code block read one manifest each, not MANIFESTS (their bundle size); the import is Area's package.
+    const readers = Object.entries(lib.react.components).filter(([, source]) => namedManifests(source).length);
+    assert.ok(readers.length >= 3, `${readers.length} components read a named manifest`);
+    for (const ending of ["", ".js", ".ts"] as const) {
+      const base = LUMEN();
+      const { files } = generate({ ...base, inventory: { ...base.inventory, components: ["card", "dialog", "code-block"] }, output: { ...base.output, importExtension: ending } }, lib);
+      const manifest = files["design-system/react/manifest.ts"]!;
+      for (const [file, source] of readers) {
+        const written = files[`design-system/react/components/${file}`];
+        if (!written) continue;
+        assert.ok(written.includes(`from "../manifest${ending}"`), `${file} reads ../manifest${ending}`);
+        for (const name of namedManifests(source)) assert.match(manifest, new RegExp(`^export const ${name} = `, "m"), `${file} reads ${name}`);
+      }
     }
   });
 });
