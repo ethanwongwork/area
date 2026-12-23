@@ -361,3 +361,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One step to the next row (SF-44)
 
 - The next enabled row comes from `stepEnabled` (list-keys.ts), shared by the lists under a field; nothing changes for a reader.
+
+### 2026-12-23 · The footer's hints wrap (F-12)
+
+- Hints that don't fit one line take a second, 4 under the first. At 320 wide and type 16 the last was cut.

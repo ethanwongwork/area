@@ -194,9 +194,10 @@
      were buttons with hover plates from 2026-09-28 to 2026-10-22. */
   .area-command-palette__footer {
     display: flex;
+    flex-wrap: wrap; /* at a phone's width with large type the last hint was cut (system review F-12) */
     align-items: center;
     /* 16 between one hint and the next (compact 12): whole steps, as every gap (plan A1.1; was 14 at the default). */
-    gap: calc(var(--area-space-16) - var(--area-space-4) * var(--area-ui-gap-step));
+    gap: var(--area-space-4) calc(var(--area-space-16) - var(--area-space-4) * var(--area-ui-gap-step));
     flex-shrink: 0;
     /* The keycaps start on the rows' icon column, and the footer keeps that inset above and below (12 + 16 + 12 = the
        40 the plated hints made; owner, 2026-09-28: "is this spacing at the bottom correct?"). */
