@@ -207,7 +207,7 @@
   /* A row of actions under the text ends 6 from the bottom and the side, like the dismiss. */
   .area-alert--multiline .area-alert__actions {
     justify-self: end;
-    margin-block: var(--area-space-8) var(--_alert-control-block);
+    margin-block: 0 var(--_alert-control-block); /* the row gap is the space above, as Toast's (SF-37, 2026-12-22: 8 of margin came on top of it) */
     margin-inline-end: var(--_alert-control-end);
   }
 

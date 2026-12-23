@@ -383,3 +383,6 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 
 - The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
 
+### 2026-12-22 · Plain: one inset (SF-37)
+
+- The plain head and rows share the row inset; the head stood 3 inside the rows on both sides.
