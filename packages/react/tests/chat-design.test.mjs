@@ -47,7 +47,7 @@ test("Composer fills its column with fullWidth, its group when it has rows aroun
   const root = html => html.slice(0, html.indexOf(">"));
   assert.match(root(render(h(Composer, { fullWidth: true, style: { color: "red" } }))), /^<div style="--area-composer-inline-size:100%;color:red" class="area-composer /);
   const group = render(h(Composer, { fullWidth: true, footer: "x" }));
-  assert.match(root(group), /class="area-composer-group" style="--area-composer-inline-size:100%"/);
+  assert.match(root(group), /^<div style="--area-composer-inline-size:100%" class="area-composer-group/);
   assert.equal(group.split("--area-composer-inline-size").length, 2, "once, on the root");
   assert.doesNotMatch(render(h(Composer)), /inline-size/);
 });
