@@ -565,3 +565,9 @@ close; Tabs switches views of one page.
 ### 2026-12-22 · Only a cut name fades (SF-27, D-47)
 
 - The end fade was a standing mask, so a name that fits but ends in its last 24 read as cut. It is driven by the name's own scroll now (inset.css, "A row's cut name fades"). Tree view skips off-screen rows only past 60 rows, so a tree that hugs its names is as wide as the longest.
+
+### 2026-12-23 · A separator says which way it runs (R-12); the press reaches `onOpenChange` (R-20)
+
+- `NavSeparator` in a horizontal nav is `aria-orientation="vertical"`; it was read as horizontal.
+- `NavGroup`'s `onOpenChange(open, event)` passes the press.
+- Gallery: a trough tile; the sidebar recipe no longer shares the default tile's name.
