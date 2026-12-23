@@ -159,7 +159,7 @@
      header had painted the page there). Controls in it step from it. A soft Surface, a preview choice card and Plan's
      steps stay recessed: Flat keeps them flat (owner, 2026-10-29, Surface's spec; cohesion.test.mjs and layers.test.ts
      hold it). */
-  :where(.area-table th),
+  :where(.area-table th:not([scope="row"])),
   [data-area-ground="well"] {
     --area-bg-component: var(--area-bg-component-well);
     --area-bg-component-hover: var(--area-bg-component-well-hover);
@@ -274,7 +274,7 @@
     --area-edge-shift-light: max(0, calc(var(--area-layer-light-page) - var(--area-layer-light-recessed)));
     --area-edge-shift-dark: max(0, calc(var(--area-layer-dark-recessed) - var(--area-layer-dark-raised)));
   }
-  :where(.area-table th), [data-area-ground="well"] {
+  :where(.area-table th:not([scope="row"])), [data-area-ground="well"] {
     --area-edge-shift-light: max(0, calc(var(--area-layer-light-page) - var(--area-layer-light-well)));
     --area-edge-shift-dark: max(0, calc(var(--area-layer-dark-well) - var(--area-layer-dark-raised)));
   }
@@ -302,7 +302,7 @@
     .area-surface--surface, .area-asset-card--raised, .area-asset-card--overlay.area-asset-card--image > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--group > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--screen > .area-asset-card__head > .area-asset-card__actions, .area-asset-card__badge, [data-area-ground="raised"], [data-area-ground="float"],
     .area-titlebar:not(.area-titlebar--floating), .area-panel--flush, [data-area-ground="page"],
     .area-asset-card__frame, [data-area-ground="frame"], .area-asset-card--raised > .area-asset-card__frame, [data-area-ground="frame-raised"],
-    .area-surface--soft, .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th, [data-area-ground="well"],
+    .area-surface--soft, .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th:not([scope="row"]), [data-area-ground="well"],
     [data-area-ground="recessed"], .area-card, [data-area-ground="card"],
     .area-asset-card:not(.area-asset-card--containerless, .area-asset-card--raised), .area-design-card__ground, [data-area-ground="tile"]) > * {
     --area-border-decorative: light-dark(oklab(from var(--area-border-decorative-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-border-decorative-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
@@ -510,7 +510,7 @@
       --area-selection-band-hover: var(--area-selection-band-recessed-hover);
     }
   }
-  :where(.area-table th, [data-area-ground="well"]) {
+  :where(.area-table th:not([scope="row"]), [data-area-ground="well"]) {
     :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
     :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
     :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
@@ -682,7 +682,7 @@
       --area-selection-band-hover: var(--area-selection-band-recessed-hover);
     }
   }
-  @scope (.area-table th, [data-area-ground="well"]) {
+  @scope (.area-table th:not([scope="row"]), [data-area-ground="well"]) {
     :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
     :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
     :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
