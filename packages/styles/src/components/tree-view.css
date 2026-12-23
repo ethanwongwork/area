@@ -202,7 +202,7 @@
     display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto;
     margin-inline-end: calc(var(--_action-inset) - var(--area-space-8));
   }
-  .area-tree-view__actions > .area-button { --_radius: max(var(--area-radius-floor), calc(var(--area-radius-row) - var(--_action-inset))); }
+  .area-tree-view__actions > .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: var(--_action-inset); } /* a corner control (inset.css) */
   .area-tree-view__trailing + .area-tree-view__actions { margin-inline-start: 0; }
   /* Revealed controls appear at once and fade out on fast, as the row's own plate (MOTION.md). */
   .area-tree-view__actions > [data-pinned],

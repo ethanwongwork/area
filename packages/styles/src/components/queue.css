@@ -49,7 +49,7 @@
     min-inline-size: 0;
     min-block-size: var(--area-ui-row); /* spec: Cursor row min-height 28 (Compact's row) */
     padding-inline: var(--area-ui-row-inset);
-    border-radius: var(--area-radius-row);
+    border-radius: var(--_chat-row); /* concentric with the card (surface.css) */
     --_row-plate: transparent;
     background-color: var(--_row-plate);
     transition: background-color var(--area-duration-quick) var(--area-ease-effects);
@@ -59,8 +59,8 @@
   /* Row actions change ink, not plate (Nav's, Board's and Edit summary's rule): muted ghost buttons, the default ink on
      hover and press (round 51: their own plate was the row's grey, so the hover could not be seen). */
   /* A corner control in the row (inset.css, plan B4.2): concentric with the row's corner at its distance, (row − H) / 2
-     (6 in the 8 row at the defaults; it was 4). */
-  .area-queue__item { --_cc-corner: var(--area-radius-row); }
+     (10 in the 12 row at the defaults). */
+  .area-queue__item { --_cc-corner: var(--_chat-row); }
   .area-queue__item .area-button { --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
   .area-queue__text { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* Sending: the row dims (Codex opacity .6) with a spinner; failed: a mark in the danger ink. */

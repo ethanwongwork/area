@@ -1011,7 +1011,8 @@ edge counted once; `--_fr-mat`, where its parts sit; `--_fr-held`, the corner of
   *around*: a frame drawn around what it holds, the held corner plus the mat (concentric), capped at the container.
 - **Chat cards** (plan B1.3) are one card: the around corner over the medium control at the bar inset, 16 at the
   default (14 at Compact and type 12, 0 at Sharp); a card of rows holds them 4 from its outer edge so their words and
-  the head's title start 12 in; the head is one row (`ui-row`) and the title is the text's size, strong, default ink.
+  the head's title start 12 in; a row's plate is concentric with the card (`--_chat-row`: the card's corner less that 4, never
+  under `radius-row`, never past half the row; 12 in 16 at the default; owner, 2026-12-22, D-58); the head is one row (`ui-row`) and the title is the text's size, strong, default ink.
 - **Nested frames** take max(min(`radius-row`, outer), outer − mat), to even pixels: a Surface in a Card, a Panel or
   a Surface is a row's 8 at the default, never the floor's 4 (VC19), never rounder than the frame round it. A picture
   in a frame stays concentric to `radius-floor` (Card's picture keeps its 4).
@@ -1054,7 +1055,8 @@ Four shared parts in `packages/styles/src/inset.css` (plan B4.1–B4.4, 2026-11-
   height states where it puts the control (`--_cc-at`). A square surface (a side Drawer, a flush Panel, Alert or Code
   block) leaves the control its own corner. At the defaults: a bare Popover close 7 in, 9;
   Toast's and Alert's end control 5 in, 5 in a one-line 10 and 11 in a titled 16; Calendar's steps 10 in, 6; a Queue
-  or Edit summary row's actions 2 in, 6 in 8; Edit summary's head 3 in, 13; Panel's bar action 9 in (medium) or 11
+  or Edit summary row's actions 2 in, 10 in 12; Nav's and a Board card's 4 in, 4 in 8; Tree view's 2 in, 6 in 8; a prompt
+  suggestion's dismiss 8 in, 4 in 8; a picture's hover action 7 in, 4 in 4; a Board column's 7 in, 9 in 16; Edit summary's head 3 in, 13; Panel's bar action 9 in (medium) or 11
   (small), 7 or 5; Color picker's header control 8 in, 8; Code block's copy 5 in, 11 (floating 9 in, 7).
 - **One named exception: a corner control beside a title** (Dialog's and Drawer's close, a titled Popover's close; plan
   B6.5, 2026-11-14). The title's cap sits on the surface inset with or without the control, one text grid on every

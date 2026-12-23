@@ -171,3 +171,8 @@ summary's row buttons (the row's corner less their inset).
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Row plates concentric with the card (D-58)
+
+- A row's plate takes the card's corner less the 4 it stands in: 12 in the 16 card at the default (it was `radius-row`, 8, so the gap to the card opened in the corner). A row's actions are concentric with that plate, 10 (they were 6).
+- Owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates look wrong, can you make sure that is addressed". One rule: surface.css `--_chat-row` and inset.css, "A corner control".

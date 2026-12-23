@@ -67,7 +67,7 @@
   /* Text buttons side by side with no gap: their own padding spaces the labels (Message actions). */
   .area-edit-summary__actions { display: inline-flex; flex: none; align-items: center; margin-inline-start: auto; }
   .area-edit-summary__head .area-button { --_cc-corner: var(--_fr-corner); --_cc-at: calc(var(--_chat-edge) + (var(--_chat-head) - var(--_height)) / 2); }
-  .area-edit-summary__file .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
+  .area-edit-summary__file .area-button { --_cc-corner: var(--_chat-row); --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
 
   /* Menu's list: its padding, and its break between rows (ui-row-gap: 1) so adjacent plates stay distinct. */
   .area-edit-summary__files { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-ui-row-gap); padding: var(--_card-list); }
@@ -81,7 +81,7 @@
     min-inline-size: 0;
     min-block-size: var(--area-ui-row);
     padding-inline: var(--area-ui-row-inset);
-    border-radius: var(--area-radius-row);
+    border-radius: var(--_chat-row, var(--area-radius-row)); /* concentric with the card (surface.css) */
     /* The row plate (Menu's): hover and focus, and the pressed grey while the name is pressed. The actions' backing
        reads the same value, so it matches the row in every state. */
     --_row-plate: transparent;
@@ -183,7 +183,7 @@
     padding-block: 0;
     padding-inline: var(--area-ui-row-inset);
     border: 0;
-    border-radius: var(--area-radius-row);
+    border-radius: var(--_chat-row, var(--area-radius-row)); /* concentric with the card (surface.css) */
     background: transparent;
     color: var(--area-fg-muted);
     font: inherit;

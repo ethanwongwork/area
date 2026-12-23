@@ -93,7 +93,7 @@
   }
   .area-prompt-suggestions__row:focus-within > .area-prompt-suggestions__dismiss { opacity: 1; transition-duration: 0s; }
   /* The row under it already shows the hover plate, so the dismiss hovers one step firmer. */
-  .area-prompt-suggestions__dismiss .area-button { --_bg-hover: var(--area-bg-component-active); }
+  .area-prompt-suggestions__dismiss .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: var(--area-space-8); --_bg-hover: var(--area-bg-component-active); }
 
   /* --- Layouts ------------------------------------------------------------ */
   /* spec (spacing pass): list rows are 2 apart, Menu's rule, so neighbouring hover plates never touch. */

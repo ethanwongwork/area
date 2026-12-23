@@ -569,6 +569,8 @@
     .area-card__overlay--reveal { opacity: 0; }
     .area-card:hover .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; }
   }
+  /* A corner control in the picture (inset.css): concentric with the picture's corner. */
+  .area-card__media > .area-card__overlay--reveal > .area-button { --_cc-corner: var(--_card-media-radius); --_cc-at: var(--_card-overlay-inset); }
   .area-card:focus-within .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; } /* focus lands at once (MOTION.md) */
 
   /* A row of controls at the bottom. It drops to the bottom of a taller card and sits on the

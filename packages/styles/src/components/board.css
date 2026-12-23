@@ -92,6 +92,8 @@
     --_tone-fg: light-dark(color-mix(in oklab, var(--area-fg-muted), black calc(var(--area-layer-light-page-darken) * 100%)), var(--area-fg-muted));
   }
   .area-board-column__actions { display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto; }
+  /* A corner control (inset.css): as far from the column's top as the region bar leaves it. */
+  .area-board-column__actions > .area-button:last-child { --_cc-corner: var(--_fr-around); --_cc-at: var(--_hb-region-room); }
 
   /* The body pads 0 8 8 and cards are 8 apart at the default (measured: 40 cards on a 48 pitch); both are the column's
      inset, a cluster (6 / 8 / 10, plan B8.2). */
@@ -248,7 +250,7 @@
     pointer-events: none;
   }
   .area-board-card__actions:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--_card-bg)); }
-  .area-board-card__actions > .area-button { --_height: var(--_card-action); --_radius: max(var(--area-radius-floor), calc(var(--area-radius-row) - var(--_card-action-inset))); }
+  .area-board-card__actions > .area-button { --_height: var(--_card-action); --_cc-corner: var(--area-radius-row); --_cc-at: var(--_card-action-inset); } /* a corner control (inset.css) */
   .area-board-card:is(:focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: 0s; }
   @media (hover: hover) { .area-board-card:hover > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: 0s; } }
 }

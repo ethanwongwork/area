@@ -84,7 +84,7 @@ area-diff                    mono, Code block sm's type; Code block's frame (car
 | type | text-base across the card; sm buttons | Cursor cards 13 under a 14 reply | round 49: the card mixed four sizes |
 | card corner | radius-container | Code block md (peer) | Cursor's 12 is its card radius; Area's card corner role |
 | head | min height control-sm + 2 × inset, inset (row − control-sm) / 2, never under 4; title 12 in (list 4 + row inset 8); gap 4, the rows' name-to-counts gap (round 82; was 8); no seam under it (2026-10-25; was `border-decorative` from round 56, Code block's header seam) | Code block's header (stable height with or without actions); Cursor card header 0 12 | rounds 49 and 52 |
-| list / row | list padding 4, ui-row-gap between rows; Menu rows: ui-row tall, row inset, radius-row, gap-row (12, compact 8) | Menu (peer: `--_menu-gap`, surface.css); cursor rows radius 6 | round 49; audit 2026-10-19 (was gap 8 at every density) |
+| list / row | list padding 4, ui-row-gap between rows; Menu rows: ui-row tall, row inset, the plate concentric with the card (`--_chat-row`, 12 in 16), gap-row (12, compact 8) | Menu (peer: `--_menu-gap`, surface.css); cursor rows radius 6 | round 49; audit 2026-10-19 (was gap 8 at every density) |
 | row plate | bg-component-hover on hover / focus, bg-component-pressed while the name is pressed | Menu rows (Shared state paint) | round 51; audit 2026-10-19 (was bg-component-active, the selected fill) |
 | row actions | muted ghost buttons, default ink on hover and press, no plate of their own; over the row's end on the row's plate (pointer), in flow on touch | Nav's and Board's row-action rule | round 51 |
 | button corners | concentric: head buttons take the card's corner less the border and their inset; row buttons the row's corner less theirs (the same clamped inset, never under 4, that sets their distance from the row's end); own corner under Sharp | owner round 51 | round 52 |
@@ -394,3 +394,8 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Row plates concentric with the card (D-58)
+
+- A row's plate takes the card's corner less the 4 it stands in: 12 in the 16 card at the default (it was `radius-row`, 8, so the gap to the card opened in the corner). A row's actions are concentric with that plate, 10 (they were 6).
+- Owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates look wrong, can you make sure that is addressed". One rule: surface.css `--_chat-row` and inset.css, "A corner control".

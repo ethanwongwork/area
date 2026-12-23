@@ -563,6 +563,10 @@
    *                  min(H / 2, max(min(radius-floor, own), corner − distance × concentric)) + pill × full;
    *                  at Corner Pill every control is round, so it keeps its own corner there (the third term is
    *                  far below zero until the factor reaches 0.5, as radius-list-row's)
+   * Two levels, one rule (owner, 2026-12-22, D-58). A row in a card: the row's own plate is concentric with the card it
+   * stands in (surface.css, --_chat-row), and an action in the row is concentric with that plate, so each corner is the
+   * one round it less the gap between them. Every row action reads this rule (Queue, Edit summary, Nav, Tree view, Board,
+   * Prompt suggestions, a picture's hover action); Nav, Tree view and Board wrote their own until then.
    * One named exception, a corner control beside a title (Dialog's and Drawer's close, a titled Popover's close; plan B6.5,
    * conductor 2026-11-14): the title's cap sits on the surface inset, with or without the control, so every surface keeps
    * one text grid; the control centres on the title's cap vertically and keeps its glyph on the side column (the edge
@@ -581,7 +585,10 @@
     .area-edit-summary__file .area-button, .area-panel__bar > .area-button:last-child,
     .area-color-picker__header > .area-button:last-child,
     .area-code-block__header > .area-code-block__actions:last-child > .area-button:last-child,
-    .area-code-block > .area-code-block__actions > .area-button:last-child).area-button {
+    .area-code-block > .area-code-block__actions > .area-button:last-child,
+    .area-nav__actions > .area-button, .area-tree-view__actions > .area-button, .area-board-card__actions > .area-button,
+    .area-board-column__actions > .area-button:last-child, .area-prompt-suggestions__dismiss .area-button,
+    .area-card__media > .area-card__overlay--reveal > .area-button).area-button {
     --_cc-own: min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * var(--area-radius-factor)), 2px)));
     --_cc-pull: calc((var(--_height) - var(--_icon)) / 2);
     --_cc-distance: var(--_cc-at, calc(var(--_cc-inset) - var(--_cc-glyph, 1) * var(--_cc-pull)));

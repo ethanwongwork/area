@@ -439,8 +439,8 @@
   /* A horizontal row hugs its item and never shrinks, as a horizontal item does: past its room the Nav scrolls. */
   .area-nav--horizontal .area-nav__row { flex: 0 0 auto; }
   .area-nav__actions { display: flex; align-items: center; gap: var(--area-space-2); flex-shrink: 0; }
-  /* Concentric with the row plate: its radius less the actions' inset. */
-  .area-nav__actions > .area-button { --_height: var(--_nav-action); --_radius: max(var(--area-radius-floor), calc(var(--_nav-row-radius, var(--area-radius-row)) - var(--_nav-action-inset))); }
+  /* A corner control in the row's plate (inset.css): concentric with it. */
+  .area-nav__actions > .area-button { --_height: var(--_nav-action); --_cc-corner: var(--_nav-row-radius, var(--area-radius-row)); --_cc-at: var(--_nav-action-inset); }
   /*
    * A ghost action on the row changes its ink, not a plate: muted at rest, the default ink under the pointer and
    * while pressed (owner, review round 27: "some other design systems for small controls like this just do a color

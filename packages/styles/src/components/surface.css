@@ -87,6 +87,10 @@
     --_chat-text: calc(var(--area-space-4) + var(--area-ui-row-inset));
     --_chat-column: calc(var(--_chat-text) - var(--_chat-edge));
     --_chat-head: var(--area-ui-row);
+    /* A row's plate in the card (owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates
+       look wrong"; inset.css, "A row in a card"): the frame recipe's nested corner over the 4 the row stands in, 12 in the
+       16 card at the default, never past half the row. It was radius-row's 8, whose gap to the card opened in the corner. */
+    --_chat-row: min(var(--area-ui-row) / 2, max(min(var(--area-radius-row), var(--_fr-corner)), round(down, calc(var(--_fr-corner) - var(--area-space-4) * var(--area-radius-concentric)), 2px)));
   }
 
   /*
