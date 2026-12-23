@@ -118,9 +118,13 @@ describe("generation", () => {
   it("writes a theme sheet of the choices alone, and scopes the second theme", () => {
     const { files } = generate(LUMEN(), lib);
     const theme = files["design-system/css/theme.css"]!;
-    assert.ok(!/\[data-area-radius=/.test(theme), "no setting's rules are left keyed to attributes");
+    // Two exceptions: the mode, a reader's choice, and Motion 0 at the root, where reduced motion keeps no fades.
+    const keyed = [...theme.replaceAll(':root[data-area-motion="0"]', "").matchAll(/\[data-area-([a-z0-9-]+)~?="[^"]*"\]/g)].map(m => m[1]!).filter(name => name !== "theme" && name !== "system-theme");
+    assert.deepEqual([...new Set(keyed)], [], "no setting's rules are left keyed to attributes");
     assert.ok(theme.includes('[data-area-system-theme="night"]'));
-    assert.ok(theme.length < lib.tokens.axes.length / 1.5);
+    // Two themes in full, under 0.8 of the axes sheet: 1.22 MB, tighter than the 1.35 MB that 1 / 1.5 allowed while that
+    // sheet also held a third copy of every derivation and Dark's copy of the pairs (until 2026-12-23).
+    assert.ok(theme.length < lib.tokens.axes.length * 0.8, `${theme.length} of ${lib.tokens.axes.length}`);
   });
 
   it("keeps a state another component draws, and holds that component", () => {
