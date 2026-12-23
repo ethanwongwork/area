@@ -839,3 +839,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 - An outline link's hover and press take 50% and 75% of the tone's tint in light: on the whole tint its vivid words measured 4.39 (danger), 4.46 (info) and 4.49 (discovery) to 1. Dark keeps the whole steps.
 - The dismiss button's plates are the shared on-colour pair (`--_on-color-hover`, `--_on-color-pressed`), the same 12% and 20%.
 - Audited after the 2026-12-22 pass and left: its words stand on the row's baseline in tables and text, so a 12 word's capitals centre 0.36 under a 13 word's (D-20); a bright dot beside words may dip under 3:1 on a hovered row, since the words carry the status, and a dot alone takes the text ink (C-20).
+
+### 2026-12-23 · Tone edges follow Edge contrast (ST-15, D-08)
+
+- A toned outline Badge's edge reads `<tone>-border`, which now scales with Edge contrast as the neutral edges do: unchanged at the default 4, gone at 0,
+  twice as far from the ground at 8. It stayed at 1.4:1 at every setting while the neutral edge moved from 1.07 to 1.59.

@@ -17,7 +17,7 @@ import { CHROMATIC_SCALES, NEUTRAL_SCALES } from "./presets.ts";
 import { ACCENT_HUES } from "./generate.ts";
 import { resolveTheme } from "../semantic/resolve.ts";
 import { NEUTRAL_HUE } from "../semantic/hues.ts";
-import { DARK_WASH, darkMarkAlpha, darkWashAlphas } from "../emit/base.ts";
+import { DARK_WASH, darkMarkAlpha, darkWashAlphas, derivedTokens } from "../emit/base.ts";
 import { THEMES, groundsOf, MIN, casts, mixOklab, alphaOver, problemsFor, cssLightness } from "./layer-checks.ts";
 
 describe("layers: every combination is usable", () => {
@@ -349,6 +349,17 @@ describe("layers: a press has room on every ground", () => {
 // Edges on the ground they sit on (color/layers.ts GROUND_EDGES, styles/layers.css): every edge keeps its page distance
 // (dark: from the raised layer) on every ground, so a card's frame on a sidebar reads as it does on the page (the layer map,
 // 2026-10-22: 1.01:1 at Layers 8 before), and frames clear the frame minimum on every ground.
+describe("layers: a tone's stroke follows Edge contrast", () => {
+  // Owner, 2026-12-22 (D-08): the coloured edges stayed fixed while the neutral ones moved.
+  it("every <tone>-border and -border-strong scales its distance from the ground", () => {
+    const css = derivedTokens();
+    const names = Object.keys(css).filter(name => /^--area-(info|success|warning|caution|danger|discovery)-border(-strong)?$/.test(name));
+    expect(names).toHaveLength(12);
+    for (const name of names) for (const theme of ["light-page", "dark-raised"])
+      expect(css[name], name).toContain(`calc(var(--area-layer-${theme}) + (l - var(--area-layer-${theme})) * var(--area-stroke-strength)) calc(a * var(--area-stroke-strength)) calc(b * var(--area-stroke-strength))`);
+  });
+});
+
 describe("layers: edges keep their contrast on every ground", () => {
   for (const theme of THEMES) it(theme, () => {
     const problems: string[] = [];

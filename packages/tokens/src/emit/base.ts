@@ -13,7 +13,7 @@
 import { PREFIX } from "../axes/schema.ts";
 import { MOTION_AXIS, duration } from "../axes/motion.ts";
 import { SOFT_EDGE, SOFT_EDGE_FILTER } from "../axes/surface.ts";
-import { type GroundEdge, HOLD, contrastMix, controlStrength, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover } from "../color/layers.ts";
+import { type GroundEdge, HOLD, contrastMix, controlStrength, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover, toneStroke } from "../color/layers.ts";
 import { depthDerived } from "../axes/depth.ts";
 import { strokeGroupDerived } from "../axes/stroke-groups.ts";
 import { accentDerived, statusDerived } from "../axes/accent.ts";
@@ -253,12 +253,12 @@ function derivedOnPage(): Record<string, string> {
     // each as its rung (axes/color.ts), held on the ground under it (color/layers.ts HOLD, plan B 2026-11-19: as fixed
     // rungs they vanished on a gray light page, a recessed ground and a lighter dark one), and it goes the same share of the
     // way to its tone's ink as the neutral edges go to theirs (owner, 2026-10-18: "the contrast control doesnt look like it
-    // equally applies to all component colors").
+    // equally applies to all component colors"). Edge contrast scales them as it does the neutral edges (`toneStroke`, D-08).
     ...Object.fromEntries(Object.entries(SEMANTIC_ALIASES).filter(([, alias]) => alias.kind === "stroke" || alias.kind === "strokeHover")
       .map(([name, alias]) => {
         const hover = alias.kind === "strokeHover";
         const held = holdCss(`var(${PREFIX}${name}-rung)`, hover ? HOLD.light.strokeHover : HOLD.light.stroke, hover ? HOLD.dark.strokeHover : HOLD.dark.stroke, hover);
-        return [`${PREFIX}${name}`, contrastMix(held, `var(${PREFIX}fg-${name.replace(/-border(-strong)?$/, "")})`)];
+        return [`${PREFIX}${name}`, contrastMix(toneStroke(held), `var(${PREFIX}fg-${name.replace(/-border(-strong)?$/, "")})`)];
       })),
     // The neutral soft-mark plate (audit S6a): Badge soft, Chip input, soft Count. Translucent, so a mark stays visible
     // on a hovered or selected row plate; hover lays the hover wash over it (light 6% + 5% of 94% = 10.7%; dark 10% + 8% of

@@ -930,6 +930,17 @@ export const CONTROL_STROKE_FLOOR = 0.5;
 export const controlStrength = () => `max(${v("stroke-strength")}, calc(${num(CONTROL_STROKE_FLOOR)} + ${num(1 - CONTROL_STROKE_FLOOR)} * ${v("stroke-strength")}))`;
 
 /**
+ * A tone's stroke (`<tone>-border`, `-border-strong`) through Edge contrast (owner, 2026-12-22, D-08; system review ST-15):
+ * its distance from the ground in OKLab, lightness and tint alike, × `stroke-strength`, as `strokeEdge` moves the neutral
+ * edges. 1 at the default 4, so the held colour exactly; 0 draws the ground, 8 twice the distance.
+ */
+export function toneStroke(held: string): string {
+  const n = v("stroke-strength");
+  const side = (ground: string) => `oklab(from ${held} calc(${ground} + (l - ${ground}) * ${n}) calc(a * ${n}) calc(b * ${n}))`;
+  return `light-dark(${side(v("layer-light-page"))}, ${side(v("layer-dark-raised"))})`;
+}
+
+/**
  * A control's edge under the pointer, through the Hover stroke setting (axes/states.ts): `stroke-hover-step` from 0 (the
  * rest edge, no change) to 4, 2 being the step Area always took (light faint → subtle, dark faint → border). Each step
  * moves the edge half that distance again, straight in lightness, so the steps are even (light 0.021, dark 0.046 L) and

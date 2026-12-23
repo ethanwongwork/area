@@ -378,3 +378,8 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-22 · The actions' space is the row gap (SF-37)
 
 - In a multiline Alert the actions stand 8 under the text, as Toast's; a margin came on top of the gap and made it 16.
+
+### 2026-12-23 · Tone edges follow Edge contrast (ST-15, D-08)
+
+- A toned Alert's edge reads `<tone>-border`, which now scales with Edge contrast as the neutral edges do: unchanged at the default 4, gone at 0,
+  twice as far from the ground at 8. It stayed at 1.4:1 at every setting while the neutral edge moved from 1.07 to 1.59.
