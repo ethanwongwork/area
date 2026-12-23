@@ -2414,3 +2414,7 @@ test('a popup sets its own weight, and an empty list takes no room (SF-32)', () 
   for (const group of ['.area-date-range-picker__presets', '.area-composer-menu__group']) assert.match(bodiesFor(group), /gap:\s*var\(--area-ui-row-gap\)/, `${group}: its rows touch`);
 });
 
+test('marks sit on the line\'s baseline in running text (SF-33)', () => {
+  for (const mark of ['.area-count', '.area-tag']) assert.match(bodiesFor(mark), /vertical-align:\s*baseline/, mark);
+});
+

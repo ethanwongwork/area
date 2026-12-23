@@ -205,3 +205,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
   #eaeaea / #e4 on white; dark white 10% / 13.6% / 17.2%). Hover was the opaque `bg-component-active`, #eee on #f0.
 - **Why:** C-07 in `docs/research/system-review-2026-12-22`: hover hardly showed in light. The review proposed
   `bg-mark-pressed` for the press; the pill's muted words measure 4.15:1 on it, so the press stops at `bg-mark-hover`, 4.65:1.
+
+### 2026-12-22 · Marks on the baseline (SF-33)
+
+- A Count or Tag in the row's words sits on their baseline.

@@ -32,7 +32,7 @@
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;
-    vertical-align: middle;
+    vertical-align: baseline; /* the mark recipe's baseline on the line's (inset.css), as Badge and Kbd (SF-33, 2026-12-22) */
     flex-shrink: 0;
     max-inline-size: 100%;
     block-size: var(--_height);

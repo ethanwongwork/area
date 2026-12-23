@@ -200,3 +200,7 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 
 - C-12 listed the outline edge to move to a stroke group unless a spec gives a reason. It does: the edge is all that draws
   the row, so a group set to 0 would erase it. It stays `border-divider`; nothing changed.
+
+### 2026-12-22 · Marks on the baseline (SF-33)
+
+- A Count or Tag in the row's words sits on their baseline.

@@ -257,3 +257,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 - **What changed:** the muted ink is #636363 at the defaults, was #646464 (1/255 darker), everywhere it is used.
 - **Why:** ST-24. A soft Count, a keycap or a soft neutral Badge in a selected row sets muted text on the mark over the
   selected fill (#e0e0e0), and it read 4.48:1; now 4.55. The Layers model solves muted there too (`MARK_ROW_TARGET`).
+
+### 2026-12-22 · On the line's baseline (SF-33)
+
+- In running text the mark sits on the baseline, as Badge and Kbd do; it sat 0.56 off and made its line taller.

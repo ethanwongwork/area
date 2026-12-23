@@ -336,3 +336,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ## Motion pass, 2026-12-08
 
 - Tag's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+### 2026-12-22 · On the line's baseline (SF-33)
+
+- In running text the mark sits on the baseline, as Badge and Kbd do; it sat 0.56 off and made its line taller.
