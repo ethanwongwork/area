@@ -2416,6 +2416,10 @@ test('a table row\'s controls and marks take its first line and never its height
   }
   assert.match(bodiesFor('.area-table :is(td, th) > :is(.area-checkbox, .area-radio):has(> input:only-child)'), /min-block-size:\s*0[\s\S]*vertical-align:\s*calc\(\(1cap - var\(--_size\)\) \/ 2\)/);
 });
+test('the empty rest of a segmented Meter is not one more segment under forced colours (PR-10)', () => {
+  const rest = mediaRules.filter(({ selector, media }) => /forced-colors/.test(media) && splitSelectors(selector).includes('.area-meter__rest'));
+  assert.ok(rest.some(({ body }) => /background-color:\s*Canvas\s*;/.test(body) && /outline:[^;]*CanvasText/.test(body)), 'the rest keeps a segment\'s paint');
+});
 test('one ring per control: a field shows its ring for its text control only (SF-65)', () => {
   const ring = rules.filter(rule => /var\(--_focus-outline\)/.test(rule.body) && /outline:/.test(rule.body));
   assert.ok(ring.length, 'the field shell draws no ring');

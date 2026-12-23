@@ -206,6 +206,8 @@
     .area-indicator { forced-color-adjust: none; }
     .area-meter__segment, .area-meter__swatch, .area-code__swatch, .area-token__swatch, .area-color-swatch,
     .area-color-picker__area, .area-color-picker__slider, .area-chart__key { forced-color-adjust: none; outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    /* What is left of a segmented Meter's range is the empty bar, Progress's (above), not one more part (PR-10). */
+    .area-meter__rest { background-color: Canvas; outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-skeleton, .area-skeleton--wrap > * { outline: var(--area-stroke-width) solid GrayText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-skeleton--wrap { outline: none; }
     /* Kbd: the system's backing behind text covers the edge of a small cap (ST-11), so the cap paints its own pair. */

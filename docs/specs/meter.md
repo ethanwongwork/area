@@ -242,3 +242,7 @@ the value now ends the label's row.
 ### 2026-12-23 · One ratio, nothing at 0 (SF-52)
 
 - The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · The empty rest under forced colours (review of Phase 2, PR-10)
+
+- What is left of a segmented Meter's range is Canvas with a CanvasText edge, as Progress's empty bar. It read as one more segment.
