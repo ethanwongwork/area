@@ -163,7 +163,8 @@ only the dark floating edge reads pixels. It never gates on picture diffs.
   to `.cache/rendered/` (ignored by git); PNGs never go in the repository.
 - **True scale.** Everything is measured at zoom 100% with every tile's stage at `scale:
   1`. The gallery shrinks a specimen wider than a whole row to fit its card, so a family
-  with a shrunk stage is measured in a wider window, widened until every stage is at 1.
+  with a shrunk stage is measured in a wider window, widened until every stage is at 1; when the
+  grid spends the width on another column instead of wider cards, with one card per row.
   A capture fails, naming the tile, if any measured stage is at another scale.
 - **Two kinds of rule.** An assert rule (cap centring, extent, visible at rest, tile
   names, wrap tiles) fails on a violation that `scripts/rendered/known-failures.json` does

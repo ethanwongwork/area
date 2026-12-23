@@ -291,12 +291,17 @@ async function shootSection(page, slug, sharp) {
   return sharp({ create: { width, height: Math.round(total * 2), channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(composite).png().toBuffer();
 }
 
+/** One card per row in this family's grid, until clearLayout. */
+async function oneColumn(page, slug) {
+  await page.eval(`(() => { let s = document.getElementById("rendered-columns"); if (!s) { s = document.createElement("style"); s.id = "rendered-columns"; document.head.append(s); } s.textContent = "#family-${slug} .studio-grid { grid-template-columns: 1fr !important; }"; })()`);
+  await settle(page);
+}
+
 /** Columns and widths for families cut by their cards (layout "fit"). */
 async function fitLayout(page, slug, data) {
   const cut = data.tiles.filter(tile => tile.cutCount > 0 || (tile.stage && tile.stage.w > tile.view.w + 0.5));
   if (!cut.length) return null;
-  await page.eval(`(() => { let s = document.getElementById("rendered-columns"); if (!s) { s = document.createElement("style"); s.id = "rendered-columns"; document.head.append(s); } s.textContent = "#family-${slug} .studio-grid { grid-template-columns: 1fr !important; }"; })()`);
-  await settle(page);
+  await oneColumn(page, slug);
   let fix = { oneColumn: true };
   let again = await page.eval(`window.areaRendered.section(${JSON.stringify(slug)}, { cap: 1 })`);
   const widest = Math.max(...again.tiles.map(tile => Math.max(tile.stage?.w ?? 0, tile.extent ? tile.extent.x + tile.extent.w : 0) - tile.view.w));
@@ -315,17 +320,27 @@ const scaleOf = tile => { const n = Number(tile.stage?.scale); return Number.isF
  * True scale. At zoom 100% the gallery still shrinks a specimen wider than a whole row to its card (gallery/fit.ts), and
  * a shrunk stage's lengths are not the specimen's. So a family with any stage under scale 1 gets a wider window, widened
  * by the shrunk width (twice that in the two-column grid, whose cards take half of it) until every stage is at 1.
- * Resolves to the window width used, or null when none was needed.
+ * The grid can spend that width on another column instead of wider cards (OTP field at type 16 / density 36: the gallery
+ * works out a card's least width at type 14 / 32, so 2, 3, then 4 columns, each as narrow). When a wider window leaves the
+ * specimens as shrunk as before, the family gets one card per row, whose width follows the window's.
+ * Resolves to { windowWidth, oneColumn } used, or null when none was needed.
  */
 async function trueScale(page, slug, cap, layout) {
   let widened = null;
+  let last = Infinity;
   for (let tries = 0; tries < 6; tries++) {
     const data = await page.eval(`window.areaRendered.section(${JSON.stringify(slug)}, { cap: 1 })`);
     const shrunk = data.tiles.filter(tile => scaleOf(tile) < 0.999);
     if (!shrunk.length) return widened;
     const deficit = Math.max(...shrunk.map(tile => tile.stage.w / scaleOf(tile) - tile.stage.w));
-    const width = Math.ceil(page.width + deficit * (layout === "fit" ? 1 : 2) + 48);
-    widened = width;
+    if (widened && !widened.oneColumn && layout !== "fit" && deficit > last - 1) {
+      widened.oneColumn = true;
+      await oneColumn(page, slug);
+      continue;
+    }
+    last = deficit;
+    const width = Math.ceil(page.width + deficit * (layout === "fit" || widened?.oneColumn ? 1 : 2) + 48);
+    widened = { ...widened, windowWidth: width };
     await page.size(width, page.height);
     await settle(page);
   }
@@ -406,9 +421,9 @@ async function captureFamily(page, slug, { theme, options, browser, sharp }) {
     fix = await fitLayout(page, slug, data);
     if (fix) data = await measure();
   }
-  const windowWidth = await trueScale(page, slug, options.cap, options.layout);
-  if (windowWidth) {
-    fix = { ...(fix ?? {}), windowWidth };
+  const widened = await trueScale(page, slug, options.cap, options.layout);
+  if (widened) {
+    fix = { ...(fix ?? {}), ...widened };
     data = await measure();
   }
   assertTrueScale(data, theme);
