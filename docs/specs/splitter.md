@@ -164,3 +164,7 @@ swapped.
 ## Selection paint (plan B7.5), 2026-11-14
 
 - The dragged sash reads `focus-color`, the Selection ink (was `accent-indicator`, blue at Selection Neutral).
+
+### 2026-12-23 · A written exception to the 24 target (D-46)
+
+- The handle keeps its 4 hit area at rest, under the shared 24 target (DESIGN_SYSTEM.md, Targets): a wider one would cover the first and last pixels of both panes, where their scrollbars and row ends are. It grows to 12 once the pointer rests and is 20 under a coarse pointer, and the arrow keys, Home, End and Enter do everything a drag does, so size is never the only way (owner took the recommendation, 2026-12-22).

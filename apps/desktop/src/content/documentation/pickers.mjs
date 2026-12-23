@@ -326,7 +326,7 @@ export default {
     // Spec: Anatomy, Decisions; source: primitives.tsx Panel, PanelSection, PanelRow, PanelStack.
     parts: {
       root: "The surface, 240 wide by default (--area-panel-inline-size), with its edge, corner and resting shadow; flush drops them.",
-      resize: "With resizable, the separator on one edge, painted as Splitter's handle: drag it, use the arrow keys, or double-click for defaultWidth.",
+      resize: "With resizable, the separator on one edge, painted as Splitter's handle: drag it, use the arrow keys, or double-click (Enter from the keyboard) for defaultWidth.",
       bar: "The header row, the tool bar at md (a window bar is the region bar): the title and an action at its end, as far from the end as from the top, its corner the panel's less that; no rule beneath it (bareBar is the default now and deprecated).",
       title: "The panel's title, a heading (h2 by default) that names the panel region.",
       body: "A Scroll area between the bar and the footer, holding the sections and rows, inset on every side.",
@@ -358,6 +358,7 @@ export default {
       ["Enter or Space", "On a collapsible heading, opens or closes its section."],
       ["Left or Right", "On the separator, moves the edge by a small step (Shift for a larger one)."],
       ["Home or End", "On the separator, sets the minimum or maximum width."],
+      ["Enter", "On the separator, puts defaultWidth back, as a double-click does; nothing without one."],
       ["Escape", "During a drag, puts the width back where it started."],
     ],
     aria: [
@@ -390,7 +391,7 @@ export default {
     parts: {
       root: "The area the two regions share, in a row or a column; it owns nothing else.",
       pane: "A region: the sized one keeps its size, the other takes the rest; each scrolls on its own.",
-      handle: "The 1 line between the regions, with a 4 hit area that grows to 12 after the pointer rests; a 2 line on hover, the Selection color while dragging.",
+      handle: "The 1 line between the regions. Its hit area is 4, 12 once the pointer rests and 20 on touch, so the panes' edges stay pressable; the keys do the same job. A 2 line on hover, the Selection color while dragging.",
     },
     states: {
       resizing: "The handle is being dragged: the line is the Selection color and the cursor stays the resize cursor everywhere.",
@@ -467,7 +468,7 @@ export default {
     // Source: TokenRow.tsx (a native button when copyable).
     keyboard: [
       ["Tab", "When copyable, moves focus to the row."],
-      ["Enter or Space", "When copyable, copies; \"Copied\" is announced once."],
+      ["Enter or Space", "When copyable, copies; \"Copied\" is announced once. When the clipboard refuses, Copy failed is announced and shown under the row."],
     ],
     aria: [
       ["aria-label", "When copyable: \"Copy <name>, <value>\" unless you name it."],

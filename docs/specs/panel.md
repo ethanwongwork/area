@@ -501,3 +501,9 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · `headingLevel`, and the event on every change (R-16, R-19, R-20; D-50, D-52)
+
+- `headingLevel` is the title's level, as every family's; `titleLevel` stays as an alias. `onOpenChange(open, event)` on a section and `onWidthChange(width, event)` pass the event. Enter on the resize edge puts `defaultWidth` back (resizable-panel.md).
+- `bareBar` and `bareFooter` are marked deprecated: they have been the default since the bars lost their rules.
+- An Asset row directly in a section hangs by its own inset (asset-row.md).

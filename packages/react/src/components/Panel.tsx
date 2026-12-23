@@ -5,7 +5,7 @@ import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { CSSProperties, ReactNode, Ref } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
 import { cx, panelVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
 /* --- Panel ---------------------------------------------------------------- */
@@ -22,7 +22,12 @@ export interface PanelProps extends Omit<Div, "title"> {
   size?: VariantProps<typeof MANIFESTS.panel>["size"];
   /** The bar's heading. It replaces the native `title` attribute: a panel's title is content, not a tooltip. */
   title?: ReactNode;
-  /** The title's heading level; Panel section headings default one below it. */
+  /**
+   * The title's heading level; Panel section headings default one below it.
+   * @default 2
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** @deprecated Use `headingLevel`. */
   titleLevel?: 2 | 3 | 4 | 5 | 6;
   /** Sits beside the title, at the end of the bar: a close, a reset, a toggle. */
   action?: ReactNode;
@@ -30,11 +35,11 @@ export interface PanelProps extends Omit<Div, "title"> {
   footer?: ReactNode;
   /** Docked to an edge: no radius, no elevation, one seam instead of four. */
   flush?: boolean;
-  /** The bar names the panel rather than heading it, so it carries no rule under it. */
+  /** @deprecated The default now: no panel's bar carries a rule under it. */
   bareBar?: boolean;
   /** The bar is on a window's top line, one of an app's region headers: the small control 7 from its top and bottom. */
   windowBar?: boolean;
-  /** The footer continues the body (a chat's composer), so it carries no rule above it. */
+  /** @deprecated The default now: no panel's footer carries a rule above it. */
   bareFooter?: boolean;
   /** The body's scrolling element (Scroll area's viewport): for following a conversation to its end. */
   viewportRef?: Ref<HTMLDivElement>;
@@ -46,30 +51,33 @@ export interface PanelProps extends Omit<Div, "title"> {
   /**
    * Puts a resize separator on one edge: "start" for a panel docked at the end of the page (an
    * inspector on the right), "end" for one at the start (a sidebar). Drag it, or focus it and use
-   * the arrow keys (Shift for larger steps), Home and End.
+   * the arrow keys (Shift for larger steps), Home and End, and Enter for the starting width.
    */
   resizable?: "start" | "end";
   /** Controlled width in px. */
   width?: number;
-  /** Initial width in px, and what a double-click on the edge puts back; without it the panel starts at its CSS width. */
+  /** Initial width in px, and what a double-click or Enter on the edge puts back; without it the panel starts at its CSS width. */
   defaultWidth?: number;
-  /** With `resizable`, called with the new width in px as the edge is dragged or stepped. */
-  onWidthChange?: (width: number) => void;
+  /** With `resizable`, called with the new width in px as the edge is dragged or stepped, and the event that did it. */
+  onWidthChange?: (width: number, event?: ResizeEvent) => void;
   /** The narrowest the panel can be resized to, in px. */
   minWidth?: number;
   /** The widest the panel can be resized to, in px. */
   maxWidth?: number;
 }
 
+/** What resized the panel: a drag, a double-click or a key. */
+type ResizeEvent = PointerEvent<HTMLDivElement> | MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>;
+
 /* spec (docs/specs/resizable-panel.md): keyboard steps on the spacing grid. */
 const RESIZE_STEP = 8, RESIZE_STEP_LARGE = 32;
 
 export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(function Panel(
-  { size, title, titleLevel = 2, action, footer, flush, bareBar, bareFooter, windowBar, viewportRef, actionColumn, resizable, width, defaultWidth, onWidthChange, minWidth = 240, maxWidth = 500,
+  { size, title, titleLevel, headingLevel = titleLevel ?? 2, action, footer, flush, bareBar, bareFooter, windowBar, viewportRef, actionColumn, resizable, width, defaultWidth, onWidthChange, minWidth = 240, maxWidth = 500,
     className, children, style, id, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
-  const TitleH = `h${titleLevel}` as "h2";
+  const TitleH = `h${headingLevel}` as "h2";
   const generatedId = useId();
   const panelId = id ?? `${generatedId}-panel`;
   const titleId = `${generatedId}-title`;
@@ -86,10 +94,10 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
     if (resizable && current == null && root.current) setOwnWidth(Math.round(root.current.getBoundingClientRect().width));
   }, [resizable, current]);
   const clamp = (next: number) => Math.round(Math.min(maxWidth, Math.max(minWidth, next)));
-  const commit = (next: number) => {
+  const commit = (next: number, event: ResizeEvent) => {
     const bounded = clamp(next);
     if (width === undefined) setOwnWidth(bounded);
-    onWidthChange?.(bounded);
+    onWidthChange?.(bounded, event);
   };
   // The start edge is on the left in LTR; moving that edge left widens the panel.
   const grows = () => {
@@ -100,8 +108,9 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
   const name = typeof ariaLabel === "string" ? ariaLabel : typeof title === "string" ? title : "panel";
   const handle = resizable ? <div role="separator" tabIndex={0} className="area-panel__resize" data-edge={resizable} data-limit={limit}
     data-resizing={resizing ? "" : undefined}
-    // A double-click puts the starting width back (Splitter's reset; components audit N6, 2026-11-07).
-    onDoubleClick={defaultWidth == null ? undefined : () => commit(defaultWidth)}
+    // A double-click puts the starting width back, and Enter from the keyboard (Splitter's reset; components audit N6,
+    // 2026-11-07).
+    onDoubleClick={defaultWidth == null ? undefined : event => commit(defaultWidth, event)}
     aria-orientation="vertical" aria-controls={panelId} aria-label={`Resize ${name}`}
     aria-valuenow={current ?? undefined} aria-valuemin={minWidth} aria-valuemax={maxWidth}
     aria-valuetext={current == null ? undefined : `${current} pixels${limit === "min" ? " (minimum)" : limit === "max" ? " (maximum)" : ""}`}
@@ -116,13 +125,13 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
       const state = drag.current;
       if (!state) return;
       const dx = event.clientX - state.x;
-      commit(state.width + (state.flip ? -dx : dx));
+      commit(state.width + (state.flip ? -dx : dx), event);
     }}
     onPointerUp={() => { drag.current = null; setResizing(false); }}
-    onPointerCancel={() => { const state = drag.current; drag.current = null; setResizing(false); if (state) commit(state.width); }}
+    onPointerCancel={event => { const state = drag.current; drag.current = null; setResizing(false); if (state) commit(state.width, event); }}
     onKeyDown={event => {
       if (event.key === "Escape" && drag.current) {
-        event.preventDefault(); const state = drag.current; drag.current = null; setResizing(false); commit(state.width); return;
+        event.preventDefault(); const state = drag.current; drag.current = null; setResizing(false); commit(state.width, event); return;
       }
       if (current == null) return;
       const step = event.shiftKey ? RESIZE_STEP_LARGE : RESIZE_STEP;
@@ -130,9 +139,10 @@ export const Panel = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelProps>(func
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         const physical = event.key === "ArrowLeft" ? -1 : 1;
-        commit(current + physical * step * direction);
-      } else if (event.key === "Home") { event.preventDefault(); commit(minWidth); }
-      else if (event.key === "End") { event.preventDefault(); commit(maxWidth); }
+        commit(current + physical * step * direction, event);
+      } else if (event.key === "Home") { event.preventDefault(); commit(minWidth, event); }
+      else if (event.key === "End") { event.preventDefault(); commit(maxWidth, event); }
+      else if (event.key === "Enter" && defaultWidth != null) { event.preventDefault(); commit(defaultWidth, event); }
     }} /> : null;
   return (
     <div ref={mergedRef}
@@ -165,8 +175,8 @@ export interface PanelSectionProps extends Div {
   open?: boolean;
   /** Initial open state for an uncontrolled collapsible section. Defaults to open. */
   defaultOpen?: boolean;
-  /** Called when the heading shows or hides the section's rows. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the heading shows or hides the section's rows, with the press that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
   /** Shown in the heading while collapsed, such as the selection's colors as chips and a count. */
   summary?: ReactNode;
   /** How many things the section holds, muted beside its heading ("3", "12 lines"). */
@@ -193,7 +203,7 @@ export const PanelSection = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelSect
   const [openState, setOpenState] = useState(defaultOpen);
   const open = openProp ?? openState;
   if (collapsible && heading) {
-    const toggle = () => { const next = !open; if (openProp === undefined) setOpenState(next); onOpenChange?.(next); };
+    const toggle = (event: MouseEvent<HTMLButtonElement>) => { const next = !open; if (openProp === undefined) setOpenState(next); onOpenChange?.(next, event); };
     return (
       <section ref={ref} className={sectionClass} data-collapsed={open ? undefined : ""} {...rest}>
         <div className="area-panel__heading">

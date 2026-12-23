@@ -70,7 +70,7 @@ focus-visible            ::before 4 × 50% of the edge,      outline 0 (no indic
 | hit area | 8 wide, 6 outside the edge, 2 inside, full height | Figma | primary product for inspectors |
 | hover | after the pointer rests 300 ms, a 2 line over the seam and the pixel outside it, in `border-hover` (the shared handle paint) | the editor's sash (`workbench.sash.hoverDelay` 300, `:hover::before{width:2px}`); Notion's darker 2px edge | Was cursor only (Figma) until 2026-11-07: the audit found an edge you can't see until you press it; the wait keeps passing over it from flashing |
 | dragging | a 2 line in `accent-indicator`, at once | the editor's sash (`[data-resizing]::before` in its accent) | — |
-| double-click | `defaultWidth` back, when given | the editor's `onEqualize`; Splitter | — |
+| double-click, Enter | `defaultWidth` back, when given | the editor's `onEqualize`; Splitter | — |
 | cursor | `ew-resize`; at a limit the one direction left (`w-resize`/`e-resize`, mirrored in RTL) | Figma | Notion `col-resize` |
 | focus-visible | 4px pill, 50% of the edge, `--area-focus-color`, centred (the shared handle paint's `::after`; was this edge's own `::before`) | Figma (4, 50%, pill) | Area's focus colour instead of Figma blue |
 | limits | min 240, max 500 by default; props | Figma 240/241 and 500 | — |
@@ -109,9 +109,8 @@ Home/End for the limits. Controlled (`width` + `onWidthChange`) or uncontrolled
 ## Open questions
 
 - Hover affordance: settled 2026-11-07, the shared handle paint (above).
-- Collapse (Enter) was not observed; left out. A double-click resets to `defaultWidth`.
-- `onWidthChange(width)` passes no event, unlike Splitter's `onSizeChange(size, event)` (Governance § 4, known
-  deviations).
+- Collapse was not observed; left out. A double-click or Enter resets to `defaultWidth`.
+- `onWidthChange(width, event)`: settled 2026-12-23, as Splitter's `onSizeChange`.
 
 ## Review note, 2026-11-01 (a width the app sets eases)
 
@@ -134,3 +133,7 @@ Home/End for the limits. Controlled (`width` + `onWidthChange`) or uncontrolled
 - 2026-11-07 · components audit N6 → the shared handle paint (splitter.css: 300 ms wait, 2 line in `border-hover`,
   accent while dragging, focus pill moved to `::after`); `onDoubleClick` resets to `defaultWidth` (primitives.tsx).
   Cohesion test "every resize edge shares one handle paint".
+
+### 2026-12-23 · Enter resets, and the event is passed (R-16)
+
+- Enter on the separator puts `defaultWidth` back, as the double-click and Splitter's Enter do. `onWidthChange(width, event)` passes the drag, double-click or key.
