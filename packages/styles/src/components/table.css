@@ -78,7 +78,7 @@
     overflow-wrap: break-word;
   }
 
-  .area-table tbody tr:last-child td {
+  .area-table tbody tr:last-child :is(td, th[scope="row"]) {
     border-block-end: 0;
   }
 
@@ -102,19 +102,22 @@
     white-space: nowrap;
     vertical-align: middle;
   }
+  /* A row's heading (`scope="row"`) names its row to a screen reader and reads as the cell it stands in (DA-24). */
+  .area-table tbody th[scope="row"] { background-color: transparent; color: inherit; white-space: inherit; vertical-align: top; }
 
   /* The hover plate paints the cells, so the transition belongs on them; selection paints the row.
      Both arrive on the Feedback clock and fade out on quick (docs/MOTION.md, "Hover plate", "Selected"). */
-  .area-table tbody :is(tr, td) {
+  .area-table tbody :is(tr, td, th) {
     transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
-  @media (hover: hover) { .area-table--interactive tbody tr:hover td { transition-duration: var(--area-hover-in); } }
+  @media (hover: hover) { .area-table--interactive tbody tr:hover :is(td, th[scope="row"]) { transition-duration: var(--area-hover-in); } }
 
   /* Row plates follow Menu and Nav: hover is the component hover fill, selection the active fill. */
   @media (hover: hover) {
     .area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover td {
       background-color: var(--area-bg-component-hover);
     }
+    .area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover th[scope="row"] { background-color: var(--area-bg-component-hover); }
   }
 
   /* Pressed (product UI rule 3, docs/PRODUCT_UI.md; DESIGN_SYSTEM.md "Shared state paint"): the row
@@ -126,6 +129,7 @@
     background-color: var(--area-bg-component-pressed);
     transition-duration: var(--area-press-in);
   }
+  .area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) th[scope="row"] { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
 
   /* A clickable row (audit F-23 A): one stretched link covers the row, as CardLink covers a card;
      other controls in the row sit above it, and the row shows the link's focus. */
@@ -141,6 +145,13 @@
      the column's text edge: it overhangs the cell's block padding (audit F-24), and the demos pull
      it onto the edge with align. */
   .area-table th > .area-button { margin-block: calc((var(--area-ui-leading) - var(--_height)) / 2); }
+  /* The sort control is its heading made pressable, so it keeps the heading's weight and ink beside a plain one (D-21,
+     DA-18); the arrow is a mark beside the words, at the 12 cut, no taller than a capital by more than a pixel (owner,
+     2026-12-23: "slightly too large"; it was the 16 glyph, 13.1 of ink on a 9.2 capital). In a number column it leads the
+     words, so they end on the figures' edge (D-44). */
+  .area-table th > .area-table__sort { --_icon: var(--area-icon-xs); --_weight: var(--area-weight-regular); --_fg: var(--area-fg-muted); }
+  /* Led by its arrow, its baseline is the arrow's foot, as a glyph-led control's in a cell (below). */
+  .area-table th > .area-button:has(> .area-button__icon:first-child) { vertical-align: calc((1cap - var(--_icon)) / 2); }
 
   /* One line per row (system review 2026-12-22, SF-19; every control since the review of Phase 2, PR-03, PR-06): whatever a
      cell holds, its words stand on the baseline of the row's words, and it never makes the row taller. So each is inline
@@ -168,8 +179,17 @@
   }
   .area-table td > :is(.area-input, .area-number-field, .area-combobox) :is(.area-input__control, .area-number-field__control) { align-self: baseline; }
   .area-table :is(td, th) > :is(.area-checkbox, .area-radio):has(> input:only-child) { min-block-size: 0; margin-block: 0; vertical-align: calc((1cap - var(--_size)) / 2); }
+  /* A mark stands on the words' baseline (its own recipe, inset.css) and overhangs the line as a control does: a 22 Badge
+     in a 20 line set its words 2 under the row's, and an 18 one in the small table's 16 line 1 (2026-12-23). */
+  .area-table :is(td, th) > :is(.area-badge, .area-tag, .area-count, .area-kbd, .area-kbd-group, .area-citation, .area-code) { margin-block: calc((var(--_cell-line) - var(--area-mark-label-lg)) / 2 - 1px); }
+  /* No words of its own: centred on the row's line, as a mark's plate is. A small Avatar stays in the
+     line where the row has room for it (not in the small table, whose rows are its height); a larger one is a picture,
+     and its row grows. */
+  .area-table :is(td, th) > :is(.area-avatar--xs, .area-spinner), .area-table:not(.area-table--sm) :is(td, th) > .area-avatar--sm { margin-block: calc((var(--_cell-line) - var(--_size)) / 2); vertical-align: top; }
+  .area-table :is(td, th) > .area-switch:not(:has(> .area-switch__text)) { vertical-align: calc((1cap - var(--_h)) / 2); }
   .area-table td > .area-progress { margin-block: round(nearest, calc((var(--_cell-line) - var(--_progress-size)) / 2), 1px); }
 
+  .area-table td > .area-meter { margin-block-start: calc((var(--_cell-line) - var(--area-ui-leading)) / 2); } /* its value's line is the row's */
   /* Code that starts a cell starts on the cell's edge, as the heading above it does (owner, 2026-11-02: the token badges
      "look off"): its side margin keeps it off the words beside it in running text, and a cell's first word has none. */
   .area-table :is(th, td) > .area-code:first-child { margin-inline-start: 0; }

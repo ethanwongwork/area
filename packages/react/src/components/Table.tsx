@@ -101,10 +101,12 @@ export interface TableHeaderCellProps extends ThHTMLAttributes<HTMLTableCellElem
 export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, TableHeaderCellProps>(function TableHeaderCell({ numeric, fit, sort, onSortChange, labels, scope = "col", className, children, ...rest }, ref) {
   const classes = cx(numeric && "area-table__cell--numeric", fit && "area-table__cell--fit", className) || undefined;
   if (sort === undefined) return <th ref={ref} scope={scope} className={classes} {...rest}>{children}</th>;
+  // The arrow, at the 12 cut, leads a number column's words, so they end on the figures' edge (D-44); it follows the others'.
+  const arrow = <Glyph name="arrow-up" size={12} rotate={sort === "descending" ? 180 : undefined} />;
   // aria-sort only on the sorted column (APG sortable table); the button's name is the heading, its state the th's.
   return <th ref={ref} scope={scope} className={classes} aria-sort={sort === "none" ? undefined : sort} {...rest}>
     <Button type="button" size="sm" variant="ghost" align={numeric ? "end" : "start"} className="area-table__sort" data-sort={sort}
-      trailingIcon={<Glyph name="arrow-up" rotate={sort === "descending" ? 180 : undefined} />}
+      icon={numeric ? arrow : undefined} trailingIcon={numeric ? undefined : arrow}
       onClick={event => {
         const order = sort === "ascending" ? "descending" : "ascending";
         onSortChange?.(order, event);
