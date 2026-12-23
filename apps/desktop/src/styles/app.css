@@ -250,7 +250,7 @@
    * The tabs (the open tabs, the Inspector's views, an element's panel) are "the outline + white fill": the current
    * one on the page's own fill with a hairline, through Nav's and Tabs' public paint.
    */
-  .studio-sidebar__split, .studio-profile {
+  .studio-sidebar__split, .studio-takeover, .studio-profile { /* the takeover is Settings' nav, the same rows (S4-11) */
     /* The nav's rows are the system's own row with 2 between plates (owner, 2026-12-07: the gaps "look quite large"; the
        reference sidebar's 30 rows 2 apart); the tree's a small control tall, so a row's menu button fits it exactly. */
     --_side-row: var(--area-ui-row);
@@ -340,6 +340,8 @@
   .studio-page-list { position: relative; margin-block-start: calc(var(--area-ui-row-inset) + var(--area-space-8)); border-block-start: var(--area-border-width) solid transparent; }
   .studio-page-list > .studio-page-list__head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--area-ui-row); align-items: center; padding-block-start: var(--area-space-8); margin-block-end: var(--area-ui-row-gap); }
   .studio-page-list > .studio-sidebar__list:not(.studio-page-list__head) { padding-block-start: 0; }
+  /* Without the filter the list's first row stands 8 under the rule, as every section's (S4-12): its plate touched it. */
+  :not(.studio-sidebar__workspace) > .studio-page-list:not(:has(> .studio-page-list__head)) { padding-block-start: var(--area-space-8); }
   /* The Sidebar is its four places, held, then one scroll: what the tab holds, then the page's list (app-nav.tsx AppNav;
      owner, 2026-11-01: "the top header portion has home references projects and systems. then there is a divider section
      and everything below that shows contextually"; "is it better if its not separated … everything is just in an endless
@@ -458,7 +460,9 @@
   }
   /* The Inspector's views (src/studio.tsx, InspectorPanel): Theme, Design and Code as the Titlebar's Nav pills, in the
      Panel's bar, so they share the line the Canvas header and the Sidebar's first row sit on (rule 14). */
-  .studio-inspector__views { flex: 0 1 auto; min-inline-size: 0; }
+  /* The views and the toggle are one header group, 4 apart as its plates are (Panel's bar gap is 8), and the views stand 2
+     apart, as the Sidebar's places: four views fit the 280 the Inspector opens at, where the last was cut by 7 (S4-05). */
+  .studio-inspector__views { flex: 0 1 auto; min-inline-size: 0; gap: var(--area-space-2); margin-inline-end: calc(-1 * var(--area-space-4)); }
   /* A colour value in a facts row: its swatch, then its value (Code view, src/specimen-box.tsx). */
   .studio-inspector-color { display: inline-flex; align-items: center; gap: var(--area-space-6); min-inline-size: 0; }
   .studio-inspector-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--area-space-8); }

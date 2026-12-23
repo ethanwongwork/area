@@ -387,7 +387,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: 100%;
-    border: var(--area-stroke-width) solid var(--_tile-edge);
+    border: var(--area-stroke-width) solid var(--area-edge-blocks); /* Code block's, under it: one edge for the pair (S4-07) */
     border-radius: var(--_tile-radius);
     background: var(--area-bg-stripe);
     color: var(--area-fg-default);

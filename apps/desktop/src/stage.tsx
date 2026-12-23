@@ -11,7 +11,8 @@
  * width). The width shows in the head while it differs from the full width. How the Stage is viewed
  * (zoom, replay) is the Canvas bar's; what it renders is the Inspector's.
  */
-import { FEED_CODE } from "./tile.tsx";
+import { CARD_SCOPE, FEED_CODE } from "./tile.tsx";
+import { useStudio } from "./studio.tsx";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button, CodeBlock, Field, Input, PanelSection, Segmented, Select, Switch } from "@area/react";
 // @ts-expect-error — the highlighter is authored in JavaScript.
@@ -45,6 +46,7 @@ export interface StageProps {
 
 export function Stage({ label, code, zoom, replays, width: held, onWidthChange, children }: StageProps) {
   const frame = useRef<HTMLDivElement>(null);
+  const { chrome } = useStudio();
   // null: the full width of the Canvas.
   const [own, setOwn] = useState<number | null>(null);
   const width = held === undefined ? own : held;
@@ -93,12 +95,13 @@ export function Stage({ label, code, zoom, replays, width: held, onWidthChange, 
     // The code is its own Code block under the frame, a tile's gap apart (owner, 2026-10-18: "the code is separated
     // from the bottom of the frame of the main component container"; it was the frame's last row, Primer's model).
     <div className="studio-stage-group">
-    <div ref={frame} className="studio-stage" data-area-ground="raised" style={narrowed ? { inlineSize: `${width}px` } : undefined}>
+    {/* The frame's edge is the code's under it, the cards' stroke (S4-07); the specimen takes the app's stroke back, as a tile's. */}
+    <div ref={frame} className="studio-stage" data-area-ground="raised" data-area-stroke={CARD_SCOPE["data-area-stroke"]} style={narrowed ? { inlineSize: `${width}px` } : undefined}>
       <div className="studio-stage__head gallery-tile__head" {...feedScale()}>
         <span className="gallery-tile__label">{label}</span>
         {narrowed ? <span className="gallery-tile__value">{shown} px</span> : null}
       </div>
-      <div className="studio-stage__view" data-zoom={zoom} {...specimenScope()}>
+      <div className="studio-stage__view" data-zoom={zoom} data-area-stroke={chrome.canvas.stroke} {...specimenScope()}>
         <div key={replays} className="studio-stage__content"><LibrarySpecimens>{children}</LibrarySpecimens></div>
       </div>
       <div className="studio-stage__handle" role="separator" aria-orientation="vertical" aria-label="Stage width"
