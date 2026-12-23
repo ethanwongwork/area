@@ -259,3 +259,9 @@ ChatGPT and Notion show the disc colour, then the image, with no fade.
 - The group's overlap holds at every density (sized with the avatars).
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-23 · The group's overflow (D-49, ST-19), and busy out of office (ST-16)
+
+- The overflow disc draws at most "+99", "+9" at xs, where the disc cut the number; its name keeps the whole count.
+- It takes the avatars' own size when `size` is unset; it was md beside any size.
+- Presence: busy and out of office draws the return arrow in the danger ink, as away and offline do in theirs. It drew the question mark of Unknown.

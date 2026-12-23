@@ -6,14 +6,17 @@ import type { HTMLAttributes } from "react";
 import { presenceVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { statusMarks } from "./status-marks.ts";
 export interface PresenceProps extends HTMLAttributes<HTMLSpanElement> {
+  /** What the person is doing: a colour and a mark of its own each. Also the image's name. */
   status?: VariantProps<typeof MANIFESTS.presence>["status"];
+  /** The mark's size, for the avatar it sits on. */
   size?: VariantProps<typeof MANIFESTS.presence>["size"];
+  /** Away from work whatever the status: away, busy and offline draw the return arrow, and the name adds "out of office". */
   outOfOffice?: boolean;
 }
 type Mark = keyof typeof statusMarks | "solid";
-/** Fluent's mapping: busy is a solid disc; out of office swaps away/offline for the return arrow. */
+/** Busy is a solid disc; out of office swaps away, busy and offline for the return arrow, in the status's own ink. */
 const normal: Record<NonNullable<PresenceProps["status"]>, Mark> = { available: "available", away: "away", busy: "solid", "do-not-disturb": "do-not-disturb", blocked: "blocked", offline: "offline", "out-of-office": "out-of-office", unknown: "unknown" };
-const outside: Record<NonNullable<PresenceProps["status"]>, Mark> = { ...normal, away: "out-of-office", offline: "out-of-office", busy: "unknown" };
+const outside: Record<NonNullable<PresenceProps["status"]>, Mark> = { ...normal, away: "out-of-office", offline: "out-of-office", busy: "out-of-office" };
 /** Standalone image semantics; attached presence is named by its owning element. */
 export const Presence = /* @__PURE__ */ forwardRef<HTMLSpanElement, PresenceProps>(function Presence(
   {status = "available", size = "md", outOfOffice = false, className, ...rest}, ref,
