@@ -73,3 +73,7 @@ stay as deprecated aliases for one release; `aria-label` and `items` win.
 ### 2026-12-22 · Rows keep the list's gap (SF-32)
 
 - A group's rows, and the presets, are `ui-row-gap` apart; they touched.
+
+### 2026-12-23 · Menu's names (D-54, F-24)
+
+- `onSelect` and `emptyText`, as the other lists; `onPick` and `emptyLabel` are deprecated aliases for one release. The default reads "No results", as every other list.

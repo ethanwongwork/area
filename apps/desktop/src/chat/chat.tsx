@@ -830,8 +830,8 @@ export function ChatComposer({ scroller }: { scroller: RefObject<HTMLElement | n
           context={chips}
           expandable expanded={expanded} onExpandedChange={setExpanded}
           menu={open && items.length ? <ComposerMenu id={menuId} aria-label={trigger?.char === "@" ? "Mention" : "Commands"} items={groups}
-            activeId={activeItem?.id} onActiveChange={id => setActive(items.findIndex(item => item.id === id))} onPick={pick}
-            emptyLabel={trigger?.char === "@" ? "Nothing found" : "No matching commands"} /> : undefined}
+            activeId={activeItem?.id} onActiveChange={id => setActive(items.findIndex(item => item.id === id))} onSelect={pick}
+            emptyText={trigger?.char === "@" ? "Nothing found" : "No matching commands"} /> : undefined}
           inputProps={{
             role: "combobox", "aria-expanded": open, "aria-controls": open ? menuId : undefined, "aria-autocomplete": "list",
             "aria-activedescendant": activeItem ? `${menuId}-${activeItem.id}` : undefined,

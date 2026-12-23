@@ -124,10 +124,10 @@ export default {
       ["Do", "Make the field a combobox: aria-controls pointing at the menu's id and aria-activedescendant at the active row (`${id}-${item.id}`)."],
       ["Do", "Name the list with aria-label (\"Files\", \"Commands\"). label and groups still work for one release; use aria-label and items."],
       ["Do", "Give file rows their folder as path, and group rows with a label when a list mixes kinds."],
-      ["Do", "Set emptyLabel to say what found nothing (\"No files found\", \"No matching commands\")."],
+      ["Do", "Set emptyText to say what found nothing (\"No files found\", \"No matching commands\")."],
       ["Do", "For @ mentions, group people (the person first, then teams), files and pages; a pick writes \"@Name\" into the draft, and withMentions draws it as a Mention once sent."],
       ["Don't", "Move focus into the list: a pointer press on a row is kept from taking focus, so typing continues."],
-      ["Don't", "Put what a pick does in the menu; onPick hands the row back, and the app inserts a chip or runs the command."],
+      ["Don't", "Put what a pick does in the menu; onSelect hands the row back, and the app inserts a chip or runs the command."],
     ],
     // Spec: Decisions; manifest elements.
     parts: {

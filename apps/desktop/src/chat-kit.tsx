@@ -250,7 +250,7 @@ export function Commands() {
     <div {...chat("menu")}>
       <Composer layout="stacked" defaultValue="/" placeholder={PLACEHOLDER} leadingActions={<Add />} mode={<Model />}
         menu={<ComposerMenu id="chat-kit-commands" aria-label="Commands" items={COMMANDS} activeId={active}
-          onActiveChange={setActive} onPick={item => setActive(item.id)} />} />
+          onActiveChange={setActive} onSelect={item => setActive(item.id)} />} />
     </div>
   );
 }
