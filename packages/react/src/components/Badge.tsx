@@ -31,7 +31,7 @@ type Options = {
   truncate?: boolean;
   /** On a colored ground: the ground's own ink for the text and a 20% line of it, no plate, so the text keeps the ground's contrast. */
   onColor?: boolean;
-  /** A glyph before the label, in the tone's mark color. */
+  /** A glyph before the label, in the label's ink; in `modern`, whose words are neutral, in the tone's mark color. */
   icon?: ReactNode;
   /** A glyph after the label. */
   trailingIcon?: ReactNode;

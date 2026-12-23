@@ -76,7 +76,7 @@ code (Code). BadgeGroup lays badges out; it adds no badge paint.
 | treatment | solid | Strong fill for a state that must read at a glance | Figma plan and role badges ("Free", "Guest") on its dark menu |
 | treatment | color | Tinted fill plus tinted border | Untitled badge-color (Area keeps it pill-shaped) |
 | treatment | modern | Neutral surface, subtle shadow, colored addon | Untitled badge-modern |
-| treatment | plain | No plate or edge, text sides 0, weight 400; the mark at 3:1 (light: the palette step of most chroma that clears it; dark: the vivid ink), the words at 4.5 (light: the vivid ink; dark: the text ink) | Claude Code's sidebar status marks (a coloured merge glyph beside a muted name, owner 2026-11-01); Area Count plain (Notion's board counts) |
+| treatment | plain | No plate or edge, text sides 0, weight 500 (as every Badge since 2026-11-11); the mark at 3:1 (light: the palette step of most chroma that clears it; dark: the vivid ink), the words at 4.5 (light: the vivid ink; dark: the text ink) | Claude Code's sidebar status marks (a coloured merge glyph beside a muted name, owner 2026-11-01); Area Count plain (Notion's board counts) |
 | tone | neutral, info, success, warning, caution, danger, discovery, inverse | Semantic paint | Notion's tag palette (purple, blue, yellow, green, brown, red); Untitled's twelve colors |
 | size | sm 16, md 20 (default), lg 24 | Owner (2026-09-25) | Kbd 16/20; Indicator count 16; Notion 20; ChatGPT 16 and 22; Figma 16 and 18; Untitled 22/24/28 |
 | composition | dot, dot only | Status with a colored dot; a dot with no label | Notion status property (every status tag); Untitled with-dot; gallery "Dot only" |
@@ -831,3 +831,11 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Press roles, one dark edge (C-09, C-10, SF-13)
+
+- A Badge link or button presses on its paint's own pressed step (`bg-mark-pressed`, `<tone>-surface-active`, `<tone>-solid-pressed`; Modern `bg-component-pressed`); it laid the hover wash over the hover fill.
+- Modern takes `shadow-control-framed`: in dark a second line, the shadow's rim, stood outside its edge. Light is unchanged.
+- An outline link's hover and press take 50% and 75% of the tone's tint in light: on the whole tint its vivid words measured 4.39 (danger), 4.46 (info) and 4.49 (discovery) to 1. Dark keeps the whole steps.
+- The dismiss button's plates are the shared on-colour pair (`--_on-color-hover`, `--_on-color-pressed`), the same 12% and 20%.
+- Audited after the 2026-12-22 pass and left: its words stand on the row's baseline in tables and text, so a 12 word's capitals centre 0.36 under a 13 word's (D-20); a bright dot beside words may dip under 3:1 on a hovered row, since the words carry the status, and a dot alone takes the text ink (C-20).
