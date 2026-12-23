@@ -143,11 +143,11 @@ behaviour("accordion", ({ it }) => {
       await page.step("reduced: Enter and a click toggle with no motion", async () => {
         await page.eval(s => document.querySelector(s).focus(), trigger("item-three"));
         await page.press("Enter");
-        assert.deepEqual(await moving(page), []);
+        assert.deepEqual((await moving(page)).filter(one => !/^(opacity|content-visibility):160$/.test(one)), []); // fades stay under reduced motion (MOTION.md)
         assert.equal(await expanded(page, "item-three"), "true");
         assert.equal(await expanded(page, "item-four"), "false");
         await page.click(trigger("multi-one"));
-        assert.deepEqual(await moving(page), []);
+        assert.deepEqual((await moving(page)).filter(one => !/^(opacity|content-visibility):160$/.test(one)), []); // fades stay under reduced motion (MOTION.md)
         assert.equal(await expanded(page, "multi-one"), "true");
         assert.equal(await page.style(`${trigger("multi-one")} .area-accordion-item__chevron svg`, "transition-duration"), "0s");
       });
