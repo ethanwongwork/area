@@ -68,5 +68,8 @@ test("Tooltip closes on every sign the pointer or window has gone, and ignores a
   const body = source.slice(source.indexOf("export function AnchoredTooltip"), source.indexOf("/* --- Toggletip"));
   for (const listener of ['addEventListener("pointermove"', 'addEventListener("mouseout"', 'addEventListener("blur"', 'addEventListener("visibilitychange"']) assert.ok(body.includes(listener), listener);
   assert.match(body, /returning === event\.currentTarget/);
+  // Its window listeners start with the first tooltip, not on import (K-14).
+  assert.match(body, /useEffect\(watchReturns, \[\]\)/);
+  assert.doesNotMatch(source, /^if \(typeof window/m);
   assert.match(body, /expanded\(event\.currentTarget/);
 });

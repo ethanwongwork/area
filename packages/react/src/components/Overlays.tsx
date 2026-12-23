@@ -216,7 +216,11 @@ const skipping = () => Date.now() - lastClosed < TOOLTIP_SKIP_DELAY;
  * not a move, and shows nothing; the next key or press anywhere forgets it.
  */
 let returning: Element | null = null;
-if (typeof window !== "undefined") {
+let watching = false;
+/** Starts with the first tooltip on the page and stays: importing the package listens to nothing (K-14). */
+function watchReturns() {
+  if (watching) return;
+  watching = true;
   addEventListener("blur", event => { if (event.target === window) returning = document.activeElement; });
   const forget = () => { returning = null; };
   addEventListener("keydown", forget, true);
@@ -232,6 +236,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
   const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
   useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => hide(0) });
+  useEffect(watchReturns, []);
   const shown = useRef(open);
   shown.current = open;
   const [instant, setInstant] = useState(false);
