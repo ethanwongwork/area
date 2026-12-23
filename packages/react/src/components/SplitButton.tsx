@@ -39,7 +39,8 @@ export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   disabled?: boolean;
   /**
    * The default action is running, as Button's `loading`: the action shows Button's spinner and is busy, and the menu's
-   * trigger is disabled until it ends, so a second action can't start beside it.
+   * trigger is disabled until it ends, so a second action can't start beside it. The control keeps its fill; only the
+   * chevron dims.
    */
   loading?: boolean;
   /** The menu is open (controlled); `defaultOpen` opens it at first; `onOpenChange` hears it open and close, as Menu's. */
@@ -144,7 +145,8 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
       <Button {...actionProps} {...roving} className={["area-split-button__action", actionProps?.className].filter(Boolean).join(" ")}
         variant={variant} tone={tone} size={size} icon={icon} iconOnly={iconOnly} selected={selected} disabled={disabled} loading={loading} onClick={onClick}
         aria-label={iconOnly && typeof children === "string" ? children : actionProps?.["aria-label"]}>
-        {iconOnly ? null : children}
+        {/* Words name an icon-only action through aria-label; anything else reaches Button, which keeps it as hidden text. */}
+        {iconOnly && typeof children === "string" ? null : children}
       </Button>
       {/* The icon-only trigger's chevron sits in a 12 box (split-button.css), so the glyph draws its
           12 line rather than a 16 line shrunk by 0.75 (docs/MOTION.md, Crispness 4). */}

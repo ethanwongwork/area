@@ -53,13 +53,13 @@ overflow (hidden commands).
 | variant | outline | Secondary action on busy surfaces | shadcn "Follow ▾"; Fluent outline |
 | variant | ghost | Icon-only tool with a menu, in a Toolbar | Figma's toolbelt tool groups (owner 2026-09-27) |
 | tone | Button's seven tones | Same meaning as Button | Notion's accent is the Action role in an accent theme (D1) |
-| size | sm 28, md 32, lg 40; in a Toolbar with no `size`, the toolbar's (`ToolbarSize` context) | Button's scale | Notion 28; shadcn 32 |
+| size | sm 26, md 30, lg 38 (28 / 32 / 40 at type 14); in a Toolbar with no `size`, the toolbar's (`ToolbarSize` context) | Button's scale | Notion 28; shadcn 32 |
 | composition | leading icon on the action | Iconic defaults ("+ Add") | Fluent, Atlassian icon slots |
-| state | disabled (both parts), menu open (`aria-expanded`) | Runtime | Notion reports `aria-expanded` on its chevron |
+| state | disabled (both parts), loading (the action runs, the menu can't open), menu open (`aria-expanded`) | Runtime | Notion reports `aria-expanded` on its chevron |
 
-Excluded: ghost (with no fill or edge the two parts do not read as one control; none of the
-references offers it). *Superseded 2026-09-27 (owner, Figma's tool groups): `variant="ghost"`
-exists, used icon-only in toolbars (manifest `splitButton.variant`; Owner decisions below).*
+Ghost is drawn for icon-only tools in a toolbar (owner, 2026-09-27; excluded before then). With a text label it still
+renders, but no tile shows it and the documentation advises against it: with no fill or edge the two parts do not read
+as one control (D-42, 2026-12-23).
 
 ## Sources
 
@@ -188,8 +188,9 @@ Area:
   Choosing an item runs it, closes the menu and returns focus to the trigger (verified in the
   gallery 2026-09-26).
 - Disabled disables both parts, and the joined control dims once as a whole, so the seam and
-  overlapped edges aren't dimmed twice (audit H-26, `split-button.css:119-123`). The open
-  menu's trigger keeps the pressed plate (audit G-12, `button.css:145-150`). Reduced motion
+  overlapped edges aren't dimmed twice (audit H-26, the end of `split-button.css`). Loading keeps the whole control's
+  fill, edge and divider and dims the chevron alone, since only the menu is unavailable (D-38). The open
+  menu's trigger keeps the pressed plate (audit G-12, Button's open rule). Reduced motion
   stops the chevron's turn.
 
 **State hooks (manifest).** `open` is the trigger's `aria-expanded` (`stateAttributes`, `split-button.css` turns the chevron); `selected`, `disabled` and `loading` are its two Buttons' own (`statesFrom`), the dimmed pair a `:has()` rule.
@@ -314,3 +315,14 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ### 2026-12-23 · System defaults (SF-54)
 
 - Reads the system's defaults for variant and size: the use's own prop, then its toolbar's size, then the system's.
+
+### 2026-12-23 · Loading, Pills and a name that is not text (A6, A13, A17; D-38, D-42)
+
+- **Loading (owner, D-38):** the trigger keeps its fill, edge and divider and only its chevron dims. Before, it dimmed
+  whole and broke off the solid fill as a grey block. New tile: Loading.
+- **Pills:** ghost parts take Button's own corner, so they are pills when Pills names Button, as every Button is; they
+  kept an 8 to 10 corner. The icon-only trigger's smaller corner is unchanged otherwise.
+- **Icon-only name:** `children` that is not a string is kept as the action's hidden text; it was dropped, leaving the
+  button with no name.
+- **Tiles:** Ghost / text is gone (owner, D-42): the documentation advises against it.
+- Held by `split-button.test.mjs` and the behaviour suite `actions`.

@@ -91,8 +91,8 @@ export const splitButton = {
   variants: { variant: ["solid", "soft", "outline", "ghost"], size: ["sm", "md", "lg"] },
   booleans: ["icon-only"],
   elements: ["action", "trigger", "menu"],
-  // open: the trigger's aria-expanded (split-button.css:108). selected, disabled, loading: its two Buttons' own, the
-  // dimmed pair a :has() rule (split-button.css:125) (F5, 2026-11-11).
+  // open: the trigger's aria-expanded (split-button.css, Chevron). selected, disabled, loading: its two Buttons' own, the
+  // dimmed pair a :has() rule (split-button.css, end) (F5, 2026-11-11).
   states: ["open", "selected", "disabled", "loading"],
   stateAttributes: { open: "aria-expanded" },
   statesFrom: { selected: "button", disabled: "button", loading: "button" },
