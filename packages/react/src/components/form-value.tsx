@@ -41,7 +41,7 @@ export interface FormValueProps {
 export function FormValue({ name, value, form, disabled, inputRef }: FormValueProps) {
   if (!name) return null;
   if (typeof value === "string") return <input ref={inputRef} type="hidden" name={name} form={form} disabled={disabled} value={value} />;
-  return <>{value.map(entry => <input key={entry} type="hidden" name={name} form={form} disabled={disabled} value={entry} />)}</>;
+  return <>{value.map((entry, index) => <input key={index} type="hidden" name={name} form={form} disabled={disabled} value={entry} />)}</>;
 }
 
 export interface RequiredValueProps {
