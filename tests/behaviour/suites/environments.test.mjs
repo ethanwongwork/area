@@ -80,7 +80,7 @@ behaviour("environments", ({ it }) => {
 
   // Narrow containers (SF-28)
   it("Pagination drops its steps' words, then its numbers, and takes them back", async page => {
-    const form = () => page.eval(() => { const nav = document.querySelector("#narrow-pages nav"), list = nav.firstElementChild; return { words: !!nav.querySelector(".area-button__label"), pages: nav.querySelectorAll(".area-pagination__page").length, over: list.scrollWidth - nav.clientWidth }; });
+    const form = () => page.eval(() => { const nav = document.querySelector("#narrow-pages nav"), list = nav.firstElementChild; return { words: !!nav.querySelector(".area-button__label"), pages: nav.querySelectorAll(".area-pagination__page").length, over: list.lastElementChild.getBoundingClientRect().right - nav.getBoundingClientRect().right }; });
     let seen = await form(); assert.ok(seen.words && seen.pages > 3, JSON.stringify(seen));
     await width(page, "narrow-pages", 290); await page.frames(4); seen = await form();
     assert.ok(!seen.words && seen.pages > 3 && seen.over <= 1, `at 290: ${JSON.stringify(seen)}`);
@@ -88,6 +88,12 @@ behaviour("environments", ({ it }) => {
     assert.ok(seen.pages === 0 && seen.over <= 1, `at 170: ${JSON.stringify(seen)}`);
     await width(page, "narrow-pages", 600); await page.frames(6); seen = await form();
     assert.ok(seen.words && seen.pages > 3, `back at 600: ${JSON.stringify(seen)}`);
+  });
+  it("a pager that hugs its content takes its numbers back too", async page => {
+    const pages = () => page.eval(() => document.querySelectorAll("#hug-pages .area-pagination__page").length);
+    assert.ok(await pages() > 3);
+    await width(page, "hug-pages", 170); await page.frames(4); assert.equal(await pages(), 0);
+    await width(page, "hug-pages", 600); await page.frames(6); assert.ok(await pages() > 3, "it stayed compact");
   });
   it("a horizontal Stepper stands its steps up without room, and lies down again", async page => {
     const form = () => page.eval(() => { const e = document.querySelector("#narrow-steps .area-stepper"); return { vertical: e.classList.contains("area-stepper--vertical"), over: e.scrollWidth - e.clientWidth }; });

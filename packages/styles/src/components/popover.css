@@ -118,7 +118,7 @@
   .area-popover__header:has(> .area-popover__title) > .area-button {
     /* Never nearer than 4 to the edge it is centred towards: at large type the close steps down rather than crowd it (SF-29,
        floating/F-13; 0 at type 16 in a popover, 2 in a dialog). */
-    --_height: min(var(--area-control-sm), round(down, calc(1cap + 2 * (var(--_cc-inset) - var(--area-space-4))), 2px));
+    --_height: min(var(--area-control-sm), round(nearest, calc(1cap + 2 * (var(--_cc-inset) - var(--area-space-4))), 2px));
     --_cc-top: round(nearest, calc((1cap - var(--_height)) / 2), 1px);
     --_cc-near: min(var(--_cc-distance), calc(var(--_cc-inset) + var(--_cc-top)));
     margin-block: var(--_cc-top);

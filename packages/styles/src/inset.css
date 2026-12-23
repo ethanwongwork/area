@@ -615,6 +615,9 @@
    * keeps its square: it is placed to overhang on purpose. `overflow-x: clip` cuts sideways only, so no descender is lost.
    */
   :where(.area-button:not(.area-button--icon-only), .area-segmented, .area-chip, .area-badge, .area-tag, .area-combobox, .area-breadcrumb) { max-inline-size: 100%; }
+  /* A ghost Button's words are what is seen, and an edge one hangs its gutter past the column: the words stop at the
+     container, the plate its gutters further. */
+  :where(.area-button--ghost:not(.area-button--icon-only)) { max-inline-size: calc(100% + var(--_pull-start, 0px) + var(--_pull-end, 0px)); }
   :where(.area-segmented__item, .area-chip__action, .area-combobox > .area-input,
     .area-toggle-group > .area-button:not(.area-button--icon-only), .area-button-group > .area-button:not(.area-button--icon-only)) { min-inline-size: 0; }
   :where(.area-segmented--icon-only) > .area-segmented__item { min-inline-size: auto; }

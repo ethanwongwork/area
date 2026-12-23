@@ -75,6 +75,13 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, "onCh
   labels?: PaginationLabels;
 }
 
+/** The items' own boxes against the pager's: an edge step's plate hangs its gutter past them on purpose, so it doesn't count. */
+const runsPast = (pager: HTMLElement) => {
+  const items = pager.firstElementChild?.children, first = items?.[0]?.getBoundingClientRect(), last = items?.[items.length - 1]?.getBoundingClientRect();
+  const scale = pager.offsetWidth ? pager.getBoundingClientRect().width / pager.offsetWidth : 1;
+  return !!first && !!last && Math.max(first.right, last.right) - Math.min(first.left, last.left) > (pager.clientWidth + 1) * scale;
+};
+
 const defaultStatus = (page: ReactNode, pageCount: ReactNode) => <>Page {page} of {pageCount}</>;
 
 export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
@@ -87,7 +94,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   // Too wide for its place, the pages lose the steps' words, then give way to the compact form (room.ts, SF-28).
   const root = useRef<HTMLElement>(null);
   const forms = layout === "compact" ? 0 : 2;
-  const level = useRoom(root, node => { const list = node.firstElementChild; return !!list && list.scrollWidth > node.clientWidth + 1; }, forms, `${current}/${count}/${siblingCount}/${boundaryCount}/${stepLabels}/${size}`);
+  const level = useRoom(root, runsPast, forms, `${current}/${count}/${siblingCount}/${boundaryCount}/${stepLabels}/${size}`);
   const compact = layout === "compact" || level === 2;
   const pageLabel = labels?.page ?? (n => `Page ${n}`);
 

@@ -272,7 +272,7 @@
    "16px"
   ],
   "edit-summary · area-edit-summary__actions": [
-   "8px"
+   "12px"
   ],
   "edit-summary · area-diff": [
    "8px"
@@ -449,7 +449,7 @@
    "16px"
   ],
   "queue · area-queue__actions": [
-   "8px"
+   "12px"
   ],
   "radio · area-radio__control": [
    "9999px"

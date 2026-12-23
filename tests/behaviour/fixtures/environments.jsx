@@ -37,6 +37,7 @@ function App() {
     <Box id="rows" w={200}><Nav aria-label="Label"><NavGroup label={LONG}><NavItem id="row-short" href="#x">Item number one two</NavItem><NavItem id="row-long" href="#x">{LONG}</NavItem></NavGroup></Nav></Box>
     <div id="tree" style={{ inlineSize: "fit-content" }}><TreeView aria-label="Label" defaultExpandedIds={["a"]} items={[{ id: "a", label: "Folder one", children: [{ id: "b", label: "A name longer than its folder's" }] }]} /></div>
     <Box id="narrow-pages" w={600}><Pagination pageCount={20} defaultPage={6} /></Box>
+    <div id="hug-pages" style={{ inlineSize: 600, display: "grid", justifyItems: "start", gridTemplateColumns: "minmax(0, 1fr)" }}><Pagination pageCount={20} defaultPage={6} style={{ maxInlineSize: "100%" }} /></div>
     <Box id="narrow-steps" w={600}><Stepper current={1}>{["Account", "Workspace", "Members", "Confirmation"].map(t => <StepperStep key={t} title={t} />)}</Stepper></Box>
     <Box id="narrow-crumbs" w={200}><Breadcrumb nowrap><BreadcrumbList><BreadcrumbItem><BreadcrumbLink href="#x">{LONG}</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator /><BreadcrumbItem><BreadcrumbPage>Current page</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb></Box>
     <Menu trigger={<Button id="wide-menu">Menu</Button>}><MenuItem id="wide-item">{LONG.repeat(6)}</MenuItem></Menu>
