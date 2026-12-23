@@ -243,3 +243,7 @@ width still follows its text's advance (fractional by nature, the divider is pix
 ### 2026-12-22 · Disabled, read-only and focus are the field shell's (SF-23, SF-65)
 
 - A disabled soft group has no edge, and a group whose fields are all read-only takes the read-only fill and no hover. The group shows its ring for its text control or select; a Button in it draws its own, inside the group's edge.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.

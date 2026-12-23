@@ -50,7 +50,7 @@
     --_ink: var(--area-input-text);
     --_bg-soft: var(--area-input-bg-soft);
     --_border-soft: var(--area-input-edge-soft); /* the Fields group's edge: none, or the strong edge under increased contrast */
-    --_border-soft-hover: var(--area-input-edge);
+    --_border-soft-hover: var(--area-input-edge-hover); /* one step stronger, as an outline field's (owner, D-10, 2026-12-22): the rest edge of an outline field is fainter than the soft one's, so the edge faded under the pointer */
     --_border-focus: color-mix(in srgb, var(--_border), var(--area-field-focus-color) calc(var(--area-field-focus-recolor) * 100%)); /* the ring's colour only under Focus ring Halo (axes/states.ts) */
     --_focus-outline: var(--area-field-focus-color);
     --_focus-halo: var(--area-field-focus-halo-color);

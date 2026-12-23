@@ -15,7 +15,7 @@
     --_ink: var(--area-textarea-text);
     --_bg-soft: var(--area-textarea-bg-soft);
     --_border-soft: var(--area-textarea-edge-soft); /* none, or the strong edge under increased contrast */
-    --_border-soft-hover: var(--area-textarea-edge);
+    --_border-soft-hover: var(--area-textarea-edge-hover);
     --_bg-disabled: var(--area-textarea-bg-disabled);
     --_tone-invalid: var(--area-textarea-invalid-color);
     --_tone-invalid-halo: var(--area-textarea-invalid-halo-color);

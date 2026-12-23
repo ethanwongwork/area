@@ -1048,7 +1048,7 @@ test('every stroke group\'s members draw its edge, and the groups are the only e
     regions: [['.area-panel', /border:[^;]*var\(--area-edge-regions\)/]],
     dividers: [['.area-separator', /background-color:\s*var\(--area-edge-dividers\)/], ['.area-menu__separator', /background-color:\s*var\(--area-edge-dividers\)/], ['.area-table th, .area-table td, .area-table__cell', /border-block-end:[^;]*var\(--area-edge-dividers\)/]],
     buttons: [['.area-button--soft', /--_border:\s*var\(--area-edge-buttons\)/], [':where(.area-segmented, .area-toggle-group--soft)', /outline:[^;]*var\(--area-edge-buttons\)/]], // one track (plan B8.1)
-    tracks: [['.area-slider__rail', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-progress', /outline:[^;]*var\(--area-edge-tracks\)/]],
+    tracks: [['.area-slider-range__track::after', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-slider__rail', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-progress', /outline:[^;]*var\(--area-edge-tracks\)/]],
     tags: [['.area-count--soft', /box-shadow:[^;]*var\(--area-edge-tags\)/], ['.area-kbd', /border:[^;]*var\(--area-edge-tags\)/]],
     media: [['.area-avatar', /outline:[^;]*var\(--area-edge-media\)/]],
   };

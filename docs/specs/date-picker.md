@@ -275,3 +275,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-22 · The ring reads on the chosen day (SF-65)
 
 - The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.

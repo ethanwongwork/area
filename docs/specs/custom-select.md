@@ -509,3 +509,6 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - With no items the list shows `emptyText` in both forms; the plain form opened a blank strip 10 tall. While it loads with no items yet, the empty listbox takes no room.
 
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.

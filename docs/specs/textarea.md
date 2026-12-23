@@ -191,3 +191,7 @@ Crispness: shell, insets (already `round()`ed) and boxes measured on whole pixel
 - The one field shell replaces the family's copy (`--_field-pill: 0`: never round ends). The resize grip is drawn (`::-webkit-resizer`): two strokes in `input-chevron`, the first 2 past the inner corner's radius and the second 4 further, so both end on the straight edges inside the curve (it was the platform's grabber over the rounded corner, VA20). The grip's box is the platform's 15; above Corner 14 the second stroke falls outside it.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.

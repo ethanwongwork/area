@@ -463,7 +463,8 @@ own step.
     and lift, the tier's text, the focus ring, the status paint, and the disabled and read-only paint (plan B7.8, B7.10:
     a family sets only `--_bg-disabled`, `--_border-disabled` and `--_bg-read-only` where its seam or variant differs).
     `fields.test.mjs` fails a family that restates it.
-  - Soft fields are flat: a fill, no shadow, the Fields group's edge at rest and the control edge under the pointer.
+  - Soft fields are flat: a fill, no shadow, the Fields group's edge at rest and an outline field's hover edge under the
+    pointer (owner, D-10, 2026-12-22: the control edge was fainter than the rest edge, so it faded).
   - Outline fields rest on the Field shadow setting, which is 0 by default.
   - A group's seams are the field edge (`input-edge`), never a lighter line than the group's own.
   - A label above its control sits `ui-stack` over it (Field, Slider's top label); a Panel caption sits the panel's

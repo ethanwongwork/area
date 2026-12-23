@@ -169,3 +169,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   `compositionend`. Cleaning folds full-width digits and letters to ASCII first (NFKC), for paste too.
 - **C3.** A form Reset puts back `defaultValue`.
 - Tests: behaviour `pickers`, `forms`.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.

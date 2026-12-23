@@ -609,6 +609,9 @@
     margin-block: auto; /* centred by layout, not translate(-50%) (docs/MOTION.md, "Crispness" 1) */
     border-radius: var(--_range-radius);
     background: var(--_range-track-fill);
+    /* Slider's track edge (owner, D-29, 2026-12-22), so the Tracks setting reaches both. */
+    outline: var(--area-stroke-width) solid var(--area-edge-tracks);
+    outline-offset: calc(-1 * var(--area-stroke-width));
   }
   .area-slider-range__track::before {
     content: "";
