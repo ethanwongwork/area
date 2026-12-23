@@ -18,7 +18,7 @@ export interface TimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "
   time?: ReactNode;
   /** A machine-readable date for `time` (ISO 8601); renders it as a `<time>`. */
   dateTime?: string;
-  /** More about the event: who, where. After the title, before the time, joined with dots. */
+  /** More about the event: who, where. After the title, before the time, a space apart. */
   meta?: ReactNode;
   /** A 16px icon as the mark, with no plate behind it (decorative). */
   icon?: ReactNode;
