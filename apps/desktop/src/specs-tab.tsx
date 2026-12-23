@@ -240,7 +240,7 @@ export function SpecsTab({ family, tiles, renderDemo }: { family: FamilyInfo; ti
     if (body) observer.observe(body, { attributes: true });
     observer.observe(host, { attributes: true, subtree: true, childList: true, attributeFilter: ["class", "data-area-type", "data-area-density", "data-area-radius"] });
     return () => { cancelled = true; clearTimeout(timer); observer.disconnect(); };
-  }, [family.slug, benchTiles, signature]);
+  }, [family.slug, benchTiles, signature]); // eslint-disable-line react-hooks/exhaustive-deps -- the slug names the family and its manifest; signature is the scope as text
 
   if (!manifest) return <EmptyState title="No specs" description="This family has no manifest entry, so it has nothing to measure." />;
 

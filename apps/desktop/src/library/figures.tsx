@@ -318,9 +318,9 @@ export function Figure({ item, look: pageLook, theme }: { item: Illustration; lo
       stage.style.setProperty("--af-dy", `${(parseFloat(stage.style.getPropertyValue("--af-dy")) || 0) - 22}px`);
       annotate(stage);
     }
-  }, [seen, size.w, size.h, item, drawing, theme]);
+  }, [seen, size.w, size.h, item, drawing, theme]); // eslint-disable-line react-hooks/exhaustive-deps -- a change of axes is painted on the standing drawing by the next effect, without drawing it again
   // A change of axes repaints the drawing as it is: the marks don't depend on them.
   const axes = JSON.stringify(look.axes);
-  useEffect(() => { const stage = host.current?.querySelector<HTMLElement>(".af-stage"); if (stage) axesOn(stage, look.axes); }, [axes]);
+  useEffect(() => { const stage = host.current?.querySelector<HTMLElement>(".af-stage"); if (stage) axesOn(stage, look.axes); }, [axes]); // eslint-disable-line react-hooks/exhaustive-deps -- axes is look.axes as text; the object is new on every render
   return <div ref={host} className="ill-figure" data-frame={item.frame} inert aria-hidden="true" />;
 }

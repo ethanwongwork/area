@@ -79,6 +79,8 @@ export function useLibrary() {
   return state;
 }
 
+const NO_FOLDERS: BrandFolder[] = [];
+
 export function ImageryPage() {
   const { library, error } = useLibrary();
   const { item, select, query, theme, navigate } = useStudio();
@@ -91,7 +93,7 @@ export function ImageryPage() {
   const [chosen, setChosen] = useState<string | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
 
-  const folders = library?.folders ?? [];
+  const folders = library?.folders ?? NO_FOLDERS;
   const byFolder = useMemo(() => {
     const map = new Map<string, BrandItem[]>();
     for (const entry of library?.items ?? []) map.set(entry.folder, [...(map.get(entry.folder) ?? []), entry]);

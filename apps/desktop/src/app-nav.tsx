@@ -196,7 +196,7 @@ function useFolds() {
       writeStored("nav-open", [...next]);
       return next;
     });
-  }, [`${tabHolds(place)}|${sectionOf(place)}|${reveal}`]);
+  }, [`${tabHolds(place)}|${sectionOf(place)}|${reveal}`]); // eslint-disable-line react-hooks/exhaustive-deps -- the key names the tab, its section and the row to reveal; prefix comes from the tab
   return {
     isOpen: (key: string) => open.has(key),
     toggle: (key: string) => { const next = new Set(open); if (next.has(key)) next.delete(key); else next.add(key); save(next); },
@@ -256,7 +256,7 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
   // would start below the Sidebar's middle the current row comes to the top, so the list has most of the height
   // (owner, 2026-11-01: "make sure … the components section has enough room"). Choosing in the list leaves it be.
   const tree = useRef<HTMLElement>(null);
-  useEffect(() => { const scroller = tree.current?.closest<HTMLElement>(".area-scroll-area__viewport"); if (scroller) scroller.scrollTop = 0; }, [tabHolds(place)]);
+  useEffect(() => { const scroller = tree.current?.closest<HTMLElement>(".area-scroll-area__viewport"); if (scroller) scroller.scrollTop = 0; }, [tabHolds(place)]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the tab's own place changes, and reads only the ref
   useEffect(() => {
     const nav = tree.current;
     const scroller = nav?.closest<HTMLElement>(".area-scroll-area__viewport");
@@ -265,7 +265,7 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
     const listed = scroller?.querySelector<HTMLElement>(".studio-page-list");
     if (scroller && current && listed && listed.getBoundingClientRect().top - scroller.getBoundingClientRect().top > scroller.clientHeight / 2) current.scrollIntoView({ block: "start" });
     else current?.scrollIntoView({ block: "nearest" });
-  }, [`${tabHolds(place)}|${sectionOf(place)}`]);
+  }, [`${tabHolds(place)}|${sectionOf(place)}`]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the tab's own place changes, and reads only the ref
 
   // The list's chosen row (a layer, a tile) is brought into view when it changes or the tab opens, below the pinned rows
   // (owner pick r4-fixes, 2026-11-01: "the selected row is always in view"); after a frame, so a list that opens its
@@ -281,7 +281,7 @@ export function AppNav({ children: list }: { children?: ReactNode }) {
       if (row.top < view.top + view.height / 3 || row.bottom > view.bottom) scroller.scrollTop += row.top - (view.top + view.height / 2);
     }));
     return () => cancelAnimationFrame(frame);
-  }, [hrefOf(place)]);
+  }, [hrefOf(place)]); // eslint-disable-line react-hooks/exhaustive-deps -- the address is the place as one value; the object is new on every render
 
   const newPage = (project: Project) => {
     const made = addPage(project);

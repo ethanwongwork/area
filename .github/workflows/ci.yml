@@ -67,6 +67,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint (the rules of hooks)
+        run: npm run lint
+
       - name: Manifest contracts
         run: npm run test:contracts
 

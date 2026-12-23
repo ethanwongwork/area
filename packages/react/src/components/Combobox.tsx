@@ -149,7 +149,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     const exact = options.some(option => option.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase());
     if (onCreate && text.trim() && !exact && !showAll) list.push({ kind: "create", text: text.trim() });
     return list;
-  }, [options, text, showAll, filter, onCreate, selectedOption, typed]);
+  }, [options, text, showAll, filter, onCreate, typed]);
   // "No results" is said through the shared announcer, outside the listbox, which may hold only options (audit B-31,
   // components audit D1); not while the suggestions are loading, when nothing found yet means nothing (Q5).
   const empty = open && !loading && rows.length === 0;

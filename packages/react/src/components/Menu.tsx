@@ -223,7 +223,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     };
     parent.addEventListener("focusin", onFocusIn);
     return () => parent.removeEventListener("focusin", onFocusIn);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener per opening; the submenu's open state is its own, so its setter does not go stale
   /*
    * Submenu intent (plan C1.1; quality 2026-12-11): the pointer opens the submenu after it rests on the row
    * (`SUBMENU.rest`), so brushing down the menu opens nothing; a click or a key opens it at once. When the pointer

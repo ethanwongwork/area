@@ -170,7 +170,7 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
       else Promise.all(dialog.getAnimations().map(animation => animation.finished)).then(done, done);
     }
     return release;
-  }, [open, inline]);
+  }, [open, inline]); // eslint-disable-line react-hooks/exhaustive-deps -- present changes only with open, and setting it must not close or lock again
   // Whether a key event is the palette's hotkey ("mod+k": Cmd on Apple platforms, Ctrl elsewhere).
   const isHotkey = (event: { key: string; metaKey: boolean; ctrlKey: boolean }) => {
     if (!hotkey) return false;

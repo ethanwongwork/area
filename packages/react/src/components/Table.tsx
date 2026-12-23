@@ -217,7 +217,7 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   // The region's name: the table's own, else its caption's (SF-49).
   const captionId = useId();
   const [caption, setCaption] = useState<string>();
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- the caption is a child read after every draw; the same id sets nothing
     const node = wrapper.current?.querySelector<HTMLTableElement>(":scope > table")?.caption;
     if (node && !node.id) node.id = captionId;
     setCaption(node?.id || undefined);

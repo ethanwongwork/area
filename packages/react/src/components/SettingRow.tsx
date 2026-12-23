@@ -96,7 +96,7 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
   // drawn, words given as its children are its own.
   const ownWords = control !== undefined && (acts || (drawn === undefined && typeof control.props.children === "string"));
   const name = control && mergeIds(control.props["aria-labelledby"], labelId, ownWords ? controlId : undefined);
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- reads what the control drew after every draw; the same answer sets nothing
     const root = labelRef.current?.getRootNode() as Document | ShadowRoot | undefined;
     setDrawn(control ? drewAction(root?.getElementById?.(controlId) ?? null, name) : undefined);
   });

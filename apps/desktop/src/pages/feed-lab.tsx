@@ -120,7 +120,7 @@ function useSpacings(body: React.RefObject<HTMLDivElement | null>, deps: unknown
       return [name, `${Math.round(probe.getBoundingClientRect().width)}`];
     }));
     probe.remove();
-  }, deps);
+  }, deps); // eslint-disable-line react-hooks/exhaustive-deps -- the caller names what the lengths depend on; the ref is stable
   return values;
 }
 

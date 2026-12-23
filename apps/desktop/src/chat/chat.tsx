@@ -215,7 +215,7 @@ function ChatHost({ place, current, folder, about, selection, onValue }: {
 export function ChatProvider({ place = APP_PLACE, folder, about, selection, children }: { place?: ChatPlace; folder?: string; about?: ChatAbout; selection?: string; children: ReactNode }) {
   const key = placeKey(place);
   const [seen, setSeen] = useState<ChatPlace[]>(() => [{ kind: place.kind, id: place.id }]);
-  const places = seen.some(entry => placeKey(entry) === key) ? seen : [...seen, { kind: place.kind, id: place.id }];
+  const places = seen.some(entry => placeKey(entry) === key) ? seen : [...seen, { kind: place.kind, id: place.id }]; // eslint-disable-line react-hooks/exhaustive-deps -- a new list only until setSeen stores it, on the next line
   useEffect(() => { if (places !== seen) setSeen(places); }, [places, seen]);
   // The showing place's value, published by its host before paint; the last one stands in while a new host mounts.
   const [value, setValue] = useState<ChatContextValue | null>(null);

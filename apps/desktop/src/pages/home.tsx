@@ -31,7 +31,7 @@ export function HomePage() {
   const item = place.page === "home" ? placeItem : undefined;
   // New project's dialog: opened by the nav's New project row (#home/new-project).
   const [starting, setStarting] = useState(item === "new-project");
-  useEffect(() => { if (item === "new-project") { setStarting(true); select("", { replace: true }); } }, [item]);
+  useEffect(() => { if (item === "new-project") { setStarting(true); select("", { replace: true }); } }, [item]); // eslint-disable-line react-hooks/exhaustive-deps -- only the address opens the dialog; select clears it and must not run this again
   const start = (name: string, system: string, themeId: string) => {
     const made = createProject(name, system, themeId);
     setStarting(false);
@@ -39,7 +39,7 @@ export function HomePage() {
   };
   // New system's dialog: opened by the nav's New system row (#home/new).
   const [making, setMaking] = useState<Exclude<SystemOrigin, "area"> | null>(item === "new" ? "starter" : null);
-  useEffect(() => { if (item === "new") { setMaking(way => way ?? "starter"); select("", { replace: true }); } }, [item]);
+  useEffect(() => { if (item === "new") { setMaking(way => way ?? "starter"); select("", { replace: true }); } }, [item]); // eslint-disable-line react-hooks/exhaustive-deps -- only the address opens the dialog; select clears it and must not run this again
   const make = (name: string, origin: Exclude<SystemOrigin, "area">) => {
     const made = createSystem(name, origin);
     setMaking(null);
@@ -112,7 +112,7 @@ function NewProject({ systems, onCancel, onCreate }: { systems: readonly System[
  */
 export function useNameFocus(select = false) {
   const field = useRef<HTMLInputElement>(null);
-  useEffect(() => { field.current?.focus(); if (select) field.current?.select(); }, []);
+  useEffect(() => { field.current?.focus(); if (select) field.current?.select(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- takes focus once, when the field appears
   return field;
 }
 

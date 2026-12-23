@@ -202,12 +202,12 @@ function useWrites<T extends { id: string }>(list: readonly T[], save: (list: re
     if (!changed.current.size) return;
     const timer = setTimeout(() => { save(list, [...changed.current]); changed.current.clear(); }, 250);
     return () => clearTimeout(timer);
-  }, [list]);
+  }, [list]); // eslint-disable-line react-hooks/exhaustive-deps -- writes when the list changes; save is one module function per caller
   useEffect(() => {
     const flush = () => { if (changed.current.size) { save(written.current, [...changed.current]); changed.current.clear(); } };
     addEventListener("pagehide", flush);
     return () => removeEventListener("pagehide", flush);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- one listener for the life of the app; it reads refs, and save is one module function per caller
 }
 
 /** A computed colour (rgb(), color(srgb …), oklab …) as #rrggbb, read from one painted pixel. */
@@ -638,7 +638,7 @@ export function Studio() {
       const target = current.list[to];
       return target && target.id !== current.current ? { ...current, current: target.id } : current;
     });
-  }, [closeTab]);
+  }, [closeTab]); // eslint-disable-line react-hooks/exhaustive-deps -- toggleSettings has no dependencies, so it never changes
   const tabsRef = useRef(tabs);
   tabsRef.current = tabs;
   // The systems as last rendered, so a system made and opened in one handler is already known to the places.
@@ -761,7 +761,7 @@ export function Studio() {
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [stepAny, runTabCommand]);
+  }, [stepAny, runTabCommand]); // eslint-disable-line react-hooks/exhaustive-deps -- toggleSettings has no dependencies, so it never changes
 
   const togglePanel = (panel: "sidebar" | "inspector") => moveRegions(() => setPanels(current => {
     const next = { ...current, [panel]: !current[panel] };
@@ -1261,7 +1261,7 @@ export function Workspace({ sidebar, nav, navList, canvasHead, lead, canvasLead,
   const brand = canvasPicks && studio.brand.on ? studio.brand : null;
   useBrandSheet(brand);
   // The scale the Canvas body sets, which the chrome drawn in it inherits (src/app-scale.ts).
-  const bodyScale = useMemo<AppScale>(() => ({ "data-area-type": axes["data-area-type"]!, "data-area-density": axes["data-area-density"]! }), [axes["data-area-type"], axes["data-area-density"]]);
+  const bodyScale = useMemo<AppScale>(() => ({ "data-area-type": axes["data-area-type"]!, "data-area-density": axes["data-area-density"]! }), [axes["data-area-type"], axes["data-area-density"]]); // eslint-disable-line react-hooks/exhaustive-deps -- the two values are all it reads; axes is a new object on every change
   const specimens = useMemo(() => canvasPicks ? { ...movedFrom(canvasAttributes(studio.shown.canvas, studio.shown.material), chromeAttributes), ...(brand ? { "data-area-brand": "" } : {}), ...(hasColours(studio.shown.colours) ? { "data-area-colours": "" } : {}) } : {}, [canvasPicks, studio.shown, brand, chromeAttributes]);
   // A setting (or a hover preview of one) repaints the Canvas at once rather than fading every tile's colours.
   const main = useRef<HTMLElement>(null);
@@ -1536,7 +1536,7 @@ export function SidebarTree({ label, count, groups, current, reveal, onSelect, a
   // Nested branches the person opened, and those `reveal` opened for them.
   const [opened, setOpened] = useState<string[]>(reveal ?? []);
   const revealKey = (reveal ?? []).join("|");
-  useEffect(() => { if (reveal?.length) setOpened(open => [...new Set([...open, ...reveal])]); }, [revealKey]);
+  useEffect(() => { if (reveal?.length) setOpened(open => [...new Set([...open, ...reveal])]); }, [revealKey]); // eslint-disable-line react-hooks/exhaustive-deps -- revealKey is reveal as text; the array is new on every render
   const items: TreeViewNode[] = [
     ...(all ? [{ id: "all", label: "All", trailing: <Count size="sm" count={count} max={9999} /> }] : []),
     ...groups.filter(group => group.items.length).map(group => ({ id: `group:${group.id}`, label: group.label, trailing: <Count size="sm" count={group.items.length} max={9999} />, children: group.items })),

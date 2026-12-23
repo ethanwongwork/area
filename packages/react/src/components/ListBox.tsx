@@ -136,7 +136,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
   // DOM cannot change while React renders (performance pass, 2026-11-25).
   const listed = box.current == null ? null : new Set(optionsOf(box.current).map(option => option.dataset.value));
   const present = (candidate: string | null | undefined) => candidate != null && (listed == null || listed.has(candidate));
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- the options are children read from the page after every draw; it sets only what changed
     const node = box.current;
     if (!node) return;
     const options = optionsOf(node);

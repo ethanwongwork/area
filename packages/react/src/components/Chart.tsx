@@ -181,7 +181,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   }, [plot, tier]);
 
   // The tooltip's width, read after it draws, so the next draw keeps it inside the box.
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- measures after every draw, and sets only a width that changed
     if (tip && tip.offsetWidth !== tipWidth) setTipWidth(tip.offsetWidth);
   });
 

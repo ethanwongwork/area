@@ -335,7 +335,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
     const shown = rgb.map((c, i) => c * a / 100 + (bg[i] ?? 0) * (1 - a / 100)) as Rgb;
     const threshold = contrast?.level === "AAA" ? 7 : 4.5;
     return { ratio: contrastRatio(shown, bg), threshold, band: contrastBand(h, bg, threshold) };
-  }, [background, contrast?.level, rgb[0], rgb[1], rgb[2], a, h]);
+  }, [background, contrast?.level, rgb[0], rgb[1], rgb[2], a, h]); // eslint-disable-line react-hooks/exhaustive-deps -- rgb is a new array on every render; its three channels are in the list
   // Said through the shared announcer when it changes (components audit D1): whether contrast passes, not every
   // ratio while dragging, and the gamut note when the color leaves sRGB.
   const passes = check ? check.ratio >= check.threshold : null;

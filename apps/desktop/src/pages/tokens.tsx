@@ -24,7 +24,7 @@ import { readValues, TIERS, TOKEN_BY_NAME, TOKEN_GROUPS, TOKEN_LIST, toDesignTok
 export function useTokenValues(scope: RefObject<HTMLElement | null>, list: readonly Token[]) {
   const { shown, theme } = useStudio();
   const [values, setValues] = useState<ReadonlyMap<string, string>>(new Map());
-  useLayoutEffect(() => { if (scope.current) setValues(readValues(scope.current, list)); }, [shown, theme, list]);
+  useLayoutEffect(() => { if (scope.current) setValues(readValues(scope.current, list)); }, [shown, theme, list]); // eslint-disable-line react-hooks/exhaustive-deps -- the ref is stable; the settings, mode and list are what change the values
   return values;
 }
 

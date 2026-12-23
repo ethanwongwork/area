@@ -196,7 +196,7 @@ export function useDesignViewer(options: DesignViewerOptions): DesignViewer {
     };
     element.addEventListener("wheel", wheel, { passive: false });
     return () => element.removeEventListener("wheel", wheel);
-  }, [element, max, scroll]);
+  }, [element, max, scroll]); // eslint-disable-line react-hooks/exhaustive-deps -- pointAt and clamp read refs, element and max, so the copy made with these stays right
   useLayoutEffect(() => {
     const screen = first.current;
     if (!element || !screen) return;
@@ -205,7 +205,7 @@ export function useDesignViewer(options: DesignViewerOptions): DesignViewer {
     const view = element.getBoundingClientRect(), at = screen.getBoundingClientRect();
     element.scrollLeft = Math.round(at.left - view.left + element.scrollLeft + to.x * scale - to.px);
     element.scrollTop = Math.round(at.top - view.top + element.scrollTop + to.y * scale - to.py);
-  }, [element, scale, n, natural, size.w, size.h]);
+  }, [element, scale, n, natural, size.w, size.h]); // eslint-disable-line react-hooks/exhaustive-deps -- width only places the first centre, and scale changes with it
   // Scrolling, and the keys' zooms after it, keep the design's point at the view's centre.
   const track = () => {
     if (element) anchor.current = pointAt(element.clientWidth / 2, element.clientHeight / 2);
@@ -216,7 +216,7 @@ export function useDesignViewer(options: DesignViewerOptions): DesignViewer {
     if (!size.w) return;
     const move = takeMorph("viewer", design);
     if (move) morph(first.current, move.from, "slow");
-  }, [design, size.w > 0]);
+  }, [design, size.w > 0]); // eslint-disable-line react-hooks/exhaustive-deps -- once per design, when the view first has a size; a later resize must not replay the move
 
   const goBack = back ? () => { leaveFrom(first.current, design); back.onBack(); } : undefined;
   useStageKeys({ onBack: () => goBack?.(), enabled: active && Boolean(goBack) });

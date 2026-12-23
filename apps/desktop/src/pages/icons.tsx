@@ -167,7 +167,7 @@ export function IconsPage() {
     if (arrangement.group === "none") return every.length ? [{ slug: "all", name: "All icons", shown: every }] : [];
     const categories = arrangement.sort === "name" ? sortBy(listed, section => section.name, arrangement.descending) : arrangement.descending ? [...listed].reverse() : listed;
     return categories.map(section => ({ ...section, shown: order(section.shown) }));
-  }, [filtered, view, arrangement.sort, arrangement.descending, arrangement.group]);
+  }, [filtered, view, arrangement.sort, arrangement.descending, arrangement.group]); // eslint-disable-line react-hooks/exhaustive-deps -- listed comes from filtered, and order from the arrangement, both in the list
   const onCanvas = sections;
   const total = onCanvas.reduce((sum, section) => sum + section.shown.length, 0);
   const pinned = pins.pins.filter(name => BY_NAME.has(name));
@@ -197,7 +197,7 @@ export function IconsPage() {
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (icon) canvas.current?.querySelector<HTMLElement>(`[data-icon="${CSS.escape(icon.name)}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [icon?.name]);
+  }, [icon?.name]); // eslint-disable-line react-hooks/exhaustive-deps -- scrolls when the chosen icon changes, which its name says
 
   const preview = useRef<HTMLDivElement>(null);
   const svg = () => {

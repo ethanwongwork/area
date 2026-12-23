@@ -276,7 +276,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
       removeEventListener("blur", onGone);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one set of listeners per opening; hide and the ref read the latest state when called
   // A trigger whose menu or popover is open has said what it is: its tooltip would only cover what it opened.
   const expanded = (node: Element) => node.getAttribute("aria-expanded") === "true";
   const t = trigger as Trigger;
@@ -346,9 +346,9 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
     const onDown = (event: PointerEvent) => { if (!within(triggerNode.current, event.target) && !within(surfaceNode.current, event.target)) setOpen(false); };
     addEventListener("pointerdown", onDown, true);
     return () => removeEventListener("pointerdown", onDown, true);
-  }, [pinned]);
+  }, [pinned]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener while pinned; setOpen and the ref read the latest state when called
   // Opened from outside (a controlled `open`), it is pinned, so one press closes it; closed from outside, nothing stays pinned.
-  useEffect(() => { if (open !== pinned && !(open && previewing.current)) setPinned(open); }, [open]);
+  useEffect(() => { if (open !== pinned && !(open && previewing.current)) setPinned(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- follows open alone: a pin made while open must not run it
   const leaves = (event: ReactFocusEvent) => !within(triggerNode.current, event.relatedTarget) && !within(surfaceNode.current, event.relatedTarget);
   const t = trigger as Trigger;
   return <>

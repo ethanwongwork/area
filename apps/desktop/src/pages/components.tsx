@@ -247,7 +247,7 @@ function useFit(ref: { current: HTMLElement | null }, key: unknown, enabled = tr
     node.removeAttribute("data-fitted");
     document.fonts.ready.then(() => { if (live) cleanup = fitTiles(node); });
     return () => { live = false; cleanup(); };
-  }, [key, enabled]);
+  }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps -- the ref object is stable; key says when the tiles inside it change
 }
 
 /*
@@ -563,7 +563,7 @@ export function ComponentsPage() {
     setSelected(key);
     setExpanded(open => open.includes(slug) ? open : [...open, slug]);
     arriving.current = { key, move };
-  }, [family?.slug]);
+  }, [family?.slug]); // eslint-disable-line react-hooks/exhaustive-deps -- runs on moving between families, not when a family is read again
   // The next render draws the family's section open with the tile selected: bring it into view, then play the move.
   useLayoutEffect(() => {
     if (!arriving.current || family) return;
@@ -597,7 +597,7 @@ export function ComponentsPage() {
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [family, selected]);
+  }, [family, selected]); // eslint-disable-line react-hooks/exhaustive-deps -- open uses only select and navigate, which the app keeps
 
   // Properties: an edit that lands on a tile's own configuration moves the Stage to that tile.
   const change = (prop: string, value: PropValue) => {

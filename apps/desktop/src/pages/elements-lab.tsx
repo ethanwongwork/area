@@ -17,7 +17,7 @@ import type { CSSProperties } from "react";
 import { useStudio, Workspace } from "../studio.tsx";
 import { CanvasSection, FEED_TABLE, TileGrid } from "../tile.tsx";
 import { Facts } from "../facts.tsx";
-import { url, useLibrary } from "./imagery.tsx";
+import { url, useLibrary, type Library } from "./imagery.tsx";
 import { drawItem, ElementCard, ElementCells, ElementFigure, KIT_CELLS, KIT_ITEMS, shapeOf, type DrawContext, type ElementItem } from "../element-kit.tsx";
 import { CONTENTS, GROUPS, KIND, KINDS, SOURCES, SUBS } from "../element-kinds.ts";
 import { FileRows, SubStrip, type ElementFile, type SubEntries } from "../library-parts.tsx";
@@ -46,10 +46,12 @@ const BUTTON_FILES: readonly ElementFile[] = [
   { id: "f-5", kind: "instructions", name: "For agents", meta: "Edited yesterday" },
 ];
 
+const NO_ITEMS: Library["items"] = [];
+
 export function ElementsLabPage() {
   const { library } = useLibrary();
   const { theme } = useStudio();
-  const items = library?.items ?? [];
+  const items = library?.items ?? NO_ITEMS;
   const context = useMemo<DrawContext>(() => ({ image: index => items.length ? url(items[index % items.length]!.thumb) : undefined, theme }), [items, theme]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [cell, setCell] = useState<string | null>(null);

@@ -70,13 +70,13 @@ export const Splitter = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitterProps
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [horizontal]);
+  }, [horizontal]); // eslint-disable-line react-hooks/exhaustive-deps -- lengthOf reads only horizontal, which is in the list
   // Without a size the regions start even; read the sized region's rendered length so the handle has a value.
   useLayoutEffect(() => {
     if (current != null || !root.current) return;
     const pane = root.current.querySelector<HTMLElement>(`:scope > [data-sized]`);
     if (pane) setOwn(Math.round(lengthOf(pane)));
-  }, [current, horizontal]);
+  }, [current, horizontal]); // eslint-disable-line react-hooks/exhaustive-deps -- lengthOf reads only horizontal, which is in the list
   const max = Math.max(minSize, Math.min(maxSize ?? Infinity, room == null ? Infinity : room - minSize));
   const clamp = (next: number) => Math.round(Math.min(max, Math.max(minSize, next)));
   const commit = (next: number, event: SplitterEvent) => {

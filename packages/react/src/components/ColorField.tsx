@@ -50,7 +50,7 @@ export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const mergedRef = useMergedRefs(inputRef, ref);
   const draftInvalid = draft !== "" && normalizeHexColor(draft) === null;
 
-  useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]);
+  useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]); // eslint-disable-line react-hooks/exhaustive-deps -- displayHex reads only alpha, which is in the list
   useFormReset(inputRef, () => { if (value === undefined) { setLocalValue(initial); setDraft(displayHex(initial)); } });
 
   function commit(event?: SyntheticEvent) {

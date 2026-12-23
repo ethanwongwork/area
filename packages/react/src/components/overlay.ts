@@ -100,10 +100,13 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
 export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
   const [local, setLocal] = useState(defaultOpen ?? false);
   const value = open ?? local;
+  // The latest callback, so a listener or timer made when a surface opened tells the caller's current one.
+  const change = useRef(onOpenChange);
+  change.current = onOpenChange;
   const set = useCallback((next: boolean) => {
     if (open === undefined) setLocal(next);
-    onOpenChange?.(next);
-  }, [open, onOpenChange]);
+    change.current?.(next);
+  }, [open]);
   return [value, set] as const;
 }
 
@@ -136,7 +139,7 @@ export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, 
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener per opening; hide reads the latest state when called
   return {
     show, hide, clear,
     /** True for a pointer that can hover; touch is left to the trigger's own activation. */
@@ -213,7 +216,7 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
       const frame = requestAnimationFrame(() => { if (node.isConnected) try { sync(); } catch { /* superseded by a later change */ } });
       return () => cancelAnimationFrame(frame);
     }
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs; only open shows or hides it
   useEffect(() => {
     const node = surface.current;
     if (!node) return;
@@ -227,7 +230,7 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
     };
     node.addEventListener("toggle", onToggle);
     return () => node.removeEventListener("toggle", onToggle);
-  }, [open, setOpen]);
+  }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs, and a caller may pass a new trigger object each render
 }
 
 /**
@@ -306,7 +309,7 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       removeEventListener("resize", schedule);
       observer?.disconnect();
     };
-  }, [open, side, align, offset, padding]);
+  }, [open, side, align, offset, padding]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it places; anchorRect is often a new function each render
 }
 
 /**
@@ -362,7 +365,7 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
   const lifted = useRef<{ fire: () => void; wait: ReturnType<typeof setTimeout> } | null>(null);
   const drop = () => { if (lifted.current) clearTimeout(lifted.current.wait); lifted.current = null; };
   const cancel = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; drop(); };
-  useEffect(() => cancel, []);
+  useEffect(() => cancel, []); // eslint-disable-line react-hooks/exhaustive-deps -- clears the timer once, on unmount
   return {
     cancel,
     handlers: {
