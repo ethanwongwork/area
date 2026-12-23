@@ -234,3 +234,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - On a 12-hour clock AM / PM stands where the locale writes it: first in Korean, Chinese and Japanese ("오전 9:30"), with the locale's own space or none. The arrows, typing and the order of the Tab stops follow. A submit without a whole time still focuses the hour.
 - In a Field the shell keeps its segments' width (70 at the defaults for "9:30 AM"); it stretched to the column.
 - Until a segment is filled the colons take the placeholder ink; they were the darkest mark in an empty field.
+
+### 2026-12-23 · A segment owns the field's height (S4-10)
+
+- A segment's target is 24 tall. Its width stays its words': segments stand side by side in one field, which is the exception written in docs/DESIGN_SYSTEM.md, "Targets".

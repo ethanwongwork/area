@@ -295,3 +295,7 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 ### 2026-12-23 · A card inside a card (review of Phase 3, R3-04)
 
 - A variant's rules reach its own parts only. They were descendant rules, so a Design card used as another card's design (the gallery's own tiles) took its host's room, caption, scrim and reveal: a `room` card showed an empty well over its design, and a head or stack card's design went to the room's top start. Each rule now steps from child to child, at the weight it had. A card alone is unchanged. The gallery's "Caption, stack" tile gives its card `room`, the square room under which the frame grows: it had that only from its host's rules, and without it a square frame leaves the room what the words do not take. Test: `chat-design.test.mjs` (the same five cards alone, in a head card and in a stack card).
+
+### 2026-12-23 · The tools own 24 (S4-04)
+
+- The header's and the stacked tools' Buttons are 20 plates 4 apart; each owns a 24 target (`inset.css`), centred on it, so two never overlap. Nothing drawn moves. It stays 24 under touch, since their centres are 24 apart.

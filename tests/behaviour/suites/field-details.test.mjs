@@ -68,4 +68,25 @@ behaviour("field-details", ({ it }) => {
   it("Editable text takes a native aria-label (F-27)", async page => {
     assert.equal(await page.eval(s => document.querySelector(`${s} [role="button"]`).getAttribute("aria-label"), at("named")), "Layer name: Title");
   });
+  it("A label that carries a mark shows it whole, and its words keep their descenders (S4-02)", async page => {
+    const seen = await page.eval(s => { const [marked, plain] = [...document.querySelectorAll(`${s} .area-field__label`)];
+      const box = e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, middle: (r.top + r.bottom) / 2 }; };
+      const range = document.createRange(); range.selectNodeContents(plain);
+      return { label: box(marked), mark: box(marked.querySelector("svg")), action: box(marked.parentElement.querySelector("button")), plain: box(plain), size: parseFloat(getComputedStyle(plain).fontSize), trim: getComputedStyle(plain).textBoxTrim }; }, at("panel"));
+    assert.ok(seen.mark.top >= seen.label.top - 0.1 && seen.mark.bottom <= seen.label.bottom + 0.1, JSON.stringify(seen));
+    assert.ok(Math.abs(seen.mark.middle - seen.action.middle) <= 1, JSON.stringify(seen));
+    assert.equal(seen.trim, "trim-both"); assert.ok(seen.plain.bottom - seen.plain.top >= 1.3 * seen.size, "the words keep their line, so nothing under the baseline is cut");
+  });
+  it("A Panel heading's Segmented and outline Button end on the fields' column; a ghost Button hangs past it (S4-03)", async page => {
+    const seen = await page.eval(s => { const end = q => document.querySelector(`${s} ${q}`).getBoundingClientRect().right; return { field: document.querySelector("#column").closest(".area-input").getBoundingClientRect().right, segmented: end(".area-panel__actions > .area-segmented"), ghost: end(".area-panel__actions > .area-button--ghost"), outline: end(".area-panel__actions > .area-button--outline") }; }, at("panel"));
+    assert.ok(Math.abs(seen.segmented - seen.field) <= 0.5 && Math.abs(seen.outline - seen.field) <= 0.5 && seen.ghost > seen.field + 1, JSON.stringify(seen));
+  });
+  it("A Color picker's track takes a press past its paint, and paints only the track (S4-10)", async page => {
+    const track = `${at("tracks")} .area-color-picker__hue`, before = await page.eval(s => document.querySelector(s).value, track);
+    const m = await page.eval(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), c = getComputedStyle(e); e.scrollIntoView({ block: "center" }); return { height: r.height, inner: e.clientHeight, clip: c.backgroundClip.split(",").map(v => v.trim()) }; }, track);
+    assert.ok(m.height >= 24 && m.inner < 24, JSON.stringify(m)); assert.ok(m.clip.every(v => v === "padding-box"), JSON.stringify(m));
+    const at24 = await page.eval(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x + r.width * 0.25, y: r.y + 1.5 }; }, track);
+    for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, ...at24, button: "left", clickCount: 1 });
+    assert.notEqual(await page.eval(s => document.querySelector(s).value, track), before);
+  });
 });

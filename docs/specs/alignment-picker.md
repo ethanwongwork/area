@@ -336,3 +336,7 @@ Cells are not selectable. See [interaction polish](../research/interaction-polis
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Its cells are a written target exception (S4-10)
+
+- In the smallest box a cell is 27 by 16. The nine cells touch and fill the box, so none can own 24 without taking a neighbour's. docs/DESIGN_SYSTEM.md, "Targets".

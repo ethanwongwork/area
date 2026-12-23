@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import {
   Theme, Button, InputAction, Input, NumberField, Chip, Nav, NavItem, SplitButton, MenuItem, Segmented, ToggleGroup, ToggleGroupItem,
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbEllipsis, BreadcrumbSeparator, BreadcrumbPage, ColorSwatchPicker,
-  Step, Tag, Badge, Toggletip, Tooltip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast, Chart,
+  Step, Tag, Badge, Toggletip, Tooltip, Checkbox, Switch, Radio, RadioGroup, Tabs, Pagination, Slider, TreeView, Calendar, Toast, Chart, DesignCard, TimeField, ColorPicker,
 } from "@area/react";
 import "@area/styles/area.css";
 
@@ -37,6 +37,11 @@ const FAMILIES = {
   "chart": <div style={{ inlineSize: 220 }}><Chart size="sm" label="Visits" x="day" data={[{ day: "Mon", a: 3, b: 4, c: 2, d: 5, e: 1 }, { day: "Tue", a: 5, b: 2, c: 4, d: 3, e: 2 }]}
     series={["Documentation", "Search", "Referrals", "Direct", "Ads"].map((label, i) => ({ key: "abcde"[i], label }))} /></div>,
   "tree-view": <TreeView size="sm" aria-label="Files" items={[{ id: "a", label: "Folder", children: [{ id: "b", label: "File" }] }]} />,
+  // The frame's controls inside a card that is itself a target (system pass 2026-12-23, S4-04).
+  "design-card": <DesignCard look="frame" caption="head" name="Button" style={{ inlineSize: 200 }} interactive tabIndex={0}
+    controlsEnd={<><Button size="sm" variant="ghost" tone="neutral" iconOnly icon={icon} aria-label="Copy" /><Button size="sm" variant="ghost" tone="neutral" iconOnly icon={icon} aria-label="More" /></>}><span>Design</span></DesignCard>,
+  "time-field": <TimeField size="sm" aria-label="Start" defaultValue="09:30" />,
+  "color-picker": <ColorPicker defaultValue="#3e63dd" />,
   "calendar": <Calendar aria-label="Calendar" today="2026-11-11" />,
   "toast": <Toast title="Saved" onDismiss={() => {}}>The page was saved.</Toast>,
 };

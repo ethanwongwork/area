@@ -439,3 +439,7 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 - Channel fields share the row equally and only a longer number takes from the others, so the columns hold still between one and two digits. Three digits in all three do not fit beside the opacity field at the picker's width.
 - The view switcher's options share the row unless a word needs more ("Spectrum" was cut at type 16).
 - The palette has no seam between its cells (color-swatch-picker.md, same date).
+
+### 2026-12-23 · The tracks own 24 (S4-10)
+
+- The hue and opacity inputs are 24 on their short axis (they were the track, 16): clear edges above and below it, taken back by the margin. Nothing drawn moves.

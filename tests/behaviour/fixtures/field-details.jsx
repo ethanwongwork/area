@@ -1,7 +1,7 @@
 // Field and picker details from the system review (2026-12-22), one of each in <div data-case="...">. window.__log records
 // changes, commits and submits by name.
 import { createRoot } from "react-dom/client";
-import { CheckboxGroup, Checkbox, ColorSwatchPicker, EditableText, Field, Input, NumberField, OTPField, Radio, RadioGroup, Select, SettingRow, SettingsGroup, Slider, SliderRange, Switch, TimeField } from "@area/react";
+import { CheckboxGroup, Checkbox, ColorPicker, ColorSwatchPicker, EditableText, Field, Input, NumberField, OTPField, Panel, PanelSection, Segmented, Button, Radio, RadioGroup, Select, SettingRow, SettingsGroup, Slider, SliderRange, Switch, TimeField, Toggletip } from "@area/react";
 import "@area/styles/area.css";
 
 window.__log = [];
@@ -29,6 +29,16 @@ function App() {
       <Input aria-label="Input" invalid />
     </Case>
     <Case name="named"><EditableText aria-label="Layer name" defaultValue="Title" /></Case>
+    <Case name="tracks"><ColorPicker defaultValue="#3e63dd" /></Case>
+    {/* A label that carries a mark, and what stands over the fields' column in a Panel's heading (system pass 2026-12-23). */}
+    <Case name="panel"><Panel aria-label="Inspector" width={300}>
+      <PanelSection heading="Page" actions={<Segmented size="sm" aria-label="View" defaultValue="a" options={[{ value: "a", label: "Grid" }, { value: "b", label: "List" }]} />}>
+        <Field orientation="horizontal" label={<span style={{ display: "flex", alignItems: "center", gap: 6 }}><svg width="16" height="16" aria-hidden="true"><rect width="16" height="16" /></svg>Shade</span>} labelAction={<Toggletip content="Why" label="Why" />}><Input id="column" size="sm" fullWidth /></Field>
+        <Field orientation="horizontal" label="Typography" labelAction={<Toggletip content="Why" label="Why" />}><Input size="sm" fullWidth /></Field>
+      </PanelSection>
+      <PanelSection heading="Ghost" actions={<Button size="sm" variant="ghost" iconOnly icon={<svg width="16" height="16" aria-hidden="true" />} aria-label="Add" />}>Body</PanelSection>
+      <PanelSection heading="Edge" actions={<Button size="sm" variant="outline">Add</Button>}>Body</PanelSection>
+    </Panel></Case>
   </div>;
 }
 
