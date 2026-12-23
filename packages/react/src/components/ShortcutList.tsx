@@ -13,7 +13,10 @@ export interface ShortcutListProps extends Omit<HTMLAttributes<HTMLElement>, "ti
    * @default 3
    */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** The title's element, for `p`: a title that stays out of the page's outline. Use `headingLevel` for a heading. */
+  /**
+   * The title's element, for `p`: a title that stays out of the page's outline. Use `headingLevel` for a heading.
+   * @default "h3"
+   */
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p";
   /** @deprecated Ignored: every key is a keycap. */
   quiet?: boolean;

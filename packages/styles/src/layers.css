@@ -203,7 +203,7 @@
     .area-asset-card--overlay.area-asset-card--image > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--group > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--screen > .area-asset-card__head > .area-asset-card__actions, .area-asset-card__badge,
     .area-titlebar:not(.area-titlebar--floating), .area-panel--flush, .area-asset-card__frame, .area-asset-card--raised > .area-asset-card__frame,
     .area-asset-card:not(.area-asset-card--containerless, .area-asset-card--raised), .area-design-card__ground, .area-surface--soft,
-    .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th
+    .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th:not([scope="row"])
   ),
   [data-area-ground],
   :where([data-area-theme], [data-area-neutral], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],

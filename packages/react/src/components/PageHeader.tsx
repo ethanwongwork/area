@@ -34,7 +34,10 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "titl
    * @default 1
    */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
-  /** @deprecated Use `headingLevel`. */
+  /**
+   * @deprecated Use `headingLevel`.
+   * @default "h1"
+   */
   titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   /** The title's id, for `aria-labelledby` on the page's region. */
   titleId?: string;

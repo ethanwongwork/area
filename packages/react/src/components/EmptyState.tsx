@@ -22,7 +22,10 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
    * @default 2
    */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  /** The title's element, for `p`: where a heading would break the outline. Use `headingLevel` for a heading. */
+  /**
+   * The title's element, for `p`: where a heading would break the outline. Use `headingLevel` for a heading.
+   * @default "h2"
+   */
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p";
 }
 
