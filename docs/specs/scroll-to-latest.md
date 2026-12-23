@@ -97,3 +97,7 @@ and pressed; with no Material the slot adds only a transparent layer, so the loo
 ### 2026-12-22 · Reads the fade clocks (SF-40)
 
 - Arrives on `fade-base`, leaves on `fade-fast`, and its visibility waits for that same fade.
+
+### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
+
+- In dark the button is filled again: the conversation showed through it since the outline Button took its host's ground (docs/specs/button.md).

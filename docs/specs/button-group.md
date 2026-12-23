@@ -114,3 +114,7 @@ and `color` over 100ms.
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
+
+- An outline group reads the same variable as an outline Button, so it is opaque in dark over content (docs/specs/button.md).

@@ -465,7 +465,7 @@
   .area-button--outline {
     --_shadow: var(--area-shadow-field); /* Field shadow (axes/depth.ts), transparent by default */
     /* In dark it takes the ground it sits on: the surface is the page's near black, a hole in a Toast (owner, 2026-12-22). */
-    --_bg: light-dark(var(--area-bg-surface), transparent);
+    --_bg: light-dark(var(--area-bg-surface), var(--_over-content, transparent));
     --_bg-hover: var(--_surface-hover);
     --_bg-active: var(--_surface-active);
     --_fg: var(--_tone-fg);
@@ -473,6 +473,15 @@
     --_border-hover: var(--_line-hover);
     --_border-off: var(--area-edge-control);
   }
+
+  /* Except where it lies over content rather than on a ground (review of Phase 2, PR-02): over prose, a picture or a design
+     there is no one ground to take, and the content showed through its label. These hosts place a control over content and
+     draw no plate of their own under it, so an outline Button in them keeps the surface fill in both themes. A host that
+     draws a plate (a Toolbar with `surface`, an Asset card's controls, a Code block's) is a ground, and stays off the list.
+     A surface opened from inside one is a ground again. */
+  .area-scroll-to-latest, .area-card__overlay, .area-design-card__controls, .area-design-card__overlay,
+  .area-toolbar--floating:not(.area-toolbar--surface) { --_over-content: var(--area-bg-surface); }
+  :where(.area-scroll-to-latest, .area-card__overlay, .area-design-card__controls, .area-design-card__overlay, .area-toolbar--floating) :is([popover], dialog) { --_over-content: transparent; }
 
   .area-button--ghost {
     --_bg: transparent;

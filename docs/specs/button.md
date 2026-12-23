@@ -501,3 +501,7 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
+
+- An outline Button over content is filled with `bg-surface` in dark again. Taking the host's ground (SF-14) left it see-through where there is no surface under it. The hosts that place a Button over content say so once, through `--_over-content`: Scroll to latest, Card's overlay, Design card's controls and overlay, and a floating Toolbar without a surface of its own. On a Toast, an Alert, a Dialog or a Popover it still takes the host's ground, also when that opens from such a host.
