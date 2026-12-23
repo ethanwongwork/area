@@ -200,7 +200,7 @@ reason beside it in the code; no exception was added and no threshold loosened.
 | `parts.dots-rings` | a ⌀1.5 stem dot 2.25 from its stem, ⌀1.125 details | ⌀1.75 at 2.375 (am. 8, 62), ⌀1.5 details | 41 → 10 |
 | `gaps.scale` | no gap of 2 to 2.5 | one floor, 1.125, and the lint's aim of 1.375 | 61 → 0 |
 
-The whole set went from 472 to 218. The new rules also name 14 drawings the old ones passed: ten frames with
+The whole set went from 472 to 216. The new rules also name 14 drawings the old ones passed: ten frames with
 r 1.5 or 2 (gas-can, gas-pump, layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar,
 washing-machine; microwave's window is r 0.5), one small part with r 1 (dialog), and dots that stand over a line without being an i, ! or ? (cake, clip-content,
 midi, mosque). They stay warnings. The owner approved those drawings, so a change is the owner's.
