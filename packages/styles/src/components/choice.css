@@ -71,6 +71,13 @@
     align-items: flex-start;
     min-block-size: var(--area-space-24);
   }
+  /* The lane is the same above the first line and below the last (`--_lane`, half what the box leaves of 24), whatever the
+     option says: one line is the lane, 24, and a wrapped label or a description adds its lines, 18 each at type 13. So
+     options in a stack start on one line and stand one gap apart, plain, described or wrapped (review of Phase 2, PR-04,
+     2026-12-23: only a one-line option was centred in its 24, SF-34, so a plain option began 5 below a described one).
+     inset.css sets it to the box where the label is trimmed to its cap. */
+  .area-checkbox, .area-radio { --_lane: max(0px, calc((var(--area-space-24) - max(var(--_size), var(--_leading))) / 2)); }
+  :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft, :has(> input:only-child)) { box-sizing: border-box; padding-block: var(--_lane); }
   /* A checkbox without a label (a table's selection column, a row's own check) is its box: no lane to keep, so its 24
      target is the control's out-of-flow hit area (inset.css, "One hit target") and a row keeps its height (plan B2.5,
      VC11: the 24 lane made a selectable Table's rows 44 beside 39). */
@@ -662,6 +669,13 @@
     column-gap: calc(var(--area-space-16) - var(--area-space-4) * var(--area-ui-gap-step)); /* 16, compact 12: whole steps (plan A1.1) */
   }
 
+  /* The text group's gap runs to the first box, so the options' lane hangs into it (PR-04). Cards have no lane. */
+  :is(.area-checkbox-group__options, .area-radio-group__options):not(:has(> :is(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft))) {
+    --_group-box: var(--area-mark-box);
+    margin-block-start: calc(var(--area-gap-row) - max(0px, (var(--area-space-24) - var(--_group-box)) / 2));
+  }
+  :is(.area-checkbox-group__options, .area-radio-group__options):has(> :is(.area-checkbox--lg, .area-radio--lg)) { --_group-box: calc(var(--area-mark-box) + var(--area-space-4)); }
+
   /* A disabled group dims once as a whole, legend included (audit C-27 A; the options dimmed alone). */
   .area-radio-group:disabled { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
   .area-radio-group:disabled .area-radio { cursor: not-allowed; opacity: 1; }
@@ -855,21 +869,5 @@
   :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft) { block-size: calc-size(auto, round(up, size, 1px)); }
   :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft):not(.area-checkbox--preview, .area-radio--preview) {
     min-block-size: calc-size(auto, round(up, size, 1px));
-  }
-
-  /* One line (SF-34, 2026-12-22): the box and its label stand in the middle of the 24 target, not at its top, so a stack of
-     them is even above and below. A wrapped label is taller than the lane and starts where it did; a described option and
-     one with an end meta keep the flex row. */
-  :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft):has(> .area-choice-label):not(:has(.area-choice-label__description, .area-checkbox__meta, .area-radio__meta)) {
-    display: inline-grid;
-    grid-auto-flow: column;
-    align-content: center;
-    justify-content: start;
-  }
-  /* A described option stands one step further from the next (owner, D-30: 8), so its description reads with its own title:
-     18.0 from title to description and 19.6 to the next title ran together. Cards have an edge to do this. */
-  :is(.area-checkbox-group--vertical > .area-checkbox-group__options, .area-radio-group--vertical > .area-radio-group__options) >
-    :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft):has(.area-choice-label__description):not(:last-child) {
-    margin-block-end: var(--area-ui-cluster); /* 8, compact 6: the options' gap again */
   }
 }

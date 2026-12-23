@@ -513,6 +513,9 @@
       line-height: var(--_leading);
       margin-block-start: max(0px, calc((var(--_size) - 1cap) / 2));
     }
+    /* Outside a card the last line leaves below what the first leaves above, so the option's lane is even (choice.css). */
+    .area-checkbox, .area-radio { --_lane: max(0px, calc((var(--area-space-24) - var(--_size)) / 2)); }
+    :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft) > .area-choice-label { margin-block-end: max(0px, calc((var(--_size) - 1cap) / 2)); }
     .area-choice-label__title { text-box: trim-start cap alphabetic; }
     .area-choice-label__description { text-box: trim-end cap alphabetic; }
     .area-choice-label__title:only-child, .area-choice-label__description:only-child { text-box-trim: trim-both; }

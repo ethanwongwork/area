@@ -444,7 +444,7 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 
 ### 2026-12-22 · Rows, names and one line (SF-34, D-30)
 
-- In a vertical group a described option stands `ui-cluster` (8, compact 6) further from the next, so its description reads with its own title.
+- In a vertical group a described option stands `ui-cluster` (8, compact 6) further from the next, so its description reads with its own title. (Replaced 2026-12-23, below.)
 - An option with a description is named by its title (and its meta) and described by the description; the description was read twice.
 - A one-line option's box and label are centred in its 24 target; they were at its top. A wrapped label starts where it did.
 
@@ -463,3 +463,9 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-23 · The group's form reaches its inputs (SF-45)
 
 - A group given `form` hands it to its inputs, which a fieldset does not do on its own.
+
+### 2026-12-23 · One lane for every option (review of Phase 2, PR-04)
+
+- Plain, wrapped and described options keep the same lane above the first line and below the last: half of what the box leaves of 24. A one-line option is 24; each further line adds its own height. So options in a group start on one line and stand one gap apart, whatever they say.
+- Only a one-line option was centred in its 24 (SF-34), so a plain option began 5 below a described one, and the gaps in a mixed group were 10 and 15.6.
+- This replaces D-30's extra 8 below a described option and keeps its purpose: the gap to the next title is now wider than that rule made it (32 between baselines at type 13, from 27.6), for every option. Cards are unchanged. Measured by `tests/behaviour/suites/choice-lines.test.mjs`.
