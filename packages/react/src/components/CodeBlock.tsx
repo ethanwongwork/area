@@ -2,6 +2,7 @@ import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import type { MANIFESTS } from "../variants.ts";
 import { codeBlock as codeBlockManifest } from "@area/styles/manifest";
+import { useScrollStop } from "./scroll-stop.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Select } from "./Select.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
@@ -236,6 +237,8 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     </div>
   ) : tools;
 
+  const pre = useRef<HTMLPreElement | null>(null);
+  const scrolls = useScrollStop(pre);
   const panel = languageTabs && languages?.length
     ? { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}`, tabIndex: 0 }
     : {};
@@ -245,8 +248,9 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
       style={collapsedLines === undefined ? style : { ...style, ["--area-code-block-lines" as string]: Math.floor(collapsedLines) }} {...rest}>
       {header}
       <div className="area-code-block__body" {...panel}>
-        {/* Without the tab panel, the scrolling block itself takes focus so a keyboard can scroll it (audit G-21). */}
-        <pre className="area-code-block__pre" id={`${id}-code`} {...(panel.role ? {} : { tabIndex: 0, "aria-label": typeof title === "string" ? title : "Code" })}>
+        {/* Without the tab panel, the scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only
+            while it has something to scroll (SF-49). */}
+        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(panel.role || !scrolls ? {} : { tabIndex: 0, role: "region", "aria-label": typeof title === "string" ? title : "Code" })}>
           <code className="area-code-block__code" ref={source}>
           {lines.map((text, index) => {
             const number = index + 1;

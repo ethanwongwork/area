@@ -2535,3 +2535,15 @@ test('a field claims Enter and Escape only while a draft waits (SF-47)', () => {
   assert.match(reactSources['ColorField.tsx'], /composing\(event\) \|\| draft === displayHex\(committed\)\) return;/);
   assert.match(reactSources['NumberField.tsx'], /event\.key === "Escape" && \(draft !== null \|\| error\)/);
 });
+
+test('a control that takes its own row away says where focus goes, through focusAfterRemoval (SF-48)', () => {
+  for (const file of ['TagPicker.tsx', 'Chip.tsx', 'Queue.tsx', 'PromptSuggestions.tsx', 'Attachment.tsx', 'EditSummary.tsx', 'FileUpload.tsx'])
+    assert.match(reactSources[file], /focusAfterRemoval\(/, file);
+  // No family times its own hand-over again.
+  assert.deepEqual(bypasses(/requestAnimationFrame\(\(\) => \([^;]*\)\?\.focus\(\)\)/, ['focus-after.ts']), []);
+});
+
+test('a scroller is a Tab stop through useScrollStop: only while it scrolls (SF-49)', () => {
+  for (const file of ['Table.tsx', 'CodeBlock.tsx', 'ScrollArea.tsx', 'EditSummary.tsx']) assert.match(reactSources[file], /useScrollStop\(/, file);
+  assert.deepEqual(bypasses(/scrollWidth > [\w.]*clientWidth[^;]*(setOverflows|tabIndex)/, ['scroll-stop.ts']), []);
+});

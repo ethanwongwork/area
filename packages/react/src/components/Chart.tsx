@@ -451,7 +451,8 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
         </tr>)}</tbody>;
     const columns = donut ? [first?.label ?? "", shareLabel] : series.map(one => one.label);
     return <div className={visible ? chartVariants.element("table") : "area-sr-only"}>
-      <Table aria-label={label} size={visible ? "sm" : undefined}>
+      {/* The hidden copy is no scroller: a browser makes any scroller without controls a Tab stop, here an unseen one (SF-49). */}
+      <Table aria-label={label} size={visible ? "sm" : undefined} wrapperProps={visible ? undefined : { style: { overflow: "visible" } }}>
         <thead><tr>
           <TableHeaderCell>{head}</TableHeaderCell>
           {columns.map((column, i) => <TableHeaderCell key={`${column}-${i}`} numeric>{column}</TableHeaderCell>)}

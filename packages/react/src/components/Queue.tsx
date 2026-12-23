@@ -1,7 +1,8 @@
 // Queue, one of the chat additions around the Composer. Spec: docs/specs/queue.md.
 import { forwardRef, useId, useState } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { queueVariants } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { useAnnouncement } from "./announce.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -47,6 +48,12 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
   // A message that could not be sent is said with its words, as Message and Attachment say theirs (components audit O6).
+  // Remove, Send now and Retry take their own row's controls away: focus goes to the next message's, else the head (SF-48).
+  const settle = (event: MouseEvent<HTMLButtonElement>, act: (() => void)) => {
+    const row = event.currentTarget.closest("li");
+    focusAfterRemoval(event.currentTarget, { row, fallback: () => row?.ownerDocument.getElementById(listId)?.parentElement?.querySelector<HTMLElement>(".area-queue__head") });
+    act();
+  };
   const unsent = items.filter(item => item.status === "error" || item.status === "failed").map(item => `“${item.text}”`);
   useAnnouncement(unsent.length ? `${unsent.join(", ")}: Not sent` : null);
   return (
@@ -67,9 +74,9 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
               {status === "sending" ? null : (
                 <span className="area-queue__actions">
                   {status === "error"
-                    ? (onRetry ? <Button variant="ghost" tone="neutral" size="sm" onClick={() => onRetry(item.id)}>Retry</Button> : null)
-                    : (onSendNow ? <Button variant="ghost" tone="neutral" size="sm" title="Stops the run and sends this now" onClick={() => onSendNow(item.id)}>Send now</Button> : null)}
-                  {onDismiss ? <Button variant="ghost" tone="neutral" size="sm" iconOnly icon={<Glyph name="dismiss" />} aria-label={`Remove “${item.text}”`} onClick={() => onDismiss(item.id)} /> : null}
+                    ? (onRetry ? <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, () => onRetry(item.id))}>Retry</Button> : null)
+                    : (onSendNow ? <Button variant="ghost" tone="neutral" size="sm" title="Stops the run and sends this now" onClick={event => settle(event, () => onSendNow(item.id))}>Send now</Button> : null)}
+                  {onDismiss ? <Button variant="ghost" tone="neutral" size="sm" iconOnly icon={<Glyph name="dismiss" />} aria-label={`Remove “${item.text}”`} onClick={event => settle(event, () => onDismiss(item.id))} /> : null}
                 </span>
               )}
             </li>

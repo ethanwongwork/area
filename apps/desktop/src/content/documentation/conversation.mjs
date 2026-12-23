@@ -179,7 +179,7 @@ export default {
     // Source: the remove control is a native button.
     keyboard: [
       ["Tab", "Moves to Retry on a failed tile, then the remove control, which shows while it has focus."],
-      ["Enter or Space", "Retries the upload, or removes the attachment."],
+      ["Enter or Space", "Retries the upload, or removes the attachment; focus moves to the next attachment's remove control, or the one before, else the Composer's field."],
     ],
     aria: [
       ["role=\"group\", aria-label", "Always: the tile is a group named by the file's name (a file's visible name is hidden, so it is said once)."],
@@ -263,7 +263,7 @@ export default {
     // Source: native buttons.
     keyboard: [
       ["Tab", "Moves through the suggestions and their dismiss Buttons."],
-      ["Enter or Space", "Chooses the suggestion, or dismisses it from its dismiss Button."],
+      ["Enter or Space", "Chooses the suggestion, or dismisses it from its dismiss Button; focus moves to the next suggestion's, or the one before."],
     ],
     aria: [
       ["aria-label", "On the list, from label (\"Suggestions\"); on each dismiss, \"Dismiss “<prompt>”\"."],

@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { promptSuggestionsVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Kbd } from "./Kbd.tsx";
@@ -51,7 +52,7 @@ export const PromptSuggestions = /* @__PURE__ */ forwardRef<HTMLUListElement, Pr
       </button>
       {onDismiss ? <span className="area-prompt-suggestions__dismiss">
         <Button size="sm" variant="ghost" tone="neutral" iconOnly aria-label={`Dismiss “${suggestion.label}”`}
-          icon={<Glyph name="dismiss" />} onClick={() => onDismiss(suggestion)} />
+          icon={<Glyph name="dismiss" />} onClick={event => { focusAfterRemoval(event.currentTarget, { row: event.currentTarget.closest("li") }); onDismiss(suggestion); }} />
       </span> : null}
     </li>)}
   </ul>;

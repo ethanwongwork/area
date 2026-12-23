@@ -1,6 +1,7 @@
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Glyph } from "./Glyph.tsx";
 import { forwardRef, useState } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
@@ -91,18 +92,11 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
     // over (audit C-6). A consumer label wins; a non-text chip falls back to the generic name.
     const text = typeof children === "string" || typeof children === "number" ? String(children) : null;
     const name = dismissLabel ?? removeLabel ?? (text ? `Remove ${text}` : "Remove chip");
-    // Removing unmounts the focused control: hand focus to the next chip, or the previous one,
-    // instead of dropping it to the page (Material, Spectrum TagGroup).
+    // Removing unmounts the focused control: hand focus to the next chip's first control, or the previous one's
+    // (Material, Spectrum TagGroup).
     const dismiss = (from: HTMLElement) => {
-      const chip = from.closest(".area-chip");
-      const next = chip?.nextElementSibling?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? (chip?.nextElementSibling?.matches("button:not(:disabled), a[href]") ? chip.nextElementSibling as HTMLElement : null);
-      const prev = chip?.previousElementSibling?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? (chip?.previousElementSibling?.matches("button:not(:disabled), a[href]") ? chip.previousElementSibling as HTMLElement : null);
+      focusAfterRemoval(from, { row: from.closest(".area-chip"), pick: chip => chip.matches("button:not(:disabled), a[href]") ? chip as HTMLElement : chip.querySelector<HTMLElement>("button:not(:disabled), a[href]") });
       onDismiss();
-      requestAnimationFrame(() => {
-        const active = document.activeElement;
-        if (active && active !== document.body && active.isConnected) return;
-        (next ?? prev)?.focus();
-      });
     };
     // Backspace or Delete on a focused chip removes it, as on Material and Spectrum chips.
     const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {

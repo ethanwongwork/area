@@ -89,7 +89,7 @@ test("the legend toggles series with aria-pressed; hidden series leave the plot,
 
 test("a visually hidden Table of the data always; view=table shows Area's Table in the plot's place, and the toggle says so", () => {
   const html = chart();
-  assert.match(html, /<div class="area-sr-only"><div class="area-table-wrapper"><table class="area-table[^"]*" aria-label="Label"><thead><tr><th scope="col">month<\/th>/);
+  assert.match(html, /<div class="area-sr-only"><div style="overflow:visible" class="area-table-wrapper"><table class="area-table[^"]*" aria-label="Label"><thead><tr><th scope="col">month<\/th>/);
   const table = chart({ view: "table", tableToggle: true, xLabel: "Month" });
   assert.doesNotMatch(table, /area-chart__plot|area-sr-only"><div class="area-table/);
   assert.match(table, /<div class="area-chart__table"><div class="area-table-wrapper"><table class="area-table area-table--sm[^"]*" aria-label="Label"><thead><tr><th scope="col">Month<\/th>/);

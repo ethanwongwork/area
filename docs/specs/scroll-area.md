@@ -203,3 +203,7 @@ Resolved 2026-10-09 (owner: "go with your recommendations"):
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.

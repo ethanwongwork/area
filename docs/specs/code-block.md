@@ -472,3 +472,7 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · Its own manifest only (SF-53, D-55)
 
 - The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.

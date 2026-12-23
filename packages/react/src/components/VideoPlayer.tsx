@@ -69,6 +69,15 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
   const [pipSupported, setPipSupported] = useState(false);
   useEffect(() => setPipSupported(Boolean(document.pictureInPictureEnabled)), []);
   const timer = useRef(0);
+  // The first play takes the round button away: focus goes to Play / Pause after a key, and to the player after a pointer,
+  // where the player's keys work and the controls may still hide (SF-48).
+  const pressed = useRef<"key" | "pointer" | null>(null);
+  useEffect(() => {
+    if (!started || !pressed.current) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) ((pressed.current === "key" ? root.current?.querySelector<HTMLElement>("[data-control='play']") : null) ?? root.current)?.focus({ preventScroll: true });
+    pressed.current = null;
+  }, [started]);
 
   // Idle: hide the controls after 2 s without movement while playing; never while paused or while focus is inside.
   const wake = useCallback(() => {
@@ -196,7 +205,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
   // Filled icons in every layout (Apple's and YouTube's transport; the filled variant's body: the speaker's body, not
   // its waves).
   const filled = true;
-  const play = () => button("play", playing ? "Pause" : "Play", toggle, <Glyph name={playing ? (filled ? "pause-filled" : "pause") : (filled ? "play-filled" : "play")} />, {}, "K");
+  const play = () => button("play", playing ? "Pause" : "Play", toggle, <Glyph name={playing ? (filled ? "pause-filled" : "pause") : (filled ? "play-filled" : "play")} />, { control: "play" }, "K");
   const seekRange = (
     <input key="seek" type="range" className={part("range")} aria-label="Seek"
       min={0} max={duration || 0} step="any" value={time} style={rangeStyle(played, loaded)}
@@ -267,7 +276,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
       </video>
       {/* The round play: before the first play in every layout; in minimal it stays as the only control. */}
       {!started || shape === "minimal" ? (
-        <button type="button" className={`${part("start")} ${part("surface")}`} aria-label={playing ? "Pause" : "Play"} onClick={toggle}>
+        <button type="button" className={`${part("start")} ${part("surface")}`} aria-label={playing ? "Pause" : "Play"} onClick={event => { pressed.current = event.detail === 0 ? "key" : "pointer"; toggle(); }}>
           <Glyph name={playing ? "pause-filled" : "play-filled"} />
         </button>
       ) : null}

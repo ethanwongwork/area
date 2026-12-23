@@ -438,3 +438,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.

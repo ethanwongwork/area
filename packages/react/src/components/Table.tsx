@@ -1,9 +1,10 @@
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
+import { useScrollStop } from "./scroll-stop.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { Children, forwardRef, isValidElement, useRef, useState } from "react";
+import { Children, forwardRef, isValidElement, useId, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, tableVariants } from "../variants.ts";
@@ -208,24 +209,20 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   // A wide table scrolls; a keyboard can only scroll what it can focus, so the wrapper becomes a
   // focusable region named after the table while it overflows (axe scrollable-region-focusable).
   const wrapper = useRef<HTMLDivElement | null>(null);
-  const [overflows, setOverflows] = useState(false);
+  const overflows = useScrollStop(wrapper, { initial: false });
+  // The region's name: the table's own, else its caption's (SF-49).
+  const captionId = useId();
+  const [caption, setCaption] = useState<string>();
   useLayoutEffect(() => {
-    const node = wrapper.current;
-    if (!node) return;
-    // Either way: a wide table scrolls sideways, a sticky header's table in a height scrolls down.
-    const measure = () => setOverflows(node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    if (node.firstElementChild) observer.observe(node.firstElementChild);
-    return () => observer.disconnect();
-  }, []);
+    const node = wrapper.current?.querySelector<HTMLTableElement>(":scope > table")?.caption;
+    if (node && !node.id) node.id = captionId;
+    setCaption(node?.id || undefined);
+  });
   const name = rest["aria-label"];
-  const labelledBy = rest["aria-labelledby"];
+  const labelledBy = rest["aria-labelledby"] ?? caption;
   return (
     <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)}
-      {...(overflows ? { tabIndex: 0, role: "region", "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
+      {...(overflows ? { tabIndex: 0, role: name || labelledBy ? "region" : undefined, "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
       <table
         ref={ref}
         className={tableVariants({ interactive, size, layout, striped, columnDividers, flush, baseline, stickyHeader, stickyFirstColumn }, className)}

@@ -406,3 +406,7 @@ Media glass became one shared recipe, so the white tints and #000 are written on
 ### 2026-12-23 · One ratio, nothing at 0 (SF-52)
 
 - The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · The first play keeps focus (SF-48)
+
+- The round play button leaves on the first play: after a key focus goes to Play / Pause, after a pointer to the player, where its keys work and the controls may still hide.

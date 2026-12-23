@@ -2,6 +2,7 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { attachmentVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { useAnnouncement } from "./announce.ts";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
@@ -96,7 +97,12 @@ export const Attachment = /* @__PURE__ */ forwardRef<HTMLDivElement, AttachmentP
         </span>
       ) : null}
       {onDismiss ? (
-        <button type="button" className="area-attachment__dismiss" aria-label={dismissLabel ?? `Remove ${name}`} onClick={onDismiss}>
+        <button type="button" className="area-attachment__dismiss" aria-label={dismissLabel ?? `Remove ${name}`} onClick={event => {
+          // The Composer's field when the last attachment goes (SF-48).
+          const row = event.currentTarget.closest(".area-attachment"), composer = row?.closest(".area-composer");
+          focusAfterRemoval(event.currentTarget, { row, fallback: () => composer?.querySelector("textarea") });
+          onDismiss();
+        }}>
           <Glyph name="dismiss" size={12} />
         </button>
       ) : null}

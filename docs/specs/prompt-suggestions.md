@@ -143,3 +143,7 @@ The press never showed: the row's hover rule outranked `item:active`. It is now 
 ### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
 
 - A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.

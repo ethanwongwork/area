@@ -1,7 +1,10 @@
 // EditSummary, EditSummaryChange, EditSummaryFile and Diff: what an agent changed, and how. Spec: docs/specs/edit-summary.md.
-import { forwardRef, useId, useState } from "react";
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { forwardRef, useId, useRef, useState } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { diffVariants, editSummaryVariants, MANIFESTS, type VariantProps } from "../variants.ts";
+import { useScrollStop } from "./scroll-stop.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 
@@ -62,6 +65,14 @@ export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSu
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
   const toggle = () => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); };
+  // Undo and Keep settle the file, and leave: focus goes to the next pending file's, else back to this file's name (SF-48).
+  const settle = (event: MouseEvent<HTMLButtonElement>, act?: () => void) => {
+    const button = event.currentTarget, row = button.closest(".area-edit-summary__file");
+    const place = [...(button.parentElement?.children ?? [])].indexOf(button);
+    focusAfterRemoval(button, { row, pick: file => file.querySelectorAll<HTMLElement>(".area-edit-summary__actions > button")[place],
+      fallback: () => row?.querySelector<HTMLElement>(".area-edit-summary__name") });
+    act?.();
+  };
   return (
     <>
       <div ref={ref} className={["area-edit-summary__file", className].filter(Boolean).join(" ")} data-open={diff && open ? "" : undefined}
@@ -76,8 +87,8 @@ export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSu
         </button>
         {state === "pending" ? (
           <span className="area-edit-summary__actions">
-            <Button variant="ghost" tone="neutral" size="sm" onClick={onUndo} aria-label={`Undo ${name}`}>Undo</Button>
-            <Button variant="ghost" tone="neutral" size="sm" onClick={onKeep} aria-label={`Keep ${name}`}>Keep</Button>
+            <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onUndo)} aria-label={`Undo ${name}`}>Undo</Button>
+            <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onKeep)} aria-label={`Keep ${name}`}>Keep</Button>
           </span>
         ) : <span className="area-edit-summary__status">{state === "kept" ? "Kept" : "Undone"}</span>}
       </div>
@@ -237,6 +248,9 @@ const lineName = (line: DiffLine) => {
  *  whose lines carry no numbers (an agent's edit before the file is read) draws no number columns. */
 export const Diff = /* @__PURE__ */ forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, label, "aria-label": ariaLabel, onComment, notes, className, ...rest }, ref) {
   const numbered = hunks.some(hunk => hunk.lines.some(line => line.old !== undefined || line.new !== undefined));
+  const root = useRef<HTMLElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
+  const scrolls = useScrollStop(root);
   // The comment buttons' one Tab stop: the line last focused, the first until then.
   const [stop, setStop] = useState("0-0");
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -246,7 +260,7 @@ export const Diff = /* @__PURE__ */ forwardRef<HTMLElement, DiffProps>(function 
     if (next) { event.preventDefault(); next.focus(); }
   };
   return (
-    <figure ref={ref} className={diffVariants({}, className)} aria-label={ariaLabel ?? (label ? `Changes to ${label}` : "Changes")} tabIndex={0}
+    <figure ref={mergedRef} className={diffVariants({}, className)} aria-label={ariaLabel ?? (label ? `Changes to ${label}` : "Changes")} tabIndex={scrolls ? 0 : undefined}
       data-commentable={onComment ? "" : undefined} {...rest}>
       <div className="area-diff__lines">
         {hunks.map((hunk, h) => [

@@ -323,3 +323,7 @@ the row appears, so "Complete" says which file and a list of rows is not several
 ### 2026-12-22 · Disabled is field paint (SF-23)
 
 - The disabled zone takes the disabled fill, the faint edge and the disabled ink. It dimmed as a whole and its action twice.
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.

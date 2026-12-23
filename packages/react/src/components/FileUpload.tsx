@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from "react";
 import type { DragEvent, HTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { fileUploadItemVariants, fileUploadListVariants, fileUploadVariants, linkVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Progress } from "./Progress.tsx";
@@ -163,7 +164,7 @@ export const FileUploadItem = /* @__PURE__ */ forwardRef<HTMLLIElement, FileUplo
           </div>
           <div className={fileUploadItemVariants.element("actions")}>
             {status === "error" && onRetry ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="reset" />} onClick={onRetry}>{`${labels?.retry ?? "Retry"} ${label}`}</Button> : null}
-            {onDismiss ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="dismiss" />} onClick={onDismiss}>
+            {onDismiss ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="dismiss" />} onClick={event => { focusAfterRemoval(event.currentTarget, { row: event.currentTarget.closest("li") }); onDismiss(); }}>
               {`${status === "uploading" ? labels?.cancel ?? "Cancel upload of" : labels?.remove ?? "Remove"} ${label}`}
             </Button> : null}
           </div>

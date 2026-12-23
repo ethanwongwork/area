@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { stepEnabled } from "./list-keys.ts";
@@ -203,9 +204,10 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
       event.preventDefault();
       const item = chosen[at];
       if (item === undefined) return;
-      const neighbour = event.key === "Backspace" ? at - 1 : at;
+      const back = event.key === "Backspace";
+      focusAfterRemoval(buttons[at]!, { row: buttons[at]!.closest(".area-tag"), toward: back ? "previous" : "next", both: back,
+        pick: tag => tag.querySelector<HTMLElement>(".area-tag__dismiss"), fallback: () => inputRef.current });
       remove(item, event);
-      requestAnimationFrame(() => (tagButtons()[Math.max(0, neighbour)] ?? inputRef.current)?.focus());
     }
   };
 

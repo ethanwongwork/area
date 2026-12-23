@@ -116,7 +116,7 @@ export default {
       ["Do", "Use TableHeaderCell for column headings: it sets scope=\"col\" for you."],
       ["Do", "Mark number columns numeric on both the cells and the heading, so digits line up at the end."],
       ["Do", "Make a row clickable with one TableLink and set interactive, so the hover plate and the click agree."],
-      ["Do", "Name a table with aria-label or aria-labelledby; a wide one scrolls in a region that takes that name."],
+      ["Do", "Name a table with aria-label, aria-labelledby or its caption; a wide one scrolls in a region that takes that name."],
       ["Do", "Use striped for long, wide rows, and columnDividers for dense comparisons."],
       ["Do", "Set layout=\"fixed\" on the tables of one page or feed, so each starts its values on the same line."],
       ["Do", "Use size sm for a dense table in a panel or a chat reply: its cells keep one inset at the frame."],
@@ -154,7 +154,7 @@ export default {
     },
     // Spec: Behavior and accessibility; source: Table overflow wrapper, TableLink.
     keyboard: [
-      ["Tab", "Moves to each row's link and the controls in its cells; a wide table's scrolling wrapper is a stop of its own."],
+      ["Tab", "Moves to each row's link and the controls in its cells; the wrapper is a stop of its own while the table scrolls."],
       ["Left or Right", "Scroll a focused wrapper sideways."],
       ["Enter", "Follows a row's link, sorts by a heading's column, or folds or unfolds a group."],
       ["Space", "Sorts by a focused heading's column, or folds or unfolds a focused group."],

@@ -612,15 +612,15 @@ export default {
     },
     // Spec: Behavior and accessibility (the native scroller's keys).
     keyboard: [
-      ["Tab", "Moves focus to the scroller, unless viewportProps sets tabIndex -1."],
+      ["Tab", "Moves focus to the scroller while it has something to scroll, unless viewportProps sets tabIndex -1."],
       ["Up or Down", "Scrolls the focused region a step."],
       ["Left or Right", "Scrolls a region that overflows sideways."],
       ["PageUp or PageDown", "Scrolls the focused region by a page."],
     ],
     aria: [
       ["aria-hidden", "On the overlay bars: they repeat what the native scroller exposes."],
-      ["tabindex", "0 on the scroller by default; pass -1 through viewportProps when the content has its own Tab stops."],
-      ["aria-label", "Pass it through viewportProps when the scroller is a region of its own."],
+      ["tabindex", "0 on the scroller while it has something to scroll; pass -1 through viewportProps when the content has its own Tab stops."],
+      ["role=\"region\", aria-label", "On a scroller named through viewportProps: pass a name when it is a region of its own."],
     ],
   },
 };
