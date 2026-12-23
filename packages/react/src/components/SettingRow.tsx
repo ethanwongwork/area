@@ -14,9 +14,15 @@ type SettingRowVariants = VariantProps<typeof MANIFESTS.settingRow>;
 interface ControlProps extends AriaAttributes {
   id?: string;
   disabled?: boolean;
+  children?: ReactNode;
 }
 
 const FOCUSABLE = "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [href], [tabindex]:not([tabindex='-1'])";
+
+/** A control that acts when pressed, so pressing the setting's name must not press it. */
+const acts = (control: ReactElement<ControlProps>) => control.type === Button || control.type === "button";
+/** A control named by its own words (a Button's "Manage", a Link's): the row's name goes before them, never in their place. */
+const namedByContent = (control: ReactElement<ControlProps>) => acts(control) || typeof control.props.children === "string";
 
 const mergeIds = (...values: Array<string | undefined>) => {
   const ids = values.flatMap(value => value?.trim().split(/\s+/) ?? []).filter(Boolean);
@@ -36,7 +42,8 @@ export interface SettingRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   /**
    * The control, at the row's end: a Switch, Select, Segmented, Slider, Number field or Button. The row names it with
    * the label and describes it with the description (its `id`, `aria-labelledby` and `aria-describedby`), so the
-   * control must forward them; pass `controlId` when it is not the row's only element child.
+   * control must forward them. A Button keeps its own words after the label ("Storage Manage"), and pressing the label
+   * doesn't press it. Pass `controlId` when it is not the row's only element child.
    */
   children?: ReactNode;
   /** The control's id when you set it yourself; otherwise one is generated. */
@@ -75,7 +82,7 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
   if (control) {
     items[at] = cloneElement(control, {
       id: controlId,
-      "aria-labelledby": mergeIds(control.props["aria-labelledby"], labelId),
+      "aria-labelledby": mergeIds(control.props["aria-labelledby"], labelId, namedByContent(control) ? controlId : undefined),
       "aria-describedby": mergeIds(control.props["aria-describedby"], hasDescription ? descriptionId : undefined, modified ? modifiedId : undefined),
       disabled: disabled || control.props.disabled || undefined,
     });
@@ -108,7 +115,7 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
       <div className={settingRowVariants.element("body")}>
         <div className={settingRowVariants.element("text")}>
           <div className={settingRowVariants.element("heading")}>
-            <label className={settingRowVariants.element("label")} id={labelId} htmlFor={controlId}>{label}</label>
+            <label className={settingRowVariants.element("label")} id={labelId} htmlFor={control && acts(control) ? undefined : controlId}>{label}</label>
             {modified ? <span className={settingRowVariants.element("modified")} id={modifiedId}><span className="area-sr-only">{modifiedLabel}</span></span> : null}
             {labelAction ? <span className={settingRowVariants.element("help")}>{labelAction}</span> : null}
             {modified && onReset ? (

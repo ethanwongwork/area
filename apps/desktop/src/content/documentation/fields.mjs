@@ -874,7 +874,7 @@ export default {
       ["Enter or Space", "On Reset, puts the default back; Reset goes and focus moves to the control."],
     ],
     aria: [
-      ["aria-labelledby", "On the control: the setting's name."],
+      ["aria-labelledby", "On the control: the setting's name; a Button keeps its own words after it (\"Storage Manage\")."],
       ["aria-describedby", "On the control: the description, and \"Modified\" while modified."],
       ["aria-label", "On Reset: resetLabel, \"Reset “Label” to default\" by default."],
       ["aria-labelledby", "On a Settings group's section, its heading."],
