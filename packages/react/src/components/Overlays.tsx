@@ -176,6 +176,8 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
       ...popoverTargetProp(id),
       onClick: compose(t.props.onClick, toggleOnClick(setOpen, open)),
       onKeyDown: compose(t.props.onKeyDown, (event: ReactKeyboardEvent) => {
+        // An inactive trigger (`aria-disabled`: a loading or inactive Button) ignores a click, so it ignores the arrows too.
+        if (event.currentTarget.getAttribute("aria-disabled") === "true") return;
         if (["Enter", " ", "ArrowDown"].includes(event.key)) { entry.current = "first"; }
         if (event.key === "ArrowUp") { entry.current = "last"; }
         if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); }

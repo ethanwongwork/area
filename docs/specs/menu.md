@@ -479,3 +479,7 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-23 · Submenu and upload handlers composed (SF-54)
 
 - A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.
+
+### 2026-12-23 · An inactive trigger stays closed on the arrows (A7)
+
+- A trigger with `aria-disabled` (an inactive or loading Button) ignored a click but opened on ArrowDown and ArrowUp.
