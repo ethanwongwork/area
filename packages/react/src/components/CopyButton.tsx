@@ -105,8 +105,8 @@ export interface CopyButtonProps extends Omit<ButtonProps, "value" | "selected" 
   onCopyError?: (error: unknown) => void;
 }
 
-/** The failure in sight. The announcer has said it, so it is hidden from assistive technology and lets the pointer through. */
-function CopyFailed({ anchor, children }: { anchor: RefObject<HTMLButtonElement | null>; children: ReactNode }) {
+/** The failure in sight, under what was pressed (Copy button, and Token row's copy). The announcer has said it, so it is hidden from assistive technology and lets the pointer through. */
+export function CopyFailed({ anchor, children }: { anchor: RefObject<HTMLButtonElement | null>; children: ReactNode }) {
   const surface = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(true);
   useNativePopover(surface, { current: null }, open, setOpen);

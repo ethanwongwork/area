@@ -204,3 +204,7 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 ### 2026-12-22 · Marks on the baseline (SF-33)
 
 - A Count or Tag in the row's words sits on their baseline.
+
+### 2026-12-23 · A refused copy shows (D-39)
+
+- When the clipboard refuses, "Copy failed" (`failedLabel`) is announced and shown in a Tooltip under the row, as Copy button's; nothing happened before.
