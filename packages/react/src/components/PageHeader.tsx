@@ -25,11 +25,16 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "titl
   /** The page's Tabs, or a Segmented of its views, under the title and its description. */
   navigation?: ReactNode;
   /**
-   * The title's type step: `sm` (title-xs) for a sub-page or a panel's page, `md` (title-sm, the default) for a page, `lg`
-   * (title-md) for a top-level page.
+   * The title's type step: `sm` (title-xs) for a sub-page or a panel's page, `md` (title-lg, the default) for a page, `lg`
+   * (title-xl) for a top-level page.
    */
   size?: PageHeaderVariants["size"];
-  /** The title's element: `h1` on the page's own header (the default), the next level when it heads a part of a page. */
+  /**
+   * The title's level: 1 on the page's own header, the next level when it heads a part of a page.
+   * @default 1
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** @deprecated Use `headingLevel`. */
   titleAs?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
   /** The title's id, for `aria-labelledby` on the page's region. */
   titleId?: string;
@@ -37,9 +42,10 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "titl
 
 /** A page's title block, as a `header`. */
 export const PageHeader = /* @__PURE__ */ forwardRef<HTMLElement, PageHeaderProps>(function PageHeader(
-  { title, description, parent, actions, navigation, size, titleAs: Title = "h1", titleId, className, ...rest },
+  { title, description, parent, actions, navigation, size, titleAs, headingLevel, titleId, className, ...rest },
   ref,
 ) {
+  const Title = headingLevel ? `h${headingLevel}` as "h1" : titleAs ?? "h1";
   return (
     <header ref={ref} className={pageHeaderVariants({ size }, className)} {...rest}>
       {parent ? <div className={pageHeaderVariants.element("parent")}>{parent}</div> : null}
