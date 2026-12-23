@@ -10,6 +10,12 @@ const noop = () => {};
 const icon = <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" stroke="currentColor" /></svg>;
 const diff = <Diff aria-label="Changes" hunks={[{ lines: [{ kind: "added", text: "Value", new: 1 }] }]} />;
 
+/** One card of each frame, alone or as another card's design. */
+const Cards = ({ at }) => <div style={{ display: "flex", gap: 16, padding: 16, inlineSize: 688, alignItems: "start" }} data-cards={at}>
+  {[["head", { ground: "surface", caption: "head" }], ["stack", { ground: "surface", caption: "stack" }], ["room", { room: true, aspect: "wide" }], ["inside", {}], ["sm", { size: "sm" }]].map(([name, props]) =>
+    <DesignCard key={name} data-card={name} style={{ inlineSize: 112 }} look="frame" name="Button" detail="Value" controlsEnd={<Button size="sm" iconOnly icon={icon} aria-label="More" />} {...props}><Button size="sm">Go</Button></DesignCard>)}
+</div>;
+
 function App() {
   const [events, setEvents] = useState("");
   return <div style={{ display: "grid", gap: 16, padding: 16, inlineSize: 400 }}>
@@ -35,6 +41,11 @@ function App() {
         controlsEnd={<><Button id={`solid-${tone}`} variant="solid" size="sm" iconOnly icon={icon} aria-label="Solid" /><Button id={`soft-${tone}`} variant="soft" size="sm" iconOnly icon={icon} aria-label="Soft" /></>}><Button>Continue</Button></DesignCard>
       <DesignCard look="frame" ground="surface" caption="stack" name="Button" detail="Value" actions={<Badge size="sm" tone={tone} data-status={`stack ${tone}`}>Ready</Badge>}><Button>Continue</Button></DesignCard>
     </div>)}
+    <Cards at="alone" />
+    <div style={{ inlineSize: 720 }}>
+      <DesignCard id="host" look="frame" ground="surface" caption="head" name="Name" room fill><Cards at="head" /></DesignCard>
+      <DesignCard look="frame" ground="surface" caption="stack" name="Name" room fill reveal><Cards at="stack" /></DesignCard>
+    </div>
   </div>;
 }
 createRoot(document.getElementById("root")).render(<App />);

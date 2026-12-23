@@ -102,4 +102,18 @@ behaviour("chat-design", ({ it }) => {
     assert.equal(composer.edge, approval.edge);
     if (query) assert.ok(composer.ratio >= 1.6, `${composer.ratio.toFixed(2)}:1`); else assert.equal(composer.edge, blocks.edge);
   }, { query });
+
+  it("a Design card that is another card's design keeps its own room, caption and controls (R3-04)", async page => {
+    await page.waitFor(() => [...document.querySelectorAll("[data-card]")].every(card => card.hasAttribute("data-placed")));
+    const read = await page.eval(() => Object.fromEntries([...document.querySelectorAll("[data-cards]")].map(at => [at.dataset.cards, [...at.querySelectorAll("[data-card]")].map(card => {
+      const o = card.getBoundingClientRect(), r2 = v => Math.round(v * 10) / 10 + 0;
+      return [card.dataset.card, ...[...card.querySelectorAll('[class*="area-design-card__"]')].map(part => {
+        const r = part.getBoundingClientRect(), s = getComputedStyle(part);
+        return [part.className, r2(r.x - o.x), r2(r.y - o.y), r2(r.width), r2(r.height), s.position, s.opacity, s.backgroundColor, s.fontWeight, s.color].join(" ");
+      })];
+    })])));
+    assert.equal(read.alone.length, 5);
+    assert.deepEqual(read.head, read.alone, "in a head card's room");
+    assert.deepEqual(read.stack, read.alone, "in a stack card's room");
+  });
 });
