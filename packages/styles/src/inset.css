@@ -766,7 +766,7 @@
    */
   .area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
-  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment,
+  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider,
   .area-checkbox__control, .area-radio__control, .area-slider, .area-chart__legend-item {
     --_hit: var(--area-space-24);
     --_hit-coarse: calc(var(--area-space-40) + var(--area-space-4));
@@ -779,7 +779,7 @@
   }
   :is(.area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
-  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-slider-range .area-slider, .area-chart__legend-item)::after,
+  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider, .area-slider-range .area-slider, .area-chart__legend-item)::after,
   :is(.area-checkbox__control, .area-radio__control)::before {
     content: "";
     position: absolute;
@@ -826,6 +826,10 @@
   .area-design-card__tools .area-button { --_hit-inline: var(--area-space-24); --_hit-block: var(--area-space-24); }
   /* A time's segments are words in a field, beside each other: their own width, 24 tall. */
   .area-time-field__segment { --_hit-inline: 100%; --_hit-block: var(--area-space-24); }
+  /* A color track is a native range, 16 tall and its own paint: the box is the input's own, under its thumb, so a press on
+     it moves the value and a thumb is still picked up where it is held (S4-10). */
+  .area-color-picker__slider { --_hit-inline: 100%; --_hit-block: var(--area-space-24); isolation: isolate; }
+  .area-color-picker__slider::after { z-index: -1; }
   /* A chart's legend rows stand 24 apart when they wrap (chart.css): 24 tall each, and no taller under touch. */
   .area-chart__legend-item { --_hit-block: var(--area-space-24); }
 }

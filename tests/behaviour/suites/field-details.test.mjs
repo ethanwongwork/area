@@ -81,12 +81,15 @@ behaviour("field-details", ({ it }) => {
     const seen = await page.eval(s => { const end = q => document.querySelector(`${s} ${q}`).getBoundingClientRect().right; return { field: document.querySelector("#column").closest(".area-input").getBoundingClientRect().right, segmented: end(".area-panel__actions > .area-segmented"), ghost: end(".area-panel__actions > .area-button--ghost"), outline: end(".area-panel__actions > .area-button--outline") }; }, at("panel"));
     assert.ok(Math.abs(seen.segmented - seen.field) <= 0.5 && Math.abs(seen.outline - seen.field) <= 0.5 && seen.ghost > seen.field + 1, JSON.stringify(seen));
   });
-  it("A Color picker's track takes a press past its paint, and paints only the track (S4-10)", async page => {
-    const track = `${at("tracks")} .area-color-picker__hue`, before = await page.eval(s => document.querySelector(s).value, track);
-    const m = await page.eval(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), c = getComputedStyle(e); e.scrollIntoView({ block: "center" }); return { height: r.height, inner: e.clientHeight, clip: c.backgroundClip.split(",").map(v => v.trim()) }; }, track);
-    assert.ok(m.height >= 24 && m.inner < 24, JSON.stringify(m)); assert.ok(m.clip.every(v => v === "padding-box"), JSON.stringify(m));
-    const at24 = await page.eval(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x + r.width * 0.25, y: r.y + 1.5 }; }, track);
-    for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, ...at24, button: "left", clickCount: 1 });
-    assert.notEqual(await page.eval(s => document.querySelector(s).value, track), before);
+  it("A Color picker's track takes a press 24 tall, past its 16 of paint (S4-10)", async page => {
+    const track = `${at("tracks")} .area-color-picker__hue`, value = () => page.eval(s => document.querySelector(s).value, track);
+    await page.eval(s => document.querySelector(s).scrollIntoView({ block: "center" }), track);
+    for (const [at, past] of [[0.25, -3], [0.6, 19]]) {
+      const before = await value(), r = await page.eval(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }, track);
+      assert.ok(r.height < 24, "the track itself keeps its size");
+      for (const type of ["mousePressed", "mouseReleased"]) await page.send("Input.dispatchMouseEvent", { type, x: r.x + r.width * at, y: r.y + past, button: "left", clickCount: 1 });
+      const after = await value();
+      assert.notEqual(after, before, `a press ${past} from its top moved nothing`); assert.ok(Math.abs(after - 360 * at) < 20, `${after} at ${at}`);
+    }
   });
 });

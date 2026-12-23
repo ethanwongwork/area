@@ -442,4 +442,4 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 
 ### 2026-12-23 · The tracks own 24 (S4-10)
 
-- The hue and opacity inputs are 24 on their short axis (they were the track, 16): clear edges above and below it, taken back by the margin. Nothing drawn moves.
+- The hue and opacity tracks own a 24 target on their short axis (they were 16, the track): the input's own box from `inset.css`, under its thumb. Nothing drawn moves. A browser that draws no `::after` on a range keeps the track as the target.

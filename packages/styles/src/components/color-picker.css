@@ -114,12 +114,8 @@
   /* The track is the input: its thumb travels between the ends, so spectral stops start
      and end half a thumb in and the thumb's centre always sits on the value it shows. */
   .area-color-picker__slider {
-    /* The target is the input, 24 on its short axis, as Slider's (DESIGN_SYSTEM.md, "Targets"): clear edges above and below
-       the track, taken back by the margin, so nothing drawn moves (system pass 2026-12-23, S4-10). */
-    --_reach: max(0px, calc((var(--area-space-24) - var(--_track)) / 2));
-    appearance: none; display: block; box-sizing: content-box; inline-size: 100%; block-size: var(--_track); padding: 0;
-    margin: calc(-1 * var(--_reach)) 0; border: 0 solid transparent; border-block-width: var(--_reach);
-    border-radius: calc(var(--_track) / 2) / calc(var(--_track) / 2 + var(--_reach)); cursor: pointer;
+    appearance: none; display: block; inline-size: 100%; block-size: var(--_track); margin: 0;
+    border-radius: var(--area-radius-full); cursor: pointer;
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--_hairline);
   }
   .area-color-picker__slider::-moz-range-thumb {
@@ -153,8 +149,6 @@
   .area-color-picker__slider[data-channel="ok-l"] { background: linear-gradient(90deg in oklch, oklch(0 var(--_ok-c) var(--_ok-h)) var(--_half), oklch(1 var(--_ok-c) var(--_ok-h)) calc(100% - var(--_half))); } /* spec: the channel's own range */
   .area-color-picker__slider[data-channel="ok-c"] { background: linear-gradient(90deg in oklch, oklch(var(--_ok-l) 0 var(--_ok-h)) var(--_half), oklch(var(--_ok-l) 0.4 var(--_ok-h)) calc(100% - var(--_half))); }
   .area-color-picker__slider[data-channel="ok-h"] { background: linear-gradient(90deg in oklch, oklch(var(--_ok-l) var(--_ok-c) 0) var(--_half), oklch(var(--_ok-l) var(--_ok-c) 60), oklch(var(--_ok-l) var(--_ok-c) 120), oklch(var(--_ok-l) var(--_ok-c) 180), oklch(var(--_ok-l) var(--_ok-c) 240), oklch(var(--_ok-l) var(--_ok-c) 300), oklch(var(--_ok-l) var(--_ok-c) 360) calc(100% - var(--_half))); }
-  /* Every track's paint keeps to the track, not the clear edges that make its target (each `background` above resets this). */
-  .area-color-picker__slider.area-color-picker__slider { background-clip: padding-box; }
   .area-color-picker__channel-row { display: grid; grid-template-columns: var(--area-icon-md) minmax(0, 1fr); grid-template-rows: var(--_track); align-items: center; gap: var(--area-ui-cluster); }
   /* The row is the track's height, so channel tracks sit the rhythm apart as the hue and opacity tracks do (they were
      16 apart: the label's 20px line set the row); the label's line overflows the row, centred. */

@@ -1925,7 +1925,7 @@ test('every interactive part under 24 carries the shared hit target, 44 under a 
   const SMALL = ['.area-input__action-button', '.area-number-field__step', '.area-chip__action', '.area-chip__dismiss', '.area-nav__actions > .area-button',
     '.area-split-button > .area-split-button__trigger', '.area-segmented__item', '.area-toggle-group--soft > .area-button', '.area-breadcrumb__link',
     'button.area-breadcrumb__ellipsis', '.area-color-swatch-picker__cell', '.area-step__row', '.area-checkbox__control', '.area-radio__control', '.area-chart__legend-item',
-    '.area-design-card__tools .area-button', '.area-time-field__segment'];
+    '.area-design-card__tools .area-button', '.area-time-field__segment', '.area-color-picker__slider'];
   // Parts that keep their own target, the recipe the shared one generalises.
   const OWN = [':is(a, button).area-badge::after', '.area-badge__dismiss::after', '.area-tag__dismiss::after', '.area-toggletip::after'];
   const shared = mediaRules.find(({ selector, body, media }) => !media && /--_hit:\s*var\(--area-space-24\)/.test(body));
