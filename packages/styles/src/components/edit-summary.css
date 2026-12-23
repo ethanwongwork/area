@@ -30,7 +30,7 @@
     --_card-end: calc((var(--area-ui-row) - var(--area-control-sm)) / 2);
     min-inline-size: 0;
     overflow: hidden;
-    border: var(--_chat-edge) solid var(--area-edge-blocks); /* no shadow under it: a required frame (DESIGN_SYSTEM.md, "Strokes") */
+    border: var(--_chat-edge) solid var(--_chat-ink); /* no shadow under it: a required frame (DESIGN_SYSTEM.md, "Strokes") */
     border-radius: var(--_fr-corner);
     background-color: var(--area-bg-surface);
     color: var(--area-fg-default);

@@ -150,7 +150,7 @@ The agent chat's shared rules (all five families):
 |---|---|---|
 | Lines in the transcript | text-base since 2026-11-02 (was the reply's text-lg); 4 between a line's parts | Cursor: cards 13 under a 14 reply; Cursor ToolCallLine gap 4 |
 | Cards (Edit summary, Plan) | one size, text-base; sm buttons | Cursor: cards 13 under a 14 reply |
-| Card frame | the card edge at stroke-width, container corner, surface fill | Code block |
+| Card frame | the Blocks edge at border-width (follows Stroke width, 2026-12-22), container corner, surface fill | Code block |
 | Card column | text 12 in: Menu's list padding 4 + the row inset 8 | Menu; Cursor card header 0 12 |
 | Card head | one row tall, a rule under it when rows follow; a trailing button (row − control) / 2 from the end, never under 4 | Code block's header |
 | Card rows | Menu rows: row height, row inset, row corner, row plate (pressed: bg-component-pressed), Menu's row gap `gap-row` (12, compact 8) so a label after the icon slot lands on the list column, and `ui-row-gap` (2, compact 0) between rows | Menu (`--_menu-gap`, surface.css) |
@@ -374,3 +374,7 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The Blocks edge, at Stroke width (SF-35, D-27, D-71)
+
+- The frame is the chat cards' edge and follows Stroke width as Card's does; the mat takes up the difference, so its words stay 12 in.

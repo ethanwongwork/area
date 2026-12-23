@@ -40,14 +40,16 @@
        counted once; a plate holds its number 6 in. The title, the description, the hint and the plates' own edges
        share the 12 line, and every word in a plate sits 6 further in. */
     --_approval-row: var(--area-space-6);
-    --_approval-mat: max(0px, calc(var(--area-space-12) - var(--area-stroke-width)));
+    /* A frame that carries a shadow follows Stroke width, as Card's (owner, D-71, 2026-12-22). */
+    --_approval-edge: var(--area-border-width);
+    --_approval-mat: max(0px, calc(var(--area-space-12) - var(--_approval-edge)));
     /* Each corner the one outside it less the gap between them (DESIGN_SYSTEM, nested radius: max(min(floor, own),
        outer − inset)): an answer's plate the card's less the mat (the edge counted once), never under a row's corner
        (the frame recipe's nested floor, plan B1.1: 16 − 12 gave the floor's 4, so it is 8 at the default), Skip's plate
        the plate's less its own inset. The number is a Kbd, which keeps the chip corner (plan B5.1). */
-    --_approval-plate: max(min(var(--area-radius-row), var(--_approval-radius)), calc(var(--_approval-radius) - (var(--_approval-mat) + var(--area-stroke-width)) * var(--area-radius-concentric)));
+    --_approval-plate: max(min(var(--area-radius-row), var(--_approval-radius)), calc(var(--_approval-radius) - (var(--_approval-mat) + var(--_approval-edge)) * var(--area-radius-concentric)));
     padding: var(--_approval-mat);
-    border: var(--area-stroke-width) solid var(--area-composer-edge);
+    border: var(--_approval-edge) solid var(--_chat-ink);
     border-radius: var(--_approval-radius);
     background: var(--area-input-bg);
     color: var(--area-fg-default);

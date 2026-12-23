@@ -15,7 +15,7 @@
     padding: calc(var(--_composer-inset) - var(--area-stroke-width));
     /* spec (audit S7a, owner 2026-09-30): a surface standing alone on the page takes Card's
        edge (#ee, dark 750); was border-decorative #f3, the faintest edge in the system. */
-    --_composer-edge: var(--area-composer-edge); /* the card edge, strong under increased contrast */
+    --_composer-edge: var(--_chat-ink); /* the chat cards' edge, the Blocks group's, which turns to the strong control stroke under increased contrast */
     border: var(--area-stroke-width) solid var(--_composer-edge);
     /*
      * The chat card's corner (surface.css, plan B1.3, 2026-11-13): a shell concentric with the controls it holds, the

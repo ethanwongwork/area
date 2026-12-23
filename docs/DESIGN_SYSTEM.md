@@ -596,9 +596,10 @@ line ([audit](research/consistency-audit-2026-10-12.md)).
   - standalone dividers (Separator, Nav separators, the Tabs track, Table rows, Description
     list, Accordion's divided items, Shortcut list's divided rows);
   - frames with no shadow to carry them (Table, Description list, Code block, File upload,
-    Asset card's inner frame), and Composer's frame.
+    Asset card's inner frame), and Composer's frame. Its colour is the Blocks group's, one edge for every card in a thread
+    (owner, D-27, 2026-12-22).
 - `border-width` follows Stroke width, and is 1px again under increased contrast. It draws:
-  - the frames of surfaces that carry a shadow (floating surfaces, Panel, Card);
+  - the frames of surfaces that carry a shadow (floating surfaces, Panel, Card, Approval);
   - the seams inside them;
   - the edges of filled shapes (Alert, inline Code, the Segmented and Toggle group tracks).
 
@@ -612,7 +613,7 @@ owner's picks:
 | Group | Amount | What it draws | Read in |
 |---|---|---|---|
 | Cards | 4 (10%) | The frame round cards, asset cards, file tiles, attachments, board cards and surfaces | `approval.css`, `asset-card.css`, `attachment.css`, `card.css`, `design-card.css`, `preview-frame.css`, `surface.css` |
-| Blocks | 5 (12.5%) | The frame round code blocks, tables and preview frames in a page | `code-block.css`, `description-list.css`, `edit-summary.css`, `plan.css`, `queue.css`, `setting-row.css`, `table.css` |
+| Blocks | 5 (12.5%) | The frame round code blocks, tables and preview frames in a page | `code-block.css`, `description-list.css`, `edit-summary.css`, `setting-row.css`, `surface.css`, `table.css` |
 | Callouts | 4 (10%) | The frame round an alert or notice in the flow | `alert.css` |
 | Floating | 5 (12.5%) | The rim of menus, popovers, hover cards, toasts, dialogs, drawers and pickers | `popover.css`, `popup.css` |
 | Regions | 3 (7.5%) | The seams between panels and the app's regions | `panel.css`, `splitter.css`, `titlebar.css` |
@@ -626,7 +627,7 @@ owner's picks:
 <!-- strokes:end -->
 
 Fixed, in no group: outline Button, Badge and Chip, outline fields, solid fills, ghost and toolbar buttons, rows, unchecked
-Checkbox and Radio boxes, focus rings, selected edges, field state and disabled edges, inline Code, Composer. A soft Code
+Checkbox and Radio boxes, focus rings, selected edges, field state and disabled edges, inline Code. A soft Code
 block stays fill only. Width still follows the job (above); a group sets only colour. The rungs below remain only for
 what no group covers (read from `packages/styles/src`, 2026-11-11).
 

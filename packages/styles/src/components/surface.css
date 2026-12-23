@@ -78,6 +78,7 @@
     --_fr-mat: var(--area-ui-cluster);
     --_fr-corner: var(--_fr-around);
     --_chat-edge: var(--area-stroke-width);
+    --_chat-ink: var(--area-edge-blocks); /* one edge for every card in a thread (owner, D-27, 2026-12-22): Composer and Approval had the Cards edge */
     --_chat-list: max(0px, calc(var(--area-space-4) - var(--_chat-edge)));
     --_chat-text: calc(var(--area-space-4) + var(--area-ui-row-inset));
     --_chat-column: calc(var(--_chat-text) - var(--_chat-edge));

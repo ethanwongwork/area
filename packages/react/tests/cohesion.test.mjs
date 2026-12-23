@@ -456,8 +456,10 @@ test('soft fields draw a boundary under increased contrast', () => {
   // Since 2026-10-30 the edge is the Fields stroke group's (axes/stroke-groups.ts), which carries the contrast switch.
   assert.match(css, /--area-input-edge-soft:\s*var\(--area-edge-fields\)/, 'input-edge-soft is not the Fields group\'s edge');
   assert.match(css, /--area-edge-fields:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Fields edge lost its contrast switch');
-  // Composer is a field too: its card-edge frame turns to the strong control stroke under increased contrast.
-  assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--area-composer-edge\)/, 'Composer has no strong edge under increased contrast');
+  // Composer is a field too: its frame is the chat cards' (the Blocks group's, owner D-27), which turns to the strong
+  // control stroke under increased contrast as the Fields edge does.
+  assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--_chat-ink\)/, 'Composer leaves the chat cards\' edge');
+  assert.match(css, /--area-edge-blocks:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge lost its contrast switch, so Composer has no strong edge under increased contrast');
 });
 
 // DESIGN_SYSTEM.md, "Layers": a component that paints a ground under anything with a control fill (a plate, a soft
@@ -2418,3 +2420,8 @@ test('marks sit on the line\'s baseline in running text (SF-33)', () => {
   for (const mark of ['.area-count', '.area-tag']) assert.match(bodiesFor(mark), /vertical-align:\s*baseline/, mark);
 });
 
+test('the chat cards draw one edge (SF-35, D-27)', () => {
+  for (const card of ['area-plan', 'area-queue', 'area-edit-summary', 'area-approval'])
+    assert.ok(rules.some(rule => rule.selector.split(/,\s*/).includes(`.${card}`) && /border:[^;]*var\(--_chat-ink\)/.test(rule.body)), card);
+  assert.match(bodiesFor('.area-approval'), /--_approval-edge:\s*var\(--area-border-width\)/, 'Approval leaves Stroke width (D-71)');
+});

@@ -20,7 +20,7 @@
     --_card-column: var(--_chat-column);
     min-inline-size: 0;
     overflow: hidden;
-    border: var(--_chat-edge) solid var(--area-edge-blocks); /* no shadow under it: a required frame */
+    border: var(--_chat-edge) solid var(--_chat-ink); /* no shadow under it: a required frame */
     border-radius: var(--_fr-corner);
     background-color: var(--area-bg-surface);
     color: var(--area-fg-default);

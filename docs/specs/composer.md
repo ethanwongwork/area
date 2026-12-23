@@ -294,3 +294,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The Blocks edge (SF-35, D-27)
+
+- The frame is the chat cards' edge, 12.5% of the text colour, as Plan, Queue, Edit summary and Code block; it was the Cards edge. It still turns to the strong stroke under increased contrast.
