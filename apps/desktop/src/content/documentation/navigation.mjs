@@ -63,7 +63,7 @@ export default {
       ["aria-expanded, aria-controls", "On a folding group's heading button, from open, pointing at its run."],
       ["aria-disabled, role=\"link\"", "On a disabled item, which drops its href and leaves the Tab order; on an inactive one, which drops its href and keeps its Tab stop."],
       ["aria-describedby", "On an inactive item with inactiveText: points at the Tooltip that says why."],
-      ["role=\"separator\"", "On NavSeparator."],
+      ["role=\"separator\", aria-orientation", "On NavSeparator; vertical in a horizontal nav."],
     ],
   },
 
@@ -116,7 +116,7 @@ export default {
     aria: [
       ["role=\"tablist\", aria-orientation", "On the list, with its orientation."],
       ["aria-label", "Names the list: \"Views\" unless you pass one."],
-      ["role=\"tab\", aria-selected, aria-controls", "On each tab, pointing at its panel. A tab's change word (\"Modified\") and \"Unseen\" follow its label as hidden text, so neither is color alone."],
+      ["role=\"tab\", aria-selected, aria-controls", "On each tab, pointing at its panel; with no content to show there are no panels and no aria-controls. A tab's change word (\"Modified\") and \"Unseen\" follow its label as hidden text, so neither is color alone."],
       ["role=\"tabpanel\", aria-labelledby, hidden", "On each panel, named by its tab; hidden unless its tab is selected."],
     ],
   },
@@ -519,7 +519,7 @@ export default {
     parts: {
       root: "The floating surface at a reading width, capped at its container, with the shared lift; a Popover holding only a Calendar hugs it.",
       header: "The title and description, with an optional PopoverClose; the title centres on the close's line.",
-      title: "PopoverTitle: a heading (h2 by default; level sets it) that also names the Popover. level={false} renders a plain block.",
+      title: "PopoverTitle: a heading (h2 by default; headingLevel sets it) that also names the Popover. headingLevel={false} renders a plain block.",
       description: "Muted text under the title.",
       body: "The main content: fields, choices, text.",
       footer: "Actions or a step count at the bottom.",
@@ -553,7 +553,7 @@ export default {
     // Spec: Job and boundaries, Decisions (server rendering, semantics), Feedback log; source: HoverCard.tsx JSDoc.
     practices: [
       ["Do", "Put it on a link that works on its own (a person, a page, a web link), so nothing is lost on touch, where the card never opens."],
-      ["Do", "Build it from Popover's parts, with PopoverTitle level={false} so previews don't add headings to the page outline."],
+      ["Do", "Build it from Popover's parts, with PopoverTitle headingLevel={false} so previews don't add headings to the page outline."],
       ["Do", "Lead a person card with the identity row (avatar, then name over handle) and end it with the meta facts."],
       ["Do", "Turn openOnFocus off only where the same content is reached another way, such as a sheet the arrows sweep with an inspector beside it."],
       ["Don't", "Put actions or information in the card that the link's destination doesn't have; assistive tech doesn't announce the card."],

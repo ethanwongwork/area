@@ -1277,7 +1277,7 @@ export const GalleryContextMenuDisabled = () => (
    can answer (GitHub's and Notion's people cards); a page is where it lives, how it opens and when it changed
    (Notion's page peek); a web link is its title, a snippet and the site (Notion's link preview, ChatGPT's sources). */
 const personCard = <>
-  <div className="area-hover-card__identity"><Avatar size="lg" fallback="DT" /><div><PopoverTitle level={false}>David Tee</PopoverTitle><span className="area-hover-card__meta">@david</span></div></div>
+  <div className="area-hover-card__identity"><Avatar size="lg" fallback="DT" /><div><PopoverTitle headingLevel={false}>David Tee</PopoverTitle><span className="area-hover-card__meta">@david</span></div></div>
   <PopoverDescription>Description</PopoverDescription>
   <div className="area-hover-card__meta"><span><PeopleIcon /><span>Label</span></span><span><ClockIcon /><span>4:12 PM local time</span></span></div>
 </>;
@@ -1294,13 +1294,13 @@ export const GalleryHoverCard = () => (
 export const GalleryHoverCardPage = () => (
   <div>Body text <HoverCard trigger={<Link href="#launch-plan">Link</Link>}>
     <div className="area-hover-card__meta"><span><DocumentIcon /><span>Label</span></span></div>
-    <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
+    <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
     <div className="area-hover-card__meta"><span><HistoryIcon /><span>Caption</span></span></div>
   </HoverCard>.</div>
 );
 export const GalleryHoverCardSource = () => (
   <div>Body text <HoverCard trigger={<Link href="#ansi-lumens">Link</Link>}>
-    <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
+    <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
     <div className="area-hover-card__meta"><span><GlobeIcon /><span>example.com</span></span></div>
   </HoverCard>.</div>
 );
@@ -1782,6 +1782,12 @@ export const GalleryNavTabs = () => (
     ))}
   </Nav>
 );
+/* A strip of open documents in one trough: a hairline between those at rest, the current one a plate that glides. */
+export const GalleryNavTrough = () => (
+  <Nav orientation="horizontal" selection="trough" aria-label="Label">
+    <NavItem href="#gallery-nav-trough" current>Item one</NavItem><NavItem href="#gallery-nav-trough">Item two</NavItem><NavItem href="#gallery-nav-trough">Item three</NavItem>
+  </Nav>
+);
 /* An icon-only item: the square plate the desktop app's Home tab is, first before the closable tabs (Figma's file browser
    tab, 2026-10-29). Its name is its aria-label. */
 export const GalleryNavIconOnly = () => (
@@ -2049,7 +2055,7 @@ export const GallerySelectSuccess = () => <Select validationStatus="success" ari
 export const GallerySelectWarning = () => <Select validationStatus="warning" aria-label="Label" defaultValue="one"><option value="one">Option one</option></Select>;
 
 const SeparatorList = ({ inset = false }: { inset?: boolean }) => (
-  <div style={{ border: "var(--area-stroke-width) solid var(--area-border-decorative)", borderRadius: "var(--area-radius-container)", inlineSize: "100%", overflow: "hidden", textAlign: "start", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)", paddingBlock: "var(--area-space-8)" }}>
+  <div style={{ border: "var(--area-stroke-width) solid var(--area-border-decorative)", borderRadius: "var(--area-radius-container)", inlineSize: "calc(var(--area-space-96) * 2)", overflow: "hidden", textAlign: "start", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)", paddingBlock: "var(--area-space-8)" }}>
     <div style={{ paddingInline: "var(--area-space-16)" }}>Item one</div>
     <Separator inset={inset} spacing="normal" />
     <div style={{ paddingInline: "var(--area-space-16)" }}>Item two</div>
@@ -2489,6 +2495,7 @@ export const GalleryTreeViewLayers = () => {
   return <TreeView aria-label="Layers" items={items} defaultExpandedIds={["frame"]} selectedIds={[current]} onActivate={setCurrent} />;
 };
 export const GalleryTreeViewFilters = () => <TreeView aria-label="Filters" selectionMode="checkbox" items={filterTree} defaultExpandedIds={["markets", "funding"]} defaultSelectedIds={["open"]} />;
+export const GalleryTreeViewFiltersSmall = () => <TreeView size="sm" aria-label="Filters, small" selectionMode="checkbox" items={filterTree} defaultExpandedIds={["markets", "funding"]} defaultSelectedIds={["open"]} />;
 
 export const GalleryComposerInline = () => {
   const setSent = (message: string) => announce(`Sent: ${message}`);

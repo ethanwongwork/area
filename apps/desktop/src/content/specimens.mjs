@@ -57,6 +57,7 @@ function gallerySpecimenTable() {
     "tree-view": [
       { id: "files", title: "Project files", demo: "GalleryTreeViewFiles" },
       { id: "filters", title: "Checkbox filters", demo: "GalleryTreeViewFilters" },
+      { id: "filters-sm", title: "Checkbox filters, sm", demo: "GalleryTreeViewFiltersSmall" },
       { id: "collapsed", title: "Collapsed", demo: "GalleryTreeViewCollapsed" },
       { id: "filled-folders", title: "Filled folders", demo: "GalleryTreeViewFilledFolders" },
       { id: "layers", title: "Layers with row controls", demo: "GalleryTreeViewLayers" },
@@ -213,7 +214,7 @@ function gallerySpecimenTable() {
     code: COMPONENT_PAGES.find(page => page.slug === "code").examples,
     nav: [
       { id: "default", title: "Default", demo: "GalleryNav" },
-      { id: "sidebar", title: "Recipe / sidebar in context", demo: "GalleryNavSidebar", group: "Default" },
+      { id: "sidebar", title: "Recipe / sidebar in context", demo: "GalleryNavSidebar" },
       { id: "grouped", title: "Grouped", demo: "GalleryNavGrouped" },
       { id: "icons", title: "Icons", demo: "GalleryNavIcons" },
       { id: "counts", title: "Counts", demo: "GalleryNavCounts" },
@@ -221,6 +222,7 @@ function gallerySpecimenTable() {
       { id: "horizontal", title: "Horizontal", demo: "GalleryNavHorizontal" },
       { id: "horizontal-tabs", title: "Horizontal / closable tabs", demo: "GalleryNavTabs" },
       { id: "horizontal-icon-only", title: "Horizontal / icon-only item", demo: "GalleryNavIconOnly" },
+      { id: "horizontal-trough", title: "Horizontal / trough", demo: "GalleryNavTrough" },
       { id: "actions", title: "Actions", demo: "GalleryNavActions" },
       { id: "behavior-reveal-actions", title: "Behavior / actions on hover", demo: "GalleryNavRevealActions" },
       { id: "expandable", title: "Expandable", demo: "GalleryNavExpandable" },
@@ -341,6 +343,7 @@ function gallerySpecimenTable() {
       { id: "default", title: "Default", demo: "GalleryMeter" },
       { id: "tone-warning", title: "Tone / warning", demo: "GalleryMeterWarning" },
       { id: "tone-danger", title: "Tone / danger", demo: "GalleryMeterDanger" },
+      { id: "tone-data", title: "Tone / data", demo: "GalleryMeterData" },
       { id: "size-sm", title: "Size / sm", demo: "GalleryMeterSm" },
       { id: "size-md", title: "Size / md", demo: "GalleryMeterMd" },
       { id: "size-lg", title: "Size / lg", demo: "GalleryMeterLg" },
@@ -394,6 +397,7 @@ function gallerySpecimenTable() {
     titlebar: [
       { id: "default", title: "Default", demo: "GalleryTitlebar" },
       { id: "variant-plain", title: "Variant / plain", demo: "GalleryTitlebarPlain" },
+      { id: "size-sm", title: "Size / sm", demo: "GalleryTitlebarSm" },
       { id: "variant-floating", title: "Variant / floating", demo: "GalleryTitlebarFloating" },
       { id: "platform-macos", title: "Platform / macOS window", demo: "GalleryTitlebarMacos" },
     ],
@@ -458,6 +462,7 @@ function gallerySpecimenTable() {
     "setting-row": [
       { id: "default", title: "Default", demo: "GallerySettingRow" },
       { id: "content-select", title: "Content / select", demo: "GallerySettingRowSelect" },
+      { id: "content-button", title: "Content / button", demo: "GallerySettingRowButton" },
       { id: "content-help", title: "Content / help", demo: "GallerySettingRowHelp" },
       { id: "layout-vertical", title: "Layout / vertical", demo: "GallerySettingRowVertical" },
       { id: "layout-narrow", title: "Layout / narrow", demo: "GallerySettingRowNarrow" },
@@ -1527,6 +1532,8 @@ function gallerySpecimenTable() {
       { id: "changes", title: "Change words and unseen", demo: "GalleryTabsChanges" },
       { id: "selection-plate", title: "Selection / plate", demo: "GalleryTabsPlate" },
       { id: "selection-plate-sm", title: "Selection / plate, sm", demo: "GalleryTabsPlateSmall" },
+      { id: "selection-plate-lg", title: "Selection / plate, lg", demo: "GalleryTabsPlateLarge" },
+      { id: "selection-plate-vertical", title: "Selection / plate, vertical", demo: "GalleryTabsPlateVertical" },
     ],
     toast: [
       { id: "neutral", title: "Default", demo: "GalleryToastNeutral" },
