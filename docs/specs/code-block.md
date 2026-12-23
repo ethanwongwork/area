@@ -499,3 +499,7 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · `CodeBlockLabels`
 
 - `CodeBlockLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-23 · A flush block's ring is inside it
+
+- A flush block runs to its host's edges, which clip, so its ring lost 4 on three sides. It is drawn inside, as DESIGN_SYSTEM's "One ring per control" asks.

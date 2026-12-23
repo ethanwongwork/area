@@ -296,7 +296,8 @@ Three rules hold the table together (plan B7.1–B7.3, 2026-11-14; `cohesion.tes
 
 **One ring per control** (system review 2026-12-22, SF-65). A field shows its ring while its text control holds focus; a
 Button, an action or a stepper inside it shows its own and the field none. A ring never meets a clipped edge: a part
-that starts on one draws it inside (an Input group's Button, a Property list's handle, a List box's option), and a
+that starts on one draws it inside (an Input group's Button, a Property list's handle, a List box's option, a flush Code
+block), a part that shortens clips its words and never itself (Breadcrumb's link, 2026-12-23), and a
 scroller whose first control starts on its top edge gives the ring room (Panel's body, a linked Code block). On a solid
 fill it takes the solid placement, a chosen Calendar day included.
 

@@ -104,7 +104,7 @@ behaviour("environments", ({ it }) => {
     assert.equal((await form()).vertical, false);
   });
   it("a Breadcrumb's ancestor shortens before the page does", async page => {
-    const seen = await page.eval(() => { const b = document.querySelector("#narrow-crumbs").getBoundingClientRect(), p = document.querySelector("#narrow-crumbs .area-breadcrumb__page"), r = p.getBoundingClientRect(), l = document.querySelector("#narrow-crumbs .area-breadcrumb__link"); return { room: b.right - r.right, page: r.width, cutPage: p.scrollWidth - p.clientWidth, cutLink: l.scrollWidth - l.clientWidth }; });
+    const seen = await page.eval(() => { const b = document.querySelector("#narrow-crumbs").getBoundingClientRect(), p = document.querySelector("#narrow-crumbs .area-breadcrumb__page"), r = p.getBoundingClientRect(), l = document.querySelector("#narrow-crumbs .area-breadcrumb__link > .area-breadcrumb__text"); return { room: b.right - r.right, page: r.width, cutPage: p.scrollWidth - p.clientWidth, cutLink: l.scrollWidth - l.clientWidth }; });
     assert.ok(seen.room >= -0.5 && seen.cutPage <= 0 && seen.cutLink > 0, JSON.stringify(seen));
   });
 

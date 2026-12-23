@@ -12,7 +12,8 @@ test("Breadcrumb exposes linked ancestors and one current page", () => {
   )));
   assert.match(html, /<nav[^>]*aria-label="Breadcrumb"/);
   assert.match(html, /<ol[^>]*area-breadcrumb__list/);
-  assert.match(html, /<a[^>]*href="\/"[^>]*>Home<\/a>/);
+  // The link's words are a part of their own: in one line they shorten there, so the link never clips its ring (S4-01).
+  assert.match(html, /<a[^>]*href="\/"[^>]*><span class="area-breadcrumb__text">Home<\/span><\/a>/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /role="presentation" aria-hidden="true"/);
   assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);

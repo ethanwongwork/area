@@ -15,8 +15,7 @@
   .area-breadcrumb__item { display: inline-flex; align-items: center; min-inline-size: 0; gap: var(--area-ui-cluster); }
   /*
    * One line (`nowrap`; 2026-10-25, the desktop app's Canvas bar, a bar of one fixed height; Notion's top-bar path
-   * stays on one line): the trail never wraps. The ancestors keep their width and the current page gives way first,
-   * cut with an ellipsis; the page has no hover plate, so clipping it clips nothing painted.
+   * stays on one line): the trail never wraps.
    */
   .area-breadcrumb--nowrap { min-inline-size: 0; }
   .area-breadcrumb--nowrap .area-breadcrumb__list { flex-wrap: nowrap; min-inline-size: 0; }
@@ -25,11 +24,17 @@
   .area-breadcrumb--nowrap .area-breadcrumb__item { flex: 0 1 auto; min-inline-size: 0; white-space: nowrap; }
   .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__ellipsis) { flex: none; }
   .area-breadcrumb--nowrap .area-breadcrumb__link { min-inline-size: 0; }
-  .area-breadcrumb--nowrap .area-breadcrumb__link:not(:has(> *)) { display: block; overflow-x: clip; text-overflow: ellipsis; }
+  /* The words shorten in their own part (`__text`, below), never the link: its plate, ring and target reach past its box,
+     and a link that clips itself cuts all three (system pass 2026-12-23, S4-01). Markup with bare words has no part to
+     cut, so there the link clips with room for the ring, where the browser can give it. `padding-box` is said because
+     Chromium reads a bare calc() here as 0. */
+  @supports (overflow-clip-margin: padding-box 1px) {
+    .area-breadcrumb--nowrap .area-breadcrumb__link:not(:has(> *)) { overflow: clip; overflow-clip-margin: padding-box calc(var(--area-space-6) + var(--area-focus-offset) + var(--area-focus-width)); text-overflow: ellipsis; }
+  }
   .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__page) { flex: 0 0.001 auto; min-inline-size: min(8em, max-content); }
   .area-breadcrumb--nowrap .area-breadcrumb__page { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-breadcrumb--nowrap .area-breadcrumb__page:has(> .area-breadcrumb__text) { display: flex; }
-  .area-breadcrumb--nowrap .area-breadcrumb__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .area-breadcrumb--nowrap .area-breadcrumb__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-breadcrumb__item svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); flex: none; }
   /*
    * spec: Notion's hover plate, 24px tall (2px above and below the 20px line) and 6px

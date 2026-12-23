@@ -201,3 +201,8 @@ Links and the ellipsis press at `bg-component-pressed`, one step past selected (
 ### 2026-12-23 · The target is the plate (R-24)
 
 - A link's hit area covers its hover plate, 6 past the words at each side; a press there missed it.
+
+### 2026-12-23 · The ring in one line (S4-01)
+
+- A focused link's ring showed only its corners in a `nowrap` trail: the link clipped itself to shorten its words. The words shorten inside it now (`area-breadcrumb__text`, which every link has), so the link clips nothing. Markup with bare words clips on the link with room for the ring. `tests/behaviour/suites/focus.test.mjs` reads the ring's pixels.
+- An app that clips a trail leaves the ring room: `overflow-clip-margin` takes a `calc()` only with its box written first (`padding-box calc(…)`); without it Chromium computes 0.

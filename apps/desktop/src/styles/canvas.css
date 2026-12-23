@@ -50,7 +50,7 @@
   .studio-section--far {
     content-visibility: auto;
     contain-intrinsic-size: auto calc(var(--area-space-96) * 4); /* pick: an unseen family's room, about one row of cards */
-    overflow-clip-margin: var(--_canvas-margin);
+    overflow-clip-margin: padding-box var(--_canvas-margin); /* padding-box: Chromium reads a bare calc() here as 0 */
   }
   /* The header: a small control with 5 above and below and 7 at the sides (36 at type 13), so they centre on the line the Sidebar's first row
      and the Inspector's first heading share. No title (owner, 2026-10-14): the Sidebar's selected
@@ -322,7 +322,7 @@
   .studio-canvas__lead:has(> .studio-canvas__crumbs) { gap: calc(var(--area-space-4) + var(--area-space-6)); /* spec: group gap 4 + the link plate's 6 overhang (breadcrumb.css) */ }
   /* Cut where the controls begin rather than run under them, but past the links' plates (6 beyond their text) and their
      focus rings, so the first link's plate is whole on hover (2026-10-31: a 4 margin cut 2 off its start). */
-  .studio-canvas__crumbs { min-inline-size: calc(var(--area-space-96) + var(--area-space-24)); /* pick: 120, the path's first step and its chevron ("Components ›") before the controls wrap */ overflow: clip; overflow-clip-margin: calc(var(--area-space-6) + var(--area-focus-offset) + var(--area-focus-width)); }
+  .studio-canvas__crumbs { min-inline-size: calc(var(--area-space-96) + var(--area-space-24)); /* pick: 120, the path's first step and its chevron ("Components ›") before the controls wrap */ overflow: clip; overflow-clip-margin: padding-box calc(var(--area-space-6) + var(--area-focus-offset) + var(--area-focus-width)); /* padding-box: Chromium reads a bare calc() here as 0 */ }
   /* A path that opens the bar starts on the feed's margin, so "Components" stands over the first section's title, and its
      plate stays inside the bar's 7 (owner, 2026-10-31: "the breadcrumb spacing on the horizontal side doesnt look right";
      it started on the bar's 7, its plate 1 from the Canvas's edge, 9 left of the titles under it). */

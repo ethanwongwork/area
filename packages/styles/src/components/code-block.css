@@ -543,6 +543,11 @@
     outline-offset: var(--area-focus-gap);
   }
 
+  /* Flush, the block runs to its host's edges, which clip: the ring goes inside, as a row's does, and
+     the ground behind the copy stops short of it (2026-12-23). */
+  .area-code-block--flush:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) { outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-code-block--flush:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) > .area-code-block__actions::before { right: calc(var(--area-focus-width) - var(--_code-copy-end)); }
+
   .area-code-block__toggle:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: calc(var(--area-focus-width) * -1); /* inset by its own width, as rows and tabs */

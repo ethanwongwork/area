@@ -31,12 +31,15 @@ export const BreadcrumbItem = /* @__PURE__ */ forwardRef<HTMLLIElement, Breadcru
   return <li ref={ref} className={cx("area-breadcrumb__item", className)} {...rest} />;
 });
 
+const isWords = (part: ReactNode) => typeof part === "string" || typeof part === "number";
 /** A page's words beside its icon are their own part, trimmed to their capitals (inset.css, "Line slots"): a flex row
- *  cannot trim the text it holds. Words alone need none. */
-const words = (children: ReactNode) => {
+ *  cannot trim the text it holds. Words alone need none. A link's words always are: in a one-line trail they shorten, and
+ *  a link that cut itself would cut its own focus ring (system pass 2026-12-23, S4-01). */
+const words = (children: ReactNode, always = false) => {
   const parts = Children.toArray(children);
-  return parts.length > 1 && parts.some(part => typeof part === "string" || typeof part === "number")
-    ? Children.map(children, part => typeof part === "string" || typeof part === "number" ? <span className="area-breadcrumb__text">{part}</span> : part)
+  if (always && parts.length && parts.every(isWords)) return <span className="area-breadcrumb__text">{children}</span>;
+  return parts.length > 1 && parts.some(isWords)
+    ? Children.map(children, part => isWords(part) ? <span className="area-breadcrumb__text">{part}</span> : part)
     : children;
 };
 
@@ -45,7 +48,7 @@ export type BreadcrumbLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 export const BreadcrumbLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
   { className, children, ...rest }, ref,
 ) {
-  return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest}>{words(children)}</LinkAnchor>;
+  return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest}>{words(children, true)}</LinkAnchor>;
 });
 
 /** BreadcrumbPage's props: its element's own attributes. */

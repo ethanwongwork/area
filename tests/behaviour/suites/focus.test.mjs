@@ -131,13 +131,14 @@ behaviour("focus", ({ it }) => {
  * in their computed style. This walks the ring's line on a screenshot, along the straight of each side, and reads what
  * is drawn on it and just inside it.
  */
-async function painted(page, selector) {
-  const spec = await page.eval(s => {
-    const el = document.querySelector(s), cs = getComputedStyle(el), b = el.getBoundingClientRect();
+async function painted(page, selector, pseudo = null) {
+  const spec = await page.eval((s, pseudo) => {
+    const el = document.querySelector(s), cs = getComputedStyle(el, pseudo), own = el.getBoundingClientRect();
+    const b = pseudo ? new DOMRect(own.x + parseFloat(cs.left), own.y + parseFloat(cs.top), parseFloat(cs.width), parseFloat(cs.height)) : own;
     const canvas = document.createElement("canvas"); canvas.width = canvas.height = 1;
     const ctx = canvas.getContext("2d"); ctx.fillStyle = cs.outlineColor; ctx.fillRect(0, 0, 1, 1);
     return { box: [b.x, b.y, b.right, b.bottom], style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), offset: parseFloat(cs.outlineOffset), ink: [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)] };
-  }, selector);
+  }, selector, pseudo);
   const { data } = await page.send("Page.captureScreenshot", { format: "png" });
   return page.eval(async (spec, data) => {
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
@@ -179,6 +180,26 @@ behaviour("focus", ({ it }) => {
         await page.step(`${layout}, ${tone}`, () => whole(`${layout}, ${tone}`, m));
       }
     }, { query: `?part=alert&${scope}` });
+
+    it(`${label}: a path link's ring is painted whole, in one line with and without room, and its target is 24`, async page => {
+      for (const id of ["crumb-480", "crumb-second-480", "crumb-150", "crumb-second-150", "crumb-markup", "crumb-wrapping"]) {
+        await focusBy(page, `#${id}`);
+        await page.settle();
+        const m = await painted(page, `#${id}`, "::before");
+        await page.step(id, () => whole(id, m));
+        const reach = await page.eval(s => { const el = document.querySelector(s), b = el.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+          return [-11, 11].every(d => el.contains(document.elementFromPoint(x, y + d))); }, `#${id}`);
+        await page.step(`${id}, target`, () => assert.ok(reach, `${id} is under 24 tall`));
+      }
+      const cut = await page.eval(() => { const t = document.querySelector("#crumb-150 .area-breadcrumb__text"); return t.scrollWidth > t.clientWidth; });
+      assert.ok(cut, "without room the link's words shorten");
+    }, { query: `?part=crumbs&${scope}` });
+
+    it(`${label}: a flush Code block's ring is painted whole in a host that clips`, async page => {
+      await focusBy(page, "#root pre, #root .area-code-block__body");
+      const m = await painted(page, ".area-code-block");
+      await page.step("ring", () => whole("code", m));
+    }, { query: `?part=code&${scope}` });
 
     it(`${label}: a palette color's ring is painted whole, on white, on black and on the chosen color, by Tab and by arrows`, async page => {
       const swatch = "#palette .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch";
