@@ -13,12 +13,15 @@
 @layer area.components {
   .area-box-model {
     --_ring: var(--area-control-md); /* spec: Figma's 32 columns, square in both directions (owner, round 11: "bigger"; compact 28) */
+    /* A ring is square, and gives way sideways to its values where the figure is narrow, the size never: no value crosses
+       another (CD-30, 2026-12-23). The figure stops narrowing at its values. */
+    --_columns: minmax(min-content, var(--_ring)) minmax(min-content, 1fr) minmax(min-content, var(--_ring));
     --_label-x: var(--area-space-8); /* spec: Figma's labels 8 in */
     display: grid;
-    grid-template-columns: var(--_ring) minmax(0, 1fr) var(--_ring);
+    grid-template-columns: var(--_columns);
     grid-template-rows: var(--_ring) auto var(--_ring);
     position: relative;
-    min-inline-size: 0;
+    min-inline-size: min-content;
     /* Margin is space around the element: a grey ground (Figma's well, rgb(245)) in a solid line (owner, round 12:
        "no dashed lines"), at the container family's corner, as Panel and Code block. */
     border: var(--area-stroke-width) solid var(--_margin-line);
@@ -70,9 +73,8 @@
     position: relative;
     display: grid;
     grid-area: 2 / 2;
-    grid-template-columns: var(--_ring) minmax(0, 1fr) var(--_ring);
+    grid-template-columns: var(--_columns);
     grid-template-rows: var(--_ring) auto var(--_ring);
-    min-inline-size: 0;
   }
   /* Each box draws its stroke inside its ring (an inset shadow, so the grid keeps whole-pixel rings), and its
      corner nests one step inside its parent's: 12, 8, 6. */
@@ -88,29 +90,35 @@
   }
 
   /* A side's value, centred in its ring. Spacing values take the tone's ink; border widths the default. */
-  .area-box-model__side { display: grid; place-items: center; min-inline-size: 0; }
+  .area-box-model__side { display: grid; place-items: center; padding-inline: var(--area-space-2); }
   .area-box-model__side--top { grid-area: 1 / 2; }
   .area-box-model__side--right { grid-area: 2 / 3; }
   .area-box-model__side--bottom { grid-area: 3 / 2; }
   .area-box-model__side--left { grid-area: 2 / 1; }
   .area-box-model > .area-box-model__side, .area-box-model__padding > .area-box-model__side { --_ink: var(--_space-ink); color: light-dark(color-mix(in oklab, var(--_ink), black calc(var(--_ink-darken, 0) * 100%)), color-mix(in oklab, var(--_ink), white calc(var(--_ink-lift, 0) * 100%))); }
-  .area-box-model__value { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .area-box-model__value { white-space: nowrap; }
 
-  /* "Margin", "Border" and "Padding" at their ring's start, muted; "Border" clears its corner's radius. */
-  .area-box-model__label {
+  /* "Margin", "Border" and "Padding" at their ring's start, muted; "Border" clears its corner's radius. The room is up to
+     the side's value in the middle, four figures wide; a word that does not fit wraps under the ring's row and is cut, so
+     it goes whole and the values stay. The caption does the same at the margin's end. */
+  .area-box-model__label, .area-box-model__caption {
+    --_label-from: 0px;
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    max-inline-size: 100%;
-    /* Centred in its ring's row (8 at 32, Figma's 4 at 24). */
-    padding: calc((var(--_ring) - var(--area-text-xs-leading)) / 2) var(--_label-x);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center; /* centred in its ring's row (8 at 32, Figma's 4 at 24) */
+    align-content: flex-start;
+    block-size: var(--_ring);
+    max-inline-size: calc(50% - var(--_label-from) - 2ch - var(--area-space-4));
     overflow: hidden;
     --_ink: var(--area-fg-muted);
     color: light-dark(color-mix(in oklab, var(--_ink), black calc(var(--_ink-darken, 0) * 100%)), color-mix(in oklab, var(--_ink), white calc(var(--_ink-lift, 0) * 100%)));
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .area-box-model__border:has(> .area-box-model__corner) > .area-box-model__label { inset-inline-start: var(--_ring); }
+  :is(.area-box-model__label, .area-box-model__caption)::before { content: ""; block-size: var(--_ring); } /* the row's first line, a ring tall */
+  .area-box-model__label { inset-block-start: 0; inset-inline-start: var(--_label-from); padding-inline-start: var(--_label-x); }
+  .area-box-model__caption { inset-block-end: 0; inset-inline-end: 0; padding-inline-end: var(--_label-x); }
+  .area-box-model__border:has(> .area-box-model__corner) > .area-box-model__label { --_label-from: var(--_ring); }
 
   /* A corner radius sits on the corner's diagonal: its cap box the same distance from the top (or bottom)
      edge as from the side (owner, review round 10: "sit inset equally in the corners"). */
@@ -132,7 +140,6 @@
     grid-area: 2 / 2;
     display: grid;
     place-items: center;
-    min-inline-size: 0;
     min-block-size: var(--_ring);
     padding: 0 var(--area-space-4);
     border-radius: var(--area-radius-small); /* spec: 6 */
@@ -140,7 +147,6 @@
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--_content-line);
     font-weight: var(--area-weight-strong);
   }
-  .area-box-model__caption { grid-area: 3 / 2 / 4 / 4; place-self: center end; padding-inline-end: var(--_label-x); color: var(--area-fg-muted); }
 
   @media (forced-colors: active) {
     .area-box-model__border, .area-box-model__padding, .area-box-model__content { border: var(--area-stroke-width) solid CanvasText; box-shadow: none; }
