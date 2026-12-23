@@ -353,3 +353,7 @@ Action buttons press at `bg-component-pressed`, one step past selected (Notion p
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · A picker's field is painted editable (review of Phase 2, PR-18)
+
+- An Input that is read-only to typing but opens a picker (`aria-haspopup`) has no `data-read-only`, so it keeps the editable ground. The native `readonly` attribute stays. One that is only read-only is unchanged.

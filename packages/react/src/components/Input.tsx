@@ -135,6 +135,9 @@ export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTM
   const validationStatus = validationStatusProp ?? group.validationStatus;
   const invalidState = validationStatus === "error" || invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const resolvedValidationStatus = invalidState ? "error" : validationStatus ?? fieldValidationStatus;
+  // A trigger that is read-only only to typing: it opens a picker (a Popover's, a Menu's or a Dialog's aria-haspopup), which
+  // changes its value, so it is painted as the editable field it is (review of Phase 2, PR-18).
+  const picks = rest["aria-haspopup"] !== undefined && rest["aria-haspopup"] !== false && rest["aria-haspopup"] !== "false";
   const startIcon = icon ?? leadingIcon;
   const spinnerSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
   const resolvedLoaderPosition = loaderPosition === "auto" ? (startIcon ? "leading" : "trailing") : loaderPosition;
@@ -148,7 +151,7 @@ export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTM
       {...(resolvedValidationStatus === "success" ? { "data-success": "" } : {})}
       {...(resolvedValidationStatus === "warning" ? { "data-warning": "" } : {})}
       {...(disabled ? { "data-disabled": "" } : {})}
-      {...(readOnly ? { "data-read-only": "" } : {})}
+      {...(readOnly && !picks ? { "data-read-only": "" } : {})}
       {...(loading ? { "data-loading": "" } : {})}
     >
       {loading && resolvedLoaderPosition === "leading" ? (
