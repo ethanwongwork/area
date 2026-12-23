@@ -89,3 +89,15 @@ export function parseDate(text: string, locale: string): string | null | undefin
   const date = `${String(year).padStart(4, "0")}-${pad(month ?? Number(read.month))}-${pad(Number(read.day))}`;
   return fromIso(date) ? date : undefined; // a day that doesn't exist (31 April) is no date
 }
+
+/** The locale's words for morning and afternoon ("AM" and "PM", "오전" and "오후"). */
+export function dayPeriods(locale: string): [am: string, pm: string] {
+  const format = new Intl.DateTimeFormat(locale, { hour: "numeric", hourCycle: "h12" });
+  const word = (hour: number, fallback: string) => format.formatToParts(new Date(2026, 0, 5, hour)).find(part => part.type === "dayPeriod")?.value ?? fallback;
+  return [word(9, "AM"), word(21, "PM")];
+}
+
+/** A time of day as the locale writes it on a 12-hour clock ("9:00 AM", "오전 9:00"), with plain spaces. */
+export function timeOf12(locale: string, hour: number, minute: number): string {
+  return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).format(new Date(2026, 0, 5, hour, minute)).replace(/[\u202f\u00a0]/g, " ");
+}

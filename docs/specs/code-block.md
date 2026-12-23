@@ -36,6 +36,7 @@ itself; the consumer passes pre-highlighted `html` or plain `code`.
 | lines | numbered (default), unnumbered | Short excerpts drop the gutter | Gallery `unnumbered` |
 | line marks | highlighted, added, removed | Emphasis and diffs, glyph and colour | Gallery `highlighted`, `diff` |
 | linkLines | boolean | Shareable line references via `:target` | Gallery `linked` |
+| expanded | `expanded` / `defaultExpanded` / `onExpandedChange` with `collapsible` | Hold the fold from outside, as Table's group (D-53); `defaultCollapsed` is `defaultExpanded={false}` | — |
 | wrap / collapsed / flush | booleans | Fixed measures, long samples, embedding | Gallery `wrap`, `collapsed`, Layout / flush |
 | size | md (default), sm | md is the page block; sm is the inspector's code well beside Box model | Gallery `size-sm`, `size-sm-titled`; Figma Dev Mode's code |
 | variant | outline (default), soft | soft is the soft fields' fill with no edge, for code in a panel whose fields are soft | Gallery `variant-soft`; the app's Inspector wells |
@@ -476,3 +477,7 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · A stop only while it scrolls (SF-49)
 
 - The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · The fold controlled, and never locked (SF-51, D-53)
+
+- Additive `expanded`, `defaultExpanded`, `onExpandedChange` and `labels`. `defaultCollapsed` without `collapsible` no longer folds the code, as nothing could open it.

@@ -64,6 +64,8 @@ export interface ComboboxProps extends Omit<InputProps, "value" | "defaultValue"
   onInputChange?: (text: string) => void;
   /** Offer a "Create" row for text that matches no option. */
   onCreate?: (text: string) => void;
+  /** The Create row's words, to translate them: `create` takes the typed text (“Create “Teal””). */
+  labels?: { create?: (text: string) => string };
   /** Called when the list opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /**
@@ -90,7 +92,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
-    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
+    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions", labels,
     fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
     ...rest } = useFieldControl(Combobox, props);
   const options = items ?? legacyOptions ?? NO_ITEMS;
@@ -251,7 +253,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         className="area-menu__item area-combobox__option" data-highlighted={highlighted ? "" : undefined}
         onPointerDown={event => event.preventDefault()} onPointerMove={() => setActive(current)} onClick={event => commitRow(row, event)}>
         <span className="area-menu__icon" aria-hidden="true"><Glyph name="add" /></span>
-        <span className="area-menu__text">Create “{row.text}”</span>
+        <span className="area-menu__text">{labels?.create?.(row.text) ?? `Create “${row.text}”`}</span>
       </div>;
     }
     const { option } = row;

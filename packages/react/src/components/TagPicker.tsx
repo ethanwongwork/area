@@ -73,6 +73,11 @@ export interface TagPickerProps extends Omit<InputHTMLAttributes<HTMLInputElemen
    * The same prop as Combobox's and Custom select's.
    */
   loading?: boolean;
+  /**
+   * The fixed words, to translate them: the Create row (before the new tag), a tag's remove button, and what is said when
+   * a tag is added or removed, each from the tag's label. The list's heading is `hint`.
+   */
+  labels?: { create?: string; remove?: (tag: string) => string; added?: (tag: string) => string; removed?: (tag: string) => string };
   /** The loading row's words. Defaults to "Loading", as Menu's. */
   loadingText?: string;
 }
@@ -92,7 +97,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { items, value, defaultValue, onValueChange, onCreate, hint, emptyText = "No tags", variant, size, fullWidth, invalid, validationStatus, name,
     open: openProp, defaultOpen, onOpenChange, disabled, readOnly, placeholder, className, style, onKeyDown, onBlur, form, required,
-    loading = false, loadingText = "Loading", "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TagPicker, props);
+    loading = false, loadingText = "Loading", labels, "aria-invalid": ariaInvalid, "aria-describedby": describedBy, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TagPicker, props);
   const options = items ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
@@ -130,15 +135,16 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     if (value === undefined) setOwn(next);
     onValueChange?.(next, event);
   };
+  const say = (tag: string, added: boolean) => announce(added ? labels?.added?.(tag) ?? `${tag} added` : labels?.removed?.(tag) ?? `${tag} removed`);
   const toggle = (option: TagOption, event?: SyntheticEvent) => {
     if (option.disabled) return;
     const has = chosen.includes(option.value);
     commit(has ? chosen.filter(item => item !== option.value) : [...chosen, option.value], event);
-    announce(`${option.label} ${has ? "removed" : "added"}`);
+    say(option.label, !has);
   };
   const remove = (target: string, event?: SyntheticEvent) => {
     commit(chosen.filter(item => item !== target), event);
-    announce(`${byValue(target)?.label ?? target} removed`);
+    say(byValue(target)?.label ?? target, false);
   };
 
   // A created tag is chosen once the host adds it to `items`.
@@ -268,7 +274,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         const option = byValue(item);
         const tagLabel = option?.label ?? item;
         return <Tag key={item} size={tagSize} color={option?.color} tone={option?.tone} disabled={disabled}
-          {...(disabled || readOnly ? {} : { onDismiss: () => { remove(item); inputRef.current?.focus(); }, dismissLabel: `Remove ${tagLabel}` })}>
+          {...(disabled || readOnly ? {} : { onDismiss: () => { remove(item); inputRef.current?.focus(); }, dismissLabel: labels?.remove?.(tagLabel) ?? `Remove ${tagLabel}` })}>
           {tagLabel}
         </Tag>;
       })}
@@ -300,7 +306,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
           return <div key="__create" id={`${id}-option-${index}`} data-index={index} role="option" aria-selected={false}
             className="area-menu__item area-tag-picker__option area-tag-picker__create" data-highlighted={highlighted ? "" : undefined}
             onPointerDown={event => event.preventDefault()} onPointerMove={() => setActive(index)} onClick={event => activate(row, event)}>
-            <span className="area-menu__text">Create</span>
+            <span className="area-menu__text">{labels?.create ?? "Create"}</span>
             <Tag size={tagSize}>{row.text}</Tag>
           </div>;
         }

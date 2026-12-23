@@ -442,3 +442,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-23 · A stop only while it scrolls (SF-49)
 
 - The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels.sorted` on TableHeaderCell words what a sort says.

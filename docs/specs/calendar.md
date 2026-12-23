@@ -410,3 +410,7 @@ when it changes after the first render, once however many months show; the week 
 ### 2026-12-23 · One language (SF-50)
 
 - With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels.hasEvents` and `labels.weekOf`; the type is exported as `CalendarLabels`.

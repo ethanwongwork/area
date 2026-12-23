@@ -2561,3 +2561,10 @@ test("every form control of Area's reads its Field, Slider range and File upload
   // One step grid: no family rounds to a step itself.
   assert.deepEqual(bypasses(/Math\.round\([^;]*\/ (step|interval)\) \* (step|interval)/, ['number-math.ts']), []);
 });
+
+test('no family writes numbers in a language of its own, or an English word its labels name (SF-51)', () => {
+  assert.deepEqual(bypasses(/Intl\.\w+\("en|toLocale\w*\("en/, ['dates.ts']), []);
+  // Every fixed word in these families is the fallback of a prop.
+  const fixed = /aria-label="[A-Z]|>(Create|Clear|Show code|Hide code)<|[^?]\? "(PM|Has events|Empty)"/;
+  for (const file of ['Combobox.tsx', 'TagPicker.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'Calendar.tsx', 'TimeField.tsx', 'Table.tsx', 'Chart.tsx', 'CodeBlock.tsx']) assert.doesNotMatch(reactSources[file], fixed, file);
+});

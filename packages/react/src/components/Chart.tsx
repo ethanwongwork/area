@@ -11,6 +11,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { chartVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { announce } from "./announce.ts";
+import { useLocale } from "./dates.ts";
 import { Badge, type BadgeProps } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -52,7 +53,9 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   size?: ChartVariants["size"];
   /** Bars and areas stack their series instead of grouping or overlapping them. */
   stacked?: boolean;
-  /** Writes a value: axis labels, the tooltip, the table, the donut's total (default: grouped digits). */
+  /** The language and region numbers and shares are written in (BCP 47); the browser's by default. */
+  locale?: string;
+  /** Writes a value: axis labels, the tooltip, the table, the donut's total (default: grouped digits, as `locale` writes them). */
   formatValue?: (value: number) => string;
   /** Writes an x value under the axis, in the tooltip and the table (default: as it is). */
   formatX?: (value: string | number) => string;
@@ -90,8 +93,6 @@ const GAP = 2, LABEL_GAP = 4, TICK_GAP = 8, GUTTER = 40, TOP = 8, TIP = 12;
 const HEIGHT = { sm: 128, md: 192, lg: 256 } as const;
 const RING = { sm: [128, 12], md: [160, 14], lg: [192, 16] } as const;
 const DEFAULT_WIDTH = 480, DEFAULT_FONT = 11;
-const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const defaultFormat = (value: number) => number.format(value);
 const fixed = (value: number) => +value.toFixed(2);
 
 /** A mark's corner: 4, never past a quarter of its side (data views round 18). */
@@ -141,7 +142,7 @@ interface Box { width: number; height: number; font: number }
 /** Rows of data as bars, lines, areas or a donut, with a legend that hides series, a tooltip and a table of the data. */
 export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(function Chart(
   {
-    kind = "bar", data, series, x, label, xLabel, size, stacked, formatValue = defaultFormat, formatX = String,
+    kind = "bar", data, series, x, label, xLabel, size, stacked, formatValue: formatProp, locale: localeProp, formatX = String,
     hiddenKeys: hiddenProp, defaultHiddenKeys, onHiddenKeysChange, view: viewProp, defaultView = "chart", onViewChange,
     tableToggle, tableLabel = "Show table", shareLabel = "Share", keysHint = "Left and Right move between values",
     loading, delay, emptyText = "No values yet", className, ...rest
@@ -149,6 +150,10 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   ref,
 ) {
   const id = useId();
+  const locale = useLocale(localeProp);
+  const written = useMemo(() => ({ value: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), share: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }) }), [locale]);
+  const formatValue = formatProp ?? ((value: number) => written.value.format(value));
+  const share = (part: number, whole: number) => written.share.format(part / (whole || 1));
   const tier = size ?? "md";
   const donut = kind === "donut";
   const [ownHidden, setOwnHidden] = useState<readonly string[]>(() => defaultHiddenKeys ?? []);
@@ -363,7 +368,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     if (donut) {
       const part = shownParts[i]; if (!part || !first) return "";
       const v = valueOf(part.row[first.key]) ?? 0;
-      return `${formatX(part.row[x] ?? part.key)}: ${formatValue(v)}, ${Math.round(v / (donutTotal || 1) * 100)}%`;
+      return `${formatX(part.row[x] ?? part.key)}: ${formatValue(v)}, ${share(v, donutTotal)}`;
     }
     const row = data[i]; if (!row) return "";
     return `${xText(i)}: ${shownSeries.map(one => { const v = valueOf(row[one.key]); return `${one.label} ${v === null ? "–" : formatValue(v)}`; }).join(", ")}`;
@@ -406,7 +411,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
       rows = [<div key="v" className={chartVariants.element("tooltip-row")}>
         <span className={chartVariants.element("key")} style={{ "--_chart-fill": paintAt(part.place).fill } as CSSProperties} />
         <span>{first!.label}</span>
-        <span>{`${formatValue(v)}, ${Math.round(v / (donutTotal || 1) * 100)}%`}</span>
+        <span>{`${formatValue(v)}, ${share(v, donutTotal)}`}</span>
       </div>];
     } else {
       const row = data[active]!;
@@ -442,7 +447,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
           return <tr key={part.key}>
             <TableCell>{formatX(part.row[x] ?? part.key)}</TableCell>
             <TableCell numeric>{v === null ? "–" : formatValue(v)}</TableCell>
-            <TableCell numeric>{v === null || !sum ? "–" : `${Math.round(v / sum * 100)}%`}</TableCell>
+            <TableCell numeric>{v === null || !sum ? "–" : share(v, sum)}</TableCell>
           </tr>;
         })}</tbody>
       : <tbody>{data.map((row, i) => <tr key={i}>

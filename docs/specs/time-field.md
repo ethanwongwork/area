@@ -224,3 +224,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One language (SF-50)
 
 - With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- AM, PM and the list's times are the locale's own (Intl), and the letter that tells its two words apart sets the period beside A and P. Additive `labels` name the segments and an empty one.

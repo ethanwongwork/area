@@ -93,10 +93,12 @@ export interface TableHeaderCellProps extends ThHTMLAttributes<HTMLTableCellElem
    * The new order is said through the shared announcer ("Name, sorted ascending").
    */
   onSortChange?: (sort: Exclude<TableSort, "none">, event: MouseEvent<HTMLButtonElement>) => void;
+  /** What is said once the column is sorted, from its heading and the new order, to translate it. */
+  labels?: { sorted?: (heading: string, sort: Exclude<TableSort, "none">) => string };
 }
 
 /** A column heading (`scope="col"` by default), taking its column's `numeric` and `fit` so the heading aligns with its cells. */
-export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, TableHeaderCellProps>(function TableHeaderCell({ numeric, fit, sort, onSortChange, scope = "col", className, children, ...rest }, ref) {
+export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, TableHeaderCellProps>(function TableHeaderCell({ numeric, fit, sort, onSortChange, labels, scope = "col", className, children, ...rest }, ref) {
   const classes = cx(numeric && "area-table__cell--numeric", fit && "area-table__cell--fit", className) || undefined;
   if (sort === undefined) return <th ref={ref} scope={scope} className={classes} {...rest}>{children}</th>;
   // aria-sort only on the sorted column (APG sortable table); the button's name is the heading, its state the th's.
@@ -109,7 +111,7 @@ export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, 
         // The button keeps its name and aria-sort changes silently, so the new order is said (audit Q17): "Name, sorted
         // ascending", once the rows have been sorted.
         const heading = event.currentTarget.textContent?.trim();
-        if (onSortChange && heading) announce(`${heading}, sorted ${order}`);
+        if (onSortChange && heading) announce(labels?.sorted?.(heading, order) ?? `${heading}, sorted ${order}`);
       }}>{children}</Button>
   </th>;
 });

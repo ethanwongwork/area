@@ -6,7 +6,7 @@ import { useScrollStop } from "./scroll-stop.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Select } from "./Select.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
-import type { ReactNode, SyntheticEvent } from "react";
+import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
 import { useTabIndicator } from "./tab-indicator.ts";
@@ -68,8 +68,17 @@ export interface CodeBlockProps extends Omit<Div, "title"> {
   linkLines?: boolean;
   /** Shows the show/hide control over an excerpt. */
   collapsible?: boolean;
-  /** Starts collapsed. Only meaningful with `collapsible`. */
+  /** Starts collapsed; the same as `defaultExpanded={false}`. Without `collapsible` it does nothing, as nothing could open it. */
   defaultCollapsed?: boolean;
+  /** The whole code shows (controlled); `defaultExpanded` sets it at first; `onExpandedChange` hears the toggle. */
+  expanded?: boolean;
+  /** Whether the whole code shows at first, uncontrolled; shown by default. Needs `collapsible`. */
+  defaultExpanded?: boolean;
+  /** Called when the show/hide control opens or folds the code. */
+  onExpandedChange?: (expanded: boolean, event: MouseEvent<HTMLButtonElement>) => void;
+  /** The fixed words, to translate them: the control's ("Show code", "Hide code"), the code region's name without a title
+   * ("Code") and a linked line number's ("Line 4"). */
+  labels?: { show?: string; hide?: string; code?: string; line?: (line: number) => string };
   /** How many lines a collapsed block shows. Default 8. */
   collapsedLines?: number;
   /**
@@ -115,6 +124,10 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     linkLines,
     collapsible,
     defaultCollapsed,
+    expanded: expandedProp,
+    defaultExpanded = !defaultCollapsed,
+    onExpandedChange,
+    labels,
     collapsedLines,
     prompt,
     variant,
@@ -139,7 +152,8 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const tabButtons = useRef(new Map<string, HTMLButtonElement>());
   const tabList = useRef<HTMLDivElement>(null);
   const [localLanguage, setLocalLanguage] = useState(() => value ?? languages?.[0]);
-  const [collapsed, setCollapsed] = useState(Boolean(defaultCollapsed));
+  const [own, setOwn] = useState(defaultExpanded);
+  const collapsed = !(expandedProp ?? (own || !collapsible));
 
   const activeLanguage = value ?? localLanguage ?? languages?.[0];
   useTabIndicator(tabList, tabButtons, languageTabs ? activeLanguage : undefined, languages);
@@ -250,7 +264,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
       <div className="area-code-block__body" {...panel}>
         {/* Without the tab panel, the scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only
             while it has something to scroll (SF-49). */}
-        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(panel.role || !scrolls ? {} : { tabIndex: 0, role: "region", "aria-label": typeof title === "string" ? title : "Code" })}>
+        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(panel.role || !scrolls ? {} : { tabIndex: 0, role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" })}>
           <code className="area-code-block__code" ref={source}>
           {lines.map((text, index) => {
             const number = index + 1;
@@ -273,7 +287,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
                     {mark ? <span className="area-code-block__marker">{mark === "added" ? "+" : "-"}</span> : null}
                     {linkLines
                       // Out of the tab order, so a long block isn't a tab stop per line (audit G-21).
-                      ? <LinkAnchor className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={`Line ${number}`} tabIndex={-1}>{number}</LinkAnchor>
+                      ? <LinkAnchor className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={labels?.line?.(number) ?? `Line ${number}`} tabIndex={-1}>{number}</LinkAnchor>
                       : lineNumbers ? <span className="area-code-block__linenumber" aria-hidden="true">{number}</span> : null}
                   </span>
                 ) : null}
@@ -293,9 +307,9 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
             className="area-code-block__toggle"
             // The visible label carries the state; aria-expanded on top of it said it twice (audit G-21).
             aria-controls={`${id}-code`}
-            onClick={() => setCollapsed(current => !current)}
+            onClick={event => { if (expandedProp === undefined) setOwn(collapsed); onExpandedChange?.(collapsed, event); }}
           >
-            {collapsed ? "Show code" : "Hide code"}
+            {collapsed ? labels?.show ?? "Show code" : labels?.hide ?? "Hide code"}
           </button>
         ) : null}
       </div>

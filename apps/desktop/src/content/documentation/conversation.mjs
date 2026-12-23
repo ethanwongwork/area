@@ -384,7 +384,7 @@ export default {
     // Spec: Job and boundaries; source: ComposerParts.tsx (formatTimestamp, TIMESTAMP_GAP).
     practices: [
       ["Do", "Show it before a person's message that comes over an hour (TIMESTAMP_GAP) after the last turn of either side, or before the first if it is over an hour old."],
-      ["Do", "Word it with formatTimestamp: Today, Yesterday, the weekday within a week, the date within a year, then the time."],
+      ["Do", "Word it with formatTimestamp: Today, Yesterday, the weekday for the five days before, the date within a year, then the time. Pass the locale for the reader's words."],
       ["Do", "Pass the moment as dateTime, so the time element carries it machine-readably."],
       ["Don't", "Put a time on every message: it marks pauses only."],
       ["Don't", "Give it margins of its own; it takes the conversation's gap."],

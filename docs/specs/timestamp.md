@@ -12,7 +12,8 @@ first message if it is over an hour old (`apps/desktop/src/chat/chat.tsx`; a rep
 duration). Replies never get one, since a reply follows the message it answers (owner, 2026-10-19; Codex's 10-minute
 reply pause was dropped). No product
 puts a time, model or read mark on every message (Cursor and Codex: none; Claude Code: off by default), so Area has no
-per-message metadata. `formatTimestamp` words it as Codex does: Today / Yesterday, the weekday within a week, "Tue,
+per-message metadata. `formatTimestamp` words it as Codex does: Today / Yesterday (the locale's words), the weekday for the
+five days before (never today's own name, and never a day ahead), "Tue,
 Oct 14" within a year, else "Oct 14, 2025", then the time.
 
 ## Decisions
@@ -43,3 +44,7 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 - **What changed:** Reads the subtle ink (`fg-subtle`, plan A3.2): meta a step under a description.
 - **Why:** docs/research/system-evaluation-2026-11-11 (README §5); the owner took every recommendation on 2026-11-11.
 - **Verdict:** awaiting the owner.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Today and Yesterday come from Intl. Seven days ago shows its date, not today's weekday, and so does a day ahead.

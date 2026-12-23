@@ -1,7 +1,7 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
-import { pad, useLocale } from "./dates.ts";
+import { dayPeriods, pad, timeOf12, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -61,6 +61,8 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
    * browser's message is said.
    */
   required?: boolean;
+  /** The segments' names and an empty one's value ("Empty"), to translate them. AM and PM are the `locale`'s own words. */
+  labels?: { hour?: string; minute?: string; second?: string; period?: string; empty?: string };
   /** Names of the list's trigger. */
   listLabel?: string;
 }
@@ -86,10 +88,6 @@ const localeCycle = (locale?: string): 12 | 24 => {
 const toValue = (parts: Parts, seconds: boolean) =>
   parts.hour === null || parts.minute === null || (seconds && parts.second === null) ? null
     : `${pad(parts.hour)}:${pad(parts.minute)}${seconds ? `:${pad(parts.second ?? 0)}` : ""}`;
-// "9:00 AM" / "09:00", the list's rows (ChatGPT's format).
-const label = (hour: number, minute: number, cycle: 12 | 24) =>
-  cycle === 24 ? `${pad(hour)}:${pad(minute)}` : `${hour % 12 || 12}:${pad(minute)} ${hour >= 12 ? "PM" : "AM"}`;
-
 const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "Second", period: "AM/PM" };
 
 /**
@@ -105,7 +103,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
-  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale: localeProp, variant, size, disabled, readOnly,
+  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale: localeProp, labels, variant, size, disabled, readOnly,
     invalid: invalidProp, validationStatus, name, form, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
     "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TimeField, props);
   // A Field around it passes aria-invalid (its error) and its status; `invalid` and `validationStatus` say the same directly.
@@ -114,6 +112,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const { invalid, status } = resolveValidation({ validationStatus, invalid: invalidProp || missing, ariaInvalid, fieldStatus });
   const locale = useLocale(localeProp);
   const cycle = hourCycle ?? localeCycle(locale);
+  const periods = useMemo(() => dayPeriods(locale), [locale]);
   const seconds = granularity === "second";
   const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
@@ -210,8 +209,11 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
       default:
         if (readOnly || event.ctrlKey || event.metaKey || event.altKey) return;
         if (kind === "period") {
-          const key = event.key.toLowerCase();
-          if (key === "a" || key === "p") { event.preventDefault(); commit(withShown("period", key === "a" ? 0 : 1), event); focusSegment(index + 1); }
+          // A or P, or the first letter that tells the locale's own two words apart.
+          const key = event.key.toLocaleLowerCase(), [am, pm] = periods.map(word => word.toLocaleLowerCase()) as [string, string];
+          const at = Math.max(0, [...am].findIndex((letter, i) => letter !== pm[i]));
+          const period = key === am[at] || key === "a" ? 0 : key === pm[at] || key === "p" ? 1 : null;
+          if (period !== null) { event.preventDefault(); commit(withShown("period", period), event); focusSegment(index + 1); }
           return;
         }
         if (!/^\d$/.test(event.key)) return;
@@ -265,11 +267,10 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   }, [open]);
 
   const glyph = icon === true ? <Glyph name="clock" /> : icon;
-  const placeholderOf = (kind: Kind) => kind === "period" ? "AM" : "––";
-  const textOf = (kind: Kind) => {
+    const textOf = (kind: Kind) => {
     const shown = shownOf(kind);
-    if (kind === "period") return parts.period ? "PM" : "AM";
-    if (shown === null) return placeholderOf(kind);
+    if (kind === "period") return periods[parts.period];
+    if (shown === null) return "––";
     return kind === "hour" && cycle === 12 ? String(shown) : pad(shown);
   };
   const hasValue = (kind: Kind) => kind === "period" ? parts.hour !== null : shownOf(kind) !== null;
@@ -305,13 +306,13 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
                 className={cx("area-time-field__segment", kind === "period" && "area-time-field__period")}
                 data-placeholder={hasValue(kind) ? undefined : ""}
                 id={`${id}-${kind}`}
-                aria-label={NAMES[kind]}
+                aria-label={labels?.[kind] ?? NAMES[kind]}
                 // With a visible label, each segment reads "Start time, Hour" (React Aria: VoiceOver on iOS skips the group).
                 aria-labelledby={labelledBy ? `${labelledBy} ${id}-${kind}` : undefined}
                 aria-valuemin={min}
                 aria-valuemax={max}
                 aria-valuenow={kind === "period" ? parts.period : shown ?? undefined}
-                aria-valuetext={kind === "period" ? (parts.period ? "PM" : "AM") : shown === null ? "Empty" : String(shown)}
+                aria-valuetext={kind === "period" ? periods[parts.period] : shown === null ? labels?.empty ?? "Empty" : String(shown)}
                 aria-disabled={disabled || undefined}
                 aria-readonly={readOnly || undefined}
                 aria-invalid={invalid || undefined}
@@ -345,7 +346,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
             </button>}
           >
             {times.map(time => {
-              const text = label(time.hour, time.minute, cycle);
+              const text = cycle === 24 ? `${pad(time.hour)}:${pad(time.minute)}` : timeOf12(locale, time.hour, time.minute);
               const at = `${pad(time.hour)}:${pad(time.minute)}`;
               return (
                 <MenuItem key={at} radio checked={current === at}

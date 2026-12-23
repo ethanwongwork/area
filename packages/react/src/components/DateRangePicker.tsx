@@ -5,7 +5,7 @@ import { fromIso, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
-import { Calendar, type CalendarRange } from "./Calendar.tsx";
+import { Calendar, type CalendarLabels, type CalendarRange } from "./Calendar.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
 import { useOpenState } from "./overlay.ts";
@@ -68,6 +68,11 @@ export interface DateRangePickerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   visibleMonths?: 1 | 2;
   /** How the field shows each end. Defaults to "Oct 3 – 10, 2026" (a short month, shared parts once). */
   formatOptions?: Intl.DateTimeFormatOptions;
+  /**
+   * The fixed words, to translate them, with Calendar's: the panel's name without an `aria-label` ("Choose dates"), the
+   * calendar's without one ("Dates"), the preset rows' ("Presets") and the Clear row.
+   */
+  labels?: CalendarLabels & { panel?: string; dates?: string; presets?: string; clear?: string };
   /** Offer a Clear row under the calendar. */
   clearable?: boolean;
   /** The panel is open (controlled); `defaultOpen` opens it at first. */
@@ -91,7 +96,7 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = null, onValueChange, presets, placeholder = "Pick dates", icon, variant, size, fullWidth, invalid, validationStatus,
-    readOnly, name, required, min, max, isDateUnavailable, today, locale: localeProp, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
+    readOnly, name, required, min, max, isDateUnavailable, today, locale: localeProp, labels, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
     open: openProp, defaultOpen, onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid,
     "data-validation-status": fieldStatus, ...rest } = useFieldControl(DateRangePicker, props);
   const locale = useLocale(localeProp);
@@ -158,9 +163,9 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   if (readOnly) return <div ref={rootRef} className={rootClass} style={style}>{trigger(true)}{hidden}</div>;
   return <div ref={rootRef} className={rootClass} style={style} data-open={open ? "" : undefined}>
     <Popover className="area-date-picker__panel" align="start"
-      open={open} onOpenChange={next => setOpen(next)} aria-label={typeof label === "string" ? label : "Choose dates"}
+      open={open} onOpenChange={next => setOpen(next)} aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose dates"}
       trigger={trigger(false)}>
-      {presets?.length ? <div className="area-date-range-picker__presets" role="group" aria-label="Presets">
+      {presets?.length ? <div className="area-date-range-picker__presets" role="group" aria-label={labels?.presets ?? "Presets"}>
         {presets.map(preset => {
           const current = same(preset.value, selected);
           return <button key={preset.label} type="button" className="area-menu__item area-date-range-picker__preset" aria-pressed={current}
@@ -171,15 +176,15 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
         })}
         <div className="area-menu__separator" role="presentation" />
       </div> : null}
-      <Calendar variant="plain" selectionMode="range" aria-label={typeof label === "string" ? label : "Dates"} value={selected}
+      <Calendar variant="plain" selectionMode="range" aria-label={typeof label === "string" ? label : labels?.dates ?? "Dates"} value={selected}
         month={month} onMonthChange={setMonth} visibleMonths={visibleMonths} min={min} max={max} isDateUnavailable={isDateUnavailable}
-        today={today} locale={locale} firstDayOfWeek={firstDayOfWeek}
+        today={today} locale={locale} labels={labels} firstDayOfWeek={firstDayOfWeek}
         onValueChange={(next, event) => { commit(next, event); finish(); }} />
       {clearable ? <div className="area-date-picker__footer">
         <div className="area-menu__separator" role="presentation" />
         <button type="button" className="area-menu__item" disabled={!selected} data-disabled={selected ? undefined : ""}
           onClick={event => { commit(null, event); finish(); }}>
-          <span className="area-menu__text">Clear</span>
+          <span className="area-menu__text">{labels?.clear ?? "Clear"}</span>
         </button>
       </div> : null}
     </Popover>

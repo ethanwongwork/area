@@ -325,3 +325,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Focus after a row goes (SF-48)
 
 - A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels`: the Create row, the remove button and what is said when a tag is added or removed.

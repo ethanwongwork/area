@@ -18,6 +18,12 @@ const addMonths = (d: Date, n: number) => {
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1, 12);
 const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
 
+/** Calendar's fixed words, which the date pickers' `labels` pass on. */
+export interface CalendarLabels {
+  previousMonth?: string; nextMonth?: string; previousWeek?: string; nextWeek?: string; month?: string; year?: string;
+  hasEvents?: string; weekOf?: (day: string) => string;
+}
+
 export interface CalendarRange { start: string; end: string }
 export type CalendarMarkerTone = "neutral" | "info" | "success" | "warning" | "danger";
 const weekOf = (d: Date, firstDay: number) => addDays(d, -((d.getDay() - firstDay + 7) % 7));
@@ -82,8 +88,9 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
    * @default 0
    */
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Names for the navigation buttons and the caption menus, to translate them. */
-  labels?: { previousMonth?: string; nextMonth?: string; previousWeek?: string; nextWeek?: string; month?: string; year?: string };
+  /** Names for the navigation buttons and the caption menus, a marked day's description ("Has events") and the week view's
+   * name (`weekOf`, from its first day as written), to translate them. */
+  labels?: CalendarLabels;
   /**
    * The month titles' heading level.
    * @default 2
@@ -262,7 +269,7 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
       data-range={inRange ? iso === shownRange![0] ? "start" : iso === shownRange![1] ? "end" : "middle" : undefined}>
       <button type="button" className="area-calendar__day" data-date={iso} tabIndex={tabbable ? 0 : -1} disabled={!!disabled}
         aria-disabled={(isOff && !disabled) || undefined}
-        aria-label={formatDay.format(d)} aria-current={iso === today ? "date" : undefined} aria-description={marker ? "Has events" : undefined}
+        aria-label={formatDay.format(d)} aria-current={iso === today ? "date" : undefined} aria-description={marker ? labels?.hasEvents ?? "Has events" : undefined}
         data-outside={outside || undefined} data-today={iso === today || undefined}
         data-unavailable={(!disabled && isDateUnavailable?.(iso)) || undefined}
         data-selected={(isSelected && !(inRange && iso !== shownRange![0] && iso !== shownRange![1])) || undefined}
@@ -275,7 +282,7 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
   };
 
   const renderWeek = () => {
-    const label = `Week of ${formatDay.format(localWeek)}`;
+    const day = formatDay.format(localWeek), label = labels?.weekOf?.(day) ?? `Week of ${day}`;
     return <div className="area-calendar__week">
       <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="chevron-down" rotate={90} />} aria-label={labels?.previousWeek ?? "Previous week"}
         disabled={disabled || (minDate !== null && localWeek <= minDate)} onClick={() => showWeek(addDays(localWeek, -7))} />

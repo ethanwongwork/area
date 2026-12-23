@@ -152,7 +152,7 @@ export { Timestamp, formatTimestamp, TIMESTAMP_GAP, type TimestampProps } from "
 
 export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";
 export { AREA_COLOR_GRID } from "./components/color-grid.ts";
-export { Calendar, type CalendarProps, type CalendarRange } from "./components/Calendar.tsx";
+export { Calendar, type CalendarLabels, type CalendarProps, type CalendarRange } from "./components/Calendar.tsx";
 
 export { Presence, type PresenceProps } from "./components/Presence.tsx";
 export { ReferenceList, ReferenceListItem, referenceListVariants, type ReferenceListProps, type ReferenceListItemProps } from "./components/ReferenceList.tsx";

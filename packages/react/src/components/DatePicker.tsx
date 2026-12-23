@@ -3,7 +3,7 @@ import { fromIso, parseDate, toIso, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
-import { Calendar } from "./Calendar.tsx";
+import { Calendar, type CalendarLabels } from "./Calendar.tsx";
 import { Input } from "./Input.tsx";
 import { Popover } from "./Popover.tsx";
 import { useOpenState } from "./overlay.ts";
@@ -59,6 +59,11 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /** How the field shows the date; the full date by default ("October 5, 2026"). */
   formatOptions?: Intl.DateTimeFormatOptions;
+  /**
+   * The fixed words, to translate them, with Calendar's: the panel's name without an `aria-label` ("Choose a date"), the
+   * typed field ("Date") and the Clear row.
+   */
+  labels?: CalendarLabels & { panel?: string; date?: string; clear?: string };
   /** Offer a Clear row under the calendar. */
   clearable?: boolean;
   /** The calendar is open (controlled); `defaultOpen` opens it at first. */
@@ -81,7 +86,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, required, min, max, isDateUnavailable, today, locale: localeProp, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    name, required, min, max, isDateUnavailable, today, locale: localeProp, labels, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
     onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(DatePicker, props);
   const locale = useLocale(localeProp);
   const generated = useId();
@@ -168,21 +173,21 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   return <div ref={rootRef}
     className={datePickerVariants({ variant, size, fullWidth }, className)} style={style} data-open={open ? "" : undefined}>
     <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={next => setOpen(next)}
-      aria-label={typeof label === "string" ? label : "Choose a date"}
+      aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose a date"}
       trigger={trigger(false)}>
-      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
+      <Input size="sm" fullWidth aria-label={labels?.date ?? "Date"} value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
         onChange={event => { setText(event.target.value); setTextInvalid(false); }} onKeyDown={handleTextKey}
         onFocus={event => { const field = event.currentTarget; requestAnimationFrame(() => field.select()); }}
         onBlur={event => { if (text !== format(selected)) commitText(event); }} />
-      <Calendar variant="plain" aria-label={typeof label === "string" ? label : "Date"} value={selected}
+      <Calendar variant="plain" aria-label={typeof label === "string" ? label : labels?.date ?? "Date"} value={selected}
         month={month} onMonthChange={setMonth} min={min} max={max} isDateUnavailable={isDateUnavailable} today={today}
-        locale={locale} firstDayOfWeek={firstDayOfWeek}
+        locale={locale} labels={labels} firstDayOfWeek={firstDayOfWeek}
         onValueChange={(next, event) => { commit(next, event); finish(); }} />
       {clearable ? <div className="area-date-picker__footer">
         <div className="area-menu__separator" role="presentation" />
         <button type="button" className="area-menu__item" disabled={!selected} data-disabled={selected ? undefined : ""}
           onClick={event => { commit(null, event); finish(); }}>
-          <span className="area-menu__text">Clear</span>
+          <span className="area-menu__text">{labels?.clear ?? "Clear"}</span>
         </button>
       </div> : null}
     </Popover>
