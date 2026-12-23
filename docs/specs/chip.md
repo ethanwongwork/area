@@ -127,7 +127,7 @@ rgb(238, 238, 238) (`area--avatar-initials`); disabled opacity 0.5.
 | State | Slot · property changes | Evidence |
 |---|---|---|
 | hover | fill #f3, edge #d4; ink fixed | not captured |
-| focus-visible | the 2px `focus-color` ring alone, at `focus-offset` (`chip.css:86-89`, audit C-13); nested action and remove ring at 0 (`chip.css:269-274`); forced colours Highlight | not captured |
+| focus-visible | the 2px `focus-color` ring alone, at `focus-offset` (`chip.css:86-89`, audit C-13); the nested remove rings at the same offset; the nested action rings as a rounded box round its label, 2 clear of it (D-40); forced colours Highlight | not captured |
 | selected | as Decisions; `aria-pressed` on filter chips | `area--group`, `area--tone-accent` |
 | pressed | as Decisions (`chip.css:80-83`) | not captured |
 | invalid | danger surface, border, ink; remove in `fg-danger` (`chip.css:109-116, 262`) | `area--invalid` |
@@ -351,3 +351,12 @@ Since 2026-10-17 the underline offset is Link's 0.08em, close under the text (li
 ### 2026-12-23 · System defaults (SF-54)
 
 - Reads the system's defaults for its axes where a use gives none; the use's own prop wins.
+
+### 2026-12-23 · A removable chip's label (A9, A12; D-40)
+
+- **Ring (owner, D-40):** the label's focus ring is a rounded box with 2 of room, inside the pill; it was a square box
+  tight on the letters. The smallest control corner (`radius-floor`), at the Focus ring's offset when that is more.
+- **Target:** the label's button takes a press from the chip's start edge, over its whole height, up to the remove's
+  target. The first 9 pixels and the gap showed hover and did nothing. No measured box moves.
+- Unused hooks are gone from the stylesheet (`[data-hover]`, `--_remove-hover`, `--_remove-active`).
+- Held by the behaviour suite `actions`.
