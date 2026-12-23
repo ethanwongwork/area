@@ -37,6 +37,7 @@ itself; the consumer passes pre-highlighted `html` or plain `code`.
 | line marks | highlighted, added, removed | Emphasis and diffs, glyph and colour | Gallery `highlighted`, `diff` |
 | linkLines | boolean | Shareable line references via `:target` | Gallery `linked` |
 | open | `open` / `defaultOpen` / `onOpenChange` with `collapsible` | Hold the fold from outside, in the system's word for a fold (GOVERNANCE.md); `defaultCollapsed` is `defaultOpen={false}` | — |
+| labels | `CodeBlockLabels`: show, hide, code, line | The fixed words, to translate them (the copy's and the languages' are `copyLabel` and `languageLabel`) | — |
 | wrap / collapsed / flush | booleans | Fixed measures, long samples, embedding | Gallery `wrap`, `collapsed`, Layout / flush |
 | size | md (default), sm | md is the page block; sm is the inspector's code well beside Box model | Gallery `size-sm`, `size-sm-titled`; Figma Dev Mode's code |
 | variant | outline (default), soft | soft is the soft fields' fill with no edge, for code in a panel whose fields are soft | Gallery `variant-soft`; the app's Inspector wells |
@@ -158,6 +159,8 @@ floating copy 4 from the outer top and end (1 + 3), the titled header 33 (2 + 28
 |---|---|---|
 | tab hover, selected | Tabs sm's (tabs.md) | `area--language-tabs` (before G-6 A) |
 | line number / toggle hover | underline | CSS; not captured |
+| open (`data-open`) | A collapsible block showing its whole code; the toggle reads "Hide code" | CSS; the paint is the block's own |
+| collapsed (`data-collapsed`) | The first `collapsedLines` under a fade; the toggle reads "Show code" | `area--collapsed` |
 | focus-visible (tab, number, toggle, copy) | 2px `focus-color`; tab and toggle inset by `focus-width` | CSS (Tabs' `__tab:focus-visible`, `__linenumber:focus-visible`, `__toggle:focus-visible`) |
 | linked line | `bg-active` + neutral rail | CSS; `:target` not captured |
 
@@ -492,3 +495,7 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · The controlled fold is `open` (owner decision, D-53)
 
 - `expanded`, `defaultExpanded` and `onExpandedChange`, added on 2026-12-22 and never released, are `open`, `defaultOpen` and `onOpenChange`, the word GOVERNANCE.md gives every fold. The owner chose the rename; the old names have no alias, and the family is off the vocabulary's list of deviations. `defaultCollapsed` stays. A collapsible block carries `data-open` while its code shows, as `data-collapsed` while it is folded.
+
+### 2026-12-23 · `CodeBlockLabels`
+
+- `CodeBlockLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).

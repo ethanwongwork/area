@@ -26,3 +26,13 @@ test('every exported component has an exported <Name>Props type', async () => {
   assert.ok(components.length > 200, `found ${components.length} components`);
   assert.deepEqual(components.filter(name => !types.has(`${name}Props`)), [], 'components without an exported props type');
 });
+
+// A caller who translates a component's words in one place has to name their type (R3-08, 2026-12-23): Attachment's,
+// Queue's and Zoom control's could not be imported, and Code block's had no name.
+test('every named type a `labels` prop takes is exported', () => {
+  const program = ts.createProgram([entry], { noEmit: true, skipLibCheck: true, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX });
+  const exported = new Set(program.getTypeChecker().getExportsOfModule(program.getTypeChecker().getSymbolAtLocation(program.getSourceFile(entry))).map(symbol => symbol.name));
+  const named = program.getSourceFiles().filter(file => file.fileName.includes('/react/dist/modules/components/')).flatMap(file => [...file.text.matchAll(/^\s*labels\?: ([^;]*);/gm)].flatMap(([, type]) => type.match(/\b[A-Z]\w*Labels\b/g) ?? []));
+  for (const name of ['AttachmentLabels', 'QueueLabels', 'ZoomControlLabels', 'CodeBlockLabels']) assert.ok(named.includes(name), `a labels prop takes ${name}`);
+  assert.deepEqual([...new Set(named)].filter(name => !exported.has(name)), [], 'labels types that cannot be imported');
+});

@@ -186,3 +186,4 @@ summary's row buttons (the row's corner less their inset).
 - Send now and Retry are named with their message ("Send now “<text>”"), as Remove was, so a list of buttons tells the rows apart.
 - `labels` translates the Queue's own words (the count, Sending, Not sent, Retry, Send now and its tooltip, and the row buttons' names). `onOpenChange` passes the click as a second argument.
 - Retry's muted ink that turns to the default ink on hover is the written rule for a row action (DESIGN_SYSTEM.md, Shared state paint; SF-31), so CD-18 is not a fault.
+- `QueueLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).

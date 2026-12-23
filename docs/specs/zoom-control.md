@@ -151,3 +151,4 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
 ### 2026-12-23 · `labels`
 
 - `labels` translates Zoom, Zoom in, Zoom out and Zoom to fit, in the button's name, the field, the menu and the stepper. `presetLabel` still words the preset rows.
+- `ZoomControlLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).

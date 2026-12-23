@@ -36,6 +36,18 @@ function parseLineNumbers(value: number[] | string | undefined): Set<number> | u
   return lines;
 }
 
+/** Code block's fixed words, to translate them. */
+export interface CodeBlockLabels {
+  /** The control that shows the whole code ("Show code"). */
+  show?: string;
+  /** The control that folds it ("Hide code"). */
+  hide?: string;
+  /** The code region's name without a title ("Code"). */
+  code?: string;
+  /** A linked line number's name ("Line 4"). */
+  line?: (line: number) => string;
+}
+
 export interface CodeBlockProps extends Omit<Div, "title"> {
   /** Plain code. One grid row is rendered per line. */
   code?: string;
@@ -78,7 +90,7 @@ export interface CodeBlockProps extends Omit<Div, "title"> {
   onOpenChange?: (open: boolean, event: MouseEvent<HTMLButtonElement>) => void;
   /** The fixed words, to translate them: the control's ("Show code", "Hide code"), the code region's name without a title
    * ("Code") and a linked line number's ("Line 4"). */
-  labels?: { show?: string; hide?: string; code?: string; line?: (line: number) => string };
+  labels?: CodeBlockLabels;
   /** How many lines a collapsed block shows. Default 8. */
   collapsedLines?: number;
   /**

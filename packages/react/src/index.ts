@@ -48,7 +48,7 @@ export { FileUpload, FileUploadList, FileUploadItem, fileMatchesAccept, formatFi
 export { Meter, METER_SEGMENT_LIMIT, type MeterProps, type MeterSegment } from "./components/Meter.tsx";
 export { SearchField, type SearchFieldProps } from "./components/SearchField.tsx";
 export { Board, BoardColumn, BoardCard, type BoardColumnProps, type BoardCardProps, type BoardProps } from "./components/Board.tsx";
-export { ZoomControl, type ZoomControlProps } from "./components/ZoomControl.tsx";
+export { ZoomControl, type ZoomControlLabels, type ZoomControlProps } from "./components/ZoomControl.tsx";
 export { Citation, citationVariants, type CitationProps } from "./components/Citation.tsx";
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from "./components/DateRangePicker.tsx";
 export { ShortcutList, ShortcutListItem, type ShortcutListProps, type ShortcutListItemProps } from "./components/ShortcutList.tsx";
@@ -145,9 +145,9 @@ export { EditSummary, EditSummaryChange, EditSummaryFile, Diff, type EditSummary
 export { Approval, type ApprovalProps, type ApprovalOption } from "./components/Approval.tsx";
 export { Plan, type PlanProps, type PlanItem } from "./components/Plan.tsx";
 export { TurnNotice, type TurnNoticeProps, type TurnNoticeStatus } from "./components/TurnNotice.tsx";
-export { Attachment, type AttachmentProps, type AttachmentStatus } from "./components/Attachment.tsx";
+export { Attachment, type AttachmentLabels, type AttachmentProps, type AttachmentStatus } from "./components/Attachment.tsx";
 export { ComposerMenu, type ComposerMenuProps, type ComposerMenuItem, type ComposerMenuGroup } from "./components/ComposerMenu.tsx";
-export { Queue, type QueueProps, type QueueItem } from "./components/Queue.tsx";
+export { Queue, type QueueLabels, type QueueProps, type QueueItem } from "./components/Queue.tsx";
 export { Timestamp, formatTimestamp, TIMESTAMP_GAP, type TimestampProps } from "./components/Timestamp.tsx";
 
 export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorPickerLabels, type ColorChannelName, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";

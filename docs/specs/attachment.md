@@ -183,3 +183,4 @@ The glass literals moved to the shared media glass recipe, and the head's 6 gap 
 - A file or a quote holds two lines over its badge, 8 in. In a fixed 64 the badge's foot stood 4 from the edge at type 14 and ran 2 and 8 past it at 15 and 16. The tile is now the least multiple of 4 that holds them with 2 between: 64, 64, 72, 76, 84 at type 12 to 16. The default is unchanged.
 - A name cut to two lines showed the tops of the third line's letters: the line slot (inset.css) gives room under the last line, and a clamp only hides what its box cuts. The name keeps the slot's first line and ends on its own last line.
 - `labels` translates the tile's own words; `dismissLabel` still names Remove and wins.
+- `AttachmentLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).

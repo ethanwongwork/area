@@ -563,6 +563,7 @@ export default {
       toggle: "The Show code / Hide code button under a collapsible block.",
     },
     states: {
+      open: "A collapsible block shows its whole code, and the toggle reads Hide code.",
       collapsed: "Only the first lines show, fading out, and the toggle reads Show code.",
     },
     // primitives.tsx CodeBlock handlers; native Select, buttons and pre.
