@@ -19,6 +19,12 @@ export const GalleryTitlebar = () => (
     </Nav>
   </Titlebar>
 );
+/* sm: a bar of small controls with less room round them. */
+export const GalleryTitlebarSm = () => (
+  <Titlebar size="sm" style={bar} end={icon("Show inspector", PanelRightIcon)}>
+    {icon("Show sidebar", PanelLeftIcon)}
+  </Titlebar>
+);
 /* plain: no rule under the bar (ChatGPT's and Notion's top bars); the bar loses the rule's 1, so the controls stay centred. */
 export const GalleryTitlebarPlain = () => (
   <Titlebar variant="plain" style={bar} end={<>
