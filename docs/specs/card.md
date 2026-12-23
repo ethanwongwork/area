@@ -473,3 +473,9 @@ Bare z-index 2 and -2 became named local layers. Nothing moved.
 ### 2026-12-23 · Its own manifest only (SF-53, D-55)
 
 - The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-23 · A card in a well, and a control's own press (system review, D-28, DA-30, DA-32, D-50)
+
+- A card in a card's well takes the nested frame's corner, 8 at the default, as a Surface in a Surface (owner, D-28; was 4, squarer than the 8 of the Button it holds).
+- Pressing a control inside a linked card presses the control alone; the whole card shrank with it.
+- CardList and CardCarousel say `role="list"`, as Timeline does. `CardTitle` takes `headingLevel`; `level` is its deprecated alias.

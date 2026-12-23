@@ -57,11 +57,13 @@ export const CardHeader = /* @__PURE__ */ forwardRef<HTMLDivElement, CardHeaderP
 });
 
 export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** The heading level, so a card title is in the page outline. */
+  /** The heading's level, so a card's title is in the page's outline (`h3` by default). */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** @deprecated Use `headingLevel`. */
   level?: 2 | 3 | 4 | 5 | 6;
 }
-export const CardTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, CardTitleProps>(function CardTitle({ level = 3, className, ...rest }, ref) {
-  const H = `h${level}` as "h3";
+export const CardTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, CardTitleProps>(function CardTitle({ level, headingLevel = level ?? 3, className, ...rest }, ref) {
+  const H = `h${headingLevel}` as "h3";
   return <H ref={ref} className={cx("area-card__title", className)} {...rest} />;
 });
 
@@ -123,7 +125,7 @@ export const CardLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardLinkPr
 export type CardListProps = HTMLAttributes<HTMLUListElement>;
 /** A short list of points; lead each item with a 16px icon. */
 export const CardList = /* @__PURE__ */ forwardRef<HTMLUListElement, CardListProps>(function CardList({ className, ...rest }, ref) {
-  return <ul ref={ref} className={cx("area-card__list", className)} {...rest} />;
+  return <ul ref={ref} role="list" className={cx("area-card__list", className)} {...rest} />;
 });
 
 /** CardAction's props: its element's own attributes. */
@@ -139,7 +141,7 @@ export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardActi
 export type CardCarouselProps = HTMLAttributes<HTMLUListElement>;
 /** A row of items that scrolls sideways with scroll snap; each child is an `<li>`. Name it with `aria-label`. */
 export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex = 0, ...rest }, ref) {
-  return <ul ref={ref} tabIndex={tabIndex} className={cx("area-card__carousel", className)} {...rest} />;
+  return <ul ref={ref} role="list" tabIndex={tabIndex} className={cx("area-card__carousel", className)} {...rest} />;
 });
 
 export interface CardFooterProps extends Div {

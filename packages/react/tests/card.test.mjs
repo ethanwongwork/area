@@ -30,7 +30,7 @@ test("Card composes media, heading, value, content and footer with native props"
   // CardTitle renders a heading (level 3 by default) so the card's name is in the document outline.
   assert.match(html, /area-card__header"><div class="area-card__heading"><h3 class="area-card__title" id="title"><a class="area-card__link" href="\/project">Design project<\/a><\/h3>/);
   assert.match(html, /<\/div><div class="area-card__header-action"><button aria-label="More actions" disabled="">/);
-  assert.match(html, /area-card__content"><div class="area-card__value">12<\/div><ul class="area-card__list"><li>Shared<\/li><\/ul>/);
+  assert.match(html, /area-card__content"><div class="area-card__value">12<\/div><ul role="list" class="area-card__list"><li>Shared<\/li><\/ul>/);
   assert.match(html, /area-card__footer"><a class="area-card__action" href="\/open" aria-label="Open project">Open/);
 });
 
@@ -40,6 +40,13 @@ test("Card overlay placements and carousel preserve their documented structures"
     assert.ok(renderToString(h(CardOverlay, { placement }, "Status")).includes(`area-card__overlay--${placement}`));
   }
   const html = renderToString(h(CardCarousel, { "aria-label": "Projects", id: "carousel", className: "custom" }, h("li", null, h(Card, null, "Design project"))));
-  assert.match(html, /^<ul tabindex="0" class="area-card__carousel custom" aria-label="Projects" id="carousel"><li><div class="area-card/);
+  assert.match(html, /^<ul role="list" tabindex="0" class="area-card__carousel custom" aria-label="Projects" id="carousel"><li><div class="area-card/);
   assert.match(html, /<\/div><\/li><\/ul>$/);
+});
+
+// D-50, 2026-12-23: one name for a heading's level across the titles; the old one still works.
+test("CardTitle takes headingLevel, and level as its deprecated alias", () => {
+  assert.match(renderToString(h(CardTitle, null, "T")), /^<h3/);
+  assert.match(renderToString(h(CardTitle, { headingLevel: 2 }, "T")), /^<h2/);
+  assert.match(renderToString(h(CardTitle, { level: 4 }, "T")), /^<h4/);
 });

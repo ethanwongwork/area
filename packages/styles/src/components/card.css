@@ -16,7 +16,7 @@
   /*
    * Two independent axes set private properties that one base rule consumes:
    *   size        shape: corner and inset (sm / md / lg);
-   *   layout      arrangement: vertical, horizontal, compact, immersive.
+   *   layout      arrangement: vertical, horizontal, thumbnail, immersive.
    * Card has one appearance, built in; appearances are deferred to a system-wide pass.
    *
    * Geometry (docs/specs/card.md, rebuilt 2026-10-30, owner: "the padding is always wrong … consistent, generic, simple,
@@ -411,6 +411,7 @@
   .area-card__media--well {
     /* What a nested card's corner is concentric with: the well's corner less its padding. */
     --_card-well-radius: calc(var(--_card-media-radius) - var(--_card-pull));
+    --_card-outer: var(--_card-corner);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
@@ -427,8 +428,10 @@
     --_card-space: var(--area-space-8); /* the well's nested card, 4 in like its picture, at every density */
     --_card-section: var(--area-space-8);
     --_card-action: var(--area-control-sm);
-    /* Concentric with the well, floored at radius-floor, 4 (radius audit D5). */
-    --_card-radius: max(min(var(--area-radius-floor), var(--area-radius-control-sm)), var(--_card-well-radius));
+    /* A frame inside a frame, as a Surface in a Surface (surface.css, `--_fr-nested`; owner, D-28, 2026-12-22): concentric
+       with the well, but never under a row's corner unless the card round it is squarer. It was floored at 4, squarer than
+       the 8 of the Button it holds. */
+    --_card-radius: max(min(var(--area-radius-row), var(--_card-outer)), var(--_card-well-radius));
   }
 
   /* Overlay: a Badge or an icon Button pinned to a corner of the media, or of the whole card.
@@ -511,10 +514,11 @@
     [data-area-shadow-hover="0"] .area-card:has(.area-card__link):hover { border-color: var(--area-edge-control-hover); }
   }
   /* A press settles the card: the lift drops at once (the press is the one instant step, product UI rule 3). */
-  .area-card:has(.area-card__link):active { --_card-lift: var(--_card-shadow); transition-duration: var(--area-press-in); }
+  /* A control in the card presses on its own, as on Board's card and a Table row (DA-30). */
+  .area-card:has(.area-card__link):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { --_card-lift: var(--_card-shadow); transition-duration: var(--area-press-in); }
   /* A pointer press gives the wide amount (Feedback); a key press does not. */
-  .area-card:has(.area-card__link):active:not(:has(:focus-visible)) { scale: var(--area-feedback-scale-wide); }
-  [data-area-shadow-hover="0"] .area-card:has(.area-card__link):active { border-color: var(--area-border-hover); }
+  .area-card:has(.area-card__link):active:not(:has(:focus-visible), :has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { scale: var(--area-feedback-scale-wide); }
+  [data-area-shadow-hover="0"] .area-card:has(.area-card__link):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { border-color: var(--area-border-hover); }
   /*
    * Selected (product UI rule 3, docs/PRODUCT_UI.md; the app's gallery tiles, studio.css, owner 2026-10-12;
    * docs/specs/card.md 2026-10-15): selected draws the selection stroke 2 wide inside the
@@ -530,7 +534,7 @@
   }
   @media (hover: hover) { .area-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover { border-color: var(--area-stroke-selected); } }
   /* A selected linked card still lifts and settles: hover and press change only the lift slot, so the ring stays. */
-  .area-card:has(.area-card__link):is([data-selected], [aria-pressed="true"], [aria-selected="true"]):active { border-color: var(--area-stroke-selected); }
+  .area-card.area-card:has(.area-card__link):is([data-selected], [aria-pressed="true"], [aria-selected="true"]):active { border-color: var(--area-stroke-selected); }
   @media (forced-colors: active) {
     .area-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]) { outline: calc(var(--area-stroke-width) * 2) solid Highlight; outline-offset: calc(var(--area-stroke-width) * -2); }
   }
