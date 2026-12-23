@@ -2755,9 +2755,7 @@ on the removed `ui` axis (`apps/docs/scripts/build.mjs`); review pages were buil
   covers. Instead the plan's last step: Panel tile "Recipe / Dev Mode inspector" (`demos/inspector.tsx`,
   `GalleryPanelDevMode`): header rows, Box model, Code block sm, copyable Token rows, an Asset row with download, in a
   280 Panel sm. Panel is Complete, so it isn't on the review page (screenshots sent to the owner instead).
-- Owner asked (side task): `apps/docs/public/images/david-tee.jpg` stripped of EXIF (iPhone, GPS, date) and IPTC; JFIF +
-  Display P3 profile kept, pixels byte-identical (121,475 bytes, was 122,591). The original stays in git history (commits
-  11df493, e86180b): owner's call. `chip-filter.png` carries a C2PA "made by OpenAI gpt-image" credential (left in).
+- `chip-filter.png` carries a C2PA "made by OpenAI gpt-image" credential (left in).
 - The session scratchpad was cleared mid-session; review builds are regenerated from `component-review.mjs` when needed.
 
 ## Round 13 → 14: Token row rethink, Asset row (2026-10-12, same branch)
@@ -2771,7 +2769,6 @@ on the removed `ui` axis (`apps/docs/scripts/build.mjs`); review pages were buil
 - Round 14 (`components14`) published: Token row (4 changed, 1 new) and Asset row (5 new), Before = round 13.
 - Next: Link row from the layer-header capture (16 icon + 8 + text, rows 16 apart); Description list "show more" needs
   Dev Mode's List view (not reachable under the dialog).
-- Note: `apps/docs/public/images/david-tee.jpg` carries iPhone EXIF with GPS data (pre-existing, not changed here).
 
 ## Token row; review rounds 12 → 13 (2026-10-12, same branch)
 
