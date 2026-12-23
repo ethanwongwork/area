@@ -1581,7 +1581,7 @@ export const videoPlayer = {
   block: "area-video-player",
   description: "Plays a video with Area's own controls over it.",
   variants: { layout: ["floating", "bar", "minimal"], controls: ["auto", "always"] },
-  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "clock-text", "range", "duration", "volume", "skip", "optional", "surface"],
+  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "clock-text", "range", "duration", "volume", "skip", "optional", "surface", "notice"],
   elementModifiers: { group: ["start", "center", "end"], clock: ["start"] },
   defaults: { layout: "bar", controls: "auto" },
 } as const satisfies ComponentManifest;

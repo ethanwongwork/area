@@ -410,3 +410,11 @@ Media glass became one shared recipe, so the white tints and #000 are written on
 ### 2026-12-23 · The first play keeps focus (SF-48)
 
 - The round play button leaves on the first play: after a key focus goes to Play / Pause, after a pointer to the player, where its keys work and the controls may still hide.
+
+### 2026-12-23 · A failed video says so, and the player's words translate (system review, CD-22, CD-23, SW-11)
+
+- A video with no source that loads shows "Couldn't load the video" on the glass in place of its controls, which could do nothing, and says it through the shared announcer. Focus in the controls goes to the player. A new source clears it.
+- Additive `labels`: every button and slider name, the spoken times and level, and the notice.
+- A focused thumb shows `focus-gap` of the black ground between its fill and the ring, which keeps the controls' offset: both are near white, and read as one larger thumb.
+- Held by `packages/react/tests/video-player.test.mjs` and `tests/behaviour/suites/data-display.test.mjs`.
+- The bar's pills keep `radius-control-md`, 8: the player's corner less their 8 from its foot (16 − 8), measured at the default.

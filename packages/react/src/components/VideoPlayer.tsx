@@ -7,6 +7,7 @@ import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, KeyboardEvent, ReactNode, VideoHTMLAttributes } from "react";
 import { videoPlayerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { useAnnouncement } from "./announce.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { Tooltip } from "./Tooltip.tsx";
@@ -14,6 +15,35 @@ import { Button } from "./Button.tsx";
 import { MEDIA_IDLE } from "./timing.ts";
 
 type VideoPlayerVariants = VariantProps<typeof MANIFESTS.videoPlayer>;
+
+export interface VideoPlayerLabels {
+  play: string;
+  pause: string;
+  mute: string;
+  unmute: string;
+  captions: string;
+  /** Captions' name while the video has no track. */
+  noCaptions: string;
+  pictureInPicture: string;
+  exitPictureInPicture: string;
+  fullScreen: string;
+  exitFullScreen: string;
+  /** Back and forward 10 seconds. */
+  back: string;
+  forward: string;
+  seek: string;
+  volume: string;
+  /** Shown and announced when the video can't load. */
+  failed: string;
+  /** A time in words, from its seconds ("1 minute 5 seconds"). */
+  time: (seconds: number) => string;
+  /** What the track says, from its two times in words ("5 seconds of 1 minute"). */
+  position: (time: string, duration: string) => string;
+  /** The time left, in words. */
+  remaining: (time: string) => string;
+  /** What the volume slider says, from its level (0 to 100). */
+  level: (percent: number, muted: boolean) => string;
+}
 
 export interface VideoPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElement>, "controls"> {
   /** Names the player for assistive tech: the video's title. */
@@ -25,6 +55,8 @@ export interface VideoPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElem
   layout?: VideoPlayerVariants["layout"];
   /** `auto` (default): the controls hide while the video plays and nothing moves. `always`: they stay. */
   controls?: VideoPlayerVariants["controls"];
+  /** The player's own words, to translate them: each control's name, what the sliders say, and the notice a video that fails to load shows. */
+  labels?: Partial<VideoPlayerLabels>;
   /** Caption and subtitle tracks (`<track>` elements). */
   children?: ReactNode;
   /** Props for the outer element (the group that holds the video and its controls). */
@@ -44,10 +76,21 @@ const spoken = (seconds: number) => {
   return [m ? `${m} minute${m === 1 ? "" : "s"}` : "", `${s} second${s === 1 ? "" : "s"}`].filter(Boolean).join(" ");
 };
 
+const LABELS: VideoPlayerLabels = {
+  play: "Play", pause: "Pause", mute: "Mute", unmute: "Unmute", captions: "Captions", noCaptions: "No captions",
+  pictureInPicture: "Picture in picture", exitPictureInPicture: "Exit picture in picture", fullScreen: "Full screen", exitFullScreen: "Exit full screen",
+  back: "Back 10 seconds", forward: "Forward 10 seconds", seek: "Seek", volume: "Volume", failed: "Couldn't load the video",
+  time: spoken,
+  position: (time, duration) => `${time} of ${duration}`,
+  remaining: time => `${time} remaining`,
+  level: (percent, muted) => muted ? `Muted, ${percent}% volume` : `${percent}% volume`,
+};
+
 export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPlayerProps>(function VideoPlayer(
-  { label, layout, controls, className, children, rootProps, style, ...video },
+  { label, labels, layout, controls, className, children, rootProps, style, ...video },
   ref,
 ) {
+  const words = { ...LABELS, ...labels };
   const root = useRef<HTMLDivElement | null>(null);
   const media = useRef<HTMLVideoElement | null>(null);
   const mergedRef = useMergedRefs(media, ref);
@@ -62,6 +105,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
   const [hasTracks, setHasTracks] = useState(false);
   const [pip, setPip] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [idle, setIdle] = useState(false);
   // The volume slider opens with a mouse over mute (YouTube); touch and keyboard reach it by focus.
   const [volumeOpen, setVolumeOpen] = useState(false);
@@ -73,11 +117,11 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
   // where the player's keys work and the controls may still hide (SF-48).
   const pressed = useRef<"key" | "pointer" | null>(null);
   useEffect(() => {
-    if (!started || !pressed.current) return;
+    if (!(started || failed) || !pressed.current) return;
     const active = document.activeElement;
     if (!active || active === document.body) ((pressed.current === "key" ? root.current?.querySelector<HTMLElement>("[data-control='play']") : null) ?? root.current)?.focus({ preventScroll: true });
     pressed.current = null;
-  }, [started]);
+  }, [started, failed]);
 
   // Idle: hide the controls after 2 s without movement while playing; never while paused or while focus is inside.
   const wake = useCallback(() => {
@@ -127,9 +171,27 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
     el.addEventListener("leavepictureinpicture", onPip);
     const onFullscreen = () => setFullscreen(document.fullscreenElement === root.current);
     document.addEventListener("fullscreenchange", onFullscreen);
+    // A source that can't load says so (CD-22): the video's own error, or, with `<source>` children, the last one's, which
+    // fires on it and does not bubble, and leaves the video with no source. A caption track's error leaves both alone.
+    const check = () => {
+      const now = el.error !== null || el.networkState === el.NETWORK_NO_SOURCE;
+      // Its controls leave with it, so focus inside goes to the player.
+      if (now && root.current !== document.activeElement && root.current?.contains(document.activeElement)) pressed.current = "pointer";
+      setFailed(now);
+    };
+    let checking = window.setTimeout(check); // one that failed before this mounted
+    const onError = () => { window.clearTimeout(checking); checking = window.setTimeout(check); };
+    const onLoad = () => setFailed(false);
+    el.addEventListener("error", onError, true);
+    el.addEventListener("loadstart", onLoad);
+    el.addEventListener("loadedmetadata", onLoad);
     sync();
     if (el.readyState >= 1) probe();
     return () => {
+      window.clearTimeout(checking);
+      el.removeEventListener("error", onError, true);
+      el.removeEventListener("loadstart", onLoad);
+      el.removeEventListener("loadedmetadata", onLoad);
       events.forEach(name => el.removeEventListener(name, sync));
       el.removeEventListener("loadedmetadata", probe);
       el.removeEventListener("play", onPlay);
@@ -139,6 +201,8 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
       document.removeEventListener("fullscreenchange", onFullscreen);
     };
   }, [wake]);
+
+  useAnnouncement(failed ? words.failed : null);
 
   const el = () => media.current;
   const toggle = () => { const v = el(); if (!v) return; if (v.paused) void v.play().catch(() => {}); else v.pause(); };
@@ -204,29 +268,28 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
 
   // Filled icons in every layout (Apple's and YouTube's transport; the filled variant's body: the speaker's body, not
   // its waves).
-  const filled = true;
-  const play = () => button("play", playing ? "Pause" : "Play", toggle, <Glyph name={playing ? (filled ? "pause-filled" : "pause") : (filled ? "play-filled" : "play")} />, { control: "play" }, "K");
+  const play = () => button("play", playing ? words.pause : words.play, toggle, <Glyph name={playing ? "pause-filled" : "play-filled"} />, { control: "play" }, "K");
   const seekRange = (
-    <input key="seek" type="range" className={part("range")} aria-label="Seek"
+    <input key="seek" type="range" className={part("range")} aria-label={words.seek}
       min={0} max={duration || 0} step="any" value={time} style={rangeStyle(played, loaded)}
-      aria-valuetext={`${spoken(time)} of ${spoken(duration)}`}
+      aria-valuetext={words.position(words.time(time), words.time(duration))}
       onChange={event => seek(Number(event.currentTarget.value))} />
   );
   const volumeGroup = (
     <div key="volume" className={part("volume")} data-open={volumeOpen ? "" : undefined} data-muted={muted ? "" : undefined}
       onPointerEnter={event => { if (event.pointerType === "mouse") setVolumeOpen(true); }} onPointerLeave={() => setVolumeOpen(false)}>
-      {button("mute", muted || volume === 0 ? "Unmute" : "Mute", toggleMute, <Glyph name={muted || volume === 0 ? (filled ? "volume-off-filled" : "volume-off") : (filled ? "volume-filled" : "volume")} />, {}, "M")}
-      <input type="range" className={part("range")} aria-label="Volume"
+      {button("mute", muted || volume === 0 ? words.unmute : words.mute, toggleMute, <Glyph name={muted || volume === 0 ? "volume-off-filled" : "volume-filled"} />, {}, "M")}
+      <input type="range" className={part("range")} aria-label={words.volume}
         min={0} max={1} step={0.05} value={volume} style={rangeStyle(volume * 100)}
-        aria-valuetext={muted ? `Muted, ${Math.round(volume * 100)}% volume` : `${Math.round(volume * 100)}% volume`}
+        aria-valuetext={words.level(Math.round(volume * 100), muted)}
         onChange={event => setLevel(Number(event.currentTarget.value))} />
     </div>
   );
   // Captions shows disabled without a track rather than leaving a gap (round 42).
-  const captionsButton = button("captions", hasTracks ? "Captions" : "No captions", toggleCaptions, <Glyph name={filled ? "captions-filled" : "captions"} />,
+  const captionsButton = button("captions", hasTracks ? words.captions : words.noCaptions, toggleCaptions, <Glyph name="captions-filled" />,
     { pressed: hasTracks ? captions : undefined, disabled: !hasTracks, role: "optional" }, hasTracks ? "C" : undefined);
-  const pipButton = pipSupported ? button("pip", pip ? "Exit picture in picture" : "Picture in picture", togglePip, <Glyph name={filled ? "picture-in-picture-filled" : "picture-in-picture"} />, { control: "pip", role: "optional" }, "I") : null;
-  const fullscreenButton = button("fullscreen", fullscreen ? "Exit full screen" : "Full screen", toggleFullscreen, <Glyph name={fullscreen ? "minimize" : "maximize"} />, {}, "F");
+  const pipButton = pipSupported ? button("pip", pip ? words.exitPictureInPicture : words.pictureInPicture, togglePip, <Glyph name="picture-in-picture-filled" />, { control: "pip", role: "optional" }, "I") : null;
+  const fullscreenButton = button("fullscreen", fullscreen ? words.exitFullScreen : words.fullScreen, toggleFullscreen, <Glyph name={fullscreen ? "minimize" : "maximize"} />, {}, "F");
 
   // bar: YouTube's (round 56): the track across the width, then pills of glass: play; volume; the time; the rest at the
   // end in one pill. floating: QuickTime's two rows (transport; time, track, time). minimal: no row.
@@ -235,9 +298,9 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
       <div className={part("transport")}>
         <div className={`${part("group")} ${part("group")}--start`}>{volumeGroup}</div>
         <div className={`${part("group")} ${part("group")}--center`}>
-          {button("back", "Back 10 seconds", () => { const v = el(); if (v) seek(v.currentTime - 10); }, <Glyph name={filled ? "fast-forward-filled" : "fast-forward"} rotate={180} />, { role: "skip" }, "J")}
+          {button("back", words.back, () => { const v = el(); if (v) seek(v.currentTime - 10); }, <Glyph name="fast-forward-filled" rotate={180} />, { role: "skip" }, "J")}
           {play()}
-          {button("forward", "Forward 10 seconds", () => { const v = el(); if (v) seek(v.currentTime + 10); }, <Glyph name={filled ? "fast-forward-filled" : "fast-forward"} />, { role: "skip" }, "L")}
+          {button("forward", words.forward, () => { const v = el(); if (v) seek(v.currentTime + 10); }, <Glyph name="fast-forward-filled" />, { role: "skip" }, "L")}
         </div>
         <div className={`${part("group")} ${part("group")}--end`}>{captionsButton}{pipButton}{fullscreenButton}</div>
       </div>
@@ -247,7 +310,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
         {/* Remaining time on the right (Video.js, Plyr; round 42). */}
         <span className={part("clock")}>
           <span aria-hidden="true">−{clock(Math.max(0, duration - time))}</span>
-          <span className="area-sr-only">{`${spoken(Math.max(0, duration - time))} remaining`}</span>
+          <span className="area-sr-only">{words.remaining(words.time(Math.max(0, duration - time)))}</span>
         </span>
       </div>
     </div>
@@ -275,12 +338,12 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
         {children}
       </video>
       {/* The round play: before the first play in every layout; in minimal it stays as the only control. */}
-      {!started || shape === "minimal" ? (
-        <button type="button" className={`${part("start")} ${part("surface")}`} aria-label={playing ? "Pause" : "Play"} onClick={event => { pressed.current = event.detail === 0 ? "key" : "pointer"; toggle(); }}>
+      {failed ? <p className={`${part("notice")} ${part("surface")}`}>{words.failed}</p> : !started || shape === "minimal" ? (
+        <button type="button" className={`${part("start")} ${part("surface")}`} aria-label={playing ? words.pause : words.play} onClick={event => { pressed.current = event.detail === 0 ? "key" : "pointer"; toggle(); }}>
           <Glyph name={playing ? "pause-filled" : "play-filled"} />
         </button>
       ) : null}
-      {started ? controlsRow : null}
+      {started && !failed ? controlsRow : null}
     </div>
   );
 });

@@ -103,6 +103,26 @@
   /* Held, the glass's press, 20% as the controls' (plan B7.3). */
   .area-video-player__start:active { transition-duration: var(--area-press-in); box-shadow: var(--_m-layers, 0 0 0 0 transparent), inset 0 0 0 999px var(--_media-glass-press), inset 0 0 0 var(--area-border-width) var(--_media-glass-edge), var(--area-shadow-float); }
 
+  /* A video that can't load says so where the round play stood: the glass, a control tall, in the player's own words. */
+  .area-video-player__notice {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--area-space-24));
+    block-size: fit-content;
+    min-block-size: var(--area-control-md);
+    padding: calc((var(--area-control-md) - var(--area-ui-leading)) / 2) var(--area-space-12);
+    border-radius: var(--area-radius-control-md);
+    color-scheme: dark;
+    color: var(--area-fg-default);
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
+    text-align: center;
+    pointer-events: none;
+  }
+
   /* The time: Area's muted UI text, tabular (Apple's secondary time; the references' 400). */
   .area-video-player__clock {
     flex: none;
@@ -164,8 +184,11 @@
     background: var(--_fill);
   }
   .area-video-player__range:focus-visible { outline: none; }
-  .area-video-player__range:focus-visible::-webkit-slider-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
-  .area-video-player__range:focus-visible::-moz-range-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
+  /* The ring sits at the controls' offset, and `focus-gap` of the ground parts it from the thumb's fill, inside the thumb
+     where the setting hugs: in the dark scheme both are near white, and touching they read as a larger thumb (SW-11,
+     2026-12-23). */
+  .area-video-player__range:focus-visible::-webkit-slider-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); box-shadow: inset 0 0 0 calc(var(--area-focus-gap) - var(--area-focus-offset)) var(--_media-ground), 0 0 0 max(0px, var(--area-focus-offset)) var(--_media-ground); }
+  .area-video-player__range:focus-visible::-moz-range-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); box-shadow: inset 0 0 0 calc(var(--area-focus-gap) - var(--area-focus-offset)) var(--_media-ground), 0 0 0 max(0px, var(--area-focus-offset)) var(--_media-ground); }
 
   /* Volume: mute, and a 64 slider that opens beside it on hover or focus (YouTube's reveal, Vidstack 0 → 72; Apple's 60
      on the 4 grid). Muted keeps the level in view in the muted ink (QuickTime, macOS). The room opens at once and only the
