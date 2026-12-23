@@ -118,7 +118,7 @@
   /* Its first line centres on the cap (inset.css, line slots) and its last keeps its line: a clamp only hides what the box
      cuts, and the slot's room under the last line showed the tops of the line that was cut. */
   @supports (text-box: trim-both cap alphabetic) {
-    .area-attachment__head > .area-attachment__name { text-box: trim-start cap alphabetic; padding-block-end: 0; block-size: auto; }
+    .area-attachment__head > .area-attachment__name { text-box: trim-start cap alphabetic; padding-block-end: 0; block-size: auto; block-size: calc-size(auto, round(down, size, 1px)); }
   }
   /* The remove control's corner stays clear of the words, so it never covers a name it appears over. */
   .area-attachment:has(> .area-attachment__dismiss) > .area-attachment__body > :is(.area-attachment__head, .area-attachment__quote) { padding-inline-end: calc(var(--area-space-20) + var(--_glass-in) - var(--_body-in)); }
