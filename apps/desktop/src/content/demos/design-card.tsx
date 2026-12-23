@@ -1,7 +1,7 @@
 /** Design card gallery specimens: one kind per tile. docs/specs/design-card.md. Each design is drawn at its true size and
  * the card places it (a tenth's margin, never past 100%, held at 50% and cropped below). Example people are David Tee. */
-import { Button, Card, CardContent, CardDescription, CardTitle, CopyButton, DesignCard } from "@area/react";
-import { SparkleIcon } from "@area/icons";
+import { Badge, Button, Card, CardContent, CardDescription, CardTitle, CopyButton, DesignCard } from "@area/react";
+import { MoreHorizontalIcon, SparkleIcon } from "@area/icons";
 
 const card = { inlineSize: 240 } as const;
 const wide = { inlineSize: 320 } as const;
@@ -51,3 +51,27 @@ export const GalleryDesignCardSelected = () => <DesignCard style={card} name="Bu
 export const GalleryDesignCardInteractive = () => (
   <DesignCard style={card} name="Button" interactive role="button" tabIndex={0} aria-label="Open Button"><Button tabIndex={-1}>Continue</Button></DesignCard>
 );
+
+/* The frame look: a flat well, the name inside along its bottom, one small control at its top end. */
+const more = <Button variant="soft" size="sm" iconOnly icon={<MoreHorizontalIcon />} aria-label="More for Button" />;
+const status = <Badge size="sm" tone="success">Ready</Badge>;
+const part = <Button tabIndex={-1}>Continue</Button>;
+/* A picture that fills its room: a plain painted box stands in for one. */
+const picture = <div style={{ inlineSize: "100%", blockSize: "100%", background: "linear-gradient(135deg, var(--area-accent-300), var(--area-accent-700))" }} />;
+export const GalleryDesignCardFrame = () => <DesignCard style={card} look="frame" name="Button" controlsEnd={more}>{part}</DesignCard>;
+/* Small: a frame for a mark in a dense grid. */
+export const GalleryDesignCardFrameSmall = () => <DesignCard style={{ inlineSize: 104 }} look="frame" size="sm" kind="icon" name="Sparkle"><SparkleIcon size={24} /></DesignCard>;
+/* Ground: the raised surface with the faint edge, or no paint at all. */
+export const GalleryDesignCardFrameSurface = () => <DesignCard style={card} look="frame" ground="surface" name="Button" controlsEnd={more}>{part}</DesignCard>;
+export const GalleryDesignCardFramePlain = () => <DesignCard style={card} look="frame" ground="plain" name="Button" controlsEnd={more}>{part}</DesignCard>;
+/* Caption: head puts the words in the top row with the controls; stack puts a line each under the room. */
+export const GalleryDesignCardFrameHead = () => <DesignCard style={card} look="frame" ground="surface" caption="head" name="Button" detail="Value" actions={status} controlsEnd={more}>{part}</DesignCard>;
+export const GalleryDesignCardFrameStack = () => <DesignCard style={{ inlineSize: 160 }} look="frame" ground="surface" caption="stack" name="Button" detail="Value" actions={status}>{part}</DesignCard>;
+/* Room: the aspect is the room's, and the frame hugs it and its rows. */
+export const GalleryDesignCardFrameRoom = () => <DesignCard style={card} look="frame" room aspect="wide" name="Button" controlsEnd={more}>{part}</DesignCard>;
+/* Fill: the design takes the whole room instead of being placed at its true size. */
+export const GalleryDesignCardFill = () => <DesignCard style={card} look="frame" fill name="Picture" controlsEnd={more}>{picture}</DesignCard>;
+/* Scrim: a dark fade under the overlay's words; with fill the picture is whole only when the rows wait for hover (reveal). */
+export const GalleryDesignCardScrim = () => <DesignCard style={card} look="frame" fill scrim reveal name="Picture" caption="below" overlay={<span>Title</span>}>{picture}</DesignCard>;
+/* Reveal: the controls wait for hover or keyboard focus. */
+export const GalleryDesignCardReveal = () => <DesignCard style={card} look="frame" reveal name="Button" caption="below" controlsEnd={more}>{part}</DesignCard>;

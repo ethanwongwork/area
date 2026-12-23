@@ -429,14 +429,14 @@ export default {
     // Spec: Anatomy, Decisions; source: BoxModel.tsx.
     parts: {
       root: "The margin box: a grey ground inside a solid edge at the container corner.",
-      label: "A box's name (Margin, Border, Padding) at its top start; rename them with labels.",
+      label: "A box's name (Margin, Border, Padding) at its top start; rename them with labels. In a narrow figure a name that would meet its value is left out.",
       side: "A box's value zone on one side: top, right, bottom or left.",
       value: "A drawn number: spacing in the tone's ink, border widths in the default ink, the size strong; a missing value shows a dash.",
       border: "The border box on the surface, with its border widths and corner radii.",
       corner: "A corner radius, set on its corner's diagonal.",
       padding: "The padding box, filled in the tone.",
       content: "The centre box with the content's width × height.",
-      caption: "A note at the bottom end of the margin, such as \"border-box\".",
+      caption: "A note at the bottom end of the margin, such as \"border-box\"; left out where it would meet the margin's value.",
     },
     aria: [
       ["role=\"img\", aria-label", "Always: named from the values given, as \"Margin 24, border 1, padding 16, radius 8, size 608 × 184\"."],

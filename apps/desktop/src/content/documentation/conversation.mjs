@@ -17,6 +17,7 @@ export default {
       ["Do", "Set status=\"error\" with onRetry when it could not be sent: the line says Not sent with Retry, and the failure is said to screen readers."],
       ["Do", "Wrap the person's consecutive messages in MessageGroup, and give actions to the last one, so the stack stays 2 apart."],
       ["Do", "Use split when one message arrives in parts: each child becomes its own bubble on the same stack."],
+      ["Do", "Set a reply's markdown as plain elements: a bare link takes Link's underline and a blockquote a rule at its start and the muted ink."],
       ["Don't", "Use status on an assistant turn: a reply that failed ends with a Turn notice."],
       ["Don't", "Give the person's bubble an accent fill or its own corner: it is the neutral component fill on the Composer's corner, where the words were typed."],
       ["Don't", "Recolour the actions: they take the ghost Button's quiet ink, as every icon action does."],
@@ -25,7 +26,7 @@ export default {
     parts: {
       root: "An article for one turn, named \"<name> said\"; it lays out the bubble or the prose, then the actions.",
       bubble: "The person's words: at most 70% of a wide column and nearly the whole of a narrow one (48 short of it), at its end, on the Composer's corner and the neutral component fill.",
-      content: "The assistant's prose across the column, at the body size; paragraphs, lists, code and citations sit inside it.",
+      content: "The assistant's prose across the column, at the body size; paragraphs, headings, lists, links, quotes and rules are drawn here; code, tables and citations are components set in it.",
       actions: "MessageActions: a named group of ghost icon Buttons with no gap, pulled out so the first glyph (the person's: the last) sits on the text's or the bubble's edge. On the person's turn it shows on hover and focus (always on touch).",
       cursor: "The dot after the last word while streaming; it breathes, and rests at full ink with Motion 0 or reduced motion.",
       stack: "MessageGroup's turns, or a split message's bubbles: 2 apart, the end corners a quarter of the bubble's corner where two bubbles meet.",
@@ -60,6 +61,7 @@ export default {
     practices: [
       ["Do", "Use inline for a one-row composer and stacked when the actions and mode need their own footer row under the field."],
       ["Do", "Set loading while a reply streams and pass onStop: the field stays editable, Enter doesn't send, and send becomes Stop."],
+      ["Do", "Set fullWidth to fill the column it stands in; without it the composer stops at its own width, 480 (--area-composer-inline-size)."],
       ["Do", "Pass onQueue in an agent chat so Enter during a run queues the draft for a Queue instead of doing nothing."],
       ["Do", "Put context chips (Chip input) and Attachments in context, and a Composer menu in menu, so they share the composer's width."],
       ["Do", "Let the + open a Menu of modes and things to add (a mode's icon in its tone's ink, then files, the model, connectors)."],
@@ -75,7 +77,7 @@ export default {
     ],
     // Spec: Anatomy, Decisions, Chat additions; manifest elements.
     parts: {
-      root: "The shell: Card's edge and Card's corner (its actions concentric inside it), the composer's width and its inset.",
+      root: "The shell: Card's edge and Card's corner (its actions concentric inside it), the composer's width and its inset. A press on its empty room goes to the field.",
       context: "A row inside the shell above the field for context chips and Attachments; it wraps on the composer's gap.",
       entry: "The row that holds the field, and in the inline layout the leading and trailing actions beside it.",
       input: "A native textarea at the body size; it grows with its text up to eight lines, then scrolls (expanded: the shell's height).",
@@ -157,12 +159,13 @@ export default {
       ["Do", "Set status=\"error\" with error saying why it failed, and onRetry to offer Retry; the reason is the tile's tooltip and its spoken name, and the failure is said to screen readers."],
       ["Do", "Give every tile name, the file's name: it names the tile, its remove control, its retry and its upload."],
       ["Do", "Pass onDismiss to show the remove control, and dismissLabel to name it in your language (\"Remove <name>\" by default). onRemove still works for one release."],
+      ["Do", "Translate the tile's own words with labels: its ring, its result, its failure, Retry and Remove."],
       ["Don't", "Write status=\"ready\": it is a deprecated alias of complete, the default."],
       ["Don't", "Use it outside the Composer's context row; how a sent message shows what it carried belongs to Message."],
     ],
     // Spec: Decisions, Round 52; manifest elements.
     parts: {
-      root: "A tile on the Composer's button corner with a 1px card edge drawn over it: 64 square for an image or a video, 64 by 160 for a file or a quote; a failed tile takes the fields' invalid edge.",
+      root: "A tile on the Composer's button corner with a 1px card edge drawn over it: 64 square for an image or a video, 64 by 160 for a file or a quote, taller from type 14 so two lines clear the badge; a failed tile takes the fields' invalid edge.",
       image: "The thumbnail (a video's poster), filling the tile; it has no alt text of its own, the tile is named by the file.",
       overlay: "Over the tile, under a veil: a progress ring while uploading, or the failure's mark and Retry when it failed.",
       mark: "The failure's danger mark, named by the reason.",
@@ -202,6 +205,7 @@ export default {
       ["Do", "Pass onSendNow to stop the run and send that message at once, and onDismiss so a message can be dropped (onRemove still works for one release)."],
       ["Do", "Mark a message sending while it goes, and error with onRetry when it could not be sent."],
       ["Do", "Set title to say the queue is paused (\"2 queued, paused\") after the person stops a run, until the next send."],
+      ["Do", "Translate its own words with labels: the title's count, what a row shows and what its buttons are named."],
       ["Don't", "Offer reordering or sending without stopping: neither is built."],
       ["Don't", "Mark a message error without onRetry: the row then offers only Remove."],
     ],
@@ -229,7 +233,7 @@ export default {
     aria: [
       ["aria-expanded, aria-controls", "On the head, from open, pointing at the list."],
       ["aria-labelledby", "On the section and the list, from the title."],
-      ["aria-label", "On each Remove, \"Remove “<text>”\"; on a failed row's mark (role=\"img\"), \"Not sent\"."],
+      ["aria-label", "On each row's Send now, Retry and Remove, with the message (\"Remove “<text>”\"); on a failed row's mark (role=\"img\"), \"Not sent\"."],
       ["aria-live", "Not on the component: a message that could not be sent is said through the page's shared announcer, \"“<text>”: Not sent\"."],
     ],
   },
@@ -458,6 +462,7 @@ export default {
       ["Do", "Give each file a Diff so its name opens to the change; name the diff by its file with aria-label (\"Changes to button.css\"). Diff's label still works for one release."],
       ["Do", "Pass onKeepAll and onUndoAll while any file is pending, and leave them out once every file is settled."],
       ["Do", "Set a file's status to kept or undone once the person acts: its actions leave and the row says Kept or Undone. state still works for one release."],
+      ["Do", "Pass a file's onKeep and onUndo to show Keep and Undo; without a handler the button is left out."],
       ["Do", "Control a file's diff with open and onOpenChange when the app must open it (a review that walks the files); defaultOpen otherwise."],
       ["Do", "Set title to the count (\"Edited 2 files\"); without it the head says \"Edited files\"."],
       ["Do", "For a person who judges the design, not the code, list EditSummaryChange rows in the design's words (\"Save button\", Corner 8 → 12) and pass the files as code: they fold under Show code, the counts move onto that row."],
@@ -478,8 +483,8 @@ export default {
       removed: "The deprecated name of the deleted part, kept beside it for one release.",
       actions: "Ghost sm Buttons, Undo and Keep; on a file row they show over its end on hover and focus, always on touch.",
       files: "The list of file rows.",
-      file: "One file as a Menu row: its name button, then its actions or its status.",
-      name: "A button with the file's name and counts that opens its diff; it presses like a Menu row, with the pressed fill.",
+      file: "One file as a Menu row: its name, then its actions or its status. A row with nothing to press takes no hover plate.",
+      name: "The file's name and counts: a button that opens its diff, pressed like a Menu row, or plain words when the file has none.",
       chevron: "Shown when the file has a diff; it turns as the diff opens.",
       status: "\"Kept\" or \"Undone\" once the file is settled, in place of the actions.",
       diff: "The file's Diff, 4 under its row and as wide as the row plate; a wide one scrolls sideways. With onComment each line has a + at its start on hover and focus, and notes sit under their lines.",
@@ -497,7 +502,7 @@ export default {
     },
     // Source: native buttons; the Diff is a focusable region.
     keyboard: [
-      ["Tab", "Moves to Undo all and Keep all, then each file's name, its Undo and Keep, and an open diff."],
+      ["Tab", "Moves to Undo all and Keep all, then each file's name when it has a diff, its Undo and Keep, and an open diff."],
       ["Enter or Space", "On a file's name, opens or closes its diff; on Show code, opens or closes the files; on an action, runs it."],
       ["Up or Down", "On a Diff's comment button, moves to the line above or below; the buttons are one Tab stop."],
     ],

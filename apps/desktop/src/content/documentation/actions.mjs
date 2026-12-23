@@ -614,6 +614,7 @@ export default {
       ["Do", "Use views and valueLabel for named ways to show the content, such as Fit, so the button says Fit instead of a number."],
       ["Do", "Control the menu with open and onOpenChange when the page opens it from a shortcut; defaultOpen opens it once."],
       ["Do", "Set disabled, inactive or loading on the control: it reaches the percentage and the stepper's buttons together."],
+      ["Do", "Translate its words with labels (Zoom, Zoom in, Zoom out, Zoom to fit) and presetLabel."],
       ["Don't", "Expect it to bind shortcuts; your page binds them and the menu only shows them."],
       ["Don't", "Use it for the canvas's own pinch or wheel zoom; it reports zooms you set through value and onValueChange."],
     ],
