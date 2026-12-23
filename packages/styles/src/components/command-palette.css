@@ -15,10 +15,12 @@
   .area-command-palette__modal {
     /* spec: Notion opens its palette 77 from the top, not centred, so results grow downward. */
     margin: var(--_palette-top) auto auto; /* spec: a measured placement, at every density */
+    left: 0;
+    right: calc(100% - 100vw); /* Dialog's: the exit stays put as a classic scrollbar comes back (M-15) */
     padding: 0;
     border: 0;
     max-inline-size: calc(100vw - var(--area-space-32));
-    max-block-size: calc(100vh - var(--_palette-top) - var(--area-space-16)); /* spec */
+    max-block-size: calc(100dvh - var(--_palette-top) - var(--area-space-16)); /* spec */
     background: transparent;
     overflow: visible;
   }
@@ -47,7 +49,7 @@
     flex-direction: column;
     /* spec: Notion's list column is 600 wide; the public `--area-command-palette-inline-size` replaces it (plan B6.3). */
     inline-size: min(calc(100vw - var(--area-space-32)), var(--area-command-palette-inline-size, 600px)); /* spec: Notion 600, at every type */
-    max-block-size: min(700px, calc(100vh - var(--_palette-top) - var(--area-space-16))); /* spec: Notion 700, at every type */
+    max-block-size: min(700px, calc(100dvh - var(--_palette-top) - var(--area-space-16))); /* spec: Notion 700, at every type */
     overflow: hidden;
     border-radius: var(--_palette-radius);
     /* The frame and the shadow stack are the one floating surface's on the modal role, as Dialog (popup.css, plan B6.1). */

@@ -184,9 +184,10 @@
   }
   .area-video-player__volume[data-muted] > .area-video-player__range { --_fill: var(--area-fg-muted); }
 
-  /* Showing and hiding: in on fast, out on moderate, opacity only (MOTION.md; Media Chrome in faster than out). */
+  /* Showing and hiding: in on fade-fast, out on fade-moderate, opacity only: the one exit slower than its enter
+     (MOTION.md, Roles; Media Chrome in faster than out; owner 2026-12-22). */
   .area-video-player__controls { opacity: 1; transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
-  .area-video-player[data-idle] .area-video-player__controls { opacity: 0; transition-duration: var(--area-duration-moderate); }
+  .area-video-player[data-idle] .area-video-player__controls { opacity: 0; transition-duration: var(--area-fade-moderate); }
   .area-video-player[data-idle] { cursor: none; }
   .area-video-player--auto {}
   .area-video-player--always[data-idle] .area-video-player__controls { opacity: 1; }
@@ -280,6 +281,6 @@
   }
 
   /* --- minimal: one round play / pause, no track (AVKit `minimal`; Video.js's background preset; apple.com) ------- */
-  .area-video-player--minimal[data-idle] .area-video-player__start { opacity: 0; transition-duration: var(--area-duration-moderate); }
+  .area-video-player--minimal[data-idle] .area-video-player__start { opacity: 0; transition-duration: var(--area-fade-moderate); }
   .area-video-player--floating {}
 }

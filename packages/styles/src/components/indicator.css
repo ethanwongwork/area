@@ -83,6 +83,5 @@
      there, top-aligned (owner feedback 2026-09-25). */
   .area-indicator-anchor:has(> .area-tabs__tab) { --_shift: 0; --_inset: 0px; padding-inline-end: calc(var(--area-mark-label-md) + var(--area-space-2)); /* the count's height and a 2 gap */ }
   .area-indicator-anchor[data-invisible] > .area-indicator-anchor__indicator { scale: 0.6; opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .area-indicator-anchor__indicator { transition: none; } }
   @media (forced-colors: active) { .area-indicator { background: Highlight; color: HighlightText; } .area-indicator-anchor__indicator { outline: var(--area-space-2) solid Canvas; } }
 }

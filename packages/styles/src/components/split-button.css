@@ -122,7 +122,7 @@
     inset: auto;
     margin: 0;
     max-inline-size: calc(100vw - var(--area-space-32));
-    max-block-size: var(--area-overlay-available-height, calc(100vh - var(--area-space-32)));
+    max-block-size: var(--area-overlay-available-height, calc(100dvh - var(--area-space-32)));
     overflow: auto;
     color: var(--area-fg-default);
   }

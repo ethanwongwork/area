@@ -66,7 +66,7 @@ Area's lift is the Elevation axis's modal role, as Dialog (`--area-shadow-modal`
 | lift | `--area-shadow-modal` after a material's layers and the Surface axis's `shadow-edge` (drawer.css:70-71) | Dialog; Elevation and Stroke audit 2026-10-18 (the modal lift under every material) | shadcn 0 10 15 −3 / 0 4 6 −4 at 10% |
 | scrim | Dialog's (`scrim`); none when non-modal | Peer: Dialog | shadcn 10% + blur |
 | non-modal | `modal={false}`: a manual popover in the top layer spanning the viewport, pointer passing through everywhere but the surface (drawer.css:166-167) | Owner 2026-10-06; Notion's side peek | `dialog.show()` painted under the gallery's rail |
-| motion | `translate` 100% from the edge, in on `duration-slow` (250), out on `duration-moderate` (200), `ease-drawer` both ways; scrim fade `moderate` ease-out; instant under reduced motion (2026-10-07, below) | docs/MOTION.md, "Drawer / sheet"; Vaul's curve | shadcn 200ms ease-in-out; was `duration-base` ease-out |
+| motion | `translate` 100% from the edge, in on `duration-slow` (250), out on `duration-moderate` (200), `ease-drawer` both ways; scrim fade `moderate` ease-out; under reduced motion the surface fades in its place (`fade-slow` in, `fade-moderate` out) | docs/MOTION.md, "Drawer / sheet"; Vaul's curve | shadcn 200ms ease-in-out; was `duration-base` ease-out |
 
 - Drawer's sm and md read the modal family's widths in `dialog.css` (`--_modal-sm` 384, `--_modal-md` 480), fixed at every type and density.
 

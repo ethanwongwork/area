@@ -19,7 +19,10 @@
    * Without calc-size() support the box stays fit-content, as before.
    */
   .area-dialog__modal {
-    inset-inline-end: calc(100% - round(down, 100%, 2px));
+    /* The window's width with its scrollbar, 100vw: a classic bar comes back as the exit starts, and 100% would then move
+       the surface by half of it (system review 2026-12-22, M-15). Physical sides, as the bar is. */
+    left: 0;
+    right: calc(100% - round(down, 100vw, 2px));
     inset-block-end: calc(100% - round(down, 100%, 2px));
     inline-size: calc-size(fit-content, round(up, size, 2px));
     block-size: calc-size(fit-content, round(up, size, 2px));
@@ -40,7 +43,7 @@
    * 2026-11-11 a dialog entered on `moderate` (280) and left on `base`, both ease-out.
    *
    * Command palette's modal shares the rule (system gaps C7, 2026-11-07) on the anchored surfaces' clocks, `fast` both
-   * ways (plan A5.2): it is opened often, and by a shortcut it appears at its size and only fades (`data-opened-by`).
+   * ways (plan A5.2): it is opened often.
    */
   :is(.area-dialog__modal, .area-command-palette__modal) {
     --_overlay-duration: var(--area-duration-base);
@@ -58,7 +61,9 @@
   }
   .area-command-palette__modal { --_overlay-duration: var(--area-duration-fast); --_overlay-fade: var(--area-fade-fast); }
   :is(.area-dialog__modal, .area-command-palette__modal):not([open]) { --_overlay-duration: var(--area-duration-fast); --_overlay-fade: var(--area-fade-fast); --_overlay-ease: var(--area-ease-exit); --_overlay-move: var(--area-ease-exit); opacity: 0; scale: var(--_overlay-scale); }
-  .area-command-palette__modal[data-opened-by="keyboard"] { --_overlay-scale: none; /* the resting value itself, so no identity transition starts */ }
+  /* Opened from a key, a dialog and the palette appear at their size and only fade (D-60, owner 2026-12-22). A Drawer keeps
+     its slide, which shows the edge it lives on. */
+  :is(.area-dialog__modal, .area-command-palette__modal)[data-opened-by="keyboard"] { --_overlay-scale: none; /* the resting value itself, so no identity transition starts */ }
   /* The backdrop names the motion tokens directly: ::backdrop inherits from its dialog only since
      Chrome 122, so the dialog's private properties may not reach it. */
   :is(.area-dialog__modal, .area-command-palette__modal)::backdrop {
