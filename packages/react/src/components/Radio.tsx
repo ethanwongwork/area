@@ -140,6 +140,9 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
   const resolvedChecked = checked ?? (group?.value !== undefined && value !== undefined ? group.value === value : undefined);
   const resolvedCaption = caption ?? description;
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
+  // Named by its title (and its meta), not by the whole label: the description was in the name and read again as the
+  // description (SF-34, as Switch). A name of the caller's own stays.
+  const titled = label && resolvedCaption && !rest["aria-label"] ? [`${descriptionId}-title`, meta != null ? `${descriptionId}-meta` : null].filter(Boolean).join(" ") : undefined;
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event);
     group?.onChange?.(event);
@@ -158,6 +161,7 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
         value={value}
         checked={resolvedChecked}
         defaultChecked={resolvedChecked === undefined ? defaultChecked : undefined}
+        aria-labelledby={titled}
         aria-describedby={resolvedDescription}
         onChange={change}
         {...rest}
@@ -165,11 +169,11 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
       {leadingVisual ? <span className="area-radio__visual" aria-hidden="true">{leadingVisual}</span> : null}
       {label || resolvedCaption ? (
         <span className="area-choice-label">
-          {label ? <span className="area-choice-label__title">{label}</span> : null}
+          {label ? <span id={titled ? `${descriptionId}-title` : undefined} className="area-choice-label__title">{label}</span> : null}
           {resolvedCaption ? <span className="area-choice-label__description" id={descriptionId}>{resolvedCaption}</span> : null}
         </span>
       ) : null}
-      {meta != null ? <span className="area-radio__meta">{meta}</span> : null}
+      {meta != null ? <span id={titled ? `${descriptionId}-meta` : undefined} className="area-radio__meta">{meta}</span> : null}
     </label>
   );
 });

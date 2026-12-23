@@ -72,7 +72,7 @@ test("RadioGroup selects one native value and allows individual name and disable
 test("Radio soft list puts its meta at the end, after the label", () => {
   const html = renderToString(h(Radio, { variant: "soft", layout: "list", label: "Essentials", caption: "The choices that change the most", meta: "14 questions" }));
   assert.match(html, /class="area-radio area-radio--soft area-radio--list area-radio--md"/);
-  assert.match(html, /area-choice-label__title">Essentials[^]*<span class="area-radio__meta">14 questions<\/span><\/label>/);
+  assert.match(html, /area-choice-label__title">Essentials[^]*<span[^>]*class="area-radio__meta">14 questions<\/span><\/label>/);
   // No meta, no element; layout only with a variant.
   assert.doesNotMatch(renderToString(h(Radio, { label: "One" })), /__meta/);
   assert.doesNotMatch(renderToString(h(Radio, { label: "One", layout: "list" })), /--list/);
@@ -125,4 +125,13 @@ test('RadioGroup exposes aria-invalid and aria-required on its radiogroup, and r
   for (const radio of radios) assert.match(radio, /required=""/);
   const plain = renderToString(h(RadioGroup, { label: 'Plan' }, h(Radio, { value: 'a', label: 'Item one' })));
   assert.doesNotMatch(plain, /aria-required|aria-invalid|required=""/);
+});
+
+test("Radio with a description is named by its title and described by the description, once (SF-34)", () => {
+  const html = renderToString(h(Radio, { label: "Comments", description: "When someone comments", value: "c", meta: "3" }));
+  const id = html.match(/area-choice-label__description" id="([^"]+)"/)[1];
+  assert.ok(html.includes(`aria-labelledby="${id}-title ${id}-meta"`) && html.includes(`aria-describedby="${id}"`));
+  assert.ok(html.includes(`<span id="${id}-title" class="area-choice-label__title">Comments`) && html.includes(`<span id="${id}-meta"`));
+  assert.doesNotMatch(renderToString(h(Radio, { label: "Comments", value: "c" })), /aria-labelledby/, "a plain option keeps its native name");
+  assert.doesNotMatch(renderToString(h(Radio, { label: "Comments", description: "x", "aria-label": "Mine", value: "c" })), /aria-labelledby/, "a name of its own is outranked");
 });

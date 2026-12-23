@@ -441,3 +441,10 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 
 - 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
   it vanished. From the default up nothing changes.
+
+### 2026-12-22 · Rows, names and one line (SF-34, D-30)
+
+- In a vertical group a described option stands `ui-cluster` (8, compact 6) further from the next, so its description reads with its own title.
+- An option with a description is named by its title (and its meta) and described by the description; the description was read twice.
+- A one-line option's box and label are centred in its 24 target; they were at its top. A wrapped label starts where it did.
+

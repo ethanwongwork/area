@@ -853,4 +853,20 @@
   :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft):not(.area-checkbox--preview, .area-radio--preview) {
     min-block-size: calc-size(auto, round(up, size, 1px));
   }
+
+  /* One line (SF-34, 2026-12-22): the box and its label stand in the middle of the 24 target, not at its top, so a stack of
+     them is even above and below. A wrapped label is taller than the lane and starts where it did; a described option and
+     one with an end meta keep the flex row. */
+  :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft):has(> .area-choice-label):not(:has(.area-choice-label__description, .area-checkbox__meta, .area-radio__meta)) {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-content: center;
+    justify-content: start;
+  }
+  /* A described option stands one step further from the next (owner, D-30: 8), so its description reads with its own title:
+     18.0 from title to description and 19.6 to the next title ran together. Cards have an edge to do this. */
+  :is(.area-checkbox-group--vertical > .area-checkbox-group__options, .area-radio-group--vertical > .area-radio-group__options) >
+    :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft):has(.area-choice-label__description):not(:last-child) {
+    margin-block-end: var(--area-ui-cluster); /* 8, compact 6: the options' gap again */
+  }
 }

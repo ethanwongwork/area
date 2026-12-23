@@ -73,6 +73,9 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
   const invalidState = invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const descriptionId = useId();
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
+  // Named by its title (and its meta), not by the whole label: the description was in the name and read again as the
+  // description (SF-34, as Switch). A name of the caller's own stays.
+  const titled = label && resolvedCaption && !rest["aria-label"] ? [`${descriptionId}-title`, meta != null ? `${descriptionId}-meta` : null].filter(Boolean).join(" ") : undefined;
   const control = useRef<HTMLInputElement | null>(null);
   const setControl = useMergedRefs(control, ref);
 
@@ -98,6 +101,7 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
         value={value}
         checked={checked}
         defaultChecked={checked === undefined ? defaultChecked : undefined}
+        aria-labelledby={titled}
         aria-describedby={resolvedDescription}
         aria-invalid={invalidState ? true : ariaInvalid}
         aria-readonly={readOnly || undefined}
@@ -117,11 +121,11 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
       {leadingVisual ? <span className="area-checkbox__visual" aria-hidden="true">{leadingVisual}</span> : null}
       {label || resolvedCaption ? (
         <span className="area-choice-label">
-          {label ? <span className="area-choice-label__title">{label}</span> : null}
+          {label ? <span id={titled ? `${descriptionId}-title` : undefined} className="area-choice-label__title">{label}</span> : null}
           {resolvedCaption ? <span className="area-choice-label__description" id={descriptionId}>{resolvedCaption}</span> : null}
         </span>
       ) : null}
-      {meta != null ? <span className="area-checkbox__meta">{meta}</span> : null}
+      {meta != null ? <span id={titled ? `${descriptionId}-meta` : undefined} className="area-checkbox__meta">{meta}</span> : null}
     </label>
   );
 }));

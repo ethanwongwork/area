@@ -76,7 +76,7 @@ test("CheckboxGroup success and warning retain validation descriptions", () => {
 test("Checkbox soft list puts its meta at the end, after the label", () => {
   const html = renderToString(h(Checkbox, { variant: "soft", layout: "list", label: "Essentials", caption: "The choices that change the most", meta: "14 questions" }));
   assert.match(html, /class="area-checkbox area-checkbox--soft area-checkbox--list area-checkbox--md"/);
-  assert.match(html, /area-choice-label__title">Essentials[^]*<span class="area-checkbox__meta">14 questions<\/span><\/label>/);
+  assert.match(html, /area-choice-label__title">Essentials[^]*<span[^>]*class="area-checkbox__meta">14 questions<\/span><\/label>/);
   // No meta, no element; layout only with a variant.
   assert.doesNotMatch(renderToString(h(Checkbox, { label: "One" })), /__meta/);
   assert.doesNotMatch(renderToString(h(Checkbox, { label: "One", layout: "list" })), /--list/);
@@ -88,4 +88,13 @@ test("variant surface is the contained option, and the deprecated card draws the
   const alias = renderToString(h(Checkbox, { variant: "card", label: "Label" }));
   assert.match(alias, /area-checkbox--surface/);
   assert.doesNotMatch(alias, /--card\b/);
+});
+
+test("Checkbox with a description is named by its title and described by the description, once (SF-34)", () => {
+  const html = renderToString(h(Checkbox, { label: "Comments", description: "When someone comments", value: "c", meta: "3" }));
+  const id = html.match(/area-choice-label__description" id="([^"]+)"/)[1];
+  assert.ok(html.includes(`aria-labelledby="${id}-title ${id}-meta"`) && html.includes(`aria-describedby="${id}"`));
+  assert.ok(html.includes(`<span id="${id}-title" class="area-choice-label__title">Comments`) && html.includes(`<span id="${id}-meta"`));
+  assert.doesNotMatch(renderToString(h(Checkbox, { label: "Comments", value: "c" })), /aria-labelledby/, "a plain option keeps its native name");
+  assert.doesNotMatch(renderToString(h(Checkbox, { label: "Comments", description: "x", "aria-label": "Mine", value: "c" })), /aria-labelledby/, "a name of its own is outranked");
 });
