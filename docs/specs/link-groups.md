@@ -119,3 +119,7 @@ in the manifest. The design approved in round 35 is unchanged.
 ### 2026-12-23 · Words that were out of date (A16)
 
 - Decisions, the stylesheet's header and the app's notes say the group heading is muted, as it has been since plan A9.4. No visual change.
+
+### 2026-12-23 · `headingLevel` (D-50)
+
+- The title's level is `headingLevel`, the one name every family takes; `level` stays as a deprecated alias.

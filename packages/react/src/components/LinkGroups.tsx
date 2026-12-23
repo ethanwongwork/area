@@ -11,6 +11,8 @@ export interface LinkGroupsProps extends Omit<HTMLAttributes<HTMLElement>, "titl
    * The title's heading level, 2 by default.
    * @default 2
    */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** @deprecated Use `headingLevel`. */
   level?: 2 | 3 | 4 | 5 | 6;
   /** A rule above, where the block closes an article. */
   divided?: boolean;
@@ -19,11 +21,11 @@ export interface LinkGroupsProps extends Omit<HTMLAttributes<HTMLElement>, "titl
 }
 
 export const LinkGroups = /* @__PURE__ */ forwardRef<HTMLElement, LinkGroupsProps>(function LinkGroups(
-  { title, level, divided, className, children, "aria-label": ariaLabel, ...rest },
+  { title, level, headingLevel = level ?? 2, divided, className, children, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
   const id = useId();
-  const Heading = `h${level ?? 2}` as "h2";
+  const Heading = `h${headingLevel}` as "h2";
   // aria-label wins over the title, as Table of contents' name (DESIGN_SYSTEM.md, Names).
   return (
     <nav ref={ref} className={linkGroupsVariants({ divided }, className)} aria-labelledby={title && !ariaLabel ? `${id}-title` : undefined} aria-label={ariaLabel} {...rest}>

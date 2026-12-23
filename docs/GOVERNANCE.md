@@ -122,6 +122,7 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
 | Bottom band | `footer` | A component's bottom band: its buttons, a note. Never `foot` | Dialog |
 | Title | `title` | A component's or an item's own title, a shown file or card name included | Card |
 | Control name | `label` | A control's visible name | Field |
+| Heading level | `headingLevel` | The outline level of a component's or a part's heading, a number. Never `level` or `titleLevel` (owner, D-50, 2026-12-22); `titleAs="p"` stays where a title may leave the outline | Section heading |
 | Second line | `description` | The line that explains a title or a label. Never `lede` or `subtitle` | Page header |
 | Tabular facts | `meta` | Facts in a column of their own: a size, a time, +N −N; never the second line | Asset row |
 | End cluster | `actions` | The slot for the buttons at the end of a band or an item, however many it holds | Alert |
@@ -155,7 +156,8 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   (`MIGRATIONS`), with the same fields.
 
 **Booleans** are adjectives for the non-default state (`fullWidth`, `iconOnly`, `flush`,
-`pill`). CSS modifiers are kebab-case, React props camelCase.
+`pill`), and never start with `on`, which reads as a handler: a part on a painted color takes `overColor` (Button, Badge, Code,
+Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifiers are kebab-case, React props camelCase.
 
 **Behaviour API:**
 
@@ -185,7 +187,7 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   back by `onReset` (Setting row; Filter bar); both draw the one change dot (components audit N4, N5, 2026-11-07);
 - a region's length is `size` / `defaultSize` / `onSizeChange(size, event)` with `minSize` / `maxSize`, in px, and a
   double-click on its handle puts `defaultSize` back (Splitter; components audit N6, 2026-11-07). Panel's `width` /
-  `defaultWidth` / `onWidthChange(width)` predates it and is a known deviation (no event);
+  `defaultWidth` / `onWidthChange(width, event)` predates it and keeps its names;
 - series a legend hides are `hiddenKeys` / `defaultHiddenKeys` / `onHiddenKeysChange(keys, event)`, and showing a thing
   or a table of the same data is `view` / `defaultView` / `onViewChange(view, event)` (`"chart"` or `"table"`; Chart, components
   audit N7, 2026-11-07);
@@ -224,8 +226,6 @@ listed in `packages/styles/scripts/vocabulary.mjs`, the source the lint reads, n
 - `inactive` on Property list (recorded 2026-11-07, V2): there it means a property switched off (a
   layer's hidden fill), painted `data-inactive`, not the can't-act-now state above. Rename it (`hidden`) when Property
   list is next reopened, with a deprecated alias;
-- `onWidthChange(width)` on Panel without the event (recorded 2026-11-07, N6): give it the event, as Splitter's
-  `onSizeChange(size, event)`, when Panel is next reopened;
 - `size="xs"` on Avatar (recorded 2026-11-07, components audit O7): an avatar on a line of text, the text line tall (18 at
   type 13, 20 at 14), measured at 20 in two reference products' profile and sidebar rows and used by the app's activity
   rows. A real use at a measured size, not the ramp's tier; no other family takes `xs`.

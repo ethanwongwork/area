@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
 
-const { SectionHeading, Panel, PageHeader, ShortcutList, ReferenceList } = await import("../dist/modules/index.js");
+const { SectionHeading, Panel, PageHeader, ShortcutList, ReferenceList, LinkGroups } = await import("../dist/modules/index.js");
 const cases = [
   ["SectionHeading", SectionHeading, 2, { level: 4 }], ["Panel", Panel, 2, { titleLevel: 4 }],
-  ["PageHeader", PageHeader, 1, { titleAs: "h4" }], ["ShortcutList", ShortcutList, 3, { titleAs: "h4" }], ["ReferenceList", ReferenceList, 3, null],
+  ["PageHeader", PageHeader, 1, { titleAs: "h4" }], ["ShortcutList", ShortcutList, 3, { titleAs: "h4" }], ["ReferenceList", ReferenceList, 3, null], ["LinkGroups", LinkGroups, 2, { level: 4 }],
 ];
 const level = html => Number(html.match(/<h([1-6])[ >]/)?.[1] ?? html.match(/aria-level="(\d)"/)?.[1]);
 for (const [name, Part, start, alias] of cases) test(`${name}: headingLevel, its default and its alias`, () => {
