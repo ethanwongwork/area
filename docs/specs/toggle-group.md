@@ -14,8 +14,8 @@
 
 A toggle group keeps the state of a set of toggle buttons: any number pressed (bold, italic, underline; the weekdays a
 repeat runs on) or at most one (underline or strikethrough, or neither). It owns the set (`value`, `onValueChange`), one
-Tab stop with arrow keys between its toggles, and the group's name. It draws nothing new: its toggles are Buttons with
-Button's selected fill, joined as a ButtonGroup or set apart as a Toolbar group. Not a Segmented (one answer, always),
+Tab stop with arrow keys between its toggles, and the group's name. It draws nothing new: its toggles are Buttons, on
+Segmented's track (soft), joined as a ButtonGroup (outline) or set apart as a Toolbar group (ghost). Not a Segmented (one answer, always),
 not a ChipGroup (filter chips), not a CheckboxGroup (a form list).
 
 ## Variants
@@ -48,7 +48,7 @@ Excluded: vertical orientation (no reference product draws a vertical toggle set
 
 ```
 area  div.area-toggle-group.area-toggle-group--{soft,outline,ghost}.area-toggle-group--{sm,md,lg}[role=group][tabindex]
-        (soft / outline also .area-button-group.area-button-group--{soft,outline,--size}: the join and seams)
+        (outline also .area-button-group.area-button-group--{outline,--size}: the join and seams; soft is Segmented's track)
         button.area-button.area-button--ghost[aria-pressed][data-area-toggle-item | data-area-toolbar-item] (ToggleGroupItem)
 ```
 
@@ -58,19 +58,18 @@ plain `role=group` and its toggles are the toolbar's roving items.
 
 ## Measurements
 
-`node scripts/capture-compare.mjs` on `area--default`, `--variant-outline`, `--variant-ghost`, `--size-sm`, `--size-lg`:
+Computed in the gallery at the default (type 13), 2026-12-23. The captures of 2026-10-10 predate soft's track and type 13.
 
-| slot · property | default (soft) | outline | ghost | sm | lg |
+| slot · property | default (soft) | outline | ghost | sm (soft) | lg (soft) |
 |---|---|---|---|---|---|
-| **shell** size | 125 × 32 | 125 × 32 | 152 × 32 | 109 × 28 | 157 × 40 |
-| **shell** gap | 0 | 0 | 8px | 0 | 0 |
-| **selected** size | 32 × 32 | 32 × 32 | 32 × 32 | 28 × 28 | 40 × 40 |
-| **selected** background | rgb(238) | rgb(238) | rgb(238) | rgb(238) | rgb(238) |
-| **item** background | rgb(247) | rgb(255) + 1px rgb(226) edge | transparent | rgb(247) | rgb(247) |
-| **item** ink | quiet (oklab 0.45) | quiet | quiet | quiet | quiet |
+| **shell** size | 114 × 30 | 117 × 30 | 144 × 30 | 98 × 26 | 146 × 38 |
+| **shell** fill and corner | `bg-component` track, 8 | none | none | track, 8 | track, 10 |
+| **shell** inset and gap | 2, 2 | 0, joined on one border | 0, 8 | 2, 2 | 2, 2 |
+| **item** size | 26 × 26 | 30 × 30 | 30 × 30 | 22 × 22 | 34 × 34 |
+| **item** corner | 6 | 8 on the outside only | 8 | 6 | 8 |
+| **pressed** paint | the surface, 1px edge, lift | `bg-component-active`, 1px edge | `bg-component-active` | as soft | as soft |
 | **icon** size | 16 | 16 | 16 | 16 | 16 |
-
-The joined groups match ButtonGroup's captures (`button-group/area--variant-outline`, `area--commands`): same height, fill,
+The outline group matches ButtonGroup's captures (`button-group/area--variant-outline`, `area--commands`): same height, fill,
 seams and corner per tier.
 
 ## Decisions
@@ -81,7 +80,7 @@ seams and corner per tier.
 | outline look | ButtonGroup outline, its edges and corners; hover `bg-component-hover`, pressed `bg-component-active` and body ink | Untitled UI (stroked toggle group); peer ButtonGroup | Untitled's pressed equals its hover; Area keeps them one step apart |
 | apart look | ghost toggles 8 apart (`ui-cluster`, 6 compact) | Peer Toolbar group gap | shadcn's spacing is a free number |
 | pressed (outline, ghost) | Button's selected fill (`bg-component-active`) and body ink; unpressed the quiet ink | Peer Button, Toolbar | Untitled's selected = its hover fill; Area keeps hover and selected one step apart (shared state paint) |
-| sizes | ButtonGroup's tiers: 28 / 32 / 40, icon 16, its text and corners | Peer ButtonGroup | — |
+| sizes | ButtonGroup's tiers: 26 / 30 / 38 (28 / 32 / 40 at type 14), icon 16, its text and corners | Peer ButtonGroup | — |
 | keyboard | one Tab stop, ← → (↑ ↓) between toggles, Home / End, wraps; Space / Enter presses | Radix, React Aria; peer Toolbar | — |
 | single | at most one; pressing the pressed toggle releases it; `aria-pressed` buttons | Radix `type="single"` | Radix gives single items `role=radio`; Area keeps toggle buttons, since a released state is valid (a radio group always has an answer: Segmented) |
 | inside a Toolbar | no Tab stop of its own; toggles join the toolbar's roving; size from the Toolbar | Peer Toolbar (Segmented and SplitButton do the same) | — |
@@ -92,7 +91,7 @@ seams and corner per tier.
 |---|---|---|
 | pressed | Button's selected fill and body ink, `aria-pressed="true"` | `area--*`; gallery, real clicks |
 | hover / focus | Button's | button spec |
-| disabled (group or item) | native `disabled`; a fully disabled joined group dims once (ButtonGroup); the group leaves the Tab order | `area--state-disabled` |
+| disabled (group or item) | native `disabled`; a fully disabled group dims once; the group leaves the Tab order | `area--state-disabled` |
 
 **State hooks (manifest).** `disabled` is its Buttons' own (`statesFrom: { disabled: "button" }`): each item takes the group's, and the dimmed group is the `:has()` rule in `toggle-group.css`.
 
@@ -107,10 +106,10 @@ last; two presses in one tick both count. In the Toolbar tile the arrows cross b
 
 | Peer | Shared role | Area value in peer | This component | Match |
 |---|---|---|---|---|
-| ButtonGroup | joined set | soft / outline, seams, tiers | the same classes | match (harness side by side, light, dark, compact) |
+| ButtonGroup | joined set | outline, seams, tiers | the same classes | match (harness side by side, light, dark, compact) |
 | Toolbar | spaced toggles, roving | ghost, 8 apart, one Tab stop | the same | match |
 | Button | toggle | selected fill, `aria-pressed` | the same | match |
-| Segmented | one-of-many | a track with a moving plate, always one | not used for at-most-one | kept separate on purpose |
+| Segmented | the track | inset, corner, edge and raised option | soft is the same recipe; no moving plate | match; its one-of-many choice is kept separate on purpose |
 
 ## Visual pass
 
@@ -236,3 +235,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Words that were out of date (A16, SS-15)
+
+- Anatomy, Measurements, sizes and peers describe soft as Segmented's track at 26 / 30 / 38; they still showed a joined
+  group at 28 / 32 / 40. No change to the component.
+- The Full width tile is wider, so its labels are whole at type 16, Comfortable: the tile's own width had cut them.
