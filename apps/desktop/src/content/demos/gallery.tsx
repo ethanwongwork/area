@@ -2288,7 +2288,7 @@ export const GalleryTableStriped = () => <Table striped aria-label="Table"><thea
 export const GalleryTableDividers = () => <Table columnDividers aria-label="Table"><thead><tr><th scope="col">Name</th><th scope="col">Label</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Item one</td><td>Label</td><td>Status</td></tr><tr><td>Item two</td><td>Label</td><td>Status</td></tr></tbody></Table>;
 export const GalleryTableEmpty = () => <Table aria-label="Table"><thead><tr><th scope="col">Name</th><th scope="col">Status</th></tr></thead><tbody><tr><td colSpan={2}>No items</td></tr></tbody></Table>;
 /* Loading (V3): `loading` keeps the header and draws three rows of Skeleton cells, one per heading, in place of the body. */
-export const GalleryTableLoading = () => <Table aria-label="Table" loading><thead><tr><th scope="col">Name</th><th scope="col">Status</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead><tbody><tr><td>Item one</td><td>Status</td><TableCell numeric>1</TableCell></tr></tbody></Table>;
+export const GalleryTableLoading = () => <Table aria-label="Table" loading><thead><tr><th scope="col">Name</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead><tbody><tr><td>Item one</td><TableCell numeric>1</TableCell></tr></tbody></Table>;
 
 const tableRowsLong = ["Item one", "Item two", "Item three", "Item four", "Item five", "Item six", "Item seven", "Item eight"];
 /* Sticky header (V3): the header row stays while the rows scroll under it, inside the wrapper given a height. */
