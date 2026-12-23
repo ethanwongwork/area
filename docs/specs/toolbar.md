@@ -332,3 +332,7 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
   and a field with no readable caret (a number input) keep their arrows. Buttons and links rove as before.
 - Held by `tests/behaviour/suites/toolbar.test.mjs` (new): one Tab stop, roving, wrap, Home and End, vertical, RTL, the
   field's caret keys and typing. Root forwarding and the container as a Tab stop (plan C2.2) stay open.
+
+### 2026-12-22 · The UI's text (SF-30)
+
+- The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.

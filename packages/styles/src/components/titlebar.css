@@ -22,6 +22,9 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-titlebar {
+    /* The UI's text, as every other container (SF-30, 2026-12-22): bare text in it was the page's 15 / 22 beside 13 / 18. */
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
     /* spec: Panel's md inset, 14 at Compact and the default, 18 at Comfortable (panel.css) */
     --_titlebar-start: max(calc(var(--area-space-16) - var(--area-space-2)), var(--area-inset-surface-md));
     --_titlebar-end: max(calc(var(--area-space-16) - var(--area-space-2)), var(--area-inset-surface-md));

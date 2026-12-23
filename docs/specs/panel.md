@@ -489,3 +489,8 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ### 2026-12-22 · Room for the first ring (SF-65)
 
 - The scroller reaches up by the ring's width, so the first heading's toggle and actions, and a linked block's first line number, show their whole ring. Nothing moves.
+
+### 2026-12-22 · The UI's text (SF-30)
+
+- The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
+

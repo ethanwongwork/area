@@ -116,3 +116,7 @@ Figma's panel tabs measure 8 and 8. (app-shell.css)
 - The floating Titlebar takes the one floating stack (popup.css): the Floating edge inside (`--_float-frame`) before `--_float-shadow`, the same values as before.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · The UI's text (SF-30)
+
+- The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
