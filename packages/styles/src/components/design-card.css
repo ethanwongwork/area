@@ -304,17 +304,17 @@
      values in light; dark takes the system's roles. */
   .area-design-card--head {}
   .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) {
-    --_room-paint: var(--area-design-card-room-paint, light-dark(#f8f8f8, var(--area-bg-well))); /* spec: the room's well */
+    --_room-paint: var(--area-design-card-room-paint, var(--area-bg-well)); /* spec: #f8f8f8, the well's #f7f7f7 */
     --_ink: light-dark(#000, var(--area-fg-default)); /* spec: the name */
     --_ink-muted: light-dark(#6d6d6d, var(--area-fg-muted)); /* spec: the fact */
     --_tool-h: 20px; /* spec: the controls' plate */
-    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#f8f8f8, var(--area-bg-component))); /* spec: on the frame */
+    --_tool-fill: var(--area-design-card-tools-fill, light-dark(var(--area-bg-well), var(--area-bg-component))); /* spec: on the frame */
   }
   /* The small container: 4 in, so its corner is the controls' 8 and that 4, 12. Over the room's well its controls' plates
      step darker (spec #e8e8e8), so they read on the grey; over a picture or a colour the host gives them the frame's. */
   .area-design-card--frame.area-design-card--stack {
     --_row: var(--area-space-4); /* spec: 4 in (the references' 5 at 1×, the edge included) */
-    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#e8e8e8, var(--area-bg-component-hover))); /* spec: the plate a step darker than the room's #f8f8f8 well; no light role equals it */
+    --_tool-fill: var(--area-design-card-tools-fill, light-dark(#e8e8e8, var(--area-bg-component-hover))); /* spec: the plate a step darker than the room's well; no light role equals it */
   }
   .area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground {
     display: flex;
@@ -380,10 +380,14 @@
     --_text: var(--area-text-sm-size);
     --_leading: var(--area-text-sm-leading);
     --_weight: var(--area-weight-regular);
+    padding-inline: var(--area-space-4) 2px; /* spec */
+  }
+  /* The frame's plate and ink are the quiet controls'; a solid one, or one in a tone, keeps its own pair, or its icon is
+     black on its fill (CD-25, 2026-12-23). */
+  .area-design-card__tools .area-button.area-button--neutral:not(.area-button--solid) {
     --_surface: var(--_tool-fill);
     --_border: transparent;
     --_border-hover: transparent;
-    padding-inline: var(--area-space-4) 2px; /* spec */
     color: var(--_ink);
   }
   .area-design-card__tools .area-button.area-button--icon-only { inline-size: var(--_tool-h); padding-inline: 0; }
@@ -397,7 +401,7 @@
   }
   :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--success.area-badge--soft {
     --_surface: light-dark(var(--area-green-150), var(--area-success-surface)); /* spec #b4ffbe, Area's green 150 #b5fac0 */
-    --_tone-fg: light-dark(#259b35, var(--area-fg-success)); /* spec: the references' green on the bright tint; fg-success is darker */
+    --_tone-fg: var(--area-fg-success); /* the references' #259b35 on this tint is 2.99:1; 4.6:1 (D-01, owner 2026-12-22) */
   }
   :is(.area-design-card__title, .area-design-card--stack .area-design-card__caption) .area-badge--info.area-badge--soft {
     --_surface: light-dark(var(--area-blue-150), var(--area-info-surface)); /* pick: the same step of blue */

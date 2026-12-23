@@ -251,7 +251,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - 2026-12-05: **Boxed frames** (owner's container references, `~/Downloads/containers 3`, "redesign these exactly as they
   appear"). Measured from the 2× PNGs, halved:
   - Big frame 300 × 300: white, a 1 `#f0f0f0` edge, corner 16, mat 8, gap 8. Header 20: name 13 `#000` 4 in, fact 13
-    `#6d6d6d`, Badge 14 tall (corner 6, 4 in, 11, `#b4ffbe` on `#259b35`, matched to green-150 for the fill), 4 apart;
+    `#6d6d6d`, Badge 14 tall (corner 6, 4 in, 11, `#259b35` on `#b4ffbe`: green-150 for the fill and `fg-success` for the words since 2026-12-23), 4 apart;
     the dropdown 61 × 20 (12 regular, 4 / 2 in, chevron 16), Copy and More 20 × 20 (icon 16, corner 8, `#f8f8f8`, no
     edge), 4 apart. Room from y 37, 282 × 254, corner 8, `#f8f8f8`.
   - Small frame 120 × 178: corner 12, a 1 edge, mat 4, square room 110 (corner 8); Copy and More over the room's top end, 4
@@ -285,3 +285,9 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · Status words at 4.5:1; the tools' own pairs (D-01, CD-25, C-13)
+
+- The green status words read `fg-success` in both themes (owner, D-01). `#259b35` on `green-150` was 2.99:1; the pair is now 4.59:1 in light. The bright plate is unchanged. `tests/behaviour/suites/chat-design.test.mjs` holds 4.5:1 for green and blue.
+- The frame's tool plate and ink are the neutral quiet Buttons' only. They were forced on every Button, so a solid one drew a black icon on its dark fill in light and none in dark.
+- The room's well is `bg-well` (#f7f7f7); it was the literal #f8f8f8.
