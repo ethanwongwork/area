@@ -33,7 +33,7 @@ export interface TabsProps extends Omit<Div, "defaultValue"> {
   selection?: VariantProps<typeof MANIFESTS.tabs>["selection"] | "marker";
   /** A rule under the tabs that the indicator lies on. */
   track?: boolean;
-  /** The tabs, in order. */
+  /** The tabs, in order. With no `content` on any and no children, only the strip is drawn: the caller draws the views. */
   items?: TabsItem[];
   /** The selected tab's id, controlled. */
   value?: string;
@@ -67,6 +67,9 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const list = useRef<HTMLDivElement>(null);
   useTabIndicator(list, buttons, value, tabs);
+  // With nothing to show (a panel's or a page's views, drawn by the caller) there are no panels: empty ones held their
+  // room under the tabs and sat them off the centre of a bar.
+  const panels = tabs.some(tab => tab.content != null) || (children != null && children !== false);
   const select = (next: string, event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>) => {
     if (controlledValue === undefined) setLocalValue(next);
     onValueChange?.(next, event);
@@ -82,7 +85,7 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
             id={`${id}-tab-${tab.id}`}
             ref={node => { if (node) buttons.current.set(tab.id, node); else buttons.current.delete(tab.id); }}
             aria-selected={tab.id === value}
-            aria-controls={`${id}-panel-${tab.id}`}
+            aria-controls={panels ? `${id}-panel-${tab.id}` : undefined}
             onClick={event => select(tab.id, event)}
             onKeyDown={event => {
               const keys = orientation === "vertical" ? ["ArrowUp", "ArrowDown", "Home", "End"] : ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -113,9 +116,9 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
           </button>
         ))}
       </div>
-      {tabs.map(tab => <div key={tab.id} className="area-tabs__panel" role="tabpanel" id={`${id}-panel-${tab.id}`} aria-labelledby={`${id}-tab-${tab.id}`} hidden={tab.id !== value} tabIndex={0}>
+      {panels ? tabs.map(tab => <div key={tab.id} className="area-tabs__panel" role="tabpanel" id={`${id}-panel-${tab.id}`} aria-labelledby={`${id}-tab-${tab.id}`} hidden={tab.id !== value} tabIndex={0}>
         {tab.content ?? (tab.id === value ? children : null)}
-      </div>)}
+      </div>) : null}
     </div>
   );
 });

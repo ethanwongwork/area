@@ -134,7 +134,7 @@
   .area-tabs--vertical .area-tabs__list { flex-direction: column; gap: var(--area-space-4); flex-shrink: 0; border-block-end: 0; border-inline-end: 0; }
   .area-tabs--vertical .area-tabs__tab { justify-content: flex-start; padding-inline-start: calc(var(--area-space-2) + var(--area-ui-row-inset)); /* the 2 rail plus the glyph edge, 8 at every density (audit D-21: was an unmarked 10) */ }
   .area-tabs--vertical .area-tabs__tab::after { inset-block: var(--area-space-4); inset-inline: 0 auto; inline-size: var(--area-space-2); block-size: auto; }
-  .area-tabs--vertical .area-tabs__panel { padding-block-start: var(--area-ui-stack); min-inline-size: 0; }
+  .area-tabs--vertical .area-tabs__panel { --_tab-line: calc((var(--_tab-height) - var(--area-ui-leading)) / 2); padding-block-start: var(--_tab-line); /* its first line level with the first tab's, at every size */ min-inline-size: 0; }
 
   /*
    * The active indicator is the Selection role's ink (DESIGN_SYSTEM.md, "Emphasis roles"):
@@ -217,6 +217,16 @@
     padding-inline-start: calc(var(--_focus-room) + var(--area-focus-width));
     margin-inline-start: calc(-1 * (var(--_focus-room) + var(--area-focus-width)));
   }
+  /* The last tab's ring needs the same room at the end where the tabs reach the list's end (they fill it, or it is
+     scrolled there; 2026-12-23, R-10). Only while that tab holds the ring, drawn back by the margin, so nothing moves;
+     and a tab scrolled into view brings its ring with it. */
+  .area-tabs:not(.area-tabs--vertical, .area-tabs--plate) > .area-tabs__list:not(:has(> .area-indicator-anchor)) {
+    scroll-padding-inline: calc(var(--_focus-room) + var(--area-focus-width));
+  }
+  .area-tabs:not(.area-tabs--vertical, .area-tabs--plate) > .area-tabs__list:not(:has(> .area-indicator-anchor)):has(> .area-tabs__tab:last-of-type:focus-visible) {
+    padding-inline-end: calc(var(--_focus-room) + var(--area-focus-width));
+    margin-inline-end: calc(-1 * (var(--_focus-room) + var(--area-focus-width)));
+  }
   /* Vertical: the ring starts a focus gap past the rail, so the bar stays outside it, and ends at the tab's end, which
      gains the room (the list sits that much closer to the panel, so the panel does not move). */
   .area-tabs--vertical .area-tabs__tab { padding-inline-end: var(--_focus-room); }
@@ -296,6 +306,6 @@
     border-radius: var(--area-radius-control-xs);
     pointer-events: none;
   }
-  .area-tabs--vertical .area-tabs__panel:focus-visible::before { inset-block-start: calc(var(--area-space-6) - var(--_focus-room) - var(--area-focus-width)); }
+  .area-tabs--vertical .area-tabs__panel:focus-visible::before { inset-block-start: calc(var(--_tab-line) - var(--_focus-room) - var(--area-focus-width)); }
 
 }

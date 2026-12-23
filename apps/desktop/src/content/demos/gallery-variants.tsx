@@ -11,6 +11,8 @@ export const GalleryTabsLarge = () => <Tabs size="lg" items={[{ value: "one", la
 export const GalleryTabsPlate = () => <Tabs aria-label="Tabs, plate" selection="plate" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 /* The plate at sm, a panel's or an inspector's views. */
 export const GalleryTabsPlateSmall = () => <Tabs aria-label="Tabs, plate, small" selection="plate" size="sm" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsPlateLarge = () => <Tabs aria-label="Tabs, plate, large" selection="plate" size="lg" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsPlateVertical = () => <Tabs aria-label="Tabs, plate, vertical" selection="plate" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 
 export const GalleryToastNeutral = () => <Toast icon={<InfoIcon />}>Body text</Toast>;
 

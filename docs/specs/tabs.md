@@ -391,3 +391,10 @@ status. Tile: Change words and unseen.
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · No empty panels (X-05), the last ring whole (R-10), a vertical panel on its tab's line (R-23)
+
+- With no `content` and no children (a panel's or a page's views drawn by the caller) only the strip is drawn, without `aria-controls`: three empty panels kept their 14 under the tabs and sat them 7 above a Panel bar's action.
+- The last underlined tab's focus ring has the start side's room at the list's end while it is focused, drawn back by a margin, so nothing moves; `scroll-padding-inline` keeps a scrolled tab's ring in view.
+- A vertical panel starts `(tab height - UI line) / 2` down, so its first line is level with the first tab's at every size.
+- Gallery: plate at lg and vertical.
