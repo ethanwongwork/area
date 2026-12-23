@@ -70,6 +70,7 @@ import * as splitters from "./demos/splitter.tsx";
 import * as charts from "./demos/chart.tsx";
 import * as otpFields from "./demos/otp-field.tsx";
 import * as timeFields from "./demos/time-field.tsx";
+import * as fieldDetails from "./demos/field-details.tsx";
 import * as spinnerValues from "./demos/spinner-value.tsx";
 import * as steppers from "./demos/stepper.tsx";
 import * as inspectorRecipes from "./demos/inspector.tsx";
@@ -83,7 +84,7 @@ import * as linkGroups from "./demos/link-groups.tsx";
 import * as videoPlayers from "./demos/video-player.tsx";
 
 const { BADGE_GALLERY_DEMOS, ...badgeDemos } = badge;
-const DEMO_MODULES: Record<string, object> = { BADGE_GALLERY_DEMOS, badge: badgeDemos, switches, button, form, display, nav, theme, gallery, cards, variants, overlays, counts, accordions, agentChat, composerAdditions, composerExpansion, customSelects, tags, tagPickers, datePickers, drawers, paginations, links, scrollAreas, fileUploads, toggletips, emptyStates, toggleGroups, descriptionLists, meters, searchFields, shortcutLists, dateRangePickers, citations, zoomControls, boards, timelines, editableTexts, boxModels, tokenRows, assetRows, previewFrames, passwordFields, copyButtons, fileExplorer, listBoxes, appShell, otpFields, timeFields, spinnerValues, steppers, inspectorRecipes, referenceLists, tablesOfContents, figures, inlineLists, abbreviations, hatnotes, linkGroups, videoPlayers, assetCards, designCards, surfaces, stacks, pageHeaders, selectionBars, settingRows, filterBars, mentions, splitters, charts };
+const DEMO_MODULES: Record<string, object> = { BADGE_GALLERY_DEMOS, badge: badgeDemos, switches, button, form, display, nav, theme, gallery, cards, variants, overlays, counts, accordions, agentChat, composerAdditions, composerExpansion, customSelects, tags, tagPickers, datePickers, drawers, paginations, links, scrollAreas, fileUploads, toggletips, emptyStates, toggleGroups, descriptionLists, meters, searchFields, shortcutLists, dateRangePickers, citations, zoomControls, boards, timelines, editableTexts, boxModels, tokenRows, assetRows, previewFrames, passwordFields, copyButtons, fileExplorer, listBoxes, appShell, otpFields, timeFields, fieldDetails, spinnerValues, steppers, inspectorRecipes, referenceLists, tablesOfContents, figures, inlineLists, abbreviations, hatnotes, linkGroups, videoPlayers, assetCards, designCards, surfaces, stacks, pageHeaders, selectionBars, settingRows, filterBars, mentions, splitters, charts };
 // One name, one demo. The server renders from this merged map, while hydration clients import a
 // module directly, so a name exported twice renders one demo and hydrates the other (a mismatch).
 const demoOwner = new Map<string, string>();
@@ -154,6 +155,7 @@ export const SOURCES = {
   charts: "demos/chart.tsx",
   otpFields: "demos/otp-field.tsx",
   timeFields: "demos/time-field.tsx",
+  fieldDetails: "demos/field-details.tsx",
   spinnerValues: "demos/spinner-value.tsx",
   steppers: "demos/stepper.tsx",
   inspectorRecipes: "demos/inspector.tsx",
