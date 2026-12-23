@@ -272,12 +272,16 @@
 
   /* States: selected, the edge in the selection colour with the Selected stroke and tint; interactive, focus rings the
      ground and hover lifts it (or, at Hover lift 0, the edge one step darker). */
+  /* A card that is a list's option (a ListBox item holding it, as an Asset grid's item holds an Asset card; 2026-12-18)
+     takes the option's selection and focus. */
+  .area-list-box__item[aria-selected="true"] > .area-design-card > .area-design-card__ground,
   .area-design-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]) > .area-design-card__ground {
     --_edge: var(--_edge-state);
     border-color: var(--area-stroke-selected);
     --_selected-border: var(--_edge);
     --_sel-ring: var(--_selected-edge); /* the selected edge (selection.css, plan B7.6) */
   }
+  .area-list-box__item:focus-visible > .area-design-card > .area-design-card__ground,
   .area-design-card--interactive:focus-visible > .area-design-card__ground { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   @media (hover: hover) {
     .area-design-card--interactive:not(.area-design-card--frame):hover > .area-design-card__ground {

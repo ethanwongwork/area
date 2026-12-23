@@ -838,7 +838,7 @@ const PlayTop = memo(function PlayTop({ id, item, scale, width, onWidth, flipped
         <ChangedMark id={id} />
         {/* No kind beside the name (owner, 2026-12-07: nothing in the slot next to a title unless it is needed); Info has it. */}
         {others ? null : (
-          <Badge variant="soft" size="sm" tone={status === "system" ? "success" : STATUS.progress.tone}>{status === "system" ? "In system" : "In progress"}</Badge>
+          <Badge variant="soft" size="sm" tone={status === "system" ? "success" : STATUS.progress.tone}>{status === "system" ? "Live" : "WIP"}</Badge>
         )}
       </span>
       <span className="el-play__end">

@@ -1,0 +1,19 @@
+{
+ "source": "widgets.chatkit.studio/components/badge",
+ "read": "2026-12-22, computed styles and the page's own stylesheet rules (._Badge_9os74_1), device pixel ratio 2, the page's type 14. Colours read by painting each computed colour to a canvas (sRGB, alpha last). Not captured with area-capture.js: the values are the stylesheet's own.",
+ "structure": "inline-flex, align center, gap 4, height by size, padding 0 gutter (pill: gutter x 1.33), weight 500, nowrap; svg first/last child margin -1; soft = fill + text, no edge; outline = 1px inset shadow; solid = fill + white text",
+ "sizes": {
+  "sm": { "height": 20, "text": "12/18 500", "tracking": "normal", "gutter": 5, "gutterPill": 6.65, "radius": 4, "icon": 12 },
+  "md": { "height": 22, "text": "14/21 500", "tracking": "-0.14px", "gutter": 6, "gutterPill": 7.98, "radius": 4, "icon": 16 },
+  "lg": { "height": 24, "text": "14/21 500", "tracking": "-0.14px", "gutter": 8, "gutterPill": 10.64, "radius": 6, "icon": 16 }
+ },
+ "light": {
+  "soft": { "secondary": ["13,13,13,0.078", "40,40,40"], "success": ["7,181,74,0.149", "0,134,53"], "warning": ["249,106,31,0.161", "146,59,15"], "danger": ["249,68,62,0.161", "186,38,35"], "info": ["0,131,255,0.129", "0,79,153"], "discovery": ["148,81,248,0.149", "107,58,180"] },
+  "solid": { "secondary": ["93,93,93", "255,255,255"], "success": ["0,162,64", "255,255,255"], "warning": ["226,85,7", "255,255,255"], "danger": ["224,46,42", "255,255,255"], "info": ["2,133,255", "255,255,255"], "discovery": ["146,79,247", "255,255,255"] },
+  "outline": { "secondary": ["edge 16% of ink", "93,93,93"], "success": ["0,162,64", "0,162,64"], "warning": ["226,85,7", "226,85,7"], "danger": ["224,46,42", "224,46,42"], "info": ["1,105,204", "1,105,204"], "discovery": ["128,70,217", "128,70,217"] }
+ },
+ "dark": {
+  "soft": { "secondary": ["255,255,255,0.122", "220,220,220"], "success": ["7,181,74,0.149", "4,184,76"], "warning": ["249,106,31,0.161", "251,106,34"], "danger": ["249,68,62,0.161", "250,66,62"], "info": ["0,131,255,0.129", "51,156,255"], "discovery": ["148,81,248,0.149", "190,149,250"] },
+  "solid": { "secondary": ["65,65,65", "255,255,255"], "success": ["0,134,53", "255,255,255"], "warning": ["226,85,7", "255,255,255"], "danger": ["224,46,42", "255,255,255"], "info": ["2,133,255", "255,255,255"], "discovery": ["146,79,247", "255,255,255"] }
+ }
+}

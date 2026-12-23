@@ -278,3 +278,6 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 - The header's least room between words and controls is `--area-ui-cluster` (8 at Default, 6 at Compact). The 8
   between the head, the room and the words holds at every density, as the mat does.
 - The two literal colours and the 0.8 opacity now state their reasons on their lines.
+- 2026-12-18: a Design card held by a ListBox item (`.area-list-box__item`) takes the option's selected edge and focus
+  ring, as an Asset grid's item gives them to an Asset card. The app's every tile is now the boxed frame (head), so a
+  grid of options (Colors, Typography) holds frames.

@@ -1,5 +1,39 @@
 # Handoff
 
+## Current state (2026-12-17)
+- **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
+  commits that main lacks. Anything below that says "uncommitted", "not pushed" or "nothing committed" for work dated
+  before 2026-12-17 is history, except the two items here.
+- **Library tree editing** (rename in place, the row menu, Delete and ⌘D, the changed mark; built 2026-12-15 in the
+  `component-polish-feel-7ac52a` worktree and left uncommitted) is now on branch
+  `claude/area-project-status-review-dee749`, rebased onto main with main's row naming kept. Build, typecheck, lint,
+  `tree-view.test.mjs`, `cohesion.test.mjs` and `check:docs` pass. Not verified: a real pointer double-click, real key
+  presses, the field's look in dark. The rename field was seen drawn in a capture.
+- **Still outside main:** Area Serif 0.86 in the `visual-experiments-gallery-bf6375` worktree (its session is live;
+  nine changed files and `hooks.py`, uncommitted). Untracked and left as they are: the icon sessions' research output
+  (`docs/research/icon-system-2026-12-03/rollout/` and others, about 155 MB), `PLAN.md` in the motion worktree, one
+  stash from 2026-11 (`area-eval-phase0`), which PR #233 superseded.
+- **Main's CI is red** on one behaviour test: "a touch long press opens the context menu" (Q3) opened nothing on the
+  runner (2026-12-18 run). Every other job passes.
+- **One container, 2026-12-18 (same branch, uncommitted):** `Tile` (src/tile.tsx) is Design card's boxed frame
+  everywhere (FrameTile; Asset card tiles removed, only `bare` keeps DesignTile); status is a dot on its plate
+  (`StatusBadge dot`); a Library frame has one dropdown. Not moved yet: image grids (References, the kits' Asset
+  grids), the icon and glyph sheets, Home's gallery cards, the small 120 file container. A frame's Copy button passed
+  by a page is ghost, so it has no plate. Screen tiles (projects, Versions) not seen after the change.
+- **Small form and Cards, 2026-12-19 (same branch, uncommitted):** glyph sheets are Design card's plate alone; Icons has a Cards view (the full container); page tiles' Copy is soft; Feed kit images and collections and Elements image cards are GalleryCard. The design panel's reference picker, the Chat kit's question frames and the Inspector preview moved too: no app page draws Asset card now (its own demos aside). Not checked by hand: the picker dialog, full screen on a question frame, the Inspector preview's alpha checker (gone). Priority recorded in BRIEF and AGENTS.
+- **Owner's notes on the review, 2026-12-17 (same branch):** System › Illustrations is removed (page, nav row, place,
+  the Library's illustration folders); the figure code stays as `apps/desktop/src/library/figures.tsx` because the
+  Library's references and shared examples draw their pictures with it. Status badges are one word (Live, WIP, Review;
+  `badge-catalogue.tsx`). Colors and Typography use the foundations' square specimen card on the unit grid (a color's
+  level under its card, hex as its badge; "On the color" stays an option). One layout switch, Full width or Column, on
+  Colors, Typography, the foundations, Tokens, Icons and Labs › Feed (`useFeedLayout`, view-controls.tsx); Labs › Feed's
+  Gallery layout is gone. Typecheck, lint, `test:desktop`, `check:docs`, `check:app-css` pass. Not done: Materials and
+  theming ("need a lot of work", no specifics yet), Tokens and Icons keep their own tables and glyph sheet, dark not
+  looked at for these changes, Labs › Feed takes about a minute to draw in a capture window (cause not found).
+- **Status review, 2026-12-17:** every place in the app captured in light and dark, with what needs visual work, at
+  the review page (link in the session's report). Seen there: a launch hash for a project or a Library element lands
+  on Home's gallery (in a capture; not checked in a normal window).
+
 ## Current state (2026-12-15)
 - **Document blocks (2026-12-15, branch `claude/design-docs-block-toolkit-c43cad`, uncommitted, not owner-reviewed).**
   A design document is a Markdown file (`<name>.area.md`) with fenced `area:<block>` blocks; nineteen block kinds, all
@@ -109,10 +143,24 @@
       change field is the panel's foot on its own fill. Tree: a row's hidden menu button takes no room.
 
 ### Plan: what the UI still needs (owner, 2026-12-07: "as robust and responsive as figmas")
-Ordered by what the owner will feel first. Each is a task of its own; none is built.
+Ordered by what the owner will feel first. Each is a task of its own.
+
+**Built 2026-12-15 (branch `claude/layer-tree-editing-2026-12-15`, uncommitted): Layer tree 1, 2, 5 and the changed mark of 6.**
+- Rename in place: double-click or F2 on an element's row, or the menu's Rename (Tree view node `field` + Editable text;
+  Enter or leaving commits, Escape cancels, an empty name goes back to the catalog's). Enter still opens the row, as
+  before. Folders and variant rows have no rename (the store renames elements only).
+- Row menu: Open in new tab, Copy link, Rename (F2), Duplicate (⌘D), Move to, Remove (⌫). The word is Remove, as the
+  gallery's; the notice has Undo. Remove shows only for an element or a folder the owner made.
+- Delete or Backspace removes the focused row with the Undo notice; ⌘D duplicates ("… copy", at the folder's end; the
+  original's unsaved changes are not copied). Focus goes to the next row, the copy, or back to the restored row.
+- A changed element's row carries the changed mark at its end. In progress on rows is not built.
+- Tested in the real window over the DevTools protocol in a throwaway profile (the owner's library was not touched).
+  Not verified: a real pointer double-click and real key presses (events were dispatched), the field's look by eye
+  (the window was hidden, so no screenshot; geometry was measured), the changed mark in dark.
+- PR #257 (open) also edits `TreeView.tsx`; this change touches only the label line and the node's type there.
 
 **Layer tree**
-1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Not built: all three do nothing today.
+1. Rename in place: double-click, Enter or F2 on a row (the store already keeps `renamed`; EditableText exists). Built 2026-12-15, without Enter.
 2. Row menu: add Rename, Duplicate, Delete (with an undo notice) and Copy link beside Open in new tab and Move to.
 3. Select several: Shift-click a run, ⌘-click to add (⌘-click opens a new tab today, so that moves to the menu and middle click); then Move and Delete act on all of them.
 4. Drag a row to move or reorder, with a line where it will land and folders opening under a held pointer. No drag today.

@@ -21,13 +21,34 @@ async function withTouch(page, fn) {
   try { await fn(); } finally { await page.send("Emulation.setTouchEmulationEnabled", { enabled: false }); }
 }
 const touch = (page, type, points = []) => page.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y]) => ({ x, y })) });
+// A press the page has seen: Input.dispatchTouchEvent can return before the page has handled the touch (nothing in
+// the page blocks on it), so a clock tick sent straight after it could run before the long press's timer was set, and
+// the hold then never counted (CI runs 50196012905, 50580435777). Wait for the pointerdown before moving the clock.
+async function touchDown(page, x, y) {
+  await page.eval(() => { window.__down = false; addEventListener("pointerdown", () => { window.__down = true; }, { once: true, capture: true }); });
+  await touch(page, "touchStart", [[x, y]]);
+  await page.waitFor(() => window.__down === true);
+}
 async function tap(page, selector) {
   const r = await page.rect(selector);
   await touch(page, "touchStart", [[r.cx, r.cy]]); await touch(page, "touchEnd"); await page.frames();
   return r;
 }
 // iOS fires no contextmenu on a long press: the page swallows Chromium's, so only the component's own long press is left.
-const likeIOS = page => page.eval(() => addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) event.stopImmediatePropagation(); }, true));
+// It also shows no menu of its own, so the default is prevented too: left alone, Chromium's long press opens its own
+// menu once the hold passes its real-time threshold, which can cancel the touch (a pointercancel) before the finger
+// lifts (suspected on Linux since Edge 159: CI runs 50196012905, 50580435777, 50582588647; Edge 158 passed).
+// window.__touch records what the page saw, for the message of a failed long press.
+const likeIOS = page => page.eval(() => {
+  window.__touch = [];
+  const note = event => {
+    const pointer = event.pointerType ? `:${event.pointerType}#${event.pointerId}${event.isPrimary ? "" : ":secondary"}` : "";
+    const state = event.newState ? `:${event.newState}` : "";
+    window.__touch.push(`${event.type}${pointer}${state}@${window.__clock.now()}`);
+  };
+  for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel", "touchcancel", "contextmenu", "mousedown", "click", "beforetoggle", "toggle"]) addEventListener(type, note, true);
+  addEventListener("contextmenu", event => { if (event.sourceCapabilities?.firesTouchEvents !== false) { event.preventDefault(); event.stopImmediatePropagation(); } }, true);
+});
 async function openFile(page, key) {
   await page.press("Tab"); await page.press("Tab"); // Before, then File
   assert.equal((await page.active()).id, "trigger");
@@ -332,7 +353,7 @@ behaviour("menu", ({ it, gap }) => {
       const area = await page.rect("#context-area");
       const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
       await page.step("hold 500 ms and lift", async () => {
-        await touch(page, "touchStart", [[x, y]]);
+        await touchDown(page, x, y);
         await page.clock.tick(500);
         await touch(page, "touchEnd"); await page.frames();
         // The menu opens a task after the release (after the release's own light dismiss): on a loaded machine that
@@ -340,7 +361,7 @@ behaviour("menu", ({ it, gap }) => {
         await page.waitFor(s => document.querySelector(s).closest(".area-context-menu").querySelector(".area-context-menu__menu")?.matches(":popover-open"), { args: ["#context-area"] }).catch(() => {});
         await page.settle();
         const m = await contextMenu("#context-area")(page);
-        assert.ok(m.open, "the long press opened nothing");
+        assert.ok(m.open, `the long press opened nothing; the page saw ${JSON.stringify(await page.eval(() => ({ events: window.__touch, timers: window.__clock.pending() })))}`);
         assert.deepEqual(m.rows, ["Cut", "Copy", "Paste"]);
         assert.ok(Math.abs(m.left - x) <= 1 && Math.abs(m.top - y) <= 1, `opens at the press: ${JSON.stringify(m)} vs ${x},${y}`);
         assert.deepEqual(await page.eval(() => window.__log), []);
@@ -354,14 +375,14 @@ behaviour("menu", ({ it, gap }) => {
       const area = await page.rect("#context-area");
       const x = Math.round(area.x + 40), y = Math.round(area.y + 30);
       await page.step("press, move 20 px, hold, lift", async () => {
-        await touch(page, "touchStart", [[x, y]]);
+        await touchDown(page, x, y);
         await touch(page, "touchMove", [[x, y + 10]]); await touch(page, "touchMove", [[x, y + 20]]);
         await page.clock.tick(500);
         await touch(page, "touchEnd"); await page.frames(); await page.settle();
         assert.equal((await contextMenu("#context-area")(page)).open, false);
       });
       await page.step("a tap", async () => {
-        await touch(page, "touchStart", [[x, y]]); await page.clock.tick(100);
+        await touchDown(page, x, y); await page.clock.tick(100);
         await touch(page, "touchEnd"); await page.frames(); await page.settle();
         assert.equal((await contextMenu("#context-area")(page)).open, false);
       });

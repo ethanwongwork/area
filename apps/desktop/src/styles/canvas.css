@@ -110,20 +110,23 @@
      baseline to its tiles. A lede follows its title at one line's spacing (8), as prose does. */
   /* A section's title (and lede) is Area's SectionHeading (app-shell.css, 2026-10-15); the Canvas margin follows it. */
   .studio-section-heading { margin-block-end: var(--_canvas-heading); margin-inline-start: var(--_text-inset); }
-  /* A count after a label (tile.tsx FeedCount, 2026-11-01): Count sm (plain since 2026-11-25), centred on the label's cap, overhanging it
-     equally above and below, so a cap-trimmed title or card name keeps its place with or without one. Its baseline is its
-     bottom edge (an inline block that clips), set half the count's height less half the cap under the label's baseline;
-     its margin box is the cap alone, so the line never grows. It was `vertical-align: middle`, the x-height's centre, and
-     sat a pixel under the cap's (owner, 2026-11-02: "the 4 looks too low vertically"). */
-  .studio-count, .studio-overview__status {
+  /* A count after a label (tile.tsx FeedCount): the label's own size and line in the secondary ink, regular weight, one
+     space after the label (owner, 2026-12-21). It was Count sm, centred on the label's cap. */
+  .studio-count { color: var(--area-fg-muted); font-weight: var(--area-weight-regular); font-variant-numeric: tabular-nums; }
+  /* A status after a title: a sm mark centred on the title's cap, overhanging it equally above and below, so a
+     cap-trimmed title keeps its place with or without one. Its baseline is its bottom edge (an inline block that clips),
+     set half the mark's height less half the cap under the title's baseline; its margin box is the cap alone, so the line
+     never grows. It was `vertical-align: middle`, the x-height's centre, and sat a pixel under the cap's (owner,
+     2026-11-02: "the 4 looks too low vertically"). */
+  .studio-overview__status {
     display: inline-block;
     overflow: hidden;
-    line-height: 0; /* its box is the Count alone, no strut */
+    line-height: 0; /* its box is the Badge alone, no strut */
     vertical-align: calc((1cap - var(--area-mark-label-sm)) / 2);
     margin-block: calc(1cap - var(--area-mark-label-sm)) 0;
     margin-inline-start: var(--area-space-2);
   }
-  .studio-count > *, .studio-overview__status > * { vertical-align: top; }
+  .studio-overview__status > * { vertical-align: top; }
 
   /* --- Tiles and the grid (src/tile.tsx) ------------------------------------ */
 
@@ -163,6 +166,10 @@
   }
   .gallery-tile { scroll-margin-block: var(--_canvas-margin); }
   .gallery-asset { min-inline-size: 0; }
+  /* The one container (src/tile.tsx FrameTile; owner, 2026-12-18): Design card's boxed frame. What fills its room is the
+     app's tile view, so each page's stage rules still place it; a painted one takes the room's corner for its ring. */
+  .studio-frame-tile { min-inline-size: 0; scroll-margin-block: var(--_canvas-margin); }
+  .studio-frame-tile .area-design-card__design > .gallery-tile { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; block-size: 100%; border-radius: var(--_dc-inner); }
   /* Painted: the frame is the colour (Color). Its edge is Color swatch's own ring (color.css: `token-swatch-ring`, black
      10% / white 10%, at stroke-width, drawn inside; owner, 2026-10-12 and 2026-10-23: "match the inner stroke with the
      one used for swatch"), so a colour card is outlined as Area's swatches are, the lightest and darkest steps included,

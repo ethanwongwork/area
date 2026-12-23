@@ -8,7 +8,9 @@
   .studio-canvas:has(> .studio-canvas__body[data-feed="gallery"]) { --_canvas-margin: var(--_frame-inset); }
   /* Column ("single column feed variation"): one column at the reading measure (768), centred, as Home; its grids count
      their columns from the column (a container), so a card takes the row (Home's least width, 480, fits once). */
-  .studio-feed[data-layout="column"] { inline-size: min(100%, var(--_reading-column)); margin-inline: auto; container-type: inline-size; }
+  /* Every page of the feed takes it (view-controls.tsx useFeedLayout; owner, 2026-12-17: one column view and one full
+     width view, the same on every page): the page's outermost sections become the column. */
+  .studio-canvas__body[data-feed="column"] .studio-sections:not(.studio-sections .studio-sections) { inline-size: min(100%, var(--_reading-column)); margin-inline: auto; container-type: inline-size; }
 
   /* Copy in the feed: reading text (`text-lg`, Claude's 15/22 at type 13; owner, 2026-11-02), 4 in from the frames, at
      most the docs' measure, paragraphs its prose gap apart (16, Cursor's conversation blocks). A note under a block is

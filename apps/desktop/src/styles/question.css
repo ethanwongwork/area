@@ -40,12 +40,10 @@
   @container qk-question (max-width: 559px) { .qk-choices--row { --area-approval-columns: 1; } } /* pick: 3 × 170 + the card */
 
   /* The frame's picture fills it: a screen fitted whole, or a picture of its own centred at the chosen zoom. */
-  .qk-frame__view { position: relative; }
   .ss-frame.qk-frame__screen { inline-size: 100%; block-size: 100%; }
   .qk-frame__visual { display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-block-size: 0; overflow: hidden; }
   /* Full screen: the card takes the screen, its picture every row under the head. */
   .qk-frame:fullscreen { display: flex; flex-direction: column; padding: var(--area-space-16); background-color: var(--area-bg-page); }
-  .qk-frame:fullscreen .qk-frame__view { flex: 1 1 auto; aspect-ratio: auto; }
 
   /* A choice's picture, its own scope's real component fitted to the frame. */
   .qk-pic { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }

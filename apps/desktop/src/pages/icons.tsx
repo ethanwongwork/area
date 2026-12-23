@@ -11,18 +11,18 @@
  * Its place is #system/<system>/icons/<category, or all>/<icon>.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
-import { Button, Code, Count, EmptyState, PanelSection, Segmented, Select, Table, TableCell, TableLink } from "@area/react";
+import { Button, Code, CopyButton as AreaCopyButton, Count, EmptyState, PanelSection, Segmented, Select, Table, TableCell, TableLink } from "@area/react";
 import { batches as ICON_BATCHES, categories as ICON_CATEGORIES, icons as ICON_META } from "@area/icons/meta";
 import * as APPROVED from "@area/icons";
 import * as IN_REVIEW from "@area/icons/review";
-import { CopyIcon, DownloadIcon, StarFilledIcon, StarIcon } from "@area/icons";
+import { CheckIcon, CopyIcon, DownloadIcon, StarFilledIcon, StarIcon } from "@area/icons";
 import { CopyButton, standaloneSvg } from "../copy.tsx";
 import { GlyphCell, GlyphGrid, GlyphSheet } from "../glyph-sheet.tsx";
 import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
 import { hrefOf } from "../places.ts";
 import { Specimen } from "../specimen-scope.tsx";
-import { CanvasSection, FEED_TABLE, StatusBadge } from "../tile.tsx";
-import { useViewOption, ViewControls, ViewFilter, ViewLead, ViewSwitch, type ViewMode } from "../view-controls.tsx";
+import { CanvasSection, FEED_TABLE, StatusBadge, Tile, TileGrid } from "../tile.tsx";
+import { useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewLead, ViewSwitch, type ViewMode } from "../view-controls.tsx";
 import { CanvasSettings } from "../canvas-settings.tsx";
 import { useDesignViewer } from "../design-viewer.tsx";
 import { openDesign, useCardArrival } from "../morph.ts";
@@ -46,8 +46,8 @@ const BATCH_TITLE = new Map(ICON_BATCHES.map(batch => [batch.id, batch.title]));
 const statusOf = (name: string) => { const entry = BY_NAME.get(name); return entry?.batch ? entry.status : undefined; };
 /** An icon's review status as every status reads (tile.tsx `STATUS`): done when approved, else in review. */
 const IconStatus = ({ name }: { name: string }) => statusOf(name) === "approved"
-  ? <StatusBadge size="sm" status="published">Approved</StatusBadge>
-  : <StatusBadge size="sm" status="review">In review</StatusBadge>;
+  ? <StatusBadge size="sm" status="published">Live</StatusBadge>
+  : <StatusBadge size="sm" status="review">Review</StatusBadge>;
 /* The package's record of each icon: its export names, and the names that draw the same icon. */
 const META = new Map(ICON_META.map(entry => [entry.name, entry]));
 const ALIASES = new Map<string, string[]>();
@@ -74,7 +74,7 @@ const GROUPS = [{ value: "none", label: "None" }, { value: "category", label: "C
 type Sort = (typeof SORTS)[number]["value"];
 type Group = (typeof GROUPS)[number]["value"];
 const ORDER = new Map(ICON_CATEGORIES.flatMap(category => category.icons).map((name, index) => [name, index] as const));
-const STATUS_LABEL = (name: string) => statusOf(name) === "approved" ? "Approved" : statusOf(name) === "review" ? "In review" : "Not reviewed";
+const STATUS_LABEL = (name: string) => statusOf(name) === "approved" ? "Live" : statusOf(name) === "review" ? "Review" : "New";
 
 /* Sizes: the grid from Area's 12 floor to 32 in steps of 4, chosen in the Canvas's header; the preview
    at the icon browser's 128, the hover window's at 96 (three quarters of it, so the card stays a
@@ -85,6 +85,8 @@ const PREVIEW = 128;
 /** An icon's grid in the design viewer: the 16 it is drawn on (packages/icons/sources). */
 const GRID = 16;
 const CARD_PREVIEW = 96;
+/** An icon in the full container (the Cards view): 48, the largest size the set is checked at. */
+const CARD_ICON = 48;
 
 /** Saves an icon's SVG as a file (the browser's download; Electron asks where). */
 function download(svg: string, name: string) {
@@ -142,7 +144,8 @@ export function IconsPage() {
   useEffect(() => setSelected(undefined), [scopeSlug]);
   const choose = (name: string) => setSelected(name);
   const icon = opened ?? (selected ? BY_NAME.get(selected) : undefined);
-  const [mode, setMode] = useViewOption<ViewMode>("icons", "grid", ["grid", "list"]);
+  const [mode, setMode] = useViewOption<ViewMode | "cards">("icons", "grid", ["grid", "cards", "list"]);
+  const feed = useFeedLayout();
   const [status, setStatus] = useViewOption<"all" | "approved" | "review">("icons-status", "all", ["all", "approved", "review"]);
   // A new key (was "icons", grouped by category), so the wall is what every saved arrangement opens on.
   const arrangement = useArrangement<Sort, Group>("icons-wall", { sort: "category", descending: false, group: "none" }, SORTS, GROUPS);
@@ -160,7 +163,7 @@ export function IconsPage() {
   const sections = useMemo(() => {
     if (view) return filtered.filter(section => section.slug === view.slug).map(section => ({ ...section, shown: order(section.shown) }));
     const every = order([...new Set(listed.flatMap(section => section.shown))]);
-    if (arrangement.group === "status") return groupBy(every, STATUS_LABEL, ["Approved", "In review", "Not reviewed"]).map(([name, shown]) => ({ slug: name.toLowerCase().replace(/\s+/g, "-"), name, shown }));
+    if (arrangement.group === "status") return groupBy(every, STATUS_LABEL, ["Live", "Review", "New"]).map(([name, shown]) => ({ slug: name.toLowerCase().replace(/\s+/g, "-"), name, shown }));
     if (arrangement.group === "none") return every.length ? [{ slug: "all", name: "All icons", shown: every }] : [];
     const categories = arrangement.sort === "name" ? sortBy(listed, section => section.name, arrangement.descending) : arrangement.descending ? [...listed].reverse() : listed;
     return categories.map(section => ({ ...section, shown: order(section.shown) }));
@@ -241,7 +244,7 @@ export function IconsPage() {
       ) : (
         <ViewControls>
           <ViewFilter label="Status" value={status} onChange={setStatus}
-            options={[{ value: "all", label: "All statuses" }, { value: "approved", label: "Approved" }, { value: "review", label: "In review" }]} />
+            options={[{ value: "all", label: "All statuses" }, { value: "approved", label: "Live" }, { value: "review", label: "Review" }]} />
           <ArrangeMenu arrangement={arrangement} sorts={SORTS} groups={view ? undefined : GROUPS}
             directions={arrangement.sort === "name" ? ["A to Z", "Z to A"] : ["First to last", "Last to first"]} />
           {/* How the icons are drawn, as Components' zoom: the style, then the size (product UI
@@ -252,9 +255,11 @@ export function IconsPage() {
             style={{ "--area-select-inline-size": "calc(var(--area-space-64) + var(--area-space-8))" } as CSSProperties /* pick: 72, "32 px" and the chevron */}>
             {SIZES.map(value => <option key={value} value={value}>{value} px</option>)}
           </Select>
-          <ViewSwitch value={mode} onChange={setMode} />
+          <ViewSwitch cards value={mode} onChange={setMode} />
+          {feed.control}
         </ViewControls>
       )}
+      canvasScope={opened ? undefined : feed.scope}
       canvas={opened ? viewer.stage : total ? (
         <PinMenu pins={pins} label="Icon">
         <GlyphSheet grid={mode !== "list"} label="Icons" value={icon?.name ?? null} onChoose={choose} onOpen={openIcon} size={size}>
@@ -281,6 +286,26 @@ export function IconsPage() {
                     })}
                   </tbody>
                 </Table>
+              ) : mode === "cards" ? (
+                // Cards: each icon in the one container, as every other page's cards (owner, 2026-12-19: "a larger
+                // version that matches the others"): its name and status dot along the top, Copy SVG at the end, the
+                // icon large in the room.
+                <TileGrid span="unit">
+                  {section.shown.map(name => {
+                    const entry = BY_NAME.get(name);
+                    if (!entry) return null;
+                    const Glyph = style === "filled" ? entry.Filled : entry.Icon;
+                    const state = statusOf(name);
+                    return (
+                      <Tile key={name} option={name} span="unit" stage="center" label={sentenceName(name)} data-design={`icon:${name}`}
+                        status={state ? (state === "approved" ? "published" : "review") : undefined} value={state ? (state === "approved" ? "Live" : "Review") : undefined}
+                        onOpen={how => openIcon(name, how.newTab)}
+                        actions={<AreaCopyButton variant="soft" tone="neutral" size="sm" iconOnly label={`Copy ${sentenceName(name)} SVG`} icon={<CopyIcon />} copiedIcon={<CheckIcon />} value={() => { const node = document.querySelector(`[data-icon-card="${name}"] svg`); return node ? standaloneSvg(node as SVGSVGElement, name) : ""; }} />}>
+                        <span className="studio-glyphs__specimen" data-icon-card={name}><Glyph size={CARD_ICON} aria-hidden="true" /></span>
+                      </Tile>
+                    );
+                  })}
+                </TileGrid>
               ) : (
                 // Grid: label-free cells, each glyph on its own card (owner, 2026-11-02: "the glyphs can be in containers
                 // like the rest of the cards"; bare on the Canvas from 2026-10-12); names in the hover window and the Inspector.
@@ -328,7 +353,7 @@ export function IconsPage() {
             <Facts label={view ? "Category" : "Set"} items={[
               ["Icons", scope.length],
               ["Approved", approved],
-              ["In review", inReview],
+              ["Review", inReview],
               scope.length - approved - inReview ? ["Not reviewed", scope.length - approved - inReview] : null,
               view ? null : ["Categories", ICON_CATEGORIES.length],
               ["Styles", "Outline, Filled"],

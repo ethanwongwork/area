@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
-import { LONG_PRESS, LONG_PRESS_SLOP } from "./timing.ts";
+import { LONG_PRESS, LONG_PRESS_CLICK, LONG_PRESS_SLOP } from "./timing.ts";
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
 export type OverlayAlign = "start" | "center" | "end";
@@ -312,13 +312,21 @@ export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, si
  * the press's point, and swallows the click that release makes. A move, a second finger or a `pointercancel` (the page
  * began to scroll) cancels, and nothing is prevented on the way, so scrolling and text selection stay the browser's.
  * Spread the returned handlers on the element; `cancel` drops a press in flight (a native `contextmenu` took it).
+ *
+ * It fires after the mouse events the browser makes from the touch (mousedown, mouseup, click), not on the release
+ * itself: those can arrive after the release's own task, and their mousedown, landing just outside a menu opened at the
+ * press, light-dismissed it at once (Linux, Edge 159: CI run 50589730377 saw open, mousedown, closed). So it waits for
+ * that click, or `LONG_PRESS_CLICK` where the browser makes none.
  */
 export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement }) => void) {
   const press = useRef<{ id: number; x: number; y: number; target: HTMLElement; timer: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
   const swallow = useRef(false);
   const latest = useRef(onLongPress);
   latest.current = onLongPress;
-  const cancel = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; };
+  // A lifted long press waiting for its click: fires once, from the click or the wait.
+  const lifted = useRef<{ fire: () => void; wait: ReturnType<typeof setTimeout> } | null>(null);
+  const drop = () => { if (lifted.current) clearTimeout(lifted.current.wait); lifted.current = null; };
+  const cancel = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; drop(); };
   useEffect(() => cancel, []);
   return {
     cancel,
@@ -341,8 +349,8 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
         cancel();
         if (!held.held) return;
         swallow.current = true;
-        // After the release's own light dismiss has run.
-        setTimeout(() => latest.current({ x: held.x, y: held.y, target: held.target }));
+        const fire = () => { drop(); latest.current({ x: held.x, y: held.y, target: held.target }); };
+        lifted.current = { fire, wait: setTimeout(fire, LONG_PRESS_CLICK) };
       },
       onPointerCancel: () => cancel(),
       onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
@@ -350,6 +358,9 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
         swallow.current = false;
         event.preventDefault();
         event.stopPropagation();
+        // After the click's own task (and any light dismiss it ran).
+        const fire = lifted.current?.fire;
+        if (fire) { drop(); lifted.current = { fire, wait: setTimeout(fire) }; }
       },
     },
   };

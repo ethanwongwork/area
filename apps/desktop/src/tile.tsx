@@ -1,7 +1,8 @@
 /**
  * The Canvas's one container and one grid (owner, 2026-10-11: "the gallery and the container
  * being the main way to show designs"). Every specimen, a component, a swatch, a type role, an
- * icon or a setting, sits in the same Tile, which is Area's Asset card (docs/specs/asset-card.md;
+ * icon or a setting, sits in the same Tile: since 2026-12-18 Design card's boxed frame (FrameTile below; owner: "this is
+ * the only one that should be used"). Until then it was Area's Asset card (docs/specs/asset-card.md;
  * owner, 2026-10-18: "rebuild the gallery tiles on Asset card so every tile's name and controls sit
  * under its frame, on every tab"; 2026-10-19, a trial: "move the text back into the containers. the name should be at
  * the top"): a square frame holds the name, a value and controls in its first row, then the visual.
@@ -20,13 +21,13 @@
  * (src/gallery/fit.ts) still finds component specimens.
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { AssetCard, AssetGridItem, Badge, Count, DesignCard, ListBoxItem, SectionHeading, type DesignFocus, type DesignLayout } from "@area/react";
+import { Badge, DesignCard, ListBoxItem, SectionHeading, type DesignFocus, type DesignLayout } from "@area/react";
 import { AlertCircleFilledIcon, ArchiveIcon, CircleCheckDashedIcon, CircleDashedIcon, CircleProgressIcon, EllipseIcon, ErrorFilledIcon, StatusAvailableFilledIcon } from "@area/icons";
 import { feedScale, feedScaleWithin } from "./app-scale.ts";
 import { specimenScope } from "./specimen-scope.tsx";
 import { LibrarySpecimens } from "./inventory.tsx";
 import { useStudio, type CanvasAxes } from "./studio.tsx";
-import { SCREEN, ScreenCover } from "./setup-screen.tsx";
+import { SCREEN } from "./setup-screen.tsx";
 import type { GalleryMode, GalleryRatio } from "./view-controls.tsx";
 
 /**
@@ -94,8 +95,10 @@ export const STATUS = {
   blocked: { tone: "danger", icon: <ErrorFilledIcon /> },
   archived: { tone: "neutral", icon: <ArchiveIcon /> },
 } as const;
-/** On its plate; `iconOnly` (the Sidebar) the mark alone, plain, its words its name and tooltip. */
-export function StatusBadge({ status, iconOnly, size, children }: { status: Status; iconOnly?: boolean; size?: "sm" | "md"; children: ReactNode }) {
+/** On its plate; `iconOnly` (the Sidebar) the mark alone, plain, its words its name and tooltip; `dot` (a card's head,
+ *  owner 2026-12-18: "the live badge can just be a dot in a backplate") the tone's dot alone on its plate, named the same way. */
+export function StatusBadge({ status, iconOnly, dot, size, children }: { status: Status; iconOnly?: boolean; dot?: boolean; size?: "sm" | "md"; children: ReactNode }) {
+  if (dot) return <Badge variant="soft" dot size={size ?? "sm"} tone={STATUS[status].tone} role="img" aria-label={String(children)} title={String(children)} className="gallery-tile__badge" />;
   return iconOnly
     ? <Badge variant="plain" iconOnly size={size} tone={STATUS[status].tone} icon={STATUS[status].icon} aria-label={String(children)} title={String(children)} />
     : <Badge variant="soft" size={size} tone={STATUS[status].tone} icon={STATUS[status].icon} className="gallery-tile__badge">{children}</Badge>;
@@ -253,9 +256,84 @@ const onControl = (event: { target: EventTarget; currentTarget: EventTarget }) =
  * (`paintLabel`, Colors' Label option). The plain container it replaces was the app's own box (2026-10-21 to 2026-11-02).
  */
 export function Tile(props: TileProps) {
-  const design = props.design ?? (props.stage === "screen" ? "screen" : false);
-  if (design && props.option === undefined) return <DesignTile {...props} design={design} />;
-  return <AssetTile {...props} look={props.look ?? GALLERY_LOOK} />;
+  // No container at all (the Library's Plain view): the design alone.
+  if (props.bare) return <DesignTile {...props} design={props.design || (props.stage === "screen" ? "screen" : "part")} />;
+  return <FrameTile {...props} />;
+}
+
+/**
+ * The one container (owner, 2026-12-18: "this is the only one that should be used", the container references of
+ * 2026-12-05): Design card's boxed frame. Along its top the name, one muted fact and the status as a dot on its plate, the
+ * controls at the end; under it the room, the light well, holds the visual. A color paints the room; a screen, a phone, a
+ * part or a mark given as a design is placed in the room at its true size; anything else fills the room and is laid out by
+ * its stage (fit, center, flow), as it was in the Asset card this replaces.
+ */
+function FrameTile({ label, value, status, detail, design: given, focus, span, stage, shape, selected, onSelect, onOpen, card, aspect, actions, openOnClick, option, id, "aria-label": ariaLabel, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, paint, scope, stageScope, inert, children: own }: TileProps) {
+  const children = own == null ? own : <LibrarySpecimens>{own}</LibrarySpecimens>;
+  const { chrome } = useStudio();
+  const specimen = { ...cardRestored(chrome.canvas), ...specimenScope(), ...stageScope };
+  const design = given ?? (stage === "screen" ? "screen" : false);
+  const placed = Boolean(design) && design !== "color";
+  const screen = design === "screen";
+  const wide = (aspect === "landscape" || shape === "wide" || (screen && shape !== "square"));
+  // Hug (Components' Waterfall): the room takes its specimen's height, which src/gallery/fit.ts writes as the room's size.
+  const hug = aspect === "hug" && !placed;
+  // The fact after the name: muted words. A status is the dot after it, named by the value.
+  const fact = status ? detail : detail ?? (value != null && value !== "" ? value : undefined);
+  const mark = status && value != null && value !== "" ? <StatusBadge status={status} dot>{value}</StatusBadge> : undefined;
+  // What fills the room: the stage's view, in the app's tile classes so each page's own rules still place it.
+  const inner = stage === "none" || children == null ? null
+    : stage === "fit" ? <div className="gallery-tile__view" {...specimen}><div className="gallery-tile__stage">{children}</div></div>
+    : <div className="gallery-tile__view" inert={inert || undefined} {...specimen}>{children}</div>;
+  const filled = (
+    <div className="gallery-tile" data-span={span} data-stage={stage} data-layout={card ? "card" : undefined} data-painted={paint ? "" : undefined} data-scoped={scope ? "" : undefined}
+      data-area-ground={paint ? undefined : scope ? "recessed" : "well"}
+      style={paint ? ({ "--_paint": paint.background, "--_ink": paint.color, backgroundImage: paint.image } as CSSProperties) : undefined}
+      {...(paint ? specimen : {})} {...scope}>{inner}</div>
+  );
+  const style = {
+    ...(wide ? { "--area-design-card-ratio": "16 / 9" } : {}),
+    ...(paint ? { "--area-design-card-room-paint": paint.background } : {}),
+  } as CSSProperties;
+  const shared = {
+    ...CARD_SCOPE, id, "data-key": dataKey, "data-name": dataName, "data-design": dataDesign, "data-stage": stage, "data-hug": hug ? "" : undefined,
+    look: "frame" as const, ground: "surface" as const, caption: "head" as const, room: wide || hug,
+    name: label, detail: fact ?? null, actions: mark, controlsEnd: actions,
+    kind: placed ? design as DesignLayout : "part" as const, fill: !placed, focus,
+    designWidth: placed && screen ? SCREEN.w : undefined, designHeight: placed && screen ? SCREEN.h : undefined,
+    designProps: (placed ? { ...specimen, ...scope, inert: inert || undefined } : {}) as Record<string, string | undefined>,
+    captionProps: feedScale() as Record<string, string | undefined>,
+    style,
+  };
+  const body = placed ? children : filled;
+  if (option !== undefined) {
+    return (
+      <ListBoxItem id={id} value={option} className="area-asset-grid__item gallery-asset" textValue={typeof label === "string" ? label : undefined} aria-label={ariaLabel}
+        onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}>
+        <DesignCard {...shared} id={undefined} className="studio-frame-tile" interactive>{body}</DesignCard>
+      </ListBoxItem>
+    );
+  }
+  if (inert && onSelect) {
+    return (
+      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive role="button" tabIndex={0} aria-pressed={selected} selected={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
+        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}>{body}</DesignCard>
+    );
+  }
+  if (onOpen && openOnClick && inert) {
+    return (
+      <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive role="button" tabIndex={0} selected={selected}
+        onClick={event => { if (!onControl(event)) onOpen(how(event)); }}
+        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(how(event)); } }}>{body}</DesignCard>
+    );
+  }
+  return (
+    <DesignCard {...shared} aria-label={ariaLabel} className="studio-frame-tile gallery-asset" interactive={Boolean(onSelect || onOpen)} selected={selected} onPointerDown={onSelect} onFocusCapture={onSelect}
+      onClick={onOpen && openOnClick ? event => { if (!onControl(event)) onOpen(how(event)); } : undefined}
+      onDoubleClick={onOpen && !openOnClick ? event => { if (!(event.target as Element).closest("input, textarea, select, [contenteditable]")) onOpen(how(event)); } : undefined}>
+      {body}
+    </DesignCard>
+  );
 }
 
 /**
@@ -305,81 +383,6 @@ function DesignTile({ label, value, status, detail, design, focus, stage, select
   );
 }
 
-/** Area's Asset card (Components). */
-function AssetTile({ label, value, status, paintLabel = "inside", span, stage, shape, selected, onSelect, onOpen, card, aspect, look, actions, openOnClick, option, id, "aria-label": ariaLabel, "data-key": dataKey, "data-name": dataName, "data-design": design, paint, scope, stageScope, inert, children: own }: TileProps) {
-  const children = own == null ? own : <LibrarySpecimens>{own}</LibrarySpecimens>;
-  const { chrome } = useStudio();
-  const specimen = { ...cardRestored(chrome.canvas), ...specimenScope(), ...stageScope };
-  const view = stage === "none" ? null : stage === "fit"
-    ? <div className="gallery-tile__view" {...specimen}><div className="gallery-tile__stage">{children}</div></div>
-    : <div className="gallery-tile__view" inert={inert || undefined} {...specimen}>{stage === "screen" ? <ScreenCover.Provider value>{children}</ScreenCover.Provider> : children}</div>;
-  // A value is a badge at the end of the name's line, a project's status colour-coded (owner, 2026-11-01), before the
-  // caption's controls.
-  const badge = value != null && value !== "" ? status ? <StatusBadge status={status}>{value}</StatusBadge> : <Badge variant="soft" tone="neutral" className="gallery-tile__badge">{value}</Badge> : null;
-  const captionEnd = badge && actions ? <>{badge}{actions}</> : badge ?? actions;
-  // A colour holds its name inside, in its ink, unless the page sets it under the card (Colors' Label option).
-  const inside = Boolean(paint) && paintLabel === "inside";
-  // The frame: the app's own class and modes on Asset card's frame. The ground it declares (the frame tone, a basic card's
-  // own fill, or recessed when scoped) lets the specimen's control fills step from the frame, not the Canvas (layers.css).
-  const frameProps = {
-    className: "gallery-tile",
-    "data-span": span,
-    "data-stage": stage,
-    "data-layout": card ? "card" : undefined,
-    "data-design": design,
-    "data-painted": paint ? "" : undefined,
-    "data-scoped": scope ? "" : undefined,
-    "data-area-ground": paint || look?.container === "containerless" ? undefined : scope ? "recessed" : look?.container === "basic" ? (look.fill === "raised" ? "raised" : "tile") : look?.fill === "raised" ? "frame-raised" : "frame",
-    style: paint ? ({ "--_paint": paint.background, "--_ink": paint.color } as CSSProperties) : undefined,
-    // A painted frame is the specimen itself (a colour card), so it takes the Inspector's settings.
-    ...(paint ? specimen : {}),
-    ...scope,
-  } as Record<string, string | undefined> & { className: string; style?: CSSProperties };
-  // A colour's name row inside its frame, at the app's scale (the frame is the specimen and takes the Inspector's).
-  const body = inside ? <><div className="gallery-tile__head" {...feedScaleWithin({ ...specimen, ...scope })}><span className="gallery-tile__label">{label}</span>{captionEnd}</div>{view}</> : view;
-  // The caption is the app's chrome, at the app's scale whatever the Canvas previews.
-  // The frame may set type or density, and the caption may sit inside it (overlay) or under it: it is measured against
-  // the frame, so a frame with a scale of its own always gets the caption's stated.
-  const captionProps = { className: "gallery-tile__caption", ...feedScaleWithin(frameProps) };
-  const shared = { ...CARD_SCOPE, id, "aria-label": ariaLabel ?? (inside && typeof label === "string" ? label : undefined), "data-key": dataKey, "data-name": dataName,
-    name: inside ? undefined : label, actions: inside ? undefined : captionEnd, frameProps, captionProps,
-    container: look?.container, caption: look?.caption, fill: look?.fill, borderless: look?.borderless,
-    // Two shapes (owner, 2026-11-01): square (components, colours, images, a component's card) or wide, 16:9, for anything
-    // designed, where a 1920 x 1080 window fits whole (a screen's default): Asset card's `screen` (its `wide` is 2:1).
-    aspect: aspect ?? (card ? "square" as const : shape === "wide" || (stage === "screen" && shape !== "square") ? "screen" as const : "square" as const) };
-  if (option !== undefined) {
-    return <AssetGridItem value={option} className="gallery-asset" textValue={typeof label === "string" ? label : undefined} {...shared}>{body}</AssetGridItem>;
-  }
-  // A tile whose stage is inert has nothing inside to focus, so the tile itself is the control: a
-  // Tab stop that Enter or Space selects, its state as aria-pressed (product UI rule 5). Only a host that holds a selection
-  // (`selected` set) gets aria-pressed; without one the card is a plain button that does `onSelect` (see DesignTile).
-  if (inert && onSelect) {
-    return (
-      <AssetCard {...shared} className="gallery-asset" interactive role="button" tabIndex={0} aria-pressed={selected} onClick={onSelect} onDoubleClick={onOpen ? event => onOpen(how(event)) : undefined}
-        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}>
-        {body}
-      </AssetCard>
-    );
-  }
-  // A tile that opens on a click and has nothing of its own to focus is a button to the keyboard too (Testing's screens).
-  if (onOpen && openOnClick && inert) {
-    return (
-      <AssetCard {...shared} className="gallery-asset" interactive role="button" tabIndex={0} selected={selected}
-        onClick={event => { if (!onControl(event)) onOpen(how(event)); }}
-        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(how(event)); } }}>
-        {body}
-      </AssetCard>
-    );
-  }
-  return (
-    <AssetCard {...shared} className="gallery-asset" interactive selected={selected} onPointerDown={onSelect} onFocusCapture={onSelect}
-      onClick={onOpen && openOnClick ? event => { if (!onControl(event)) onOpen(how(event)); } : undefined}
-      onDoubleClick={onOpen && !openOnClick ? event => { if (!(event.target as Element).closest("input, textarea, select, [contenteditable]")) onOpen(how(event)); } : undefined}>
-      {body}
-    </AssetCard>
-  );
-}
-
 /**
  * A grid of one span: unit or wide tiles on the shared unit. `cards`: square tiles on their own columns, at least
  * `min` wide (260 by default, at most four across), growing and shrinking with the zoom. `waterfall`: cards that hug
@@ -393,13 +396,12 @@ export function TileGrid({ span, cards, waterfall, min, className, children }: {
 }
 
 /**
- * A count after a label in the feed: Area's Count, plain and small (a count of things is a muted number, no plate:
- * owner, 2026-11-25, "counts maybe dont need a badge backplate"; it was soft from 2026-11-01, "one count everywhere"),
- * overhanging the label's line equally above and below (styles/canvas.css .studio-count), so a title or a card name
- * sits where it would without one.
+ * A count after a label in the feed: the number at the label's own size in the secondary ink, regular weight (owner,
+ * 2026-12-21: "the same size as the header text just a secondary fg"), as Section heading's own count demo draws it.
+ * It was Area's Count, plain and small (2026-11-25; soft from 2026-11-01), a size under the title it followed.
  */
 export function FeedCount({ count }: { count: number }) {
-  return <span className="studio-count"><Count size="sm" count={count} max={9999} /></span>;
+  return <span className="studio-count">{count > 9999 ? "9999+" : count}</span>;
 }
 
 /**

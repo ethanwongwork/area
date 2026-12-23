@@ -13,7 +13,7 @@
  *              its prompt
  */
 import type { ReactNode, Ref } from "react";
-import { AssetCard, CodeBlock, PanelSection } from "@area/react";
+import { CodeBlock, DesignCard, PanelSection } from "@area/react";
 // @ts-expect-error — the highlighter is authored in JavaScript.
 import { highlight } from "./content/highlight.mjs";
 
@@ -47,10 +47,11 @@ export function Preview({ shape = "square", paint, scope, label, ref, children }
   // A colour alone paints the frame over the checker; behind other content (an image loading) it is the frame's ground.
   const colour = paint !== undefined && children == null;
   return (
-    <AssetCard ref={ref} className="studio-inspector-preview" container="containerless" aspect={shape}
-      fill={colour ? "checker" : undefined} color={colour ? paint : undefined} media={colour ? undefined : children}
-      frameProps={paint !== undefined && !colour ? { style: { backgroundColor: paint } } : undefined}
-      role={label ? "img" : undefined} aria-label={label} {...scope} />
+    // The container's plate alone (its small form, as a glyph sheet's cell): a color paints it, anything else fills it.
+    <DesignCard ref={ref} className="studio-inspector-preview" aspect={shape === "square" ? "square" : "wide"} detail={null}
+      kind={colour ? "color" : "part"} color={colour ? paint : undefined} fill={!colour}
+      designProps={paint !== undefined && !colour ? { style: { backgroundColor: paint } } : undefined}
+      role={label ? "img" : undefined} aria-label={label} {...scope}>{colour ? null : children}</DesignCard>
   );
 }
 

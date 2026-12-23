@@ -31,8 +31,8 @@ type FrameEnd = "copy" | "status" | "count";
 
 /** A frame's least width at each size: two, three and four across a 1440 window with both panels. */
 const FRAME_MIN: Record<FrameSize, number> = { s: 240, m: 320, l: 440 }; /* pick: the feed's card grid, 260 ± a step */
-const STATUS_LABEL = { complete: "Complete", review: "In review", unrefined: "Unrefined" } as const;
-const STATUS_MARK = { complete: "published", review: "review", unrefined: "none" } as const;
+const STATUS_LABEL = { complete: "Live", review: "Review", unrefined: "WIP" } as const;
+const STATUS_MARK = { complete: "published", review: "review", unrefined: "progress" } as const;
 
 /** One demo failing shows on its frame instead of taking the feed down. */
 class FrameBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
@@ -56,7 +56,7 @@ function FamilyFrame({ slug, name, end, shape, appTheme }: { slug: string; name:
   const endControl = end === "copy"
     ? <CopyButton size="sm" variant="soft" value={SNIPPETS[tile.demo] ?? ""} label="Copy code">Code</CopyButton>
     : end === "status"
-      ? <StatusBadge status={STATUS_MARK[status] ?? "none"} size="sm">{STATUS_LABEL[status] ?? "In review"}</StatusBadge>
+      ? <StatusBadge status={STATUS_MARK[status] ?? "none"} size="sm">{STATUS_LABEL[status] ?? "Review"}</StatusBadge>
       : <span className="frames-fact">{tiles.length === 1 ? "1 variant" : `${tiles.length} variants`}</span>;
   return (
     <div ref={holder} className="frames-item">

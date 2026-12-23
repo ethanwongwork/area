@@ -27,7 +27,7 @@ import { factsOf, FaceSummary, KINDS, TYPEFACES, typefaceOf, TypefaceWorkspace, 
 
 /* Type cards are the gallery's one card (tile.tsx GALLERY_LOOK); they had a copy of its look of their own. */
 const TYPE_LOOK = GALLERY_LOOK;
-import { useViewOption, ViewControls, ViewFilter, ViewSwitch, type ViewMode } from "../view-controls.tsx";
+import { useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewSwitch, type ViewMode } from "../view-controls.tsx";
 import { Facts } from "../facts.tsx";
 import { CodeWell, Preview, Selection } from "../inspector.tsx";
 import { ArrangeMenu, sortBy, useArrangement } from "../organize.tsx";
@@ -139,6 +139,7 @@ export function TypographyPage() {
         ]} />
     </SidebarList>
   );
+  const feed = useFeedLayout();
   if (face) return <TypefaceWorkspace face={face} tab={faceTab} sidebar={sidebar} />;
 
   return (
@@ -151,8 +152,10 @@ export function TypographyPage() {
           {view ? null : <ArrangeMenu arrangement={arrangement} sorts={SORTS} groups={ARRANGE_GROUPS}
             directions={arrangement.sort === "name" ? ["A to Z", "Z to A"] : ["Largest first", "Smallest first"]} />}
           {view ? null : <ViewSwitch value={mode} onChange={setMode} />}
+          {feed.control}
         </ViewControls>
       }
+      canvasScope={feed.scope}
       canvasTitle={view ? view.name : "Typography"}
       canvas={view ? (
         // One role: at the Canvas's type size in each weight, then at every type size, in the sample line, as the feed's
@@ -176,7 +179,7 @@ export function TypographyPage() {
           {faceGroups.map(kind => (
             <CanvasSection key={kind.id} role={mode === "grid" ? "group" : undefined} id={`faces-${kind.id}`} title={`${kind.label} typefaces`} count={kind.faces.length} lede={kind.lede}>
               {mode === "grid" ? (
-                <TileGrid span="wide" cards>
+                <TileGrid span="unit">
                   {kind.faces.map(entry => (
                     <TypefaceCard key={entry.id} face={entry} facts={factsOf(entry, mac)} option={`face:${entry.id}`} onOpen={() => select(`face/${entry.id}`)} />
                   ))}
@@ -213,14 +216,14 @@ export function TypographyPage() {
                   // Cards: every style its own card (both weights side by side), basic with the name below and Copy CSS beside
                   // it; the role's size, leading, weight and tracking in the card's header (owner, 2026-11-01: "put the badge
                   // information in the 'header' of the card"; 2026-10-24 they had left the card's foot), the "Aa" in the style.
-                  <TileGrid span="wide" cards>
+                  <TileGrid span="unit">
                     {list.flatMap(entry => shownWeights.map(w => ({ entry, w }))).map(({ entry, w }) => (
-                      <Tile key={`${w.id}:${entry.id}`} container="asset" look={TYPE_LOOK} aspect="hug" span="wide" stage="flow" option={`${w.id}:${entry.id}`}
+                      <Tile key={`${w.id}:${entry.id}`} span="wide" stage="flow" option={`${w.id}:${entry.id}`}
                         label={`${entry.name}${w.suffix}`} aria-label={`${entry.name}${w.suffix}, ${metrics(entry, density)}`}
                         // Copy, for what is used (Asset card's rule): the role's CSS at this weight, as the Inspector's Copy CSS.
                         actions={
                           <Tooltip side="bottom" describes={false} trigger={
-                            <AreaCopyButton variant="ghost" tone="neutral" size="sm" iconOnly label={`Copy ${entry.name}${w.suffix} CSS`} icon={<CopyIcon />} copiedIcon={<CheckIcon />}
+                            <AreaCopyButton variant="soft" tone="neutral" size="sm" iconOnly label={`Copy ${entry.name}${w.suffix} CSS`} icon={<CopyIcon />} copiedIcon={<CheckIcon />}
                               value={`${roleCss(entry)}\nfont-weight: var(--area-weight-${w.id});`} />
                           }>
                             Copy CSS

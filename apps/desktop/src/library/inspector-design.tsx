@@ -51,7 +51,7 @@ const ElementDesign = memo(function ElementDesign({ id }: { id: string }) {
           ["Kind", drawn.kind.name],
           ["Kept as", SOURCES[drawn.kind.source]],
           ["In", isWithin(id, DISCOVER_ROOT) ? "Discover" : where || "Library"],
-          isWithin(id, DISCOVER_ROOT) ? ["By", element(id)?.by ?? "Others"] : ["Status", statusOf(id) === "system" ? "In system" : "In progress"],
+          isWithin(id, DISCOVER_ROOT) ? ["By", element(id)?.by ?? "Others"] : ["Status", statusOf(id) === "system" ? "Live" : "WIP"],
           ...(path ? [["File", path] as [string, string]] : []),
         ]} />
       </PanelSection>

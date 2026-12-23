@@ -239,9 +239,8 @@ export function TypefaceCard({ face, facts, sample = "glyphs", option, onOpen }:
   const badges = badgesOf(face, facts);
   const drawn = Boolean(facts) || Boolean(face.source.system);
   return (
-    <Tile container="asset" look={GALLERY_LOOK} aspect="hug" span="wide" stage="flow" inert={option === undefined} option={option}
-      label={face.name} aria-label={[face.name, face.foundry, ...badges.map(badge => badge.label)].join(", ")} onOpen={onOpen}
-      actions={badges.length ? <>{badges.map(badge => <Badge key={badge.label} variant="soft" tone={badge.tone} className="gallery-tile__badge">{badge.label}</Badge>)}</> : undefined}>
+    <Tile span="wide" stage="flow" inert={option === undefined} option={option} value={badges.map(badge => badge.label).join(", ") || undefined}
+      label={face.name} aria-label={[face.name, face.foundry, ...badges.map(badge => badge.label)].join(", ")} onOpen={onOpen}>
       <span className="studio-type-card" data-sample={sample} aria-hidden="true">
         <span className={`studio-type-card__sample${drawn ? "" : " studio-muted"}`} style={{ fontFamily: drawn ? stackOf(face, facts) : undefined }}>
           {sample === "glyphs" ? "Aa" : TYPE_EXCERPT}

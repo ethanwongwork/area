@@ -15,9 +15,12 @@ const rule = (selector: string) => {
   return css.slice(at, css.indexOf("}", at));
 };
 
-test("Tile is Area's Asset card, the gallery look unless a page gives its own", () => {
-  // A design (a screen by default) is Area's Design card since 2026-11-05 (PR #208); every other tile stays the Asset card.
-  assert.match(tile, /export function Tile\(props: TileProps\) \{[\s\S]*?return <DesignTile \{\.\.\.props\} design=\{design\} \/>;\s*return <AssetTile \{\.\.\.props\} look=\{props\.look \?\? GALLERY_LOOK\} \/>;/);
+test("Tile is the one container: Design card's boxed frame, the name along its top", () => {
+  // Owner, 2026-12-18: "this is the only one that should be used". Asset card tiles (2026-11-02 to 2026-12-18) are gone;
+  // only a bare design (no container at all) takes another path.
+  assert.match(tile, /export function Tile\(props: TileProps\) \{[\s\S]*?if \(props\.bare\) return <DesignTile[\s\S]*?return <FrameTile \{\.\.\.props\} \/>;/);
+  assert.match(tile, /look: "frame" as const, ground: "surface" as const, caption: "head" as const/);
+  assert.doesNotMatch(tile, /function AssetTile\b|<AssetCard\b|<AssetGridItem\b/, "no tile is an Asset card");
   assert.doesNotMatch(tile, /function PlainTile\b/, "the plain container is gone");
   assert.doesNotMatch(css, /\.gallery-tile--plain\b|\.gallery-plain\b/, "no app CSS draws a plain box");
 });
@@ -29,6 +32,6 @@ test("a colour's painted frame is outlined by the swatch ring and takes its ink 
   assert.match(rule('.gallery-asset[aria-selected="true"] .gallery-tile[data-painted]'), /outline-color: var\(--_ink\)/);
 });
 
-test("the 16:9 shape is Asset card's screen aspect (its wide is 2:1)", () => {
-  assert.match(tile, /shape === "wide" \|\| \(stage === "screen" && shape !== "square"\) \? "screen" as const/);
+test("the 16:9 shape is the frame's room at 16:9", () => {
+  assert.match(tile, /wide \? \{ "--area-design-card-ratio": "16 \/ 9" \}/);
 });

@@ -54,7 +54,7 @@ export function HomeGallery({ view }: { view: ReturnType<typeof useGalleryView> 
     <MenuItem onClick={() => navigate(place, { newTab: true })}>Open in a new tab</MenuItem>
     <MenuItem icon={<LinkIcon />} onClick={() => void copyText(linkOf(place))}>Copy link to {label}</MenuItem>
   </>;
-  const inSystem = <Badge variant="soft" size="sm" tone="success">In system</Badge>;
+  const inSystem = <Badge variant="soft" size="sm" tone="success">Live</Badge>;
   const projectScope = (entry: Project) => {
     const system = systems.find(other => other.id === entry.system);
     const usedTheme = system ? asLive(system).themes.find(other => other.id === entry.theme) ?? activeTheme(asLive(system)) : null;

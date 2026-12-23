@@ -28,6 +28,10 @@
     --_card-width: calc(var(--area-space-96) + var(--area-space-16));
     grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_card-width)), 1fr));
   }
+  /* With the level under the card (the default since 2026-12-17) a step is the feed's one specimen card on the feed's one
+     grid: the unit columns and the feed's gap, as a shadow's or a corner's card, the card the colour alone and square. */
+  .studio-color-grid:not(:has(.gallery-tile > .gallery-tile__head)) { --_gap: var(--_canvas-gap); grid-template-columns: repeat(calc(var(--_pairs) * 2), minmax(0, 1fr)); }
+  .studio-color-grid:not(:has(.gallery-tile > .gallery-tile__head)) .gallery-tile > .gallery-tile__view { aspect-ratio: 1; }
   /* The card is square; its values sit at its foot, the level at its head. Nor does the view clip: the values are trimmed
      to their cap and baseline, so a clipping view cut the round letters' overshoot (2026-11-01: OKLCH's O lost its foot). */
   .studio-color-grid .gallery-tile > .gallery-tile__view { display: grid; align-content: end; aspect-ratio: auto; overflow: visible; }

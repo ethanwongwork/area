@@ -29,7 +29,7 @@ import { PLAYGROUNDS, configCode, renderConfig, sameConfig, tileConfig, type Con
 import { derivedPlayground, drawsComponent, Overridden, overriddenCode, snippetConfig } from "../content/derived-props.tsx";
 import { Demo } from "../pages/components.tsx";
 import { PATTERNS } from "../pages/examples.tsx";
-import { Figure, lookOf, SECTIONS } from "../pages/illustrations.tsx";
+import { Figure, lookOf, SECTIONS } from "./figures.tsx";
 import { url, useLibrary } from "../pages/imagery.tsx";
 import { factsOf, KIND_LABEL, stackOf, typefaceOf } from "../pages/typefaces.tsx";
 import { EasingCurve } from "../pages/foundation.tsx";
@@ -259,7 +259,7 @@ export const ICON: Drawing = {
   initial: { style: "outline" },
   controls: [{ key: "style", label: "Style", type: "choice", options: [{ value: "outline", label: "Outline" }, { value: "filled", label: "Filled" }] }],
   picture: state => { const { Icon } = iconOf(state); return { type: "cell", node: <Icon size={20} aria-hidden="true" />, large: <Icon size={96} aria-hidden="true" /> }; },
-  detail: state => iconOf(state).meta.status === "approved" ? "Approved" : "In review",
+  detail: state => iconOf(state).meta.status === "approved" ? "Live" : "Review",
   code: state => { const { Icon } = iconOf(state); return lazyCode("svg", () => renderToStaticMarkup(<Icon size={16} aria-hidden="true" />)); },
 };
 /** The whole set: four of its icons, and its count; its tiles (`set`) twelve of them, or the ones its state names. */
@@ -403,7 +403,7 @@ export const KIT_PART: Drawing = {
 const illustrationOf = (state: ElementState) => SECTIONS.find(section => section.id === state.section)?.items.find(item => item.id === state.item);
 export const isIllustration = (state: ElementState) => Boolean(illustrationOf(state));
 const WIDE_FRAMES = new Set(["styles", "sheet", "screen"]);
-/** One figure of the Illustrations page, drawn by its engine in its own style (or Real UI), once its card is near. */
+/** One figure of the figure library (src/library/figures.tsx), drawn by its engine in its own style (or Real UI), once its card is near. */
 export const ILLUSTRATION: Drawing = {
   initial: {},
   picture: (state, context) => {
@@ -417,7 +417,7 @@ export const ILLUSTRATION: Drawing = {
       : { type: "part", node: <div style={{ inlineSize: 290, blockSize: 322 }}>{figure}</div> };
   },
   detail: state => illustrationOf(state)!.from,
-  code: state => ({ language: "text", text: `Illustrations › ${state.section} › ${state.item}` }),
+  code: state => ({ language: "text", text: `Figure › ${state.section} › ${state.item}` }),
   // The figure fits itself to whatever box holds it (its engine's own layout), so a mosaic's cell gets the whole figure
   // at the cell's size rather than a 1920 window shrunk to a sliver.
   fill: (state, context) => <div style={{ inlineSize: "100%", blockSize: "100%" }}><Figure item={illustrationOf(state)!} look={lookOf("real")} theme={context.theme} /></div>,

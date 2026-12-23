@@ -16,7 +16,7 @@ import { CopyButton } from "../copy.tsx";
 import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
 import { hrefOf } from "../places.ts";
 import { CanvasSection, Tile, TileGrid, WhenVisible, FEED_TABLE } from "../tile.tsx";
-import { useViewOption, ViewControls, ViewFilter, ViewSwitch, type ViewMode } from "../view-controls.tsx";
+import { useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewSwitch, type ViewMode } from "../view-controls.tsx";
 import { axesUnder, CanvasSettings } from "../canvas-settings.tsx";
 import { readStored, writeStored } from "../storage.ts";
 import { Facts } from "../facts.tsx";
@@ -55,7 +55,7 @@ function copyValue(format: CopyFormat, scale: string, item: ScaleStep) {
 }
 /* Where a step card's level sits: on the colour (the default) or under the card. */
 type LabelPlace = "inside" | "below";
-const LABEL_PLACES = [{ value: "inside", label: "On the color" }, { value: "below", label: "Below the card" }] as const;
+const LABEL_PLACES = [{ value: "below", label: "Below the card" }, { value: "inside", label: "On the color" }] as const;
 /* A card's text: tinted from its own scale (tintedInk), or the black or white it carries. */
 type Ink = "tinted" | "mono";
 const INKS = [{ value: "tinted", label: "Tinted text" }, { value: "mono", label: "Black and white text" }] as const;
@@ -156,7 +156,7 @@ export function Sheet({ grid, value, onChoose, children }: { grid: boolean; valu
 /** A step's card. Its text is tinted from its own scale unless the page says otherwise (`ink`: a step of the scale to set it
  *  in, or "mono" for the black or white the step carries), so a card shown outside Colors (Labs › Feed, the Feed Kit) is
  *  tinted too (owner, 2026-11-02: "i thought the color cards would use tinted fg colors towards the color palette"). */
-export function ColorCard({ scale, item, ink: inkProp, copy, labelPlace = "inside", name }: { scale: string; item: ScaleStep; ink?: ScaleStep | "mono"; copy: CopyFormat; labelPlace?: LabelPlace; /** The head's words where the section does not name the scale (Series: "Sky 350"); the level by default. */ name?: string }) {
+export function ColorCard({ scale, item, ink: inkProp, copy, labelPlace = "below", name }: { scale: string; item: ScaleStep; ink?: ScaleStep | "mono"; copy: CopyFormat; labelPlace?: LabelPlace; /** The head's words where the section does not name the scale (Series: "Sky 350"); the level by default. */ name?: string }) {
   const inside = labelPlace === "inside";
   const ink = inkProp === "mono" ? undefined : inkProp ?? tintedInk(SCALES.find(entry => entry.id === scale)?.steps ?? [], item);
   const ratio = ink ? ratioOf(ink.hex, item.hex) : item.contrast.ratio;
@@ -165,7 +165,7 @@ export function ColorCard({ scale, item, ink: inkProp, copy, labelPlace = "insid
     // The card hugs its values (Asset card's hug); its level on the colour, or under the card as every other card's name
     // (Colors' Label option; owner, 2026-11-02: "would like to see the color cards with the color palette label below the
     // card rather than on the surface, just as an option").
-    <Tile span="unit" stage="flow" paintLabel={labelPlace} option={`${scale}-${item.level}`}
+    <Tile span="unit" stage="flow" paintLabel={labelPlace} option={`${scale}-${item.level}`} value={inside ? undefined : item.hex.toUpperCase()}
       aria-label={`${title(scale)} ${item.level}, ${item.hex.toUpperCase()}, ${inkName} text ${ratio.toFixed(2)} to 1, ${grade(ratio)}`}
       // The ink paints its live step, as the card does, so a Neutral tint moves both together.
       paint={{ background: `var(--area-${scale}-${item.level})`, color: ink ? `var(--area-${scale}-${ink.level})` : item.contrast.fg }}
@@ -175,21 +175,23 @@ export function ColorCard({ scale, item, ink: inkProp, copy, labelPlace = "insid
       actions={
         <span className="studio-swatch__copy">
           <Tooltip side="bottom" describes={false} trigger={
-            <AreaCopyButton variant="ghost" size="sm" iconOnly onColor={inside} label={`Copy ${title(scale)} ${item.level} ${COPY_NAMES[copy]}`}
+            <AreaCopyButton variant="soft" tone="neutral" size="sm" iconOnly label={`Copy ${title(scale)} ${item.level} ${COPY_NAMES[copy]}`}
               icon={<CopyIcon />} copiedIcon={<CheckIcon />} value={() => copyValue(copy, scale, item)} />
           }>
             Copy {COPY_NAMES[copy]}
           </Tooltip>
         </span>
       }>
-      <span className="studio-swatch__values">
+      {/* Under the card (the default since 2026-12-17, owner: "shadows, colors, type, etc … should all follow the card style"):
+          the card is the colour alone, its level under it and its hex its badge, as a shadow's or a corner's card. */}
+      {inside ? <span className="studio-swatch__values">
         {/* The hex, then OKLCH a line a channel (owner, 2026-11-02: "maybe square AR is better, but maybe the width can be
             much smaller ... its okay if the oklch values each have their own line"): "#F7F9FC", "L 0.981", "C 0.004",
             "H 258.3". RGB, the copy formats and the contrast are the Inspector's. It was HEX, RGB and OKLCH, each named on
             one line, on a card 23 characters wide. */}
         <span>{item.hex.toUpperCase()}</span>
         {oklchShort(item.oklch).split(" ").map((value, index) => <span key={index}>{"LCH"[index]} {value}</span>)}
-      </span>
+      </span> : null}
     </Tile>
   );
 }
@@ -203,9 +205,9 @@ const title = (id: string) => id[0]!.toUpperCase() + id.slice(1);
  */
 export function SwatchCard({ name, color, ink, values, label }: { name: string; color: string; ink: string; values: readonly ReactNode[]; label?: string }) {
   return (
-    <Tile span="unit" stage="flow" inert label={<span className="studio-swatch__level">{name}</span>} aria-label={label ?? name} paint={{ background: color, color: ink }}>
-      <span className="studio-swatch__values">{values.map((value, index) => <span key={index}>{value}</span>)}</span>
-    </Tile>
+    // The feed's one specimen card since 2026-12-17, as a step's: the colour alone, its name under it, its token the badge.
+    <Tile span="unit" stage="flow" inert paintLabel="below" label={<span className="studio-swatch__level">{name}</span>} value={typeof values[0] === "string" ? values[0] : undefined}
+      aria-label={label ?? name} paint={{ background: color, color: ink }} />
   );
 }
 
@@ -233,7 +235,8 @@ export function ColorPage() {
   const picked = chosen ? { ...chosen, step: paints(chosen.scale.id, chosen.step) } : undefined;
   const [contrast, setContrast] = useViewOption<Contrast>("color-contrast", "all", ["all", "white", "black"]);
   const [ink, setInk] = useViewOption<Ink>("color-ink", "tinted", ["tinted", "mono"]);
-  const [labelPlace, setLabelPlace] = useViewOption<LabelPlace>("color-label", "inside", ["inside", "below"]);
+  const [labelPlace, setLabelPlace] = useViewOption<LabelPlace>("color-label", "below", ["inside", "below"]);
+  const feed = useFeedLayout();
   const [copyFormat, setCopyFormat] = useViewOption<CopyFormat>("color-copy", "hex", ["hex", "rgb", "oklch", "variable", "token"]);
   const passes = (item: ScaleStep) => contrast === "all" || contrastWith(item.hex, contrast === "white" ? "#ffffff" : "#000000") >= 4.5;
   const arrangement = useArrangement<Sort, Group>("color", { sort: "palette", descending: false, group: "kind" }, SORTS, GROUPS);
@@ -268,8 +271,10 @@ export function ColorPage() {
           {view ? null : <ArrangeMenu arrangement={arrangement} sorts={SORTS} groups={GROUPS}
             directions={arrangement.sort === "name" ? ["A to Z", "Z to A"] : arrangement.sort === "chroma" ? ["Greyest first", "Most colorful first"] : ["First to last", "Last to first"]} />}
           <ViewSwitch value={mode} onChange={setMode} />
+          {feed.control}
         </ViewControls>
       }
+      canvasScope={feed.scope}
       // The series sit after the scales, a section's gap apart as the scales are (styles/canvas.css .studio-sections).
       canvas={onCanvas.length ? (<div className="studio-sections">
         <Sheet grid={mode !== "list"} value={picked ? `${picked.scale.id}-${picked.step.level}` : null} onChoose={choose}>

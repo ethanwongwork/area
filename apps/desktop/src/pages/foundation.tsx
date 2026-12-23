@@ -17,7 +17,7 @@ import { Button, Code, PanelSection, Table, TableCell, TableHeaderCell } from "@
 import { PlayIcon } from "@area/icons";
 import { useStudio, Workspace } from "../studio.tsx";
 import { CanvasSection, FEED_TABLE, Tile, TileGrid } from "../tile.tsx";
-import { ViewControls } from "../view-controls.tsx";
+import { useFeedLayout, ViewControls } from "../view-controls.tsx";
 import { CanvasSettings } from "../canvas-settings.tsx";
 import { Facts } from "../facts.tsx";
 import { TIERS, TOKEN_BY_NAME, TOKEN_LIST, type Token } from "../token-catalog.ts";
@@ -174,16 +174,19 @@ export function FoundationPage({ id }: { id: FoundationId }) {
   const [playing, setPlaying] = useState(false);
   const tokens = useMemo(() => TOKEN_LIST.filter(token => token.group === id), [id]);
   const values = useTokenValues(scope, tokens);
+  const feed = useFeedLayout();
   const chosenToken = chosen ? TOKEN_BY_NAME.get(chosen) ?? null : null;
   return (
     <Workspace
       canvasTitle={foundation.title}
       // Motion's Play is a view control: it sits in the Canvas bar, as every page's do, not loose over the feed.
-      canvasActions={id === "motion" ? (
+      canvasActions={
         <ViewControls>
-          <Button size="sm" variant="ghost" tone="neutral" icon={<PlayIcon />} aria-pressed={playing} onClick={() => setPlaying(on => !on)}>{playing ? "Play back" : "Play"}</Button>
+          {id === "motion" ? <Button size="sm" variant="ghost" tone="neutral" icon={<PlayIcon />} aria-pressed={playing} onClick={() => setPlaying(on => !on)}>{playing ? "Play back" : "Play"}</Button> : null}
+          {feed.control}
         </ViewControls>
-      ) : undefined}
+      }
+      canvasScope={feed.scope}
       canvas={
         <div ref={scope} className="studio-sections studio-foundation" data-playing={playing ? "" : undefined}>
           <Drawings id={id} values={values} chosen={chosen} onChoose={setChosen} />

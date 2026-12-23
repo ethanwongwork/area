@@ -10,19 +10,20 @@
  * both a typeface glyph gallery and icon gallery"): Claude's reading step, the Well ground and the series colours, every
  * status as one badge, and the two glyph galleries in cards.
  *
- * Three layouts, the Canvas bar's first menu: Canvas (the feed as every page draws it, margin 32), Gallery (the tight
- * margin, the frame inset, for walls of images) and Column (one item a row in the reading column, 768, as Home). The image
+ * Two layouts, the Canvas bar's Layout switch and the same on every page of the feed (view-controls.tsx useFeedLayout;
+ * owner, 2026-12-17; a third, Gallery's tight margin, stays References' own): Full width (the feed between the Canvas's
+ * margins, 32) and Column (one item a row in the reading column, 768, as Home). The image
  * sections take the gallery modes (Grid, each image whole in one footprint; Waterfall; Fixed ratio; List) and, at Fixed
  * ratio, the ratio. Every picture is real: the saved references (References) and the app's own screens.
  *
  * Location: #labs/feed.
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { AssetGrid, AssetGridItem, Badge, Button, Card, CardDescription, CardValue, Checkbox, Code, CodeBlock, EmptyState, Input, Meter, PanelSection, Select, Switch, Table, TableCell, TableHeaderCell, Timeline, TimelineItem } from "@area/react";
+import { Badge, Button, Card, CardDescription, CardValue, Checkbox, Code, CodeBlock, EmptyState, Input, Meter, PanelSection, Select, Switch, Table, TableCell, TableHeaderCell, Timeline, TimelineItem } from "@area/react";
 import { AddIcon, BellIcon, BookmarkIcon, CalendarIcon, CameraIcon, ChatIcon, ClockIcon, CodeIcon, CopyIcon, DownloadIcon, FilterIcon, FolderIcon, GlobeIcon, GridIcon, HeartIcon, HomeIcon, ImageIcon, LayersIcon, LinkIcon, LockIcon, MailIcon, PersonIcon, PlayIcon, SearchIcon, SendIcon, SettingsIcon, ShareIcon, SparkleIcon, StarIcon, TagIcon, TrashIcon, UploadIcon } from "@area/icons";
 import { useStudio, Workspace } from "../studio.tsx";
-import { CanvasSection, CARD_SCOPE, COLLECTION_CARD, COLLECTION_MIN, COLLECTION_ROW, COLLECTION_STRIP, collectionName, FEED_CODE, FEED_FRAME, FEED_TABLE, GALLERY_LOOK, imageCard, Tile, TileGrid } from "../tile.tsx";
-import { GALLERY_MODES, GALLERY_RATIOS, useViewOption, ViewControls, ViewFilter, ViewLead, ViewSwitch, type GalleryMode, type GalleryRatio } from "../view-controls.tsx";
+import { CanvasSection, CARD_SCOPE, FEED_CODE, FEED_FRAME, FEED_TABLE, GALLERY_LOOK, Tile, TileGrid } from "../tile.tsx";
+import { FEED_LAYOUTS, GALLERY_MODES, GALLERY_RATIOS, useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewSwitch, type GalleryMode, type GalleryRatio } from "../view-controls.tsx";
 import { Facts } from "../facts.tsx";
 import { appScale, feedScale } from "../app-scale.ts";
 import { ScreenFigure, SHOWCASE } from "../setup-screen.tsx";
@@ -30,6 +31,7 @@ import { SettingsRow } from "./settings.tsx";
 import { EasingCurve, ScaleTable, SpecimenCard } from "./foundation.tsx";
 import { useTokenValues } from "./tokens.tsx";
 import { GlyphCell, GlyphGrid, GlyphSheet } from "../glyph-sheet.tsx";
+import { Collage, GalleryCard, GalleryGrid } from "../gallery-card.tsx";
 import { TOKEN_BY_NAME, type Token } from "../token-catalog.ts";
 import { ColorCard, Sheet as ColorSheet, SwatchCard } from "./color.tsx";
 import { CharacterCell, factsOf, stackOf, typefaceOf } from "./typefaces.tsx";
@@ -44,16 +46,11 @@ import { DEFAULT_TYPE, SCALES, TYPE_ROLES } from "../tokens.ts";
 import { CHANNELS, Chart, DAILY, KPIS, PRIOR } from "../content/examples/analytics.tsx";
 import { nameOf, url, useLibrary } from "./imagery.tsx";
 
-type Layout = "canvas" | "gallery" | "column";
-const LAYOUTS: ReadonlyArray<{ value: Layout; label: string }> = [
-  { value: "canvas", label: "Canvas" }, { value: "gallery", label: "Gallery" }, { value: "column", label: "Column" },
-];
 /** A card in the column: one a row (a 768 column holds no two at this least width), as Home's pictures. */
 const COLUMN_MIN = 480; /* pick: Home's FEED_CARD_MIN */
 /** A timeline picture: one a row at any Canvas width (wider than any Canvas, so the cards grid clamps to one column). */
 const TIMELINE_MIN = 4096; /* pick */
 /** An image card's least width in the gallery layouts: References' Medium. */
-const IMAGE_MIN = 192; /* pick: imagery.tsx SIZES.medium */
 /** How many saved images the gallery sections show. */
 const IMAGES = 12; /* pick */
 
@@ -132,7 +129,7 @@ export function FeedLabPage() {
   const { theme } = useStudio();
   // The screens draw in the app's mode, as Home's.
   const screen = { "data-area-theme": theme };
-  const [layout, setLayout] = useViewOption<Layout>("feed-lab:layout", "canvas", LAYOUTS.map(entry => entry.value));
+  const feed = useFeedLayout(), layout = feed.layout;
   const [mode, setMode] = useViewOption<GalleryMode>("feed-lab:mode", "grid", GALLERY_MODES);
   const [ratio, setRatio] = useViewOption<GalleryRatio>("feed-lab:ratio", "landscape", GALLERY_RATIOS.map(entry => entry.value));
   const [chosen, setChosen] = useState<string | null>(null);
@@ -164,25 +161,27 @@ export function FeedLabPage() {
       </tbody>
     </Table>
   ) : (
-    <AssetGrid aria-label="Images" value={chosen} onValueChange={setChosen} layout={mode === "waterfall" ? "waterfall" : "grid"} className="studio-images" {...CARD_SCOPE}
-      style={{ "--area-asset-card-size": `${column ? COLUMN_MIN : IMAGE_MIN}px` } as CSSProperties}>
+    // The app's one card (src/gallery-card.tsx), as References draws its pictures.
+    <GalleryGrid label="Images" layout={mode === "waterfall" ? "waterfall" : "grid"} ratios={images.map(entry => Math.min(2, Math.max(0.5, entry.width / entry.height)))}>
       {images.map(entry => (
-        <AssetGridItem key={entry.id} value={entry.id} name={nameOf(entry)} media={url(entry.thumb)} container="basic" caption="outside"
-          {...imageCard(mode, ratio, entry.width, entry.height)} />
+        <GalleryCard key={entry.id} name={nameOf(entry)} detail={`${entry.width} × ${entry.height}`} ratio={Math.min(2, Math.max(0.5, entry.width / entry.height))} kind="fill"
+          selected={entry.id === chosen} onOpen={() => setChosen(entry.id)}>
+          <img className="studio-gallery-card__image" src={url(entry.thumb)} alt="" loading="lazy" decoding="async" />
+        </GalleryCard>
       ))}
-    </AssetGrid>
+    </GalleryGrid>
   );
 
   return (
     <Workspace
       canvasTitle="Feed"
       canvasRef={body}
-      canvasScope={{ "data-feed": layout }}
-      canvasLead={<ViewLead><ViewFilter label="Layout" align="start" value={layout} onChange={setLayout} options={LAYOUTS} /></ViewLead>}
+      canvasScope={feed.scope}
       canvasActions={
         <ViewControls>
           {mode === "fixed" ? <ViewFilter label="Ratio" value={ratio} onChange={setRatio} options={GALLERY_RATIOS} /> : null}
           <ViewSwitch waterfall fixed value={mode} onChange={setMode} />
+          {feed.control}
         </ViewControls>
       }
       canvas={
@@ -321,10 +320,10 @@ export function FeedLabPage() {
           {/* --- Components -------------------------------------------------------------------------------------- */}
           <CanvasSection id="feed-specimens" title="Component cards" count={4}>
             <TileGrid span="wide" cards min={cardMin}>
-              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Button" inert status="published" value="Complete"><Button>Button</Button></Tile>
-              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Badge" inert status="review" value="In review"><Badge>Badge</Badge></Tile>
+              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Button" inert status="published" value="Live"><Button>Button</Button></Tile>
+              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Badge" inert status="review" value="Review"><Badge>Badge</Badge></Tile>
               <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Input" inert status="none" value="Unrefined"><Input aria-label="Input" placeholder="Placeholder" /></Tile>
-              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Checkbox" inert status="published" value="Complete"><Checkbox label="Label" defaultChecked /></Tile>
+              <Tile container="asset" look={GALLERY_LOOK} span="wide" stage="center" card label="Checkbox" inert status="published" value="Live"><Checkbox label="Label" defaultChecked /></Tile>
             </TileGrid>
           </CanvasSection>
 
@@ -348,33 +347,23 @@ export function FeedLabPage() {
 
           {/* --- Designs: screens, themes, versions, a project's pages ------------------------------------------ */}
           <CanvasSection id="feed-screens" title="Design cards" count={2}>
-            <TileGrid span="wide" cards min={cardMin ?? COLLECTION_MIN}>
+            <TileGrid span="wide" cards min={cardMin ?? 260}>
               <Tile span="wide" stage="screen" inert label="Title" status="published" value="Published"><ScreenFigure className="studio-theme-card" hold={SHOWCASE} scope={screen} /></Tile>
               <Tile span="wide" stage="screen" inert label="Title" status="draft" value="Draft"><ScreenFigure className="studio-theme-card" screen="analytics" scope={screen} /></Tile>
             </TileGrid>
           </CanvasSection>
 
           {/* --- Images: References ------------------------------------------------------------------------------ */}
-          <CanvasSection id="feed-collections" title="Collection cards, full width" count={folders.length}>
+          <CanvasSection id="feed-groups" title="Collection cards" count={folders.length}>
             {folders.length ? (
-              <AssetGrid aria-label="Collections" className="studio-images" {...CARD_SCOPE} style={{ "--area-asset-card-size": "100%", "--area-asset-card-strip-height": `${COLLECTION_ROW}px` } as CSSProperties}>
-                {folders.slice(0, 2).map(entry => (
-                  <AssetGridItem key={entry.id} value={entry.id} textValue={entry.name} name={collectionName(entry.name, inFolder(entry.id).length)} {...COLLECTION_STRIP}
-                    group={inFolder(entry.id).slice(0, 8).map(asset => url(asset.thumb))} />
-                ))}
-              </AssetGrid>
-            ) : <EmptyState size="sm" title="No saved references" description="Collections appear here once References has a library." />}
-          </CanvasSection>
-
-          <CanvasSection id="feed-groups" title="Collection cards, in a grid" count={folders.length}>
-            {folders.length ? (
-              <AssetGrid aria-label="Groups" className="studio-images" {...CARD_SCOPE} style={{ "--area-asset-card-size": `${cardMin ?? COLLECTION_MIN}px` } as CSSProperties}>
+              <GalleryGrid label="Collections">
                 {folders.map(entry => (
-                  <AssetGridItem key={entry.id} value={entry.id} textValue={entry.name} name={collectionName(entry.name, inFolder(entry.id).length)} {...COLLECTION_CARD}
-                    group={inFolder(entry.id).slice(0, 4).map(asset => url(asset.thumb))} />
+                  <GalleryCard key={entry.id} name={entry.name} detail={`${inFolder(entry.id).length} references`} kind="fill">
+                    <Collage cells={inFolder(entry.id).slice(0, 4).map(asset => <img key={asset.id} src={url(asset.thumb)} alt="" loading="lazy" />)} />
+                  </GalleryCard>
                 ))}
-              </AssetGrid>
-            ) : <EmptyState size="sm" title="No saved references" description="Groups appear here once References has a library." />}
+              </GalleryGrid>
+            ) : <EmptyState size="sm" title="No saved references" description="Collections appear here once References has a library." />}
           </CanvasSection>
 
           <CanvasSection id="feed-images" title={`Image gallery: ${modeLabel}`} count={images.length}>
@@ -537,7 +526,7 @@ export function FeedLabPage() {
       }
       inspector={
         <PanelSection heading="Feed">
-          <Facts label="Feed" items={[["Layout", LAYOUTS.find(entry => entry.value === layout)!.label], ["Images", modeLabel], ...spacings]} />
+          <Facts label="Feed" items={[["Layout", FEED_LAYOUTS.find(entry => entry.value === layout)!.label], ["Images", modeLabel], ...spacings]} />
         </PanelSection>
       }
     />
