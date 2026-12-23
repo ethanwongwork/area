@@ -142,6 +142,16 @@
      it onto the edge with align. */
   .area-table th > .area-button { margin-block: calc((var(--area-ui-leading) - var(--_height)) / 2); }
 
+  /* One line per row (system review 2026-12-22, SF-19): a row's controls and marks centre on its first line of words, and
+     none makes the row taller. A Button overhangs the cell's padding as the header's does, its label on the words'
+     baseline (an icon-only one has none, so it centres on the line); it made a row 44 or 45 and sat 3.5 low. A lone
+     Checkbox and a Progress take the line as their box; they sat at the top of it. */
+  .area-table td > .area-button { margin-block: calc((var(--_cell-line) - var(--_height)) / 2 - 1px); }
+  .area-table td > :is(.area-button--icon-only, .area-button-group, .area-split-button) { vertical-align: top; }
+  .area-table td > .area-button--icon-only { margin-block: round(nearest, calc((var(--_cell-line) - var(--_height)) / 2), 1px); }
+  .area-table :is(td, th) > .area-checkbox:has(> input:only-child) { block-size: var(--_cell-line); vertical-align: top; }
+  .area-table td > .area-progress { margin-block: round(nearest, calc((var(--_cell-line) - var(--_progress-size)) / 2), 1px); }
+
   /* Code that starts a cell starts on the cell's edge, as the heading above it does (owner, 2026-11-02: the token badges
      "look off"): its side margin keeps it off the words beside it in running text, and a cell's first word has none. */
   .area-table :is(th, td) > .area-code:first-child { margin-inline-start: 0; }

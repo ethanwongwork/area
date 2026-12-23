@@ -44,13 +44,14 @@
      Input and Select (1 high at type 13 and 16), down in Number field (1 low at 15). `--_value-base` is where the capitals'
      baseline falls when they are centred, and `--_value-over` how far past a whole pixel it is, negative when it rounds
      up. The control fills its shell, which falls to the lower pixel; when the label rounds the other way, twice the
-     overhang below it brings it back. Select centres its own line: an odd line, one pixel more, takes it down. */
+     overhang below it brings it back. Select centres its line in
+     whole pixels and falls to the upper one, so when the label rounds down it takes twice that above. */
   .area-input__control:not([type="file"]), .area-number-field__control, .area-select {
     --_value-base: calc((var(--_height) + 1cap) / 2);
     --_value-over: calc(var(--_value-base) - round(nearest, var(--_value-base), 1px));
   }
   .area-input__control:not([type="file"]), .area-number-field__control { block-size: 100%; padding-block: 0 max(0px, calc(2 * var(--_value-over))); }
-  .area-select { line-height: calc(var(--_leading) + clamp(0px, calc(-100 * var(--_value-over)), 1px)); }
+  .area-select { padding-block: max(0px, calc(-4 * var(--_value-over))) 0; }
   .area-panel__bar {
     --_box-height: var(--_bar);
     /* The panel's edge, counted once (panel.css --_edge; 0 when flush), so the title shares the rows' column. */

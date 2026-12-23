@@ -426,3 +426,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · A row's controls share its line (SF-19)
+
+- A Button in a cell overhangs the cell's padding, its label on the words' baseline; an icon-only one, a Progress and a lone Checkbox centre on the first line. Measured at type 13 md: the Button's label baseline 23.0 against the words' 23.5 (it was 26.6), Checkbox, icon Button and Progress on 19 to 19.5 (17, 22 and 12 before). A selectable row with an action is 38 (it was 44), a plain one 39 (45).

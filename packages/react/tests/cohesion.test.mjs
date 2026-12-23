@@ -2372,3 +2372,8 @@ test('a typed value sits on its neighbour label\'s pixel (SF-18)', () => {
   assert.ok(value && splitList(value.selector).includes('.area-input__control:not([type="file"])') && splitList(value.selector).includes('.area-select'), 'one rule places every typed value');
   assert.match(value.body, /--_value-base:\s*calc\(\(var\(--_height\) \+ 1cap\) \/ 2\)/);
 });
+test('a table row\'s controls and marks take its first line and never its height (SF-19)', () => {
+  for (const selector of ['.area-table td > .area-button', '.area-table td > .area-button--icon-only', '.area-table td > .area-progress'])
+    assert.match(ruleFor(selector)?.body ?? '', /margin-block:[^;]*var\(--_cell-line\)/, `${selector} is not placed on the cell's line`);
+  assert.match(bodiesFor('.area-table :is(td, th) > .area-checkbox:has(> input:only-child)'), /block-size:\s*var\(--_cell-line\)/);
+});
