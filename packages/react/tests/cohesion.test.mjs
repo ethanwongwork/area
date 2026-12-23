@@ -2355,3 +2355,20 @@ test('Edge contrast 0 leaves an empty control its edge', () => {
   for (const name of ['edge-control-page', 'edge-control-hover-page', 'edge-control-strong-page', 'edge-fields', 'edge-options']) assert.match(value(name), floor, name);
   for (const name of ['edge-cards', 'edge-dividers', 'edge-buttons', 'edge-selected-page']) assert.doesNotMatch(value(name), floor, name);
 });
+
+// System review 2026-12-22, the shared insets (docs/research/system-review-2026-12-22/README.md, SF-18, SF-20, SF-21).
+test('a danger row\'s icon takes its ink, and no row rule outranks that (SF-21)', () => {
+  const icon = rules.find(rule => /\.area-menu__icon, \.area-nav__icon, \.area-tree-view__icon\)$/.test(rule.selector) && /fg-muted/.test(rule.body));
+  assert.match(icon?.selector ?? '', /:not\(\.area-menu__item--danger\) >/, 'the row icon rule covers a danger row');
+  assert.match(ruleFor('.area-menu__item--danger > .area-menu__icon')?.body ?? '', /color:\s*inherit/);
+});
+test('a field side that ends in a nested square keeps its even inset (SF-20)', () => {
+  const end = rules.find(rule => splitList(rule.selector).includes('.area-input:has(> .area-input__action:last-child)') && /padding-inline-end:/.test(rule.body));
+  assert.match(end?.body ?? '', /padding-inline-end:\s*var\(--_inset-end\)/);
+  assert.doesNotMatch(end?.body ?? '', /--_corner-clear/);
+});
+test('a typed value sits on its neighbour label\'s pixel (SF-18)', () => {
+  const value = rules.find(rule => splitList(rule.selector).includes('.area-number-field__control') && /--_value-base/.test(rule.body));
+  assert.ok(value && splitList(value.selector).includes('.area-input__control:not([type="file"])') && splitList(value.selector).includes('.area-select'), 'one rule places every typed value');
+  assert.match(value.body, /--_value-base:\s*calc\(\(var\(--_height\) \+ 1cap\) \/ 2\)/);
+});

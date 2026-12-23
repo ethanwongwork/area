@@ -170,3 +170,7 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
   edge sits at the pointer and it grows leftward, flipping to the right when the left lacks room.
 - **Tab (C1.1, I2).** Tab closes the menu and lets focus move on, as Menu's and Split button's do (it used to return focus
   to where the menu opened). The pointer moves focus to the row under it (the hosted Menu), so one row reads highlighted.
+
+### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
+
+- The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.

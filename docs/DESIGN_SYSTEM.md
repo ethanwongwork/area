@@ -1160,6 +1160,13 @@ fails one that does.
 - **Nested boxes own their insets.** Swatches, dots, avatars and nested controls use their
   own boxes. A parent reserves an action button's box, and that button owns its icon inset.
   Never size the action to its icon.
+- **A nested square keeps its even inset at every corner** (2026-12-22, SF-20). A field's words and its bare chevron
+  clear the field's curve; a side that ends in an action, a stepper or a trailing square does not, since that square
+  carries its own concentric corner: 4 from the top and 4 from the side, a pill included. Combobox's toggle is placed
+  by its chevron, so it ends where Select's and Custom select's do.
+- **A typed value sits on the pixel a label beside it does** (2026-12-22, SF-18). A native text control takes no cap
+  trim, so `inset.css` rounds its line the way the centred capitals round: Input, Number field, Select and a Button
+  share one baseline at every type size and tier, at one and two pixels to the point.
 - **Multiline content aligns to the first line.** An icon gets equal top and leading insets
   and room below; never centre it against the whole paragraph. A leading glyph sits in a box one first line tall,
   `align-self: flex-start`, the glyph centred in it (the box technique; plan B2.4): Menu's two-line rows, Alert, Toast,

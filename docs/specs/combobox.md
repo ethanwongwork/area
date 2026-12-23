@@ -224,3 +224,11 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q14.** The empty row moved out of the listbox: the popover surface holds it beside a `display: contents` listbox, so
   nothing at rest moves. Tests: `combobox.test.mjs`, `dialog.test.mjs` (structure assertions moved to the new markup),
   `interaction-pass.test.mjs`, behaviour `pickers`.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · Its chevron ends where Custom select's does (PK-13, SF-20)
+
+- The toggle is placed by its chevron, the corner clearance measured to the chevron too: 8 / 8 / 11 from the edge at sm, md and lg at type 13 (lg was 12), and level with Custom select's at a pill.

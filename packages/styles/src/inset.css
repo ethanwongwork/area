@@ -33,6 +33,24 @@
     padding-inline-start: max(var(--_inset-start), var(--_corner-clear));
     padding-inline-end: max(var(--_inset-end), var(--_corner-clear));
   }
+  /* A side that ends in a nested square keeps the square's own even inset instead: it carries its own concentric corner,
+     so the round end has nothing to clear (system review 2026-12-22, SF-20; at a pill the clearance held it 5 to 8 off
+     the edge and 2 to 3 off the top). */
+  .area-input:has(> .area-input__action:last-child),
+  .area-number-field:has(> :is(.area-number-field__steppers, .area-number-field__trailing):last-child) { padding-inline-end: var(--_inset-end); }
+  .area-number-field:has(> .area-number-field__steppers:first-child) { padding-inline-start: var(--_inset-start); }
+  /* A typed value sits on the pixel a label beside it does (system review 2026-12-22, SF-18). A native text control takes
+     no cap trim: the browser centres its line and, when the font's line is odd in the room, falls half a pixel out, up in
+     Input and Select (1 high at type 13 and 16), down in Number field (1 low at 15). `--_value-base` is where the capitals'
+     baseline falls when they are centred, and `--_value-over` how far past a whole pixel it is, negative when it rounds
+     up. The control fills its shell, which falls to the lower pixel; when the label rounds the other way, twice the
+     overhang below it brings it back. Select centres its own line: an odd line, one pixel more, takes it down. */
+  .area-input__control:not([type="file"]), .area-number-field__control, .area-select {
+    --_value-base: calc((var(--_height) + 1cap) / 2);
+    --_value-over: calc(var(--_value-base) - round(nearest, var(--_value-base), 1px));
+  }
+  .area-input__control:not([type="file"]), .area-number-field__control { block-size: 100%; padding-block: 0 max(0px, calc(2 * var(--_value-over))); }
+  .area-select { line-height: calc(var(--_leading) + clamp(0px, calc(-100 * var(--_value-over)), 1px)); }
   .area-panel__bar {
     --_box-height: var(--_bar);
     /* The panel's edge, counted once (panel.css --_edge; 0 when flush), so the title shares the rows' column. */
@@ -119,8 +137,8 @@
    * The trailing edge mirrors the glyph edge for a check, a chevron, a switch or a glyph shortcut. `rows.test.mjs`
    * holds every term for every family.
    */
-  :is(.area-menu__item, .area-nav__item, .area-tree-view [role="treeitem"]) > :is(.area-menu__icon, .area-nav__icon, .area-tree-view__icon) { color: var(--area-fg-muted); }
-  .area-menu__item--danger > .area-menu__icon { color: inherit; }
+  :is(.area-menu__item, .area-nav__item, .area-tree-view [role="treeitem"]):not(.area-menu__item--danger) > :is(.area-menu__icon, .area-nav__icon, .area-tree-view__icon) { color: var(--area-fg-muted); }
+  .area-menu__item--danger > .area-menu__icon { color: inherit; } /* the row rule above leaves it out: as `:is()` it outranked this one (2026-12-22) */
   .area-menu__separator, .area-nav__group > .area-nav__separator {
     margin-block: calc(round(nearest, calc(var(--area-space-6) - 1px * var(--area-ui-dense)), 1px) - var(--area-ui-row-gap));
     margin-inline: 0;
@@ -304,7 +322,9 @@
   /* Combobox's toggle is the field's chevron: its square action moves in so the glyph inside it
      ends at the chevron inset, as Select's and Custom select's (the plate keeps its size). */
   .area-combobox > .area-input:has(> .area-input__action:last-child) {
-    --_inset-end: max(0px, calc(var(--_chevron-inset) - (var(--_action) - var(--_icon)) / 2));
+    /* It clears the corner as their bare chevrons do, measured to the chevron (2026-12-22; at lg the clearance was
+       measured to the plate, so the chevron ended 12 from the edge, theirs 11). */
+    --_inset-end: max(0px, calc(max(var(--_chevron-inset), var(--_corner-clear)) - (var(--_action) - var(--_icon)) / 2));
   }
   .area-number-field:has(> .area-number-field__steppers:last-child) { --_box-end: var(--_step); }
   /* Split steppers and the trailing slot are nested squares too: minus at the start, plus or a picker at the end. */

@@ -447,3 +447,7 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
   the tap toggles. The submenu itself still opens on the release: a nested `popover="auto"` shown on the press is
   light-dismissed by that press's own release.
 - The five C1.1 gaps in the `menu` suite are now `it` tests; the Tab parity gap holds too (Context menu's Tab now moves on).
+
+### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
+
+- The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.

@@ -245,3 +245,11 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - **Q18.** PageUp / PageDown step by ten steps (APG spinbutton's larger step), as Shift with an arrow.
 - Test: behaviour `pickers`.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).

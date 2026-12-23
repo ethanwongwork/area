@@ -350,3 +350,7 @@ ladder being CSS. `icon-weight.test.mjs` checks each step against the type axis'
 
 - **What changed:** the chevron and the check now get heavier and lighter with the type size, as every other icon does.
 - **Why:** they were drawn with a fixed line, so at type 16 they read lighter than the icons beside them, and at type 12 heavier.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.

@@ -192,3 +192,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   focus, the field is `aria-invalid` until a time is whole, and each segment carries `aria-required`. A form Reset puts
   back `defaultValue` and clears an edit in progress.
 - Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
