@@ -23,6 +23,7 @@ import { MATERIAL_ATTRIBUTES, materialDefaults, materialDerived, materialRules }
 import { colorPairs } from "./colors.ts";
 import { rederivationRules } from "./rederive.ts";
 import { brandDefaultCss } from "../semantic/brand.ts";
+import { brandInputNames } from "./brand.ts";
 import { PAGE_INPUTS } from "../color/colours.ts";
 import { seriesP3Rules } from "../axes/series.ts";
 
@@ -210,7 +211,12 @@ export function emitAxes(): string {
   out.push(rule(':where(:root)', { "--area-device-pixel": "calc(1px / 3)" }));
   out.push('}');
   out.push('@media (prefers-contrast: more) {');
-  out.push(rule(':root:not([data-area-contrast])', { "--area-contrast-more": "1", ...derivedTokens() }));
+  // The derivations are not restated here: `:where(:root)` (emitTokens) and the re-derivation rules below declare them on
+  // this same element, so they resolve against its new level (they were a third copy, 439 kB, until 2026-12-23). Only the
+  // roles a brand can also set as literals stay, since this rule's higher specificity gives them their default here.
+  const derived = derivedTokens();
+  const branded = Object.fromEntries(brandInputNames().map(name => `--area-${name}`).filter(name => name in derived).map(name => [name, derived[name]!]));
+  out.push(rule(':root:not([data-area-contrast])', { "--area-contrast-more": "1", ...branded }));
   out.push('}');
 
   // Re-derivation.

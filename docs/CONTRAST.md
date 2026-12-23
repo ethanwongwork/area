@@ -180,7 +180,8 @@ Rails are fills, not strokes: `fill-track` / `fill-track-hover` (Progress, Meter
 at every level, since the fill or thumb on them is what has to read (under More the 3:1 rail left an accent fill 1.2:1).
 Switch outlines instead, as macOS does: its edge and an off thumb's ring take the strong stroke.
 Without a root preference, CSS follows `prefers-contrast: more`. Derivations must be
-re-emitted at axis and preference boundaries. Text/invalid colors remain independent.
+re-emitted at axis boundaries. The preference sets only its level on the root, where the derivations are already
+declared, so they follow it unrepeated (`emit/css.ts`, 2026-12-23). Text/invalid colors remain independent.
 
 Components consume semantic roles. Keep palette values verbatim. Tonal supplementary
 borders are measured blends of existing readable ink and canonical surface; their design
