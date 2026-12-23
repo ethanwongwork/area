@@ -460,3 +460,11 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-22 · Room for the first ring (SF-65)
 
 - The scroller reaches up by the ring's width, so the first heading's toggle and actions, and a linked block's first line number, show their whole ring. Nothing moves.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

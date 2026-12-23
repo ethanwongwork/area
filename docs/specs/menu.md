@@ -455,3 +455,15 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-22 · Popups set their own weight (SF-32)
 
 - The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".

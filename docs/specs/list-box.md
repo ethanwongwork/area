@@ -200,3 +200,7 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 
 - An option in the list layout draws the inset ring the grid draws, and no focus plate with it: the plate was one step from the chosen option's.
 - An option that holds a design card draws no ring of its own: the card draws it, so there is one.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

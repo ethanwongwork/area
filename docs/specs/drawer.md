@@ -257,3 +257,7 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 
 - Under reduced motion the surface fades in its place; it popped in and was cut on the way out. The scrim and the top layer read the fade clocks.
 - A modal drawer spans the window with its scrollbar (100vw), so the exit no longer jumps by the scrollbar's width when a classic bar comes back.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".

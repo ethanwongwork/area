@@ -394,3 +394,7 @@ when it changes after the first render, once however many months show; the week 
 ### 2026-12-22 · Popups set their own weight (SF-32)
 
 - The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

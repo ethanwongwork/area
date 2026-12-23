@@ -381,3 +381,7 @@ before; the current item's Spinner follows the Spinner's rule.
 ### 2026-12-22 · Plain: one inset (SF-37)
 
 - The plain head and rows share the row inset; the head stood 3 inside the rows on both sides.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

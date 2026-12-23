@@ -577,3 +577,11 @@ recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner ex
 ### 2026-12-22 · Keeps its fade under reduced motion (SF-40)
 
 - The mark's own reduced-motion rule, which cut the fade too, is gone: the scale lands at once and the fade stays, short.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

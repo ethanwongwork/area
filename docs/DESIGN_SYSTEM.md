@@ -360,7 +360,7 @@ own step.
   | Control | `focus-offset` | Button, Chip, Badge links and removes, Tag's remove, Toggletip, a field and its actions and steppers, Select and its pickers' triggers, Checkbox, Radio, Switch, Slider and Color picker thumbs, Segmented and Toggle group items, Pagination pages, Calendar days, Breadcrumb links (on their plate), Panel toggle, Chart |
   | Solid fill | `focus-solid-offset` | a solid Button (Split button's, Composer's send) and a solid Badge link: off by the gap, or under Inset inside one pixel in, in the fill's ink. A checked Checkbox or Radio and an on Switch take `focus-gap` |
   | Container or text | `focus-gap` | Card, Asset and Design cards, choice cards, Toolbar, Toaster, Table wrapper, Code block, Link, Mention, Citation, Abbreviation, Video player, Board card |
-  | Row, tab or cell | inside, by its own width | Nav, Tree view, Accordion, Step, Token row, Table rows, Plan and Queue heads, Edit summary, Approval options, Prompt suggestions, List box grid, Time field segments, Board's add row, Scroll area, Tabs (on a part), Color swatch palette cells (on the swatch, `focus-gap` of surface between the ring and the colour) |
+  | Row, tab or cell | inside, by its own width | Nav, Tree view, Accordion, Step, Token row, Table rows, Plan and Queue heads, Edit summary, Approval options, Prompt suggestions, List box grid, Board's add row, Scroll area, Tabs (on a part), Color swatch palette cells (on the swatch, `focus-gap` of surface between the ring and the colour) |
   | Plate alone | none | Menu rows (active descendant) |
 
   One indicator per row: a ring or a plate, never both. Within a setting a ghost or plain control may draw its ring
@@ -1121,6 +1121,10 @@ fails one that does.
   round 2 rows, the container 2). Overlays expose their widths: `--area-popover-inline-size`, `--area-dialog-inline-size`
   (the default size; a size class still sets its own), `--area-confirm-dialog-inline-size`, `--area-drawer-inline-size`,
   `--area-command-palette-inline-size`, `--area-toast-inline-size`, `--area-menu-min-inline-size`.
+- **A floating surface fits the window** (2026-12-22, SF-29; owner, D-33: the window's cap, no smaller measure). A menu and a
+  popover stay 8 from each side, a long label cut in its row. A popover taller than the room beside its trigger scrolls its
+  body between header and footer (`data-capped`), or whole when it has none and no arrow. A titled close never stands nearer
+  than 4 to the top edge: at large type it steps down (28 at type 16 in a popover).
 - **A floating list's padding is counted inside its edge** (plan B6.4, owner 2026-11-13: kept and written). Menu, Context
   menu, Command palette's list, Select's picker and the field lists pad 4 inside their 1px edge (rows 5 from the outer
   edge at the default stroke), and the corner adds the padding alone, so it stays even at every stroke width (counting
@@ -1237,6 +1241,42 @@ fails one that does.
   height and concentric corner and the raised option's paint. `twins.test.mjs` fails a twin that restates a term.
 - **Framework-free markup uses the same slots as React.** Native editable controls keep
   browser editing metrics.
+
+## Direction and room
+
+One rule each, in `inset.css` unless named, held by `tests/behaviour/suites/environments.test.mjs` and `cohesion.test.mjs`
+(system review, 2026-12-22, SF-25 to SF-29).
+
+### Right to left
+
+- **The shell mirrors; a number, a code or a key does not.** Layout uses logical properties. A count ("99+"), a time, a
+  one-time code, a number and its unit, a token's name and value, source code, a shortcut and a chart's drawing read left to
+  right in every direction, isolated from the line around them. A family that shows one joins the list in "Numbers, codes
+  and keys".
+- **A physical translate takes a physical place.** What is centred by `translate: -50%`, or slid by a measured x, is placed
+  with `left`, never `inset-inline-start`.
+- **Start and end are along the line only above and below a trigger.** Beside it (a submenu) they are its top and bottom and
+  never mirror (`overlay.ts`).
+
+### Text that cannot fit
+
+- **Nothing runs past what holds it.** A text control and a mark (Button, Segmented, Chip, Badge, Tag, Combobox) stop at
+  their container's width and end in an ellipsis; the members of a joined set give way together. An icon-only control keeps
+  its square.
+- **Names in rows are one line, copy wraps.** A row's name, its group's heading and a filename are cut; a title over copy, a
+  setting's name, an empty state's and a caption wrap, inside a long word when they must, and their box grows with them.
+- **A row's cut name fades over its last 24; one that fits never does** (owner, D-47): vertical Nav, its headings and Tree
+  view. The fade is driven by the name's own scroll, so it exists only when there is something cut; without scroll timelines
+  the name ends in an ellipsis.
+- **A native Select's long value ends at a word.** The browser draws its value where no ellipsis reaches, so the field shows
+  the value's first line, clear of the chevron.
+
+### Narrow containers
+
+- **The content decides, not a width** (`room.ts`): a family that cannot wrap steps to its next form when what it shows runs
+  past its root, and back when there is room. Pagination drops its steps' words, then its numbers for the compact form; a
+  horizontal Stepper stands its steps one under another when they overflow or a title passes two lines.
+- **A Breadcrumb on one line shortens its ancestors first** (owner, D-45); the page keeps its words, or 8em of a longer name.
 
 ## Icons and technical labels
 

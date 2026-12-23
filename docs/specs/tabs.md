@@ -387,3 +387,7 @@ status. Tile: Change words and unseen.
 
 - **What changed:** pressing the chosen underline Tab steps its bar to `fg-muted`, the ink an unchosen tab's bar presses to. It showed no press. No plate, and the label keeps its ink.
 - **Why:** owner's pick, 2026-12-23 ("go with the underline stepping to muted ink"): of three candidates, a plate behind the label did not look right on an underline.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

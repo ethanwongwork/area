@@ -298,3 +298,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · The Blocks edge (SF-35, D-27)
 
 - The frame is the chat cards' edge, 12.5% of the text colour, as Plan, Queue, Edit summary and Code block; it was the Cards edge. It still turns to the strong stroke under increased contrast.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

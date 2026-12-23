@@ -2461,3 +2461,39 @@ test('the chat cards draw one edge (SF-35, D-27)', () => {
     assert.ok(rules.some(rule => rule.selector.split(/,\s*/).includes(`.${card}`) && /border:[^;]*var\(--_chat-ink\)/.test(rule.body)), card);
   assert.match(bodiesFor('.area-approval'), /--_approval-edge:\s*var\(--area-border-width\)/, 'Approval leaves Stroke width (D-71)');
 });
+
+test('a mark centred by a physical translate is placed physically (SF-25: it left its ring right to left)', () => {
+  // `translate` and `transform` are physical, so a logical 50% mirrors under them: the mark moves a whole width away.
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/inset-inline(-start|-end)?:\s*50%/.test(body)) assert.doesNotMatch(body, /translate(X|3d)?\b[^;]*-50%/, `${selector.trim().split('\n').at(-1)}: use left with a physical translate`);
+    if (/translate:\s*var\(--_plate-x\)/.test(body)) assert.match(body, /[\s;{]left:\s*0/, `${selector.trim().split('\n').at(-1)}: the plate's place is measured from the left`);
+  }
+});
+
+test('numbers, codes and keys keep their order in every direction, by one rule (SF-25)', () => {
+  const at = css.indexOf('direction: ltr; unicode-bidi: isolate;');
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['count', 'indicator', 'citation__count', 'avatar-group__overflow', 'code', 'token-row__value', 'code-block__pre', 'kbd', 'time-field__segments', 'otp-field', 'number-field__control', 'number-field__unit', 'chart__svg', 'edit-summary__added'])
+    assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} is not isolated`);
+});
+
+test('a row name fades only when it is cut: the fade belongs to its scroll, never a standing mask (SF-27, D-47)', () => {
+  // Keyframe steps are not selectors of a name, so they never match below.
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/(nav__text|nav__label|tree-view__label)/.test(selector) && !/nav--horizontal(?!\))/.test(selector)) assert.doesNotMatch(body, /mask-image:\s*linear-gradient/, `${selector.trim().split('\n').at(-1)} always fades`);
+  }
+  assert.match(css, /animation-name: area-cut-name;[^}]*animation-timeline: scroll\(self inline\)/);
+});
+
+test('a text control and a mark stop at their container, by one rule (SF-26)', () => {
+  const at = css.indexOf(') { max-inline-size: 100%; }', css.indexOf(':where(.area-button:not(.area-button--icon-only), .area-segmented'));
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['button', 'segmented', 'chip', 'badge', 'tag', 'combobox']) assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} can run past its container`);
+});
+
+test('what stands on the system selection takes its text colour in forced colours, by one rule (SF-24)', () => {
+  const at = css.indexOf('& :is(:not(.area-kbd, .area-kbd *), ::placeholder) { color: HighlightText; }');
+  assert.ok(at > 0, 'the selection rule is gone');
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['nav__item', 'nav__actions', 'tree-view', 'table', 'menu__item', 'list-box__item', 'custom-select__option', 'tabs__tab', 'segmented__item', 'chip']) assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} keeps its theme ink on Highlight`);
+});

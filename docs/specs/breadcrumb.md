@@ -24,7 +24,7 @@ marker and the current page. It is not a tab bar (sibling views) or a menu.
 | composition | text trail | Ancestors and the current page | Notion page header; Untitled "text" |
 | composition | collapsed (…) | Long paths | Untitled; Area already supports `BreadcrumbEllipsis` |
 | composition | icons | A leading glyph per item | Untitled leading home icon |
-| layout | `nowrap` (one line) | A trail in a bar of one fixed height, where a second line would break the bar; the ancestors keep their width and the current page is cut with an ellipsis first | Notion's top-bar path stays on one line; Area's desktop Canvas bar (2026-10-25) |
+| layout | `nowrap` (one line) | A trail in a bar of one fixed height, where a second line would break the bar; the ancestors shorten with an ellipsis first and the current page keeps its words, or 8em of a longer name (owner, D-45, 2026-12-22) | Notion's top-bar path stays on one line; Area's desktop Canvas bar (2026-10-25) |
 
 Excluded: Untitled's "button" style (28px bordered items) and "text with line" container;
 no target product uses them. A slash separator (Notion) is recorded, not added.
@@ -193,3 +193,7 @@ Links and the ellipsis press at `bg-component-pressed`, one step past selected (
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Narrow containers (SF-28, D-45)
+
+- Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".

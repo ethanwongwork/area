@@ -399,3 +399,7 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 
 - A row's plate takes the card's corner less the 4 it stands in: 12 in the 16 card at the default (it was `radius-row`, 8, so the gap to the card opened in the corner). A row's actions are concentric with that plate, 10 (they were 6).
 - Owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates look wrong, can you make sure that is addressed". One rule: surface.css `--_chat-row` and inset.css, "A corner control".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

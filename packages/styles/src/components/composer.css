@@ -100,7 +100,8 @@
   /* A narrow composer gives way inside its leading group before the send leaves the shell (2026-11-02,
      docs/research/chat-kit-2026-11-02: the full composer, attach + permissions + model and effort + mic, ran 32 past the
      Inspector's 268). Its pickers shrink and cut their words short, icons and chevrons kept, the last one first (Cursor
-     drops its mode's label under 250; Claude Code hides tool detail under 500). Buttons never shrink. */
+     drops its mode's label under 250; Claude Code hides tool detail under 500). A plain Button there gives way too, its words
+     cut (SF-26, CD-13); an icon-only one keeps its square. */
   .area-composer__actions--leading { flex-shrink: 1; }
   .area-composer__actions--leading > .area-model-picker { min-inline-size: 0; }
   .area-composer__actions--leading .area-model-picker__trigger { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; }
@@ -109,6 +110,7 @@
   .area-composer__extras { display: contents; }
   .area-composer__footer { justify-content: space-between; }
   .area-composer__actions > .area-button { flex: none; }
+  .area-composer__actions--leading > .area-button:not(.area-button--icon-only) { flex: 0 1 auto; min-inline-size: 0; }
   /* The send and every action in the shell take its concentric corner (a pill under the Pills setting, as Button does);
      `rounded` keeps a Button's own. Attachments in the context row, at the same inset, take it too. */
   .area-composer__actions > .area-button:not(.area-button--rounded) { --_shape: max(var(--_composer-action-radius), var(--_button-pill) * var(--area-radius-full)); }

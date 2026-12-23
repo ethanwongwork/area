@@ -204,3 +204,7 @@ Open questions: none.
 ## Selection paint (plan B7.4), 2026-11-14
 
 - Fill and band read `bg-component` / `bg-component-active` in both modes, so a placeholder follows Layers and the grey tint (light was a fixed 10% / 16% grey, #f4 / #ee on white; now #f7 there).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

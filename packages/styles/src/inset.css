@@ -52,6 +52,18 @@
   }
   .area-input__control:not([type="file"]), .area-number-field__control { block-size: 100%; padding-block: 0 max(0px, calc(2 * var(--_value-over))); }
   .area-select { padding-block: max(0px, calc(-4 * var(--_value-over))) 0; }
+  /* The browser's own box holds a base-select's value, where no ellipsis reaches, and a long value ran under the chevron to
+     the field's edge. It wraps in the text column instead, on a line as tall as the field, so the field shows its first
+     line alone: a long value ends at a word, clear of the chevron (SF-26, PK-2). */
+  @supports (appearance: base-select) {
+    .area-select {
+      --_value-line: calc(var(--_height) - 2 * var(--area-stroke-width) - max(0px, calc(-4 * var(--_value-over))));
+      align-items: flex-start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: var(--_value-line);
+    }
+  }
   .area-panel__bar {
     --_box-height: var(--_bar);
     /* The panel's edge, counted once (panel.css --_edge; 0 when flush), so the title shares the rows' column. */
@@ -597,6 +609,49 @@
   }
 
   /*
+   * A control never runs past what holds it (system review 2026-12-22, SF-26; docs/DESIGN_SYSTEM.md, "Text that cannot
+   * fit"). A text control and a mark stop at their container's width, and their words end in an ellipsis; a joined set lets
+   * its members give way together. `:where`, so a family's own measure (a Badge's `truncate`) wins. An icon-only control
+   * keeps its square: it is placed to overhang on purpose. `overflow-x: clip` cuts sideways only, so no descender is lost.
+   */
+  :where(.area-button:not(.area-button--icon-only), .area-segmented, .area-chip, .area-badge, .area-tag, .area-combobox, .area-breadcrumb) { max-inline-size: 100%; }
+  :where(.area-segmented__item, .area-chip__action, .area-combobox > .area-input,
+    .area-toggle-group > .area-button:not(.area-button--icon-only), .area-button-group > .area-button:not(.area-button--icon-only)) { min-inline-size: 0; }
+  :where(.area-segmented--icon-only) > .area-segmented__item { min-inline-size: auto; }
+  :is(.area-toggle-group, .area-button-group) > .area-button:not(.area-button--icon-only) { flex-shrink: 1; }
+  :where(.area-segmented__label, .area-chip__label, .area-badge__label, .area-tag__label, .area-table__group-name, .area-code-block__title:not(:has(> *))) { min-inline-size: 0; overflow-x: clip; text-overflow: ellipsis; }
+
+  /*
+   * A row's cut name fades (owner, 2026-10-31, pick p4: Claude Code's session list fades a name's last 24), and only a cut
+   * one (owner, 2026-12-22, D-47; SF-27): a vertical Nav row, its groups' headings and a Tree view row. The mask was always
+   * on, so a name that fits but ends in its slot's last 24 read as cut. The name's own inline scroll drives it: with
+   * nothing to scroll the timeline is inactive and there is no mask. A browser without scroll timelines ends the name in
+   * an ellipsis, which it also draws only when it must.
+   */
+  .area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child,
+  .area-tree-view__label:not([data-field]) {
+    --_cut: var(--area-space-24); /* spec: Claude Code's sidebar name fade, 24 */
+    --_cut-to: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :is(.area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child, .area-tree-view__label:not([data-field])):dir(rtl) { --_cut-to: right; }
+  @supports (animation-timeline: scroll()) {
+    .area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child,
+    .area-tree-view__label:not([data-field]) {
+      text-overflow: clip;
+      /* Scroll-linked, not timed: no duration or curve of the motion settings applies (as Code block's end fade). */
+      animation-name: area-cut-name;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  @keyframes area-cut-name {
+    from, to { mask-image: linear-gradient(to var(--_cut-to), transparent, #000 var(--_cut)); }
+  }
+
+  /*
    * Numbers, codes and keys read left to right in every direction (system review 2026-12-22, SF-25; docs/DESIGN_SYSTEM.md,
    * "Right to left"). Their signs and separators are neutral characters, which the line around them reorders: in Arabic
    * and Hebrew "99+" read "+99", "9:30 AM" "AM 30:9", "#FFFFFF" "FFFFFF#" and the shortcut "⌘K" "K⌘". The shell they stand
@@ -608,6 +663,8 @@
   .area-code-block__pre, .area-code-block__title, .area-diff, .area-kbd, .area-kbd-group,
   .area-time-field__segments, .area-otp-field, .area-number-field__control, .area-number-field__unit,
   .area-chart__svg { direction: ltr; unicode-bidi: isolate; }
+  /* A sentence of numbers ("1 of 2") takes its direction from its own words. */
+  .area-plan__count, .area-pagination__status > span, .area-popover__step { unicode-bidi: plaintext; }
 
   /*
    * Two header bars (plan B4.1, 2026-11-14; DESIGN_SYSTEM.md, "Header bars"). A bar across the top of a region or a

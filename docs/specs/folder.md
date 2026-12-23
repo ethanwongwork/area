@@ -196,3 +196,7 @@ rules 1–3 and 11, MOTION.md and the tokens; in both themes; in a 2× capture.
 ## System status step C, 2026-11-18 (shared sources)
 
 The five file families' 48 / 64 / 96 literals became one shared scale in Folder's sheet on the space ramp (no new token). Nothing moved at any setting.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

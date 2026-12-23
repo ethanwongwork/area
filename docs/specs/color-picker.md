@@ -411,3 +411,7 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 ### 2026-12-22 · Disabled dims once (SF-23)
 
 - The picker's fields keep their ink under its one dimming; a field in a group had dimmed twice.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

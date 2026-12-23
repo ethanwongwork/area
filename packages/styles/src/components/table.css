@@ -350,9 +350,11 @@
   @media (hover: hover) { .area-table__group-toggle:hover { background-color: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-table__group-toggle:active { background-color: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
   .area-table__group-toggle:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-table__group-row > :not(.area-table__group-toggle) { flex-shrink: 0; }
   .area-table__group-chevron { display: inline-flex; flex-shrink: 0; inline-size: var(--area-icon-md); block-size: var(--area-icon-md); color: var(--area-fg-muted); }
   .area-table__group-chevron > svg { inline-size: 100%; block-size: 100%; }
   .area-table__group-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .area-table__group-heading > th { max-inline-size: 0; } /* the heading takes the table's width and never sets it, so a long name is cut (SF-26, DA-21) */
   .area-table__group-count,
   .area-table__group-summary { color: var(--area-fg-muted); font-weight: var(--area-weight-regular); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .area-table__group-summary { margin-inline-start: auto; }

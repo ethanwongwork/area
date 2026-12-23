@@ -285,6 +285,9 @@
   /* The shell is the field: the browser's own chrome inside it goes (audit B-21) -- WebKit's
      search cancel, Edge's password reveal (InputAction draws its own), number spinners, and the
      autofill box, which painted the inner input instead of the shell. */
+  /* At rest a value too long for its field ends in an ellipsis, as Custom select's and the date fields' (SF-26, PK-14);
+     being edited, it scrolls. */
+  .area-input__control:not(:focus) { text-overflow: ellipsis; }
   .area-input__control::-webkit-search-cancel-button,
   .area-input__control::-webkit-search-decoration { appearance: none; }
   .area-input__control::-ms-reveal, .area-input__control::-ms-clear { display: none; }

@@ -378,3 +378,7 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 ### 2026-12-22 · The Blocks edge, at Stroke width (SF-35, D-27, D-71)
 
 - The frame is the chat cards' edge and follows Stroke width as Card's does; the mat takes up the difference, so its words stay 12 in.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".

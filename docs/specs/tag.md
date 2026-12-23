@@ -340,3 +340,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · On the line's baseline (SF-33)
 
 - In running text the mark sits on the baseline, as Badge and Kbd do; it sat 0.56 off and made its line taller.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

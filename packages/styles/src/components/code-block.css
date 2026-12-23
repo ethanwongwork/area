@@ -47,10 +47,16 @@
     align-items: center;
     gap: var(--area-gap-md);
     min-inline-size: 0;
+    white-space: nowrap;
     color: var(--area-fg-default);
     font-family: var(--area-font-mono);
     font-weight: var(--area-weight-regular);
   }
+
+  /* A filename alone is a block, so a long one ends in an ellipsis before the language (inset.css, "A control never runs
+     past what holds it"; SF-26, DA-08). */
+  .area-code-block__title:not(:has(> *)) { display: block; }
+  .area-code-block__header > :not(.area-code-block__title) { flex-shrink: 0; }
 
   /* The language is a quiet annotation beside the filename, not a second title: a word, so the header's text (text-sm
      at sm, plan A9.2), never the small code size. */

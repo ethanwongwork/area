@@ -388,3 +388,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 
 - Opened from a key, a dialog appears at its size and fades, as every other surface but Drawer.
 - Centred in the window with its scrollbar, so the exit no longer shifts half a scrollbar when a classic bar comes back.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".

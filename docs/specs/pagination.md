@@ -279,3 +279,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ### 2026-12-22 · The steps are edge ghost buttons (SF-31)
 
 - Previous's and Next's chevrons stand on the pager's edges (they stood 5 to 11 inside). A host with controls beside the pager (Approval's head) sets `--_edge-pull: 0`.
+
+### 2026-12-22 · Narrow containers (SF-28, D-45)
+
+- Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".

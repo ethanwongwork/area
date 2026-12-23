@@ -497,3 +497,7 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 ### 2026-12-22 · An inactive solid keeps its words (SF-23, D-13)
 
 - An inactive neutral solid fades its fill and not its label, which had fallen to 1.82:1 on it in light and 2.20:1 in dark.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

@@ -66,9 +66,13 @@
   .area-tree-view [role="treeitem"] {
     border-radius: 0;
     isolation: isolate;
+    overflow-clip-margin: var(--area-tree-view-row-gap, var(--area-ui-row-gap));
+  }
+  /* Only a long tree skips its rows (SF-27, R-04): a row not yet drawn gives no width, so a short tree that hugs its names
+     came out narrower than they are and cut them. Past 60 rows, more than two screens of them, the saving is worth it. */
+  .area-tree-view:has(> [role="treeitem"]:nth-child(61)) > [role="treeitem"] {
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--area-tree-view-row, var(--area-ui-row));
-    overflow-clip-margin: var(--area-tree-view-row-gap, var(--area-ui-row-gap));
   }
   .area-tree-view [role="treeitem"]::before {
     content: "";
@@ -171,19 +175,13 @@
   .area-tree-view__actions .area-button.area-button--ghost { --_bg-hover: var(--area-bg-hover); --_bg-active: var(--area-bg-pressed); }
   .area-tree-view__icon { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); block-size: var(--area-icon-md); } /* ink: the row table's (inset.css) */
   /* spec: the label follows the row's even 6px gap; its own inset is 0 (pass 3). */
-  /* A cut label fades out over its last 24 instead of an ellipsis, as a vertical Nav row's (nav.css; owner, 2026-10-31,
-     pick p4): the label fills the row to its trailing part, so one that fits ends before the fade. */
-  .area-tree-view__label {
-    --_tree-fade: var(--area-space-24); /* spec: Claude Code's sidebar name fade, 24 */
-    flex: 1 1 auto; overflow: hidden; text-overflow: clip; white-space: nowrap; padding-inline-start: var(--_tree-label-inset);
-    mask-image: linear-gradient(to left, transparent, #000 var(--_tree-fade));
-  }
+  /* The label fills the row to its trailing part; a cut one fades (inset.css, "A row's cut name fades"). */
+  .area-tree-view__label { flex: 1 1 auto; overflow: hidden; white-space: nowrap; padding-inline-start: var(--_tree-label-inset); }
   /* A field in the label's place (rename in place) is never faded or cut: it fills the label's room. */
-  .area-tree-view__label[data-field] { mask-image: none; overflow: visible; display: flex; min-inline-size: 0; }
+  .area-tree-view__label[data-field] { overflow: visible; display: flex; min-inline-size: 0; }
   .area-tree-view__label[data-field] > * { flex: 1 1 auto; min-inline-size: 0; }
   /* An Editable text's own side padding sits outside the label's line, so the name does not move as editing starts. */
   .area-tree-view__label[data-field] > .area-editable-text { margin-inline: calc(-1 * var(--_pad-x)) 0; }
-  .area-tree-view__label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 var(--_tree-fade)); }
   .area-tree-view__trailing { margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
   /* Holding a mark (a dot, a badge), it is a flex box, so the mark sits on the row's centre and not on the text's middle
      line (1 off). Words alone keep the row's own line: as a flex box they sat 0.6 high (rendered check, cap centring). */

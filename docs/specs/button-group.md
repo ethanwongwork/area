@@ -110,3 +110,7 @@ and `color` over 100ms.
 ### 2026-12-22 · Seams beside an unavailable Button (SF-23)
 
 - An inactive Button is treated as a disabled one: one seam, on the pixel the two edges share (there were two lines), and the seams of a wholly inactive group fade with it.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

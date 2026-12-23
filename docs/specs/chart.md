@@ -246,3 +246,11 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 - The review listed the baseline with three rules to move to `edge-dividers` (C-12) unless a spec gives a reason. It does:
   the baseline is the value zero. On the gridlines' own line a chart with bars above and below it loses its zero, and
   Dividers stroke 0 would remove it. It stays `border-divider`; nothing changed.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

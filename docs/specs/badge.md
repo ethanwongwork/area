@@ -824,3 +824,10 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - owner: "i like how openai chatgpt chatkit badges look, the colors, the size of the text" → sheet of reference, Area and a proposed row sent; owner: "Apply all four" → the four changes above. Measured after in the gallery at zoom 100%, light and dark: md 18 tall, 12/16 500, sides 6; soft edge transparent; neutral soft rgb(40) / rgb(238); dark success rgb(2 222 104), danger rgb(254 153 158), warning rgb(254 159 83).
 
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".

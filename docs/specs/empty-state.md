@@ -213,3 +213,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - md: tile to title 12 / 16 / 20, text to actions 16 / 24 / 32. sm: 8 / 12 / 16 for both. Actions 6 / 8 / 10 apart.
   The title to its copy stays 4 (a text pair, at every density).
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
