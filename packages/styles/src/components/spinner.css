@@ -99,7 +99,7 @@
 
   /* Icon weight (DESIGN_SYSTEM.md, "Drawn marks follow the icon weight"): the ring and the arc are masks, which can't
      take a variable stroke, so they are restated at the other type steps, their line the type-13 2 (1/8 of the box)
-     times Glyph's change: the icon weight's ratio to type 13's (0.964 / 1.045 / 1.125 / 1.205 / 1.286 at types 12-16)
+     times Glyph's change: the icon weight's ratio to type 13's (0.9808 / 1.0625 / 1.1442 / 1.226 / 1.3077 at types 12-16)
      and, in the icon slot, its line ratio (0.8846 at 15 and 16). packages/react/tests/icon-weight.test.mjs checks it. */
   @container style(--area-type-base: 12) {
     .area-spinner {
