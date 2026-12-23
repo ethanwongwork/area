@@ -51,6 +51,9 @@
   "asset-card · area-asset-card__name": [
    "9999px"
   ],
+  "asset-card · area-asset-card__actions": [
+   "11px"
+  ],
   "asset-row · area-asset-row__preview": [
    "6px"
   ],
@@ -122,7 +125,6 @@
   "card · area-card": [
    "10px",
    "12px",
-   "4px",
    "8px"
   ],
   "card · area-card__media": [
@@ -259,7 +261,15 @@
    "16px"
   ],
   "design-card · area-design-card__ground": [
+   "12px",
+   "14px",
    "16px"
+  ],
+  "design-card · area-design-card__room": [
+   "8px"
+  ],
+  "design-card · area-design-card__overlay": [
+   "0px 0px 16px 16px"
   ],
   "dialog · area-dialog": [
    "16px"
@@ -390,6 +400,9 @@
   "meter · area-meter__rest": [
    "0px"
   ],
+  "nav · area-nav": [
+   "10px"
+  ],
   "nav · area-nav__item": [
    "8px"
   ],
@@ -498,6 +511,7 @@
    "0px"
   ],
   "slider · area-slider__rail": [
+   "10px",
    "8px",
    "9999px"
   ],
@@ -507,6 +521,7 @@
    "8px 0px 0px 8px"
   ],
   "slider · area-slider__thumb": [
+   "10px",
    "8px",
    "9999px"
   ],
