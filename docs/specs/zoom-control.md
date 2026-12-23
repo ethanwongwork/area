@@ -147,3 +147,7 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
   arrow key. New tiles: Variant / stepper and Size / lg.
 - **Why:** A7 and A18 in `docs/research/system-review-2026-12-22`. Held by `zoom-control.test.mjs` and the behaviour
   suite `actions`.
+
+### 2026-12-23 · `labels`
+
+- `labels` translates Zoom, Zoom in, Zoom out and Zoom to fit, in the button's name, the field, the menu and the stepper. `presetLabel` still words the preset rows.

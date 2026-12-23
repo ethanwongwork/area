@@ -12,6 +12,8 @@ import { enabledItems } from "./Overlays.tsx";
 import { Tooltip } from "./Tooltip.tsx";
 import { composing } from "./composing.ts";
 
+export interface ZoomControlLabels { zoom: string; zoomIn: string; zoomOut: string; zoomToFit: string }
+
 export interface ZoomControlProps extends Omit<ButtonProps, "value" | "defaultValue" | "children" | "onChange"> {
   /** The zoom as a scale: 1 is 100% (controlled). */
   value?: number;
@@ -53,6 +55,9 @@ export interface ZoomControlProps extends Omit<ButtonProps, "value" | "defaultVa
   field?: boolean;
   /** A preset row's label; "Zoom to 50%" by default. */
   presetLabel?: (zoom: number) => string;
+  /** The control's own words, to translate them: `zoom` names the button (with the value after it), the field and the
+   *  stepper; the rest are the menu's rows and the stepper's buttons. A preset row's words are `presetLabel`. */
+  labels?: Partial<ZoomControlLabels>;
   /** The menu is open (controlled); `defaultOpen` opens it at first. */
   open?: boolean;
   /** Whether the menu starts open, uncontrolled. */
@@ -61,14 +66,16 @@ export interface ZoomControlProps extends Omit<ButtonProps, "value" | "defaultVa
   onOpenChange?: (open: boolean) => void;
 }
 
+const LABELS: ZoomControlLabels = { zoom: "Zoom", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomToFit: "Zoom to fit" };
 const percent = (zoom: number) => `${Math.round(zoom * 100)}%`;
 
 /** A percentage button that opens the zoom menu. */
 export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomControlProps>(function ZoomControl(
   { value, defaultValue = 1, onValueChange, min = 0.02, max = 256, step = 2, presets = [0.5, 1, 2], onZoomToFit, shortcuts,
-    children, open: openProp, defaultOpen, onOpenChange, stepper = false, stops, valueLabel, views, stepRows = true, field = true, presetLabel = zoom => `Zoom to ${percent(zoom)}`, size = "sm", variant = "ghost", tone = "neutral", className, disabled, inactive, inactiveText, loading, "aria-label": ariaLabel, ...rest },
+    children, open: openProp, defaultOpen, onOpenChange, stepper = false, stops, valueLabel, views, stepRows = true, field = true, presetLabel = zoom => `Zoom to ${percent(zoom)}`, labels, size = "sm", variant = "ghost", tone = "neutral", className, disabled, inactive, inactiveText, loading, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
+  const words = { ...LABELS, ...labels };
   const [own, setOwn] = useState(defaultValue);
   const zoom = value ?? own;
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
@@ -135,22 +142,22 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   const menu = (
     <Menu className="area-zoom-control__menu" open={open} onOpenChange={openChange} onKeyDown={field ? onMenuKey : undefined} align="end"
       trigger={<Button ref={ref} variant={variant} tone={tone} size={size} className={cx("area-zoom-control", stepper && "area-zoom-control--stepper", !stepper && className)}
-        aria-label={ariaLabel ?? `Zoom ${shown}`} trailingIcon={stepper ? undefined : <Glyph name="chevron-down" />} disabled={disabled} inactive={inactive} inactiveText={inactiveText} loading={loading} {...rest}>
+        aria-label={ariaLabel ?? `${words.zoom} ${shown}`} trailingIcon={stepper ? undefined : <Glyph name="chevron-down" />} disabled={disabled} inactive={inactive} inactiveText={inactiveText} loading={loading} {...rest}>
         <span className="area-zoom-control__value">{shown}</span>
       </Button>}>
       {field ? <>
         <div className="area-zoom-control__field">
-          <Input ref={input} size="sm" variant="soft" fullWidth aria-label="Zoom" value={text} invalid={invalid} inputMode="decimal"
+          <Input ref={input} size="sm" variant="soft" fullWidth aria-label={words.zoom} value={text} invalid={invalid} inputMode="decimal"
             onChange={event => { setText(event.target.value); setInvalid(false); }} onKeyDown={onFieldKey}
             onFocus={event => { const node = event.currentTarget; if (typing.current) typing.current = false; else requestAnimationFrame(() => node.select()); }} />
         </div>
         <MenuSeparator />
       </> : null}
       {stepRows ? <>
-        <MenuItem shortcut={shortcuts?.zoomIn} disabled={!canIn} onClick={event => { if (zoomIn !== undefined) set(zoomIn, event); }}>Zoom in</MenuItem>
-        <MenuItem shortcut={shortcuts?.zoomOut} disabled={!canOut} onClick={event => { if (zoomOut !== undefined) set(zoomOut, event); }}>Zoom out</MenuItem>
+        <MenuItem shortcut={shortcuts?.zoomIn} disabled={!canIn} onClick={event => { if (zoomIn !== undefined) set(zoomIn, event); }}>{words.zoomIn}</MenuItem>
+        <MenuItem shortcut={shortcuts?.zoomOut} disabled={!canOut} onClick={event => { if (zoomOut !== undefined) set(zoomOut, event); }}>{words.zoomOut}</MenuItem>
       </> : null}
-      {onZoomToFit ? <MenuItem shortcut={shortcuts?.zoomToFit} onClick={onZoomToFit}>Zoom to fit</MenuItem> : null}
+      {onZoomToFit ? <MenuItem shortcut={shortcuts?.zoomToFit} onClick={onZoomToFit}>{words.zoomToFit}</MenuItem> : null}
       {views?.map(view => <MenuItem key={view.label} radio checked={view.selected} onClick={view.onSelect}>{view.label}</MenuItem>)}
       {views?.length && presets.length ? <MenuSeparator /> : null}
       {presets.map(preset => (
@@ -172,10 +179,10 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
     return reason ? button : <Tooltip side="bottom" describes={false} trigger={button}>{label}</Tooltip>;
   };
   return (
-    <div role="group" aria-label={typeof ariaLabel === "string" ? ariaLabel : "Zoom"} className={cx("area-zoom-control__stepper", className)}>
-      {stepButton("Zoom out", "subtract", zoomOut, canOut)}
+    <div role="group" aria-label={typeof ariaLabel === "string" ? ariaLabel : words.zoom} className={cx("area-zoom-control__stepper", className)}>
+      {stepButton(words.zoomOut, "subtract", zoomOut, canOut)}
       {menu}
-      {stepButton("Zoom in", "add", zoomIn, canIn)}
+      {stepButton(words.zoomIn, "add", zoomIn, canIn)}
     </div>
   );
 });
