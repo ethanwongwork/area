@@ -167,7 +167,7 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   keep `value` as an array;
 - a column's order is `sort` (`ascending`, `descending`, `none`, `aria-sort`'s words) / `onSortChange(sort, event)`
   (Table's headings, V3); a fold is `open` / `defaultOpen` / `onOpenChange(open, event)`, as an overlay (Table's row
-  groups', Description list's and Code block's (D-53) `expanded` are deviations, renamed when they reopen);
+  groups' and Description list's `expanded` are deviations, renamed when they reopen);
 - on/off is `checked` or `selected`;
 - an overlay is `open` / `defaultOpen` / `onOpenChange`, and so is any list or menu a field or button opens (Combobox,
   Custom select, Tag picker, the Date pickers, Time field, Split button, Zoom control, Context menu; Nav group's fold);

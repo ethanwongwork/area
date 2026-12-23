@@ -151,12 +151,6 @@ export const ALLOWED_DEVIATIONS = {
     defaultExpanded: d('table', 'defaultOpen', 'as `expanded`', 'D2'),
     onExpandedChange: d('table', 'onOpenChange', 'as `expanded`', 'D2'),
   },
-  // D-53 (system review 2026-12-22): Code block's fold takes Table's word, and moves to `open` with it.
-  CodeBlock: {
-    expanded: d('code-block', 'open', EXPANDED, 'F8-later'),
-    defaultExpanded: d('code-block', 'defaultOpen', 'as `expanded`', 'F8-later'),
-    onExpandedChange: d('code-block', 'onOpenChange', 'as `expanded`', 'F8-later'),
-  },
   DescriptionList: {
     expanded: d('description-list', 'open', 'showing every item shows its own content, which is open', 'B1.1'),
     defaultExpanded: d('description-list', 'defaultOpen', 'as `expanded`', 'B1.1'),

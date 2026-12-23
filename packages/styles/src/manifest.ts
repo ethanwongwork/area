@@ -1117,7 +1117,7 @@ export const codeBlock = {
   // soft: the soft fields' fill with no edge, for code in a panel (owner 2026-10-30, docs/research/inspector-panel-2026-10-30).
   variants: { size: ["sm", "md"], variant: ["outline", "soft"] },
   booleans: ["flush", "wrap", "unnumbered", "reveal-actions"],
-  states: ["collapsed"],
+  states: ["open", "collapsed"], // open is the default; collapsed is the one drawn
   elements: ["header", "title", "language", "languages", "select", "actions", "body", "pre", "code", "line", "gutter", "linenumber", "marker", "prompt", "text", "toggle"],
   elementModifiers: { line: ["highlighted", "added", "deleted", "removed"] }, // removed: deprecated for deleted (D6)
   defaults: { size: "md", variant: "outline" },

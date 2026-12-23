@@ -538,7 +538,7 @@ export default {
       ["Do", "In a panel whose fields are soft, use variant soft, leave the language out when the section's heading names the code, and set revealActions so the copy shows on hover or focus."],
       ["Do", "Give a command its prompt (\"$\") rather than typing it into the code: it stays out of the copy and can't be selected."],
       ["Do", "Set collapsedLines to show a shorter excerpt than eight lines, such as five for a log or a snippet in a narrow panel."],
-      ["Do", "Control a collapsible block with expanded and onExpandedChange, start it folded with defaultExpanded={false}, and translate its words with labels, copyLabel and languageLabel."],
+      ["Do", "Control a collapsible block with open and onOpenChange, start it folded with defaultOpen={false}, and translate its words with labels, copyLabel and languageLabel."],
       ["Don't", "Pass untrusted html; it is rendered as markup."],
       ["Don't", "Turn line numbers off when people refer to lines; use linkLines to make each one shareable."],
     ],

@@ -36,7 +36,7 @@ itself; the consumer passes pre-highlighted `html` or plain `code`.
 | lines | numbered (default), unnumbered | Short excerpts drop the gutter | Gallery `unnumbered` |
 | line marks | highlighted, added, removed | Emphasis and diffs, glyph and colour | Gallery `highlighted`, `diff` |
 | linkLines | boolean | Shareable line references via `:target` | Gallery `linked` |
-| expanded | `expanded` / `defaultExpanded` / `onExpandedChange` with `collapsible` | Hold the fold from outside, as Table's group (D-53); `defaultCollapsed` is `defaultExpanded={false}` | — |
+| open | `open` / `defaultOpen` / `onOpenChange` with `collapsible` | Hold the fold from outside, in the system's word for a fold (GOVERNANCE.md); `defaultCollapsed` is `defaultOpen={false}` | — |
 | wrap / collapsed / flush | booleans | Fixed measures, long samples, embedding | Gallery `wrap`, `collapsed`, Layout / flush |
 | size | md (default), sm | md is the page block; sm is the inspector's code well beside Box model | Gallery `size-sm`, `size-sm-titled`; Figma Dev Mode's code |
 | variant | outline (default), soft | soft is the soft fields' fill with no edge, for code in a panel whose fields are soft | Gallery `variant-soft`; the app's Inspector wells |
@@ -488,3 +488,7 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 - The floating copy centres on the first line at every type and density: it read a fixed 12, not the block's inset, and stood 4 low at Compact, 2 low at the default, 2 high at Comfortable. It is as far from the end as from the top (9 from the edge at the default, was 11).
 - The first line's number and marker stay on it when the code wraps (they centred on the wrapped lines).
 - Right to left: code reads left to right, so the copy, the cut line's fade and a linked line's rail keep to its own end and start. The copy covered the first characters and the fade fell on the wrong side.
+
+### 2026-12-23 · The controlled fold is `open` (owner decision, D-53)
+
+- `expanded`, `defaultExpanded` and `onExpandedChange`, added on 2026-12-22 and never released, are `open`, `defaultOpen` and `onOpenChange`, the word GOVERNANCE.md gives every fold. The owner chose the rename; the old names have no alias, and the family is off the vocabulary's list of deviations. `defaultCollapsed` stays.

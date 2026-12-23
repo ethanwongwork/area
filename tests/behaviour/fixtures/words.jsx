@@ -12,8 +12,8 @@ function App() {
       labels={{ create: "Créer", added: tag => `${tag} ajouté`, removed: tag => `${tag} retiré`, remove: tag => `Retirer ${tag}` }} />
     <Combobox id="combo" aria-label="Couleur" items={[{ value: "a", label: "Rouge" }]} onCreate={() => {}} labels={{ create: text => `Créer « ${text} »` }} />
     <Table><thead><tr><TableHeaderCell sort={sort} onSortChange={setSort} labels={{ sorted: (heading, order) => `${heading}, tri ${order === "ascending" ? "croissant" : "décroissant"}` }}>Nom</TableHeaderCell></tr></thead><tbody><tr><td>A</td></tr></tbody></Table>
-    <CodeBlock id="held" code={"a\nb"} collapsible expanded={false} onExpandedChange={next => window.__log.push(["held", next])} />
-    <CodeBlock id="free" code={"a\nb"} collapsible defaultExpanded={false} onExpandedChange={next => window.__log.push(["free", next])} />
+    <CodeBlock id="held" code={"a\nb"} collapsible open={false} onOpenChange={next => window.__log.push(["held", next])} />
+    <CodeBlock id="free" code={"a\nb"} collapsible defaultOpen={false} onOpenChange={next => window.__log.push(["free", next])} />
     <TimeField id="time" aria-label="Heure" locale="el" defaultValue="09:00" onValueChange={value => window.__log.push(["time", value])} />
   </div>;
 }

@@ -68,14 +68,14 @@ export interface CodeBlockProps extends Omit<Div, "title"> {
   linkLines?: boolean;
   /** Shows the show/hide control over an excerpt. */
   collapsible?: boolean;
-  /** Starts collapsed; the same as `defaultExpanded={false}`. Without `collapsible` it does nothing, as nothing could open it. */
+  /** Starts collapsed; the same as `defaultOpen={false}`. Without `collapsible` it does nothing, as nothing could open it. */
   defaultCollapsed?: boolean;
-  /** The whole code shows (controlled); `defaultExpanded` sets it at first; `onExpandedChange` hears the toggle. */
-  expanded?: boolean;
+  /** The whole code shows (controlled); `defaultOpen` sets it at first; `onOpenChange` hears the toggle. */
+  open?: boolean;
   /** Whether the whole code shows at first, uncontrolled; shown by default. Needs `collapsible`. */
-  defaultExpanded?: boolean;
+  defaultOpen?: boolean;
   /** Called when the show/hide control opens or folds the code. */
-  onExpandedChange?: (expanded: boolean, event: MouseEvent<HTMLButtonElement>) => void;
+  onOpenChange?: (open: boolean, event: MouseEvent<HTMLButtonElement>) => void;
   /** The fixed words, to translate them: the control's ("Show code", "Hide code"), the code region's name without a title
    * ("Code") and a linked line number's ("Line 4"). */
   labels?: { show?: string; hide?: string; code?: string; line?: (line: number) => string };
@@ -124,9 +124,9 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     linkLines,
     collapsible,
     defaultCollapsed,
-    expanded: expandedProp,
-    defaultExpanded = !defaultCollapsed,
-    onExpandedChange,
+    open: openProp,
+    defaultOpen = !defaultCollapsed,
+    onOpenChange,
     labels,
     collapsedLines,
     prompt,
@@ -152,8 +152,8 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const tabButtons = useRef(new Map<string, HTMLButtonElement>());
   const tabList = useRef<HTMLDivElement>(null);
   const [localLanguage, setLocalLanguage] = useState(() => value ?? languages?.[0]);
-  const [own, setOwn] = useState(defaultExpanded);
-  const collapsed = !(expandedProp ?? (own || !collapsible));
+  const [own, setOwn] = useState(defaultOpen);
+  const collapsed = !(openProp ?? (own || !collapsible));
 
   const activeLanguage = value ?? localLanguage ?? languages?.[0];
   useTabIndicator(tabList, tabButtons, languageTabs ? activeLanguage : undefined, languages);
@@ -307,7 +307,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
             className="area-code-block__toggle"
             // The visible label carries the state; aria-expanded on top of it said it twice (audit G-21).
             aria-controls={`${id}-code`}
-            onClick={event => { if (expandedProp === undefined) setOwn(collapsed); onExpandedChange?.(collapsed, event); }}
+            onClick={event => { if (openProp === undefined) setOwn(collapsed); onOpenChange?.(collapsed, event); }}
           >
             {collapsed ? labels?.show ?? "Show code" : labels?.hide ?? "Hide code"}
           </button>
