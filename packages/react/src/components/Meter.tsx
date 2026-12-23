@@ -49,7 +49,8 @@ export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   size?: MeterVariants["size"];
 }
 
-const percent = (part: number, whole: number) => `${Math.round(ratioOf(part, whole) * 100)}%`;
+/** A part's share, whole percents; a part too small to round to one says so, since it is listed and drawn. */
+const percent = (part: number, whole: number) => { const share = Math.round(ratioOf(part, whole) * 100); return part > 0 && share < 1 ? "<1%" : `${share}%`; };
 
 export const Meter = /* @__PURE__ */ forwardRef<HTMLDivElement, MeterProps>(function Meter(
   { value, min = 0, max: maxProp, segments, label, description, valueText, tone, size, className, ...rest },
@@ -92,7 +93,7 @@ export const Meter = /* @__PURE__ */ forwardRef<HTMLDivElement, MeterProps>(func
           {segments.map((part, index) => part.value > 0 ? (
             <li key={index} className={meterVariants.element("item")}>
               <span className={meterVariants.element("swatch")} data-slot={index + 1} aria-hidden="true" />
-              <span className={meterVariants.element("item-label")}>{part.label}</span>
+              <span className={meterVariants.element("item-label")} title={typeof part.label === "string" ? part.label : undefined}>{part.label}</span>
               <span className={meterVariants.element("item-value")}>{part.value}</span>
               <span className={meterVariants.element("item-share")}>{percent(part.value, range)}</span>
             </li>

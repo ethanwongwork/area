@@ -246,3 +246,7 @@ the value now ends the label's row.
 ### 2026-12-23 · The empty rest under forced colours (review of Phase 2, PR-10)
 
 - What is left of a segmented Meter's range is Canvas with a CanvasText edge, as Progress's empty bar. It read as one more segment.
+
+### 2026-12-23 · A small part says so (ST-27)
+
+- A segment under half a percent reads "<1%", not "0%", and a name cut short in the legend has its full text as `title`.
