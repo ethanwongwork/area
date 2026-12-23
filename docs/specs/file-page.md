@@ -144,3 +144,7 @@ Finder's does in dark. Corners are part of the drawing (in proportion to the box
 ## System status step C, 2026-11-18 (shared sources)
 
 The 48 / 64 / 96 literals now read Folder's shared figure scale. Nothing moved.
+
+### 2026-12-23 · The type word reads at 4.5:1 (D-15)
+
+- The type word takes `fg-muted`, as Folder's count (owner, D-15); it was 2.52:1 in light. The glyph keeps the quiet ink.

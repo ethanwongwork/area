@@ -54,7 +54,7 @@ views at 48 and up.
 | size | sm 48 · md 64 · lg 96, unset follows `--area-folder-size` | Finder's icon view defaults to 64 (`defaults read com.apple.finder StandardViewSettings`, iconSize = 64); 48 and 96 are in Fluent's file-type icon sizes (`getFileTypeIconProps.ts:40`). sm / lg are picks pending the owner. | Finder icon view, Fluent file icons |
 | badge | any small marks at the pocket's foot, at the start: 12.5% of the box (12 at 96), on the count's inset; an Avatar takes that size | the knowledge-base reference's app marks (~11% of the folder); Dropbox's shared / team badges; owner 2026-10-19 ("the avatar badge looks quite large") | reference 2, Dropbox |
 | look | outline only (solid, `tone` and `contents` archived, round 57: docs/archive/solid-file-figures-2026-10-19.md) | the owner's simplified grey folder, back and pocket in `bg-component` with one whole-pixel `border` edge (`stroke-width`, 1px to 191, 2px from 192), the back's edge only above the pocket (`__rim`), no shadow; its sheet (`bg-surface` light, `bg-component-hover` dark, the same edge) waits tucked until the folder opens | owner, AccessGrid; 2026-10-18; round 57 |
-| count | any number | the reference's item count at the foot's end: 13% of the box (cap ≈ 9%; 12 at 96, 8 at 64), regular, tabular, cap-trimmed, 7% of the box up and 9% of the figure in, in the quiet ink (muted mixed 45% toward the fill) | AccessGrid; File page's label type (owner 2026-10-18); coherence pass |
+| count | any number | the reference's item count at the foot's end: 13% of the box (cap ≈ 9%; 12 at 96, 8 at 64), regular, tabular, cap-trimmed, 7% of the box up and 9% of the figure in, in the muted ink (`fg-muted`; until 2026-12-23 muted mixed 45% toward the fill) | AccessGrid; File page's label type (owner 2026-10-18); coherence pass |
 | state | open (`open` → `data-open`, or inside a `[data-drop-target]`): the pocket tips forward (top 88 → 152, flaring 16 past each side), the sheet rises to 30; `base` ease-in-out in, `fast` out | a drag over a folder; Mantine's "inside" drop target, Finder's spring-loaded folders; owner 2026-10-19; coherence pass | Finder, Mantine |
 
 Excluded: several or angled sheets (owner), an emoji or symbol on the pocket (Tahoe's customisation: later, if asked).
@@ -105,7 +105,7 @@ Area:
 | sheet | 22,54 426 × 220, rx 34 (56 − 22, concentric); `bg-surface` light, `bg-component-hover` dark, with the edge, drawn over the back's edge | owner 2026-10-18; coherence pass 2026-10-19 |
 | outline fill | `bg-component` | coherence pass 2026-10-19 (was `bg-subtle`) |
 | outline edge | `border`, max(`stroke-width`, size / 96 rounded down to a whole pixel) | owner 2026-10-18 ("strokes are very inconsistent"); coherence pass |
-| quiet ink | `fg-muted` mixed 45% toward the fill | coherence pass 2026-10-19 (was #b0b0b6 / #6e6e74) |
+| quiet ink (the drawings', no words) | `fg-muted` mixed 45% toward the fill | coherence pass 2026-10-19 (was #b0b0b6 / #6e6e74) |
 | count | 13% of the box, regular, tabular, cap-trimmed, 7% of the box up, 9% of the figure in from the end | owner 2026-10-18 (File page's label type); 2026-10-19 (12 at 96) |
 | badge | marks 12.5% of the box, 9% of the figure in from the start, 7% up | owner 2026-10-19 |
 | open | pocket top 88 → 152, flaring 16 past each side; back's edge follows it down; sheet to 30 (24 up) | owner 2026-10-19 ("more obvious that its open") |
@@ -200,3 +200,8 @@ The five file families' 48 / 64 / 96 literals became one shared scale in Folder'
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · The count reads at 4.5:1 (D-15)
+
+- The count takes `fg-muted` (owner, D-15). It was the muted ink mixed 45% toward the fill, 2.52:1 in light. The drawing's quiet ink stays in File page's glyph and File image's landscape.
+- In forced colors the rim, the back's visible edge, and the sheet draw in `CanvasText` as the pocket does; the rim kept its light grey and the tab all but vanished.

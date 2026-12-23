@@ -35,11 +35,8 @@
        unevenly. */
     --_edge: max(var(--area-stroke-width), round(down, calc(var(--_size) / 96), 1px)); /* spec: Area's required line, 1px a 96 */
     /* The outline's fill is the control fill, `bg-component`: equal to `bg-subtle` in light (0.976) and a step above the
-       surface in dark (0.20 on 0.18), where the recessed `bg-subtle` (0.15) read as a hole. Its quiet ink (the count, File
-       page's glyph and label): muted mixed 45% toward that fill, about 22 L under it (Finder's label on its page),
-       derived from the roles so it follows Contrast, Layers and dark. */
+       surface in dark (0.20 on 0.18), where the recessed `bg-subtle` (0.15) read as a hole. */
     --_fill: var(--area-bg-component);
-    --_quiet: color-mix(in oklab, var(--area-fg-muted), var(--_fill) 45%); /* spec: Finder ~22 L under its fill */
     position: relative;
     display: inline-block;
     flex: none;
@@ -100,12 +97,12 @@
 
   /* The count at the pocket's foot, at the end (the reference's "5"), in the type File page's label uses (owner: "the
      text size of the number and PNG should be more consistent"): cap height 9% of the box, regular, its baseline 7% of
-     the box above the folder's foot (Finder's label: cap 8–9% of the icon, regular, 7% up), in the quiet ink. */
+     the box above the folder's foot (Finder's label: cap 8–9% of the icon, regular, 7% up), in the muted ink: a count is information, so it reads at 4.5:1 (D-15, owner 2026-12-22). */
   .area-folder__count {
     position: absolute;
     inset-inline-end: round(nearest, calc(var(--_fw) * 0.09), 1px); /* spec: pick, clear of the 56/470 corner */
     inset-block-end: round(nearest, calc(var(--_size) * 0.07), 1px); /* spec: Finder's label 7% up */
-    color: var(--_quiet);
+    color: var(--area-fg-muted);
     font-family: var(--area-font-sans);
     /* Artwork, not text (plan A9.9): drawn to the folder's scale, so it may sit under the 10px floor. The Folder is an
        image (role img, its own label names it) or aria-hidden, so the count is never read as text. */
@@ -147,6 +144,7 @@
 
   @media (forced-colors: active) {
     .area-folder__figure > svg { filter: none; }
-    .area-folder__back, .area-folder__front { fill: Canvas; stroke: CanvasText; stroke-width: var(--area-stroke-width); vector-effect: non-scaling-stroke; } /* File page's width */
+    :is(.area-folder__back, .area-folder__front, .area-folder__paper) { fill: Canvas; }
+    :is(.area-folder__rim, .area-folder__front, .area-folder__paper) { stroke: CanvasText; stroke-width: var(--area-stroke-width); } /* File page's width; the rim is the back's edge */
   }
 }

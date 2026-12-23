@@ -13,7 +13,7 @@
  * - One look, Folder's: a flat page in the control fill with a whole-pixel edge (owner, round 57: the lit solid page
  *   is archived, docs/archive/solid-file-figures-2026-10-19.md).
  * - The glyph is an Area icon at 32% of the square, its lines at the outline's edge weight (one weight for every
- *   stroke in the figure); the label in caps at 13% of the square, both in the same quiet ink.
+ *   stroke in the figure); the label in caps at 13% of the square, in the muted ink.
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-file-page {
@@ -58,9 +58,9 @@
   .area-file-page__diagonal {}
 
   /* Folder's look: the page flat in the control fill with a thin light edge. The flap is filled the same and only its two
-     inner edges are drawn, so the diagonal is one line. Folder's quiet ink: muted mixed 45% toward the page's fill (about
+     inner edges are drawn, so the diagonal is one line. The quiet ink of the drawing: muted mixed 45% toward the page's fill (about
      22 L under it), so it follows Contrast, Layers and dark. */
-  .area-file-page { --_fill: var(--area-bg-component); --_ink: color-mix(in oklab, var(--area-fg-muted), var(--_fill) 45%); } /* spec: Folder's fill and quiet ink */
+  .area-file-page { --_fill: var(--area-bg-component); --_ink: color-mix(in oklab, var(--area-fg-muted), var(--_fill) 45%); } /* spec: Folder's fill; Finder ~22 L under it */
   :is(.area-file-page__sheet, .area-file-page__fold) { fill: var(--_fill); }
   :is(.area-file-page__edge, .area-file-page__crease, .area-file-page__diagonal) {
     fill: none;
@@ -99,9 +99,9 @@
   .area-file-page__icon > svg { inline-size: 100%; block-size: 100%; --area-weight-icon: var(--_edge); --area-type-icon-line: 1; }
   .area-file-page__icon > svg :is(path, circle, ellipse, line, polyline, polygon, rect) { vector-effect: non-scaling-stroke; }
   /* The extension, in exactly Folder's count type (font, size, weight, leading, trim; no tracking): cap height ≈ 9% of the
-     box, regular, about 22 L under the page (Finder: cap 8–9% of the icon, regular). */
+     box, regular, in the muted ink (Finder: cap 8–9% of the icon, regular). */
   .area-file-page__label {
-    color: var(--_ink);
+    color: var(--area-fg-muted); /* a word, so it reads at 4.5:1, as Folder's count (D-15, owner 2026-12-22); the glyph keeps the quiet ink */
     font-family: var(--area-font-sans);
     /* Artwork, not text, as Folder's count (plan A9.9): inside the page's image (role img) or an aria-hidden page. */
     font-size: round(nearest, calc(var(--_size) * 0.13), 1px); /* spec: as Folder's count; 12 at 96, 8 at 64 */
