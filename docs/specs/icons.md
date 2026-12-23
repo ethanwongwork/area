@@ -426,8 +426,7 @@ decision. They are simple marks inside a ring, so the constant line holds up the
 **Components.** The first Fluent family is replaced in components that draw their own
 glyphs:
 - `apps/docs/scripts/gen-pilot-icons.mjs` writes `packages/react/src/components/glyphs.ts`
-  (PACKAGE_GLYPHS: add, arrow-up, check, check-inset (the check inside the Available ring),
-  chevron-down, dismiss, grip, subtract, corner, corners, padding-side, padding-axis, sides,
+  (PACKAGE_GLYPHS: add, arrow-up, check, chevron-down, dismiss, grip, subtract, corner, corners, padding-side, padding-axis, sides,
   search, stop). A rounded `rect` source becomes the same centre-line path (stop);
 - `Glyph.tsx` renders them, with `rotate` for 90/180/270 and `filled` for a solid shape (the
   Composer's Stop: the outline filled inside its own stroke, as the filled variant's solid role);
@@ -438,7 +437,7 @@ glyphs:
 | Badge dismiss (12px) | dismiss_12 | dismiss |
 | NumberField steppers (12px) | chevron_up/down_12 | chevron-down, rotated 180 for up |
 | TreeView disclosure (16px) | chevron_down_16 | chevron-down (CSS still rotates −90 when collapsed) |
-| TreeView checkbox (14px inside the box border) | checkmark_16 | check-inset, the same shared part as Available |
+| TreeView checkbox (14px inside the box border) | checkmark_16 | Checkbox's mark, as every boxed check (it was check-inset until 2026-12-23) |
 
 At 12px the scaled line is 0.84px against Fluent's 1px 12px cut. Composer's send arrow
 and the icons that demos pass in (folders, files) are still Fluent.
