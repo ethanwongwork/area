@@ -66,6 +66,17 @@
   .area-tooltip[popover][data-side="bottom"]::before { inset: auto 0 100%; block-size: var(--_bridge); }
   .area-tooltip[popover][data-side="left"]::before { inset: 0 auto 0 100%; inline-size: var(--_bridge); }
   .area-tooltip[popover][data-side="right"]::before { inset: 0 100% 0 auto; inline-size: var(--_bridge); }
+  /*
+   * A floating surface fits the window (SF-29; owner, D-33: the window's cap, no smaller measure yet): 8 from either side,
+   * the overlay engine's own margin, so a long label is cut in its row and a narrow window never cuts a popover off
+   * (WCAG 1.4.10, 320 wide). Too tall for the room beside its trigger, a popover's body scrolls between its header and
+   * footer; one with no body scrolls whole. Only a capped one scrolls (`data-capped`, overlay.ts), so a control's focus
+   * ring is never clipped in one that fits.
+   */
+  :is(.area-popover, .area-menu)[popover] { max-inline-size: calc(100vw - 2 * var(--area-space-8)); }
+  .area-popover[popover][data-capped] { max-block-size: var(--area-overlay-available-height, none); }
+  .area-popover[popover][data-capped] > .area-popover__body { max-block-size: var(--area-overlay-body-height, none); max-inline-size: none; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--_inset)); padding-inline: var(--_inset); } /* the room less the header and footer, from overlay.ts */
+  .area-popover[popover][data-capped]:not(:has(> .area-popover__body), .area-popover--arrow) { overflow-y: auto; overscroll-behavior: contain; }
   /* A menu longer than the room beside its trigger scrolls inside itself. */
   .area-menu[popover] {
     max-block-size: var(--area-overlay-available-height, none);

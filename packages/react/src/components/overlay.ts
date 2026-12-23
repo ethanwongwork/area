@@ -251,13 +251,22 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       // Under CSS `zoom` (a scaled-down preview, a zoomed page region) the surface's own lengths are
       // multiplied by its zoom: measure in viewport pixels, write in the surface's own.
       const zoom = (node as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
-      const position = computePosition(box, { width: node.offsetWidth * zoom, height: node.offsetHeight * zoom }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      // A capped popover's own height is what it would take whole, so it stops scrolling as soon as there is room.
+      const part = node.querySelector<HTMLElement>(":scope > .area-popover__body"), body = part ?? node;
+      const height = node.offsetHeight + (node.hasAttribute("data-capped") ? Math.max(0, body.scrollHeight - body.clientHeight) : 0);
+      const at = (tall: number) => computePosition(box, { width: node.offsetWidth * zoom, height: tall }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      let position = at(height * zoom);
+      // Taller than its room, it is placed at the height its cap leaves it, on the side with the most.
+      const capped = height * zoom > position.availableHeight + 0.5;
+      if (capped) { const side = position.side, room = position.availableHeight; position = { ...at(room), availableHeight: room }; if (position.side !== side) position = at(height * zoom); }
       node.style.setProperty("left", `${position.x / zoom}px`);
       node.style.setProperty("top", `${position.y / zoom}px`);
       node.style.setProperty("--area-overlay-available-height", `${position.availableHeight / zoom}px`);
       node.style.setProperty("--area-overlay-anchor-width", `${Math.round(box.width / zoom)}px`);
       node.style.setProperty("transform-origin", `${position.originX / zoom}px ${position.originY / zoom}px`);
       node.dataset.side = position.side;
+      if (part && capped) node.style.setProperty("--area-overlay-body-height", `${Math.max(0, position.availableHeight / zoom - (height - part.scrollHeight))}px`);
+      node.toggleAttribute("data-capped", capped);
     };
     const schedule = () => { cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(place); };
     place();
