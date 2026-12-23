@@ -187,4 +187,13 @@
   }
   .area-description-list__more:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   .area-description-list__item[hidden] { display: none; }
+  /* Show more and Show less on the accordion recipe (docs/MOTION.md; D-59, owner 2026-12-22; the rows landed at once):
+     the list's height opens on slow and closes on moderate (DescriptionList.tsx sizes it from one count to the other,
+     since a dl holds no wrapper), the rows past the count fading on the matching fade clocks and held until it closes. */
+  .area-description-list:has(+ .area-description-list__more) { transition: block-size var(--area-duration-slow) var(--area-ease-in-out); }
+  .area-description-list:has(> .area-description-list__item[hidden]) { transition-duration: var(--area-duration-moderate); }
+  .area-description-list[data-toggled] > .area-description-list__item { transition: opacity var(--area-fade-slow) var(--area-ease-in-out), display var(--area-fade-slow) allow-discrete; }
+  .area-description-list[data-toggled] > .area-description-list__item[hidden] { opacity: 0; transition-duration: var(--area-fade-moderate); }
+  /* Only after a press: a list that starts expanded draws its rows at once. */
+  @starting-style { .area-description-list[data-toggled] > .area-description-list__item:not([hidden]) { opacity: 0; } }
 }

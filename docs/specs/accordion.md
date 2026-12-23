@@ -182,7 +182,7 @@ rgba(33,27,23,.05) }`, `.xayv9eh:active` at twice the alpha (10%); ChatGPT's che
 | divided · content | padding-block-end half the line: sm 10, md 12 (compact 8 / 10) | shadcn rendered pb 10 at sm (2026-10-06) | Was 16 (`pb-4`, pinned source) |
 | title hover | the chevron plate (`bg-hover`, pressed `bg-active`) in both variants; the title never underlines; ink fixed | Google "People also ask" (the chevron's circle darkens); Notion, Apple, Figma FAQs show no title change; DESIGN_SYSTEM shared rule | shadcn underlines (`hover:underline`, still on ui.shadcn.com 2026-10-06); it was the only one of six accordions to do so, so divided dropped it |
 | sm title | text sm 14/20 (compact 12/16) | ChatGPT 14, shadcn `text-base` | ChatGPT's 18 leading is its sidebar's; Area's 14 role is 14/20 |
-| motion | chevron rotates over `duration-fast` with `ease-out`; body opens on `slow`, closes on `moderate` (`block-size` + `opacity`, `ease-in-out`) where `interpolate-size` is supported | ChatGPT 150ms transform; MOTION.md accordion recipe | Body motion added 2026-10-07, kept by the owner 2026-10-08 (Settled 1) |
+| motion | chevron rotates over `duration-fast` with `ease-out`; body opens on `slow`, closes on `moderate` (`block-size` on the duration clocks, `opacity` on the fade clocks, `ease-in-out`) where `interpolate-size` is supported | ChatGPT 150ms transform; MOTION.md accordion recipe | Body motion added 2026-10-07, kept by the owner 2026-10-08 (Settled 1) |
 | focus | 2px `focus-color` outline, `focus-offset`, on the trigger's `radius-row` corner (a full-width row: its height's) | Button's focus ring; plan A2.2 | Was `radius-small` (6) |
 | disabled | `opacity-disabled`, `cursor: not-allowed` on the trigger | Tree view rows (audit D-5) | — |
 

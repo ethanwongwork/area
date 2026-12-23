@@ -127,6 +127,9 @@
 
   .area-accordion-item__content {
     min-inline-size: 0;
+    /* The item is a flex column: without this the automatic minimum is the content's full height, so the body snapped open
+       and held its room while closing (system review 2026-12-22, SF-39). */
+    min-block-size: 0;
     padding-inline-start: var(--_content-start);
     padding-block-end: var(--_content-end);
   }
@@ -134,8 +137,8 @@
      display: none, so its own padding would still take space (10px under a closed divided item). */
   .area-accordion-item__content[hidden] { padding-block-end: 0; }
 
-  /* The body (docs/MOTION.md, accordion recipe): height and opacity open on slow and close on
-     moderate, both ease-in-out, where the browser can interpolate to auto; elsewhere it snaps.
+  /* The body (docs/MOTION.md, accordion recipe): height opens on slow and closes on moderate, opacity on the matching
+     fade clocks (which stay, short, under reduced motion), both ease-in-out, where the browser can interpolate to auto; elsewhere it snaps.
      content-visibility and display are held for the whole close (allow-discrete), so the content
      stays painted while it shrinks, and flip at once on open (0s): eased, the first frame still held the closed value,
      so a Tab right after Enter skipped the opened content (2026-12-22). The body clips only while it moves: clip lands at once on close
@@ -144,7 +147,7 @@
     .area-accordion-item__content {
       interpolate-size: allow-keywords;
       transition-property: block-size, padding-block-end, opacity, content-visibility, display, overflow;
-      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), 0s, 0s, 0s;
+      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-fade-slow), 0s, 0s, 0s;
       transition-delay: 0s, 0s, 0s, 0s, 0s, var(--area-duration-slow);
       transition-timing-function: var(--area-ease-in-out);
       transition-behavior: allow-discrete;
@@ -153,7 +156,7 @@
       block-size: 0;
       opacity: 0;
       overflow: clip;
-      transition-duration: var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), 0s;
+      transition-duration: var(--area-duration-moderate), var(--area-duration-moderate), var(--area-fade-moderate), var(--area-fade-moderate), var(--area-fade-moderate), 0s;
       transition-delay: 0s;
     }
   }
@@ -166,30 +169,30 @@
 
   /* Every other disclosure body opens on the same recipe (owner 2026-10-26: the Slider's motion on every component;
      they snapped open and shut while Accordion and Code block eased): a Step's input and output, a Step group's steps
-     and Reasoning's summary; Plan's and Queue's items; an Edit summary file's diff. Those hide with `hidden`
+     and Reasoning's summary; Plan's and Queue's items; an Edit summary file's diff and its Show code. Those hide with `hidden`
      (display: none), so the open eases from a starting style and display is held for the whole close; their own
      gap to the line above (a margin or the list's padding) grows and shrinks with them, so nothing jumps at either end.
-     Tree view and Panel sections stay instant, as Figma's layers and panels and Finder's outline. */
+     Tree view, Panel sections and Nav groups stay instant, as Figma's layers and panels and Finder's outline. */
   @supports (interpolate-size: allow-keywords) {
-    :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff) {
+    :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff, .area-edit-summary__code) {
       interpolate-size: allow-keywords;
       transition-property: block-size, margin-block-start, padding-block-start, padding-block-end, opacity, display, overflow;
-      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), 0s;
+      transition-duration: var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-duration-slow), var(--area-fade-slow), var(--area-fade-slow), 0s;
       transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, var(--area-duration-slow);
       transition-timing-function: var(--area-ease-in-out);
       transition-behavior: allow-discrete;
     }
-    :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff)[hidden] {
+    :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff, .area-edit-summary__code)[hidden] {
       block-size: 0;
       margin-block-start: 0;
       padding-block: 0;
       opacity: 0;
       overflow: clip;
-      transition-duration: var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), 0s;
+      transition-duration: var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-duration-moderate), var(--area-fade-moderate), var(--area-fade-moderate), 0s;
       transition-delay: 0s;
     }
     @starting-style {
-      :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff):not([hidden]) {
+      :is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff, .area-edit-summary__code):not([hidden]) {
         block-size: 0;
         margin-block-start: 0;
         padding-block: 0;
