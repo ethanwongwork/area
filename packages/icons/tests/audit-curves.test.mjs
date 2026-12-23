@@ -92,7 +92,7 @@ test("radii: roles and the ladder", () => {
   const uses = radiusUses(i);
   assert.deepEqual(uses.map(u => [u.r, u.role]), [[1.5, "frame corner"], [1, "dot"], [2, "frame corner"]]);
   const L = ladderOf(uses.map(u => ({ ...u, icon: "r" })));
-  assert.ok(L.ladders.line.includes(1.5) && L.ladders.dot.includes(0.5625) && !L.ladders.line.includes(0.5625));
+  assert.ok(L.ladders.line.includes(1.5) && L.ladders.dot.includes(0.875) && !L.ladders.line.includes(0.875));
 });
 
 test("radii: a near miss is warn, a solved tangent fillet is not judged", () => {
@@ -121,11 +121,11 @@ test("radii: cusps and acute fillets", () => {
 });
 
 test("radii: containers and the frame rule", () => {
-  assert.equal(frameRule(12, 10), 1.5); assert.equal(frameRule(8, 6), 1); assert.equal(frameRule(3, 2), null);
+  assert.equal(frameRule(12, 10), 1); assert.equal(frameRule(8, 6), 1); assert.equal(frameRule(8, 3), 0.5); assert.equal(frameRule(3, 2), null);
   const i = icon("k", `<rect x="2" y="3" width="12" height="10" rx="2" ${S}/>`);
   assert.equal(containersOf(i).length, 1);
   const f = rule(radii.run([i]), "container");
-  assert.ok(f.some(x => x.data.kind === "frame-rule" && x.expected === 1.5));
+  assert.ok(f.some(x => x.data.kind === "frame-rule" && x.expected === 1));
   const mixed = icon("m", path("M3.5 3H12.5A1.5 1.5 0 0 1 14 4.5V12A1 1 0 0 1 13 13H3.5A1.5 1.5 0 0 1 2 11.5V4.5A1.5 1.5 0 0 1 3.5 3Z"));
   assert.ok(rule(radii.run([mixed]), "container").some(x => x.data.kind === "mixed"));
 });

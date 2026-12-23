@@ -93,11 +93,11 @@ export function sweepOf(seg, n = 64) {
 
 /** The radius ladder the construction docs state (construction-system.md, owner-preferences.md), by role. */
 export const DOC_LADDER = [
-  { r: 0.5, role: "soft transition, notch, shoulder (bell base, flash notches, pencil shoulders, fold)" },
-  { r: 0.5625, role: "detail dot (⌀1.125)" },
-  { r: 0.75, role: "dot with a stem (⌀1.5)" },
-  { r: 1, role: "mid frame 5–8, bars 3 tall, small parts; dot ⌀2; acute-corner fillet minimum" },
-  { r: 1.5, role: "frame ≥ 9 × 7; fold inner corner; hub / pupil" },
+  { r: 0.5, role: "part with a short side under 3.5; soft transition, notch, shoulder (bell base, flash notches, pencil shoulders)" },
+  { r: 0.75, role: "detail dot (⌀1.5)" },
+  { r: 0.875, role: "dot of an i, ! or ? (⌀1.75)" },
+  { r: 1, role: "frame corner; fold inner corner; dot ⌀2; acute-corner fillet minimum" },
+  { r: 1.5, role: "hub / pupil" },
   { r: 2, role: "framed figure head" },
   { r: 2.5, role: "small-cut figure head" },
   { r: 3, role: "standalone figure head" },

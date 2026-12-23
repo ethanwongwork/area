@@ -15,10 +15,13 @@ import { fileURLToPath } from "node:url";
 
 const f = n => String(+n.toFixed(3));
 const norm = ([x, y]) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
-const WEIGHT = 1.125;            // --area-weight-icon at 16px; gaps are judged in ink at this weight
-const OVERLAP = 2.25;            // the overlap cut: a line's width of space at WEIGHT
-// The gap scale in ink (docs/specs/icons.md, "Negative space"); anything else is a near miss.
-const GAP_STEPS = [["detail", 0.875, 1.125], ["tight", 1.125, 1.75], ["standard", 1.75, 2.0], ["open", 2.5, Infinity]];
+// The lint's line (LINT_WEIGHT): gaps are judged in ink at it. The set ships at 1.0625.
+const WEIGHT = 1.125;
+// The overlap cut, between centre-lines: the outline system's floor (2026-12-03). It was 2.25 until 2026-12-22.
+const OVERLAP = 2.5;
+// The gap in ink, as generate.mjs GAPS: tight passes the lint, 1.375 (2.5 between centre-lines) and over is the aim. The
+// steps between standard and open retired with the 2026-11-01 scale (corrected 2026-12-22).
+const GAP_STEPS = [["detail", 0.875, 1.125], ["tight", 1.125, 1.375], ["open", 1.375, Infinity]];
 export const gapStep = g => GAP_STEPS.find(([, lo, hi]) => g >= lo - 1e-6 && g <= hi + 1e-6)?.[0] ?? null;
 
 /** A polygon whose corners are rounded by the given radii (0 keeps a corner sharp). The
@@ -195,7 +198,7 @@ export function cutWhere(d, removed, min = 2) {
 
 /** A path cut open where a slash (or any stroke segment in front) crosses it: everything
  *  within `clear` of the segment is removed, so the ends stop an overlap cut from the slash
- *  (2.25 between centre-lines: the line's width of space at 1.125). With `oneSided`, only
+ *  (2.5 between centre-lines, OVERLAP). With `oneSided`, only
  *  the side to the right of the segment's direction is cut (above a 2,2 → 14,14 slash): the
  *  shape runs up to the slash from the other side, as Fluent's and Lucide's "off" icons do. */
 export function slashCut(d, [x1, y1, x2, y2], clear = OVERLAP, min = 2, oneSided = false) {
@@ -224,7 +227,7 @@ export function cutBehind(back, front, clear = OVERLAP, min = 1) {
 export function inkGap(d1, d2, weight = WEIGHT) {
   const a = samplePath(d1, 0.02).flat(), b = samplePath(d2, 0.02).flat();
   let m = Infinity; for (const p of a) for (const q of b) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]));
-  const g = m - weight; return { centres: m, gap: g, step: g <= 0 ? "join" : gapStep(g) ?? "near miss" };
+  const g = m - weight; return { centres: m, gap: g, step: g <= 0 ? "join" : gapStep(g) ?? "under" };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

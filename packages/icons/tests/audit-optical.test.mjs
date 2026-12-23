@@ -68,11 +68,11 @@ test("junction darkness: straight 1, T ≈ 1.31, X ≈ 1.62", () => {
   close(Math.max(...x.map(j => j.ratio)), 1.62, 0.06, "X"); assert.equal(x[0].arms, 4);
 });
 
-test("gaps: two parallel lines 3 apart leave 1.875 (standard); joined shapes leave none", () => {
+test("gaps: two parallel lines 3 apart leave 1.875 (open); joined shapes leave none", () => {
   const g = gapsOf(icon("par", `<path d="M2 5H14" ${S}/><path d="M2 8H14" ${S}/>`));
-  assert.equal(g.length, 1); close(g[0].gap, 1.875, 0.005); assert.equal(step(g[0].gap), "standard");
+  assert.equal(g.length, 1); close(g[0].gap, 1.875, 0.005); assert.equal(step(g[0].gap), "open");
   assert.equal(gapsOf(icon("tee", `<path d="M2 5H14" ${S}/><path d="M8 5V14" ${S}/>`)).length, 0);
-  assert.equal(step(1.125), "tight"); assert.equal(step(2.2), "near-miss"); assert.equal(step(0.9), "under");
+  assert.equal(step(1.125), "tight"); assert.equal(step(1.375), "open"); assert.equal(step(2.2), "open"); assert.equal(step(0.9), "under");
 });
 
 test("counters: a square frame split by a bar holds two counters of known size", () => {

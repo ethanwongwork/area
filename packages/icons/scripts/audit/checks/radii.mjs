@@ -12,8 +12,8 @@
 //               documented 0.5 it is warn; 0.5 itself (bell base, flash notches, pencil shoulders) is info. A fillet on a
 //               corner of 60° or less under r 0.75 is warn, 0.75–1 info (construction-system.md: acute corners take r 1).
 //   container   the frame corners of one container (a rect, or a closed path of axis-aligned sides and 90° fillets) should
-//               share one radius (warn); each container's radius against the frame rule (1.5 for 9+ × 7+, 1 for 5–8 and
-//               bars; warn when it differs and the radius is a corner radius under 2.5); across the set, containers of the
+//               share one radius (warn); each container's radius against the frame rule (1 where the short side is 3.5 or
+//               more, 0.5 under 3.5; warn when it differs and the radius is a corner radius under 2.5); across the set, containers of the
 //               same size (w × h to 0.5) that use a minority radius (under 25% of the bucket while one radius holds 50%).
 import { finding, round, cluster1d, nodes } from "../core.mjs";
 import { DOC_LADDER, DEG, R2, arcRole, axisAligned, dist, fmt, neighbours, pt, radiusUses, stroked, subpathsOf, turnBetween } from "./_geom.mjs";
@@ -30,7 +30,7 @@ export function ladderOf(uses) {
   for (const u of uses) { if (u.r === null) continue; add(by, u); add(fam[family(u)], u); }
   const values = [...by.values()].sort((a, b) => a.r - b.r);
   const pick = m => [...m.values()].filter(v => v.uses >= 20 && v.icons.size >= 5).map(v => v.r);
-  const docDots = [0.5625, 0.75, 1], docLine = DOC_LADDER.map(l => l.r).filter(r => r !== 0.5625);
+  const docDots = [0.75, 0.875, 1], docLine = DOC_LADDER.map(l => l.r).filter(r => r !== 0.875);
   const ladders = { dot: [...new Set([...pick(fam.dot), ...docDots])].sort((a, b) => a - b), line: [...new Set([...pick(fam.line), ...docLine])].sort((a, b) => a - b) };
   const defacto = [...new Set([...pick(fam.dot), ...pick(fam.line)])].sort((a, b) => a - b);
   return { values, defacto, ladders, ladder: ladders.line, by, fam };
@@ -211,7 +211,11 @@ export function containersOf(icon) {
   }
   return out;
 }
-export const frameRule = (w, h) => { const L = Math.max(w, h), S = Math.min(w, h); return L >= 9 - 1e-9 && S >= 7 - 1e-9 ? 1.5 : L >= 5 - 1e-9 ? 1 : null; };
+// The frame rule (corrected 2026-12-22, review I-11). It expected 1.5 on a frame 9 × 7 or more and 1 on 5 to 8, the
+// 2026-11-01 scale. The outline system of 2026-12-03 (SYSTEM.md section 4 with ROLLOUT amendment 1, approved by the owner
+// and applied to every source) retired 1.5: the part's short side picks 1 or 0.5. 175 of the audit's warnings were frames
+// that follow it. A box under 5 long is still left to the ladder and the cusp rule.
+export const frameRule = (w, h) => { const L = Math.max(w, h), S = Math.min(w, h); return L < 5 - 1e-9 ? null : S >= 3.5 - 1e-9 ? 1 : 0.5; };
 
 function containerFindings(icons) {
   const out = [], all = [];
@@ -234,7 +238,7 @@ function containerFindings(icons) {
       all.push({ icon: icon.name, w: c.w, h: c.h, r: key(r), where, skip: pill || shared || solid });
       if (want !== null && Math.abs(r - want) > 1e-6 && r < 2.5 && set.length === 1 && !pill && !shared)
         out.push(finding({ icon, check: "radii", severity: solid ? "info" : "warn",
-          message: `container: the ${size} frame has corner r ${fmt(r)}; the frame rule gives r ${want} (${want === 1.5 ? "9 or more long and 7 or more high" : "5 to 8, or a bar"})${solid ? " [an unstroked solid: the rule is for stroked frames' centre-lines]" : ""}`,
+          message: `container: the ${size} frame has corner r ${fmt(r)}; the frame rule gives r ${want} (short side ${want === 1 ? "3.5 or more" : "under 3.5"})${solid ? " [an unstroked solid: the rule is for stroked frames' centre-lines]" : ""}`,
           value: key(r), expected: want, where,
           fix: `set the corners to r ${want} (reradius.py keeps the frame's edges), unless the object's roundness is its shape (then record it)`,
           data: { rule: "container", kind: "frame-rule", w: round(c.w, 3), h: round(c.h, 3) } }));
@@ -266,7 +270,7 @@ export default {
   id: "radii",
   title: "Radii: ladder, concentric nests, cusps, containers",
   scope: "set",
-  describe: "Every radius in the set with its role (frame corner, fillet, round end, lobe, ring, dot, curve, semicircle). ladder: near misses within 0.06 of the ladder (de-facto values with ≥ 20 uses in ≥ 5 icons, plus the documented ones) are warn; singletons and computed-but-unexplained radii are info. concentric: nested corners whose inner radius is not r_out − d, and arcs or circles 0.02–0.4 off a shared centre (warn). cusp: stroked arcs under r 0.625 (warn under 0.5; 0.5 is documented, info) and fillets on corners of 60° or less under r 0.75 (warn) or 1 (info). container: mixed frame-corner radii, the frame rule (1.5 for 9+ × 7+, 1 for 5–8 and bars) and minority radii within a frame size (warn).",
+  describe: "Every radius in the set with its role (frame corner, fillet, round end, lobe, ring, dot, curve, semicircle). ladder: near misses within 0.06 of the ladder (de-facto values with ≥ 20 uses in ≥ 5 icons, plus the documented ones) are warn; singletons and computed-but-unexplained radii are info. concentric: nested corners whose inner radius is not r_out − d, and arcs or circles 0.02–0.4 off a shared centre (warn). cusp: stroked arcs under r 0.625 (warn under 0.5; 0.5 is documented, info) and fillets on corners of 60° or less under r 0.75 (warn) or 1 (info). container: mixed frame-corner radii, the frame rule (1; 0.5 where the short side is under 3.5) and minority radii within a frame size (warn).",
   run(icons) {
     const uses = [];
     for (const icon of icons) for (const u of radiusUses(icon, icons)) uses.push({ ...u, icon: icon.name });

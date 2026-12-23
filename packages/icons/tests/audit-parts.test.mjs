@@ -81,10 +81,11 @@ test("parts.dots-rings: a ring a hair off the r 6 step and an r 6 ring off 8,8 w
   assert.equal(rings(icon("ring", circle(8, 8, 6)))[0].full, true);
 });
 
-test("parts.dots-rings: a stem dot not 2.25 from its stem warns", () => {
-  const fs = runSet(dotsRings, [icon("i-ok", path("M8 7V11"), dot(8, 4.75, 0.75)), icon("i-far", path("M8 7V11"), dot(8, 4.5, 0.75))]);
+test("parts.dots-rings: a stem dot that is not ⌀1.75, or not 2.375 from its stem, warns", () => {
+  const fs = runSet(dotsRings, [icon("i-ok", path("M8 7V11"), dot(8, 4.625, 0.875)), icon("i-far", path("M8 7V11"), dot(8, 4.5, 0.875)), icon("i-small", path("M8 7V11"), dot(8, 4.625, 0.75))]);
   assert.ok(!warns(fs).some(f => f.icon === "i-ok"));
   assert.ok(warns(fs).some(f => f.icon === "i-far" && /2\.5 from the stem/.test(f.message)));
+  assert.ok(warns(fs).some(f => f.icon === "i-small" && /⌀1\.5; a dot with a stem is ⌀1\.75/.test(f.message)));
 });
 
 test("symmetry.mirror: near-symmetric and off-axis icons warn; symmetric and asymmetric ones do not", () => {

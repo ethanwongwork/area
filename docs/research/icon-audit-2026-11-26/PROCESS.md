@@ -187,3 +187,20 @@ wrong; each class now has a regression test in `packages/icons/tests/audit-calib
 - `--checks continuity,curves` keeps the curvature rule (checked: it did; a test now holds it).
 - geometry-audit.mjs: the retired 0.875 gap step is removed (21 more sub-floor subgaps listed); its header says 2–25°.
 - exceptions.json: patterns, value scopes, and the cited exceptions (each reason names its doc line).
+
+## g. Rules corrected, 2026-12-22
+
+Three checks still held the scale the outline system of 2026-12-03 replaced, and gave more than half of the set's 472 warnings, nearly all
+on drawings that follow the current one (review of 2026-12-22, I-11). Each was corrected to the rule the owner approved, with the
+reason beside it in the code; no exception was added and no threshold loosened.
+
+| Check | Expected before | Expects now | Warnings |
+|---|---|---|---|
+| `radii/container` | r 1.5 on a frame 9 × 7 or more, r 1 on 5 to 8 | r 1; r 0.5 where the short side is under 3.5 (am. 1) | 183 → 20 |
+| `parts.dots-rings` | a ⌀1.5 stem dot 2.25 from its stem, ⌀1.125 details | ⌀1.75 at 2.375 (am. 8, 62), ⌀1.5 details | 41 → 10 |
+| `gaps.scale` | no gap of 2 to 2.5 | one floor, 1.125, and the lint's aim of 1.375 | 61 → 0 |
+
+The whole set went from 472 to 218. The new rules also name 14 drawings the old ones passed: ten frames with
+r 1.5 or 2 (gas-can, gas-pump, layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar,
+washing-machine; microwave's window is r 0.5), one small part with r 1 (dialog), and dots that stand over a line without being an i, ! or ? (cake, clip-content,
+midi, mosque). They stay warnings. The owner approved those drawings, so a change is the owner's.
