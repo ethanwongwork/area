@@ -1,6 +1,6 @@
 // Step, StepGroup and Reasoning: what an agent did, one line each. Spec: docs/specs/step.md.
 import { forwardRef, useId, useState } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { stepVariants } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 
@@ -14,15 +14,15 @@ interface DisclosureProps {
   open?: boolean;
   /** Whether the detail shows at first, uncontrolled; folded by default. */
   defaultOpen?: boolean;
-  /** Called when pressing the line shows or hides its detail. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when pressing the line shows or hides its detail, with that press. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
 /** The shared line: a button when there is something to open, plain text when there is not. */
 function useDisclosure({ open: openProp, defaultOpen = false, onOpenChange }: DisclosureProps) {
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
-  const toggle = () => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); };
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next, event); };
   return { open, toggle };
 }
 

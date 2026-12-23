@@ -255,3 +255,7 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ### 2026-12-22 · Revealed at once (SF-41, D-58)
 
 - What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · Steps one after another keep their lines (X-09)
+
+- Two outermost Steps in a row each gave back their half-leading, so their lines overlapped (13.6 apart on an 18 line in a Message, 13.3 in the app's chat). A run outside a group keeps whole lines, 4 apart, as in one: 22. `onOpenChange(open, event)` passes the press (D-52).

@@ -24,7 +24,13 @@
      below, so the gaps around a tracker are read on the glyphs and one that opens a block sits 16 under a title (it was
      20). Margins, not text-box: the row's icon stays centred on the line, and a step inside a group keeps its 4. */
   .area-step:not(.area-step .area-step) { margin-block-start: calc((1cap - 1lh) / 2); }
-  .area-step:not(.area-step .area-step):not(:has(.area-step__body:not([hidden]))) { margin-block-end: calc((1cap - 1lh) / 2); }
+  .area-step:not(.area-step .area-step):not(:has(.area-step__body:not([hidden]))):not(:has(+ .area-step)) { margin-block-end: calc((1cap - 1lh) / 2); }
+
+  /* One after another outside a group they are a run, as in one: whole lines, 4 apart (2026-12-23, X-09: both gave their
+     half-leading back between them, so the lines overlapped). A host with its own gap parts them by it; Message's
+     content has none. */
+  .area-step:not(.area-step .area-step) + .area-step { margin-block-start: 0; }
+  .area-message__content > .area-step:not(.area-step .area-step) + .area-step { margin-block-start: var(--area-space-4); }
 
   /* The line. As a button it keeps the text's look: no plate, no edge; only the chevron answers the pointer (the
      foreground stays fixed on hover). */
