@@ -389,7 +389,7 @@
    * listed box within 0.1 px, and `rows.test.mjs` holds the lists.
    */
   .area-button__label, .area-chip__label, .area-badge__label, .area-tag__label, .area-citation__label,
-  .area-segmented__label, .area-tabs__text, .area-code__label, .area-token__label,
+  .area-segmented__label, .area-tabs__text, .area-code__label, .area-token-row__value, .area-token__label,
   .area-nav__text, .area-menu__text, .area-input__affix, .area-command-palette__description, .area-command-palette__path,
   .area-popover__step, .area-composer-menu__path, .area-tree-view__label, .area-tree-view__trailing:not(:has(> *)), .area-tree-view__status,
   .area-selection-bar__count,

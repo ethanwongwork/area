@@ -208,3 +208,7 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 ### 2026-12-23 · A refused copy shows (D-39)
 
 - When the clipboard refuses, "Copy failed" (`failedLabel`) is announced and shown in a Tooltip under the row, as Copy button's; nothing happened before.
+
+### 2026-12-23 · The value on the name's baseline (review of Phase 3, R3-05)
+
+- The value is a cap slot, as the name is (`inset.css`, "One centring model"). It was centred as an untrimmed line, so at type 12 it stood 0.55 above the name; at the other types it moves by less than 0.1. Test: `data-display.test.mjs`, types 12 to 16.

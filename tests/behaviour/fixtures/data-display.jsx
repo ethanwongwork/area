@@ -2,7 +2,7 @@
 // linked Card with a Button in it, a Chart's legend and a Video player whose source is missing (docs/specs/table.md,
 // code-block.md, card.md, chart.md, video-player.md, 2026-12-23). `?rtl` sets dir="rtl" on the document.
 import { createRoot } from "react-dom/client";
-import { Avatar, Badge, Button, Card, CardContent, CardFooter, CardLink, CardTitle, Chart, Checkbox, Citation, CodeBlock, Count, Kbd, Spinner, Switch, Table, TableCell, TableGroup, TableHeaderCell, Tag, VideoPlayer } from "@area/react";
+import { Avatar, Badge, Button, Card, CardContent, CardFooter, CardLink, CardTitle, Chart, Checkbox, Citation, CodeBlock, Count, Kbd, Spinner, Switch, Table, TableCell, TableGroup, TableHeaderCell, Tag, TokenRow, VideoPlayer } from "@area/react";
 import "@area/styles/area.css";
 
 if (new URLSearchParams(location.search).has("rtl")) document.documentElement.dir = "rtl";
@@ -29,6 +29,7 @@ function App() {
           {MARKS.map(([name, mark]) => <tr key={name} data-row={name}><td>Text</td><td>{mark}</td></tr>)}<tr><td>Text</td><td>Text</td></tr></tbody></Table>
       </div>)}
       <Citation data-more={type} label="Text" more={2} href="#a" />
+      <TokenRow data-token={type} name="Text" value="#FFFFFF" />
       <div data-code={`${type}/${density}`}><CodeBlock code={LONG} /></div>
     </div>)}
     {[["td", TableCell], ["th", RowName]].map(([at, Name]) => <div key={at} data-heading={at}>

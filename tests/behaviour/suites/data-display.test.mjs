@@ -85,6 +85,14 @@ behaviour("data-display", ({ it }) => {
     assert.deepEqual(off.filter(([, by]) => Math.abs(by) > 0.1), []);
     assert.equal(off.length, 5);
   }, { fresh: false });
+  it("a token's value stands on its name's baseline at every type", async page => {
+    const off = await page.eval(() => [...document.querySelectorAll("[data-token]")].map(at => {
+      const foot = el => { const i = Object.assign(document.createElement("span"), { style: "display:inline-block;inline-size:0;block-size:0;vertical-align:baseline" }); el.prepend(i); const y = i.getBoundingClientRect().bottom; i.remove(); return y; };
+      return [at.dataset.token, Math.round((foot(at.querySelector(".area-token-row__value")) - foot(at.querySelector(".area-code__label"))) * 100) / 100];
+    }));
+    assert.deepEqual(off.filter(([, by]) => Math.abs(by) > 0.1), []);
+    assert.equal(off.length, 5);
+  }, { fresh: false });
 
   const copy = () => [...document.querySelectorAll("[data-code]")].map(at => {
     const box = el => at.querySelector(el).getBoundingClientRect(), line = box(".area-code-block__line"), button = box(".area-code-block__actions .area-button"), block = box(".area-code-block");
