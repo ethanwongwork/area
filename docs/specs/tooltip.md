@@ -239,3 +239,7 @@ Quality audit 2026-12-11, Q10: an open tooltip closes when the page or a scrolle
 still pointer (a capture `scroll` listener while open, AnchoredTooltip; Radix and React Aria close on the trigger's
 scroll parent). Keyboard focus on the trigger keeps it open through a scroll, as it does through a pointer move. Held by
 `tests/behaviour/suites/overlay.test.mjs`.
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).

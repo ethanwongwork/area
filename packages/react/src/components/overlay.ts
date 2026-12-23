@@ -235,9 +235,31 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
  * Positions `surface` against `trigger` while open, and again on scroll, resize and when
  * either element changes size. Writes `left`/`top`, `data-side`, the available height and
  * the transform origin; the stylesheet does the rest.
+ *
+ * It also writes the trigger's centre in the surface's own padding box (`--area-overlay-anchor-x`, `-y`), which an arrow
+ * points from: at a screen edge the surface shifts and its own centre no longer faces the trigger (SF-43).
+ *
+ * `onAnchorLeave` closes the surface once its trigger has been in view and then has none of itself left on screen
+ * (scrolled out of the window or of its own scroller, hidden or removed), so a surface never floats beside nothing,
+ * holding focus (SF-43). Every caller says how it closes. An IntersectionObserver tells, so nothing is measured on scroll.
  */
-export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surface: RefObject<HTMLElement | null>, open: boolean, options: PositionOptions) {
+export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surface: RefObject<HTMLElement | null>, open: boolean, options: PositionOptions & { onAnchorLeave: () => void }) {
   const frame = useRef(0);
+  const leave = useRef(options.onAnchorLeave);
+  leave.current = options.onAnchorLeave;
+  useEffect(() => {
+    const anchor = trigger.current;
+    if (!open || !anchor || typeof IntersectionObserver === "undefined") return;
+    // Opened while its trigger is out of view (`defaultOpen` below the fold), it stays until the trigger has been seen.
+    let seen = false;
+    const observer = new IntersectionObserver(entries => {
+      const inView = entries.at(-1)!.isIntersecting;
+      if (seen && !inView) leave.current();
+      seen = inView;
+    });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [open, trigger]);
   const { side, align, offset, padding, anchorRect } = options;
   useIsoLayoutEffect(() => {
     if (!open) return;
@@ -264,6 +286,10 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       node.style.setProperty("--area-overlay-available-height", `${position.availableHeight / zoom}px`);
       node.style.setProperty("--area-overlay-anchor-width", `${Math.round(box.width / zoom)}px`);
       node.style.setProperty("transform-origin", `${position.originX / zoom}px ${position.originY / zoom}px`);
+      // From the anchor's own box: `anchorRect` may stand for a whole toolbar.
+      const own = anchor.getBoundingClientRect();
+      node.style.setProperty("--area-overlay-anchor-x", `${(own.x + own.width / 2 - position.x) / zoom - node.clientLeft}px`);
+      node.style.setProperty("--area-overlay-anchor-y", `${(own.y + own.height / 2 - position.y) / zoom - node.clientTop}px`);
       node.dataset.side = position.side;
       if (part && capped) node.style.setProperty("--area-overlay-body-height", `${Math.max(0, position.availableHeight / zoom - (height - part.scrollHeight))}px`);
       node.toggleAttribute("data-capped", capped);

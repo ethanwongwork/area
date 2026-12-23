@@ -84,7 +84,7 @@ export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardPro
   // Popover's engine and gap (audit S16, E-5): flips and shifts, reports its side for the motion
   // origin. spec: the card starts at the link's start rather than centring on it (GitHub's card
   // starts 20 before its link), so a card for a link near the page edge stays on the page.
-  useAnchoredPosition(anchor, surface, open, { side, align, offset, padding: OVERLAY_PADDING });
+  useAnchoredPosition(anchor, surface, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => hide(0) });
   const setRef = useMergedRefs(surface, ref);
   const triggerProps = trigger.props as Record<string, ((...args: unknown[]) => void) | undefined>;
   const theirRef = childRef<HTMLElement>(trigger);

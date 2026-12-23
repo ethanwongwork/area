@@ -238,3 +238,7 @@ takes no Material under any bundle, as Tooltip.
 ## State paint (plan B7.1), 2026-11-14
 
 - Pinned takes the pressed plate, as every open trigger (was the selected plate, `bg-component-active`).
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).

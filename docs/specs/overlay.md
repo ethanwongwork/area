@@ -76,13 +76,13 @@ Area, headless Chromium (2026-09-27, gallery `behavior-*` tiles):
 |---|---|---|---|
 | layer | native popover, top layer | Popover API baseline; BadgeGroup precedent | — |
 | scope | every anchored surface uses this engine (`useAnchoredPosition`): Popover, Hover card, Menu (and SplitButton's and ToolbarOverflow's menus), Tooltip (and InputAction's hint), the Combobox list. No CSS-only anchored path. The one exception is Select's native picker, anchored by the browser with the same rules (4 from the field, flips, padding inside the viewport) | Audit S16 (owner 2026-09-30) | Hover card and the Combobox list used CSS anchor positioning (`.area-popover-anchor`) |
-| positioning | JS `computePosition` + `position: fixed`, re-run on scroll, resize and size changes | Radix, React Aria, Fluent, Base UI all position in JS | CSS anchor positioning cannot report the side it chose, which the arrow and origin need; Primer's CSS path is flag-gated |
+| positioning | JS `computePosition` + `position: fixed`, re-run on scroll, resize and size changes; closed when its trigger leaves view (SF-43, 2026-12-23) | Radix, React Aria, Fluent, Base UI all position in JS | CSS anchor positioning cannot report the side it chose, which the arrow and origin need; Primer's CSS path is flag-gated |
 | menu gap | 4 (Menu, the Combobox list, Select's picker); a menu opened from a toolbar command clears the bar by 4 (`clearToolbar`) | Radix Themes, Fluent, Primer, shadcn; Figma's toolbelt 4 from the bar | ChatGPT (Radix default) ~1 |
 | popover gap | 8 (Popover, Hover card); + 17 with the arrow | Radix Themes, React Aria, Spectrum 2 (adds arrow size); audit S16 E-5 A for Hover card | — |
 | tooltip gap | 4; + 4 with the arrow | Radix Themes, Fluent, Primer; Spectrum 2 adds the arrow | shadcn, Base UI 0 |
 | viewport padding | 8 | Ariakit 8; Radix Themes 10; React Aria 12 | — |
 | flip / shift | flip to the opposite side when it has more room; shift along the edge | Radix, Floating UI | — |
-| defaults | Menu bottom/start; Popover bottom/center; Tooltip top/center | Radix Themes, Fluent Menu, Primer (start); Radix, Base UI, React Aria tooltips | Popover centres because its arrow sits at the surface's centre |
+| defaults | Menu bottom/start; Popover bottom/center; Tooltip top/center | Radix Themes, Fluent Menu, Primer (start); Radix, Base UI, React Aria tooltips | Popover centres, so its arrow faces the trigger's centre; shifted at a screen edge, the arrow follows the trigger (SF-43) |
 | menu height | capped at the room on its side, scrolls | Radix Themes `available-height` | — |
 | popover focus | first control, else the surface | Radix FocusScope, Base UI | — |
 | menu focus | surface on pointer, first item on keys, last on ArrowUp | Radix, React Aria; APG | — |
@@ -119,3 +119,7 @@ Safari, touch, screen readers, RTL alignment on screen, nested popovers.
   shell while the inner input is the trigger). Menu and Tooltip do not take it.
 - 2026-09-28 · a Popover whose only child is a Calendar hugs it (`inline-size: max-content`) instead of
   the 320 reading width (owner: the date picker "extends too big").
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).

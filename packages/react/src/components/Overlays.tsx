@@ -83,7 +83,7 @@ export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenCh
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
-  useAnchoredPosition(anchor ?? triggerNode, surfaceNode, open, { side, align, offset: offset ?? POPOVER_OFFSET + (arrow ? POPOVER_ARROW_REACH : 0), padding: OVERLAY_PADDING });
+  useAnchoredPosition(anchor ?? triggerNode, surfaceNode, open, { side, align, offset: offset ?? POPOVER_OFFSET + (arrow ? POPOVER_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false) });
   // A non-modal popover takes focus on open: its first control, or the surface itself.
   useEffect(() => {
     if (!open) return;
@@ -129,7 +129,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
   const typed = useRef({ text: "", at: 0 });
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
   // A menu from a toolbar command clears the bar (ToolbarOverflow, as SplitButton's tool menus).
-  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset, padding: OVERLAY_PADDING, anchorRect: clearToolbar });
+  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false), anchorRect: clearToolbar });
   useEffect(() => {
     if (!open || !surfaceNode.current) return;
     const items = enabledItems(surfaceNode.current);
@@ -242,7 +242,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
-  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING });
+  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => hide(0) });
   const shown = useRef(open);
   shown.current = open;
   const [instant, setInstant] = useState(false);
@@ -341,7 +341,7 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
     setOpenState(next);
   };
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
-  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET, padding: OVERLAY_PADDING });
+  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false) });
   const { show, hide, clear, hovers, focused } = useHoverIntent(open, setOpen, { delay, closeDelay: TOOLTIP_CLOSE_DELAY });
   // A manual popover has no light dismiss: a pinned note closes on a press outside it and its trigger.
   useEffect(() => {

@@ -178,7 +178,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   }, [open]);
   // Menu's engine (audit S16, B-15): flips, shifts, and works without CSS anchor positioning.
   // The list starts at the field's start, 4 below it, as a menu under its trigger.
-  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING });
+  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => close() });
   useEffect(() => {
     if (!open || active < 0) return;
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));

@@ -184,7 +184,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     if (!open && shown) list.hidePopover();
   }, [open]);
   // Combobox's placement: 4 below the field, flips and shifts; it moves as tags wrap the field.
-  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING });
+  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => close() });
   useEffect(() => {
     if (!open || active < 0) return;
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));

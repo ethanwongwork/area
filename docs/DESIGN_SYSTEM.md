@@ -1123,8 +1123,11 @@ fails one that does.
   `--area-command-palette-inline-size`, `--area-toast-inline-size`, `--area-menu-min-inline-size`.
 - **A floating surface fits the window** (2026-12-22, SF-29; owner, D-33: the window's cap, no smaller measure). A menu and a
   popover stay 8 from each side, a long label cut in its row. A popover taller than the room beside its trigger scrolls its
-  body between header and footer (`data-capped`), or whole when it has none and no arrow. A titled close never stands nearer
+  body between header and footer (`data-capped`), or whole when it has none. A titled close never stands nearer
   than 4 to the top edge: at large type it steps down (28 at type 16 in a popover).
+- **A surface belongs to its trigger** (SF-43, 2026-12-23). Its arrow points from the trigger's centre, held clear of the
+  surface's corners, and it closes once the trigger has left the window or its own scroller (`useAnchoredPosition`'s
+  `onAnchorLeave`, which every caller passes). A popover with no body that must scroll whole drops its arrow.
 - **A floating list's padding is counted inside its edge** (plan B6.4, owner 2026-11-13: kept and written). Menu, Context
   menu, Command palette's list, Select's picker and the field lists pad 4 inside their 1px edge (rows 5 from the outer
   edge at the default stroke), and the corner adds the padding alone, so it stays even at every stroke width (counting

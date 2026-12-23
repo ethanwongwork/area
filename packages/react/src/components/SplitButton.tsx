@@ -88,7 +88,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
   // - An icon tool's menu starts at its chevron's start edge and clears the toolbar it sits in
   //   by 4 (Figma's toolbelt: menu left = chevron left, 4 from the bar, 12 from the tool).
   useAnchoredPosition(iconOnly ? trigger : group, popup, open, {
-    side: "bottom", align: iconOnly ? "start" : "end", offset: MENU_OFFSET, padding: OVERLAY_PADDING,
+    side: "bottom", align: iconOnly ? "start" : "end", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => close(),
     anchorRect: iconOnly ? clearToolbar : undefined,
   });
   // ArrowUp opens on the last item. The popover's toggle event fires after the key handler,

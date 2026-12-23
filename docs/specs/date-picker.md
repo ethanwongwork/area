@@ -279,3 +279,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
 
 - A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).

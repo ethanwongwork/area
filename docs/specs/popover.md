@@ -140,8 +140,8 @@ Decisions.
 
 - 3 reference captures, 3 Area before, 1 after; checksums verified; no personal content.
 - `typecheck`, `build:docs`, contracts, preview, React and token tests: see the pass report.
-- Unverified: dark theme, screen reader announcement of the dialog, arrow alignment when the
-  anchored popover shifts to stay in view.
+- Unverified: dark theme, screen reader announcement of the dialog, no more (the arrow's
+  alignment when the popover shifts is tested since 2026-12-23, tests/behaviour anchor).
 
 ## Type pass (2026-09-26)
 
@@ -279,3 +279,7 @@ Open questions: none new.
 ### 2026-12-22 · Fits the window (SF-29, D-33)
 
 - A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).

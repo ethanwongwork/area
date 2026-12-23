@@ -307,7 +307,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   // Menu's engine (audit S16): the list starts at the trigger's start, 4 below it, flips and shifts.
   // A grid starts at its Field and takes its width, so a horizontal Field's label column gives the cells room.
   const grid = layout === "grid";
-  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING,
+  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => close(),
     anchorRect: grid ? anchor => (anchor.closest(".area-field") ?? anchor).getBoundingClientRect() : undefined });
   // Up and Down in a grid: the nearest enabled cell by centre in the row below or above (List box's geometry).
   const vertical = (from: number, down: boolean) => {

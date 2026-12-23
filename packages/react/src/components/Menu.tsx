@@ -212,7 +212,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
   // Beside the parent menu, 4 from its edge as every menu from its trigger, with the first row
   // level with this one (the submenu's own 4px padding is taken out).
   useAnchoredPosition(row, surfaceNode, open, {
-    side: "right", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING,
+    side: "right", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false),
     anchorRect: node => {
       const own = node.getBoundingClientRect();
       const menu = node.closest("[role='menu']")?.getBoundingClientRect() ?? own;

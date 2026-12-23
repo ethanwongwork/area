@@ -76,7 +76,9 @@
   :is(.area-popover, .area-menu)[popover] { max-inline-size: calc(100vw - 2 * var(--area-space-8)); }
   .area-popover[popover][data-capped] { max-block-size: var(--area-overlay-available-height, none); }
   .area-popover[popover][data-capped] > .area-popover__body { max-block-size: var(--area-overlay-body-height, none); max-inline-size: none; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--_inset)); padding-inline: var(--_inset); } /* the room less the header and footer, from overlay.ts */
-  .area-popover[popover][data-capped]:not(:has(> .area-popover__body), .area-popover--arrow) { overflow-y: auto; overscroll-behavior: contain; }
+  .area-popover[popover][data-capped]:not(:has(> .area-popover__body)) { overflow-y: auto; overscroll-behavior: contain; }
+  /* Scrolling whole, it would cut its arrow off outside the frame, so the arrow gives way to the content (SF-43). */
+  .area-popover[popover][data-capped]:not(:has(> .area-popover__body)) > .area-popover__arrow { display: none; }
   /* A menu longer than the room beside its trigger scrolls inside itself. */
   .area-menu[popover] {
     max-block-size: var(--area-overlay-available-height, none);

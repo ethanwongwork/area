@@ -306,3 +306,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ### 2026-12-22 · A soft Split button paints each state once (SF-22)
 
 - Its fills are the whole step: the soft Button's washes are off, and the hover edge is the Buttons group's, as at rest (finding A3).
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).

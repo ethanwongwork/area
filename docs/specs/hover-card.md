@@ -172,3 +172,7 @@ once) for lists of mentions. Recommendation: not yet; no reference product does 
 ### 2026-12-22 · Fits the window (SF-29, D-33)
 
 - A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).

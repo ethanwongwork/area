@@ -2508,3 +2508,9 @@ const bypasses = (pattern, except = []) => Object.entries(reactSources).filter((
 test('every bar, ring and rail takes its share from ratioOf, which is 0 where there is no range (SF-52)', () => {
   assert.deepEqual(bypasses(/\/\s*(max|total|whole|duration|\(max - min\)|\(upper - lower\)|\(high - low\))\)? ?\* ?100|\/ \((max - min|upper - lower)\)/, ['number-math.ts', 'color-math.ts']), []);
 });
+
+test('every anchored surface says how it closes when its trigger leaves view (SF-43)', () => {
+  const missing = Object.entries(reactSources).flatMap(([file, code]) => file === 'overlay.ts' ? [] : [...code.matchAll(/useAnchoredPosition\(/g)].filter(m => !code.slice(m.index, m.index + 700).includes('onAnchorLeave')).map(() => file));
+  assert.deepEqual(missing, []);
+  for (const part of ['popover', 'tooltip']) assert.match(readFileSync(new URL(`../../styles/src/components/${part}.css`, import.meta.url), 'utf8'), /--_arrow-x: clamp\([^;]*--area-overlay-anchor-x, 50%/, part);
+});
