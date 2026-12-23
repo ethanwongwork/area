@@ -281,3 +281,7 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 - 2026-12-18: a Design card held by a ListBox item (`.area-list-box__item`) takes the option's selected edge and focus
   ring, as an Asset grid's item gives them to an Asset card. The app's every tile is now the boxed frame (head), so a
   grid of options (Colors, Typography) holds frames.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

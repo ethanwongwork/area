@@ -199,3 +199,7 @@ Resolved 2026-10-09 (owner: "go with your recommendations"):
 - **Why:** a section of the screen with its own Type setting (the canvas, a Theme) now starts its text at Area's body size, so text that inherits its size follows that setting; it kept the app's 13 before.
 - 2026-11-14 · system evaluation B6.6 · one scroller: the thumb is one value shared with every thin native bar (Textarea, Code block, a Table's wrapper, the palette's preview, Select's picker); the track's ends stand in by the frame's corner less the 2 side inset (`--_bar-corner`, set by Menu from its list corner, or the public `--area-scroll-area-corner`; 14 at a 16 corner), so a thumb is no longer cut by the corner; the root marks `data-scroll-more` while it can scroll further down (Dialog's and Drawer's footer rule reads it). Dialog's body is now a Scroll area, as Drawer's.
 - 2026-12-22 · system review SF-10 · the demo's frame is a Cards edge (`edge-cards`); it was `border-subtle`, the strongest frame in the gallery. The component is unchanged.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

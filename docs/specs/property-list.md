@@ -136,3 +136,7 @@ Kept 0.4 distinct from `opacity-pending`; its line names the reason for `opacity
 ### 2026-12-22 · The handle's ring is inside it (SF-65)
 
 - The handle starts on the scrolling body's edge, which cut the ring.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

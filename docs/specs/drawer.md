@@ -252,3 +252,8 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 - **What changed:** a modal opened from a Drawer closes alone (dialog.md, the same date). An Escape inside a modal opened
   from a non-modal Drawer is that modal's: the Drawer took it and closed instead.
 - **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite.
+
+### 2026-12-22 · Fades where it stands under reduced motion; its exit stays put (SF-40, M-15)
+
+- Under reduced motion the surface fades in its place; it popped in and was cut on the way out. The scrim and the top layer read the fade clocks.
+- A modal drawer spans the window with its scrollbar (100vw), so the exit no longer jumps by the scrollbar's width when a classic bar comes back.

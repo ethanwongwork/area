@@ -282,3 +282,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-22 · One quiet row action (SF-31)
 
 - The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

@@ -353,3 +353,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q2.** An Escape that belongs to an input method's composition neither clears the query nor steps back.
 - **Q11.** Right to left, the step chevron and Back mirror (`:dir(rtl)`, `scale: -1 1`, as Calendar's).
 - Tests: `interaction-pass.test.mjs`; behaviour `pickers`.
+
+### 2026-12-22 · Its exit stays put (M-15)
+
+- Centred in the window with its scrollbar, as Dialog; its height caps read `dvh`.

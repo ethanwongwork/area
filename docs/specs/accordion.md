@@ -428,3 +428,8 @@ The chevron plate presses at `bg-pressed`, Notion's 10%, as the spec comment sai
 ### 2026-12-22 · Opened content takes focus at once (system review, Phase 2)
 
 - `content-visibility` and `display` have no duration on open; they are still held for the whole close. Eased, the first frame computed `hidden`, so a Tab in the frame after Enter skipped the opened content (behaviour suite, "Enter opens the focused item…", failed on every run on a fast machine).
+
+### 2026-12-22 · One disclosure recipe (SF-39)
+
+- The body shrinks as it closes and grows as it opens: its automatic minimum height held the full height, so it snapped open and kept its room while closing. Opacity and the hold read the fade clocks, so reduced motion keeps a short fade.
+- An Edit summary's Show code joins the shared recipe (accordion.css).

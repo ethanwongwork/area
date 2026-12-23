@@ -383,3 +383,8 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-22 · Whole-pixel heights (SF-36)
 
 - A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.
+
+### 2026-12-22 · From a key it only fades; its exit stays put (D-60, M-15)
+
+- Opened from a key, a dialog appears at its size and fades, as every other surface but Drawer.
+- Centred in the window with its scrollbar, so the exit no longer shifts half a scrollbar when a classic bar comes back.

@@ -461,3 +461,7 @@ headers stand one step over their rows.
 ## System status step C, 2026-11-18 (shared sources)
 
 Bare z-index 2 and -2 became named local layers. Nothing moved.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

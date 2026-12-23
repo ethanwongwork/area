@@ -398,3 +398,7 @@ Media glass became one shared recipe, so the white tints and #000 are written on
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The bar leaves on the fade clock (SF-40, D-62)
+
+- In on `fade-fast`, out on `fade-moderate`: the one exit slower than its enter, recorded in docs/MOTION.md.

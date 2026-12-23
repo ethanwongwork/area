@@ -269,3 +269,7 @@ The four density holdouts took roles equal at the default and the family left th
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Show more on the disclosure recipe (SF-39, D-59)
+
+- Show more and Show less ease the list's height (slow open, moderate close) while the rows past the count fade; they landed at once. The component sizes the list, since a `dl` holds no wrapper; at Motion 0 and under reduced motion the height lands at once.

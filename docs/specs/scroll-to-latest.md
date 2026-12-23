@@ -93,3 +93,7 @@ and pressed; with no Material the slot adds only a transparent layer, so the loo
 
 - 2026-11-05 · owner: "go with your recs" on the shadow depth page (docs/research/shadow-depth-2026-11-04.md) → the Elevation default is 8, so this surface's float role is an 8% key (was 3%).
 - 2026-11-14 · system evaluation B6.1 · the button takes the one floating shadow stack (popup.css): a material's layers, the Rest shadow's edge it lacked (transparent by default; a soft edge at Borderless), then the float role.
+
+### 2026-12-22 · Reads the fade clocks (SF-40)
+
+- Arrives on `fade-base`, leaves on `fade-fast`, and its visibility waits for that same fade.

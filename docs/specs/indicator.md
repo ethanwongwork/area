@@ -573,3 +573,7 @@ are outside this pass). The glyph and ring already draw at `--area-weight-icon`.
 The owner kept the bright solids in light (D-06): warning 2.08:1 and caution 1.74:1 on white, Presence's Away 2.08. A
 recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner exceptions"), found by the system review
 (ST-03). SF-08 is not built.
+
+### 2026-12-22 · Keeps its fade under reduced motion (SF-40)
+
+- The mark's own reduced-motion rule, which cut the fade too, is gone: the scale lands at once and the fade stays, short.

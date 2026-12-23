@@ -497,3 +497,7 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ### 2026-12-22 · A heading's actions share the rows' column (SF-31)
 
 - At md a section heading's action icon ends 13 from the panel's edge, as the row actions under it (it was 21). The bar's own place is unchanged.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

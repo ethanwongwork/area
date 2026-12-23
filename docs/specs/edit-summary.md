@@ -386,3 +386,11 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ### 2026-12-22 · Plain: one inset (SF-37)
 
 - The plain head and rows share the row inset; the head stood 3 inside the rows on both sides.
+
+### 2026-12-22 · Show code eases open (SF-39)
+
+- The files open and close on the shared disclosure recipe (accordion.css); they landed at once.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".

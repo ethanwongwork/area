@@ -408,3 +408,7 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
 ### 2026-12-22 · One ring on a row (SF-65)
 
 - Each row carries `area-tree-view__row`, so a page's focus rule for unclassed elements leaves it alone; the app drew a second ring 2 outside this one.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
