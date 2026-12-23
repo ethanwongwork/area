@@ -12,9 +12,21 @@ one set of corner radii and one spacing scale run through the whole set, so any 
 
 ## Install
 
+Not on a registry yet, so it installs from packed files. In an Area checkout, with your project's folder in `APP`:
+
 ```sh
-npm install @area/icons
+npm ci && npm run build
+mkdir -p "$APP/vendor"
+npm pack -w @area/icons --pack-destination "$APP/vendor"
 ```
+
+Then in your project:
+
+```sh
+npm install ./vendor/area-icons-0.1.0.tgz react
+```
+
+React is needed for the components only.
 
 ## Use
 
@@ -113,11 +125,12 @@ The package follows semantic versioning; `CHANGELOG.md` lists every release.
   marked `@deprecated` in its JSDoc and `deprecated: { by, since }` in the metadata, and is removed in the next major.
   In the sources that is the old name's file with `data-alias-of` and `data-deprecated="<version>"`. Thirteen names moved in
   0.2.0 (`CHANGELOG.md`).
-- **Credits:** Area's drawings are its own, except where a drawing reproduces another library's ink: those carry
-  `source` in the metadata and their licence is in `THIRD_PARTY_NOTICES.md` (today Fluent's globe, in globe and
-  globe-off).
-- **Licence:** Area's own drawings are MIT (`LICENSE`); the reproduced ink keeps its own licence in
-  `THIRD_PARTY_NOTICES.md` (Fluent's is MIT too).
+- **Credits:** globe and globe-off reproduce the ink of Fluent System Icons and carry `source` in the metadata. The
+  drawing records also say that 43 more icons, mostly folders, were redrawn on Fluent's center lines (24 close, 21 in
+  part), and that `quote` and `call` take part of their shape from it. Those do not carry `source` yet: the records
+  give the count, not every name. The rest are Area's drawings.
+- **Licence:** Area's drawings are MIT (`LICENSE`); what comes from Fluent keeps Fluent's MIT notice, in
+  `THIRD_PARTY_NOTICES.md`.
 
 ## Working on the icons
 

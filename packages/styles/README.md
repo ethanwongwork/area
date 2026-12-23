@@ -6,7 +6,19 @@ manifest (variants, parts, states) as data.
 
 ## Install
 
-Not on a registry yet. In this repository it is a workspace: `npm ci && npm run build`. Elsewhere, run `npm pack` in each Area package you use and install the tarballs.
+Not on a registry yet, so it installs from packed files. In an Area checkout, with your project's folder in `APP`:
+
+```sh
+npm ci && npm run build
+mkdir -p "$APP/vendor"
+npm pack -w @area/styles --pack-destination "$APP/vendor"
+```
+
+Then in your project:
+
+```sh
+npm install ./vendor/area-styles-0.0.0.tgz
+```
 
 ## Use
 
@@ -27,9 +39,13 @@ Not on a registry yet. In this repository it is a workspace: `npm ci && npm run 
 
 ## Browsers
 
-Supported browsers: Chrome and Edge 125, Safari 18 and Firefox 146 and later (the same list is in `browserslist`). Why each, and how older browsers degrade: [Browser support](../../docs/ARCHITECTURE.md#browser-support).
+Supported browsers: Chrome and Edge 125, Safari 18 and Firefox 146 and later (the same list is in `browserslist`). Why each, and how older browsers degrade: [Browser support](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md#browser-support).
 
 ## Docs
 
-[Theming](../../docs/THEMING.md), [Design system](../../docs/DESIGN_SYSTEM.md) (the rules) and
-[Architecture](../../docs/ARCHITECTURE.md) (the files and layers).
+[Theming](https://github.com/ethanwongwork/area/blob/main/docs/THEMING.md), [Design system](https://github.com/ethanwongwork/area/blob/main/docs/DESIGN_SYSTEM.md) (the rules) and
+[Architecture](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md) (the files and layers).
+
+## License
+
+MIT (`LICENSE`), except the Geist fonts in `dist/fonts/geist`, which keep their own license, the SIL Open Font License 1.1 (`LICENSE.txt` beside them). Adapted code is listed in `THIRD_PARTY_NOTICES.md`.
