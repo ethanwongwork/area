@@ -404,7 +404,7 @@
      and its label's cap on the row's centre (plan B2.2, B2.5; it sat at the top of its 24 lane, its cap 5 above the
      row's centre). */
   .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) { min-block-size: var(--area-control-sm); align-items: center; }
-  .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) > .area-choice-label { margin-block-start: 0; }
+  .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) > .area-choice-label { margin-block: 0; }
   .area-panel__section:has(:is(.area-panel__row-action, .area-box-field__toggle, .area-property-list__actions)) .area-panel__row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--_row);
     margin-inline-end: calc(-1 * var(--_action-hang));

@@ -468,4 +468,5 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 
 - Plain, wrapped and described options keep the same lane above the first line and below the last: half of what the box leaves of 24. A one-line option is 24; each further line adds its own height. So options in a group start on one line and stand one gap apart, whatever they say.
 - Only a one-line option was centred in its 24 (SF-34), so a plain option began 5 below a described one, and the gaps in a mixed group were 10 and 15.6.
+- A Panel row, which centres a checkbox itself, clears both of the label's margins.
 - This replaces D-30's extra 8 below a described option and keeps its purpose: the gap to the next title is now wider than that rule made it (32 between baselines at type 13, from 27.6), for every option. Cards are unchanged. Measured by `tests/behaviour/suites/choice-lines.test.mjs`.
