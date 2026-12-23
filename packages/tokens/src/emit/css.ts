@@ -154,21 +154,22 @@ export function emitAxes(): string {
     out.push("");
     out.push(`${INDENT}/* ${axis.label} — ${axis.description} */`);
 
+    // Light, Dark and System (audit R3) write the same paired colours, so they share one block and each adds only its
+    // `color-scheme` (Dark repeated the block, 68 kB, until 2026-12-23).
+    if (axis === THEME_AXIS) {
+      const maps = axis.presets.map(preset => axisColors(axis, preset.tokens, preset.darkTokens));
+      for (const map of maps) assertEmittedTokens(axis, map);
+      if (new Set(maps.map(map => JSON.stringify(map))).size !== 1) throw new Error("The themes no longer write the same paired colours; they cannot share a block.");
+      out.push(rule(axis.presets.map(preset => presetSelector(axis, preset.id)).join(",\n" + INDENT), maps[0]!));
+      for (const preset of axis.presets) out.push(rule(presetSelector(axis, preset.id), { "color-scheme": THEME_COLOR_SCHEME[preset.id]! }));
+      continue;
+    }
+
     for (const preset of axis.presets) {
-      // System (audit R3) writes the same paired colours as Light, so it shares Light's block and adds only its
-      // `color-scheme`, after Dark's, at the same specificity.
-      if (axis === THEME_AXIS && preset.id === "system") continue;
       const map = axisColors(axis, preset.tokens, preset.darkTokens);
       assertEmittedTokens(axis, map);
-      const selector = axis === THEME_AXIS && preset.id === "light"
-        ? [presetSelector(axis, "light"), presetSelector(axis, "system")].join(",\n" + INDENT)
-        : presetSelector(axis, preset.id);
-      out.push(rule(selector, {
-        ...map,
-        ...(axis === THEME_AXIS ? { "color-scheme": THEME_COLOR_SCHEME[preset.id]! } : {}),
-      }));
+      out.push(rule(presetSelector(axis, preset.id), map));
     }
-    if (axis === THEME_AXIS) out.push(rule(presetSelector(axis, "system"), { "color-scheme": THEME_COLOR_SCHEME.system! }));
   }
 
   // Series colours on a wide-gamut screen (axes/series.ts, 2026-11-01): the luminous colour takes Display P3's room, as

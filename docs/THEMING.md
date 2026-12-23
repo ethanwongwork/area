@@ -289,8 +289,8 @@ no script (audit R3, 2026-12-15). Every color is already a `light-dark()` pair, 
 whenever the device switches. Nothing flashes before hydration, as it does when a script reads `matchMedia` and then
 sets `light` or `dark`.
 
-- It shares Light's block in `axes.css` (the same paired colors) and adds only its `color-scheme`, so Light and Dark
-  render exactly as before.
+- Light, Dark and System share one block in `axes.css` (the same paired colors) and each adds only its
+  `color-scheme`.
 - Its tokens are the same pairs as Light's and Dark's; nothing else in the library reads the theme's value.
 - A product that lets people choose offers three values, Light, Dark and System, and writes the choice as it is. The app
   keeps its own Light and Dark (Settings › Appearance) and doesn't offer System; it is available to any product using
