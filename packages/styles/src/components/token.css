@@ -20,7 +20,9 @@
   .area-token:has(> :is(.area-code__swatch, .area-token__swatch)) {
     /* Whole pixels (docs/MOTION.md crispness, 2026-10-07): Code's text is 0.875em (12.25 in 14px
        copy), so the box, the swatch and its 1px ring and the insets landed on fractions and drew soft. */
-    --_token-height: round(nearest, calc(1em + var(--area-space-10)), 1px);
+    /* Its line box, as the plain chip (plan B5.1): it was 1em + 10, 21 on an 18 line, and pushed lines of text apart
+       (system review ST-09). */
+    --_token-height: 1lh;
     --_token-swatch-size: round(nearest, 1em, 1px);
 
     display: inline-flex;
@@ -29,9 +31,21 @@
     inline-size: fit-content;
     max-inline-size: 100%;
     block-size: var(--_token-height);
+    min-block-size: 0;
     padding-block: 0;
     padding-inline: round(nearest, calc((var(--_token-height) - 1cap) / 2 - var(--_code-border, var(--area-border-width))), 1px);
     white-space: nowrap;
+  }
+
+  /* The words carry the baseline, not the swatch before them, which stood the chip's words 1.5 above the line's. The text
+     is a bare text node, so an empty glyph on its own line takes part for it. */
+  .area-code--swatch::before,
+  .area-token:has(> :is(.area-code__swatch, .area-token__swatch))::before {
+    content: "\200b";
+    align-self: baseline;
+    inline-size: 0;
+    margin-block: calc(-1 * var(--_code-border, var(--area-border-width)));
+    margin-inline-end: calc(-1 * var(--area-space-4));
   }
 
   .area-code__swatch,

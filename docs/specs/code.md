@@ -237,3 +237,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · A swatch chip is its line box (ST-09)
+
+- With a swatch the chip is as tall as its line, as the plain chip (18 at 13/18; it was 21 and pushed lines apart), and its words stand on the line's baseline (they stood 1.5 above it).
