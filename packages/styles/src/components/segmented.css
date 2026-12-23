@@ -68,7 +68,9 @@
     outline-offset: calc(-1 * var(--area-border-width));
   }
 
-  .area-segmented--icon-only .area-segmented__item { inline-size: var(--_item); padding-inline: 0; }
+  .area-segmented--icon-only .area-segmented__item { padding-inline: 0; }
+  /* A square, unless the options share the width of their container (X-03). */
+  .area-segmented--icon-only:not(.area-segmented--full-width) .area-segmented__item { inline-size: var(--_item); }
   .area-segmented {
     --_height: var(--area-control-md);
     --_icon: var(--area-icon-md);
@@ -197,10 +199,8 @@
 
   /* Outer-edge optical insets are shared in inset.css. */
 
-  .area-segmented__item:has(> .area-segmented__icon:only-child) {
-    padding-inline: 0;
-    inline-size: var(--_item);
-  }
+  .area-segmented__item:has(> .area-segmented__icon:only-child) { padding-inline: 0; }
+  .area-segmented:not(.area-segmented--full-width) .area-segmented__item:has(> .area-segmented__icon:only-child) { inline-size: var(--_item); }
 
   /*
    * Stretched to its container, with the items sharing the width equally. On a panel row

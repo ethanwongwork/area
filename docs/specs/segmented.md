@@ -295,3 +295,9 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Icon-only at full width (X-03)
+
+- `fullWidth` with `iconOnly`: each option fills its column, as a text option does. It stayed a square in a wider column,
+  so most of the track answered nothing and the raised plate sat at one side. Without `fullWidth` it is still a square.
+- Held by the behaviour suite `actions`.
