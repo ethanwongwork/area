@@ -34,8 +34,7 @@ test('Checkbox draws the boxed check', () => {
   for (const mark of drawn) assert.equal(mark.d, mark.box === 16 ? BOXED.d : 'M6.5 10.5l2.5 2.5 4.5-6');
 });
 
-// Waiting: asked for in the owner's decision D-34 and needs an edit to plan.css. Drop the `todo` with the fix.
-test("Plan's done step draws the boxed check", { todo: "plan.css still draws M5.5 8.25l1.75 1.75 3.25-4 at 1.25 (I-02, D-34)" }, () => {
+test("Plan's done step draws the boxed check", () => {
   assert.deepEqual(marks('plan.css', '--_plan-tick')[0], BOXED);
 });
 test("Tree view's checkbox draws the boxed check", () => {

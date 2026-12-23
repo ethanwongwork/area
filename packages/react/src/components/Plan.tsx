@@ -1,7 +1,7 @@
 // Plan: a plan's progress, what is done, now and next; folds to its head. Spec: docs/specs/plan.md.
 import { ratioOf } from "./number-math.ts";
 import { forwardRef, useId, useState } from "react";
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { planVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Progress } from "./Progress.tsx";
@@ -53,8 +53,8 @@ export interface PlanProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   open?: boolean;
   /** Whether the steps show at first, uncontrolled; open by default. */
   defaultOpen?: boolean;
-  /** Called when the plan folds or opens. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the plan folds or opens, with the click that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
 const SPOKEN = { complete: "Done", current: "In progress", pending: "Not started", cancelled: "Cancelled" } as const;
@@ -76,7 +76,7 @@ export const Plan = /* @__PURE__ */ forwardRef<HTMLElement, PlanProps>(function 
   return (
     <section ref={ref} className={planVariants({ bar, rail, variant }, className)} data-open={open ? "" : undefined} aria-labelledby={titleId} {...rest}>
       <button type="button" className="area-plan__head" aria-expanded={open} aria-controls={listId}
-        onClick={() => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); }}>
+        onClick={event => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next, event); }}>
         {icon ? <span className="area-plan__icon" aria-hidden="true">{icon}</span> : null}
         <span id={titleId} className="area-plan__title">{title}</span>
         <span className="area-plan__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>

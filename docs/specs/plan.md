@@ -81,7 +81,7 @@ area-plan                 the agent card: card edge at stroke-width, container c
 | mark slot / gap | 16 square, gap-row (12, compact 8) | Menu's row gap; Area's icon slot | the text lands on the list column at every density (audit 2026-10-19; was 8 everywhere, Claude Code's item gap) |
 | current | default ink, Spinner sm | cursor (in progress primary) | — |
 | pending | muted ink, a 1px ring on the control hover edge | cursor quaternary; codex □; peer: Checkbox's rest edge | the control edge vanished on the Plan's subtle fill (L 0.913 on 0.976, browser check 2026-10-19) |
-| done | muted ink, struck through; the 12 ring and Checkbox's tick (1.25 line at type 13, following the icon weight) in the muted ink; with meta (a phase), not struck | cursor done struck, `check-circle`; codex ✔; the references' phases (a check and "Completed") | owner 2026-10-25: a strike on a phase reads as removed; one mark silhouette (was a bare check glyph) |
+| done | muted ink, struck through; the 12 ring and Checkbox's tick (its drawing and its 1.5 line at type 13, following the icon weight) in the muted ink; with meta (a phase), not struck | cursor done struck, `check-circle`; codex ✔; the references' phases (a check and "Completed") | owner 2026-10-25: a strike on a phase reads as removed; one mark silhouette (was a bare check glyph) |
 | cancelled | muted ink, struck through, the ring and a cross; with meta, not struck | cursor cancelled todos, `x-circle` | round 49; owner 2026-10-25 |
 | steps box | from the item's text column to the item row's edge; recessed (bg-subtle), the block corner (`radius-container`, 16 at the default), padding 4 0; 8 under the item's line, taking the item's end padding and the last step's 2 below (a negative margin; 2026-11-02, was 4 extra); rows 2 shorter each side, muted unless current | the agent panel reference (box on the label column, results 30 apart under steps 38, ~8 padding) | owner 2026-10-25: containers back "as long as the padding, alignment and visual balance is right" |
 | tracker room | with a bar or a rail: the agent card column (12 in, 13 from the outer edge, as the plain tray), head 8 taller (title 14 from the top), bar 12 under the title's line and 12 above the bottom, rail rows 4 apart | Claude's Context panel (8 text to bar); the agent chat's card column | owner 2026-10-25: "the padding/margins for the timeline and also the gap between the text and the indicators looks too small" (measured 12 / 7 / 6 / 12, unbalanced); owner 2026-10-28, chat set review: the column back to 12 ("move them to 13 anyway"), so the boxes in a chat start their text on one edge (it was Card's 16) |
@@ -389,3 +389,9 @@ before; the current item's Spinner follows the Spinner's rule.
 ### 2026-12-23 · One ratio, nothing at 0 (SF-52)
 
 - The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · Checkbox's tick, whole; the meta by its own words (I-02, D-34)
+
+- The done tick is Checkbox's mark, path and line: `M5 8.5l2 2 4-5` at 1.5 (it was a smaller tick at 1.25), and 1.385 / 1.615 / 1.531 / 1.633 at type 12 / 14 / 15 / 16, its line in the icon slot. The cross keeps its drawing. `icon-marks.test.mjs` holds it.
+- An item's meta takes its direction from its own words, as the head's count does: "0 of 2" read "of 2 0" in a right-to-left page.
+- `onOpenChange` passes the click as a second argument (D-52).
