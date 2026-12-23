@@ -1848,7 +1848,7 @@ test('every focus ring sits where the focus table puts it: controls at the offse
     ['gap', /> \.area-design-card__ground/], // a card that is a list's option: the card's ring, not a row's
     ['inside', /swatch-picker--palette|tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box__item|property-list__handle|input-group > \.area-button|time-field__segment:focus-visible|code-block__toggle|color-picker__preview-original|board-column__add/],
     ['part', /tabs__(tab|panel):focus-visible::before/],
-    ['gap', /\.area-toolbar|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
+    ['gap', /\.area-toolbar|message__(content|bubble)|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
     ['offset', /./],
   ];
   const RING = /(?:^|;)\s*(outline|border):\s*([^;]*?)\s+solid\s+var\(--(?:area-(?:field-|composer-)?focus-color|_focus-outline)/;

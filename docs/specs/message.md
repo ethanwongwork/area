@@ -212,3 +212,7 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 
 - A bare `a` (markdown's) takes Link's inline paint: the text's ink and a line under it. It was the browser's blue, rgb(0, 0, 238) in light. An element with a class of its own is a component and keeps its paint. The person's bubble too.
 - A bare `blockquote` is Attachment's quote: a 3 rule in the dividers' edge at its start, the row gap, the muted ink. It was a 40 indent. A bare `hr` is a line in the dividers' edge.
+
+### 2026-12-23 · A bare link's ring stands off by the gap (CD-14)
+
+- A link in a reply takes `focus-gap`, as Link and every ring round text; it took the controls' offset for one day.

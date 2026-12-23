@@ -128,7 +128,7 @@
     text-decoration-skip-ink: auto;
     border-radius: var(--area-radius-min);
   }
-  :is(.area-message__content, .area-message__bubble) a:not([class]):focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
+  :is(.area-message__content, .area-message__bubble) a:not([class]):focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   .area-message__content > blockquote:not([class]) {
     --_quote-rule: 3px; /* spec: Attachment's quote (attachment.css) */
     position: relative;
