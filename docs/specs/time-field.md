@@ -228,3 +228,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Words and numbers in the reader's language (SF-51)
 
 - AM, PM and the list's times are the locale's own (Intl), and the letter that tells its two words apart sets the period beside A and P. Additive `labels` name the segments and an empty one.
+
+### 2026-12-23 · The locale's order, and its own width (fields/F-19, F-20, F-23)
+
+- On a 12-hour clock AM / PM stands where the locale writes it: first in Korean, Chinese and Japanese ("오전 9:30"), with the locale's own space or none. The arrows, typing and the order of the Tab stops follow. A submit without a whole time still focuses the hour.
+- In a Field the shell keeps its segments' width (70 at the defaults for "9:30 AM"); it stretched to the column.
+- Until a segment is filled the colons take the placeholder ink; they were the darkest mark in an empty field.

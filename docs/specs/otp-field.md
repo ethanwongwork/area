@@ -185,3 +185,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · Half a code is not a code (fields/F-24)
+
+- With `required`, a code shorter than `length` holds a validity message, so the form can't submit it; the browser accepted two of six characters. An empty field keeps the browser's own message. Additive `incompleteMessage` translates it ("Enter all 6 characters").
+- Minimum width: six md slots and their gaps need 220.

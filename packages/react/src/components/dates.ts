@@ -97,6 +97,14 @@ export function dayPeriods(locale: string): [am: string, pm: string] {
   return [word(9, "AM"), word(21, "PM")];
 }
 
+/** Where the locale writes AM / PM on a 12-hour clock ("9:00 AM", "오전 9:00", "上午9:00"), and what stands between it and the time. */
+export function dayPeriodPlace(locale: string): { leads: boolean; gap: string } {
+  const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).formatToParts(new Date(2026, 0, 5, 9));
+  const at = parts.findIndex(part => part.type === "dayPeriod"), leads = at >= 0 && at < parts.findIndex(part => part.type === "hour");
+  const between = parts[leads ? at + 1 : at - 1];
+  return { leads, gap: between?.type === "literal" ? between.value.replace(/[\u202f\u00a0]/g, " ") : at < 0 ? " " : "" };
+}
+
 /** A time of day as the locale writes it on a 12-hour clock ("9:00 AM", "오전 9:00"), with plain spaces. */
 export function timeOf12(locale: string, hour: number, minute: number): string {
   return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hourCycle: "h12" }).format(new Date(2026, 0, 5, hour, minute)).replace(/[\u202f\u00a0]/g, " ");

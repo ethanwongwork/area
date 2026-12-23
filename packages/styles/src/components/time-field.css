@@ -10,7 +10,8 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-time-field {
-    inline-size: auto;
+    inline-size: fit-content; /* its segments' width in a Field's column too, not the column's (F-19) */
+    max-inline-size: 100%;
     cursor: text;
   }
 
@@ -25,6 +26,8 @@
   .area-time-field__part { display: inline-flex; align-items: center; }
   /* Separators draw above the plates that hang over them. */
   .area-time-field__literal { position: relative; z-index: 1; white-space: pre; }
+  /* Before anything is entered the colons are part of the placeholder; they were the darkest mark in an empty field (F-23). */
+  .area-time-field__segments:not(:has(.area-time-field__segment:not([data-placeholder]))) .area-time-field__literal { color: var(--area-input-placeholder); }
 
   /* Each segment's 2px plate hangs over what is beside it, as row plates hang into the margin (PRODUCT_UI rule 11):
      the time spaces as plain text ("9:00 AM") and the digits sit at Input's text inset at both ends (owner, review

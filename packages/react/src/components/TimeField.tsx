@@ -1,7 +1,7 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
-import { dayPeriods, pad, timeOf12, useLocale } from "./dates.ts";
+import { dayPeriodPlace, dayPeriods, pad, timeOf12, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -30,7 +30,7 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   step?: number;
   /** A leading glyph; `true` draws the clock. */
   icon?: ReactNode | true;
-  /** The language and region that set the hour cycle and the AM / PM words. */
+  /** The language and region that set the hour cycle and the AM / PM words, and whether they stand before or after the time. */
   locale?: string;
   /** The field's treatment, as Input's: `outline` (default) or `soft`. */
   variant?: InputManifest["variant"];
@@ -57,7 +57,7 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   /** The id of a form elsewhere on the page that the value submits with. */
   form?: string;
   /**
-   * A form cannot submit without a whole time: the first segment takes focus, the field shows the error and the
+   * A form cannot submit without a whole time: the hour takes focus, the field shows the error and the
    * browser's message is said.
    */
   required?: boolean;
@@ -113,6 +113,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const locale = useLocale(localeProp);
   const cycle = hourCycle ?? localeCycle(locale);
   const periods = useMemo(() => dayPeriods(locale), [locale]);
+  const { leads, gap } = useMemo(() => dayPeriodPlace(locale), [locale]);
   const seconds = granularity === "second";
   const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
@@ -149,7 +150,9 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     }
   };
 
-  const kinds: Kind[] = ["hour", "minute", ...(seconds ? ["second" as const] : []), ...(cycle === 12 ? ["period" as const] : [])];
+  // In the locale's order: AM / PM leads in Korean, Chinese and Japanese, and the arrows and typing follow what is drawn.
+  const clock: Kind[] = ["hour", "minute", ...(seconds ? ["second" as const] : [])];
+  const kinds: Kind[] = cycle !== 12 ? clock : leads ? ["period", ...clock] : [...clock, "period"];
   // The hour as shown: 1-12 with the period, or 0-23.
   const shownHour = (hour: number | null) => hour === null ? null : cycle === 12 ? hour % 12 || 12 : hour;
   const range = (kind: Kind): [number, number] => kind === "hour" ? (cycle === 12 ? [1, 12] : [0, 23]) : kind === "period" ? [0, 1] : [0, 59];
@@ -297,8 +300,8 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
           const shown = shownOf(kind);
           return (
             <span key={kind} className="area-time-field__part">
-              {index > 0 && kind !== "period" ? <span className="area-time-field__literal" aria-hidden="true">:</span> : null}
-              {kind === "period" ? <span className="area-time-field__literal" aria-hidden="true">{" "}</span> : null}
+              {index > 0 && (kind === "period" || kinds[index - 1] === "period" ? gap : ":")
+                ? <span className="area-time-field__literal" aria-hidden="true">{kind === "period" || kinds[index - 1] === "period" ? gap : ":"}</span> : null}
               <span
                 ref={node => { segmentRefs.current[index] = node; }}
                 role="spinbutton"
@@ -330,7 +333,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
       <FormValue name={name} form={form} disabled={disabled} value={toValue(parts, seconds) ?? ""} />
       {/* Segments can't be required, so a hidden required value is (plan C3). */}
       <RequiredValue required={required} form={form} value={toValue(parts, seconds) ?? ""} disabled={disabled || readOnly}
-        control={() => segmentRefs.current[0]} onInvalid={() => setMissing(true)} />
+        control={() => segmentRefs.current[kinds.indexOf("hour")]} onInvalid={() => setMissing(true)} />
       {times.length && !disabled && !readOnly ? (
         <span className="area-input__action">
           <Menu
