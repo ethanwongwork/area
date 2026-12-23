@@ -1,5 +1,16 @@
 # Handoff
 
+## Current state (2026-12-23)
+- **System review, all four phases done** on branch `claude/area-design-system-refinement-593ea9` (local; nothing pushed, no
+  pull request). It holds main `8c76300f` (PR #260 included) and the fixes to foundations, components, icons, docs and
+  packages. The one record is `docs/research/system-review-2026-12-22/README.md`: every finding with its status and commit,
+  today's checks and sizes, and what was not verified.
+- **Waiting on the owner** (section 7 there): 26 questions, P3-01 to P3-26; two gallery grounds (S4-09, S4-13); three written
+  target exceptions; removing public data and tokens (K-12, SF-59); icon credits; the APCA formula; private vulnerability
+  reporting on GitHub; and pushing the history rewrite. That one is prepared from main `8c76300f` and changes every commit id,
+  so decide it before or right after this branch merges.
+- **Checks:** all pass, except one settings corner that waits on P3-20. No component was marked complete.
+
 ## Current state (2026-12-17)
 - **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
   commits that main lacks. Anything below that says "uncommitted", "not pushed" or "nothing committed" for work dated
