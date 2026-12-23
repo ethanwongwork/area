@@ -1,7 +1,9 @@
 import { forwardRef, useRef, useState } from "react";
-import type { CSSProperties, HTMLAttributes, PointerEvent, SyntheticEvent } from "react";
+import type { AriaAttributes, CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, SyntheticEvent } from "react";
 import { sliderRangeVariants, type VariantProps, MANIFESTS } from "../variants.ts";
-import { ratioOf } from "./number-math.ts";
+import { composing } from "./composing.ts";
+import { fieldControl, useFieldControl } from "./field-context.ts";
+import { clampNumber, ratioOf, snapToStep, steppedNumber } from "./number-math.ts";
 import { Input } from "./Input.tsx";
 import { Slider } from "./Slider.tsx";
 import { useFormReset } from "./form-value.tsx";
@@ -32,7 +34,7 @@ export interface SliderRangeProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   variant?: VariantProps<typeof MANIFESTS.sliderRange>["variant"] | "rail";
   /** Number fields either side of the rail, to type each end; on by default. */
   inputs?: boolean;
-  /** Names the start: its slider takes it, and its number field adds “value” (“Minimum value”); “Minimum” by default. */
+  /** Names the start (the group's own name is its `aria-label` or its Field's): its slider takes it, and its number field adds “value” (“Minimum value”); “Minimum” by default. */
   minLabel?: string;
   /** Names the end: its slider takes it, and its number field adds “value” (“Maximum value”); “Maximum” by default. */
   maxLabel?: string;
@@ -45,17 +47,49 @@ export interface SliderRangeProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 }
 
 type Handle = "start" | "end";
-const clamp = (value: number, lower: number, upper: number) => Math.min(upper, Math.max(lower, value));
+
+interface EndFieldProps extends Pick<AriaAttributes, "aria-invalid" | "aria-errormessage"> {
+  label: string; value: number; min: number; max: number; step: number; size: SliderRangeProps["size"]; disabled?: boolean;
+  onCommit: (value: number, event: SyntheticEvent) => void;
+}
+
+/** One end's number field. What is typed is a draft until Enter or leaving the field, so a number on its way ("9" of
+ * "90") never moves an end; the arrow keys and the browser's own stepper change it at once (fields/F-01). */
+function EndField({ label, value, min, max, step, size, disabled, onCommit, ...aria }: EndFieldProps) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = (text: string | null, event: SyntheticEvent) => {
+    if (text === null) return;
+    setDraft(null);
+    if (text.trim() && Number.isFinite(Number(text))) onCommit(Number(text), event);
+  };
+  const keys = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (composing(event)) return;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      commit(String(steppedNumber(draft?.trim() ? Number(draft) : value, event.key === "ArrowUp" ? 1 : -1, step, min, max)), event);
+    } else if (event.key === "Enter") commit(draft, event); // the form it is in still submits, with the end typed
+    else if (event.key === "Escape" && draft !== null) { event.preventDefault(); event.stopPropagation(); setDraft(null); }
+  };
+  return <Input {...aria} className="area-slider-range__input" size={size} aria-label={label} type="number" min={min} max={max} step={step}
+    value={draft ?? value} disabled={disabled} onKeyDown={keys} onBlur={event => commit(draft, event)}
+    onChange={event => {
+      // A typed character comes with its inputType; the stepper's buttons don't.
+      if ((event.nativeEvent as InputEvent).inputType) setDraft(event.currentTarget.value);
+      else commit(event.currentTarget.value, event);
+    }} />;
+}
 
 /**
  * Picks a range with two native range inputs, so keyboard and form behaviour stay native. The
  * shared rail resolves pointer input so the nearer handle moves; otherwise the upper input would
  * capture every drag. Promoted from the docs composition (audit C-12, owner 2026-09-30).
+ * A group, named by its `aria-label` or by the Field around it (SF-46).
  */
-export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRangeProps>(function SliderRange(
-  { value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step = 1, size, variant = "rail", inputs = true,
-    minLabel = "Minimum", maxLabel = "Maximum", name, form, disabled, className, style, ...rest }, ref,
-) {
+export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, SliderRangeProps>(function SliderRange(props, ref) {
+  const { value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step = 1, size, variant = "rail", inputs = true,
+    minLabel = "Minimum", maxLabel = "Maximum", name, form, disabled, className, style,
+    // An invalid range is said on each control: a group can't carry it. No range input takes `required`: it always has a value.
+    "aria-invalid": ariaInvalid, "aria-errormessage": errorMessage, required: _required, ...rest } = useFieldControl(SliderRange, props) as SliderRangeProps & { required?: boolean };
   const [own, setOwn] = useState<SliderRangeValue>(defaultValue ?? [min, max]);
   const range = value ?? own;
   const track = useRef<HTMLDivElement>(null);
@@ -91,23 +125,31 @@ export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRang
     if (value === undefined) setOwn(next);
     onValueChange?.(next, event);
   };
+  const snap = (next: number) => snapToStep(next, min, max, step);
   const setStart = (next: number, event: SyntheticEvent) => {
-    const start = Number.isFinite(next) ? clamp(next, min, max) : min;
+    const start = snap(next);
     commit([start, Math.max(start, latest.current[1])], event);
   };
   const setEnd = (next: number, event: SyntheticEvent) => {
-    const end = Number.isFinite(next) ? clamp(next, min, max) : max;
+    const end = snap(next);
     commit([Math.min(latest.current[0], end), end], event);
   };
 
-  // Pointer position to value, reading from the right in right-to-left text (audit C-11).
-  const valueAt = (clientX: number) => {
+  // The thumbs' centres travel the rail less one thumb, as the native inputs' and the fill (slider.css), and read from the
+  // right in right-to-left text (audit C-11). `grab` is where in the thumb the pointer took it, so a press never moves it.
+  const grab = useRef(0);
+  const travel = () => {
     const node = track.current;
     const bounds = node?.getBoundingClientRect();
-    if (!node || !bounds?.width) return min;
+    if (!node || !bounds?.width) return null;
+    const thumb = node.querySelector<HTMLElement>(".area-slider__thumb")?.offsetWidth ?? 0;
     const rtl = getComputedStyle(node).direction === "rtl";
-    const ratio = clamp((rtl ? bounds.right - clientX : clientX - bounds.left) / bounds.width, 0, 1);
-    return clamp(Math.round((min + ratio * (max - min)) / step) * step, min, max);
+    const length = Math.max(1, bounds.width - thumb);
+    return { thumb, along: (clientX: number) => (rtl ? bounds.right - clientX : clientX - bounds.left) - thumb / 2, at: (n: number) => ratioOf(n, max, min) * length, length };
+  };
+  const valueAt = (clientX: number) => {
+    const rail = travel();
+    return rail ? min + clampNumber((rail.along(clientX) - grab.current) / rail.length, 0, 1) * (max - min) : min;
   };
   const release = () => {
     if (active.current && !same(latest.current, atPress.current)) final(latest.current);
@@ -120,30 +162,42 @@ export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRang
     else setEnd(valueAt(event.clientX), event);
   };
   const begin = (event: PointerEvent<HTMLDivElement>) => {
-    if (disabled) return;
-    const next = valueAt(event.clientX);
-    const handle: Handle = Math.abs(next - range[0]) <= Math.abs(next - range[1]) ? "start" : "end";
+    if (disabled || event.button !== 0) return;
+    const rail = travel();
+    if (!rail) return;
+    const place = rail.along(event.clientX), [toStart, toEnd] = range.map(end => place - rail.at(end)) as SliderRangeValue;
+    const handle: Handle = Math.abs(toStart) <= Math.abs(toEnd) ? "start" : "end";
+    const off = handle === "start" ? toStart : toEnd, onThumb = Math.abs(off) <= rail.thumb / 2;
+    grab.current = onThumb ? off : 0;
     active.current = handle;
     atPress.current = latest.current;
     pressedAt.current = event.clientX;
     setPressed(handle);
     event.currentTarget.setPointerCapture(event.pointerId);
     (handle === "start" ? startInput : endInput).current?.focus({ preventScroll: true });
-    move(event, handle);
+    // A press beside a thumb brings it there; one on a thumb takes hold of it where it is.
+    if (!onThumb) move(event, handle);
   };
 
   const ratio = (n: number) => ratioOf(n, max, min);
-  const field = (label: string, current: number, lower: number, upper: number, set: (n: number, event: SyntheticEvent) => void) => inputs
-    ? <Input className="area-slider-range__input" size={size} aria-label={`${label} value`} type="number" min={lower} max={upper} step={step}
-      value={current} disabled={disabled} onChange={event => { set(event.currentTarget.valueAsNumber, event); final(latest.current); }} />
+  const invalid = { "aria-invalid": ariaInvalid, "aria-errormessage": errorMessage };
+  const field = (label: string, handle: Handle) => inputs
+    // A typed end stops at the other one, never pushing it.
+    ? <EndField {...invalid} label={`${label} value`} size={size} step={step} disabled={disabled} value={range[handle === "start" ? 0 : 1]}
+      min={handle === "start" ? min : range[0]} max={handle === "start" ? range[1] : max}
+      onCommit={(next, event) => {
+        const [start, end] = latest.current;
+        if (handle === "start") setStart(clampNumber(next, min, end), event); else setEnd(clampNumber(next, start, max), event);
+        final(latest.current);
+      }} />
     : null;
 
-  return <div ref={ref} {...rest} className={sliderRangeVariants({ size, variant }, className)}
+  return <div ref={ref} role="group" {...rest} className={sliderRangeVariants({ size, variant }, className)}
     data-overlap={range[0] === range[1] ? "" : undefined} data-disabled={disabled ? "" : undefined}
     data-pressed={pressed ?? undefined} data-dragging={dragging ? "" : undefined}
     // The two ends as ratios, registered in slider.css so the fill eases between them as the thumbs do.
     style={{ ...style, "--_slider-range-start": ratio(range[0]), "--_slider-range-end": ratio(range[1]) } as CSSProperties}>
-    {field(minLabel, range[0], min, range[1], setStart)}
+    {field(minLabel, "start")}
     <div ref={track} className="area-slider-range__track"
       onPointerDown={begin}
       // Keep focus on the handle the pointer chose: the rail's own mousedown would blur it.
@@ -151,11 +205,11 @@ export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRang
       onPointerMove={event => move(event)}
       onPointerUp={release}
       onPointerCancel={release}>
-      <Slider ref={startInput} size={size} variant={variant} aria-label={minLabel} min={min} max={max} step={step} value={range[0]} name={name} form={form}
+      <Slider {...invalid} ref={startInput} size={size} variant={variant} aria-label={minLabel} min={min} max={max} step={step} value={range[0]} name={name} form={form}
         disabled={disabled} onValueChange={setStart} onValueCommit={() => { if (!active.current) final(latest.current); }} className="area-slider-range__start" />
-      <Slider ref={endInput} size={size} variant={variant} aria-label={maxLabel} min={min} max={max} step={step} value={range[1]} name={name} form={form}
+      <Slider {...invalid} ref={endInput} size={size} variant={variant} aria-label={maxLabel} min={min} max={max} step={step} value={range[1]} name={name} form={form}
         disabled={disabled} onValueChange={setEnd} onValueCommit={() => { if (!active.current) final(latest.current); }} className="area-slider-range__end" />
     </div>
-    {field(maxLabel, range[1], range[0], max, setEnd)}
+    {field(maxLabel, "end")}
   </div>;
-});
+}));

@@ -2502,7 +2502,7 @@ test('what stands on the system selection takes its text colour in forced colour
 
 /** The families' React sources, comments removed: { file: code }. */
 const reactSources = Object.fromEntries(readdirSync(new URL('../src/components/', import.meta.url)).filter(file => /\.tsx?$/.test(file))
-  .map(file => [file, readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+  .map(file => [file, readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf8').replace(/(?<!["'`])\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
 const bypasses = (pattern, except = []) => Object.entries(reactSources).filter(([file, code]) => !except.includes(file) && pattern.test(code)).map(([file]) => file);
 
 test('every bar, ring and rail takes its share from ratioOf, which is 0 where there is no range (SF-52)', () => {
@@ -2551,4 +2551,13 @@ test('a scroller is a Tab stop through useScrollStop: only while it scrolls (SF-
 test('dates come from dates.ts: one ISO form, one language, one parser (SF-50)', () => {
   assert.deepEqual(bypasses(/const (toIso|fromIso|pad) =|function fromIso|new Date\((text|trimmed|input)\)/, ['dates.ts']), []);
   for (const file of ['Calendar.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'TimeField.tsx']) assert.match(reactSources[file], /useLocale\(localeProp\)/, file);
+});
+
+test("every form control of Area's reads its Field, Slider range and File upload included (SF-46)", () => {
+  for (const [file, name] of [['SliderRange.tsx', 'SliderRange'], ['FileUpload.tsx', 'FileUpload']]) {
+    assert.match(reactSources[file], new RegExp(`export const ${name} = [^]{0,40}fieldControl\\(`), file);
+    assert.match(reactSources[file], new RegExp(`useFieldControl\\(${name}, props\\)`), file);
+  }
+  // One step grid: no family rounds to a step itself.
+  assert.deepEqual(bypasses(/Math\.round\([^;]*\/ (step|interval)\) \* (step|interval)/, ['number-math.ts']), []);
 });

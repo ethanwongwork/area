@@ -72,3 +72,14 @@ export function steppedNumber(value: number, delta: number, step: number, min?: 
   const precision = Math.min(10, Math.max(...[value, step, min ?? 0].map(number => (String(number).split(".")[1] ?? "").length)));
   return clampNumber(Number((value + delta * step).toFixed(precision)), min, max);
 }
+
+/**
+ * The value on the step grid nearest to `value`, as a native range input holds it: steps count from `min`, the last one is
+ * the highest that fits under `max`, and no floating-point tail is left (0.3, never 0.30000000000000004) (fields/F-02).
+ */
+export function snapToStep(value: number, min: number, max: number, step: number): number {
+  const held = clampNumber(value, min, max);
+  if (!(step > 0) || max <= min) return held;
+  const last = Math.floor((max - min) / step + 1e-9);
+  return steppedNumber(min, Math.min(last, Math.round((held - min) / step)), step, min, max);
+}

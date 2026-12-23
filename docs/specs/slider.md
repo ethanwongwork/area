@@ -194,9 +194,16 @@ docs-only composition (audit C-12 A, owner).
   `min`, `max`, `step`, `size`, `inputs` (number fields either side, default true), `minLabel` /
   `maxLabel` (default "Minimum" / "Maximum": the sliders take them, the fields add " value"),
   `name` / `form` (both inputs submit under `name`, start then end), `disabled`.
+- Name and Field: a `role="group"` named by `aria-label` or its Field, which also gives it the description and disabled
+  state; an error's `aria-invalid` is on the handles and number fields, since a group can't carry it.
+- Number fields: what is typed is a draft until Enter or leaving the field, then stops at the other end. Escape puts the
+  value back; the arrow keys step it at once.
+- Values lie on the native inputs' step grid (from `min`, `snapToStep` in number-math.ts), so the pair reported is the
+  pair submitted.
 - Rail: the tier height (28 / 32 / 40), 4px `edge-control` rail, fill between the handles in
   the Selection role (`selection-solid`), so a theme's accent reaches it (slider.css:92-139).
-- Pointer: the rail moves the nearer handle, reading from the right in RTL, and keeps focus on
+- Pointer: the primary button only. A press on a handle takes hold of it without moving it, and it keeps its place under
+  the pointer; a press beside one brings it there (over the rail less one thumb). The rail moves the nearer handle, reading from the right in RTL, and keeps focus on
   the chosen handle (its mousedown is prevented). Overlapping handles hide the end thumb unless
   it has keyboard focus (`data-overlap`).
 - Disabled: the rail at the disabled opacity, the fields disabled.
@@ -599,3 +606,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Slider range: its name, its number fields and its values (SF-46, fields/F-01, F-02)
+
+- Slider range is a named group and reads its Field. A number typed in one end is a draft until Enter or blur and never pushes the other end. Values follow the native step grid, a press on a handle doesn't move it, and only the primary button drags.

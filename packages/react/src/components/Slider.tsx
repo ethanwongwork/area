@@ -1,4 +1,4 @@
-import { ratioOf } from "./number-math.ts";
+import { ratioOf, snapToStep } from "./number-math.ts";
 import type { VariantProps } from "../variants.ts";
 import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
@@ -100,18 +100,7 @@ function normalizeSliderValue(
   const upper = Math.max(lower, finiteNumber(max, 100));
   const fallback = lower + (upper - lower) / 2;
   const requested = Math.min(upper, Math.max(lower, finiteNumber(value, fallback)));
-  if (step === "any") return requested;
-
-  const interval = finiteNumber(step, 1);
-  if (interval <= 0) return requested;
-  const stepped = lower + Math.round((requested - lower) / interval) * interval;
-  // Floating-point multiplication can otherwise leak values such as 0.30000000000000004
-  // into the readout and percentage custom property.
-  const precision = Math.max(
-    String(lower).split(".")[1]?.length ?? 0,
-    String(interval).split(".")[1]?.length ?? 0,
-  );
-  return Math.min(upper, Math.max(lower, Number(stepped.toFixed(Math.min(precision, 12)))));
+  return step === "any" ? requested : snapToStep(requested, lower, upper, finiteNumber(step, 1));
 }
 
 export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(function Slider(

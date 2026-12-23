@@ -184,7 +184,10 @@ and `…/area--content-uploading--rest--light.json` (row).
 
 The zone's button ("Click to upload", described by the hint) is the keyboard and assistive-tech handle; a click anywhere
 else in the zone opens the same picker, and a drop on it takes the files. The file input is hidden (`display: none`,
-`aria-hidden`), named by `name` for forms. A drop is checked against `accept`, `maxSize` and `multiple` like the picker;
+`aria-hidden`), named by `name` for forms: it submits the files last accepted, chosen or dropped, and none after a choice
+with none accepted. The picker opens on an empty input, so the same file can be chosen again, and closing it puts the files
+back. In a Field, the label, description, error, required and disabled state reach the button; `required` holds a submit
+until a file is accepted. A drop is checked against `accept`, `maxSize` and `multiple` like the picker;
 rejections come back through `onReject` with the reason. Each row's status is plain text; a change of state is said through the shared announcer with the file's name
 ("Brand guidelines.pdf: Complete", or the error), the bar is a named `progressbar`, and the buttons are named for their file ("Cancel upload of …", "Remove …",
 "Retry …"). Disabled stops the picker and drops.
@@ -327,3 +330,7 @@ the row appears, so "Complete" says which file and a list of rows is not several
 ### 2026-12-23 · Focus after a row goes (SF-48)
 
 - A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · The files a form submits, and the Field around it (SF-46, fields/F-03, F-07)
+
+- The input holds the files last accepted, whether chosen or dropped, never a rejected one; the same file can be chosen twice; a Field reaches the button; additive `required`.
