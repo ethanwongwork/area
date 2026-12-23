@@ -214,7 +214,7 @@ export const Approval = forwardRef<HTMLElement, ApprovalProps>(function Approval
       </div> : null}
       {skipInRow && !footer ? null : (
         <div className="area-approval__foot">
-          {skipInRow ? null : <p className="area-approval__hint"><Kbd keys={["Esc"]} size="sm" />{` to ${dismissLabel}`}</p>}
+          {skipInRow ? null : <p className="area-approval__hint"><Kbd keys={["Esc"]} size="sm" /><span className="area-approval__hint-text">{` to ${dismissLabel}`}</span></p>}
           {footer ? <div className="area-approval__footer">{footer}</div> : null}
         </div>
       )}

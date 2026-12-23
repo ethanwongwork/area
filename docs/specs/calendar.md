@@ -382,3 +382,7 @@ when it changes after the first render, once however many months show; the week 
 
 - It reads `selection-solid-pressed`, the press every solid takes, in place of its own copy of Button's literals. In dark at
   Selection Neutral it steps down (#e2 → #d1), as the solid Button.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

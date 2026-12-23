@@ -1170,6 +1170,8 @@ fails one that does.
   of paint room), a line slot in a content-sized plate (its line given back, `(1lh − 1cap) / 2`, so the plate keeps its
   height: Tooltip, a Setting row's one line, Panel's row label) or a text box that is its own box (a page number). Trim
   does nothing on a flex or grid container, so a label that stacks parts trims an inner text part (Tabs' `__text`).
+  Words beside an icon, a mark or a Button take it too, in every family's head, row and meta line (2026-12-22, SF-17;
+  `scripts/rendered/rules/cap-centring.mjs` measures them): a bare text node beside a glyph gets a part of its own.
   Untrimmed, a centred line box puts the cap 0.26 / 0.62 / 0.03 / 0.33 / 0.68 high at type 12 to 16. A control in a row
   keeps the row's height and centre: its target grows by an out-of-flow hit area, never by layout (Switch, a
   label-less Checkbox; plan B2.5).

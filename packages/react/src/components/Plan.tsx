@@ -110,7 +110,7 @@ function PlanRow({ item, nested }: { item: PlanItem; nested?: boolean }) {
         {item.status === "current" && !ring ? <Spinner size="sm" /> : null}
       </span>
       <span className="area-plan__text">
-        {item.label}
+        {item.detail != null ? <span className="area-plan__words">{item.label}</span> : item.label}
         {item.detail != null ? <span className="area-plan__detail">{item.detail}</span> : null}
         <span className="area-sr-only">{`, ${SPOKEN[statusOf(item)]}`}</span>
       </span>

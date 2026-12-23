@@ -579,3 +579,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
   the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

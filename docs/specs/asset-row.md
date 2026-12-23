@@ -127,3 +127,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - Inset `ui-cluster` 6 / 8 / 10, preview to text `gap-row` 8 / 12 / 16, so the row is 52 / 56 / 60 (60 / 60 / 64 at type 16).
   The 40 preview is a measured media size, the same at every density.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

@@ -262,3 +262,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   its own `translate` transition; under reduced motion it stays in place and fades as it leaves. The list items take
   `touch-action: pan-y`, so a vertical drag still scrolls. No change at rest.
 - The hotkey stays F8 (the audit's reference, Radix). Held by `tests/behaviour/suites/toast.test.mjs` (new).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

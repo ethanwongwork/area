@@ -394,3 +394,7 @@ The scrim (the bar's fade) is removed with its part. `floating` (QuickTime's pan
 ## System status step C, 2026-11-18 (shared sources)
 
 Media glass became one shared recipe, so the white tints and #000 are written once; `state-paint.test.mjs` no longer lists this sheet as pending. Nothing moved.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

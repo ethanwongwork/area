@@ -159,3 +159,7 @@ summary's row buttons (the row's corner less their inset).
 - `opacity-pending` is 0.72 (was 0.6): the words were 4.06:1 on white, 3.42:1 at worst across the page and Layers settings;
   now 5.9:1 on white and never under 4.5:1. Still plainly lighter than a sent item. CD-11 in
   `docs/research/system-review-2026-12-22`.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

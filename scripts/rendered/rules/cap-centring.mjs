@@ -19,7 +19,7 @@ export const MAX_BOX = 40;
 export const maxBox = scale => scale?.control?.lg > 0 ? scale.control.lg + ROOM : MAX_BOX;
 
 // The control and row boxes. `match` is a class token or a role; `against` measures the label against a part of the
-// box instead of the box (Switch: its track); `only` limits the texts to a part's (Switch: its label).
+// box instead of the box (Switch: its track); `content` measures it in the box's content box (a head with room above); `only` limits the texts to a part's (Switch: its label).
 export const BOXES = [
   { name: "Button", match: { cls: "area-button" } },
   { name: "Chip", match: { cls: "area-chip" } },
@@ -44,6 +44,28 @@ export const BOXES = [
   { name: "OTP slot", match: { cls: "area-otp-field__slot" }, finding: "VA1" },
   { name: "Selection bar", match: { cls: "area-selection-bar" }, finding: "VA1" },
   { name: "Switch label on its track", match: { cls: "area-switch" }, against: "area-switch__track", only: "area-switch__label", finding: "VA2" },
+  // Heads and rows whose words sit beside an icon, a mark or a Button (system review 2026-12-22, SF-17, finding T-03).
+  { name: "Plan head", match: { cls: "area-plan__head" }, content: true, item: "SF-17", finding: "T-03" },
+  { name: "Queue head", match: { cls: "area-queue__head" }, item: "SF-17", finding: "T-03" },
+  { name: "Queue row", match: { cls: "area-queue__item" }, item: "SF-17", finding: "T-03" },
+  { name: "Edit summary head", match: { cls: "area-edit-summary__head" }, item: "SF-17", finding: "T-03" },
+  { name: "Edit summary file", match: { cls: "area-edit-summary__file" }, item: "SF-17", finding: "T-03" },
+  { name: "Step row", match: { cls: "area-step__row" }, item: "SF-17", finding: "T-03" },
+  { name: "Turn notice", match: { cls: "area-turn-notice" }, item: "SF-17", finding: "T-03" },
+  { name: "Message status", match: { cls: "area-message__status" }, item: "SF-17", finding: "T-03" },
+  { name: "Breadcrumb item", match: { cls: "area-breadcrumb__item" }, item: "SF-17", finding: "T-03" },
+  { name: "Board column header", match: { cls: "area-board-column__header" }, item: "SF-17", finding: "T-03" },
+  { name: "Board add row", match: { cls: "area-board-column__add" }, item: "SF-17", finding: "T-03" },
+  { name: "Code block header", match: { cls: "area-code-block__header" }, item: "SF-17", finding: "T-03" },
+  { name: "Panel heading", match: { cls: "area-panel__heading" }, content: true, item: "SF-17", finding: "T-03" },
+  { name: "Color picker heading", match: { cls: "area-color-picker__heading" }, item: "SF-17", finding: "T-03" },
+  { name: "Prompt suggestion", match: { cls: "area-prompt-suggestions__item" }, item: "SF-17", finding: "T-03" },
+  { name: "Calendar day", match: { cls: "area-calendar__day" }, item: "SF-17", finding: "T-03" },
+  { name: "Pagination status", match: { cls: "area-pagination__status" }, item: "SF-17", finding: "T-03" },
+  { name: "Description list term", match: { cls: "area-description-list__term" }, item: "SF-17", finding: "T-03" },
+  { name: "Setting row heading", match: { cls: "area-setting-row__heading" }, item: "SF-17", finding: "T-03" },
+  { name: "Approval option", match: { cls: "area-approval__option" }, item: "SF-17", finding: "T-03" },
+  { name: "Table group row", match: { cls: "area-table__group-row" }, item: "SF-17", finding: "T-03" },
   { name: "Badge", match: { cls: "area-badge" }, item: "B5.1", finding: "VS2" },
   { name: "Count", match: { cls: "area-count" }, item: "B5.1", finding: "VS2" },
   { name: "Tag", match: { cls: "area-tag" }, item: "B5.1", finding: "VS2" },
@@ -90,7 +112,8 @@ export function capOffsets(tile, limit = MAX_BOX) {
       if (part < 0) return;
       target = nodes[part].r;
     }
-    const centre = target.y + target.h / 2;
+    const [above, , below] = entry.content ? n.padding : [0, 0, 0];
+    const centre = target.y + above + (target.h - above - below) / 2;
     out.push({ box: entry, node: i, h: target.h, offsets: texts.map(t => ({ text: t.text, offset: Math.round(((t.cap.top + t.cap.baseline) / 2 - centre) * 100) / 100 })) });
   });
   return out;

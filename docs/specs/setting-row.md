@@ -166,3 +166,7 @@ always-visible Reset and the editor's hover reveal.
   density before); it moves 2 at the default, as the plan states. The measured settings editor's 20 is noted for the owner.
 - **Frame prop.** Settings group's `framed` is now `variant="surface"` (`framed` stays a deprecated alias); the frame reads
   the frame recipe's block corner and small text inset (surface.css), the same values as before.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

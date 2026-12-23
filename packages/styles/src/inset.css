@@ -368,14 +368,43 @@
     min-inline-size: 0;
   }
   /* Line slots: trimmed, the line given back, so the plate keeps its height. */
-  .area-tooltip__text, .area-setting-row__text:not(:has(> .area-setting-row__description)) .area-setting-row__label,
-  .area-panel__row-label, .area-time-field__segment, .area-time-field__literal, .area-accordion-item__label {
+  .area-tooltip__text, .area-setting-row__label,
+  .area-panel__row-label, .area-time-field__segment, .area-time-field__literal, .area-accordion-item__label,
+  /* Words beside an icon, a mark or a Button (system review 2026-12-22, SF-17): a head's title, a row's words, a status
+     beside its glyph. Centred by the line box they sat 0.62 high at type 13 (0.68 at 16) beside marks and controls that
+     centre on the cap. A part that is a flex row of its own takes the trim on its words, never on itself. */
+  .area-alert__title, .area-alert__description, .area-alert > .area-alert__link, .area-toast__content > *,
+  .area-turn-notice__text, .area-message__status-text,
+  .area-approval__title, .area-approval__label, .area-approval__hint-text,
+  .area-queue__title, .area-queue__text, .area-plan__title, .area-plan__count,
+  .area-plan__text:not(:has(> .area-plan__detail)), .area-plan__words,
+  .area-edit-summary__title, .area-edit-summary__base, .area-edit-summary__added, .area-edit-summary__deleted, .area-edit-summary__status,
+  .area-step__verb, .area-step__detail, .area-step__meta, .area-stepper-step__title,
+  .area-timeline-item__title, .area-timeline-item__meta, .area-timeline-item__time,
+  .area-breadcrumb__text, :is(.area-breadcrumb__link, .area-breadcrumb__page):not(:has(> *)),
+  .area-board-column__title, .area-board-column__add-label, .area-board-card__title,
+  .area-code-block__title:not(:has(> *)), .area-code-block__language,
+  .area-panel__heading-text:not(:has(> :not(.area-panel__count))), .area-panel__toggle-text, .area-panel__summary:not(:has(> *)), .area-panel__summary > span:not([class]),
+  .area-color-picker__header > span, .area-color-picker__heading > span, .area-color-picker__contrast-ratio,
+  .area-asset-row__name, .area-attachment__name, .area-file-upload-item__meta > span:not(.area-file-upload-item__separator, .area-file-upload-item__status, .area-sr-only), .area-file-upload-item__status > span, .area-composer-group__note,
+  .area-description-list__label, .area-description-list__value:not(:has(> :not(.area-link, .area-badge, .area-tag, .area-count, .area-kbd, .area-code))), .area-description-list__more-label,
+  .area-hover-card__meta > :not(:has(> *)), .area-hover-card__meta > * > span,
+  :is(.area-inline-list--rule, .area-inline-list--none) > .area-inline-list__item > :not(:has(> *)), .area-inline-list__item > * > svg ~ span,
+  .area-table__group-name, .area-table__group-count, .area-table__group-summary,
+  .area-pagination__status > span, .area-calendar__day-number, .area-prompt-suggestions__text,
+  .area-video-player__clock:not(:has(> .area-video-player__clock-text)), .area-video-player__clock-text,
+  .area-slider__label, .area-slider__value,
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label, :is(.area-field--horizontal, .area-field--inline) > .area-field__head > .area-field__label {
     --_line-room: calc((1lh - 1cap) / 2);
     text-box: trim-both cap alphabetic;
     padding-block: var(--_line-room);
     /* Layout keeps 1/64 px: the two rooms and the cap can sum 0.02 short of the line, so the box rounds up to it. */
     block-size: calc-size(auto, round(up, size, 1px));
   }
+  /* Flex by their own rule for the icon they may hold; with words alone they are the slot. */
+  :is(.area-breadcrumb__link, .area-breadcrumb__page, .area-code-block__title, .area-panel__summary):not(:has(> *)), .area-hover-card__meta > :not(:has(> *)) { display: block; }
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label { display: block; }
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label > .area-field__required { margin-inline-start: var(--area-space-4); }
   /* Text boxes: a block that is its own text, padded to its box. A string shortcut and a Nav row's trailing text sit
      in their row; a page number, a menu row's trailing count string, and a text-only Tooltip are their box. */
   .area-menu__shortcut:not(:has(> *)), .area-nav__trailing:not(:has(> *)), .area-menu__trailing:not(:has(> *)) {

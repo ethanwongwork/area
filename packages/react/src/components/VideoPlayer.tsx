@@ -248,7 +248,7 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
         <div className={`${part("group")} ${part("group")}--start`}>
           <span className={part("surface")}>{play()}</span>
           <span className={part("surface")}>{volumeGroup}</span>
-          <span className={`${part("clock")} ${part("surface")}`}>{clock(time)}<span className={part("duration")}> / {clock(duration)}</span></span>
+          <span className={`${part("clock")} ${part("surface")}`}><span className={part("clock-text")}>{clock(time)}<span className={part("duration")}> / {clock(duration)}</span></span></span>
         </div>
         <div className={`${part("group")} ${part("group")}--end ${part("surface")}`}>{captionsButton}{pipButton}{fullscreenButton}</div>
       </div>

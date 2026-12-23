@@ -255,7 +255,7 @@ export const breadcrumb = {
   description: "Shows the current page within a hierarchy of links.",
   variants: {},
   booleans: ["nowrap"], // one line in a fixed-height bar, the page cut first (2026-10-25)
-  elements: ["list", "item", "link", "page", "separator", "chevron", "ellipsis"],
+  elements: ["list", "item", "link", "page", "text", "separator", "chevron", "ellipsis"],
   defaults: {},
 } as const satisfies ComponentManifest;
 
@@ -601,7 +601,7 @@ export const approval = {
   variants: { layout: ["list", "grid"], variant: ["surface", "plain"] },
   // The question card's parts (owner 2026-10-28, Setup as a chat panel; Claude Code's AskUserQuestion): the head's
   // actions, an option's description and check, the foot's footer.
-  elements: ["head", "heading", "title", "description", "actions", "detail", "options", "option", "tile", "visual", "key", "lines", "label", "option-description", "check", "instead", "field", "skip", "foot", "hint", "footer"],
+  elements: ["head", "heading", "title", "description", "actions", "detail", "options", "option", "tile", "visual", "key", "lines", "label", "option-description", "check", "instead", "field", "skip", "foot", "hint", "hint-text", "footer"],
   states: ["selected"], // an option's, as Menu's rows (data-selected: the answer given)
   defaults: { layout: "list", variant: "surface" },
 } as const satisfies ComponentManifest;
@@ -615,7 +615,7 @@ export const plan = {
   // rail: the marks joined by a line, a timeline whose items carry detail and steps (owner 2026-10-25, the agent run).
   booleans: ["rail"],
   states: ["open"],
-  elements: ["head", "icon", "title", "count", "chevron", "bar", "segment", "items", "item", "mark", "text", "detail", "meta", "steps"],
+  elements: ["head", "icon", "title", "count", "chevron", "bar", "segment", "items", "item", "mark", "text", "words", "detail", "meta", "steps"],
   elementModifiers: { item: ["complete", "current", "pending", "cancelled", "done"], mark: ["ring"] }, // done: a deprecated alias of complete (2026-11-07)
   defaults: { bar: "none", variant: "surface" }, // the bare class and --surface draw the same frame
 } as const satisfies ComponentManifest;
@@ -1580,7 +1580,7 @@ export const videoPlayer = {
   block: "area-video-player",
   description: "Plays a video with Area's own controls over it.",
   variants: { layout: ["floating", "bar", "minimal"], controls: ["auto", "always"] },
-  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "range", "duration", "volume", "skip", "optional", "surface"],
+  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "clock-text", "range", "duration", "volume", "skip", "optional", "surface"],
   elementModifiers: { group: ["start", "center", "end"], clock: ["start"] },
   defaults: { layout: "bar", controls: "auto" },
 } as const satisfies ComponentManifest;

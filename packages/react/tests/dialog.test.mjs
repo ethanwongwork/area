@@ -122,7 +122,7 @@ test("A resizable Panel renders a named window-splitter separator with its width
   assert.doesNotMatch(fixed, /area-panel__resize|data-resizable|style=|<div id=/);
   assert.match(fixed, /^<div role="region" aria-labelledby="([^"]+)" class="area-panel[^"]*">.*<h2 class="area-panel__title" id="\1">Design<\/h2>/); // a heading, audit F-22
   const level = renderToString(h((await import("../dist/modules/index.js")).PanelSection, { heading: "Layout", headingLevel: 2 }));
-  assert.match(level, /<h2 class="area-panel__heading">Layout<\/h2>/);
+  assert.match(level, /<h2 class="area-panel__heading"><span class="area-panel__heading-text">Layout<\/span><\/h2>/);
 });
 
 test("Combobox is a WAI list-autocomplete combobox over a Menu-styled listbox", async () => {

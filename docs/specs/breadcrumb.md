@@ -189,3 +189,7 @@ Links and the ellipsis press at `bg-component-pressed`, one step past selected (
 ## State paint (plan B7.1), 2026-11-14
 
 - The ⋯ menu button holds the pressed plate while its menu is open (was the hover plate).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

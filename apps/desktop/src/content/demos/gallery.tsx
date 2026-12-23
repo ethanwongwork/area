@@ -1279,7 +1279,7 @@ export const GalleryContextMenuDisabled = () => (
 const personCard = <>
   <div className="area-hover-card__identity"><Avatar size="lg" fallback="DT" /><div><PopoverTitle level={false}>David Tee</PopoverTitle><span className="area-hover-card__meta">@david</span></div></div>
   <PopoverDescription>Description</PopoverDescription>
-  <div className="area-hover-card__meta"><span><PeopleIcon />Label</span><span><ClockIcon />4:12 PM local time</span></div>
+  <div className="area-hover-card__meta"><span><PeopleIcon /><span>Label</span></span><span><ClockIcon /><span>4:12 PM local time</span></span></div>
 </>;
 /* A div, not a p: the card holds blocks, and an HTML parser closes a <p> at the first block,
    so server HTML inside a paragraph would not match the React tree it hydrates. */
@@ -1293,15 +1293,15 @@ export const GalleryHoverCard = () => (
 );
 export const GalleryHoverCardPage = () => (
   <div>Body text <HoverCard trigger={<Link href="#launch-plan">Link</Link>}>
-    <div className="area-hover-card__meta"><span><DocumentIcon />Label</span></div>
+    <div className="area-hover-card__meta"><span><DocumentIcon /><span>Label</span></span></div>
     <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
-    <div className="area-hover-card__meta"><span><HistoryIcon />Caption</span></div>
+    <div className="area-hover-card__meta"><span><HistoryIcon /><span>Caption</span></span></div>
   </HoverCard>.</div>
 );
 export const GalleryHoverCardSource = () => (
   <div>Body text <HoverCard trigger={<Link href="#ansi-lumens">Link</Link>}>
     <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
-    <div className="area-hover-card__meta"><span><GlobeIcon />example.com</span></div>
+    <div className="area-hover-card__meta"><span><GlobeIcon /><span>example.com</span></span></div>
   </HoverCard>.</div>
 );
 export const GalleryHoverCardTop = () => (

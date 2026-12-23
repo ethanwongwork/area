@@ -271,3 +271,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ## Motion pass, 2026-12-09
 
 - A page gives under a pointer press as a small Button does, and its number keeps its size: the number sits in `__label`, an inline-block, since a bare text node would scale with the plate (`give.css`; docs/MOTION.md, "Feedback"). The current page, which goes nowhere, stays still. The number's place is unchanged (measured: the same box with and without the element).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

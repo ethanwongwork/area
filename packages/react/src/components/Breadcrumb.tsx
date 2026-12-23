@@ -1,5 +1,5 @@
 import { LinkAnchor } from "./link-component.tsx";
-import { forwardRef } from "react";
+import { Children, forwardRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -31,20 +31,29 @@ export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(fun
   return <li ref={ref} className={cx("area-breadcrumb__item", className)} {...rest} />;
 });
 
+/** A page's words beside its icon are their own part, trimmed to their capitals (inset.css, "Line slots"): a flex row
+ *  cannot trim the text it holds. Words alone need none. */
+const words = (children: ReactNode) => {
+  const parts = Children.toArray(children);
+  return parts.length > 1 && parts.some(part => typeof part === "string" || typeof part === "number")
+    ? Children.map(children, part => typeof part === "string" || typeof part === "number" ? <span className="area-breadcrumb__text">{part}</span> : part)
+    : children;
+};
+
 /** BreadcrumbLink's props: its element's own attributes. */
 export type BreadcrumbLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
 export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
-  { className, ...rest }, ref,
+  { className, children, ...rest }, ref,
 ) {
-  return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest} />;
+  return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest}>{words(children)}</LinkAnchor>;
 });
 
 /** BreadcrumbPage's props: its element's own attributes. */
 export type BreadcrumbPageProps = HTMLAttributes<HTMLSpanElement>;
 export const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(function BreadcrumbPage(
-  { className, ...rest }, ref,
+  { className, children, ...rest }, ref,
 ) {
-  return <span ref={ref} className={cx("area-breadcrumb__page", className)} {...rest} aria-current="page" />;
+  return <span ref={ref} className={cx("area-breadcrumb__page", className)} {...rest} aria-current="page">{words(children)}</span>;
 });
 
 export interface BreadcrumbSeparatorProps extends HTMLAttributes<HTMLLIElement> {

@@ -72,7 +72,7 @@ test("PanelSection renders both controlled and initial disclosure states", () =>
 // Inspector panel study (owner 2026-10-30): a section's count is part of its heading; revealActions marks the section.
 test("PanelSection count sits in the heading, and revealActions needs actions", () => {
   const plain = renderToString(h(PanelSection, { heading: "Snapshots", count: 3 }, "rows"));
-  assert.match(plain, /<h3 class="area-panel__heading">Snapshots<span class="area-panel__count">3<\/span><\/h3>/);
+  assert.match(plain, /<h3 class="area-panel__heading"><span class="area-panel__heading-text">Snapshots<span class="area-panel__count">3<\/span><\/span><\/h3>/);
   const revealed = renderToString(h(PanelSection, { heading: "Tile", revealActions: true, actions: h("button", { "aria-label": "Pin" }) }, "rows"));
   assert.match(revealed, /class="area-panel__section area-panel__section--reveal"/);
   const bare = renderToString(h(PanelSection, { heading: "Tile", revealActions: true }, "rows"));

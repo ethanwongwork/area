@@ -157,7 +157,7 @@ export const FileUploadItem = forwardRef<HTMLLIElement, FileUploadItemProps>(fun
             <p className={fileUploadItemVariants.element("meta")}>
               {size != null ? <><span>{formatFileSize(size)}</span><span className={fileUploadItemVariants.element("separator")} aria-hidden="true" /></> : null}
               <span className={fileUploadItemVariants.element("status")}>
-                {status === "complete" ? <Glyph name="check" /> : null}{statusText}
+                {status === "complete" ? <Glyph name="check" /> : null}<span>{statusText}</span>
               </span>
             </p>
           </div>

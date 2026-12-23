@@ -374,3 +374,7 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ## State paint (plan B7.11), 2026-11-14
 
 - File actions and the Diff's comment + hide only inside `@media (hover: hover)`; on touch the + sits at the line's end, shown.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

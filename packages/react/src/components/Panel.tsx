@@ -217,7 +217,7 @@ export const PanelSection = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelSect
           <H className="area-panel__heading-text">{heading}{tally}</H>
           <span className="area-panel__actions">{actions}</span>
         </div>
-      ) : heading ? <H className="area-panel__heading">{heading}{tally}</H> : null}
+      ) : heading ? <H className="area-panel__heading"><span className="area-panel__heading-text">{heading}{tally}</span></H> : null}
       {children}
     </section>
   );

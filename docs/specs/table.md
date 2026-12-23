@@ -422,3 +422,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-22 · A row's press shows under a mouse (SF-22)
 
 - System review, decision D-13: a mouse press is always a hover too. The row's hover rule outranked its press. The press now wins, and pressing a control inside the row presses that control alone.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.

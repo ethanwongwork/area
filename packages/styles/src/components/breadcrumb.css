@@ -23,6 +23,8 @@
   .area-breadcrumb--nowrap .area-breadcrumb__item { flex: none; white-space: nowrap; }
   .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__page) { flex: 0 1 auto; min-inline-size: 0; }
   .area-breadcrumb--nowrap .area-breadcrumb__page { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .area-breadcrumb--nowrap .area-breadcrumb__page:has(> .area-breadcrumb__text) { display: flex; }
+  .area-breadcrumb--nowrap .area-breadcrumb__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
   .area-breadcrumb__item svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); flex: none; }
   /*
    * spec: Notion's hover plate, 24px tall (2px above and below the 20px line) and 6px
