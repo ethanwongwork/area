@@ -199,3 +199,4 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 ### 2026-12-22 · The keyboard's place is a ring (SF-65)
 
 - An option in the list layout draws the inset ring the grid draws, and no focus plate with it: the plate was one step from the chosen option's.
+- An option that holds a design card draws no ring of its own: the card draws it, so there is one.

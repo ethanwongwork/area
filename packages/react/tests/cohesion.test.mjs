@@ -1821,6 +1821,7 @@ const withoutNot = s => { let r = s, prev; do { prev = r; r = r.replace(/:not\((
 test('every focus ring sits where the focus table puts it: controls at the offset, containers and text at the gap, rows, tabs and cells inside (plan A6.2)', () => {
   // DESIGN_SYSTEM.md, "The focus ring". A new ring joins one of these rows; a ring that matches none fails.
   const TABLE = [
+    ['gap', /> \.area-design-card__ground/], // a card that is a list's option: the card's ring, not a row's
     ['inside', /swatch-picker--palette|tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box__item|property-list__handle|input-group > \.area-button|time-field__segment:focus-visible|code-block__toggle|color-picker__preview-original|board-column__add/],
     ['part', /tabs__(tab|panel):focus-visible::before/],
     ['gap', /\.area-toolbar|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
@@ -1845,6 +1846,8 @@ test('every focus ring sits where the focus table puts it: controls at the offse
     assert.equal(placement(body), want, `${selector} draws its ring ${placement(body)}; the focus table puts it ${want}`);
   }
   assert.ok(seen > 80, `only ${seen} focus rings found`);
+  // One ring: an option that holds a card draws none of its own.
+  assert.ok(mediaRules.filter(({ selector, body }) => /\.area-list-box__item:focus-visible/.test(selector) && !/design-card__ground/.test(selector) && RING.test(body)).every(({ selector }) => /:not\(:has\(> \.area-design-card\)\)/.test(selector)), 'an option holding a card draws a second ring');
   // A solid fill's ring takes the solid placement, and only a solid fill does (plan A6.1).
   const solid = mediaRules.filter(({ body, media }) => !/forced-colors/.test(media) && /outline-offset:\s*var\(--area-focus-solid-offset\)/.test(body));
   for (const { selector } of solid) assert.match(selector, /--solid|calendar__day\[data-selected\]/, `${selector} takes the solid fill's ring placement`);

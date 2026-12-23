@@ -51,8 +51,9 @@
   /* Pressed is one step firmer than selected (layers.css, "Pressed"). */
   .area-list-box--grid .area-list-box__item:active:not([data-disabled]) { background: var(--area-bg-component-pressed); }
   /* The keyboard's place, in both layouts: an option takes real focus, and the list layout's plate alone was one step from
-     the chosen option's (system review 2026-12-22, SF-65). */
-  .area-list-box__item:focus-visible {
+     the chosen option's (system review 2026-12-22, SF-65). An option that is a card hands its ring to the card
+     (design-card.css), so there is one. */
+  .area-list-box__item:focus-visible:not(:has(> .area-design-card)) {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: calc(var(--area-focus-width) * -1);
   }
