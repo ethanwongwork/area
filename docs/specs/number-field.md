@@ -73,7 +73,7 @@ the value string. No steppers.
 
 | Slot · property | Area value | Basis | Reason when it differs |
 |---|---|---|---|
-| scrub · content | the field's **letter or icon** (`scrub="X"`, `scrub={<RotateIcon />}`); `true` keeps a grip | Figma, Base UI | Was always a three-line grip, with the name in a label row above |
+| scrub · content | the field's **letter or icon** (`scrub="X"`, `scrub={<RotateIcon />}`); `true` draws the `grip` glyph, upright | Figma, Base UI | Was always a three-line grip, with the name in a label row above |
 | scrub · target | the whole leading square (control height), via `::after` | Figma (24 square) | Was the 16px glyph only |
 | scrub · geometry | glyph in the shared 16 icon slot, 8 in; text starts one control height in (32 at md) | Figma: text at the square's edge (24 at 24) | — (inset contract unchanged) |
 | scrub · color | `input-icon` (muted) | Figma 50% black | — |
@@ -269,3 +269,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Scrub speed, long numbers and the grip (fields/F-08, F-25, I-05)
+
+- Shift or Option pressed or let go during a scrub changes the speed from that point. It re-counted the whole distance, so the value jumped (105 to 150 on pressing Shift 40 px in). Escape still puts back the value the drag began with. Held by the behaviour suite `field-details`.
+- A number too long for its box ends in an ellipsis at rest, as Input's text does; it was cut against the unit or the steppers. The caret still reaches all of it.
+- The handle `scrub` draws is the `grip` glyph turned upright (two lines at the icon weight), not a private three-line drawing.
+- Needs the owner: a Custom select in the trailing slot has a 6 corner, 4 in from an 8 corner; the concentric rule gives 4. Not changed.

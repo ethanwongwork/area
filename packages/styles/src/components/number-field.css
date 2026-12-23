@@ -27,6 +27,7 @@
     font: inherit;
     outline: none;
   }
+  .area-number-field__control:not(:focus) { text-overflow: ellipsis; } /* as Input's: a number too long for its box says so at rest (F-25) */
   .area-number-field__control::placeholder { color: var(--area-input-placeholder); }
   /*
    * spec (docs/specs/number-field.md): the unit reads as part of the value, set against the

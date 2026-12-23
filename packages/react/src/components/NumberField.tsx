@@ -72,6 +72,8 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   "data-validation-status"?: "error" | "success" | "warning";
 }
 
+const scrubMultiplier = (event: { shiftKey: boolean; altKey: boolean }) => event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
+
 /** Text-entry spinbutton with deliberate commit/cancel and bounded arithmetic entry. */
 export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   props, ref,
@@ -97,7 +99,8 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const [hasScrubbed, setHasScrubbed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
-  const scrubOrigin = useRef<{ x: number; value: number; emitted: number } | null>(null);
+  // `value` is what Escape puts back; `from` is where the drag counts from, and it moves when Shift or Option changes.
+  const scrubOrigin = useRef<{ x: number; value: number; from: number; multiplier: number; emitted: number } | null>(null);
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
   const inputId = id ?? `area-number-${generatedId}`;
@@ -160,7 +163,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const startScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     if (disabledState || event.button !== 0) return;
     const initial = mixed ? clampNumber(0, min, max) : numeric ?? clampNumber(0, min, max);
-    scrubOrigin.current = { x: event.clientX, value: initial, emitted: initial };
+    scrubOrigin.current = { x: event.clientX, value: initial, from: initial, multiplier: scrubMultiplier(event), emitted: initial };
     event.currentTarget.setPointerCapture(event.pointerId);
     setHasScrubbed(true);
     // Escape during a drag restores the starting value, as the spec's "cancel restores" (audit B-30).
@@ -176,9 +179,11 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const moveScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const origin = scrubOrigin.current;
     if (!origin) return;
-    const multiplier = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
+    const multiplier = scrubMultiplier(event);
+    // A modifier pressed or let go mid-drag changes the speed from here on, not of the distance already travelled (F-08).
+    if (multiplier !== origin.multiplier) { origin.multiplier = multiplier; origin.from = origin.emitted; origin.x = event.clientX; }
     const ticks = Math.trunc((event.clientX - origin.x) / 8);
-    const next = steppedNumber(origin.value, ticks * multiplier, validStep, min, max);
+    const next = steppedNumber(origin.from, ticks * multiplier, validStep, min, max);
     if (next !== origin.emitted) {
       origin.emitted = next;
       if (!controlled) setInternal(next);
@@ -246,7 +251,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     {scrub ? <span className="area-number-field__scrub" aria-hidden="true" title={scrubLabel}
       data-glyph={scrub === true ? "" : undefined}
       onPointerDown={startScrub} onPointerMove={moveScrub} onPointerUp={endScrub} onPointerCancel={cancelScrub}>
-      {scrub === true ? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3v10M8 3v10M11 3v10" stroke="currentColor" strokeLinecap="round" /></svg> : scrub}
+      {scrub === true ? <Glyph name="grip" rotate={90} /> : scrub}
     </span> : null}
     {split && showSteppers ? <span className="area-number-field__steppers">{stepButton("decrease")}</span> : null}
     <input {...rest} ref={mergedRef} id={inputId} type="text" inputMode="decimal"
