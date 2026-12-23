@@ -118,10 +118,10 @@
     --_code-ui-leading: var(--area-ui-leading);
     --_code-header-block: var(--area-space-4);
     --_code-bar: var(--area-control-md);
-    /* The floating copy: centred on the first line, as far from the end. */
-    --_code-copy-top: calc(var(--area-code-block-inset, var(--area-space-12)) + (var(--area-text-base-leading) - var(--area-control-sm)) / 2);
-    /* 8 from the end; with the inset hook, as far from the end as from the top. */
-    --_code-copy-end: calc(var(--area-code-block-inset, calc(var(--area-space-8) - (var(--area-text-base-leading) - var(--area-control-sm)) / 2)) + (var(--area-text-base-leading) - var(--area-control-sm)) / 2);
+    /* The floating copy: centred on the first line, as far from the end. It read a fixed 12, not the block's inset, so it
+       stood 4 low at Compact, 2 low at the default and 2 high at Comfortable (2026-12-23). */
+    --_code-copy-top: calc(var(--_code-block-inset) + (var(--_code-leading) - var(--area-control-sm)) / 2);
+    --_code-copy-end: var(--_code-copy-top);
     --_code-copy-clear: var(--area-space-48);
     /* The chat card's corner (surface.css, plan B1.3, 2026-11-13): one corner for every card in a transcript, 16 at the
        default, square at Sharp. It was concentric with the header's copy (6 + 4 + 1 = 11 at md, 10 at sm; owner
@@ -145,8 +145,6 @@
     --_code-ui-size: var(--area-text-sm-size);
     --_code-ui-leading: var(--area-text-sm-leading);
     --_code-bar: var(--area-control-sm);
-    --_code-copy-top: calc(var(--_code-block-inset) + (var(--_code-leading) - var(--area-control-sm)) / 2);
-    --_code-copy-end: var(--_code-copy-top);
     --_code-copy-clear: calc(var(--_code-copy-top) + var(--area-control-sm) + var(--area-space-8));
     /* The header's copy sits as far in as the floating one (3, compact 2; owner, round 11). The corner is md's, the chat
        card's (above). */
@@ -201,9 +199,27 @@
   .area-code-block > .area-code-block__actions {
     position: absolute;
     inset-block-start: var(--_code-copy-top);
-    inset-inline-end: var(--_code-copy-end);
+    right: var(--_code-copy-end); /* the code's end in every direction: code reads left to right (inset.css), so in right-to-left text the copy covered its first characters */
     z-index: 1;
   }
+
+  /* The code runs out under the copy (owner, D-43, 2026-12-22; DA-07: a long first line showed through the glyph): the
+     first line's own ground behind the actions, a 24 fade before it, as Board card's actions. The ground is the line tall,
+     so the second line keeps its ink and its plate. */
+  .area-code-block:not(.area-code-block--reveal-actions) > .area-code-block__actions::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: calc((var(--area-control-sm) - var(--_code-leading)) / 2);
+    left: calc(-1 * var(--area-space-24));
+    right: calc(-1 * var(--_code-copy-end));
+    background: linear-gradient(var(--_code-plate, transparent), var(--_code-plate, transparent)), var(--_code-ground, var(--area-bg-code));
+    mask-image: linear-gradient(to right, transparent, #000 var(--area-space-24));
+    pointer-events: none;
+  }
+  .area-code-block:has(.area-code-block__line:first-child:is(.area-code-block__line--highlighted, :target)) { --_code-plate: var(--area-bg-active); }
+  .area-code-block:has(.area-code-block__line--added:first-child) { --_code-plate: var(--area-bg-change-added); }
+  .area-code-block:has(:is(.area-code-block__line--deleted, .area-code-block__line--removed):first-child) { --_code-plate: var(--area-bg-change-deleted); }
 
   /* Under a header the code starts at once: the header's own half row already sits between the title's line and the
      first line of code, so they are 28 apart (36 / 2 + 20 / 2), 1.4 lines (the reference's JSON label to its first line:
@@ -272,7 +288,7 @@
 
   .area-code-block__gutter {
     display: flex;
-    align-items: center;
+    align-items: flex-start; /* a wrapped line's number and marker stay on its first line (DA-09) */
     justify-content: flex-end;
     gap: var(--area-space-4);
     /* The gap between number and code, and the row's leading inset when it is a link. */
@@ -403,11 +419,9 @@
   /* Following a line-number link marks the line it landed on. */
   .area-code-block__line:target {
     background-color: var(--area-bg-active);
-    /* The current line: neutral ink, as the Nav and Tree view markers are. */
+    /* The current line: neutral ink, as the Nav and Tree view markers are; at the line's start, the left in every direction. */
     box-shadow: inset var(--area-space-2) 0 0 0 var(--_target-marker, var(--area-fg-selection));
   }
-  /* The rail sits on the inline-start edge, which is the right in right-to-left text. */
-  .area-code-block__line:target:dir(rtl) { box-shadow: inset calc(var(--area-space-2) * -1) 0 0 0 var(--_target-marker, var(--area-fg-selection)); }
 
   /*
    * Four hues, each at its scale's own vivid rung.
@@ -623,7 +637,6 @@
       animation-fill-mode: both;
       animation-timeline: scroll(self x);
     }
-    .area-code-block__pre:dir(rtl) { mask-image: linear-gradient(to left, #000 calc(100% - var(--_code-fade)), transparent); }
   }
 }
 

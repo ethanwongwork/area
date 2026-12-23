@@ -79,7 +79,7 @@ area   div.area-code-block  `stroke-width` `border-card` edge, the chat card's c
 
 Inset equations: header 4 + 28 copy + 4 = 36 (measured 36; 37 with the rule before 2026-10-25); the title's line
 to the first line of code 36 / 2 + 20 / 2 = 28 (measured 418 + 36 = 454, the first line's top). Without a header the
-copy floats on line 1: top = 12 + (20 − 28) / 2 = 8, plus 1 border = 9 (`code.css:177-178, 239-244`),
+copy floats on line 1: top = the block's inset + (the line − control-sm) / 2, the same from the end (10 + (18 − 26) / 2 = 6 at type 13 Default; it read a fixed 12 until 2026-12-23) (`code.css:177-178, 239-244`),
 so its midline (23) meets the first line's (13 + 10). Collapsed pre: 8 × 20 + 2 × 12 = 184
 (`code.css:482-485`); shell 1 + 37 + 184 + 1 = 223 (measured before 2026-10-25; now 1 + 36 + 172 + 1).
 
@@ -481,3 +481,10 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · The fold controlled, and never locked (SF-51, D-53)
 
 - Additive `expanded`, `defaultExpanded`, `onExpandedChange` and `labels`. `defaultCollapsed` without `collapsible` no longer folds the code, as nothing could open it.
+
+### 2026-12-23 · Code runs out under the copy (system review, D-43, DA-07, DA-09)
+
+- The floating actions stand on the first line's own ground (its highlight or change plate included), the line tall, with a 24 fade before them, as Board card's actions; a long first line showed through the glyph. `revealActions` keeps its plate.
+- The floating copy centres on the first line at every type and density: it read a fixed 12, not the block's inset, and stood 4 low at Compact, 2 low at the default, 2 high at Comfortable. It is as far from the end as from the top (9 from the edge at the default, was 11).
+- The first line's number and marker stay on it when the code wraps (they centred on the wrapped lines).
+- Right to left: code reads left to right, so the copy, the cut line's fade and a linked line's rail keep to its own end and start. The copy covered the first characters and the fade fell on the wrong side.
