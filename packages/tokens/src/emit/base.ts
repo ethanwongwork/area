@@ -177,7 +177,7 @@ const solidPressedDerived = (): Record<string, string> => Object.fromEntries(PRE
   [`${PREFIX}${tone}-solid-pressed`, solidPressedCss(`var(${PREFIX}${tone}-solid)`, `var(${PREFIX}${tone}-solid-hover)`, `var(${PREFIX}fill-pressed-step)`)]));
 
 /**
- * A dark wash laid over the 10% soft mark (`bg-mark`, the neutral hue's tint): 10% + the wash × 90%. Hover stops at 22.6%
+ * A dark wash laid over the 10% soft mark (`bg-mark`, which the neutral hue's tint reads): 10% + the wash × 90%. Hover stops at 22.6%
  * and the firmer states at 25.4%, the most these plates reached before they followed the Fill settings.
  */
 export const DARK_MARK = { rest: 0.1, maxHover: 0.226, max: 0.254 } as const;
@@ -403,7 +403,7 @@ function derivedOnPage(): Record<string, string> {
     ...Object.fromEntries(LABEL_MARK_TONES.map(tone => [`${PREFIX}fg-${tone}-mark`, `light-dark(${holdLightCss(`var(${PREFIX}${TONE_FAMILY[tone]}-${markRung(TONE_FAMILY[tone]!)})`, HOLD.light.mark)}, var(${PREFIX}fg-${tone}))`])),
     // Every label hue's full set of roles (components audit D5; semantic/hues.ts): text, icon, border, the tint and its
     // steps, the accent and its words, and the translucent ground and ring. Tag, Board and Link read these.
-    ...hueRoleCss(PREFIX, { "bg-hover": markWashCss("hover"), "bg-active": markWashCss("selected") }),
+    ...hueRoleCss(PREFIX),
     // The change words' inks (components audit D6, 2026-11-07; Governance § 4, "Change words"): Tree view's status letter,
     // a Tab's label, Edit summary's counts. Cursor 3.27.22's git decorations (workbench.glass.main.js): added green
     // #70B489, modified amber #F1B467, removed red #FC6B83, untracked #88C0D0 and renamed cyan; Area has no cyan, so

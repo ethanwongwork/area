@@ -145,7 +145,7 @@ step of its own, so a blue Tag, a blue column and a blue link are one blue.
 | `text` | words in the hue: a Tag label, a column's count, a hued link | the tone's ink, `fg-<tone>` (neutral `fg-default`) | 4.5:1 on the page, the surfaces and each of its own tints |
 | `icon` | a glyph or dot that stands alone | the tone's mark, `fg-<tone>-mark`: the first rung from 500 that clears 3.5:1 on white, the tone's ink in dark (neutral `fg-muted`) | 3:1 on the page, the surface and its tint |
 | `border` | an outline in the hue | the tone's stroke, `<tone>-border` (gray and neutral: the control edge `border`) | the ambient stroke tier, as the tone strokes |
-| `bg`, `bg-hover`, `bg-active` | the soft tint and its steps | `<tone>-surface`, `-hover`, `-active` (neutral: rgba(42,28,0,.07), dark white 10%, with the hover and selected washes laid over it) | its words, 4.5:1 |
+| `bg`, `bg-hover`, `bg-active` | the soft tint and its steps | `<tone>-surface`, `-hover`, `-active` (neutral: the soft-mark plate, `bg-mark`, `-hover`, `-pressed`, so a neutral Tag and Badge match; owner, 2026-12-22, D-04) | its words, 4.5:1 |
 | `accent`, `on-accent` | the strong fill and the words on it | `<tone>-solid`, `fg-on-<tone>` (gray: warm 500 under white; neutral: the neutral solid) | 4.5:1 |
 | `bg-translucent` | a ground that sits on any ground: a Board column | `bg` at 50%, see-through (neutral: the default ink at 3%) | — (the words on it are the column's) |
 | `border-translucent` | a ring on a tinted ground | `text` at 10%: a Board card's ring at the default Cards stroke | — (decorative) |

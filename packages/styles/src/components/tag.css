@@ -27,7 +27,7 @@
        ends 1.99 from the tag's end); its glyph 12, whose ink (7.5) is Notion's (7.4). */
     --_remove: calc(var(--_height) - var(--area-space-4));
     --_remove-inset: var(--area-space-2);
-    --_bg: var(--area-hue-neutral-bg); /* the neutral hue's plate, the same paint (plan B7.4) */
+    --_bg: var(--area-hue-neutral-bg); /* the neutral hue's plate, Badge's bg-mark (D-04) */
     --_fg: var(--area-fg-default);
     display: inline-flex;
     align-items: center;
@@ -67,8 +67,9 @@
    * colour was a measured literal (light: one pale tint at OKLCH L 0.955, C 0.035 under an ink at L 0.49 or less; dark: the
    * vivid ink on a 16% wash of itself, its label lifted toward white as dark layers lightened); the solved tints are opaque,
    * so the lift is gone with the wash. Since 2026-11-07 (components audit D5) each colour reads its hue's roles
-   * (`hue-<hue>-bg`, `hue-<hue>-text`, semantic/hues.ts), the same tone tokens by name, and neutral's measured tint
-   * (rgba(42,28,0,.07), dark white 10%) is the neutral hue's `bg`: the values are unchanged.
+   * (`hue-<hue>-bg`, `hue-<hue>-text`, semantic/hues.ts), the same tone tokens by name, and neutral reads the
+   * neutral hue's `bg`, which is Badge's soft-mark plate (`bg-mark`) since 2026-12-23 (owner, D-04: it was a warm tint of its
+   * own, rgba(42,28,0,.07)).
    */
   .area-tag--neutral { --_bg: var(--area-hue-neutral-bg); --_fg: var(--area-hue-neutral-text); }
   .area-tag--gray { --_bg: var(--area-hue-gray-bg); --_fg: var(--area-hue-gray-text); }

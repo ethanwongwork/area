@@ -309,7 +309,8 @@ describe("layers: the dark washes keep their order at every setting", () => {
     const d = darkWashAlphas(2, 1, 4);
     // The soft mark and the neutral hue lay the same washes over their 10% (system review C-03, 2026-12-22).
     expect((["hover", "selected", "pressed"] as const).map(s => Number(darkMarkAlpha(d[s], s).toFixed(4)))).toEqual([0.172, 0.226, 0.2413]);
-    expect([NEUTRAL_HUE["bg-hover"].dark[3], NEUTRAL_HUE["bg-active"].dark[3]]).toEqual([0.172, 0.226]);
+    // The neutral hue reads bg-mark's plates; its hover and pressed resolve to the same alphas (D-04).
+    expect([NEUTRAL_HUE["bg-hover"].dark[3], NEUTRAL_HUE["bg-active"].dark[3]]).toEqual([0.172, 0.2413]);
     expect([d.hover, d.selected, d.pressed].map(x => Number(x.toFixed(4)))).toEqual([0.08, 0.14, 0.157]); // plan A4 (2026-11-11): 8% / 14%; 14% / 19% / 20.7% before
     expect(problems).toEqual([]);
   });

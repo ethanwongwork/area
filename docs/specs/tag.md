@@ -344,3 +344,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · Text that cannot fit (SF-26)
 
 - Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · The neutral plate is Badge's (D-04)
+
+- The neutral hue's tint reads `bg-mark` (6% black, dark 10% white), so a neutral Tag and a neutral Badge are one plate: #f0f0f0 on
+  white, was the warm #f0efed. Dark is unchanged. The owner took the recommendation on 2026-12-22.
