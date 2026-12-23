@@ -11,7 +11,10 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-attachment {
-    --_attachment-size: var(--area-space-64); /* spec: Cursor's tile 64 × 64 (Claude Code 48 tall, Codex 122) */
+    /* spec: Cursor's tile 64 × 64 (Claude Code 48 tall, Codex 122), up to type 13. It grows with the type past that, as a
+       file holds two lines, 2, then its badge, 8 in: 72, 76 and 84 at type 14, 15 and 16 (CD-3, 2026-12-23: fixed, the badge
+       ran 2 and 8 past the edge at 15 and 16). Every kind takes it, so a row of them stays one height. */
+    --_attachment-size: max(var(--area-space-64), round(up, calc(2 * var(--area-text-sm-leading) + var(--area-mark-label-sm) + var(--area-space-2) + 2 * var(--area-space-8)), var(--area-space-4)));
     /* Concentric with the Composer that holds it: the composer's corner less its inset is its send button's corner
        (composer.css), Codex's rule (composer radius − inset, less 4 in its own scale). */
     --_attachment-radius: var(--area-radius-control-md);
@@ -73,7 +76,7 @@
 
   /* A file or a quote: the tile's height and Codex's file card's width, 160 (2.5 × the 64 tile), so a name and its type
      fit on one row with the images; the content sits 8 in (the reference's tile inset, gap-xs 8). */
-  .area-attachment:is(.area-attachment--image, .area-attachment--video) { inline-size: var(--_attachment-size); } /* media: the 64 square */
+  .area-attachment:is(.area-attachment--image, .area-attachment--video) { inline-size: var(--_attachment-size); } /* media: the square */
   .area-attachment:is(.area-attachment--file, .area-attachment--quote) { --_attachment-wide: 2.5; /* spec: Codex's file card 160 wide over Area's 64 tile */ inline-size: calc(var(--_attachment-size) * var(--_attachment-wide)); }
   .area-attachment__body {
     --_body-in: var(--area-space-8); /* spec: the reference's gap-xs, 8 */
@@ -112,6 +115,11 @@
     overflow-wrap: anywhere;
   }
   .area-attachment__name { color: var(--area-fg-default); }
+  /* Its first line centres on the cap (inset.css, line slots) and its last keeps its line: a clamp only hides what the box
+     cuts, and the slot's room under the last line showed the tops of the line that was cut. */
+  @supports (text-box: trim-both cap alphabetic) {
+    .area-attachment__head > .area-attachment__name { text-box: trim-start cap alphabetic; padding-block-end: 0; block-size: auto; }
+  }
   /* The remove control's corner stays clear of the words, so it never covers a name it appears over. */
   .area-attachment:has(> .area-attachment__dismiss) > .area-attachment__body > :is(.area-attachment__head, .area-attachment__quote) { padding-inline-end: calc(var(--area-space-20) + var(--_glass-in) - var(--_body-in)); }
   .area-attachment__body:has(> .area-attachment__badge) :is(.area-attachment__name, .area-attachment__text) { --_lines: 2; }
@@ -177,7 +185,7 @@
      the default radius-control-md − 4: 8 − 4 = 4); a 24 target around it. Hidden until the tile is hovered or holds
      focus; always shown on touch. */
   .area-attachment__dismiss {
-    --_remove-size: var(--area-space-20); /* spec: 20, Area's smallest control at the default type (Codex 20; Cursor and Claude Code 16); fixed, as the 64 tile is (control-xs grows with the type) */
+    --_remove-size: var(--area-space-20); /* spec: 20, Area's smallest control at the default type (Codex 20; Cursor and Claude Code 16); fixed over the picture (control-xs grows with the type) */
     --_remove-in: var(--_glass-in);
     --_remove-radius: var(--_glass-radius);
     --_remove-tint: transparent;

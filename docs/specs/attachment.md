@@ -33,13 +33,13 @@ words in the danger ink and Retry; pending: a skeleton over the tile).
 
 | Slot | Area | Basis | Differs because |
 |---|---|---|---|
-| size | 64 × 64 | Cursor 64 (Claude Code 48 tall, Codex 122) | the IDE panel is the context; 122 is half the Inspector |
+| size | 64 × 64 up to type 13; 72, 76 and 84 at type 14, 15 and 16 | Cursor 64 (Claude Code 48 tall, Codex 122) | the IDE panel is the context; 122 is half the Inspector |
 | corner | the Composer's button corner (its corner less its inset) | Codex: composer radius − inset | concentric with the shell |
 | edge | the card edge at stroke-width, an inset outline over the picture (as Color swatch's ring) | Cursor stroke 72%, Claude Code input border, Codex inset ring | an outline snaps to device pixels where an inset box-shadow does not (MOTION.md, Crispness 3) |
 | remove | a 20 square inside the top-end corner, 4 in, its corner the tile's less that inset (concentric); Video player's glass (the surface at 72% under blur(16px) saturate(150%), a white 12% hairline at border-width), the light ink; hover adds white 12%, press 20%; a control-sm target; on hover / focus, always on touch | Codex 20; Cursor and Claude Code 16; Video player's on-media controls | rounds 51 and 52: one treatment, inset, a button's shape (was a 16 disc in the inverse paint, 4 past the corner, with a 1px ring) |
 | uploading | the surface at 60% over the picture, a Spinner ring at the progress | Codex: media background 50% + blur, 24 spinner, percentage | no blur (a material question) |
 | error | the fields' invalid edge (`input-invalid-color`, as Input and File upload) and a danger mark under the veil; the reason as the tooltip and the mark's name; with `onRetry`, a ghost neutral sm icon Button with the reset glyph beside the mark, named "Retry {name}" (File upload item's retry), 4 apart | Codex toasts the failure; the reference's failed strip with Retry | a strip of words does not fit a 64 tile, so every kind keeps one treatment: the mark and Retry over the veil |
-| kinds' size | image and video 64 square; file and quote 64 tall and 160 wide (2.5 × the tile) | Cursor's 64 tile; Codex's 160 file card | the reference's 120 square tile is twice the composer row Area measured; one row height keeps images and files on a line |
+| kinds' size | image and video the square; file and quote as tall and 2.5 × as wide (64 by 160 at the default) | Cursor's 64 tile; Codex's 160 file card | the reference's 120 square tile is twice the composer row Area measured; one row height keeps images and files on a line |
 | file | 8 in (the reference's gap-xs); the icon (`icon`, an `@area/icons` file icon; a document glyph by default) at 16 on the name's first line, 6 before it, in the muted ink; the name text-sm (12/16) in the default ink, up to 3 lines (2 above a badge); the badge a Badge `size="sm"`, its extension upper-cased by default (`null` for none), at the bottom start; the whole name as the tooltip; the words keep 16 clear of the remove control | the reference's File tile (name over badge, extension badge); FileUploadItem's icon slot | lines: 48 of text room at 16 (the reference clamps 4 on 120) |
 | quote | 8 in; a 3 rule in the dividers' edge, 8 before the words; the words text-sm in the muted ink, cut to 240 characters with an ellipsis, up to 3 lines (2 above a badge); the whole text as the tooltip | the reference's Quote tile | the rule takes the Dividers stroke group (`edge-dividers`), Area's rule ink |
 | video | the poster (`src`) under a 20 round play mark at the middle (play-filled at 12; the remove control's 20, so it clears the length under it), hidden with the length while it uploads or failed and its length (`badge`) in the bottom-end corner, 4 in, a 16 tall label 4 across on the tile's corner less the inset, text-sm with tabular figures; both on Video player's glass, which the remove control wears too; no poster shows the ground | the reference's Video tile (play over the poster); Video player's glass | it does not play in the composer, so the mark is not a button |
@@ -91,7 +91,7 @@ under blur, a white 12% hairline, the light ink; hover adds a white 12% tint and
 
 One treatment, inset (owner: "i prefer just 1 treatment … go with your rec"): inside the corner it never hangs over a
 row that wraps or scrolls, and it is where Area's other controls over media sit (Video player). The disc is now a
-button's shape: 20 square (Area's smallest control at the default type, fixed as the 64 tile is), its corner the tile's less the 4 inset, so the two corners are
+button's shape: 20 square (Area's smallest control at the default type, fixed), its corner the tile's less the 4 inset, so the two corners are
 concentric; at the default that is 4, Button's own corner at 20 (owner: "follow the corner radius of buttons").
 
 ## Review note, 2026-10-19 (round 52)
@@ -177,3 +177,9 @@ The glass literals moved to the shared media glass recipe, and the head's 6 gap 
 ### 2026-12-23 · Focus after a row goes (SF-48)
 
 - A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · The tile grows with the type; a cut name stays cut (CD-3)
+
+- A file or a quote holds two lines over its badge, 8 in. In a fixed 64 the badge's foot stood 4 from the edge at type 14 and ran 2 and 8 past it at 15 and 16. The tile is now the least multiple of 4 that holds them with 2 between: 64, 64, 72, 76, 84 at type 12 to 16. The default is unchanged.
+- A name cut to two lines showed the tops of the third line's letters: the line slot (inset.css) gives room under the last line, and a clamp only hides what its box cuts. The name keeps the slot's first line and ends on its own last line.
+- `labels` translates the tile's own words; `dismissLabel` still names Remove and wins.
