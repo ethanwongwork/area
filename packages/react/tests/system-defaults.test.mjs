@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToString as render } from 'react-dom/server';
-import { Accordion, AccordionItem, Alert, Badge, Button, Field, Input, InputGroup, NumberField, Segmented, Select, SystemDefaults, Tabs, Textarea, Toolbar } from '../dist/modules/index.js';
+import { Accordion, AccordionItem, Alert, Badge, Button, Chip, ChipLink, Field, Input, InputGroup, NumberField, Segmented, Select, SplitButton, SystemDefaults, Tabs, Textarea, Toolbar } from '../dist/modules/index.js';
 
 const within = (value, node) => render(h(SystemDefaults, { value }, node));
 const items = [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }];
@@ -52,4 +52,18 @@ test('more families: a badge, an alert; a parent still wins over the system', ()
   const items = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }];
   assert.match(within(value, h(Segmented, { items, 'aria-label': 'Segmented' })), /area-segmented--lg/);
   assert.match(within(value, h(Segmented, { items, size: 'sm', 'aria-label': 'Segmented' })), /area-segmented--sm/);
+});
+
+test('Chip, Toolbar and Split button read theirs; the use, then its toolbar, wins (SF-54, A15)', () => {
+  const value = { chip: { kind: 'suggestion', size: 'lg' }, toolbar: { variant: 'surface', size: 'sm', orientation: 'vertical' }, splitButton: { variant: 'outline', size: 'lg' } };
+  const chip = within(value, h(Chip, null, 'Label'));
+  assert.match(chip, /area-chip--suggestion/); assert.match(chip, /area-chip--lg/); assert.doesNotMatch(chip, /aria-pressed/);
+  assert.match(within(value, h(Chip, { kind: 'filter', size: 'sm' }, 'Label')), /aria-pressed="false"[^>]*area-chip--filter area-chip--sm/);
+  assert.match(within(value, h(ChipLink, { href: '#' }, 'Label')), /area-chip--lg/);
+  assert.match(within(value, h(Toolbar, { 'aria-label': 'Tools' })), /aria-orientation="vertical"[^>]*area-toolbar--surface area-toolbar--sm area-toolbar--vertical/);
+  const split = h(SplitButton, { menu: null }, 'New');
+  assert.match(within(value, split), /area-split-button--outline area-split-button--lg/);
+  assert.match(within(value, h(SplitButton, { menu: null, variant: 'soft', size: 'md' }, 'New')), /area-split-button--soft area-split-button--md/);
+  assert.match(within(value, h(Toolbar, { size: 'md', 'aria-label': 'Tools' }, split)), /area-split-button--outline area-split-button--md/);
+  assert.match(render(split), /area-split-button--solid/);
 });

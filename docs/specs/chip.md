@@ -347,3 +347,7 @@ Since 2026-10-17 the underline offset is Link's 0.08em, close under the text (li
 ### 2026-12-23 · Focus after a row goes (SF-48)
 
 - A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · System defaults (SF-54)
+
+- Reads the system's defaults for its axes where a use gives none; the use's own prop wins.

@@ -2,6 +2,7 @@ import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
+import { composeProps } from "./compose.ts";
 import { AnchoredPopover } from "./Overlays.tsx";
 import type { OverlayAlign } from "./overlay.ts";
 import { createContext, forwardRef, useContext, useId, useMemo, useState } from "react";
@@ -43,7 +44,7 @@ export const Popover = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverProps>(
   const [titleId, setTitleId] = useState<string | null>(null);
   const titleContext = useMemo(() => ({ id: fallbackTitleId, register: setTitleId }), [fallbackTitleId]);
   const named = rest["aria-label"] || rest["aria-labelledby"] || !titleId ? {} : { "aria-labelledby": titleId };
-  const surface = (extra: Div & { ref?: Ref<HTMLDivElement> }) => <div className={popoverVariants({ side, arrow }, className)} {...named} {...rest} {...extra} ref={extra.ref ?? ref}>
+  const surface = (extra: Div & { ref?: Ref<HTMLDivElement> }) => <div className={popoverVariants({ side, arrow }, className)} {...named} {...rest} {...composeProps(rest, extra)} ref={extra.ref ?? ref}>
     <PopoverTitleContext.Provider value={titleContext}>{children}</PopoverTitleContext.Provider>
     {arrow ? <svg className="area-popover__arrow" viewBox="0 0 32 14" aria-hidden="true" focusable="false">
       <path d="M0 -1H32V0C24 0 23 3 20 9Q16 17 12 9C9 3 8 0 0 0Z" />

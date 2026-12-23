@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { compose } from "./compose.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
@@ -284,7 +285,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
         aria-invalid={status === "error" || undefined} aria-required={required || undefined} aria-describedby={description} autoComplete="off" value={text}
         onChange={event => { setText(event.target.value); if (!open) setOpen(true); setActive(0); }}
-        onClick={openList}
+        onClick={compose(rest.onClick, openList)}
         onKeyDown={handleKeyDown}
         onBlur={event => { onBlur?.(event); close(); }} />
     </div>

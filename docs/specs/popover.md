@@ -287,3 +287,7 @@ Open questions: none new.
 ### 2026-12-23 · Starts on its field (SF-44)
 
 - Focus on open follows `focusInitial`: the body's first control, then the footer's, then any other but the close, then the surface. A close in the header no longer takes focus before a field. The close carries `area-popover__dismiss` so the rule can tell.
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.

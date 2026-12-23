@@ -2,6 +2,7 @@ import { forwardRef, useContext, useEffect, useId, useRef } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEventHandler, ReactNode } from "react";
 import { Button, type ButtonProps, type ButtonTone } from "./Button.tsx";
+import { useSystemDefault } from "./SystemDefaults.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu } from "./Menu.tsx";
 import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.ts";
@@ -60,14 +61,16 @@ const items = (menu: HTMLElement | null) =>
  * which supplies Escape, light dismissal and focus return. Arrow keys move through the menu.
  */
 export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButtonProps>(function SplitButton(
-  { variant = "solid", tone, size: sizeProp, children, icon, iconOnly, selected, onClick, menu, menuLabel = "More options", disabled, loading, open: openProp,
+  { variant: variantProp, tone, size: sizeProp, children, icon, iconOnly, selected, onClick, menu, menuLabel = "More options", disabled, loading, open: openProp,
     defaultOpen, onOpenChange, actionProps, className, style, ...rest },
   ref,
 ) {
   const id = useId();
   const inToolbar = useContext(InToolbar);
   const toolbarSize = useContext(ToolbarSize);
-  const size = sizeProp ?? toolbarSize;
+  // The use's own, then its toolbar's, then the system's (SystemDefaults).
+  const size = useSystemDefault("splitButton", "size", sizeProp ?? toolbarSize, splitButtonVariants.manifest.variants.size);
+  const variant = useSystemDefault("splitButton", "variant", variantProp, splitButtonVariants.manifest.variants.variant) ?? "solid";
   const roving = inToolbar ? toolbarItemProps : {};
   const menuId = `${id}-menu`;
   const popup = useRef<HTMLDivElement | null>(null);

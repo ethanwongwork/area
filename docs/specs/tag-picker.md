@@ -329,3 +329,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Words and numbers in the reader's language (SF-51)
 
 - Additive `labels`: the Create row, the remove button and what is said when a tag is added or removed.
+
+### 2026-12-23 · Submenu and upload handlers composed (SF-54)
+
+- A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.

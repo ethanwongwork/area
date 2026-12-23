@@ -11,6 +11,7 @@ import { TOOLTIP } from "./timing.ts";
 import { menuMove, useTypeahead } from "./list-keys.ts";
 import { focusInitial } from "./modal.ts";
 import { childRef, popoverTargetProp } from "./react-versions.ts";
+import { compose } from "./compose.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 
 /*
@@ -50,11 +51,6 @@ export interface AnchoredProps {
   /** Position against this element instead of the trigger: a field whose input opens it. */
   anchor?: RefObject<HTMLElement | null>;
 }
-
-const compose = <E,>(theirs: unknown, ours: (event: E) => void) => (event: E) => {
-  if (typeof theirs === "function") theirs(event);
-  if (!(event as { defaultPrevented?: boolean }).defaultPrevented) ours(event);
-};
 
 function useTriggerRef(trigger: ReactNode) {
   const node = useRef<HTMLElement | null>(null);
@@ -317,14 +313,17 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
 export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpenChange, side = "top", align = "center", offset, delay = TOOLTIP_DELAY, surface }: AnchoredProps & { delay?: number; surface: (props: Div & { ref: Ref<HTMLDivElement> }) => ReactNode }) {
   const id = useId();
   const [open, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
-  const [pinned, setPinned] = useState(defaultOpen ?? false);
+  const [pinned, setPinned] = useState(openProp ?? defaultOpen ?? false);
   const pinnedNow = useRef(pinned);
+  // Hover and keyboard focus only preview the note; anything else that opens it (a press, a controlled `open`) pins it.
+  const previewing = useRef(false);
   pinnedNow.current = pinned;
   const [triggerNode, triggerRef] = useTriggerRef(trigger);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   // Closing with focus on the note's link returns it to the button. Focus is not pulled back from
   // the page: a refocused button would read as keyboard focus and reopen the preview.
   const setOpen = (next: boolean) => {
+    previewing.current = next;
     if (!next) {
       setPinned(false);
       if (within(surfaceNode.current, document.activeElement)) triggerNode.current?.focus({ preventScroll: true });
@@ -341,8 +340,8 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
     addEventListener("pointerdown", onDown, true);
     return () => removeEventListener("pointerdown", onDown, true);
   }, [pinned]);
-  // Closed from outside (a controlled `open`): nothing stays pinned.
-  useEffect(() => { if (!open && pinned) setPinned(false); }, [open]);
+  // Opened from outside (a controlled `open`), it is pinned, so one press closes it; closed from outside, nothing stays pinned.
+  useEffect(() => { if (open !== pinned && !(open && previewing.current)) setPinned(open); }, [open]);
   const leaves = (event: ReactFocusEvent) => !within(triggerNode.current, event.relatedTarget) && !within(surfaceNode.current, event.relatedTarget);
   const t = trigger as Trigger;
   return <>

@@ -176,3 +176,7 @@ once) for lists of mentions. Recommendation: not yet; no reference product does 
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.

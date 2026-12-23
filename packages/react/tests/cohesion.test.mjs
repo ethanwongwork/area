@@ -2568,3 +2568,10 @@ test('no family writes numbers in a language of its own, or an English word its 
   const fixed = /aria-label="[A-Z]|>(Create|Clear|Show code|Hide code)<|[^?]\? "(PM|Has events|Empty)"/;
   for (const file of ['Combobox.tsx', 'TagPicker.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'Calendar.tsx', 'TimeField.tsx', 'Table.tsx', 'Chart.tsx', 'CodeBlock.tsx']) assert.doesNotMatch(reactSources[file], fixed, file);
 });
+
+test("a consumer's handlers and a family's own both run, through compose.ts (SF-54)", () => {
+  assert.deepEqual(bypasses(/const (compose|chain) = </, ['compose.ts']), []);
+  // An overlay's surface takes the engine's props through composeProps, never over the consumer's.
+  assert.deepEqual(bypasses(/\{\.\.\.rest\} \{\.\.\.extra\}(?! viewportProps| \{\.\.\.own\})/), []);
+  for (const file of ['Popover.tsx', 'Tooltip.tsx', 'HoverCard.tsx', 'Menu.tsx', 'FileUpload.tsx']) assert.match(reactSources[file], /composeProps\(/, file);
+});

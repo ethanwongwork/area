@@ -3,6 +3,7 @@
 import { forwardRef, useId, useRef, useState } from "react";
 import type { DragEvent, HTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { fileUploadItemVariants, fileUploadListVariants, fileUploadVariants, linkVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { composeProps } from "./compose.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -114,7 +115,7 @@ export const FileUpload = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
       data-dragging={dragging ? "" : undefined} data-invalid={bad ? "" : undefined} data-disabled={disabled ? "" : undefined} {...rest}
       // The whole zone opens the picker; the button inside is its keyboard and assistive-tech handle.
       onClick={event => { onClick?.(event); if (!event.defaultPrevented && !(event.target as HTMLElement).closest("button, input")) browse(); }}
-      onDragEnter={drag} onDragOver={drag} onDragLeave={drag} onDrop={drag}>
+      {...composeProps(rest, { onDragEnter: drag, onDragOver: drag, onDragLeave: drag, onDrop: drag })}>
       <span className={fileUploadVariants.element("icon")} aria-hidden="true"><Glyph name="upload" size={20} /></span>
       <div className={fileUploadVariants.element("text")}>
         <p className={fileUploadVariants.element("prompt")}>

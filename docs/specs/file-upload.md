@@ -334,3 +334,7 @@ the row appears, so "Complete" says which file and a list of rows is not several
 ### 2026-12-23 · The files a form submits, and the Field around it (SF-46, fields/F-03, F-07)
 
 - The input holds the files last accepted, whether chosen or dropped, never a rejected one; the same file can be chosen twice; a Field reaches the button; additive `required`.
+
+### 2026-12-23 · Submenu and upload handlers composed (SF-54)
+
+- A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.

@@ -2,6 +2,7 @@ import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
+import { useSystemDefault } from "./SystemDefaults.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { forwardRef, useState } from "react";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
@@ -56,9 +57,12 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
 }
 
 export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(function Chip(
-  { kind = "filter", size, pill, swatch, icon, avatar, image, imageAlt, selected, defaultSelected = false, onSelectedChange, onClick, onDismiss: onDismissProp, onRemove, clickable, dismissIcon, removeIcon, dismissLabel, removeLabel, invalid, swatchOnly, className, children, disabled, ...rest },
+  { kind: kindProp, size, pill, swatch, icon, avatar, image, imageAlt, selected, defaultSelected = false, onSelectedChange, onClick, onDismiss: onDismissProp, onRemove, clickable, dismissIcon, removeIcon, dismissLabel, removeLabel, invalid, swatchOnly, className, children, disabled, ...rest },
   ref,
 ) {
+  // The system's defaults (SystemDefaults) where the use gives none.
+  const kind = useSystemDefault("chip", "kind", kindProp, chipVariants.manifest.variants.kind) ?? "filter";
+  size = useSystemDefault("chip", "size", size, chipVariants.manifest.variants.size);
   const [localSelected, setLocalSelected] = useState(defaultSelected);
   const currentSelected = selected ?? localSelected;
   const selectable = kind === "filter";
@@ -172,6 +176,7 @@ export const ChipLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ChipLinkPr
   { size, pill, icon, trailingIcon, treatment = "underline", avatar, image, imageAlt, className, children, ...rest },
   ref,
 ) {
+  size = useSystemDefault("chip", "size", size, chipVariants.manifest.variants.size);
   return (
     <LinkAnchor ref={ref} className={chipVariants({ kind: "suggestion", size, link: treatment === "underline", linkIcon: treatment === "icon", pill: pill === true, rounded: pill === false }, className)} {...rest}>
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}

@@ -261,3 +261,7 @@ starts at y 328.07. That is Dialog's, reported to the lead rather than changed h
   Cancel already did; focus stays on the action, and `onOpenChange(false)` is said once, when it is done. It used to
   report `onCancel` while the action went on. A failed action leaves it open, and Escape cancels again.
 - **Why:** floating/F-07 in `docs/research/system-review-2026-12-22`. `useModalHold` in modal.ts; held by the behaviour `modal` suite.
+
+### 2026-12-23 · Native props (SF-54, floating/F-17)
+
+- `id`, `data-*`, `style`, `aria-label` and handlers pass to Dialog; they were dropped. The role stays `alertdialog`.

@@ -310,3 +310,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · System defaults (SF-54)
+
+- Reads the system's defaults for variant and size: the use's own prop, then its toolbar's size, then the system's.

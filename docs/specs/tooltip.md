@@ -243,3 +243,7 @@ scroll parent). Keyboard focus on the trigger keeps it open through a scroll, as
 ### 2026-12-23 · Belongs to its trigger (SF-43)
 
 - The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.

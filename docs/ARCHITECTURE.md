@@ -225,6 +225,18 @@ export const countVariants = createVariants(manifests.count);
 It throws on an unknown option or value, so a typo fails loudly. `VariantProps<typeof
 MANIFESTS.count>` types the props from the same object.
 
+A family imports its own manifest by name (`import { count } from "@area/styles/manifest"`), so one component never
+bundles every manifest. Behaviour that several families share has one helper each, which a cohesion test holds them to:
+
+| Helper | Job |
+|---|---|
+| `compose.ts` | A consumer's handlers and the family's own both run; `preventDefault` stops the family's |
+| `field-context.ts` | What a Field gives its control (`fieldControl`, `useFieldControl`) |
+| `form-value.tsx` | The hidden form value, reset and required check |
+| `list-keys.ts` | Arrow keys and typeahead in lists and menus |
+| `focus-after.ts`, `scroll-stop.ts` | Focus after a row goes; a scroller's Tab stop |
+| `dates.ts`, `number-math.ts` | Dates and their language; ratios and steps |
+
 A component file (`src/components/Count.tsx`):
 
 ```tsx

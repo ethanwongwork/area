@@ -646,7 +646,7 @@ export default {
     aria: [
       ["aria-label", "Names the button: label, or \"More information\" (info) and \"Help\" (help)."],
       ["aria-describedby", "On the button, pointing at the note, so the note is read on focus."],
-      ["aria-expanded, aria-controls", "On the button; aria-expanded is true while the note is pinned."],
+      ["aria-expanded, aria-controls", "On the button; aria-expanded is true while the note is pinned, by a press or by a controlled open; a preview doesn't set it."],
     ],
   },
 

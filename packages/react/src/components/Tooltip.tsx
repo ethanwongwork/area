@@ -2,6 +2,7 @@
 // Client by hand: Tooltip passes its surface (a function) to AnchoredTooltip, which no build rule can see.
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
+import { composeProps } from "./compose.ts";
 import { AnchoredTooltip } from "./Overlays.tsx";
 import type { OverlayAlign } from "./overlay.ts";
 import { Children, forwardRef } from "react";
@@ -49,7 +50,7 @@ export const Tooltip = /* @__PURE__ */ forwardRef<HTMLDivElement, TooltipProps>(
   const content = Children.map(children, child => typeof child === "string" || typeof child === "number"
     ? <span className={tooltipVariants.element("text")}>{child}</span> : child);
   const surface = (extra: Div & { ref?: Ref<HTMLDivElement> }) => (
-    <div role="tooltip" className={tooltipVariants({ side, arrow }, className)} {...rest} {...extra} ref={extra.ref ?? ref}>{content}</div>
+    <div role="tooltip" className={tooltipVariants({ side, arrow }, className)} {...rest} {...composeProps(rest, extra)} ref={extra.ref ?? ref}>{content}</div>
   );
   if (trigger === undefined) return surface({});
   return <AnchoredTooltip trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} arrow={arrow} delay={delay} closeDelay={closeDelay} describes={describes} id={rest.id} surfaceRef={ref} surface={surface} />;

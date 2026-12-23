@@ -2,6 +2,7 @@ import { MANIFESTS } from "../variants.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
+import { compose, composeProps } from "./compose.ts";
 import { AnchoredMenu, enabledItems, MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { menuMove, useTypeahead } from "./list-keys.ts";
 import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
@@ -103,11 +104,9 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     // The consumer's handlers run first and can cancel the menu's own; a consumer's name wins
     // over the trigger's (audit D-12: they used to be overwritten).
     const surface = (extra: Div & { ref?: Ref<HTMLDivElement> }) => {
-      const chain = <E extends { defaultPrevented: boolean }>(theirs: ((event: E) => void) | undefined, ours: ((event: E) => void) | undefined) =>
-        theirs && ours ? (event: E) => { theirs(event); if (!event.defaultPrevented) ours(event); } : theirs ?? ours;
       const own = {
         "aria-labelledby": rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : extra["aria-labelledby"]),
-        onKeyDown: chain(onKeyDown, extra.onKeyDown), onClick: chain(rest.onClick, extra.onClick), onPointerMove: chain(onPointerMove, extra.onPointerMove),
+        ...composeProps({ ...rest, onKeyDown, onPointerMove }, { onKeyDown: extra.onKeyDown, onClick: extra.onClick, onPointerMove: extra.onPointerMove }),
         ref: extra.ref, // the consumer's ref, merged with the menu's own by AnchoredMenu
       };
       // An anchored menu can outgrow the room beside its trigger, so it scrolls as a Scroll area
@@ -312,13 +311,13 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     </button>
     <Menu ref={mergedRef} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
       className={className} {...rest}
-      onKeyDown={event => {
+      onKeyDown={compose(rest.onKeyDown, (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== "Escape" && event.key !== closeKey()) return;
         if ((event.target as HTMLElement).closest("[role='menu']") !== event.currentTarget) return;
         event.preventDefault(); event.stopPropagation();
         setOpen(false);
         row.current?.focus({ preventScroll: true });
-      }}>
+      })}>
       {children}
     </Menu>
   </>;

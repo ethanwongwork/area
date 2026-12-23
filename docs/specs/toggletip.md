@@ -153,7 +153,7 @@ Tooltip's 5% white inset edge.
 | pinned (`aria-expanded="true"`) | `bg-component-active` plate; the note stays | `area--default--open--light`, `area--note--open--light` |
 | disabled | native `disabled` (the button takes no events) | test |
 
-**State hooks (manifest).** `expanded` is the press-pinned note (`aria-expanded` on the button); `open` is the note shown, by a press or a preview, a Tooltip surface, so it is Tooltip's `:popover-open` (`statesFrom: { open: "tooltip" }`).
+**State hooks (manifest).** `expanded` is the pinned note (`aria-expanded` on the button), by a press or from outside (a controlled `open`, `defaultOpen`); `open` is the note shown, by a press or a preview, a Tooltip surface, so it is Tooltip's `:popover-open` (`statesFrom: { open: "tooltip" }`).
 
 ## Behavior and accessibility
 
@@ -242,3 +242,7 @@ takes no Material under any bundle, as Tooltip.
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · A controlled note is pinned (SF-54, floating/F-18)
+
+- Opened by `open`, the button says `aria-expanded="true"` and one press closes the note; it said collapsed and took two.

@@ -336,3 +336,7 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
 ### 2026-12-22 · The UI's text (SF-30)
 
 - The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
+
+### 2026-12-23 · System defaults (SF-54)
+
+- Reads the system's defaults for variant, size and orientation where a use gives none; the use's own prop wins.

@@ -3,6 +3,7 @@ import type { HTMLAttributes, KeyboardEvent, ReactElement, ReactNode } from "rea
 import { cx, toolbarVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { Button } from "./Button.tsx";
+import { useSystemDefault } from "./SystemDefaults.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, type MenuProps } from "./Menu.tsx";
 
@@ -47,8 +48,12 @@ const ToolbarOrientation = /* @__PURE__ */ createContext<"horizontal" | "vertica
 
 /** One Tab stop. Arrow keys move across commands without activating them. */
 export const Toolbar = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
-  { variant, size, orientation = "horizontal", fullWidth, floating, className, onFocusCapture, onBlurCapture, onKeyDown, ...rest }, ref,
+  { variant, size, orientation: orientationProp, fullWidth, floating, className, onFocusCapture, onBlurCapture, onKeyDown, ...rest }, ref,
 ) {
+  // The system's defaults (SystemDefaults) where the use gives none.
+  variant = useSystemDefault("toolbar", "variant", variant, toolbarVariants.manifest.variants.variant);
+  size = useSystemDefault("toolbar", "size", size, toolbarVariants.manifest.variants.size);
+  const orientation = useSystemDefault("toolbar", "orientation", orientationProp, toolbarVariants.manifest.variants.orientation) ?? "horizontal";
   const lastFocused = useRef<HTMLElement | null>(null);
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);

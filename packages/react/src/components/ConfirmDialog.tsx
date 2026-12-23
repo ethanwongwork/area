@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
-import type { MouseEvent, ReactElement, ReactNode } from "react";
+import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
 import { confirmDialogVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
@@ -8,7 +8,7 @@ import { useModalHold } from "./modal.ts";
 /** The two of Button's tones a confirmation takes. */
 type ConfirmTone = Extract<VariantProps<typeof MANIFESTS.button>["tone"], "neutral" | "danger">;
 
-export interface ConfirmDialogProps {
+export interface ConfirmDialogProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "role"> {
   /** Names the action as a question ("Delete chat?"). */
   title: ReactNode;
   /** What happens, and that it can't be undone. */
@@ -47,7 +47,7 @@ export interface ConfirmDialogProps {
  */
 export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmDialogProps>(function ConfirmDialog(
   { title, description, confirmLabel, cancelLabel = "Cancel", tone = "neutral", onConfirm, onCancel, trigger, open: openProp, defaultOpen = false,
-    onOpenChange, inline, children, className }, ref,
+    onOpenChange, inline, children, className, ...rest }, ref,
 ) {
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
@@ -85,7 +85,7 @@ export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmD
       try { await result; done = true; if (shown.current) setOpen(false); } finally { if (!done) setBusy(false); }
     } else setOpen(false);
   };
-  return <Dialog ref={ref} role="alertdialog" className={confirmDialogVariants({}, className)} title={title} description={description}
+  return <Dialog {...rest} ref={ref} role="alertdialog" className={confirmDialogVariants({}, className)} title={title} description={description}
     showCloseButton={false} dismissOnBackdrop={false} {...(inline ? {} : { trigger, open, onOpenChange: (next: boolean) => { if (!next && !busy) onCancel?.(); setOpen(next); } })}
     footer={<>
       <Button ref={cancelRef} variant="soft" tone="neutral" disabled={busy} onClick={() => { onCancel?.(); setOpen(false); }}>{cancelLabel}</Button>
