@@ -66,7 +66,7 @@ export const GalleryDesignCardFrameSurface = () => <DesignCard style={card} look
 export const GalleryDesignCardFramePlain = () => <DesignCard style={card} look="frame" ground="plain" name="Button" controlsEnd={more}>{part}</DesignCard>;
 /* Caption: head puts the words in the top row with the controls; stack puts a line each under the room. */
 export const GalleryDesignCardFrameHead = () => <DesignCard style={card} look="frame" ground="surface" caption="head" name="Button" detail="Value" actions={status} controlsEnd={more}>{part}</DesignCard>;
-export const GalleryDesignCardFrameStack = () => <DesignCard style={{ inlineSize: 160 }} look="frame" ground="surface" caption="stack" name="Button" detail="Value" actions={status}>{part}</DesignCard>;
+export const GalleryDesignCardFrameStack = () => <DesignCard style={{ inlineSize: 160 }} look="frame" ground="surface" caption="stack" room name="Button" detail="Value" actions={status}>{part}</DesignCard>;
 /* Room: the aspect is the room's, and the frame hugs it and its rows. */
 export const GalleryDesignCardFrameRoom = () => <DesignCard style={card} look="frame" room aspect="wide" name="Button" controlsEnd={more}>{part}</DesignCard>;
 /* Fill: the design takes the whole room instead of being placed at its true size. */
