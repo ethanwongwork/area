@@ -105,7 +105,7 @@ shell    div.area-accordion-item                      variant and size set local
     trigger  button.area-accordion-item__trigger          the whole title row; aria-expanded, aria-controls
       chevron  span.area-accordion-item__chevron            line-height square; plate drawn on it (plain)
       text     span.area-accordion-item__label              title
-  content  div.area-accordion-item__content               region, hidden="until-found" while closed
+  content  div.area-accordion-item__content               region while open; hidden="until-found" while closed
 ```
 
 Inset equations (outer inset = border + shell padding + slot inset):
@@ -201,7 +201,7 @@ rgba(33,27,23,.05) }`, `.xayv9eh:active` at twice the alpha (10%); ChatGPT's che
 
 The trigger is a native `<button type="button">` with `aria-expanded` and `aria-controls`; the
 whole title row is the button, so Enter and Space toggle it and its name is the title. The
-content is a `div` with `role="region"` named by the trigger when it sits in an Accordion
+content is a `div` with `role="region"` named by the trigger while it is open in an Accordion
 (the WAI accordion pattern) and a plain `div` otherwise. Closed content is `hidden="until-found"`:
 find-in-page reveals it and fires `beforematch`, which opens the item. `headingLevel`
 wraps the trigger in `h2`–`h6` (Accordion defaults to 3, as WAI asks of an accordion).
@@ -433,3 +433,7 @@ The chevron plate presses at `bg-pressed`, Notion's 10%, as the spec comment sai
 
 - The body shrinks as it closes and grows as it opens: its automatic minimum height held the full height, so it snapped open and kept its room while closing. Opacity and the hold read the fade clocks, so reduced motion keeps a short fade.
 - An Edit summary's Show code joins the shared recipe (accordion.css).
+
+### 2026-12-23 · A closed item is no region (R-25); the press reaches `onOpenChange` (D-52)
+
+- An item's content is a region only while open. `onOpenChange(open, event)` passes the press; a find-in-page reveal has none.

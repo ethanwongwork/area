@@ -25,8 +25,8 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   open?: boolean;
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean;
-  /** Called with the item's new open state when its trigger opens or closes it. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called with the item's new open state, and the press that made it (absent when a find-in-page reveal opens it). */
+  onOpenChange?: (open: boolean, event?: SyntheticEvent) => void;
   /** This item's key in a Accordion's `value`. Defaults to a generated id. */
   value?: string;
   /** Wraps the trigger in a heading of this level (a Accordion defaults to 3). */
@@ -57,7 +57,7 @@ export const AccordionItem = /* @__PURE__ */ forwardRef<HTMLDivElement, Accordio
   const setOpen = (next: boolean, event?: SyntheticEvent) => {
     if (group) group.setOpen(value, next, event);
     else if (openProp === undefined) setOpenState(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, event);
   };
   const contentRef = useRef<HTMLDivElement>(null);
   // Closed content renders `hidden` on the server and becomes `until-found` once mounted, so the
@@ -86,9 +86,10 @@ export const AccordionItem = /* @__PURE__ */ forwardRef<HTMLDivElement, Accordio
     <div ref={ref} {...rest} className={accordionItemVariants({ variant: variant ?? group?.variant ?? systemVariant, size: size ?? group?.size ?? systemSize }, className)}
       data-open={open ? "" : undefined} data-disabled={disabled ? "" : undefined}>
       {H ? <H className="area-accordion-item__heading">{trigger}</H> : trigger}
-      {/* In a group each panel is a region named by its trigger (WAI accordion). */}
+      {/* In a group each open panel is a region named by its trigger (WAI accordion); a closed one is still in the tree
+          for find-in-page, and is no region. */}
       <div ref={contentRef} id={contentId} className="area-accordion-item__content" hidden={!open}
-        {...(group ? { role: "region", "aria-labelledby": triggerId } : {})}>
+        {...(group && open ? { role: "region", "aria-labelledby": triggerId } : {})}>
         {children}
       </div>
     </div>

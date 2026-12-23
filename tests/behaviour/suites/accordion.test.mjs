@@ -86,18 +86,19 @@ behaviour("accordion", ({ it }) => {
     assert.deepEqual(await log(page), []);
   });
 
-  it("the trigger is a button in an h3 that controls a region named by it; standalone content is no region", async page => {
+  it("the trigger is a button in an h3 that controls a region named by it while open; closed (R-25) or standalone content is no region", async page => {
     const facts = await page.eval(() => [...document.querySelectorAll(".area-accordion-item")].map(item => {
       const t = item.querySelector(".area-accordion-item__trigger"), c = document.getElementById(t.getAttribute("aria-controls"));
       return { id: item.id, heading: t.parentElement.localName, controls: c === item.querySelector(".area-accordion-item__content"),
-        role: c.getAttribute("role"), labelledby: c.getAttribute("aria-labelledby") === t.id, chevron: item.querySelector(".area-accordion-item__chevron").getAttribute("aria-hidden"), disabled: t.disabled };
+        role: c.getAttribute("role"), labelledby: c.getAttribute("aria-labelledby") === t.id, chevron: item.querySelector(".area-accordion-item__chevron").getAttribute("aria-hidden"), disabled: t.disabled, open: t.getAttribute("aria-expanded") === "true" };
     }));
     for (const f of facts) {
       assert.ok(f.controls, `${f.id}: aria-controls names its content`);
       assert.equal(f.chevron, "true", `${f.id}: the chevron is hidden`);
       if (f.id === "toggle") { assert.equal(f.heading, "div"); assert.equal(f.role, null); }
-      else { assert.equal(f.heading, "h3", `${f.id} heading`); assert.equal(f.role, "region"); assert.ok(f.labelledby, `${f.id}: region named by its trigger`); }
+      else { assert.equal(f.heading, "h3", `${f.id} heading`); assert.equal(f.role, f.open ? "region" : null, `${f.id} role`); assert.equal(f.labelledby, f.open, `${f.id}: an open region is named by its trigger`); }
     }
+    assert.ok(facts.some(f => f.id !== "toggle" && f.open) && facts.some(f => f.id !== "toggle" && !f.open), "both states are here");
     assert.deepEqual(facts.filter(f => f.disabled).map(f => f.id), ["item-two"]);
     await page.step("closed content is hidden until found", async () =>
       assert.equal(await page.eval(s => document.querySelector(s).getAttribute("hidden"), content("item-four")), "until-found"));

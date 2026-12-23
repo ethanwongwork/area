@@ -335,7 +335,7 @@ export default {
     ],
     aria: [
       ["aria-expanded, aria-controls", "On the trigger: whether the item is open, and the content it controls."],
-      ["role=\"region\", aria-labelledby", "On the content inside an Accordion, named by its trigger."],
+      ["role=\"region\", aria-labelledby", "On the open content inside an Accordion, named by its trigger."],
       ["hidden", "until-found on closed content, so a find-in-page match opens the item."],
       ["aria-hidden", "On the chevron."],
     ],
