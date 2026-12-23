@@ -147,7 +147,7 @@ table with shared row plates ([cohesion audit](../research/cohesion-audit.md#thi
 ## Behavior and accessibility
 
 A native `table`; React forwards props and the ref to the `table` and always wraps it in
-`.area-table-wrapper` (`primitives.tsx:699-720`). Headers use `scope="col"`; a `TableHeaderCell` with `sort` holds a
+`.area-table-wrapper` (`primitives.tsx:699-720`). Headers use `scope="col"`; `scope="row"` names a row and paints as its cells do in every state; a `TableHeaderCell` with `sort` holds a
 ghost sm Button (`.area-table__sort`, named by the heading) and sets `aria-sort` only while its column is sorted (APG
 sortable table); a click asks for ascending, then descending (`onSortChange(next, event)`), and the new order is said through the shared
 announcer, politely ("Name, sorted ascending"), since the button's name does not change; the header Button overhangs the cell's block
@@ -460,3 +460,10 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 - A mark in a cell (Badge, Tag, Count, Kbd, Citation) overhangs the line as a control does: a large Badge set its words 2 low at type 13 and 3 low at 16, and grew its row by 2 to 4. An extra small Avatar, a small one outside the small table, and a Spinner centre on the line (3.6 and 1.2 low); a bare Switch centres on the capitals (0.4 to 1 high) and no longer grows its row. A Meter's value stands on the row's line.
 - `scope="row"` on a `TableHeaderCell` names its row and looks like the cell it stands in.
 - Held by `packages/react/tests/table.test.mjs` and `tests/behaviour/suites/data-display.test.mjs`.
+
+### 2026-12-23 · A row's heading is a cell in every rule (review of Phase 3, R3-01, R3-02)
+
+- In a flush table a `scope="row"` cell left the hover, selected and pressed plate without its start overhang: those rules, and the fade, named `td` only. They name both now.
+- The last row of a group that isn't the table's last has its rule under the heading too; it stopped after the first column, since the rule that drops a last row's line named the heading and the one that puts it back did not.
+- The same for a last row with a Checkbox (its foot), `baseline`, and a Button, field, Progress or Meter in the heading. A heading is in `:where()`, so no rule for a cell gained weight.
+- Held by `tests/behaviour/suites/data-display.test.mjs`: the same rows with a plain first cell and with a heading compute alike.

@@ -102,7 +102,8 @@
     white-space: nowrap;
     vertical-align: middle;
   }
-  /* A row's heading (`scope="row"`) names its row to a screen reader and reads as the cell it stands in (DA-24). */
+  /* A row's heading (`scope="row"`) names its row to a screen reader and reads as the cell it stands in (DA-24), so every
+     rule for a `td` below names it too, in :where() so a cell's rule keeps its weight. */
   .area-table tbody th[scope="row"] { background-color: transparent; color: inherit; white-space: inherit; vertical-align: top; }
 
   /* The hover plate paints the cells, so the transition belongs on them; selection paints the row.
@@ -158,7 +159,7 @@
      and aligned by that baseline, and overhangs the cell's padding as the header's Button does: its margins take what the
      tallest control is over the line, a pixel to spare, so the line stays the words' own. A full-width one is inline too,
      as wide as its cell. */
-  .area-table td > :is(.area-button, .area-button-group, .area-split-button, .area-input, .area-number-field, .area-input-group,
+  .area-table :is(td, :where(th[scope="row"])) > :is(.area-button, .area-button-group, .area-split-button, .area-input, .area-number-field, .area-input-group,
     .area-select, .area-custom-select, .area-combobox, .area-date-picker) {
     display: inline-flex;
     margin-block: calc((var(--_cell-line) - var(--area-control-lg)) / 2 - 1px);
@@ -173,11 +174,11 @@
   /* Led by a glyph, or a glyph or a box alone: a row of parts takes its first part's foot for its baseline, so the foot goes
      as far under the words' as centres the glyph on their capitals; the control's own words, centred with it,
      follow. A field's value fills its shell, so it can give the baseline itself. */
-  .area-table td > :is(.area-button--icon-only, .area-button:has(> .area-button__icon:first-child), .area-button-group:has(> .area-button:first-child > .area-button__icon:first-child),
+  .area-table :is(td, :where(th[scope="row"])) > :is(.area-button--icon-only, .area-button:has(> .area-button__icon:first-child), .area-button-group:has(> .area-button:first-child > .area-button__icon:first-child),
     .area-split-button:has(> .area-button:first-child > .area-button__icon:first-child), .area-custom-select:has(> * > .area-custom-select__icon:first-child), .area-date-picker:has(> * > .area-date-picker__icon:first-child)) {
     vertical-align: calc((1cap - var(--_icon, var(--area-icon-md))) / 2);
   }
-  .area-table td > :is(.area-input, .area-number-field, .area-combobox) :is(.area-input__control, .area-number-field__control) { align-self: baseline; }
+  .area-table :is(td, :where(th[scope="row"])) > :is(.area-input, .area-number-field, .area-combobox) :is(.area-input__control, .area-number-field__control) { align-self: baseline; }
   .area-table :is(td, th) > :is(.area-checkbox, .area-radio):has(> input:only-child) { min-block-size: 0; margin-block: 0; vertical-align: calc((1cap - var(--_size)) / 2); }
   /* A mark stands on the words' baseline (its own recipe, inset.css) and overhangs the line as a control does: a 22 Badge
      in a 20 line set its words 2 under the row's, and an 18 one in the small table's 16 line 1 (2026-12-23). */
@@ -187,9 +188,9 @@
      and its row grows. */
   .area-table :is(td, th) > :is(.area-avatar--xs, .area-spinner), .area-table:not(.area-table--sm) :is(td, th) > .area-avatar--sm { margin-block: calc((var(--_cell-line) - var(--_size)) / 2); vertical-align: top; }
   .area-table :is(td, th) > .area-switch:not(:has(> .area-switch__text)) { vertical-align: calc((1cap - var(--_h)) / 2); }
-  .area-table td > .area-progress { margin-block: round(nearest, calc((var(--_cell-line) - var(--_progress-size)) / 2), 1px); }
+  .area-table :is(td, :where(th[scope="row"])) > .area-progress { margin-block: round(nearest, calc((var(--_cell-line) - var(--_progress-size)) / 2), 1px); }
 
-  .area-table td > .area-meter { margin-block-start: calc((var(--_cell-line) - var(--area-ui-leading)) / 2); } /* its value's line is the row's */
+  .area-table :is(td, :where(th[scope="row"])) > .area-meter { margin-block-start: calc((var(--_cell-line) - var(--area-ui-leading)) / 2); } /* its value's line is the row's */
   /* Code that starts a cell starts on the cell's edge, as the heading above it does (owner, 2026-11-02: the token badges
      "look off"): its side margin keeps it off the words beside it in running text, and a cell's first word has none. */
   .area-table :is(th, td) > .area-code:first-child { margin-inline-start: 0; }
@@ -226,7 +227,7 @@
     --_select-top: round(up, calc((var(--_select-row) - var(--_cell-line)) / 2), 1px);
     padding-block: var(--_select-top) calc(var(--_select-row) - var(--_cell-line) - var(--_select-top) - var(--area-stroke-width));
   }
-  .area-table tbody tr:last-child:has(> :is(td, th) > .area-checkbox) > td { padding-block-end: calc(var(--_select-row) - var(--_cell-line) - var(--_select-top)); }
+  .area-table tbody tr:last-child:has(> :is(td, th) > .area-checkbox) > :is(td, :where(th[scope="row"])) { padding-block-end: calc(var(--_select-row) - var(--_cell-line) - var(--_select-top)); }
   .area-table--striped tbody tr:nth-child(even) { background: var(--area-bg-well); --_row-paint: var(--area-bg-well); } /* bg-stripe is 1.03:1 at Layer contrast 0 */
   .area-table--column-dividers :is(th, td):not(:last-child) { border-inline-end: var(--area-stroke-width) solid var(--area-edge-dividers); }
 
@@ -262,29 +263,29 @@
   .area-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .area-table--flush :is(th, td):last-child { padding-inline-end: 0; }
   @media (hover: hover) {
-    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
-    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
+    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
+    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
   }
-  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-active); }
-  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-active); }
+  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-active); }
+  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-active); }
   /* The overhang presses with the cells, a selected row's included (plan B7.2), after the selected overhang it covers. */
-  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
-  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
+  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
+  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
   /* The overhang fades with the fill (docs/MOTION.md, "Hover plate"). */
-  .area-table--flush tbody td { transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects); }
+  .area-table--flush tbody :is(td, :where(th[scope="row"])) { transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects); }
 
   /* Baseline: every cell in a row lines up on its first line's baseline (inset.css, first-line
      alignment), for rows whose cells are set at different sizes, such as a type specimen beside
      its token. */
-  .area-table--baseline td { vertical-align: baseline; }
+  .area-table--baseline :is(td, tbody th[scope="row"]) { vertical-align: baseline; }
   .area-table tbody tr:is([data-selected], [aria-selected="true"]) { background: var(--area-bg-component-active); --_row-paint: var(--area-bg-component-active); transition-duration: var(--area-hover-in); }
   /* Selection when the table isn't focused (components audit V15, 2026-11-07; DESIGN_SYSTEM.md "Shared state paint"): in
      a table that takes focus (a row's checkbox, a link, a focusable row), a selected row steps back to the hover plate
      while focus is elsewhere, so the focused list reads as the active one. A table with nothing to focus can't be the
      active list, so its selection keeps the firm plate. */
   .area-table:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) { background: var(--area-bg-component-hover); --_row-paint: var(--area-bg-component-hover); }
-  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) td:first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
-  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) td:last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
+  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
+  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
   /* The manifest's `selected` state is a body row's (`aria-selected="true"` on the tr); the block holds it while a row is
      selected (2026-11-07, O7), so the state has a home on the block for the parity check. */
   .area-table:has(tr[aria-selected="true"]) {}
@@ -399,7 +400,7 @@
   /* A folded group keeps only its heading row. */
   .area-table__group[data-collapsed] > tr:not(.area-table__group-heading) { display: none; }
   /* Every group's last row keeps its rule, so the next group's heading is ruled off; the table's last row drops it. */
-  .area-table > .area-table__group:not(:last-child) > tr:last-child > td { border-block-end: var(--area-stroke-width) solid var(--area-edge-dividers); }
+  .area-table > .area-table__group:not(:last-child) > tr:last-child > :is(td, :where(th[scope="row"])) { border-block-end: var(--area-stroke-width) solid var(--area-edge-dividers); }
   .area-table > .area-table__group[data-collapsed]:last-child > .area-table__group-heading > th { border-block-end: 0; }
 
   /* --- Table: loading rows (V3) ---

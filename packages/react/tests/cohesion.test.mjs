@@ -2408,8 +2408,9 @@ test('a typed value sits on its neighbour label\'s pixel (SF-18)', () => {
   assert.match(value.body, /--_value-base:\s*calc\(\(var\(--_height\) \+ 1cap\) \/ 2\)/);
 });
 test('a table row\'s controls and marks take its first line and never its height (SF-19)', () => {
-  // Measured in tests/behaviour/suites/table-lines.test.mjs; here, that no control a cell can hold is left out of the rule.
-  const place = rules.filter(rule => /^\.area-table (?:td|:is\(td, th\)) > /.test(rule.selector) && /margin-block:/.test(rule.body));
+  // Measured in tests/behaviour/suites/table-lines.test.mjs; here, that no control a cell can hold is left out of the rule,
+  // in a plain cell or a row's heading (R3-01, 2026-12-23).
+  const place = rules.filter(rule => /^\.area-table :is\(td, (?:th|:where\(th\[scope="row"\]\))\) > /.test(rule.selector) && /margin-block:/.test(rule.body));
   for (const control of ['button', 'button-group', 'split-button', 'input', 'number-field', 'input-group', 'select', 'custom-select', 'combobox', 'date-picker', 'checkbox', 'radio', 'switch', 'progress']) {
     const own = place.filter(rule => new RegExp(`\\.area-${control}(?![\\w-])`).test(rule.selector));
     assert.ok(own.some(rule => /margin-block:[^;]*var\(--_cell-line\)/.test(rule.body)), `${control} is not placed on the cell's line`);

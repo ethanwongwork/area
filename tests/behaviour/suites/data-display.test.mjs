@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import { behaviour } from "../suite.mjs";
 
 behaviour("data-display", ({ it }) => {
-  it("a mark in a cell stands on the row's line (its words on their baseline, a wordless one on their capitals) and never makes the row taller", async page => {
-    const off = await page.eval(() => [...document.querySelectorAll("[data-case]")].flatMap(at => {
+  // A test per type: read in one call, the five took 18 to 27 s on a busy machine, past the call's own limit.
+  for (const type of [12, 13, 14, 15, 16]) it(`a mark in a cell stands on the row's line (its words on their baseline, a wordless one on their capitals) and never makes the row taller, at type ${type}`, async page => {
+    const cases = await page.eval(type => document.querySelectorAll(`[data-case^="${type}/"]`).length, type);
+    assert.equal(cases, 3);
+    const off = await page.eval(type => [...document.querySelectorAll(`[data-case^="${type}/"]`)].flatMap(at => {
       const rows = [...at.querySelectorAll("tr[data-row]")], plain = rows[0].getBoundingClientRect().height;
       return rows.slice(1).flatMap(row => {
         const [first, cell] = row.children, name = `${at.dataset.case} ${row.dataset.row}`;
@@ -18,7 +21,7 @@ behaviour("data-display", ({ it }) => {
         const m = mark.getBoundingClientRect(), by = text && !/flex|grid/.test(getComputedStyle(text).display) ? cap(text).bottom - words.bottom : m.top + m.height / 2 - words.top - words.height / 2;
         return Math.abs(by) > 1 || grew > 0.6 ? [`${name}: ${by.toFixed(2)} off, ${grew.toFixed(2)} taller`] : [];
       });
-    }));
+    }), type);
     assert.deepEqual(off, []);
   }, { fresh: false });
 
@@ -37,6 +40,41 @@ behaviour("data-display", ({ it }) => {
       assert.ok(r.arrow <= 16, `${r.at}: the arrow is the small one`);
       assert.ok(r.same, `${r.at}: a sortable heading reads as a plain one`);
     }
+  }, { fresh: false });
+
+  // The same rows twice: each named by a plain cell, then by a row's heading (`scope="row"`).
+  const twin = (page, row, read) => page.eval(([row, read]) => ["td", "th"].map(at => {
+    const tr = document.querySelector(`[data-heading="${at}"] [data-row="${row}"]`), of = new Function("el", `return ${read}`);
+    return [...tr.children].map(cell => of(cell));
+  }), [row, read]);
+  const same = async (page, row, read, say) => { const [td, th] = await twin(page, row, read); assert.deepEqual(th, td, say); return td; };
+
+  it("a row's heading looks like the cell it stands in: the flush plate's overhang at rest, selected, hovered and pressed (DA-24, R3-01)", async page => {
+    const shadow = "getComputedStyle(el).boxShadow", spread = value => value.match(/-?[\d.]+px/g)?.map(parseFloat)[0] ?? 0;
+    const [start, end] = await same(page, "selected", shadow, "selected");
+    assert.ok(spread(start) < 0 && spread(end) > 0, `the plate runs past both ends (${start} / ${end})`);
+    await same(page, "selected", "getComputedStyle(el).transition", "the overhang fades with the fill");
+    const read = async at => { await page.settle(); return page.eval(at => [...document.querySelector(`[data-heading="${at}"] [data-row="rest"]`).children].map(el => [getComputedStyle(el).boxShadow, getComputedStyle(el).backgroundColor]), at); };
+    for (const state of ["hovered", "pressed"]) {
+      const seen = {};
+      for (const at of ["td", "th"]) {
+        await page.hover(`[data-heading="${at}"] [data-row="rest"] td:last-child`);
+        if (state === "pressed") await page.down();
+        seen[at] = await read(at);
+        if (state === "pressed") await page.up();
+      }
+      assert.deepEqual(seen.th, seen.td, state);
+      assert.ok(spread(seen.th[0][0]) < 0, `${state}: the start overhang is drawn (${seen.th[0][0]})`);
+    }
+    await page.move(0, 0);
+  });
+
+  it("a row's heading keeps its row's rule, padding, baseline and controls as a cell does (R3-02)", async page => {
+    const rule = await same(page, "last", "getComputedStyle(el).borderBlockEndWidth", "a group's last row");
+    assert.ok(rule.every(width => parseFloat(width) > 0), `the rule under a group runs the whole row (${rule})`);
+    await same(page, "choice", "getComputedStyle(el).paddingBlockEnd", "a last row with a Checkbox");
+    await same(page, "baseline", "getComputedStyle(el).verticalAlign", "baseline");
+    await same(page, "control", "el.firstElementChild ? getComputedStyle(el.firstElementChild).marginBlock + el.getBoundingClientRect().height : ''", "a Button");
   }, { fresh: false });
 
   const copy = () => [...document.querySelectorAll("[data-code]")].map(at => {
