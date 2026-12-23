@@ -133,3 +133,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-23 · Every status on its first line (ST-13)
+
+- When the words wrap, the rule and the action of a stopped or compacted turn stay on the first line, as an error's; they sat at the middle of the block. One line is drawn as before.
