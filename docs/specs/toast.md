@@ -266,3 +266,8 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-22 · Words sit on their icon's centre (SF-17)
 
 - System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-23 · A toast enters once; a tall stack scrolls (system review M-03, F-14)
+
+- Opening or closing a modal dialog moved the region in the page and every toast in it faded in again. A toast that has been shown is marked `data-shown` and only a new one enters.
+- A stack taller than the window ran off its top (20 toasts in 800: the first at -88). The region then runs the window's height and scrolls (`data-overflowing`), starting at the newest toast; toasts and shadows stay where they were.

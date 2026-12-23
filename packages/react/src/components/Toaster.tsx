@@ -90,6 +90,10 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
   const offsets = useRef(new Map<number, number>());
   const removals = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
+  // The toasts that have had their entrance. Moving the region in the page makes every toast in it new to the browser, so
+  // `raise` marks these `data-shown` and only a new toast enters (toast.css; 2026-12-23).
+  const shown = useRef(new Set<number>());
+
   // Where focus was before it entered the region (F8, a click, Tab), so a dismissed last toast hands it back.
   const returnTo = useRef<HTMLElement | null>(null);
   // Leaving is two steps (motion pass 2026-10-07, docs/MOTION.md "Toast"): mark the toast
@@ -125,7 +129,8 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
   // translate, and eases home on the list item's transition. Interrupted reflows continue from
   // where they are.
   useLayoutEffect(() => {
-    const edge = region.current?.getBoundingClientRect().bottom ?? 0;
+    // The list's own end, not the region's: the list moves with it when a tall stack scrolls.
+    const edge = region.current?.firstElementChild?.getBoundingClientRect().bottom ?? 0;
     const moved: [HTMLLIElement, number][] = [];
     for (const id of offsets.current.keys()) if (!items.current.has(id)) offsets.current.delete(id);
     for (const [id, item] of items.current) {
@@ -158,11 +163,15 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
     for (const dialog of Array.from(document.querySelectorAll<HTMLDialogElement>("dialog[open]")).reverse()) {
       try { if (dialog.matches(":modal")) { host = dialog; break; } } catch { /* :modal unsupported */ }
     }
+    const scrolled = node.scrollTop; // moving or hiding the region would send a tall stack back to its first toast
+    for (const id of shown.current) items.current.get(id)?.setAttribute("data-shown", "");
+    shown.current = new Set(items.current.keys());
     if (container.parentNode !== host) host.append(container);
     if (typeof node.showPopover !== "function" || !node.childElementCount || node.hidden) return;
     try {
       if (node.matches(":popover-open")) node.hidePopover();
       node.showPopover();
+      if (scrolled) node.scrollTop = scrolled;
     } catch { /* not connected yet */ }
   }, [container]);
   useLayoutEffect(() => {
@@ -178,6 +187,28 @@ export function Toaster({ children, label = "Notifications", duration = TOAST.du
     observer.observe(document.body, { attributes: true, attributeFilter: ["open"], subtree: true });
     return () => observer.disconnect();
   }, [container, raise]);
+  // A stack taller than the window scrolls (WCAG 2.1.1, 1.4.10): the region then runs the window's height
+  // (`data-overflowing`, toast.css) and shows the newest toast, unless the pointer or focus is in the stack.
+  const count = useRef(0);
+  useLayoutEffect(() => {
+    const node = region.current;
+    const list = node?.firstElementChild as HTMLElement | null | undefined;
+    if (!node || !list || !entries.length) { count.current = 0; return; }
+    const measure = () => {
+      const zoom = (node as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
+      const style = getComputedStyle(node);
+      // The margin to the window's edge: the inset, or the padding that replaces it while the region scrolls.
+      const margin = (parseFloat(style.bottom) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const over = list.offsetHeight + 2 * margin > innerHeight / zoom;
+      node.toggleAttribute("data-overflowing", over);
+    };
+    measure();
+    const more = entries.length > count.current;
+    count.current = entries.length;
+    if (more && !node.contains(document.activeElement) && !node.matches(":hover")) node.scrollTop = node.scrollHeight;
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
+  }, [entries.length, container]);
   const arm = useCallback((id: number) => {
     const timer = timers.current.get(id);
     if (!timer || paused.current || !Number.isFinite(timer.left)) return;
