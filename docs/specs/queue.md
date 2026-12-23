@@ -180,3 +180,9 @@ summary's row buttons (the row's corner less their inset).
 ### 2026-12-23 · Focus after a row goes (SF-48)
 
 - A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · Words and names (CD-19, D-52)
+
+- Send now and Retry are named with their message ("Send now “<text>”"), as Remove was, so a list of buttons tells the rows apart.
+- `labels` translates the Queue's own words (the count, Sending, Not sent, Retry, Send now and its tooltip, and the row buttons' names). `onOpenChange` passes the click as a second argument.
+- Retry's muted ink that turns to the default ink on hover is the written rule for a row action (DESIGN_SYSTEM.md, Shared state paint; SF-31), so CD-18 is not a fault.

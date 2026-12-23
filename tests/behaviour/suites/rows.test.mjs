@@ -32,8 +32,8 @@ behaviour("rows", ({ it }) => {
     }, { query: wait ? "?wait=1" : "" });
 
   it("queue: Send now moves focus to the next message's Send now", async page => {
-    await press(page, "queue", "Send now");
-    assert.equal(await name(page), "Send now");
+    await press(page, "queue", "Send now “One”");
+    assert.equal(await name(page), "Send now “Two”");
   });
 
   it("Video player: the first play keeps focus: Play / Pause after a key, the player after a pointer (CD-4)", async page => {
