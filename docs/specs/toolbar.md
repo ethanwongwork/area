@@ -340,3 +340,8 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
 ### 2026-12-23 · System defaults (SF-54)
 
 - Reads the system's defaults for variant, size and orientation where a use gives none; the use's own prop wins.
+
+### 2026-12-23 · A narrow bar (A19)
+
+- Labels in a bar with no room shorten to an ellipsis, down to a letter. The answer is `ToolbarOverflow`, not a least
+  width, which would push commands out of the bar. The documentation says so.

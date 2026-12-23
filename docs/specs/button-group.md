@@ -28,7 +28,7 @@ button with its own name and Tab stop. Not Toolbar (roving focus, overflow), not
 | variant | outline | Joined actions with a shared stroke | shadcn outline groups; Untitled button group |
 | size | sm, md, lg | Button's scale | shadcn size examples (28/32/36) |
 | composition | text; icon only; icon and label; toggle | One tile each, in soft and outline where both apply | Figma alignment commands (Toolbar in the product); shadcn icon and text groups |
-| state | one button disabled; every button disabled | Tile "Disabled button" (the others stay usable). The disabled button gives up its divider and the enabled neighbour before it draws the seam at full strength (audit A-23 A, owner 2026-09-30); with every button disabled the group dims once as a whole, so overlapped edges aren't dimmed twice (audit H-26) (`button-group.css:83-103`) | shadcn disabled examples |
+| state | one button disabled; every button disabled | Tile "Disabled button" (the others stay usable). The disabled button gives up its divider and the enabled neighbour before it draws the seam at full strength (audit A-23 A, owner 2026-09-30); with every button disabled the group dims once as a whole, so overlapped edges aren't dimmed twice (audit H-26) (`button-group.css`, the seam rules) | shadcn disabled examples |
 
 ## Sources
 
@@ -49,8 +49,8 @@ controls; Figma's alignment row is a Toolbar in Area.
 | divider · height | **full height** (32 on md) | Notion split (inset line, full height); shadcn separator (full height inside borders) | Was 16px (8px in from top and bottom) |
 | divider · paint | **`edge-control`** (226) | shadcn separator lab 90.95 (≈226); SplitButton soft/outline | Was `border-decorative` (243 on a 247 fill), barely visible. The seam counts as a control edge, a written exception to "a rule inside a container is never darker than its edge" (audit S8, owner) |
 | outline divider | the shared border only | shadcn outline groups (inner border collapsed) | Was a second 16px line drawn over the shared border |
-| children | Button unchanged (400 labels, 6px icon gap, no shadow); the group no longer sets a child's `--_gap` (button-group.css:26-38) | Button spec | Was the group's gap tier, 4 / 8 / 8, until audit S14 |
-| peer · SplitButton soft | a neutral soft Split button paints as this group: `bg-component` fill, the quiet ink, no hairline, hover `bg-component-hover`, press `bg-component-active` (split-button.css:70-77); same `edge-control` divider | Audit S15b (owner) | Was two soft Buttons with body ink, a #f3 hairline and a translucent hover wash |
+| children | Button unchanged (400 labels, 6px icon gap, no shadow); the group no longer sets a child's `--_gap` (`button-group.css`) | Button spec | Was the group's gap tier, 4 / 8 / 8, until audit S14 |
+| peer · SplitButton soft | a neutral soft Split button paints as this group: `bg-component` fill, the quiet ink, no hairline, hover `bg-component-hover`, press `bg-component-pressed` (`split-button.css`, "One soft joined recipe"); same `edge-control` divider | Audit S15b (owner) | Was two soft Buttons with body ink, a #f3 hairline and a translucent hover wash |
 
 ## Visual pass
 
@@ -118,3 +118,7 @@ and `color` over 100ms.
 ### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
 
 - An outline group reads the same variable as an outline Button, so it is opaque in dark over content (docs/specs/button.md).
+
+### 2026-12-23 · Words that were out of date (A16)
+
+- The Split button peer row gives today's press (`bg-component-pressed`), and rows name the rule rather than a line number. No visual change.

@@ -795,7 +795,7 @@ export default {
       title: "The topic the links share, a heading in the surface title role, 12 above the groups.",
       groups: "The columns, each at least 10em wide and 24 apart, wrapping to fit.",
       group: "One group: its heading over its links.",
-      label: "The group's heading in strong UI text, 8 above its links; it names the list.",
+      label: "The group's heading in strong UI text and the muted ink, 8 above its links; it names the list.",
       list: "The group's links, one per row, 4 apart, in the muted ink.",
     },
     aria: [

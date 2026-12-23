@@ -617,7 +617,9 @@ function gallerySpecimenTable() {
     "zoom-control": [
       { id: "default", title: "Default", demo: "GalleryZoomControl" },
       { id: "state-preset", title: "State / at a preset", demo: "GalleryZoomControlPreset" },
+      { id: "variant-stepper", title: "Variant / stepper", demo: "GalleryZoomControlStepper" },
       { id: "size-md", title: "Size / md", demo: "GalleryZoomControlMd" },
+      { id: "size-lg", title: "Size / lg", demo: "GalleryZoomControlLg" },
       { id: "content-view", title: "Content / view toggles", demo: "GalleryZoomControlView" },
       { id: "state-disabled", title: "State / disabled", demo: "GalleryZoomControlDisabled" },
     ],
@@ -971,10 +973,10 @@ function gallerySpecimenTable() {
       { id: "icon", title: "Leading icon", demo: "GallerySplitButtonIcon" },
       { id: "ghost-icon", title: "Ghost / icon only, selected", demo: "GallerySplitButtonGhostIcon" },
       { id: "ghost-icon-rest", title: "Ghost / icon only", demo: "GallerySplitButtonGhostIconRest" },
-      { id: "ghost-text", title: "Ghost / text", demo: "GallerySplitButtonGhostText" },
       { id: "size-small", title: "Size / sm", demo: "GallerySplitButtonSmall" },
       { id: "size-md", title: "Size / md", demo: "GallerySplitButtonMedium" },
       { id: "size-large", title: "Size / lg", demo: "GallerySplitButtonLarge" },
+      { id: "loading", title: "Loading", demo: "GallerySplitButtonLoading" },
       { id: "disabled", title: "Disabled", demo: "GallerySplitButtonDisabled" },
     ],
     "button-group": [

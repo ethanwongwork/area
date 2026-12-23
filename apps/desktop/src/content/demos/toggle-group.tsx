@@ -34,7 +34,7 @@ export const GalleryToggleGroupSingle = () => {
 };
 export const GalleryToggleGroupDisabled = () => <ToggleGroup aria-label="Text style" disabled defaultValue={["bold"]}><Marks /></ToggleGroup>;
 export const GalleryToggleGroupFullWidth = () => (
-  <div style={{ inlineSize: "calc(var(--area-space-96) * 3)", maxInlineSize: "100%" }}>
+  <div style={{ inlineSize: "calc(var(--area-space-96) * 4)", maxInlineSize: "100%" }}>
     <ToggleGroup aria-label="Label" fullWidth defaultValue={["One", "Three", "Five"]}>{days.map(day => <ToggleGroupItem key={day} value={day}>{day}</ToggleGroupItem>)}</ToggleGroup>
   </div>
 );

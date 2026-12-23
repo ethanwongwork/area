@@ -98,7 +98,7 @@ export default {
       ["Do", "Use ghost icon-only for a tool with variants in a Toolbar, and set selected on the current tool."],
       ["Do", "Give the trigger a specific menuLabel when \"More options\" doesn't say what the menu holds."],
       ["Do", "Inside a Toolbar, leave size unset so the Split button takes the toolbar's size."],
-      ["Do", "Set loading while the default action runs: the action shows Button's spinner and the menu's trigger is disabled until it ends."],
+      ["Do", "Set loading while the default action runs: the action shows Button's spinner, and the menu can't open until it ends. The control keeps its fill; only the chevron dims."],
       ["Don't", "Expect disabled to turn off only the menu: it disables both parts, and the control dims as one."],
       ["Don't", "Use ghost outside a toolbar or with a text label; it is drawn for icon-only tools."],
     ],
@@ -178,6 +178,7 @@ export default {
       ["Do", "Wrap each plain Button, link or field in ToolbarItem so it joins the arrow keys; without it the control is a separate Tab stop."],
       ["Do", "Group related commands with ToolbarGroup and divide groups with ToolbarSeparator."],
       ["Do", "Show a toggled command with Button's selected; it keeps its fill under the pointer."],
+      ["Do", "Where a bar can be narrow, move the commands that don't fit into ToolbarOverflow: labels in a bar with no room shorten to an ellipsis, down to a letter."],
       ["Do", "Put secondary commands in ToolbarOverflow as MenuItems, and name it with menuLabel when \"More actions\" is too vague."],
       ["Do", "Use floating for a row's or a block's hover actions: one to four, size sm, variant surface, inside the row it acts on."],
       ["Don't", "Give an icon-only command no aria-label; arrow keys land on it with nothing to announce."],
@@ -222,6 +223,7 @@ export default {
       ["Do", "Set label when Copy alone doesn't say what is copied, such as Copy link."],
       ["Do", "Pass value as a function when the text must be read at the moment of the click."],
       ["Do", "Use children for a visible label when the button sits apart; the label stays as written while the icon changes."],
+      ["Do", "Set failedLabel to say what to do instead, when Copy failed isn't enough; it is shown under the button and announced."],
       ["Don't", "Rename the button to Copied; the shared announcer says the result once and the name stays fixed."],
       ["Don't", "Add a Toast for the same copy; the check and the announcement already confirm it."],
     ],
@@ -231,7 +233,7 @@ export default {
     },
     // Spec: States.
     states: {
-      "copy-state": "copied swaps the icon for a check and announces Copied to clipboard; failed keeps the copy icon and announces Copy failed. Both return to rest after two seconds.",
+      "copy-state": "copied swaps the icon for a check and announces Copied to clipboard; failed keeps the copy icon, shows Copy failed in a Tooltip under the button and announces it. Both return to rest after two seconds.",
     },
     // Spec: Behavior and accessibility; native button keys.
     keyboard: [
@@ -257,7 +259,7 @@ export default {
       ["Do", "Use it for a small set of exclusive options that fit in one track, such as a mode or an alignment."],
       ["Do", "Name the group with aria-label; it is a radio group to assistive tech."],
       ["Do", "Use iconOnly in tight inspector rows; each option's label stays its name and shows as a tooltip."],
-      ["Do", "Use fullWidth to align the track with fields on a panel row."],
+      ["Do", "Use fullWidth to align the track with fields on a panel row; the options, icon-only ones too, share its width equally."],
       ["Do", "Set name to submit the value with a form."],
       ["Don't", "Expect an empty state: a Segmented always has a value, the first enabled option by default."],
       ["Don't", "Fit more options than one track can hold; long labels and many options belong in a Select."],
@@ -534,7 +536,7 @@ export default {
       avatar: "A person or entity visual, usually an Avatar, before the label.",
       image: "A small thumbnail before the label; give it imageAlt unless the label names it.",
       label: "The chip's text; it names the chip.",
-      action: "The removable chip's main button, present when it toggles or is clickable; a separate Tab stop from remove.",
+      action: "The removable chip's main button, present when it toggles or is clickable; a separate Tab stop from remove. It takes a press anywhere on the chip up to the remove, and its focus ring is a rounded box round the label.",
       dismiss: "The circular dismiss button after the label, named by dismissLabel (\"Remove\" plus the label by default).",
     },
     // Spec: States, Decisions.
@@ -611,6 +613,7 @@ export default {
       ["Do", "Use stepper for a zoom out and zoom in pair either side of the percentage, which still opens the menu."],
       ["Do", "Use views and valueLabel for named ways to show the content, such as Fit, so the button says Fit instead of a number."],
       ["Do", "Control the menu with open and onOpenChange when the page opens it from a shortcut; defaultOpen opens it once."],
+      ["Do", "Set disabled, inactive or loading on the control: it reaches the percentage and the stepper's buttons together."],
       ["Don't", "Expect it to bind shortcuts; your page binds them and the menu only shows them."],
       ["Don't", "Use it for the canvas's own pinch or wheel zoom; it reports zooms you set through value and onValueChange."],
     ],
@@ -621,7 +624,7 @@ export default {
       menu: "Area's Menu, aligned to the button's end: the typed field, Zoom in and out, Zoom to fit, views, presets, then your rows.",
       field: "A small soft Input at the top of the menu for a typed zoom (150, 150% or 1.5x); bad text marks it invalid.",
       stepper: "The group that holds Zoom out, the percentage and Zoom in when stepper is on; the percentage drops its chevron.",
-      step: "A Zoom out or Zoom in icon Button, named in a Tooltip and disabled at the end of the range.",
+      step: "A Zoom out or Zoom in icon Button, named in a Tooltip and disabled at the end of the range, or with the whole control.",
     },
     // Source: ZoomControl onFieldKey, Menu; spec: Behavior and accessibility.
     keyboard: [

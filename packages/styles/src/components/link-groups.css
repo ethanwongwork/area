@@ -5,9 +5,9 @@
  * group, its links one per line (round 34 survey: Vercel, Linear, Apple, GitHub, Notion, MDN, Docusaurus, GOV.UK,
  * Primer; docs/research/articles-rethink-2026-10-17/inline-list-navbox.md). Type follows the footers' hierarchy (owner,
  * round 34: "reevaluate the text styles and make sure hierarchy and proper type alignment is correct"): Vercel, Linear,
- * Apple, MDN and Docusaurus set the group heading in the strongest ink and the links dimmer.
+ * Apple, MDN and Docusaurus set the group heading heavier than its links.
  *   title    a section title (title-xs, strong), as the app's section titles: it heads groups that have their own headings
- *   heading  UI text, strong, default ink (Linear 13 / 510 primary; Vercel 14 / 500 gray-1000)
+ *   heading  UI text, strong, muted: a heading over a run of rows (plan A9.4, 2026-11-11; default ink until then)
  *   links    UI text, regular, muted, underlined on hover (Linear tertiary, Vercel gray-900): Link muted standalone
  * Title, headings and links start on one edge; no element is inset.
  * ------------------------------------------------------------------------- */

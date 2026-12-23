@@ -135,7 +135,6 @@ export const GallerySplitButtonIcon = () => <SplitDemo label="Add" variant="outl
 export const GallerySplitButtonSmall = () => <SplitDemo label="Action" size="sm" items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonMedium = () => <SplitDemo label="Action" size="md" items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonLarge = () => <SplitDemo label="Action" size="lg" items={saveItems} menuLabel="More options" />;
-export const GallerySplitButtonGhostText = () => <SplitDemo label="Action" variant="ghost" tone="neutral" items={saveItems} menuLabel="More options" />;
 /* Figma's tool with its menu (figma--split-tool--*): icon-only ghost, the plates 1px apart. */
 export const GallerySplitButtonGhostIcon = () => {
   const [tool, setTool] = useState("move");
@@ -147,6 +146,7 @@ export const GallerySplitButtonGhostIconRest = () => (
   <SplitButton variant="ghost" iconOnly icon={<FrameIcon />} menuLabel="Frame tools"
     menu={<><MenuItem shortcut="F">Frame</MenuItem><MenuItem shortcut="⇧S">Section</MenuItem></>}>Frame</SplitButton>
 );
+export const GallerySplitButtonLoading = () => <SplitDemo label="Action" loading items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonDisabled = () => <SplitDemo label="Action" disabled items={saveItems} menuLabel="More options" />;
 export const GalleryButtonGroupCommands = () => (
   <div><ButtonGroup aria-label="Vertical alignment"><Button variant="ghost" iconOnly icon={<AlignTopIcon />} aria-label="Align top" onClick={() => announce("Aligned top")} /><Button variant="ghost" iconOnly icon={<AlignMiddleIcon />} aria-label="Align middle" onClick={() => announce("Aligned middle")} /><Button variant="ghost" iconOnly icon={<AlignBottomIcon />} aria-label="Align bottom" onClick={() => announce("Aligned bottom")} /></ButtonGroup></div>
