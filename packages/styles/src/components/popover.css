@@ -134,7 +134,7 @@
   .area-popover__description { color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
   .area-popover__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-ui-cluster); }
   .area-popover__footer { justify-content: flex-end; flex-wrap: wrap; }
-  .area-popover__footer > :first-child { margin-inline-end: auto; }
+  .area-popover__footer > .area-popover__step:first-child { margin-inline-end: auto; } /* a tour's "1 of 3" only: a pair of buttons sits together at the end, as Dialog's (system review X-20) */
   /* A tour's progress, "1 of 3": UI text in the muted ink, figures of one width so the footer doesn't shift per step. */
   .area-popover__step { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .area-popover__media { inline-size: 100%; aspect-ratio: 5 / 2; overflow: hidden; border-radius: max(var(--area-radius-floor), calc(var(--_popover-radius) - var(--_inset) - var(--area-border-width))); background: var(--area-bg-component); }

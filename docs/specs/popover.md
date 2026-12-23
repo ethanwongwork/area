@@ -291,3 +291,8 @@ Open questions: none new.
 ### 2026-12-23 · Handlers composed (SF-54)
 
 - Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.
+
+### 2026-12-23 · One name for the title's level; the footer's pair stays together (D-50, X-20)
+
+- `headingLevel` names the title's level, `false` for a plain block; `level` is a deprecated alias.
+- Only a tour's "1 of 3" (`PopoverStep`) stands at the footer's start. Any first child did, which parted Cancel from the action; a pair now sits at the end, as Dialog's.

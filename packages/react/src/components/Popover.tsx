@@ -59,12 +59,15 @@ export type PopoverHeaderProps = Div;
 export const PopoverHeader = /* @__PURE__ */ forwardRef<HTMLDivElement, PopoverHeaderProps>(function PopoverHeader({ className, ...rest }, ref) { return <div ref={ref} className={cx("area-popover__header", className)} {...rest} />; });
 export interface PopoverTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   /**
-   * The heading level, as Card title's `level` and Panel's `titleLevel`; `false` renders a plain block, for a card
-   * that opens from running text such as a Hover card, so every preview doesn't add a heading to the page outline.
+   * The title's heading level; `false` renders a plain block, for a card that opens from running text such as a Hover
+   * card, so every preview doesn't add a heading to the page outline.
+   * @default 2
    */
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | false;
+  /** @deprecated Use `headingLevel`. */
   level?: 2 | 3 | 4 | 5 | 6 | false;
 }
-export const PopoverTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, PopoverTitleProps>(function PopoverTitle({ level = 2, className, id, ...rest }, ref) {
+export const PopoverTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, PopoverTitleProps>(function PopoverTitle({ level, headingLevel = level ?? 2, className, id, ...rest }, ref) {
   const context = useContext(PopoverTitleContext);
   const titleId = id ?? context?.id;
   useLayoutEffect(() => {
@@ -72,7 +75,7 @@ export const PopoverTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, Popov
     context.register(titleId);
     return () => context.register(null);
   }, [context, titleId]);
-  const H = level === false ? "div" : `h${level}` as "h2";
+  const H = headingLevel === false ? "div" : `h${headingLevel}` as "h2";
   return <H ref={ref} id={titleId} className={cx("area-popover__title", className)} {...rest} />;
 });
 /** PopoverClose's props: its element's own attributes and Button's. */
