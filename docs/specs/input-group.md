@@ -239,3 +239,7 @@ width still follows its text's advance (fractional by nature, the divider is pix
 - The group draws the one field shell (tiers from the shell; `--_group-*` became the shell's `--_height` etc., the fields inside `inherit` them). Seams: border-decorative → `input-edge`, the field edge (visible: a step darker). Soft group's hover edge: edge-control-hover → `input-edge`, the control edge, as every soft field. Status reaches the group through the shell (`:has()`). The text segment is a text box on the centring model (cap at (H − 1cap) / 2 − border; it sat 0.62 high at type 13).
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Disabled, read-only and focus are the field shell's (SF-23, SF-65)
+
+- A disabled soft group has no edge, and a group whose fields are all read-only takes the read-only fill and no hover. The group shows its ring for its text control or select; a Button in it draws its own, inside the group's edge.

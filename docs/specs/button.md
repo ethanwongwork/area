@@ -493,3 +493,7 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   Alert, a Dialog or a Popover it shows the surface under it. It painted `bg-surface`, L 0.085 on a Toast at 0.156 and
   a soft Alert at 0.20. Light keeps the white fill; hover and press keep their plates. Outline fields stay recessed.
 - **Why:** S4; the owner took D-25's recommendation.
+
+### 2026-12-22 · An inactive solid keeps its words (SF-23, D-13)
+
+- An inactive neutral solid fades its fill and not its label, which had fallen to 1.82:1 on it in light and 2.20:1 in dark.

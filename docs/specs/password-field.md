@@ -154,3 +154,7 @@ Password field instead of its own recipe (it drew the Fluent eye).
 ### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
 
 - A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.

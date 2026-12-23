@@ -132,3 +132,7 @@ The move's own `aria-live` span is replaced by `announce` (`announce` / `useAnno
 ## System status step C, 2026-11-18 (shared sources)
 
 Kept 0.4 distinct from `opacity-pending`; its line names the reason for `opacity.test.mjs`. Nothing moved.
+
+### 2026-12-22 · The handle's ring is inside it (SF-65)
+
+- The handle starts on the scrolling body's edge, which cut the ring.

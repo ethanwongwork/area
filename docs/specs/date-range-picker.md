@@ -143,3 +143,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **C3.** `required` is a hidden required value (`form-value.tsx`): a submit without a range is stopped, the trigger
   takes focus and is `aria-invalid` until one is chosen; the browser's message is said. A form Reset now puts back `defaultValue`.
 - Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+### 2026-12-22 · The ring reads on the chosen day (SF-65)
+
+- The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).

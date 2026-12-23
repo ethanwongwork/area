@@ -301,3 +301,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   (the text field was `required` itself and blocked it) and an empty one is stopped: the input takes focus,
   `aria-invalid` until a tag is chosen, `aria-required` on the input, the browser's message said.
 - Tests: `interaction-pass.test.mjs`; behaviour `pickers`, `forms`.
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.

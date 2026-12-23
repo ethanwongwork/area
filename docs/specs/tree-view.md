@@ -389,3 +389,7 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
   its own name and → reaches it.
 - Rows without actions keep their content as their name, so their markup is unchanged.
 - Held by `tests/behaviour/suites/tree.test.mjs` (the computed names in the browser) and `tree-view.test.mjs`.
+
+### 2026-12-22 · One ring on a row (SF-65)
+
+- Each row carries `area-tree-view__row`, so a page's focus rule for unclassed elements leaves it alone; the app drew a second ring 2 outside this one.

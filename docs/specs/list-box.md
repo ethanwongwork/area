@@ -195,3 +195,7 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 ## Selection paint (plan B7.6), 2026-11-14
 
 - The grid keeps the selected plate (a grid of glyphs or words, the selected-edge rule's other half); File grid draws the edge.
+
+### 2026-12-22 · The keyboard's place is a ring (SF-65)
+
+- An option in the list layout draws the inset ring the grid draws, and no focus plate with it: the plate was one step from the chosen option's.

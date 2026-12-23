@@ -232,3 +232,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · Its chevron ends where Custom select's does (PK-13, SF-20)
 
 - The toggle is placed by its chevron, the corner clearance measured to the chevron too: 8 / 8 / 11 from the edge at sm, md and lg at type 13 (lg was 12), and level with Custom select's at a pill.
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.

@@ -271,3 +271,7 @@ The typed field's example date (its placeholder, today in the picker's format) n
 rendering: as Calendar does, Date picker reads today in an effect after mount, so a server and a browser on either
 side of midnight or a time zone render the same markup and hydration holds. A given `today` is used at once. On the
 server the field has no placeholder until the browser fills it. `packages/react/tests/date-picker.test.mjs`.
+
+### 2026-12-22 · The ring reads on the chosen day (SF-65)
+
+- The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).

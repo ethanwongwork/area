@@ -197,3 +197,7 @@ No change in the Color field rules of `color.css`.
 ### 2026-12-22 · A typed value on the label's pixel (SF-18)
 
 - At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · Disabled, read-only and focus are the field shell's (SF-23, SF-65)
+
+- A disabled soft group has no edge, and a group whose fields are all read-only takes the read-only fill and no hover. The group shows its ring for its text control or select; a Button in it draws its own, inside the group's edge.

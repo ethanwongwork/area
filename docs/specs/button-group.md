@@ -106,3 +106,7 @@ and `color` over 100ms.
 ### 2026-12-22 · A grouped solid's press and ring (SF-22)
 
 - A neutral solid presses to `bg-component-pressed` (it pressed to the selected plate), an on child still presses, and focus takes the ordinary ring offset, which no longer overlaps the next button (finding A5, X-21).
+
+### 2026-12-22 · Seams beside an unavailable Button (SF-23)
+
+- An inactive Button is treated as a disabled one: one seam, on the pixel the two edges share (there were two lines), and the seams of a wholly inactive group fade with it.
