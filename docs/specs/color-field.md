@@ -209,3 +209,7 @@ No change in the Color field rules of `color.css`.
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Claims a key only with a draft (SF-47)
+
+- Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.

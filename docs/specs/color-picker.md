@@ -427,3 +427,7 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 ### 2026-12-23 · A composition is left alone (SF-45)
 
 - The value fields read `composing`: an Enter or Escape that belongs to an input method neither commits nor cancels. The gamut picker resets with its form.
+
+### 2026-12-23 · Claims a key only with a draft (SF-47)
+
+- Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.

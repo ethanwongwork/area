@@ -1,7 +1,7 @@
 // Anchored surfaces (system review 2026-12-22, SF-43, SF-44): triggers in the window's corners, triggers inside a scroller
 // on a page that scrolls, and popovers with a close, a field, or more content than the window.
 import { createRoot } from "react-dom/client";
-import { Button, Combobox, CustomSelect, DatePicker, HoverCard, Input, Menu, MenuItem, Popover, PopoverBody, PopoverClose, PopoverDescription, PopoverHeader, PopoverTitle, SplitButton, TagPicker, Toggletip, Tooltip } from "@area/react";
+import { Button, ColorField, ColorPicker, Combobox, CustomSelect, DatePicker, HoverCard, Input, Menu, MenuItem, Popover, PopoverBody, PopoverClose, PopoverDescription, PopoverHeader, PopoverTitle, SplitButton, TagPicker, Toggletip, Tooltip } from "@area/react";
 import "@area/styles/area.css";
 
 const options = ["One", "Two", "Three"].map(label => ({ value: label.toLowerCase(), label: `Option ${label.toLowerCase()}` }));
@@ -26,6 +26,10 @@ function App() {
     <Popover trigger={<Button id="f3">Loose</Button>}><PopoverHeader><PopoverTitle>Loose</PopoverTitle><PopoverClose /></PopoverHeader><Input id="loose-field" aria-label="Name" /></Popover>
     <Menu id="hosted" aria-label="Hosted" tabIndex={-1}>{["New file", "New folder", "Open", "Rename"].map(name => <MenuItem key={name}>{name}</MenuItem>)}</Menu>
   </>;
+  if (view === "draft") return <Popover trigger={<Button id="d1">Color</Button>}><PopoverBody>
+    <ColorPicker label="Fill" variant="plain" defaultValue="#3366FF" />
+    <ColorField id="field" aria-label="Border" defaultValue="#3366FF" />
+  </PopoverBody></Popover>;
   return <div id="scroller" style={{ inlineSize: 500, blockSize: 500, overflow: "auto", border: "1px solid #ccc" }}>
     <div id="stack" style={{ display: "grid", gap: 8, justifyItems: "start", padding: 8 }}>
       <Menu trigger={<Button id="menu">Menu</Button>}><MenuItem>One</MenuItem><MenuItem>Two</MenuItem></Menu>

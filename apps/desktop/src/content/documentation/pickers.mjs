@@ -130,7 +130,7 @@ export default {
       ["Shift", "Held with an arrow on the area, steps by 10 instead of 1."],
       ["PageUp or PageDown", "On the area, raises or lowers brightness by 10."],
       ["Enter", "In the hex or CSS field, commits the draft."],
-      ["Escape", "In the hex or CSS field, restores the last value."],
+      ["Escape", "In the hex or CSS field, restores the last value while a draft waits; otherwise it closes the popover the picker stands in."],
     ],
     aria: [
       ["role=\"group\", aria-label", "On the root, from aria-label or label; the name prefixes every inner control's name."],

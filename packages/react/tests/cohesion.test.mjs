@@ -2529,3 +2529,9 @@ test('one hidden input, one reset listener (SF-45): FormValue and useFormReset, 
     assert.match(use, /\bdisabled=/, `${file}: ${use}`);
   }
 });
+
+test('a field claims Enter and Escape only while a draft waits (SF-47)', () => {
+  assert.match(reactSources['ColorPicker.tsx'], /if \(composing\(event\) \|\| draft === null \|\| draft === value\) return;/);
+  assert.match(reactSources['ColorField.tsx'], /composing\(event\) \|\| draft === displayHex\(committed\)\) return;/);
+  assert.match(reactSources['NumberField.tsx'], /event\.key === "Escape" && \(draft !== null \|\| error\)/);
+});

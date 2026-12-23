@@ -99,4 +99,28 @@ behaviour("anchor", ({ it }) => {
     await page.press("n"); await page.press("e"); await page.press("w");
     assert.equal(await name(), "New folder");
   }, { query: "?view=focus" });
+
+  for (const [name, field] of [["Color picker", "[aria-label^='Fill hex'], .area-color-picker__fields input"], ["Color field", "#field"]])
+    it(`${name}: Escape cancels a draft and leaves the popover; with no draft it closes it (SF-47)`, async page => {
+      await page.click("#d1"); await page.settle();
+      const value = () => page.eval(f => document.querySelector(f).value, field);
+      const start = await value();
+      await page.eval(f => { const el = document.querySelector(f); el.focus(); el.select(); }, field);
+      await page.press("End"); await page.press("Backspace");
+      must(await value() !== start, "a draft");
+      await page.press("Escape"); await page.settle();
+      assert.equal(await value(), start);
+      assert.equal(await shown(page), 1, "the first Escape is the draft's");
+      await page.press("Escape"); await page.settle();
+      assert.equal(await shown(page), 0, "with nothing to cancel, Escape closes the popover");
+    }, { query: "?view=draft" });
+
+  it("Color picker: an Enter that confirms an input method's text neither commits nor cancels (SF-45)", async page => {
+    await page.click("#d1"); await page.settle();
+    const field = ".area-color-picker__fields input";
+    await page.eval(f => { const el = document.querySelector(f); el.focus(); el.select(); }, field);
+    await page.press("End"); await page.press("Backspace"); await page.press("Backspace");
+    await page.compose("か"); await page.press("Enter", { keyCode: 229 });
+    assert.equal(await page.eval(f => document.querySelector(f).value.includes("か"), field), true);
+  }, { query: "?view=draft" });
 });

@@ -77,7 +77,9 @@ function DraftInput({ value, valid, onCommit, ...rest }: { value: string; valid:
   return <Input {...rest} value={shown} spellCheck={false} autoCapitalize="off" invalid={!valid(shown)}
     onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-      if (composing(event)) return;
+      // Enter and Escape are the field's only while a draft waits: otherwise Enter submits the form and Escape closes
+      // the popover the picker stands in, as from any other control (SF-47).
+      if (composing(event) || draft === null || draft === value) return;
       if (event.key === "Enter") { commit(); event.preventDefault(); }
       if (event.key === "Escape") { setDraft(null); event.preventDefault(); }
     }} />;

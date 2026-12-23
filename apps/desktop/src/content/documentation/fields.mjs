@@ -818,7 +818,7 @@ export default {
     // Source: ColorField.tsx handleKeyDown; NumberField.
     keyboard: [
       ["Enter", "Commits a valid hex of 3, 4, 6 or 8 digits; a draft that doesn't parse reverts to the last value."],
-      ["Escape", "Restores the last committed value."],
+      ["Escape", "Restores the last committed value while a draft waits; otherwise it reaches the surrounding popover or dialog."],
       ["Up or Down", "In the opacity field, steps by one percent."],
     ],
     aria: [

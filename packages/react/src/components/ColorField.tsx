@@ -64,7 +64,8 @@ export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented || composing(event)) return;
+    // Enter and Escape are the field's only while a draft waits (SF-47).
+    if (event.defaultPrevented || composing(event) || draft === displayHex(committed)) return;
     if (event.key === "Enter") { commit(event); event.preventDefault(); }
     if (event.key === "Escape") { setDraft(displayHex(committed)); event.preventDefault(); }
   }
