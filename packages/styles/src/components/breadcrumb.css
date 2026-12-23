@@ -20,8 +20,13 @@
    */
   .area-breadcrumb--nowrap { min-inline-size: 0; }
   .area-breadcrumb--nowrap .area-breadcrumb__list { flex-wrap: nowrap; min-inline-size: 0; }
-  .area-breadcrumb--nowrap .area-breadcrumb__item { flex: none; white-space: nowrap; }
-  .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__page) { flex: 0 1 auto; min-inline-size: 0; }
+  /* What gives way (owner, D-45, 2026-12-22; it was the page, which could vanish): the ancestors shorten, and the page only
+     once they have, never under its own words or 8 of its text size, whichever is less. */
+  .area-breadcrumb--nowrap .area-breadcrumb__item { flex: 0 1 auto; min-inline-size: 0; white-space: nowrap; }
+  .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__ellipsis) { flex: none; }
+  .area-breadcrumb--nowrap .area-breadcrumb__link { min-inline-size: 0; }
+  .area-breadcrumb--nowrap .area-breadcrumb__link:not(:has(> *)) { display: block; overflow-x: clip; text-overflow: ellipsis; }
+  .area-breadcrumb--nowrap .area-breadcrumb__item:has(> .area-breadcrumb__page) { flex: 0 0.001 auto; min-inline-size: min(8em, max-content); }
   .area-breadcrumb--nowrap .area-breadcrumb__page { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-breadcrumb--nowrap .area-breadcrumb__page:has(> .area-breadcrumb__text) { display: flex; }
   .area-breadcrumb--nowrap .area-breadcrumb__text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }

@@ -5,6 +5,8 @@ import type { HTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode } from "
 import { stepperVariants, stepperStepVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { useLayoutEffect } from "./layout-effect.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useRoom } from "./room.ts";
 
 /** The shared status words (Governance § 4, 2026-11-07): complete, current, pending, error. `upcoming` and `invalid` are
  * deprecated aliases of pending and error, kept for one release. */
@@ -15,7 +17,8 @@ const shared = (status: StepStatus): SharedStatus => status === "upcoming" ? "pe
 export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, "onSelect"> {
   /** The current step's index, from 0. Steps before it are complete, steps after it are still to come. */
   current: number;
-  /** `horizontal` (default): the steps in a row. `vertical`: one under another, each step's content beside its line. */
+  /** `horizontal` (default): the steps in a row, or one under another while the row has no room for them. `vertical`: one
+   * under another, each step's content beside its line. */
   orientation?: VariantProps<typeof MANIFESTS.stepper>["orientation"];
   /**
    * Makes steps buttons that go to them, called with the step's index: complete steps by default, so a person can go
@@ -62,8 +65,12 @@ export const Stepper = /* @__PURE__ */ forwardRef<HTMLOListElement, StepperProps
   const labels: Record<SharedStatus, string> = { ...STATUS_LABELS, ...given,
     pending: given.pending ?? given.upcoming ?? STATUS_LABELS.pending, error: given.error ?? given.invalid ?? STATUS_LABELS.error };
   const steps = Children.toArray(children).filter(isValidElement) as ReactElement<StepperStepProps & Injected>[];
+  // In a row the steps need their longest words side by side; without that room they stand one under another (room.ts, SF-28).
+  const root = useRef<HTMLOListElement>(null);
+  const merged = useMergedRefs(ref, root);
+  const stacked = useRoom(root, node => node.scrollWidth > node.clientWidth + 1 || [...node.querySelectorAll<HTMLElement>(".area-stepper-step__title")].some(title => title.getClientRects().length > 0 && title.offsetHeight > 2.5 * parseFloat(getComputedStyle(title).lineHeight)), orientation === "vertical" ? 0 : 1, String(steps.length)) > 0;
   return (
-    <ol ref={ref} className={stepperVariants({ orientation }, className)} {...rest}>
+    <ol ref={merged} className={stepperVariants({ orientation: stacked ? "vertical" : orientation }, className)} {...rest}>
       {steps.map((step, index) => {
         const placed: SharedStatus = index < current ? "complete" : index === current ? "current" : "pending";
         const status = step.props.status ? shared(step.props.status) : placed;

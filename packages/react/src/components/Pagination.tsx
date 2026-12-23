@@ -1,8 +1,10 @@
 // Pagination: moves between the pages of a long list. Previous and Next are ghost Buttons; the page
 // numbers are options in a set with the current one plated. Spec: docs/specs/pagination.md.
 import { LinkAnchor } from "./link-component.tsx";
-import { forwardRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useRoom } from "./room.ts";
 import { buttonVariants, cx, paginationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 
@@ -82,7 +84,11 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   const [localPage, setLocalPage] = useState(defaultPage);
   const count = Math.max(1, Math.floor(pageCount));
   const current = Math.min(Math.max(1, pageProp ?? localPage), count);
-  const compact = layout === "compact";
+  // Too wide for its place, the pages lose the steps' words, then give way to the compact form (room.ts, SF-28).
+  const root = useRef<HTMLElement>(null);
+  const forms = layout === "compact" ? 0 : 2;
+  const level = useRoom(root, node => { const list = node.firstElementChild; return !!list && list.scrollWidth > node.clientWidth + 1; }, forms, `${current}/${count}/${siblingCount}/${boundaryCount}/${stepLabels}/${size}`);
+  const compact = layout === "compact" || level === 2;
   const pageLabel = labels?.page ?? (n => `Page ${n}`);
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
@@ -97,7 +103,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
     const target = direction === "previous" ? current - 1 : current + 1;
     const disabled = target < 1 || target > count;
     const label = direction === "previous" ? labels?.previous ?? "Previous" : labels?.next ?? "Next";
-    const iconOnly = compact || !stepLabels;
+    const iconOnly = compact || !stepLabels || level > 0;
     const glyph = <span className="area-button__icon" aria-hidden="true"><Glyph name="chevron-down" rotate={direction === "previous" ? 90 : 270} /></span>;
     const content = <>
       {direction === "previous" ? glyph : null}
@@ -131,7 +137,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagi
   };
 
   return (
-    <nav ref={ref} aria-label={ariaLabel ?? labels?.nav ?? "Pagination"} className={paginationVariants({ layout, size }, className)} {...rest}>
+    <nav ref={useMergedRefs(ref, root)} aria-label={ariaLabel ?? labels?.nav ?? "Pagination"} className={paginationVariants({ layout: compact ? "compact" : layout, size }, className)} {...rest}>
       <ul className={paginationVariants.element("list")}>
         {step("previous")}
         {compact

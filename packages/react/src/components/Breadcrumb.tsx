@@ -6,7 +6,7 @@ import { Glyph } from "./Glyph.tsx";
 import { Menu } from "./Menu.tsx";
 
 export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
-  /** Keeps the trail on one line, as in a bar of one fixed height: the ancestors keep their width and the current page is cut with an ellipsis first. */
+  /** Keeps the trail on one line, as in a bar of one fixed height: the ancestors shorten with an ellipsis first and the current page keeps its words. */
   nowrap?: boolean;
 }
 export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
