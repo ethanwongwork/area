@@ -445,13 +445,13 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
           const v = valueOf(part.row[first.key]);
           const sum = parts.reduce((s, p) => s + Math.max(0, valueOf(p.row[first.key]) ?? 0), 0);
           return <tr key={part.key}>
-            <TableCell>{formatX(part.row[x] ?? part.key)}</TableCell>
+            <TableHeaderCell scope="row">{formatX(part.row[x] ?? part.key)}</TableHeaderCell>
             <TableCell numeric>{v === null ? "–" : formatValue(v)}</TableCell>
             <TableCell numeric>{v === null || !sum ? "–" : share(v, sum)}</TableCell>
           </tr>;
         })}</tbody>
       : <tbody>{data.map((row, i) => <tr key={i}>
-          <TableCell>{xText(i)}</TableCell>
+          <TableHeaderCell scope="row">{xText(i)}</TableHeaderCell>
           {series.map(one => { const v = valueOf(row[one.key]); return <TableCell key={one.key} numeric>{v === null ? "–" : formatValue(v)}</TableCell>; })}
         </tr>)}</tbody>;
     const columns = donut ? [first?.label ?? "", shareLabel] : series.map(one => one.label);
@@ -472,7 +472,8 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const legend = (legendItems.length > (donut ? 0 : 1) && view === "chart") || tableToggle ? (
     <div className={chartVariants.element("legend")}>
       {view === "chart" && legendItems.length > (donut ? 0 : 1) ? legendItems.map(item => (
-        <button key={item.key} type="button" className={chartVariants.element("legend-item")} aria-pressed={!hidden.has(item.key)} onClick={event => toggle(item.key, event)}>
+        <button key={item.key} type="button" className={chartVariants.element("legend-item")} aria-pressed={!hidden.has(item.key)}
+          aria-disabled={!hidden.has(item.key) && legendItems.every(other => other.key === item.key || hidden.has(other.key)) || undefined} onClick={event => toggle(item.key, event)}>
           <span className={chartVariants.element("key")} style={{ "--_chart-fill": item.paint.fill } as CSSProperties} aria-hidden="true" />
           <span className={chartVariants.element("legend-label")}>{item.label}</span>
         </button>

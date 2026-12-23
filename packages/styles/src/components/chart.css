@@ -140,7 +140,7 @@
   .area-chart--donut .area-chart__legend { justify-content: center; }
   .area-chart__legend-item {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start; /* a wrapped name keeps its key on its first line */
     gap: var(--area-ui-cluster);
     min-inline-size: 0;
     padding: 0;
@@ -152,15 +152,23 @@
     font: inherit;
     font-size: var(--area-text-xs-size);
     line-height: var(--area-text-xs-leading);
+    text-align: start;
     cursor: pointer;
   }
+  .area-chart__legend-item > .area-chart__key { margin-block-start: calc((var(--area-text-xs-leading) - var(--area-space-8)) / 2); }
+  /* Text that acts takes an underline under the pointer, as Code block's line links and toggle; its ink stays. */
+  .area-chart__legend-label { text-decoration: underline transparent; text-decoration-thickness: var(--area-stroke-width); text-underline-offset: var(--area-underline-offset); }
+  @media (hover: hover) { .area-chart__legend-item:not([aria-disabled="true"], [aria-pressed="false"]):hover > .area-chart__legend-label { text-decoration-color: currentColor; } }
+  @media (hover: hover) { .area-chart__legend-item[aria-pressed="false"]:hover > .area-chart__legend-label { text-decoration-line: underline line-through; } }
+  /* The last series shown can't be hidden: it stays in reach and says it is unavailable. */
+  .area-chart__legend-item[aria-disabled="true"] { cursor: default; }
   .area-chart__legend-item:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* A hidden series keeps its words; its key empties to the trough with an edge, so the name still reads. */
   .area-chart__legend-item[aria-pressed="false"] > .area-chart__key {
     background-color: var(--area-bg-component);
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-border);
   }
-  .area-chart__legend-item[aria-pressed="false"] > .area-chart__legend-label { text-decoration-line: line-through; }
+  .area-chart__legend-item[aria-pressed="false"] > .area-chart__legend-label { text-decoration-line: line-through; text-decoration-color: currentColor; }
   .area-chart__legend-label { overflow-wrap: anywhere; }
   /* The table toggle sits at the legend's end. */
   .area-chart__view { margin-inline-start: auto; }

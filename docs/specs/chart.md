@@ -84,7 +84,7 @@ root          div.area-chart                  owns: kind, size (--_chart-height)
       line    path.area-chart__line           a series' line: 1.5, the series mark, round caps and joins
       guide   line.area-chart__guide          the hovered x on a line or area: 1px dashed 2 2, the guide grey
       dot     circle.area-chart__dot          a point at the hovered x: r 4, a 2 ring in the ground
-      center  text.area-chart__center         the donut's total: title-sm, 500
+      center  text.area-chart__center         the donut's total: title-sm, 400
       center-label text                       what it counts: the data label style
     tooltip   div.area-tooltip.area-chart__tooltip   Area's Tooltip: title, then a row per series (key 8, name, value)
   table       div.area-chart__table           Area's Table in the plot's place (view="table"); else a hidden one (.area-sr-only)
@@ -262,3 +262,9 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 ### 2026-12-23 · Words and numbers in the reader's language (SF-51)
 
 - Additive `locale`; without it, numbers and shares are written in the browser's language (were always en-US), a server's in en-US.
+
+### 2026-12-23 · The legend and the data table (system review, DA-23, DA-24)
+
+- A legend name that wraps reads from its start with its key on its first line (it was centred). Pointed at, a name takes an underline, as Code block's text controls do; the ink stays.
+- The last series shown says it can't be hidden (`aria-disabled`) and stays in reach; pressing it did nothing, silently.
+- The data table's first cell in a row is its heading (`th scope="row"`), so values are read with their category.
