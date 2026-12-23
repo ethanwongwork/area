@@ -1992,6 +1992,15 @@
     "lucide": "bell-add"
    },
    "keywords": [
+    "reminder",
+    "notification",
+    "alert",
+    "alarm",
+    "notify",
+    "subscribe",
+    "follow",
+    "turn on notifications",
+    "create",
     "add reminder",
     "bell plus"
    ]
@@ -9704,6 +9713,13 @@
     "lucide": "folder-settings"
    },
    "keywords": [
+    "directory",
+    "configuration",
+    "preferences",
+    "options",
+    "manage folder",
+    "project settings",
+    "files",
     "folder gear",
     "folder cog"
    ]
@@ -10160,6 +10176,13 @@
     "lucide": "git-branch-add"
    },
    "keywords": [
+    "create branch",
+    "version control",
+    "fork",
+    "vcs",
+    "repository",
+    "code",
+    "new exploration",
     "new branch",
     "git branch plus"
    ]
@@ -11516,6 +11539,15 @@
     "fluent": "image_add"
    },
    "keywords": [
+    "upload",
+    "new image",
+    "insert image",
+    "photo",
+    "picture",
+    "add photo",
+    "add picture",
+    "gallery",
+    "media",
     "add image",
     "image plus"
    ]
@@ -12639,6 +12671,13 @@
     "lucide": "list-remove"
    },
    "keywords": [
+    "delete",
+    "remove item",
+    "delete row",
+    "clear",
+    "subtract",
+    "playlist",
+    "bullets",
     "remove from list",
     "list minus"
    ]
@@ -17998,6 +18037,14 @@
     "lucide": "server-settings"
    },
    "keywords": [
+    "configuration",
+    "host",
+    "hosting",
+    "backend",
+    "infrastructure",
+    "preferences",
+    "manage server",
+    "admin",
     "server gear",
     "server cog"
    ]
@@ -18186,6 +18233,14 @@
     "fluent": "shield_add"
    },
    "keywords": [
+    "security",
+    "add protection",
+    "protect",
+    "privacy",
+    "safety",
+    "secure",
+    "guard",
+    "permissions",
     "shield plus"
    ]
   },
@@ -18320,6 +18375,15 @@
     "fluent": "shield_dismiss"
    },
    "keywords": [
+    "security",
+    "unprotected",
+    "insecure",
+    "blocked",
+    "denied",
+    "threat",
+    "unsafe",
+    "vulnerability",
+    "not secure",
     "shield x",
     "shield close"
    ]
@@ -21107,6 +21171,14 @@
     "fluent": "tag_add"
    },
    "keywords": [
+    "new tag",
+    "label",
+    "category",
+    "categorize",
+    "price tag",
+    "new label",
+    "keyword",
+    "create",
     "add tag",
     "tag plus"
    ]

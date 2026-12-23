@@ -127,6 +127,57 @@ function lineGlyphInk(icon, ctx) {
   }));
 }
 
+// What a badge's cut leaves (2026-12-22, review I-04 and I-06; one place for the halo cut and the bay). `body` is the cut
+// solids, `lines` the frame lines beside them, `cut` the badge's clear space.
+//   - A scrap: a piece of the body the cut leaves on its own, under BAY_ISLAND lines squared once its thin tips are gone,
+//     is dropped. It is judged on the body alone: a frame line that touches a scrap used to hide it, and the line's round
+//     end then grew a lump (calendar-sync's and calendar-clock's right wall, the arc over folder-user's head).
+//   - A corner: ink thinner than 2 × BAY_ROUND lines that touches the cut, or lies whole within BAY_ZONE of it, goes, so the cut's
+//     corners end round like a line. A corner goes whole or stays whole. The opening used to be clipped to a zone round the cut, and a corner the
+//     zone's edge crossed was left half round with a nick in it (globe-clock's lower band, server-settings' divider).
+const HAIR = 0.004;   // the opening's own error along a curve: thinner than this is not a corner
+function tidyCut(body, lines, cut, w, WEIGHT) {
+  const r = BAY_ROUND * w, zone = union([cut, stroke(cut, 2 * BAY_ZONE)]), zc = contours(zone, 16), touch = union([cut, stroke(cut, 0.05)]);
+  const pathOf = c => { const q = c.path; q.setFillType(PK.FillType.WINDING); return simp(q); };
+  // PathOps can drop a region without failing (mail-dot's flap at line 0.9): every cut must take exactly the area the piece
+  // shares with the ink (a piece may ring a hole). A run that breaks this is thrown out (filledPath tries the next scale).
+  const take = (p, piece) => {
+    const from = areaOf(p), wants = [areaOf(piece), areaOf(and(p, piece))], got = [];
+    // a failed cut is made again with the piece grown by a hair, which moves the edges the two share
+    for (const hair of [0, 0.004, 0.01, 0.02]) {
+      const q = minus(p, hair ? union([piece, stroke(piece, hair)]) : piece), a = from - areaOf(q);
+      if (wants.some(want => Math.abs(want - a) <= 0.05)) return q;
+      got.push(a.toFixed(3));
+    }
+    throw new Error(`filled-geometry: a cut took ${got.join(", ")} u², not ${wants.map(a => a.toFixed(3)).join(" or ")}`);
+  };
+  const openedBy = (p, R) => { const e = minus(p, stroke(p, 2 * R)); return union([e, stroke(e, 2 * R + 2 * HAIR)]); };
+  const tipsOf = p => {
+    // a tip is thinner than the opening's disc; a fat one is a failed operation, and the opening is made again a hair off
+    const at = R => {
+      const tips = contours(minus(p, openedBy(p, R)), 16).filter(c => c.depth === 0).map(pathOf);
+      return tips.every(t => isEmpty(minus(t, stroke(t, 2.2 * R)))) ? tips : null;
+    };
+    const tips = at(r) ?? at(0.98 * r) ?? at(1.02 * r) ?? at(0.95 * r);
+    if (!tips) throw new Error("filled-geometry: the opening dropped more than a tip");
+    // At a line heavier than the 16px one a whole part can miss the opening by a hair (goal's centre at the heaviest): one
+    // that stands alone and is no scrap stays.
+    const part = tip => w > WEIGHT && areaOf(tip) >= BAY_ISLAND * w * w && areaOf(openedBy(tip, 0.98 * r)) > 0.6 * areaOf(tip) && isEmpty(and(minus(p, tip), stroke(tip, 0.05)));
+    return tips.filter(tip => (!isEmpty(and(touch, tip)) || isEmpty(minus(tip, zone))) && !part(tip));
+  };
+  const scrapsOf = p => contours(p, 16).filter(c => c.depth === 0 && c.area < BAY_ISLAND * w * w && zc.some(z => inside(z.pts, [c.at[0] * K, c.at[1] * K]))).map(pathOf);
+  // The body alone: only its scraps go, each with the tips that hang on it. The other tips wait for the frame lines, since
+  // a line may run along one and make it whole (file-alert's page under its fold).
+  const tips = tipsOf(body), beside = union(lines);
+  for (const scrap of scrapsOf(tips.reduce(take, body))) {
+    if (areaOf(and(scrap, beside)) > 0.8 * areaOf(scrap)) continue;   // it lies under a line: the line keeps it
+    body = take(body, union([scrap, ...tips.filter(tip => !isEmpty(and(stroke(tip, 0.05), scrap)))]));
+  }
+  let ink = union([body, ...lines]);
+  ink = tipsOf(ink).reduce(take, ink);
+  return simp(scrapsOf(ink).reduce(take, ink));
+}
+
 // HEAD's mask, painted in order over the 16 × 16 canvas: "black" subtracts, "white" restores; the masked group is the
 // solids; the lines beside them are drawn over, unmasked.
 function solidInk(icon, ctx) {
@@ -198,23 +249,12 @@ function solidInk(icon, ctx) {
     const isBadge = el => haloDs.has(el.attrs.d) || els.indexOf(el) > firstHalo || el.attrs["data-halo"] !== undefined;
     const cutInk = union([...fronts.map(el => stroke(shape(el, ctx), el.stroked ? 3 * w : 2 * w)), ...halos.map(el => stroke(shape(el, ctx), 3 * w))]);
     const frontInk = fronts.length ? union(fronts.map(el => el.stroked ? solidPaint(el) : paint(el, ctx, { fill: true, width: 0 }))) : null;
-    let base = union([frontInk ? minus(bodyInk, frontInk) : bodyInk, ...plainEls.filter(el => !isBadge(el)).map(el => paint(el, ctx))]);
-    const r = BAY_ROUND * w, eroded = minus(base, stroke(base, 2 * r)), opened = union([eroded, stroke(eroded, 2 * r)]);
-    const zone = union([cutInk, stroke(cutInk, 2 * BAY_ZONE)]);
-    base = simp(union([minus(base, zone), and(opened, zone)]));
-    const zc = contours(zone, 16);
-    for (const c of contours(base, 16)) if (c.depth === 0 && c.area < BAY_ISLAND * w * w && zc.some(z => inside(z.pts, [c.at[0] * K, c.at[1] * K]))) { const q = c.path; q.setFillType(PK.FillType.WINDING); base = minus(base, simp(q)); }
+    const base = tidyCut(frontInk ? minus(bodyInk, frontInk) : bodyInk, plainEls.filter(el => !isBadge(el)).map(el => paint(el, ctx)), cutInk, w, ctx.WEIGHT);
     return union([base, frontInk ? and(bodyInk, frontInk) : null, ...plainEls.filter(isBadge).map(el => paint(el, ctx)), ...inks]);
   }
   const bayPaint = bays.map(b => paint(b, ctx, { fill: true, width: 0 }));
   const cutBy = (p, el) => bays.reduce((q, b, k) => els.indexOf(b) > els.indexOf(el) ? minus(q, bayPaint[k]) : q, p);
-  let base = union([bodyInk, ...plainEls.filter(el => !after(el)).map(el => cutBy(paint(el, ctx), el))]);
-  const r = BAY_ROUND * w, eroded = minus(base, stroke(base, 2 * r)), opened = union([eroded, stroke(eroded, 2 * r)]);
-  const zone = union(bayPaint.map(b => union([b, stroke(b, 2 * BAY_ZONE)])));
-  base = simp(union([minus(base, zone), and(opened, zone)]));
-  // a piece the bay leaves on its own, smaller than BAY_ISLAND lines squared, goes with the cut
-  const near = at => bays.some(b => { const c = contours(shape(b, ctx))[0]; return c && Math.hypot(at[0] - c.at[0], at[1] - c.at[1]) < c.long / Math.SQRT2 / 2 + BAY_ZONE; });
-  for (const c of contours(base, 16)) if (c.depth === 0 && c.area < BAY_ISLAND * w * w && near(c.at)) { const q = c.path; q.setFillType(PK.FillType.WINDING); base = minus(base, simp(q)); }
+  const base = tidyCut(bodyInk, plainEls.filter(el => !after(el)).map(el => cutBy(paint(el, ctx), el)), union(bayPaint), w, ctx.WEIGHT);
   return union([base, ...plainEls.filter(after).map(el => paint(el, ctx)), ...inks]);
 }
 // A simplified path's area (u²): its contours' signed areas summed (holes run the other way round).
@@ -419,11 +459,13 @@ function write(segs) {
 /** The filled variant of one icon (generate.mjs's model: elements with roles, cutD, exitD, boldD) at line w: one path. */
 export function filledPath(icon, { w, weight = 1.125, WEIGHT = 1.125 }) {
   const runs = [];
+  let failed = null;
   for (const k of SCALES) {
-    runs.push(derive(icon, { w, weight, WEIGHT }, k));
+    try { runs.push(derive(icon, { w, weight, WEIGHT }, k)); } catch (e) { failed = e; continue; }
     const agree = runs.slice(0, -1).find(r => Math.abs(r.area - runs.at(-1).area) <= 0.01 + 0.001 * r.area);
     if (agree) return agree;
   }
+  if (failed && runs.length < 2) throw failed;
   throw new Error(`${icon.name} at line ${w}: the derivation disagrees at every scale (${runs.map(r => r.area.toFixed(3)).join(", ")})`);
 }
 function derive(icon, { w, weight, WEIGHT }, k) {

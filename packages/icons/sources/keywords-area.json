@@ -3313,5 +3313,95 @@
   "outline panel",
   "document outline",
   "table of contents panel"
+ ],
+ "bell-add": [
+  "reminder",
+  "notification",
+  "alert",
+  "alarm",
+  "notify",
+  "subscribe",
+  "follow",
+  "turn on notifications",
+  "create"
+ ],
+ "folder-settings": [
+  "directory",
+  "configuration",
+  "preferences",
+  "options",
+  "manage folder",
+  "project settings",
+  "files"
+ ],
+ "git-branch-add": [
+  "create branch",
+  "version control",
+  "fork",
+  "vcs",
+  "repository",
+  "code",
+  "new exploration"
+ ],
+ "image-add": [
+  "upload",
+  "new image",
+  "insert image",
+  "photo",
+  "picture",
+  "add photo",
+  "add picture",
+  "gallery",
+  "media"
+ ],
+ "list-remove": [
+  "delete",
+  "remove item",
+  "delete row",
+  "clear",
+  "subtract",
+  "playlist",
+  "bullets"
+ ],
+ "server-settings": [
+  "configuration",
+  "host",
+  "hosting",
+  "backend",
+  "infrastructure",
+  "preferences",
+  "manage server",
+  "admin"
+ ],
+ "shield-add": [
+  "security",
+  "add protection",
+  "protect",
+  "privacy",
+  "safety",
+  "secure",
+  "guard",
+  "permissions"
+ ],
+ "shield-dismiss": [
+  "security",
+  "unprotected",
+  "insecure",
+  "blocked",
+  "denied",
+  "threat",
+  "unsafe",
+  "vulnerability",
+  "not secure"
+ ],
+ "tag-add": [
+  "new tag",
+  "label",
+  "category",
+  "categorize",
+  "price tag",
+  "new label",
+  "keyword",
+  "create"
  ]
 }

@@ -5,8 +5,7 @@
 <path data-part="fold" data-shift="0.7071 -0.7071" d="M8 4.6V5.5A1 1 0 0 0 9 6.5H9.9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-part="fold" data-shift="0 -0.7071" d="M9.9 6.5H12.5V6.2" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 <path data-part="fold" d="M8 2L8.381 2A1 1 0 0 1 9.088 2.293L12.207 5.412A1 1 0 0 1 12.5 6.119" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<circle data-filled="line" cx="4.5" cy="12" r="1.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="line" d="M6 12V8L8 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-<path data-filled="gap" d="M5.5 11.25A1.5 1.5 0 1 0 8.5 11.25A1.5 1.5 0 1 0 5.5 11.25Z" stroke="none" fill="currentColor"/>
-<path data-filled="inset" d="M7.9375 11.25V8L9.9375 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle data-filled="solid" data-halo="" cx="4.5" cy="12" r="1.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6 12V8L8 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path data-filled="halo" d="M6 12V8L8 9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

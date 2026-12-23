@@ -4,7 +4,7 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
-**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`), shipped as
+**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`; thirteen went back to review on 2026-12-22, last section), shipped as
 `@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
 2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
 draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
@@ -2826,7 +2826,7 @@ Removed by the owner the same day as too niche (no real product use, few systems
 | bluetooth-connected | bluetooth's rune with a ⌀1.5 dot each side at 2.5, 8 and 13.5, 8, standard 1.99 from the diagonals (Fluent's dots). Line glyph; circle keyline |
 | playlist | list's four lines (3.5–12.5) shortened to 14, 9.5, 7, 7 with a note at the lower right: music's head at r 1.5 (11, 11.5), a stem at 12.5 up to 6.5 and a 45° flag (Lucide list-music, Phosphor playlist). Filled: head solid. Centre 8.25 |
 | chart-bar-horizontal | bar-chart mirrored across the anti-diagonal: the axis L kept, bars at 4.5, 7.5, 10.5 from x 5 to 12.5, 10 and 7.5 (longest on top). Line glyph |
-| equal | two of minus's 11px bars at 6.5 and 9.5, 3 apart (Lucide equal, SF equal). Line glyph |
+| equal | two of minus's bars (12 long since 2026-12-22) at 6.5 and 9.5, 3 apart (Lucide equal, SF equal). Line glyph |
 | person-square | stop's r 2 square with person-circle's figure (r 1.5 head at 8, 6; r 2 shoulders 4.5–11.5 from 10 to the bottom edge; Lucide square-user). Filled: the frame stays a line and the figure fills (knocking the figure out of a solid square left slivers at the straight sides) |
 
 Later from the same list: book-plus, the diagonal circle arrows, toolbox, scroll, gavel; and the 3-of-5 product essentials in the report.
@@ -6053,7 +6053,7 @@ carried that construction; with the bite now cut by the generator they stay as s
 | capitol | Square: body 2.5–13.5 × 8.5–13.5 r 1 with home's door (3 wide, top 11, r 0.5), dome r 2.5 on the body's top, pole 6 → 1.5 with a 3 × 2.5 flag r 0.5; bank (columns) stays the money building. |
 | lighthouse | Square, free angles: tower legs (6, 6) → (5, 13.5) and (10, 6) → (11, 13.5) on a 9 base line, one stripe at 10 (knocked out filled), gallery 5.5–10.5 at 6, round-topped lantern 6.5–9.5 (r 1.5, top 2), a 2 ray each side at 4. |
 | mosque | Square: two minaret posts 2.5 and 13.5 from 3.5 joined by the base (r 1), roof line at 8, dome r 3 (top 5) with a 2 spire, arched door r 1.5 (top 10.5); filled: the hall and dome fill, posts stay lines. |
-| townhouse | Square 2–14 × 2–13.5: two 6-wide gabled houses at 45° (peaks 5, 2 and 11, 2, all joins r 1 incl. the valley), the party wall at 8 down to the base, one r 0.75 window under each peak at 7.5. |
+| townhouse | Square 2–14 × 2–13.5: two 6-wide gabled houses at 45° (peaks 5, 2 and 11, 2, all joins r 1 incl. the valley), the party wall at 8 down to the base, one r 0.75 window under each peak at 7.5 (two rows, 6 and 8.75, since; 2026-12-22). |
 | motorcycle | Horizontal, free angles: bike's wheels (r 2 at 3.5 and 12.5, y 10.5); seat and tank 2.5–10.25 at 6 meeting the 1:2 fork (hub → 9, 3.5, bar back to 7.5), engine on the same 1:2 slope from 9.75, 6 to 7.5, 10.5, then to the rear wheel. |
 | camper | Horizontal: truck and bus wheels (r 1.5 at 4.5 and 11.5, y 11.5, ground 13), body 2–14 × 3–11.5 r 1 with a 45° front (10, 3 → 14, 7) and bus's wheel cuts, one 3 × 2.5 window r 0.5 at 6–9 × 5.5–8 (between the wheels). |
 | trailer | Square: caravan body 2–11.5 × 2.5–11.5, rear-top corner r 3, others r 1, truck's wheel r 1.5 at 5.5, 11.5 with the bus cut, 2.5 × 2.5 window r 0.5, hitch bar at 10 to 14 turning down (r 1) as the jack to the ground line 13. |
@@ -6099,3 +6099,31 @@ carried that construction; with the bite now cut by the generator they stay as s
 | file-terminal | file-code's page and fold exactly; terminal's prompt reduced: chevron h 1 (6,9 / 7,10 / 6,11) and an underscore 9.25-10 on 11, white |
 | slot | square-dashed exactly with the framed + (arms 5, M8 5.5V10.5M5.5 8H10.5); 3 between the + and the frame; no filled roles (dashed frames stay lines) |
 | book-check | book-add exactly with its + replaced by the 1.5 / 3 check centred in the cover (5.75,6.5 / 7.25,8 / 10.25,5), white when filled; 2.25 from the cover's sides (a sign inside a container takes the detail step, amendment 15); data-angles free (the centred check is off the lattice by 0.25) |
+
+## Review of 2026-12-22
+
+Findings I-03 to I-13, SF-56 and SF-57 of `docs/research/system-review-2026-12-22/README.md`. Defects only; no icon was redrawn for taste.
+The thirteen icons below are back in review and stay in the package's main entry (`batches.json` `redraws`).
+
+| Icon | Change |
+|---|---|
+| file-diff | One sign, one place in both styles (am. 56): + and − with arms 2.5 at 11, 10.5 and 11, 14, a line in the outline, ink with the page cut one line round it when filled. The filled drawing had a second, white pair in the page's middle, and the outline's arms were 2. |
+| file-audio | The note is one part in both styles: head r 1.5 at 4.5, 12 (a ring, solid when filled), stem and flag as the outline's, the page cut one line round it. The filled drawing had a second, white note inside. |
+| folder-user | Filled: the body ends at x 10, where the outline ends. It ran on over the head and left a thin arc there. |
+| calendar-sync, folder-sync, cloud-sync | Filled: the two arrows' halo is joined down their left side, so the body's edge beside them is one line, not a row of teeth. |
+| calendar-clock | Filled: the scrap of body beside the clock is gone (the engine, below). |
+| chat-pen | Filled: the bubble ends on the pen's own diagonal; the hook over the pen is gone. The tail starts at 5.5, 11.5, on the grid. |
+| form | The second line ends at 7.5, was 8: a full line of page stays between it and the pen's cut. |
+| monitor-settings | The foot is at y 14, as monitor's and its other members'; was 13.5. |
+| equal | The bars run 2 to 14, as minus; were 2.5 to 13.5. |
+| townhouse | The upper windows are at y 6, 2.75 above the lower pair (1.125 of space at the lint's line); were 2.5. |
+| package-check | The outline ends at the box's bottom corner; a 0.6 stub ran past it (am. 6). |
+
+**Leftovers of a cut, in one place.** `filled-geometry.mjs` `tidyCut` cleans what a badge's cut leaves on a body, for every icon with a
+halo or a bay. A scrap is judged on the body alone, before the frame lines hide it; a scrap that lies under a line stays the line's; a
+corner narrower than the opening goes whole or stays whole, never half worn; and every boolean must take exactly the area it was given.
+Checked on all 69 such icons at all nine master lines. Besides the icons above, only corners of globe-clock and package-check moved, and
+three masters that had come out broken are right again: database-search at 1.15 (its lid's end was missing), file-search at 0.94 (a ring
+inside the lens) and goal at 1.43 (its centre was cut to a crescent).
+
+**The overlap cut's default** in `geometry.mjs` is 2.5, the system's floor; it was 2.25. No source changes with it.
