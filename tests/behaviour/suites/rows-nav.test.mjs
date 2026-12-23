@@ -16,6 +16,18 @@ behaviour("rows-nav", ({ it }) => {
     assert.match(await page.axTree(), /switch "Sync" \[[^\]]*checked/);
   });
 
+  it("Setting row: whatever draws a button or a link keeps its own words, and the setting's name presses none of them (R3-03)", async page => {
+    const tree = await page.axTree();
+    for (const named of [/button "Key Copy"/, /button "Token Copy token"/, /button "Plan Change plan"/, /link "Account Open page"/]) assert.match(tree, named);
+    // A group is named by the setting, and its buttons keep their words.
+    assert.match(tree, /group "Export"/); assert.match(tree, /button "Save"/);
+    // A control that holds a value is named by the setting and its value, once.
+    assert.match(tree, /button "Start [^"]*2026[^"]*"/); assert.doesNotMatch(tree, /button "Start [^"]*2026[^"]*2026/);
+    for (const row of ["copy", "words", "wrapped", "split", "link"]) await page.click(`#${row}-row label`);
+    assert.deepEqual(await log(page), []);
+    assert.equal(await page.eval(() => location.hash), "");
+  });
+
   it("Nav: a separator runs across a horizontal nav, and is plain in a vertical one (R-12)", async page => {
     assert.equal(await attr(page, "#across", "aria-orientation"), "vertical");
     assert.equal(await attr(page, "#down", "aria-orientation"), null);

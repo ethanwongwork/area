@@ -95,7 +95,7 @@ Row height: 12 + the text + 12, 42 at one line and 60 at two at type 13 (8 compa
 The name is a `label` for the control; the row clones its only element child with `id`, `aria-labelledby` (the name)
 and `aria-describedby` (the description, and the modified words), as Field does, so the control must forward them
 (pass `controlId` otherwise). A Segmented or another group takes `aria-labelledby` from the row; a Switch or Select is
-also clickable through the label. A Button is named by the label and its own words, and the label doesn't press it. Reset is a real button, named for the setting; Tab reaches it (which shows it). Once pressed it goes (the setting is
+also clickable through the label. A control that acts (a Button, a Copy button, a Link, an app's own control that draws one) is named by the label and its own words, and the label doesn't press it: the row reads what the control drew, a button or a link with no other role. A Date picker holds a value, so it adds that to the name itself; a Split button's group takes the label, and its buttons keep their words. Reset is a real button, named for the setting; Tab reaches it (which shows it). Once pressed it goes (the setting is
 back at its default), so focus moves to the control, or its first stop (a Segmented's chosen option), not the page. The
 group is a `section` named by its heading. Forced colours: the dot is kept in CanvasText. RTL from logical properties.
 Not implemented: a settings search and its highlight, a link pulse, keeping a column width across groups (set
@@ -178,3 +178,7 @@ always-visible Reset and the editor's hover reveal.
 ### 2026-12-23 · A Button keeps its words (R-02)
 
 - A Button's row was named by the label alone, so "Manage" was never read. The row names it with the label and then its own words ("Storage Manage"), as a Link or any control whose words are its children. The label is no longer a `label` for a Button: pressing the setting's name pressed it. Test: `rows-nav.test.mjs`.
+
+### 2026-12-23 · Known by what it draws (review of Phase 3, R3-03)
+
+- Only a plain Button was known as a control that acts. A Copy button was named "Key" instead of "Key Copy", and pressing the setting's name copied; a Link with more than plain text for its words lost them. The row now reads the drawn control after it mounts. A plain Button, and a control whose only child is text, still have their full name in the server's HTML; the others get it on mount. Test: `rows-nav.test.mjs`.
