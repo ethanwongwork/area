@@ -413,3 +413,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - Plain, wrapped and described options keep the same lane above the first line and below the last: half of what the box leaves of 24. A one-line option is 24; each further line adds its own height. So options in a group start on one line and stand one gap apart, whatever they say.
 - Only a one-line option was centred in its 24 (SF-34), so a plain option began 5 below a described one, and the gaps in a mixed group were 10 and 15.6.
 - This replaces D-30's extra 8 below a described option and keeps its purpose: the gap to the next title is now wider than that rule made it (32 between baselines at type 13, from 27.6), for every option. Cards are unchanged. Measured by `tests/behaviour/suites/choice-lines.test.mjs`.
+
+### 2026-12-23 · Invalid under the pointer (SW-05)
+
+- An unchosen option in an invalid group takes Checkbox's invalid hover fill and keeps the error edge; it took the plain hover.

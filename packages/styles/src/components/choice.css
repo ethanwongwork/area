@@ -219,7 +219,7 @@
   .area-checkbox[data-read-only], .area-checkbox[data-read-only] > .area-checkbox__control,
   .area-radio[data-read-only], .area-radio[data-read-only] > .area-radio__control,
   :is(.area-checkbox-group, .area-radio-group)[data-read-only] :is(.area-checkbox, .area-radio) { cursor: default; }
-  .area-checkbox--list, .area-radio--list { --_layout: list; }
+  .area-checkbox--list, .area-radio--list {} /* the rules above; the hook is for a caller's layout */
   /* In a card or soft row the control is the row's leading mark, so the text follows it at the row gap (12, compact 8),
      the same as the card's inset before it and Menu's and Plan's icon-to-label gap (owner 2026-10-26: "the gaps
      horizontally between the text and components doesnt look right or balanced"; was the bare label gap, 6). */
@@ -228,7 +228,7 @@
   /* Layout: row (default) keeps visual, text and control on one line; tile stacks a larger
      visual above the label with the control in the top-end corner (owner reference 1). */
   /* Explicit for manifest parity: row is the base card layout. */
-  .area-checkbox--row, .area-radio--row { --_layout: row; }
+  .area-checkbox--row, .area-radio--row {}
   .area-checkbox--surface.area-checkbox--tile, .area-checkbox--soft.area-checkbox--tile,
   .area-radio--surface.area-radio--tile, .area-radio--soft.area-radio--tile {
     display: grid;
@@ -589,7 +589,7 @@
   @media (hover: hover) {
     .area-checkbox__control:is([data-invalid], [aria-invalid="true"]):not(:checked):not(:indeterminate):not([data-indeterminate]):hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-surface-hover);
-      --_edge: var(--area-danger-border-strong);
+      --_edge: var(--area-fg-danger-vivid); /* the error edge holds under the pointer: danger-border-strong was 1.99:1 (SW-05) */
     }
   }
 
@@ -687,6 +687,7 @@
     --_mark: var(--area-fg-on-danger);
   }
   @media (hover: hover) {
+    .area-radio-group[data-invalid] .area-radio__control:not(:checked):hover:not(:disabled, [data-read-only] > *) { --_fill: var(--area-danger-surface-hover); } /* as Checkbox's (SW-05) */
     .area-radio-group[data-invalid] .area-radio__control:checked:hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-solid-hover);
       --_edge: var(--area-danger-solid-hover);
@@ -744,7 +745,7 @@
   @media (hover: hover) {
     .area-checkbox-group[data-invalid] .area-checkbox__control:not(:checked):not(:indeterminate):not([data-indeterminate]):hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-surface-hover);
-      --_edge: var(--area-danger-border-strong);
+      --_edge: var(--area-fg-danger-vivid); /* the error edge holds under the pointer: danger-border-strong was 1.99:1 (SW-05) */
     }
   }
   /* Checked in an invalid group: the single invalid Checkbox's error fill, so the group reads
