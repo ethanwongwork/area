@@ -243,6 +243,16 @@ The owner took the recommendation on every decision except the two below, and ad
 - **D-48 (as recommended), question:** what differs between Slider sm and md. Answer: only the row, 4 shorter; thumb 16, rail 4 and text are the same (`slider.md:135`).
 - **D-58 (as recommended), note:** the revealed actions' backplates do not pair concentrically with their row's corner. Audit every hover-revealed action's plate radius against its host (inner radius = outer radius minus the inset) and fix the rule.
 
+Answers of 2026-12-23, after the build was shown:
+
+- **The 13 icon redraws (I-03 to I-13, SF-56): approved.** They leave review, and the filled set's baseline takes the 12 whose filled drawing changed.
+- **D-36, D-37: rename.** The 13 names below, each old name kept as a deprecated alias.
+- **D-30: superseded.** Checkbox and Radio groups keep one equal gap between options, described or not; no extra 8 after a described one.
+- **D-27: the dark half superseded.** "Restore the stronger dark edge": in dark, Composer and Approval take the card edge again (`composer-edge`); light keeps the Blocks edge.
+- **D-53: superseded.** Code block's fold is `open`, `defaultOpen` and `onOpenChange`, not `expanded`.
+- **D-72, the note: answered.** "Go with the underline stepping to muted ink": a pressed chosen underline Tab shows it in its underline only, with no plate.
+- **D-44, the note: answered.** The sort arrow is drawn at `icon-xs`, before the label in a number column.
+
 Reply with the numbers that differ from the recommendation; "take the rest" covers the others, except D-64 and D-67, which need your words. "(Conductor)" marks a recommendation by the conducting session where the auditors gave none or disagreed. The same questions with pictures are on the review page https://claude.ai/artifact/UJcJjKaQUDLGhoT9Ly4Tmz (private to the owner; source in `.cache/system-review/decisions/`, D-01 to D-72). Its `overrides.json` holds the exact CSS each proposal injected and is the Phase 2 source for the proposals; entries marked `trial` need measuring before they are built. Renders are under `.cache/system-review/` and are not in git. A source such as `motion/1` is item 1 of that file's owner list; IDs after the semicolon are findings.
 
 

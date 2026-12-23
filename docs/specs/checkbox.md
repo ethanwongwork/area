@@ -474,3 +474,8 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-23 · Invalid under the pointer (SW-05)
 
 - An invalid box keeps the error edge on hover and only its fill answers; the edge dropped to a lighter red (1.99:1).
+
+### 2026-12-23 · One equal gap between options (owner, D-30 superseded)
+
+- Owner, 2026-12-23: "keep the equal gap". Options stand one gap apart whether or not they have a description; D-30's extra 8 after a
+  described option is not built.
