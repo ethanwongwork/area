@@ -317,6 +317,9 @@ export function RowField({ label, name, reset: own, children, ...props }: FieldP
     </Field>
   );
 }
+/** A row's name, with the swatch it sets before it. Without one the name is plain words, which Field centres itself. */
+const marked = (mark: ReactNode, words: ReactNode): ReactNode => mark
+  ? <span className="studio-row__label">{mark}<span className="studio-row__words">{words}</span></span> : words;
 /** The control, dimmed: Field's id, label and state go on to the control inside. */
 function Dimmed({ children, ...field }: { children: ReactElement } & Record<string, unknown>) {
   return <div className="studio-row__dim">{cloneElement(children, field)}</div>;
@@ -376,7 +379,7 @@ function Bar({ control, value, put, context, label }: { control: GalleryControl;
   const swatch = /^solid-/.test(control.axis) ? optionMark(control.axis as never, scale[index]!, context.values as CanvasAxes) : null;
   const slider = (
     <SettingBar size={context.size ?? "sm"} title={control.hint} min={0} max={scale.length - 1} step={1} value={index}
-      label={label ?? <span className="studio-row__label">{swatch}{named.length ? control.barLabel ?? control.label : control.label}</span>}
+      label={label ?? marked(swatch, named.length ? control.barLabel ?? control.label : control.label)}
       name={named.length ? control.barLabel ?? control.label : control.label}
       readout={(at: number) => say(control, scale[at]!)} onSet={at => put(scale[at]!)}
       // A step whose name is longer than the field ("Same as hover") shows its number there; the name stays its reading.
@@ -593,7 +596,7 @@ function ShadeBar({ accent, context }: { accent: string; context: RowContext }) 
     : at < vivid ? `${Math.round(((vivid - at) / vivid) * 100)}% lighter` : `${Math.round(((at - vivid) / (scale.length - 1 - vivid)) * 100)}% deeper`;
   return (
     <SettingBar size={context.size ?? "sm"} title={control.hint} min={0} max={Math.max(1, scale.length - 1)} step={1} value={index} disabled={scale.length < 2}
-      label={<span className="studio-row__label">{context.brand ? colourMark(hex(scale[index]!)) : optionMark(axis as never, scale[index]!, context.values as CanvasAxes)}{control.label}</span>}
+      label={marked(context.brand ? colourMark(hex(scale[index]!)) : optionMark(axis as never, scale[index]!, context.values as CanvasAxes), control.label)}
       name={control.label} readout={(at: number) => say(at)} onSet={at => context.set({ [axis]: scale[at]! })}
       // The field reads the same steps as numbers from the vivid shade, lighter below 0 and deeper above it; the trough is
       // the colour's own shades, lightest to deepest, so the sign needs no words.

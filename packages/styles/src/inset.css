@@ -427,7 +427,9 @@
   .area-pagination__status > span, .area-calendar__day-number, .area-prompt-suggestions__text,
   .area-video-player__clock:not(:has(> .area-video-player__clock-text)), .area-video-player__clock-text,
   .area-slider__label, .area-slider__value,
-  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label, :is(.area-field--horizontal, .area-field--inline) > .area-field__head > .area-field__label {
+  /* A Field's label in words. One that carries a mark (a swatch, an icon) is no slot: its line's baseline is the mark's
+     foot, so the trim set the words high and a label that clips cut the mark (system pass 2026-12-23, S4-02). */
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))), :is(.area-field--horizontal, .area-field--inline) > .area-field__head > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))) {
     --_line-room: calc((1lh - 1cap) / 2);
     text-box: trim-both cap alphabetic;
     padding-block: var(--_line-room);
@@ -436,7 +438,7 @@
   }
   /* Flex by their own rule for the icon they may hold; with words alone they are the slot. */
   :is(.area-breadcrumb__link, .area-breadcrumb__page, .area-code-block__title, .area-panel__summary):not(:has(> *)), .area-hover-card__meta > :not(:has(> *)) { display: block; }
-  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label { display: block; }
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))) { display: block; }
   :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label > .area-field__required { margin-inline-start: var(--area-space-4); }
   /* Text boxes: a block that is its own text, padded to its box. A string shortcut and a Nav row's trailing text sit
      in their row; a page number, a menu row's trailing count string, and a text-only Tooltip are their box. */

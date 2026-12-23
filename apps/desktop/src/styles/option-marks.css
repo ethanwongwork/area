@@ -24,7 +24,11 @@ svg.studio-mark * { vector-effect: non-scaling-stroke }
    Toggletip beside the name (Field's labelAction) stays at full strength (owner 2026-10-27; was a caption under the row).
    A bar's swatch (Button shade) sits before its name, as an option's mark sits before its label. */
 .studio-row__dim { min-inline-size: 0; opacity: var(--area-opacity-disabled); }
-.studio-row__label { display: inline-flex; align-items: center; gap: var(--area-space-6); min-inline-size: 0; }
+.studio-row__label { display: flex; align-items: center; gap: var(--area-space-6); min-inline-size: 0; }
+/* The words beside a swatch: trimmed to their capitals, so they stand on the swatch's middle (inset.css, "Cap slots"). */
+.studio-row__words { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-box: trim-both cap alphabetic; padding-block: 0.25em; }
+/* A dimmed name that holds one is its row, not a line of text round it. */
+.studio-row__dim:has(> .studio-row__label) { display: block; }
 /* A changed row's Reset (inspector-rows.tsx `WithReset`) before its control, in the control's column, a group's 4 from it;
    the control takes the rest (a bar's slider narrows, its value field keeps its width). No minimum of its own, so an auto
    Field still reads the control's natural width (field.css) and puts it under the name when it does not fit. */

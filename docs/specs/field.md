@@ -225,3 +225,7 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
   An app's own control can opt in: `fieldControl(Component)` and `useFieldControl(Component, props)`, both exported.
 - Check: the server render of all 1,539 registry demos (72 with a Field) is byte-identical before and after;
   `packages/react/tests/field-context.test.mjs` holds the paths.
+
+### 2026-12-23 · A label with a mark (S4-02)
+
+- A label that carries a swatch or an icon keeps its line: the trim read the mark's foot as the baseline, set the words high, and a label that shortens cut the mark. The words beside a mark trim themselves, in a part of their own.
