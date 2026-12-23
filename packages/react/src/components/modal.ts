@@ -13,20 +13,20 @@ const first = (root: Element | null | undefined, selector = CONTROL) =>
   root ? Array.from(root.querySelectorAll<HTMLElement>(selector)).find(visible) : undefined;
 
 /**
- * Moves focus to where a modal starts (ref-behaviour 2.17): an `[autofocus]` element; else the body's first control;
+ * Moves focus to where a modal, or a popover, starts (ref-behaviour 2.17): an `[autofocus]` element; else the body's first control;
  * else the footer's least destructive action (its first button: Cancel comes first in Area's footers); else the
  * surface itself. Never the corner close control, which the platform would pick first in DOM order.
  */
-export function focusInitial(surface: HTMLElement | null | undefined, parts: { body?: string; footer?: string; dismiss?: string } = {}): void {
+export function focusInitial(surface: HTMLElement | null | undefined, parts: { body?: string; footer?: string; dismiss?: string; preventScroll?: boolean } = {}): void {
   if (!surface) return;
-  const { body = ".area-dialog__body, .area-drawer__body", footer = ".area-dialog__footer, .area-drawer__footer", dismiss = ".area-dialog__dismiss, .area-drawer__dismiss" } = parts;
+  const { body = ".area-dialog__body, .area-drawer__body", footer = ".area-dialog__footer, .area-drawer__footer", dismiss = ".area-dialog__dismiss, .area-drawer__dismiss", preventScroll } = parts;
   const target = first(surface, "[autofocus]")
     ?? first(surface.querySelector(body))
     ?? first(surface.querySelector(footer))
     ?? Array.from(surface.querySelectorAll<HTMLElement>(CONTROL)).find(node => visible(node) && !node.matches(dismiss));
-  if (target) { target.focus(); return; }
+  if (target) { target.focus({ preventScroll }); return; }
   if (!surface.hasAttribute("tabindex")) surface.tabIndex = -1;
-  surface.focus();
+  surface.focus({ preventScroll });
 }
 
 /**

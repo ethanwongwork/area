@@ -82,9 +82,9 @@ export type PopoverCloseProps = Omit<ButtonProps, "children"> & { "aria-label"?:
  * the consumer controlling `open`, and focus returns to the trigger (audit E-8).
  */
 export const PopoverClose = /* @__PURE__ */ forwardRef<HTMLButtonElement, PopoverCloseProps>(function PopoverClose(
-  { "aria-label": ariaLabel = "Close", onClick, ...rest }, ref,
+  { "aria-label": ariaLabel = "Close", className, onClick, ...rest }, ref,
 ) {
-  return <Button ref={ref} variant="ghost" tone="neutral" size="sm" iconOnly icon={<Glyph name="dismiss" />} aria-label={ariaLabel} {...rest}
+  return <Button ref={ref} variant="ghost" tone="neutral" size="sm" iconOnly icon={<Glyph name="dismiss" />} aria-label={ariaLabel} className={cx("area-popover__dismiss", className)} {...rest}
     onClick={event => { onClick?.(event); if (!event.defaultPrevented) event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover?.(); }} />;
 });
 /** PopoverDescription's props: its element's own attributes. */

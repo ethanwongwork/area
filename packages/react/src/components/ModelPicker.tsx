@@ -4,8 +4,7 @@ import { modelPickerVariants, type VariantProps, MANIFESTS } from "../variants.t
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem, MenuLabel } from "./Menu.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 /** The trigger's sizes, Button's axis. */
 type TriggerSize = VariantProps<typeof MANIFESTS.button>["size"];

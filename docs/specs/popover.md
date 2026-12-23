@@ -108,8 +108,8 @@ sides, then 8px-inset list rows (menu-like). shadcn's content is a grid with 16p
 
 With `trigger`, Popover gives the trigger
 `popovertarget`, `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`, and renders
-the surface as `popover="auto"` with `role="dialog"`. On open, focus moves to the first
-focusable element (or the surface); Escape and clicks outside close it (platform); on close
+the surface as `popover="auto"` with `role="dialog"`. On open, focus moves to the body's first
+control, else the footer's, else any other but the close, else the surface itself (`focusInitial`, as a Dialog; SF-44); Escape and clicks outside close it (platform); on close
 from inside, focus returns to the trigger. Verified in the gallery with a real pointer:
 opens below the trigger (4px at the time; 8 since audit S16), focus on the first field, Escape closes and refocuses the trigger, outside
 click closes. Without `trigger`, Popover stays a static surface (BadgeGroup's overflow uses
@@ -283,3 +283,7 @@ Open questions: none new.
 ### 2026-12-23 · Belongs to its trigger (SF-43)
 
 - The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-23 · Starts on its field (SF-44)
+
+- Focus on open follows `focusInitial`: the body's first control, then the footer's, then any other but the close, then the surface. A close in the header no longer takes focus before a field. The close carries `area-popover__dismiss` so the rule can tell.

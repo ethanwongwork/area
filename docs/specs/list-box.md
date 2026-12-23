@@ -204,3 +204,7 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.

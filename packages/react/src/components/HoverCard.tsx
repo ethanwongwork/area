@@ -8,7 +8,6 @@ import { OVERLAY_PADDING, POPOVER_OFFSET } from "./Overlays.tsx";
 import { HOVER_CARD } from "./timing.ts";
 import { childRef } from "./react-versions.ts";
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
   /** The link or control the card previews. It must work on its own: the card is extra. */
@@ -65,7 +64,7 @@ export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardPro
   // Shown before it is placed, in a layout effect, as Popover's useNativePopover: the engine then
   // measures the real card, so the enter starts at its final place and scales from the link
   // (motion 2026-10-07: it was shown after paint and measured hidden, at 0 × 0, then re-placed).
-  useIsoLayoutEffect(() => {
+  useLayoutEffect(() => {
     const element = surface.current;
     if (!element || typeof element.showPopover !== "function") return;
     const shown = element.matches(":popover-open");

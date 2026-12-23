@@ -13,13 +13,11 @@ import { Input } from "./Input.tsx";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { announce } from "./announce.ts";
 import { highlightMatch } from "./highlight.tsx";
-import { TYPEAHEAD } from "./timing.ts";
+import { useTypeahead } from "./list-keys.ts";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
 import { RequiredValue } from "./form-value.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
-/** How long typed letters keep adding to one typeahead search (APG select-only combobox). */
+import { NO_ITEMS } from "./shared.ts";
 const PAGE = 10;
 
 export interface CustomSelectOption {
@@ -186,7 +184,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   const mergedRef = useMergedRefs(triggerRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const typed = useRef({ text: "", at: 0 });
+  const search = useTypeahead();
   const initial = useRef(defaultValue);
   const initialValues = useRef(defaultValues ?? NO_ITEMS);
   const filterRef = useRef<HTMLInputElement | null>(null);
@@ -341,22 +339,11 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));
   }, [open, active]);
 
-  // Typeahead: letters typed within half a second search together, from the row after the current
-  // one; repeating one letter cycles through the labels that start with it.
-  const typeahead = (key: string) => {
-    const now = Date.now();
-    const text = now - typed.current.at > TYPEAHEAD.reset ? key : typed.current.text + key;
-    typed.current = { text, at: now };
-    const query = text.length > 1 && [...text].every(char => char === text[0]) ? text[0]! : text;
-    const from = open ? active : rows.findIndex(option => option.value === selected);
-    // One letter moves on to the next match; a longer search may stay on the current row.
-    const start = query.length === 1 ? from + 1 : Math.max(from, 0);
-    for (let i = 0; i < rows.length; i++) {
-      const candidate = (start + i) % rows.length;
-      if (enabled(candidate) && rows[candidate]!.label.toLocaleLowerCase().startsWith(query.toLocaleLowerCase())) return candidate;
-    }
-    return -1;
-  };
+  // Typeahead (list-keys.ts): from the current row, or the choice while the list is closed.
+  const typeahead = (key: string) => search.find(key, {
+    count: rows.length, enabled, text: row => rows[row]!.label,
+    from: open ? active : rows.findIndex(option => option.value === selected),
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     onKeyDown?.(event);
@@ -398,7 +385,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       case "Enter": event.preventDefault(); choose(active, event); if (!multiple) close(); break;
       case " ":
         // A space inside a typeahead search is part of the label, not a choice.
-        if (Date.now() - typed.current.at < TYPEAHEAD.reset) { const match = typeahead(key); if (match >= 0) setActive(match); event.preventDefault(); break; }
+        if (search.typing()) { const match = typeahead(key); if (match >= 0) setActive(match); event.preventDefault(); break; }
         event.preventDefault(); choose(active, event); if (!multiple) close(); break;
       case "Escape": event.preventDefault(); close(); break;
       case "Tab": {

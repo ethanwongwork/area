@@ -146,7 +146,6 @@ export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, 
   };
 }
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * How a surface was opened, for the motion (docs/MOTION.md, "Opened from the keyboard"; plan A5.2, 2026-11-11): every
@@ -198,7 +197,7 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
  * with focus inside it, or with nothing focused.
  */
 export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: (open: boolean) => void) {
-  useIsoLayoutEffect(() => {
+  useLayoutEffect(() => {
     const node = surface.current;
     if (!node || typeof node.showPopover !== "function") return;
     const sync = () => {
@@ -261,7 +260,7 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
     return () => observer.disconnect();
   }, [open, trigger]);
   const { side, align, offset, padding, anchorRect } = options;
-  useIsoLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
       const anchor = trigger.current, node = surface.current;

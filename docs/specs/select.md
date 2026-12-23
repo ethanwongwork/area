@@ -366,3 +366,7 @@ ladder being CSS. `icon-weight.test.mjs` checks each step against the type axis'
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.

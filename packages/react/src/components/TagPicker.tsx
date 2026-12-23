@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
+import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -14,8 +15,7 @@ import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
 import { RequiredValue } from "./form-value.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface TagOption {
   value: string;
@@ -123,13 +123,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     return list;
   }, [options, text, onCreate]);
   const enabled = (index: number) => !!rows[index] && !(rows[index]!.kind === "option" && (rows[index] as { option: TagOption }).option.disabled);
-  const step = (from: number, delta: 1 | -1) => {
-    for (let i = 1; i <= rows.length; i++) {
-      const next = (from + delta * i + rows.length * 2) % rows.length;
-      if (enabled(next)) return next;
-    }
-    return -1;
-  };
+  const step = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
 
   const commit = (next: string[], event?: SyntheticEvent) => {
     if (value === undefined) setOwn(next);
@@ -232,7 +226,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         break;
       case "ArrowUp":
         event.preventDefault();
-        if (!open) openList(); else setActive(current => step(current < 0 ? 0 : current, -1));
+        if (!open) openList(); else setActive(current => step(current, -1));
         break;
       case "Enter":
         if (open && active >= 0) { event.preventDefault(); activate(rows[active], event); }

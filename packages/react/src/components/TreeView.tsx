@@ -4,7 +4,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { treeViewVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { TYPEAHEAD_RESET } from "./Overlays.tsx";
+import { useTypeahead } from "./list-keys.ts";
 import { CHANGE_MARK, changeStatus, type ChangeStatusInput } from "./change-status.ts";
 
 export interface TreeViewNode {
@@ -106,8 +106,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
   const [focused, setFocused] = useState<string | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  const typeahead = useRef("");
-  const typeaheadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typeahead = useTypeahead();
   const activeId = visible.some(row => row.node.id === focused && !row.node.disabled) ? focused :
     visible.find(row => row.node.id === currentId && !row.node.disabled)?.node.id ??
     visible.find(row => !row.node.disabled)?.node.id;
@@ -184,7 +183,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       return;
     }
     // A space inside a typeahead run is part of the name typed, not a check (audit Q6).
-    const typing = key === " " && typeahead.current !== "";
+    const typing = key === " " && typeahead.typing();
     switch (typing ? "" : key) {
       case "ArrowDown": case "ArrowUp":
         next = enabled[key === "ArrowDown" ? Math.min(index + 1, enabled.length - 1) : Math.max(index - 1, 0)]?.node.id;
@@ -210,15 +209,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       case "Enter": case " ": activate(eventId, event); break;
       default:
         if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey && !(target !== row && target.closest(ACTIONS))) {
-          typeahead.current += event.key.toLocaleLowerCase();
-          if (typeaheadTimer.current) clearTimeout(typeaheadTimer.current);
-          typeaheadTimer.current = setTimeout(() => { typeahead.current = ""; }, TYPEAHEAD_RESET); // one window for every list (audit D-11)
-          const ordered = [...enabled.slice(index + 1), ...enabled.slice(0, index + 1)];
-          next = ordered.find(row => row.node.label.toLocaleLowerCase().startsWith(typeahead.current))?.node.id;
-          if (!next && typeahead.current.length > 1) {
-            typeahead.current = event.key.toLocaleLowerCase();
-            next = ordered.find(row => row.node.label.toLocaleLowerCase().startsWith(typeahead.current))?.node.id;
-          }
+          next = enabled[typeahead.find(event.key, { count: enabled.length, from: index, text: row => enabled[row]!.node.label, restart: true })]?.node.id;
         } else return;
     }
     event.preventDefault();

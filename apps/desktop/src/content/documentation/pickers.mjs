@@ -242,7 +242,7 @@ export default {
       ["Enter or Space", "Chooses the focused option; with multiple, adds or removes it."],
       ["Shift+Up or Shift+Down", "With multiple, moves and adds the options passed over; Shift+Home or Shift+End adds through to the end."],
       ["Ctrl+A or Cmd+A", "With multiple, chooses every option, or none when all are chosen."],
-      ["A or Z", "Any letter: typing a letter or a prefix jumps to the next option whose text starts with it."],
+      ["A or Z", "Any letter: typing a letter or a prefix jumps to the next option whose text starts with it; a repeated letter cycles."],
     ],
     aria: [
       ["role=\"listbox\"", "On the root."],

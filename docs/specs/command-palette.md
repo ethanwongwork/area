@@ -357,3 +357,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · Its exit stays put (M-15)
 
 - Centred in the window with its scrollbar, as Dialog; its height caps read `dvh`.
+
+### 2026-12-23 · One step to the next row (SF-44)
+
+- The next enabled row comes from `stepEnabled` (list-keys.ts), shared by the lists under a field; nothing changes for a reader.

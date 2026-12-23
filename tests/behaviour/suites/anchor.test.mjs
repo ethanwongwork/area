@@ -74,4 +74,29 @@ behaviour("anchor", ({ it }) => {
     assert.equal(await shown(page), 0);
     assert.equal((await page.active()).id, "menu");
   });
+
+  it("a popover starts on its field, never on the close before it; with only a close, on itself (SF-44)", async page => {
+    for (const [trigger, wanted] of [["f1", "name-field"], ["f3", "loose-field"]]) {
+      await page.click(`#${trigger}`); await page.settle();
+      assert.equal((await page.active()).id, wanted);
+      await page.press("Escape"); await page.settle();
+      assert.equal((await page.active()).id, trigger);
+    }
+    await page.click("#f2"); await page.settle();
+    assert.equal(await page.eval(() => document.activeElement.matches(".area-popover")), true);
+    await page.press("Tab");
+    assert.equal((await page.active()).name, "Close");
+  }, { query: "?view=focus" });
+
+  it("a hosted menu: Up from the menu lands last, a repeated letter cycles and a longer run stays (SF-44)", async page => {
+    const name = async () => (await page.active())?.name;
+    await page.eval(() => document.querySelector("#hosted").focus());
+    await page.press("ArrowUp"); assert.equal(await name(), "Rename");
+    await page.press("n"); assert.equal(await name(), "New file");
+    await page.press("n"); assert.equal(await name(), "New folder");
+    await page.press("n"); assert.equal(await name(), "New file");
+    await page.clock.tick(1100);
+    await page.press("n"); await page.press("e"); await page.press("w");
+    assert.equal(await name(), "New folder");
+  }, { query: "?view=focus" });
 });

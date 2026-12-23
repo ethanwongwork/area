@@ -24,6 +24,7 @@ function App() {
     <Popover trigger={<Button id="f1">Rename</Button>}><PopoverHeader><PopoverTitle>Rename</PopoverTitle><PopoverClose /></PopoverHeader><PopoverBody><Input id="name-field" aria-label="Name" /></PopoverBody></Popover>
     <Popover trigger={<Button id="f2">Note</Button>}><PopoverHeader><PopoverTitle>Note</PopoverTitle><PopoverClose /></PopoverHeader><PopoverBody>Only words.</PopoverBody></Popover>
     <Popover trigger={<Button id="f3">Loose</Button>}><PopoverHeader><PopoverTitle>Loose</PopoverTitle><PopoverClose /></PopoverHeader><Input id="loose-field" aria-label="Name" /></Popover>
+    <Menu id="hosted" aria-label="Hosted" tabIndex={-1}>{["New file", "New folder", "Open", "Rename"].map(name => <MenuItem key={name}>{name}</MenuItem>)}</Menu>
   </>;
   return <div id="scroller" style={{ inlineSize: 500, blockSize: 500, overflow: "auto", border: "1px solid #ccc" }}>
     <div id="stack" style={{ display: "grid", gap: 8, justifyItems: "start", padding: 8 }}>

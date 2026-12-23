@@ -1,6 +1,7 @@
 // Description list: labelled values, a term and its value per row, as a native <dl>.
 // Spec: docs/specs/description-list.md.
-import { Children, cloneElement, forwardRef, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
 import { cx, descriptionListVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -37,7 +38,6 @@ export interface DescriptionListProps extends HTMLAttributes<HTMLDListElement> {
   lessLabel?: string;
 }
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * Eases the list's height as rows past the count show and hide (docs/MOTION.md, the accordion recipe). The rows are the
@@ -47,7 +47,7 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 function useEasedHeight(expanded: boolean) {
   const ref = useRef<HTMLDListElement>(null);
   const last = useRef({ expanded, height: 0 });
-  useIsoLayoutEffect(() => {
+  useLayoutEffect(() => {
     const list = ref.current;
     if (!list || last.current.expanded === expanded) return;
     last.current.expanded = expanded;

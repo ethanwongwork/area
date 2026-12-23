@@ -2514,3 +2514,8 @@ test('every anchored surface says how it closes when its trigger leaves view (SF
   assert.deepEqual(missing, []);
   for (const part of ['popover', 'tooltip']) assert.match(readFileSync(new URL(`../../styles/src/components/${part}.css`, import.meta.url), 'utf8'), /--_arrow-x: clamp\([^;]*--area-overlay-anchor-x, 50%/, part);
 });
+
+test('list keys come from list-keys.ts: no run of letters, no wrapping loop and no second empty list of a family\'s own (SF-44)', () => {
+  assert.deepEqual(bypasses(/TYPEAHEAD\.reset|\+ rows\.length \* 2\) %/, ['list-keys.ts']), []);
+  assert.deepEqual(bypasses(/const (NO_ITEMS|useIso\w*)\b/, ['shared.ts', 'layout-effect.ts']), []);
+});

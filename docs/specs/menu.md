@@ -102,7 +102,7 @@ Items:
 | selected row | **check only**: `radio checked` (one of several) or `checked`; no plate at rest, the plate stays the highlight. The raw `data-selected` plate (`bg-component-active`, surface.css:1055) is the value-picker hook only (Select, Combobox) | ChatGPT model picker (check, no plate) | Audit S13 C. The Selected tile and the Composer mode menu drew the plate plus a Fluent check in the shortcut slot |
 | surface · shadow | **`--area-shadow-float`**, the Elevation axis's float role: `0 0 2` + `0 8 16` at the Elevation step in % (8% key at the default 8, 3% until 2026-11-05), the ambient half, dark doubled; transparent at step 0 (axes/elevation.ts) | Notion's two layers; ChatGPT 8/16; Figma 2/5 + 10/16 | Was `shadow-2` (1–2px), a flat card edge. A Surface axis role since audit S10 |
 | surface · radius, inset, border | 12, 4, 1px decorative (unchanged) | Notion 10 and 4; ChatGPT 16 and 10 | Concentric item radius follows |
-| keyboard | Up/Down (wrap), Home/End, typeahead in one 1000ms window (`TYPEAHEAD_RESET`, Overlays.tsx:30) shared by hosted and anchored Menu and Tree view | WAI menu pattern; Radix and React Aria 1s; Notion | Was none (SplitButton had its own copy); then a window per list (audit D-11) |
+| keyboard | Up/Down (wrap), Home/End, typeahead in one 1000ms window (`useTypeahead`, list-keys.ts) shared by hosted and anchored Menu, List box, Select and Tree view: a repeated letter cycles (SF-44) | WAI menu pattern; Radix and React Aria 1s; Notion | Was none (SplitButton had its own copy); then a window per list (audit D-11) |
 | submenu row | `MenuSub`: a menuitem row with a trailing chevron (`chevron-down` rotated −90°, +90° in RTL) in `fg-muted`, its edge 8 from the row's end as a check's; an open submenu keeps its row on the hover plate (surface.css:1127-1141) | Audit D-10 A (owner); Notion submenus | — |
 | submenu placement | beside the parent menu, 4 from its edge (`MENU_OFFSET`), its first row level with the trigger row (the submenu's padding and border taken out); flips and shifts as every anchored menu | Audit D-10; verified live | — |
 | forced colours | a `data-selected` row paints `Highlight` / `HighlightText`; focus a `Highlight` ring (`forced-colors.css`) | Audit D-14 | The plate alone vanished |
@@ -362,7 +362,7 @@ computes the same fill, image, frost, stroke and box-shadow as a plain Menu.
 ### 2026-11-07 · Inactive rows, header and footer, empty and loading rows (components audit V2, V5)
 
 - **What changed:** `inactive` with `inactiveText` on MenuItem: `aria-disabled` and `data-inactive` (never native
-  `disabled`), so the arrows, typeahead (`Overlays.tsx` `enabledItems`, `primitives.tsx` `menuItemsOf`) and the pointer reach it;
+  `disabled`), so the arrows, typeahead (`Overlays.tsx` `enabledItems`) and the pointer reach it;
   choosing it does nothing and leaves the menu open (`data-keep-open`; Context menu and Split button skip it too). Its
   reason replaces `description` in the note, hidden from the row's name and read through `aria-describedby`, so it is
   said once. Its parts take `opacity-disabled` and the row doesn't, so the focus plate stays at full strength; the note
@@ -471,3 +471,7 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-23 · Closes when its trigger leaves (SF-43)
 
 - The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.

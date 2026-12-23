@@ -297,7 +297,7 @@ export default {
       ["Enter or Space", "Activates the row in navigation mode, or toggles its check in checkbox mode. On an action, presses the action."],
       ["Shift+Down or Shift+Up", "In checkbox mode, moves to the next or previous row and toggles its check."],
       ["Ctrl+A or Cmd+A", "In checkbox mode, checks every row, open or not; when every row is checked, clears them."],
-      ["A or Z", "Any letter: typing one, or a few in quick succession, moves to the next row whose label starts with them. A space inside a run is typed, not a check."],
+      ["A or Z", "Any letter: typing one, or a few in quick succession, moves to the next row whose label starts with them; a repeated letter cycles. A space inside a run is typed, not a check."],
     ],
     aria: [
       ["role=\"tree\"", "On the root; name it with aria-label."],
@@ -372,7 +372,7 @@ export default {
       ["Up", "On the trigger, opens the menu on its last row."],
       ["Up or Down", "Moves between rows, wrapping and skipping disabled ones; inactive rows are reached, so their reason can be read."],
       ["Home or End", "Moves to the first or last row."],
-      ["A or Z", "Any letter: typing it moves to the next row that starts with it."],
+      ["A or Z", "Any letter: typing it moves to the next row that starts with it; a repeated letter cycles, and a few in quick succession find a longer start."],
       ["Enter or Space", "Chooses the focused row. An action or radio choice closes the menu and returns focus to the trigger; a checkbox row stays open."],
       ["Right", "On a MenuSub row, opens its submenu on the first row (Left in right-to-left text); Enter or Space also open it."],
       ["Left or Escape", "In a submenu, closes it and returns to its row."],
@@ -420,7 +420,7 @@ export default {
       ["Shift+F10 or Menu", "Opens the menu under the focused element, at its start edge, with the first row focused."],
       ["Up or Down", "Moves between rows, wrapping and skipping disabled ones."],
       ["Home or End", "Moves to the first or last row."],
-      ["A or Z", "Any letter: typing it moves to the next row that starts with it."],
+      ["A or Z", "Any letter: typing it moves to the next row that starts with it; a repeated letter cycles, and a few in quick succession find a longer start."],
       ["Enter or Space", "Chooses the row. An action or radio choice closes the menu; a checkbox row stays open."],
       ["Escape", "Closes the menu and returns focus to where it was."],
       ["Tab", "Closes the menu and moves focus on, as Menu's Tab does."],
@@ -531,7 +531,7 @@ export default {
     // Source: Overlays.tsx AnchoredPopover (popovertarget trigger, focus on open), overlay.ts useNativePopover.
     keyboard: [
       ["Enter or Space", "On the trigger, opens or closes the Popover."],
-      ["Tab", "Moves through the Popover's controls. Focus starts on its first control, or on the surface."],
+      ["Tab", "Moves through the Popover's controls. Focus starts on the body's first control, else the footer's, else the surface; a close in the header never takes it first."],
       ["Escape", "Closes it and returns focus to the trigger."],
     ],
     aria: [

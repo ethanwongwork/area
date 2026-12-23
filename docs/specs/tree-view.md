@@ -424,3 +424,7 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
 ### 2026-12-22 · Only a cut name fades (SF-27, D-47)
 
 - The end fade was a standing mask, so a name that fits but ends in its last 24 read as cut. It is driven by the name's own scroll now (inset.css, "A row's cut name fades"). Tree view skips off-screen rows only past 60 rows, so a tree that hugs its names is as wide as the longest.
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.

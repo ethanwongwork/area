@@ -2,7 +2,8 @@ import { MANIFESTS } from "../variants.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
-import { AnchoredMenu, MENU_OFFSET, OVERLAY_PADDING, TYPEAHEAD_RESET } from "./Overlays.tsx";
+import { AnchoredMenu, enabledItems, MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
+import { menuMove, useTypeahead } from "./list-keys.ts";
 import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
@@ -91,13 +92,9 @@ function pointerFocus(menu: HTMLElement, target: HTMLElement) {
   item.focus({ preventScroll: true });
 }
 
-const menuItemsOf = (menu: HTMLElement) =>
-  [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"]:not([data-inactive]))')]
-    .filter(item => item.closest('[role="menu"]') === menu);
 
 export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(function Menu({ trigger, open, defaultOpen, onOpenChange, side, align, offset, tooltip, header, footer, loading, loadingText = "Loading", emptyText = "No items", className, onKeyDown, onPointerMove, children: rows, ...rest }, ref) {
-  const typeahead = useRef("");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typeahead = useTypeahead();
   const body = menuBody(rows, loading, loadingText, emptyText);
   const top = menuRegion("header", header), bottom = menuRegion("footer", footer);
   const framed = top !== null || bottom !== null;
@@ -132,27 +129,17 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     const menu = event.currentTarget;
     // A nested submenu handles its own keys.
     if (event.defaultPrevented || (event.target as HTMLElement).closest('[role="menu"]') !== menu) return;
-    const items = menuItemsOf(menu);
+    const items = enabledItems(menu);
     if (!items.length) return;
     const index = items.indexOf(document.activeElement as HTMLElement);
-    let next: HTMLElement | undefined;
-    switch (event.key) {
-      case "ArrowDown": next = items[(index + 1) % items.length]; break;
-      case "ArrowUp": next = items[(index - 1 + items.length) % items.length]; break;
-      case "Home": next = items[0]; break;
-      case "End": next = items.at(-1); break;
-      default:
-        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.key === " ") return;
-        typeahead.current += event.key.toLocaleLowerCase();
-        if (timer.current) clearTimeout(timer.current);
-        // One typeahead window for every list (audit D-11): 1s, as Radix and React Aria.
-        timer.current = setTimeout(() => { typeahead.current = ""; }, TYPEAHEAD_RESET);
-        next = [...items.slice(index + 1), ...items.slice(0, index + 1)]
-          .find(item => (item.textContent ?? "").trim().toLocaleLowerCase().startsWith(typeahead.current));
+    let next = menuMove(event.key, index, items.length);
+    if (next === undefined) {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.key === " ") return;
+      next = typeahead.find(event.key, { count: items.length, from: index, text: row => items[row]!.textContent ?? "" });
     }
-    if (!next) return;
+    if (next < 0) return;
     event.preventDefault();
-    next.focus();
+    items[next]!.focus();
   };
   /* The pointer moves focus to the row it is over, as an anchored Menu's does (plan C1.1, I2): one row is highlighted,
      and the keys continue from it. Not while the pointer is on its way to an open submenu (MenuSub's safe area). */

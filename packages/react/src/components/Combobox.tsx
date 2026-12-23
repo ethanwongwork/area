@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
+import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -13,8 +14,7 @@ import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { Input, InputAction, type InputProps } from "./Input.tsx";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface ComboboxOption {
   value: string;
@@ -160,14 +160,8 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   useEffect(() => {
     if (empty && typeof emptyText === "string") announce(emptyText);
   }, [empty]); // eslint-disable-line react-hooks/exhaustive-deps -- the words are read as they are now
-  const enabled = (index: number) => rows[index] && !(rows[index]?.kind === "option" && (rows[index] as { option: ComboboxOption }).option.disabled);
-  const step = (from: number, delta: 1 | -1) => {
-    for (let i = 1; i <= rows.length; i++) {
-      const next = (from + delta * i + rows.length * 2) % rows.length;
-      if (enabled(next)) return next;
-    }
-    return -1;
-  };
+  const enabled = (index: number) => rows[index] !== undefined && !(rows[index]?.kind === "option" && (rows[index] as { option: ComboboxOption }).option.disabled);
+  const step = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -236,7 +230,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         // Alt+Up closes the list, keeping the highlighted option if there is one (APG; audit B-31).
         if (open && event.altKey) { if (active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event); else close(); }
         else if (!open) openList(false, "last");
-        else setActive(current => step(current < 0 ? 0 : current, -1));
+        else setActive(current => step(current, -1));
         break;
       case "Enter":
         if (open && active >= 0) { event.preventDefault(); commitRow(rows[active], event); }

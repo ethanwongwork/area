@@ -7,7 +7,9 @@ import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from
 import type { FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { clearToolbar, useAnchoredPosition, useHoverIntent, useNativePopover, useOpenState } from "./overlay.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
-import { TOOLTIP, TYPEAHEAD } from "./timing.ts";
+import { TOOLTIP } from "./timing.ts";
+import { menuMove, useTypeahead } from "./list-keys.ts";
+import { focusInitial } from "./modal.ts";
 import { childRef, popoverTargetProp } from "./react-versions.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 
@@ -30,7 +32,6 @@ export const OVERLAY_PADDING = 8;
 export const TOOLTIP_DELAY = TOOLTIP.delay;
 export const TOOLTIP_SKIP_DELAY = TOOLTIP.skip;
 export const TOOLTIP_CLOSE_DELAY = TOOLTIP.close;
-export const TYPEAHEAD_RESET = TYPEAHEAD.reset;
 
 type Div = HTMLAttributes<HTMLDivElement>;
 type Trigger = ReactElement<Record<string, unknown> & { ref?: Ref<HTMLElement> }>;
@@ -84,13 +85,13 @@ export function AnchoredPopover({ trigger, open: openProp, defaultOpen, onOpenCh
   const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
   useAnchoredPosition(anchor ?? triggerNode, surfaceNode, open, { side, align, offset: offset ?? POPOVER_OFFSET + (arrow ? POPOVER_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false) });
-  // A non-modal popover takes focus on open: its first control, or the surface itself.
+  // A non-modal popover takes focus on open as a modal does (focusInitial): the body's first control, else the footer's,
+  // else any other but the close, else the surface itself. Never the close first, which stands before a field (SF-44).
   useEffect(() => {
     if (!open) return;
     const node = surfaceNode.current;
     if (!node || node.contains(document.activeElement)) return;
-    const first = node.querySelector<HTMLElement>("[autofocus], button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])");
-    (first ?? node).focus({ preventScroll: true });
+    focusInitial(node, { body: ".area-popover__body", footer: ".area-popover__footer", dismiss: ".area-popover__dismiss", preventScroll: true });
   }, [open]);
   const t = trigger as Trigger;
   return <>
@@ -126,7 +127,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
   // a choice (a checked radio row: Model picker, zoom presets, sort) opens from the keyboard on that row instead, as a
   // picker shows its current value (owner, 2026-10-19; ChatGPT's model menu, macOS pop-up buttons, Radix Select).
   const entry = useRef<"surface" | "first" | "last">("surface");
-  const typed = useRef({ text: "", at: 0 });
+  const typeahead = useTypeahead();
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
   // A menu from a toolbar command clears the bar (ToolbarOverflow, as SplitButton's tool menus).
   useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false), anchorRect: clearToolbar });
@@ -138,28 +139,18 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
     (target ?? surfaceNode.current).focus({ preventScroll: true });
   }, [open]);
 
-  const move = (menu: HTMLElement, key: string) => {
-    const items = enabledItems(menu);
-    if (!items.length) return;
-    const index = items.indexOf(document.activeElement as HTMLElement);
-    const next = key === "Home" ? 0 : key === "End" ? items.length - 1
-      : key === "ArrowDown" ? (index + 1) % items.length
-      : (index <= 0 ? items.length - 1 : index - 1);
-    items[next]?.focus();
-  };
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const menu = event.currentTarget;
     // A nested submenu handles its own keys.
     if (event.defaultPrevented || (event.target as HTMLElement).closest("[role='menu']") !== menu) return;
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) { event.preventDefault(); move(menu, event.key); return; }
     if (event.key === "Tab") { setOpen(false); return; }
+    const items = enabledItems(menu);
+    if (!items.length) return;
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const next = menuMove(event.key, index, items.length);
+    if (next !== undefined) { event.preventDefault(); items[next]!.focus(); return; }
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && event.key !== " ") {
-      const now = Date.now();
-      typed.current = { text: (now - typed.current.at > TYPEAHEAD_RESET ? "" : typed.current.text) + event.key.toLowerCase(), at: now };
-      const items = enabledItems(menu);
-      const start = Math.max(0, items.indexOf(document.activeElement as HTMLElement));
-      const ordered = [...items.slice(start + (typed.current.text.length === 1 ? 1 : 0)), ...items.slice(0, start + (typed.current.text.length === 1 ? 1 : 0))];
-      ordered.find(item => item.textContent?.trim().toLowerCase().startsWith(typed.current.text))?.focus();
+      items[typeahead.find(event.key, { count: items.length, from: index, text: row => items[row]!.textContent ?? "" })]?.focus();
     }
   };
   const onMenuClick = (event: ReactMouseEvent<HTMLDivElement>) => {

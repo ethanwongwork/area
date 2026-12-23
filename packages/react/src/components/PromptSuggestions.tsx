@@ -4,8 +4,7 @@ import { promptSuggestionsVariants, type VariantProps, MANIFESTS } from "../vari
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Kbd } from "./Kbd.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface PromptSuggestion {
   id: string;

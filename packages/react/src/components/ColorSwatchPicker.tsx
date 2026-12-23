@@ -3,8 +3,7 @@ import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import { ColorSwatch } from "./ColorSwatch.tsx";
 import { colorSwatchPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface ColorSwatchOption {
   /** Submitted value and CSS color used to paint the swatch. Values must be unique. */

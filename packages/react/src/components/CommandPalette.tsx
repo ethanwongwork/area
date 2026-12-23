@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { commandPaletteVariants } from "../variants.ts";
@@ -153,13 +154,7 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
     announce(rows.length ? resultsLabel(rows.length) : typeof emptyText === "string" ? emptyText : "");
   }, [open, query, rows.length]); // eslint-disable-line react-hooks/exhaustive-deps -- the labels are read as they are now
   const enabled = (index: number) => rows[index] !== undefined && !rows[index]?.disabled;
-  const next = (from: number, delta: 1 | -1) => {
-    for (let i = 1; i <= rows.length; i++) {
-      const next = (from + delta * i + rows.length * 2) % rows.length;
-      if (enabled(next)) return next;
-    }
-    return -1;
-  };
+  const next = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
   const current = enabled(active) ? active : next(-1, 1);
 
   useLayoutEffect(() => {
