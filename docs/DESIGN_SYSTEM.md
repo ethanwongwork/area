@@ -359,7 +359,7 @@ own step.
   |---|---|---|
   | Control | `focus-offset` | Button, Chip, Badge links and removes, Tag's remove, Toggletip, a field and its actions and steppers, Select and its pickers' triggers, Checkbox, Radio, Switch, Slider and Color picker thumbs, Segmented and Toggle group items, Pagination pages, Calendar days, Breadcrumb links (on their plate), Panel toggle, Chart |
   | Solid fill | `focus-solid-offset` | a solid Button (Split button's, Composer's send) and a solid Badge link: off by the gap, or under Inset inside one pixel in, in the fill's ink. A checked Checkbox or Radio and an on Switch take `focus-gap` |
-  | Container or text | `focus-gap` | Card, Asset and Design cards, choice cards, Toolbar, Toaster, Table wrapper, Code block, Link, Mention, Citation, Abbreviation, Video player, Board card |
+  | Container or text | `focus-gap` | Card, Asset and Design cards, choice cards, Toolbar, Toaster, Table wrapper, Code block, Link (and a bare link in a Message), Mention, Citation, Abbreviation, Video player, Board card |
   | Row, tab or cell | inside, by its own width | Nav, Tree view, Accordion, Step, Token row, Table rows, Plan and Queue heads, Edit summary, Approval options, Prompt suggestions, List box grid, Board's add row, Scroll area, Tabs (on a part), Color swatch palette cells (on the swatch, `focus-gap` of surface between the ring and the colour) |
   | Plate alone | none | Menu rows (active descendant) |
 
@@ -867,7 +867,9 @@ and `emit/base.ts`; never copy a table into a component
 - **Targets** (plan A11.2; WCAG 2.5.8). Every interactive part under 24 on either axis owns one shared invisible
   target (inset.css): a box centred on it of max(its size, 24) on each axis, 44 under a coarse pointer, as Badge's and
   Tag's removes first did. Nothing visible moves. A target never takes a neighbour's: toward a neighbour target the
-  axis keeps the part's own size or splits the gap. So a field's action, a chip's remove and breadcrumb parts are 24
+  axis keeps the part's own size or splits the gap. Splitter's handle is the written exception: 4 at rest, 12 once the
+  pointer rests on it, 20 under a coarse pointer, since a wider one covers the panes' own edges; its keys do everything a
+  drag does (docs/specs/splitter.md; owner, D-46, 2026-12-22). So a field's action, a chip's remove and breadcrumb parts are 24
   across and grow only in height under touch; joined items (Segmented, soft Toggle group, Split button's trigger,
   Number field's steppers) keep their width; Nav row actions 2 apart split the gap (a lone one takes 24); Steps in a
   group split their 4; Checkbox and Radio controls are 24 tall, 44 across under touch. A single Slider's target is its native range input, grown on its short axis, never a box over it:
@@ -1257,6 +1259,8 @@ One rule each, in `inset.css` unless named, held by `tests/behaviour/suites/envi
   one-time code, a number and its unit, a token's name and value, source code, a shortcut and a chart's drawing read left to
   right in every direction, isolated from the line around them. A family that shows one joins the list in "Numbers, codes
   and keys".
+- **A mark that belongs to code stays on code's side.** Code block's floating copy, its fade and its line rail keep to the
+  code's own end and start, since the code beside them does not mirror.
 - **A physical translate takes a physical place.** What is centred by `translate: -50%`, or slid by a measured x, is placed
   with `left`, never `inset-inline-start`.
 - **Start and end are along the line only above and below a trigger.** Beside it (a submenu) they are its top and bottom and
