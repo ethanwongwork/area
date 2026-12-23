@@ -164,7 +164,15 @@
     --_on-solid: var(--area-fg-on-inverse); --_tone-fg: var(--area-fg-on-inverse);
     --_line: var(--area-bg-inverse); --_line-hover: var(--area-bg-inverse);
   }
-  .area-badge--soft { --_border: var(--area-edge-tags); --_border-hover: var(--area-edge-tags); --_bg: var(--_surface); --_bg-hover: var(--_surface-hover); --_fg: var(--_tone-fg); }
+  /*
+   * Soft (owner, 2026-12-22, after the reference badges measured that day; docs/specs/badge.md): the tint alone, no edge
+   * (it drew the Tags group's hairline, which read as an outline around every tint; Count, Tag and Kbd keep that group).
+   * In dark the words take the tone's vivid ink (7.3:1 or more on the tint; the text ink, which outline and plain keep, read
+   * pastel: danger #ffc1c3, warning #ffc89f). Neutral's words are the text ink, not the muted one: a neutral status is
+   * still a status (12.9:1; outline and plain neutral stay muted, as metadata).
+   */
+  .area-badge--soft { --_border: transparent; --_border-hover: transparent; --_bg: var(--_surface); --_bg-hover: var(--_surface-hover); --_fg: light-dark(var(--_tone-fg), var(--_vivid, var(--_tone-fg))); /* spec */ }
+  .area-badge--soft:where(.area-badge--neutral) { --_fg: var(--area-fg-default); /* spec */ }
   .area-badge--solid { --_bg: var(--_solid); --_bg-hover: var(--_solid-hover); --_fg: var(--_on-solid); --_dot-color: var(--_on-solid); }
   .area-badge--outline { --_bg: transparent; --_bg-hover: var(--_surface); --_fg: var(--_tone-fg); --_border: var(--_line); --_border-hover: var(--_line-hover); }
   /*
@@ -237,9 +245,11 @@
   @media (pointer: coarse) { :is(a, button).area-badge::after { min-inline-size: calc(var(--area-space-40) + var(--area-space-4)); min-block-size: calc(var(--area-space-40) + var(--area-space-4)); } }
   /* The mark ladder's rungs: 14 / 18 / 22 at type 13 (16 / 20 / 24 at type 14) at every density; lg takes the UI text. */
   .area-badge--sm { --_height: var(--area-mark-label-sm); }
-  .area-badge--md { --_height: var(--area-mark-label-md); /* spec */ }
+  /* Medium's words are the small text (12 at type 13), a step over the mark text the other marks keep at this height
+     (owner, 2026-12-22: the reference's text size; its Small, scaled to type 13, is 11 in 18.6 and its Medium 13 in 20.4). */
+  .area-badge--md { --_height: var(--area-mark-label-md); /* spec */ --_text: var(--area-text-sm-size); /* spec */ --_leading: var(--area-text-sm-leading); /* spec */ }
   .area-badge--lg { --_height: var(--area-mark-label-lg); }
-  .area-badge--color { --_border: var(--_line); --_border-hover: var(--_line-hover); --_dot-color: var(--_solid); }
+  .area-badge--color { --_border: var(--_line); --_border-hover: var(--_line-hover); --_dot-color: var(--_solid); --_fg: light-dark(var(--_tone-fg), var(--_vivid, var(--_tone-fg))); /* spec: soft's words, 2026-12-22 */ }
   .area-badge--modern { --_bg: var(--area-bg-surface); --_bg-hover: var(--area-bg-component-hover); --_fg: var(--area-fg-default); --_border: var(--area-edge-selected); --_border-hover: var(--area-edge-control-hover); --_dot-color: var(--_solid); box-shadow: var(--area-shadow-control); } /* the raised plate's edge, as the Segmented thumb's (consistency pass 2026-10-12; was the #f3 seam; Untitled's modern ring is #d5) */
   /*
    * On a coloured ground (a colour card, a solid fill): one colour, the ground's own ink, for the text and a line of

@@ -136,7 +136,7 @@ const STROKE_GROUP_USE: Record<string, string> = {
   buttons: "The edge of soft buttons, button groups, toggle groups and the Segmented track",
   options: "The edge of soft choice rows and choice cards",
   tracks: "The edge of slider, switch, progress and meter troughs",
-  tags: "The edge of soft badges, counts, tags and keys",
+  tags: "The edge of soft counts, tags and keys",
   media: "A hairline round avatars, swatches and pictures",
 };
 

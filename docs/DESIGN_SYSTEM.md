@@ -600,7 +600,7 @@ owner's picks:
 | Buttons | 3 (7.5%) | The edge of soft buttons, button groups, toggle groups and the Segmented track | `button-group.css`, `button.css`, `nav.css`, `segmented.css`, `split-button.css` |
 | Options | 4 (10%) | The edge of soft choice rows and choice cards | `choice.css` |
 | Tracks | 3 (7.5%) | The edge of slider, switch, progress and meter troughs | `progress.css`, `slider.css`, `switch.css` |
-| Tags | 4 (10%) | The edge of soft badges, counts, tags and keys | `badge.css`, `count.css`, `kbd.css`, `mention.css`, `tag.css` |
+| Tags | 4 (10%) | The edge of soft counts, tags and keys | `count.css`, `kbd.css`, `mention.css`, `tag.css` |
 | Media | 2 (5%) | A hairline round avatars, swatches and pictures | `asset-card.css`, `avatar.css` |
 <!-- strokes:end -->
 

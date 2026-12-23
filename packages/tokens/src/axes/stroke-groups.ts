@@ -42,7 +42,7 @@ export const STROKE_GROUPS: readonly StrokeGroup[] = [
   { id: "buttons", label: "Buttons", hint: "The edge of soft buttons, button groups, toggle groups and the Segmented track", amount: 3 },
   { id: "options", label: "Options", hint: "The edge of soft choice rows and choice cards", amount: 4 },
   { id: "tracks", label: "Tracks", hint: "The edge of slider, switch, progress and meter troughs", amount: 3 },
-  { id: "tags", label: "Tags", hint: "The edge of soft badges, counts, tags and keys", amount: 4 },
+  { id: "tags", label: "Tags", hint: "The edge of soft counts, tags and keys", amount: 4 },
   { id: "media", label: "Media", hint: "A hairline round avatars, swatches and pictures", amount: 2 },
 ];
 
