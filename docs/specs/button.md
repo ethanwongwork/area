@@ -505,3 +505,8 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 ### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
 
 - An outline Button over content is filled with `bg-surface` in dark again. Taking the host's ground (SF-14) left it see-through where there is no surface under it. The hosts that place a Button over content say so once, through `--_over-content`: Scroll to latest, Card's overlay, Design card's controls and overlay, and a floating Toolbar without a surface of its own. On a Toast, an Alert, a Dialog or a Popover it still takes the host's ground, also when that opens from such a host.
+
+### 2026-12-23 · Clean-up (A20)
+
+- The tone comment counts seven tones; two unread properties (`--_button-shape`, `--_button-height`) are gone. A trailing
+  Kbd is known by its `keys` alone, since a component's name does not survive a build. No visual change.

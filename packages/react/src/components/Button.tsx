@@ -122,7 +122,8 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
   // everywhere (Kbd's rule, round 53: a keycap sits one ui-cluster from the words beside it; a typed space left 4).
   const parts = Children.toArray(children);
   const last = parts.at(-1);
-  const isKbd = isValidElement(last) && ((last.type as { render?: { name?: string } }).render?.name === "Kbd" || (typeof last.props === "object" && last.props !== null && "keys" in last.props));
+  // Kbd is known by its required `keys`: a component's name does not survive a build.
+  const isKbd = isValidElement(last) && typeof last.props === "object" && last.props !== null && "keys" in last.props;
   const label = isKbd ? parts.slice(0, -1) : children;
   const shortcut = isKbd ? last : null;
   const button = (

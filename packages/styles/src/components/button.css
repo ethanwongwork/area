@@ -91,9 +91,6 @@
     --_button-pill: var(--area-pill-button);
     --_shape: max(min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * var(--area-radius-factor)), 2px))), var(--_button-pill) * var(--area-radius-full)); /* a pill is radius-full, one value */
     border-radius: var(--_shape);
-    /* Published under names a nested Kbd cannot shadow, so its corner can be concentric. */
-    --_button-shape: var(--_shape);
-    --_button-height: var(--_height);
 
     font-family: inherit;
     font-size: var(--_text);
@@ -254,8 +251,8 @@
 
   /* --- Tones ---------------------------------------------------------------- */
   /*
-   * A tone repoints nine slots; a variant decides which of them it reads. Eight tones and
-   * four variants is twelve blocks rather than thirty-two, and adding a tone costs one
+   * A tone repoints nine slots; a variant decides which of them it reads. Seven tones and
+   * four variants is eleven blocks rather than twenty-eight, and adding a tone costs one
    * block rather than four.
    *
    * The vocabulary follows OpenAI's: neutral is the near-black button, info a fixed blue
