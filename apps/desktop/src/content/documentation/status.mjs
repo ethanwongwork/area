@@ -550,7 +550,7 @@ export default {
       language: "The language as a passive label.",
       languages: "The language switcher: a Select, or tabs with languageTabs.",
       select: "The Select used as the language picker.",
-      actions: "Your actions and the copy at the header's end, the last as far from the end as from the top; without a header they float on the first line, which runs out under them in a short fade; they stay on the right in right-to-left text, where code still reads left to right. With revealActions they show only on hover or focus.",
+      actions: "Your actions and the copy at the header's end. Without a header they float at the right of the first line, which fades out under them, in right-to-left text too. With revealActions they show only on hover or focus.",
       body: "The scrolling code area; with language tabs it is the tab panel.",
       pre: "The preformatted element; focusable while it scrolls, so a keyboard can scroll it.",
       code: "The code element holding the lines.",
