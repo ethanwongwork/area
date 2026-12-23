@@ -428,3 +428,9 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
 ### 2026-12-23 · One set of list keys (SF-44)
 
 - Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.
+
+### 2026-12-23 · Checkbox's own box and mark (R-14, D-34); row actions at sm and in a panel
+
+- A checkbox tree drew the icon set's check at the icon weight in the 16 icon slot. It draws Checkbox's box (`mark-box`, 14 at type 13) and mark (`M5 8.5l2 2 4-5` on a fixed 16 grid, 1.5 at type 13, stepping with the icon weight), centred in the same slot, so the columns do not move.
+- Row actions read the row's own height: at sm they fill the row (inset 0, the row's corner), where they stood 2 in from the end and 0 from the top; in a panel at md they stand 2 in on every side, where they touched the end.
+- Measured in 200 and 240 wide columns at type 12 Compact, 13 and 16 Comfortable: a long name fades, a short one never does.

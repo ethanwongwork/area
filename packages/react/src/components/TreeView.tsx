@@ -235,6 +235,8 @@ interface TreeRowProps {
   size: TreeViewProps["size"]; selectionMode: NonNullable<TreeViewProps["selectionMode"]>;
   open: boolean; selected: boolean; current: boolean; tabStop: boolean;
 }
+/** Checkbox's mark (choice.css `--_check`; D-34, owner 2026-12-22): one boxed check across the system, heavier than an icon. */
+const BOXED_CHECK = <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8.5l2 2 4-5" /></svg>;
 /** One row. Memoised: it renders again only when its node or its own state changes. */
 const TreeRow = /* @__PURE__ */ memo(function TreeRow({ node, depth, position, count, api, size, selectionMode, open, selected, current, tabStop }: TreeRowProps) {
   const branch = Boolean(node.children?.length);
@@ -262,7 +264,7 @@ const TreeRow = /* @__PURE__ */ memo(function TreeRow({ node, depth, position, c
       {branch && <Glyph name="chevron-down" size={size === "sm" ? 12 : 16} />}
     </span>
     {/* The mark is always drawn and shown by aria-checked, so it can fade both ways (MOTION.md). */}
-    {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true"><Glyph name="check-inset" /></span>}
+    {selectionMode === "checkbox" && <span className="area-tree-view__check" aria-hidden="true">{BOXED_CHECK}</span>}
     {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
     {node.field
       ? <span className="area-tree-view__label" id={part("label")} data-field="" onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{node.field}</span>

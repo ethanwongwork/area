@@ -34,10 +34,15 @@ test('Checkbox draws the boxed check', () => {
   for (const mark of drawn) assert.equal(mark.d, mark.box === 16 ? BOXED.d : 'M6.5 10.5l2.5 2.5 4.5-6');
 });
 
-// Waiting: each is asked for in the owner's decision D-34 and needs an edit to its component. Drop the `todo` with the fix.
+// Waiting: asked for in the owner's decision D-34 and needs an edit to plan.css. Drop the `todo` with the fix.
 test("Plan's done step draws the boxed check", { todo: "plan.css still draws M5.5 8.25l1.75 1.75 3.25-4 at 1.25 (I-02, D-34)" }, () => {
   assert.deepEqual(marks('plan.css', '--_plan-tick')[0], BOXED);
 });
-test("Tree view's checkbox draws the boxed check", { todo: "TreeView.tsx still draws the check-inset glyph at the icon weight (I-02, D-34)" }, () => {
-  assert.ok(!readFileSync(new URL('../src/components/TreeView.tsx', import.meta.url), 'utf8').includes('name="check-inset"'));
+test("Tree view's checkbox draws the boxed check", () => {
+  const source = readFileSync(new URL('../src/components/TreeView.tsx', import.meta.url), 'utf8');
+  assert.ok(!source.includes('name="check-inset"'));
+  assert.ok(source.includes(`viewBox="0 0 ${BOXED.box} ${BOXED.box}"`) && source.includes(`d="${BOXED.d}"`));
+  const [, weight, times, over] = css('tree-view.css').match(/stroke-width: calc\(var\((--area-weight-icon)\) \* (\d+) \/ (\d+)\)/);
+  assert.equal(weight, '--area-weight-icon');
+  assert.equal(WEIGHT * times / over, BOXED.line, 'the line at type 13');
 });
