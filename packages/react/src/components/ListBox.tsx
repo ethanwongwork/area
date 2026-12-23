@@ -244,12 +244,14 @@ export interface ListBoxItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   textValue?: string;
   /** The option can't be chosen; the keys skip it. */
   disabled?: boolean;
+  /** An icon before the label in the list layout, in Menu's icon slot; a grid's option draws its own content. */
+  icon?: ReactNode;
   /** What the option shows: its label, an icon, a swatch. */
   children?: ReactNode;
 }
 
 export const ListBoxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxItemProps>(function ListBoxItem(
-  { value, textValue, disabled: disabledProp, className, children, onClick, onFocus, ...rest },
+  { value, textValue, disabled: disabledProp, icon, className, children, onClick, onFocus, ...rest },
   ref,
 ) {
   const box = useContext(Context);
@@ -286,6 +288,7 @@ export const ListBoxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxIte
       {...rest}
     >
       {list ? <>
+        {icon ? <span className="area-menu__icon" aria-hidden="true">{icon}</span> : null}
         <span className="area-menu__text">{children}</span>
         {/* A value picker's row shows its value with the active plate and the check (DESIGN_SYSTEM.md, "Selected rows"). */}
         <span className="area-menu__check" aria-hidden="true"><Glyph name="check" /></span>

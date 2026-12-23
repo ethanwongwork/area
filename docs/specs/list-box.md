@@ -208,3 +208,7 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 ### 2026-12-23 · One set of list keys (SF-44)
 
 - Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.
+
+### 2026-12-23 · An icon slot (X-18)
+
+- Additive `icon` on ListBoxItem draws in Menu's icon slot in the list layout. An icon among the children stacked above the words.

@@ -37,9 +37,11 @@ export interface EditableTextProps extends Omit<HTMLAttributes<HTMLSpanElement>,
 
 export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, EditableTextProps>(function EditableText(
   { label, value: valueProp, defaultValue = "", onValueChange, defaultEditing = false, onEditingChange, placeholder, activation = "dblclick", fill, disabled,
-    hint, inputProps, className, ...rest },
+    hint, inputProps, className, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
+  // A native aria-label names both parts, as on every other control (F-27); it sat on the wrapper, which has no role.
+  const name = ariaLabel ?? label;
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp ?? valueState;
   const [editing, setEditing] = useState(defaultEditing);
@@ -92,7 +94,7 @@ export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, Editable
   // The tooltip stays mounted while editing, so the text keeps its node (and its focus return).
   const previewEl = (
     <span ref={previewRef} className="area-editable-text__preview" role="button" tabIndex={disabled ? -1 : 0}
-      aria-label={`${label}: ${value || placeholder || ""}`} aria-disabled={disabled || undefined} aria-hidden={editing || undefined}
+      aria-label={`${name}: ${value || placeholder || ""}`} aria-disabled={disabled || undefined} aria-hidden={editing || undefined}
       data-placeholder={shown ? undefined : ""}
       onDoubleClick={activation === "dblclick" ? start : undefined}
       onClick={activation === "click" ? start : undefined}
@@ -108,7 +110,7 @@ export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, Editable
       data-editing={editing ? "" : undefined} data-disabled={disabled ? "" : undefined}>
       {disabled || hint === false ? previewEl : <Tooltip trigger={previewEl}>{hintText}</Tooltip>}
       {editing ? (
-        <input ref={inputRef} type="text" {...inputProps} className="area-editable-text__input" aria-label={label}
+        <input ref={inputRef} type="text" {...inputProps} className="area-editable-text__input" aria-label={name}
           placeholder={placeholder} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={onInputKey}
           onBlur={event => { inputProps?.onBlur?.(event); finish(true, false, event); }} />
       ) : null}

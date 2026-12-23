@@ -122,9 +122,8 @@
     min-inline-size: max(var(--area-overlay-anchor-width, 0px), var(--area-menu-min-inline-size, calc(var(--area-space-96) + var(--area-space-64))));
   }
   .area-custom-select__listbox:focus-visible { outline: none; }
-  /* The chosen value shows the check alone, as Select and Combobox: every product list measured
-     (Notion, ChatGPT) marks it so; the plate only means highlight (Q3, owner 2026-10-08; was the
-     active plate and the check, audit S13 C). */
+  /* The chosen value shows the active plate and the check, as every value picker (plan B7.7; DESIGN_SYSTEM.md, "Selected
+     rows"); the plate is Menu's, on data-selected. */
   /* Unchosen, the check is Menu's small mark at rest (menu.css): it fades and grows in when chosen, rather than
      popping (2026-10-26, the interaction pass; it was visibility: hidden). */
   .area-custom-select__option[aria-selected="false"] > .area-menu__check > svg { opacity: 0; scale: 0.6; /* spec: MOTION.md small mark */ }
@@ -163,11 +162,12 @@
   }
   .area-custom-select__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); /* spec: pick, three cells across a 268 field */
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-ui-size) * 5.85), 1fr)); /* spec: pick, three cells across a 268 field: 76 at type 13, and as wide for its words at every type (PK-9) */
     gap: var(--area-space-2); /* List box's grid */
   }
   /* Cells that draw an icon (a swatch) need only the label's width: five across a 268 field. */
-  .area-custom-select__grid:not(:has(.area-custom-select__preview)) { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); } /* spec: pick */
+  .area-custom-select__grid:not(:has(.area-custom-select__preview)) { grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-ui-size) * 3.7), 1fr)); } /* spec: pick, 48 at type 13 */
+  .area-custom-select__grid:not(:has(.area-custom-select__preview)) > .area-custom-select__option { padding-inline: var(--area-space-2); } /* "Orange" ended in an ellipsis for 1px (PK-9) */
   .area-custom-select--grid .area-custom-select__option {
     display: grid;
     align-content: start;

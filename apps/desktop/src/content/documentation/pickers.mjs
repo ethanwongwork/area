@@ -42,6 +42,7 @@ export default {
       ["Do", "Name the group with label, and set name so a form submits the chosen color."],
       ["Do", "Use grid with columns for a palette, row for a short wrapping set, and palette for a contiguous grid that fills its width."],
       ["Do", "Set value or defaultValue when a color must start chosen; with neither, nothing is chosen, so required can fail."],
+      ["Do", "Set columns to the most a grid should have; a narrower place draws fewer."],
       ["Don't", "Repeat a value: each value is both the submitted value and the swatch's paint, and must be unique."],
       ["Don't", "Use colors that change with the theme for items: swatches are document color data."],
     ],
@@ -75,6 +76,7 @@ export default {
     // Spec: Variants, Second pass, Decisions, Excluded; source: ColorPicker.tsx JSDoc.
     practices: [
       ["Do", "Name it with aria-label or label (\"Fill color\"): the name prefixes every inner control, as \"Fill color hue\"."],
+      ["Do", "Set labels to give the views, channels, buttons and contrast words in the reader's language."],
       ["Do", "Use variant=\"plain\" inside a Popover or Panel that already draws the surface; surface is for a picker standing alone."],
       ["Do", "Set alpha={false} for colors that cannot be translucent, such as a theme color; values then stay six-digit."],
       ["Do", "Offer several views (spectrum, grid, sliders) when people choose in different ways; more than one adds a switcher."],
@@ -212,7 +214,7 @@ export default {
     // Spec: Variants, Decisions, Behavior and accessibility; source: ListBox.tsx JSDoc.
     practices: [
       ["Do", "Name the List box with aria-label or aria-labelledby: the listbox has no name of its own."],
-      ["Do", "Use list for text options, which take Menu's rows and check the chosen one; use grid for icons, swatches or samples."],
+      ["Do", "Use list for text options, which take Menu's rows and check the chosen one, with icon for an icon before the label; use grid for icons, swatches or samples."],
       ["Do", "Give an option without text a textValue, so typing reaches it, and an aria-label, so it is named."],
       ["Do", "Set selectionFollowsFocus when a preview beside the set should follow the keys."],
       ["Do", "Group options with ListBoxSection: its title names the group, and the arrows cross from one group to the next."],

@@ -25,9 +25,8 @@
     min-inline-size: max(var(--area-overlay-anchor-width, 0px), var(--area-menu-min-inline-size, calc(var(--area-space-96) + var(--area-space-64))));
   }
 
-  /* Options are Menu rows. A value picker shows its value with the check alone, as Select and
-     Custom select; the plate only means highlight (custom-select.md Q3, owner 2026-10-08; was the
-     active plate and the check, audit S13 C). */
+  /* Options are Menu rows. A value picker shows its value with the active plate and the check, as Select and Custom
+     select (plan B7.7; DESIGN_SYSTEM.md, "Selected rows"). */
   /* Unchosen, the check is Menu's small mark at rest (menu.css): it fades and grows in when chosen, rather than
      popping (2026-10-26, the interaction pass; it was visibility: hidden). */
   .area-combobox__option[aria-selected="false"] > .area-menu__check > svg { opacity: 0; scale: 0.6; /* spec: MOTION.md small mark */ }

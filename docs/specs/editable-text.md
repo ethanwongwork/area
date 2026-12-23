@@ -199,3 +199,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q2.** The field returns on `composing()` before Enter and Escape, so dismissing an input method's candidates
   doesn't cancel the rename.
 - New behaviour suite `editable-text` (start, commit, cancel, focus return, IME guards).
+
+### 2026-12-23 · A native aria-label (fields/F-27)
+
+- `aria-label` names the text and its field, in place of `label`; it landed on the wrapper, and without `label` the button read "undefined: Title".

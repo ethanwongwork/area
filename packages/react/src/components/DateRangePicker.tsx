@@ -168,7 +168,7 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
       {presets?.length ? <div className="area-date-range-picker__presets" role="group" aria-label={labels?.presets ?? "Presets"}>
         {presets.map(preset => {
           const current = same(preset.value, selected);
-          return <button key={preset.label} type="button" className="area-menu__item area-date-range-picker__preset" aria-pressed={current}
+          return <button key={preset.label} type="button" className="area-menu__item area-date-range-picker__preset" aria-pressed={current} data-selected={current ? "" : undefined}
             onClick={event => { commit(preset.value, event); finish(); }}>
             <span className="area-menu__text">{preset.label}</span>
             {current ? <span className="area-menu__check" aria-hidden="true"><Glyph name="check" /></span> : null}

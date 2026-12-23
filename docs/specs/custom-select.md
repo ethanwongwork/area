@@ -199,7 +199,7 @@ these captures predates the 2026-10-08 decision (check only now; Decisions).
 | check on two-line rows | centred in the row | Peer: Menu's description row | Notion aligns it with the title; see Open questions |
 | group label | Menu label: the rows' size at 500, muted, row pitch (Nav's, 2026-10-22) | Peer: Menu (one label pattern) | Notion 12/14.4 500 |
 | group rule | Menu separator, between groups only | Notion (rule between sections) | Combobox groups have no rule |
-| grid layout | list spans its Field (or its trigger, ≥ 224), ≤ 432 tall; cells in `repeat(auto-fill, minmax(76px, 1fr))` (48 for icon-only cells, five swatches across), 2 apart, 4 padding, row radius; preview 4:3, radius the cell's less its 4 inset, Folder's edge (`stroke-width`, `border`); chosen: the frame in `stroke-selected` at `selected-width`; label `text-xs`, muted, the chosen one default ink | owner-approved review page 2026-10-23 (three 84 cells across a 268 field); List box grid (2 gap, row plates); Folder (edge) | `pick`: no product measured for a grid select; 432 holds four rows of cells where the list's 324 holds three |
+| grid layout | list spans its Field (or its trigger, ≥ 224), ≤ 432 tall; cells in `repeat(auto-fill, minmax(5.85 × ui-size, 1fr))`, 76 at type 13 (3.7 × ui-size, 48, for icon-only cells, five swatches across, 2 at their sides), 2 apart, 4 padding, row radius; preview 4:3, radius the cell's less its 4 inset, Folder's edge (`stroke-width`, `border`); chosen: the frame in `stroke-selected` at `selected-width`; label `text-xs`, muted, the chosen one default ink | owner-approved review page 2026-10-23 (three 84 cells across a 268 field); List box grid (2 gap, row plates); Folder (edge) | `pick`: no product measured for a grid select; 432 holds four rows of cells where the list's 324 holds three |
 | list placement | overlay engine: 4 below, flips, ≥ trigger width and 224, ≤ 324 tall; the list scrolls in a Scroll area (owner 2026-10-09) | Peer: Combobox | — |
 
 ## States
@@ -516,3 +516,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · Grid cells follow the type (PK-9)
+
+- The grid's column minimums are multiples of the interface size, 76 and 48 at type 13 as before, and a swatch cell's words have 2 at each side (was 4), so "Orange" and "Purple" are whole at every type.
