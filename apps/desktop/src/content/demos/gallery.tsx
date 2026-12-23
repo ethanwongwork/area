@@ -2303,7 +2303,7 @@ export const GalleryTableStickyHeader = () => (
 export const GalleryTableStickyColumn = () => (
   <Table aria-label="Table" stickyFirstColumn wrapperProps={{ style: { maxInlineSize: "calc(var(--area-space-96) * 3)" } }}>
     <thead><tr><th scope="col">Name</th>{["Label", "Status", "Description"].map(column => <th key={column} scope="col">{column}</th>)}<TableHeaderCell numeric>Value</TableHeaderCell></tr></thead>
-    <tbody>{tableRowsLong.slice(0, 3).map((name, i) => <tr key={name}><td>{name}</td><td>Label</td><td><Badge dot tone="success">Status</Badge></td><td>Description</td><TableCell numeric>{i + 1}</TableCell></tr>)}</tbody>
+    <tbody>{tableRowsLong.slice(0, 3).map((name, i) => <tr key={name}><TableCell fit>{name}</TableCell><td>Label</td><td><Badge dot tone="success">Status</Badge></td><td>Description</td><TableCell numeric>{i + 1}</TableCell></tr>)}</tbody>
   </Table>
 );
 /* Row groups (V3): a heading row per group with its count and its total; the toggle folds the group's rows. */
@@ -2314,8 +2314,8 @@ export const GalleryTableGroups = () => (
       <tr><td>Item one</td><td><Badge dot tone="success">Status</Badge></td><TableCell numeric>1</TableCell></tr>
       <tr><td>Item two</td><td><Badge dot tone="success">Status</Badge></td><TableCell numeric>2</TableCell></tr>
     </TableGroup>
-    <TableGroup heading="Group two" count={1} summary="Total 3" colSpan={3} defaultExpanded={false}>
-      <tr><td>Item three</td><td><Badge>Status</Badge></td><TableCell numeric>3</TableCell></tr>
+    <TableGroup heading="Group two" count={1} summary="Total 4" colSpan={3} defaultExpanded={false}>
+      <tr><td>Item three</td><td><Badge>Status</Badge></td><TableCell numeric>4</TableCell></tr>
     </TableGroup>
   </Table>
 );

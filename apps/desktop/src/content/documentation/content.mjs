@@ -60,7 +60,7 @@ export default {
     practices: [
       ["Do", "Use vertical by default, horizontal for media beside text, thumbnail for lists of cards and immersive when the picture carries the card."],
       ["Do", "Make a whole card one link with CardLink inside CardTitle; the title becomes the link's name."],
-      ["Do", "Set CardTitle's level so the card's heading fits the page outline."],
+      ["Do", "Set CardTitle's headingLevel so the card's heading fits the page outline."],
       ["Do", "Put the slots straight in the Card in reading order (media, header, value, blocks, footer); every one sits on the card's space and section gap, so a layout needs no padding or gap of its own."],
       ["Do", "Use CardContent to group the text beside media in a horizontal or thumbnail card; elsewhere it is optional."],
       ["Do", "Use size for the space, the section gap and the media inset, and size a card nested in another one step down."],
@@ -80,7 +80,7 @@ export default {
       header: "A title row: the heading beside a trailing action, one control tall.",
       heading: "The header's text group: the title and description.",
       "header-action": "A Badge, icon Button or small icon centred on the title's first line; a Button reaches the inset in the corner, a ghost one by its glyph.",
-      title: "The card's heading, h3 unless you set level; trimmed to its cap.",
+      title: "The card's heading, h3 unless you set headingLevel; trimmed to its cap.",
       description: "Muted supporting text under the title.",
       value: "A widget's leading figure, such as a temperature or price, with equal-width digits.",
       list: "A short list of points, each led by a 16 icon.",
@@ -101,6 +101,7 @@ export default {
     ],
     aria: [
       ["aria-label", "Required on CardCarousel: it names the scrolling list."],
+      ["role=\"list\"", "On CardList and CardCarousel, which draw no markers: some browsers drop the list from the tree without it."],
       ["aria-selected, aria-pressed", "Yours to set on the element that owns a selected card's choice; Card sets only data-selected."],
     ],
   },
@@ -137,7 +138,7 @@ export default {
       root: "A native table inside a scrolling wrapper that draws the frame and corner; size sets the cells' block inset (md and lg sit a step further in at the frame), layout fixed gives the first column the label column, flush drops the frame.",
       cell: "A td or th; numeric aligns it to the end in tabular figures, fit keeps it as narrow as its content without wrapping.",
       link: "A link stretched over its row, so the whole row is one target; other controls in the row sit above it and the row shows its focus.",
-      sort: "A sortable heading's ghost Button: the column's name and an arrow, up when ascending and down when descending; unsorted, the arrow shows only under the pointer or focus.",
+      sort: "A sortable heading's ghost Button: the column's name and an arrow, up when ascending and down when descending; unsorted, the arrow shows only under the pointer or focus. It follows the name, and leads it in a number column, so the name ends on the figures' edge.",
       group: "A TableGroup's tbody: a heading row and the rows it folds.",
       "group-heading": "The group's heading row, on the header's ground; it spans the table's columns.",
       "group-row": "The heading cell's line: the toggle at the start, the summary at the end.",
@@ -161,7 +162,7 @@ export default {
       ["Space", "Sorts by a focused heading's column, or folds or unfolds a focused group."],
     ],
     aria: [
-      ["scope", "col on every TableHeaderCell by default."],
+      ["scope", "col on every TableHeaderCell by default; row on the cell that names its row, which then looks like any other cell."],
       ["aria-sort", "On a TableHeaderCell with sort, only while its column is sorted (ascending or descending). A sort change is also said through the page's shared announcer, politely: the heading and its new order."],
       ["scope", "rowgroup on a group's heading cell, so its name heads the rows under it."],
       ["aria-expanded", "On a group's toggle: whether its rows show."],
@@ -618,6 +619,7 @@ export default {
       ["Do", "Give every player a label, the video's title: it names the player's group."],
       ["Do", "Use bar by default (the track across the foot, buttons in glass pills under it), floating for QuickTime's centred panel, and minimal for an ambient loop with one round play button."],
       ["Do", "Pass caption tracks as track children; without one the captions button shows disabled."],
+      ["Do", "Translate the player's own words with labels: its buttons, its sliders and what a video that fails to load says."],
       ["Do", "Set a poster so the frame shows a picture before the first play."],
       ["Do", "Give a Figure around the player a width: each sizes to the other, so neither can set it alone."],
       ["Don't", "Set controls=\"always\" over video a reader watches; let the controls hide while it plays."],
@@ -639,6 +641,7 @@ export default {
       skip: "The back 10 and forward 10 seconds buttons, the same 10 seconds as J and L; the narrow floating panel drops them.",
       optional: "Captions and picture in picture, dropped when the player is narrow.",
       surface: "The dark glass under the controls: each of the bar's pills, the floating panel and the round play, dark in every theme so white glyphs read on any frame.",
+      notice: "\"Couldn't load the video\" on the glass, in place of the controls, when no source loads.",
     },
     // Source: VideoPlayer.tsx onKeyDown (a focused range keeps its own arrows; Space on a button presses it).
     keyboard: [
@@ -659,6 +662,7 @@ export default {
       ["aria-label", "On every button, naming its action (Play or Pause, Mute or Unmute, Full screen), and on the Seek and Volume ranges."],
       ["aria-valuetext", "On the ranges: \"1 minute 12 seconds of 4 minutes 3 seconds\", \"60% volume\", or \"Muted, 60% volume\"."],
       ["aria-pressed", "On the captions button while captions are on."],
+      ["Announcement", "A video that can't load says so through the page's shared announcer, politely; focus inside the controls moves to the player."],
     ],
   },
 
@@ -1043,7 +1047,7 @@ export default {
       "tooltip-row": "One series in the tooltip: key, name and value.",
       key: "An 8 square of a series' color, in the legend and the tooltip.",
       legend: "The series under the plot, each a toggle; the table toggle at its end.",
-      "legend-item": "A button that hides or shows its series; a hidden one keeps its name, struck through, and empties its key.",
+      "legend-item": "A button that hides or shows its series; a hidden one keeps its name, struck through, and empties its key. Pointed at, the name takes an underline; the last series shown can't be hidden.",
       "legend-label": "The series' name.",
       view: "The Show table toggle, a ghost Button, pressed while the table shows.",
       table: "Area's Table of the data, in the plot's place.",
@@ -1068,6 +1072,8 @@ export default {
     aria: [
       ["role=\"group\"", "On the plot, named by label, described by the keys hint."],
       ["aria-pressed", "On each legend toggle (true while shown) and on the table toggle (true while the table shows)."],
+      ["aria-disabled", "On the toggle of the last series shown, which stays in reach but can't be hidden."],
+      ["scope=\"row\"", "On each row's first cell in the data table, so its values are read with the category or date they belong to."],
       ["aria-busy", "On the chart while loading."],
       ["aria-hidden", "On the drawing and the tooltip: the hidden table holds the data, and the keys say each value through the shared announcer."],
     ],
