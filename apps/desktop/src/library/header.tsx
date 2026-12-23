@@ -14,14 +14,12 @@
  */
 import { memo, useState } from "react";
 import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "@area/react";
-import { AddIcon, FileAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon,  PanelRightIcon } from "@area/icons";
-import { ChromeButton, moveRegions } from "../studio.tsx";
+import { AddIcon, FileAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon } from "@area/icons";
 import { appScale } from "../app-scale.ts";
 import { addNamedFile } from "../library-parts.tsx";
 import { NameDialog } from "../pages/home.tsx";
-import { selectPanelShown } from "./panel.tsx";
-import { useShownLocation, useShownPanel } from "./shown.tsx";
-import { newFolder, openPanel, selectLocation, setFolderView, shallow, useLibrary, type FolderContainer, type FolderControls, type FolderMode, type FolderShape, type FolderSize, type LibraryState } from "./store.ts";
+import { useShownLocation } from "./shown.tsx";
+import { newFolder, setFolderView, shallow, useLibrary, type FolderContainer, type FolderControls, type FolderMode, type FolderShape, type FolderSize } from "./store.ts";
 
 /* --- The view switch ---------------------------------------------------------------------------------------------- */
 

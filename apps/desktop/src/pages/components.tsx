@@ -121,19 +121,6 @@ function tilesOf(family: Family): Tile[] {
 
 /* What each group of a family's tiles holds: its subtitle on Overview (owner, 2026-10-22: "make the copy, titles, and
    subtitles to be more consistent and intentional"). One sentence each, in SPECIMEN_GROUPS order. */
-const GROUP_LEDES: Record<string, string> = {
-  Default: "The component as it ships.",
-  Variants: "Its visual treatments and shapes.",
-  Tones: "The same component in each semantic color.",
-  Colors: "The same component in each label color.",
-  Sizes: "Each size, smallest first.",
-  Layout: "Arrangements of its parts.",
-  Content: "What it holds: text, icons and media.",
-  States: "Interactive and runtime states.",
-  Behavior: "How it responds as it is used.",
-  Templates: "It composed into ready-made patterns.",
-  "Variant × tone": "Every treatment in every tone.",
-};
 
 /** One demo failing to render shows on its tile instead of taking the Canvas down. */
 class TileBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
@@ -415,7 +402,6 @@ function FamilyPage({ family, tab, onTab, overview, onOpenFamily }: {
   const info = familyInfo(family.slug)!;
   // The tab list is app chrome at the app's scale; the Overview panel takes the Canvas's type and density back, so
   // the Stage and tiles preview the Inspector's settings as they did before the tabs.
-  const canvas = useStudio().shown.canvas;
   // The page opens as a documentation page does: what the family is for, in plain text from its manifest, over the
   // tabs, so every tab reads under it (owner, 2026-10-22, after a component docs page and Primer's).
   const purpose = manifestOf(family)?.description;

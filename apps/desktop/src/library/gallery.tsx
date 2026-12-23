@@ -22,7 +22,7 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Badge, Button, Code, ContextMenu, DesignCard, EmptyState, FileImage, Folder, Menu, MenuItem, SectionHeading, Table, TableCell, TableHeaderCell } from "@area/react";
 import { ChevronDownIcon, DocumentIcon, FolderIcon } from "@area/icons";
-import { CARD_CAPTION, CARD_SCOPE, FEED_TABLE, FeedCount } from "../tile.tsx";
+import { CARD_SCOPE, FEED_TABLE, FeedCount } from "../tile.tsx";
 import { feedScale } from "../app-scale.ts";
 import { drawItem, ElementFigure, fillOf, setOf, shapeOf, type DrawContext, type SetTile, type ElementItem, type Picture } from "../element-kit.tsx";
 import { KIND, SOURCES } from "../element-kinds.ts";
@@ -722,11 +722,6 @@ const FolderFiles = memo(function FolderFiles({ id }: { id: string }) {
   ) : null;
 });
 
-/** The heading of a folder's file-kind elements: what they are (a saved website is a link, not a document). */
-function filesTitle(ids: readonly string[]): string {
-  const links = ids.filter(id => element(id)?.kind === "link").length;
-  return links === ids.length ? "Links" : links ? "Documents and links" : "Documents";
-}
 
 /**
  * Waterfall, Grid and Explorer (owner, 2026-12-04: "just show 1 style container at once in the gallery. it should be all

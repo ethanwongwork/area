@@ -22,7 +22,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import { Badge, Button, Card, CardDescription, CardValue, Checkbox, Code, CodeBlock, EmptyState, Input, Meter, PanelSection, Select, Switch, Table, TableCell, TableHeaderCell, Timeline, TimelineItem } from "@area/react";
 import { AddIcon, BellIcon, BookmarkIcon, CalendarIcon, CameraIcon, ChatIcon, ClockIcon, CodeIcon, CopyIcon, DownloadIcon, FilterIcon, FolderIcon, GlobeIcon, GridIcon, HeartIcon, HomeIcon, ImageIcon, LayersIcon, LinkIcon, LockIcon, MailIcon, PersonIcon, PlayIcon, SearchIcon, SendIcon, SettingsIcon, ShareIcon, SparkleIcon, StarIcon, TagIcon, TrashIcon, UploadIcon } from "@area/icons";
 import { useStudio, Workspace } from "../studio.tsx";
-import { CanvasSection, CARD_SCOPE, FEED_CODE, FEED_FRAME, FEED_TABLE, GALLERY_LOOK, Tile, TileGrid } from "../tile.tsx";
+import { CanvasSection, FEED_CODE, FEED_FRAME, FEED_TABLE, GALLERY_LOOK, Tile, TileGrid } from "../tile.tsx";
 import { FEED_LAYOUTS, GALLERY_MODES, GALLERY_RATIOS, useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewSwitch, type GalleryMode, type GalleryRatio } from "../view-controls.tsx";
 import { Facts } from "../facts.tsx";
 import { appScale, feedScale } from "../app-scale.ts";

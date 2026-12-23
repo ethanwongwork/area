@@ -1,6 +1,6 @@
-import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
+import { cloneElement, forwardRef, useId, useRef } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { HTMLAttributes, ReactElement, Ref } from "react";
+import type { HTMLAttributes, ReactElement } from "react";
 import { popoverVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign } from "./overlay.ts";

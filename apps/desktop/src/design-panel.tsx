@@ -21,12 +21,12 @@
  * open one too, scrolls the Canvas so the panel fills it (owner, 2026-11-06).
  */
 import { GalleryCard, GalleryGrid } from "./gallery-card.tsx";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { Avatar, Button, Code, CodeBlock, ColorSwatch, ConfirmDialog, Dialog, EmptyState, Input, Menu, MenuItem, TableLink, Tabs, Textarea } from "@area/react";
 import { AddIcon, ChevronDownIcon } from "@area/icons";
 import SOURCES from "virtual:component-sources";
 import { useStudio } from "./studio.tsx";
-import { CanvasSection, CARD_SCOPE, FEED_CODE, Tile, TileGrid } from "./tile.tsx";
+import { CanvasSection, FEED_CODE, Tile, TileGrid } from "./tile.tsx";
 import { useViewOption } from "./view-controls.tsx";
 import { DataTable, FactTable, stylesheetOf } from "./family-tabs.tsx";
 // @ts-expect-error — the highlighter is authored in JavaScript.
@@ -55,8 +55,6 @@ const TABS = [
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 const TAB_IDS = TABS.map(tab => tab.id);
-/** A reference's card in Research's picker: Imagery's small size. */
-const PICK_SIZE = 128; /* pick: imagery.tsx SIZES.small */
 
 type Library = ReturnType<typeof useLibrary>["library"];
 const exampleOf = (layer: Layer | null) => layer?.kind === "screen" ? EXAMPLES.find(entry => entry.id === layer.ref) : undefined;

@@ -26,9 +26,8 @@
  * remove it"). The figures stay as pictures only: the Library draws a reference or a shared example with one
  * (library/area-drawings.tsx ILLUSTRATION), always as Real UI.
  */
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { Count, PanelSection, Select } from "@area/react";
 import { figureMarkup } from "../../../../.claude/skills/area-illustration/engine/markup.js";
 import { AFS, type Fidelity } from "../../../../.claude/skills/area-illustration/engine/stage.js";
 import { DESKTOP, ISOLATED, MOBILE } from "../../../../.claude/skills/area-illustration/figures/screens.jsx";
@@ -38,15 +37,6 @@ import { COMPONENT_PAGES } from "../content/pages.mjs";
 // @ts-expect-error — as above.
 import { componentSpecimens, demoWrapper } from "../content/specimens.mjs";
 import { DEMOS } from "../content/registry.tsx";
-import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
-import { CanvasSection, TileGrid, Tile } from "../tile.tsx";
-import { ViewControls, ViewFilter } from "../view-controls.tsx";
-import { CanvasSettings } from "../canvas-settings.tsx";
-import { Facts } from "../facts.tsx";
-import { Selection } from "../inspector.tsx";
-import { RowField } from "../inspector-rows.tsx";
-import { matches } from "../search.ts";
-import { readStored, writeStored } from "../storage.ts";
 
 type Frame = "styles" | "sheet" | "screen" | "phone" | "vignette" | "component";
 interface Illustration {
@@ -113,8 +103,6 @@ export const lookOf = (id: string): Look => {
   const style = STYLES.find(entry => entry.id === id) ?? STYLES[0]!;
   return { fidelity: style.fidelity ?? "line", axes: { ...BASE, ...style.axes } };
 };
-const styleOf = (look: Look) => STYLES.find(entry => (entry.fidelity ?? "line") === look.fidelity
-  && (look.fidelity !== "line" || STYLE_AXES.every(axis => ({ ...BASE, ...entry.axes })[axis.id] === look.axes[axis.id])));
 
 /* ---- Markup ------------------------------------------------------------------------------------------------- */
 
@@ -226,8 +214,6 @@ function layoutFor(frame: Frame, w: number, h: number) {
     default: return { fit: tile, center: "contain" as const, pad: 0.7, max: (w / CARD) * GROW };
   }
 }
-/** The frames a gallery card holds (the rest are wide). */
-const GALLERY = new Set<Frame>(["screen", "phone", "vignette", "component"]);
 
 const SVG = "http://www.w3.org/2000/svg";
 /**

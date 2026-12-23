@@ -12,8 +12,8 @@ import {
   AddIcon, ArrowLeftIcon, ArrowLeftRightIcon, ArrowRightIcon, ArrowUpDownIcon, AsteriskIcon, BinocularsIcon, BookIcon,
   CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon, ClockIcon, CodeIcon, CornersIcon, DistributeHorizontalIcon,
   DistributeVerticalIcon, FlowFreeIcon, FlowIcon, FlowVerticalIcon, FlowWrapIcon, FolderIcon, LinkIcon, LinkOffIcon,
-  ListBulletIcon, MinusIcon, NavigationIcon, PaddingSideIcon, PenToolIcon, PencilIcon, PersonCircleIcon, PlugIcon,
-  RepeatIcon, RotateCcwIcon, SearchIcon, ShareNodesIcon, SparkleIcon, StrikethroughIcon, TextAlignCenterIcon,
+  ListBulletIcon, MinusIcon, PaddingSideIcon, PenToolIcon, PencilIcon, PlugIcon,
+  RepeatIcon, RotateCcwIcon, ShareNodesIcon, SparkleIcon, StrikethroughIcon, TextAlignCenterIcon,
   TextAlignJustifyIcon, TextAlignLeftIcon, TextAlignRightIcon, UnderlineIcon, AppWindowIcon,
   CalendarFilledIcon, ClockFilledIcon, NavigationFilledIcon, PersonCircleFilledIcon, VideoFilledIcon,
 } from "@area/icons";

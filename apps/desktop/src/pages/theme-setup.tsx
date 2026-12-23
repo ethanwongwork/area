@@ -115,7 +115,6 @@ export function ThemeSetup({ mode, setMode, onBrowse }: ThemeSetupProps) {
   // How far the thread reaches: every question up to the furthest one asked stays in it, answered.
   const [reach, setReach] = useState(at);
   useEffect(() => { if (at > reach) setReach(at); }, [at]);
-  const shownUpTo = Math.max(reach, at);
   const chapter = question ? CHAPTERS.find(entry => entry.id === question.chapter)! : null;
 
   const go = (target: number) => {

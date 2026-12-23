@@ -49,7 +49,7 @@ import { ChatComposer, ChatProvider, ChatTranscript, selectionLabel, useChat } f
 import { usePendingFiles } from "./chat/changes.tsx";
 import type { ChatPlace } from "./chat/store.ts";
 import { MATERIAL_BUNDLES, SETTING_GROUPS } from "@area/tokens/config";
-import { groupSlug, HOME_TAB, hrefOf, LIST_PAGES, parsePlace, resolve, setProjects, setSystems, tabHolds, tabKind, type Place } from "./places.ts";
+import { groupSlug, HOME_TAB, hrefOf, LIST_PAGES, resolve, setProjects, setSystems, tabHolds, tabKind, type Place } from "./places.ts";
 import { AppNav, AppTabs, PageList } from "./app-nav.tsx";
 import { SearchEverything, type SearchFor } from "./search-palette.tsx";
 import { ThemesPage } from "./pages/themes.tsx";

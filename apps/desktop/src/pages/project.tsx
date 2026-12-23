@@ -15,10 +15,10 @@
  *   VersionsPage      #project/<id>/versions/<id>: saved versions, each restored from the Inspector
  */
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { AssetGrid, AssetGridItem, Button, ConfirmDialog, ContextMenu, Dialog, EmptyState, Field, Input, Menu, MenuItem, MenuSeparator, MenuSub, Nav, NavItem, PanelSection, Radio, RadioGroup, Segmented, Table, TableCell, TableHeaderCell, TableLink, Textarea, Toolbar, ToolbarSeparator } from "@area/react";
+import { Button, ConfirmDialog, ContextMenu, Dialog, EmptyState, Field, Input, Menu, MenuItem, MenuSeparator, MenuSub, Nav, NavItem, PanelSection, Radio, RadioGroup, Segmented, Table, TableCell, TableHeaderCell, TableLink, Textarea, Toolbar, ToolbarSeparator } from "@area/react";
 import { AddIcon, AppWindowIcon, ArrowLeftIcon, ChevronDownIcon, CopyIcon, ImageIcon, LightbulbIcon, MoreHorizontalIcon, PencilIcon, PlayIcon, RotateCcwIcon } from "@area/icons";
 import { canvasAttributes, SidebarList, useStudio, Workspace } from "../studio.tsx";
-import { CanvasSection, CARD_SCOPE, Tile, TileGrid, type OpenHow, FEED_TABLE, WhenVisible } from "../tile.tsx";
+import { CanvasSection, Tile, TileGrid, FEED_TABLE } from "../tile.tsx";
 import { ViewControls, ViewLead } from "../view-controls.tsx";
 import { useDesignViewer, type DesignViewerOptions } from "../design-viewer.tsx";
 import { AddLayer, DesignPanel, screenFile } from "../design-panel.tsx";
@@ -29,7 +29,6 @@ import { useDesignEditor } from "../design-editor.tsx";
 import { DocNodes } from "../design-render.tsx";
 import { checkFlow, isFlow, linkAt, nextOf, readFlow, stepName, type Flow } from "../flow.ts";
 import { FlowChecks, FlowDescription, FlowMap } from "../flow-map.tsx";
-import { openDesign, useCardArrival } from "../morph.ts";
 import { Facts } from "../facts.tsx";
 import { ChatChanges } from "../chat/changes.tsx";
 import { OpenInEditor } from "../editors.tsx";
@@ -48,8 +47,6 @@ import { ReleaseNotice } from "../release-notice.tsx";
 
 /** An exploration's card is the feed's 300 card, as a theme's. */
 const CARD_MIN = 300; /* pick */
-/** A board's image picker shows Inspiration's cards at Imagery's small size. */
-const PICK_SIZE = 128; /* pick: imagery.tsx SIZES.small */
 
 const dateOf = (at: string) => new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
@@ -282,7 +279,7 @@ export function ProjectOverview() {
  * frame, Fill width) at its end.
  */
 export function ProjectPageView() {
-  const { openProject, item, select, updateProject, navigate, theme, query } = useStudio();
+  const { openProject, item, select, updateProject, theme, query } = useStudio();
   const { library } = useLibrary();
   // What a Rename dialog is open for: a layer of the page (from its row's menu in the Sidebar).
   const [renaming, setRenaming] = useState<Layer | null>(null);

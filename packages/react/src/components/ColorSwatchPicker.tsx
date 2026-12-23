@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { forwardRef, useId, useRef, useState } from "react";
 import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";

@@ -14,7 +14,7 @@ import { cloneElement, createContext, useContext, useEffect, useRef, useState, t
 import TOKENS from "@area/tokens/tokens.json";
 import { Button, CustomSelect, Field, Input, Segmented, Slider, Toggletip, Tooltip, type FieldProps, type SliderProps } from "@area/react";
 import { ResetIcon } from "@area/icons";
-import { GALLERY_CONTROLS, greysTinted, type GalleryControl } from "./gallery/controls.ts";
+import { GALLERY_CONTROLS, type GalleryControl } from "./gallery/controls.ts";
 import { colourMark, optionMark } from "./option-marks.tsx";
 import { PageColourRow, pageColour } from "./page-colour.tsx";
 import { BrandRows } from "./brand-settings.tsx";

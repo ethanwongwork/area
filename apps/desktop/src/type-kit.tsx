@@ -18,12 +18,12 @@
  *                  indicators or controls"; "the text is just the design and the only thing in the card").
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { Badge, Card, Select, Table, TableCell, TableHeaderCell, Toolbar, ToolbarGroup, ToolbarItem } from "@area/react";
+import { Card, Select, Table, TableCell, TableHeaderCell, Toolbar, ToolbarGroup, ToolbarItem } from "@area/react";
 import { feedScale } from "./app-scale.ts";
 import { BarRow } from "./inspector-rows.tsx";
 /** The Inspector's one field width (inspector-rows.tsx FIELD_CH): "72px", "1.00", "120%" all fit. */
 const FIELD_CH = 5;
-import { FEED_FRAME, FEED_TABLE, GALLERY_LOOK, Tile } from "./tile.tsx";
+import { FEED_FRAME, FEED_TABLE, Tile } from "./tile.tsx";
 import { factsOf, stackOf, typefaceOf, type FaceFacts, type Typeface } from "./pages/typefaces.tsx";
 
 export interface TypeRow { key: string; name: ReactNode; values?: readonly ReactNode[]; sample: ReactNode }

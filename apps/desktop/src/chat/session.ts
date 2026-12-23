@@ -9,7 +9,7 @@
  * until the person answers), and each edit's Keep or Undo.
  */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { recordingFor, ASK, type ChatEvent, type PermissionRequest, type QuestionRequest, type RecordedEvent, type Recording, type ToolInput } from "./recording.ts";
+import { recordingFor, type ChatEvent, type PermissionRequest, type QuestionRequest, type RecordedEvent, type Recording, type ToolInput } from "./recording.ts";
 
 export type Part =
   | { kind: "text"; text: string; streaming: boolean }

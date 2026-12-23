@@ -14,7 +14,7 @@
  */
 import { ChangedMark } from "./changed-mark.tsx";
 import { Component, cloneElement, createElement, isValidElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
-import { Badge, Button, Code as InlineCode, CodeBlock, Count, Menu, MenuItem, MenuLabel, MenuSeparator, Nav, NavItem, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
+import { Badge, Button, Code as InlineCode, CodeBlock, Menu, MenuItem, MenuLabel, MenuSeparator, Nav, NavItem, Select, Table, TableCell, TableHeaderCell, Tabs, Toolbar, Tooltip, useToaster } from "@area/react";
 import { AddIcon, ArrowLeftIcon, CheckIcon, ChevronDownIcon, CollapseIcon, CopyIcon, ExpandIcon, FolderAddIcon, FolderIcon, LayersIcon, MoonIcon, MoreHorizontalIcon, SearchIcon, SettingsIcon, SunIcon } from "@area/icons";
 import { MANIFESTS } from "@area/styles/manifest";
 // @ts-expect-error — the highlighter is authored in JavaScript.
@@ -24,7 +24,7 @@ import { FEED_CODE, FEED_TABLE, STATUS } from "../tile.tsx";
 import { morph } from "../morph.ts";
 import { feedScale } from "../app-scale.ts";
 import { drawItem, initialState, stageOf, type DrawContext, type ElementItem, type ElementState, type Picture } from "../element-kit.tsx";
-import { KIND, SOURCES, SUBS, type SubId } from "../element-kinds.ts";
+import { KIND, SOURCES, type SubId } from "../element-kinds.ts";
 import { AddFileButton, FileRows, SubStrip, type SubEntries, type SubEntry } from "../library-parts.tsx";
 import { PATTERNS } from "../pages/examples.tsx";
 import { factsOf, stackOf, typefaceOf } from "../pages/typefaces.tsx";
@@ -821,7 +821,6 @@ const PlayTop = memo(function PlayTop({ id, item, scale, width, onWidth, flipped
   const zoom = useLibrary(s => s.elementView.zoom);
   const context = useDraw();
   const up = parentOf(id);
-  const kind = KIND.get(element(id)?.kind ?? "")?.name;
   const status = statusOf(id);
   const others = isWithin(id, DISCOVER_ROOT);
   const otherTheme = themeOf(context, !flipped) === "dark" ? "dark" : "light";

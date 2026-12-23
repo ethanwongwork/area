@@ -5,7 +5,7 @@ import { forwardRef, useRef, useState } from "react";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useRoom } from "./room.ts";
-import { buttonVariants, cx, paginationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { buttonVariants, paginationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 
 type PaginationVariants = VariantProps<typeof MANIFESTS.pagination>;

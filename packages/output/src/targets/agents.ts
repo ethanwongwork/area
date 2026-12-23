@@ -10,7 +10,7 @@
  *   <dir>/components.json        every component the system holds, as the MCP server and `area check` read it
  */
 import type { SystemDefinition } from "../definition.ts";
-import { pruneManifest, slugOf, type Held } from "../inventory.ts";
+import { pruneManifest, type Held } from "../inventory.ts";
 import type { Library } from "../library.ts";
 
 export const AGENTS_BLOCK = "AGENTS.md#area";

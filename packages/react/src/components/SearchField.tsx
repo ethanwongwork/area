@@ -1,6 +1,6 @@
 // SearchField: an Input for a query, with a search glyph, a clear action once there is text, Escape
 // to clear, and an optional shortcut hint while empty. Spec: docs/specs/search-field.md.
-import { forwardRef, useCallback, useRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";

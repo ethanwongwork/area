@@ -1,6 +1,6 @@
 // Description list: labelled values, a term and its value per row, as a native <dl>.
 // Spec: docs/specs/description-list.md.
-import { Children, cloneElement, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
 import { cx, descriptionListVariants, type VariantProps, MANIFESTS } from "../variants.ts";

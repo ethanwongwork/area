@@ -18,7 +18,7 @@ import {
   AddIcon, BellIcon, BookmarkIcon, CalendarIcon, ChatIcon, CodeIcon, CopyIcon, FolderIcon, GlobeIcon, GridIcon, HeartIcon, HomeIcon, ImageIcon,
   LayersIcon, LinkIcon, LockIcon, MailIcon, PersonIcon, PlayIcon, SearchIcon, SendIcon, SettingsIcon, ShareIcon, SparkleIcon, StarIcon, SystemIcon, TagIcon,
 } from "@area/icons";
-import { CARD_SCOPE, Tile } from "./tile.tsx";
+import { Tile } from "./tile.tsx";
 import { GlyphCell, GlyphGrid, GlyphSheet } from "./glyph-sheet.tsx";
 import { Collage, GalleryCard } from "./gallery-card.tsx";
 import { ScreenFigure, type ScreenId } from "./setup-screen.tsx";

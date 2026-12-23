@@ -1,7 +1,7 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./Spinner.tsx";
 import { MANIFESTS, switchVariants, type VariantProps } from "../variants.ts";

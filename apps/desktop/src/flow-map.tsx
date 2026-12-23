@@ -38,7 +38,6 @@ const NOTE = 32;
 const GAP_X = 160, GAP_Y = 80; /* the channels between columns and rows: room for lanes and their turns */
 const MARGIN = 80;
 const PILL_W = 112, PILL_H = 32; /* Start and End */
-const STUB = 24; /* a line runs level this far out of a port before it turns */
 const RADIUS = 12; /* every turn */
 const LANE = 16; /* lines sharing a channel sit this far apart */
 const ZOOM_MIN = 0.1, ZOOM_MAX = 2;

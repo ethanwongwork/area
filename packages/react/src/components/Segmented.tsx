@@ -5,7 +5,7 @@ import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MANIFESTS } from "../variants.ts";
-import { forwardRef, useContext, useEffect, useRef, useState } from "react";
+import { forwardRef, useContext, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { segmentedVariants } from "../variants.ts";

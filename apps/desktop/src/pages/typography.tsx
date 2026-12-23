@@ -19,14 +19,12 @@ import { CheckIcon, CopyIcon } from "@area/icons";
 import { CanvasSettings } from "../canvas-settings.tsx";
 import { SidebarList, SidebarTree, useStudio, Workspace } from "../studio.tsx";
 import { hrefOf } from "../places.ts";
-import { feedScale } from "../app-scale.ts";
 import { Specimen } from "../specimen-scope.tsx";
-import { CanvasSection, GALLERY_LOOK, Tile, TileGrid, FEED_TABLE } from "../tile.tsx";
+import { CanvasSection, Tile, TileGrid, FEED_TABLE } from "../tile.tsx";
 import { savedSample, TYPE_COLUMNS, TYPE_SAMPLE, TypeTable, TypefaceCard, typeValues } from "../type-kit.tsx";
 import { factsOf, FaceSummary, KINDS, TYPEFACES, typefaceOf, TypefaceWorkspace, useInstalled } from "./typefaces.tsx";
 
 /* Type cards are the gallery's one card (tile.tsx GALLERY_LOOK); they had a copy of its look of their own. */
-const TYPE_LOOK = GALLERY_LOOK;
 import { useFeedLayout, useViewOption, ViewControls, ViewFilter, ViewSwitch, type ViewMode } from "../view-controls.tsx";
 import { Facts } from "../facts.tsx";
 import { CodeWell, Preview, Selection } from "../inspector.tsx";
