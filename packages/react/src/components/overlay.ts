@@ -245,7 +245,8 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       const anchor = trigger.current, node = surface.current;
       if (!anchor || !node) return;
       const rtl = getComputedStyle(anchor).direction === "rtl";
-      const mirrored = rtl && align !== "center" ? (align === "start" ? "end" : "start") : align;
+      // Start and end are along the line only above and below the trigger; beside it they are its top and bottom.
+      const mirrored = rtl && (side === "top" || side === "bottom") && align !== "center" ? (align === "start" ? "end" : "start") : align;
       const box = anchorRect ? anchorRect(anchor) : anchor.getBoundingClientRect();
       // Under CSS `zoom` (a scaled-down preview, a zoomed page region) the surface's own lengths are
       // multiplied by its zoom: measure in viewport pixels, write in the surface's own.

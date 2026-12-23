@@ -155,7 +155,7 @@
     position: absolute;
     z-index: 0;
     inset-block-start: var(--_inset);
-    inset-inline-start: 0;
+    left: 0; /* physical: --_plate-x is the option's left edge in either direction, as Nav's and Tabs' (SF-25) */
     inline-size: var(--_plate-w);
     block-size: var(--_item);
     box-sizing: border-box;

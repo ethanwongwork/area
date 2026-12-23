@@ -155,7 +155,7 @@
   .area-calendar[aria-disabled="true"] .area-calendar__day:is(:disabled, [aria-disabled="true"]) > * { opacity: 1; }
   /* Event markers: a 4px dot under the number, in the marker's tone. */
   .area-calendar__marker {
-    position: absolute; inset-block-end: 3px; /* spec */ inset-inline-start: 50%; translate: -50% 0;
+    position: absolute; inset-block-end: 3px; /* spec */ left: 50%; translate: -50% 0; /* physical, as the translate is (SF-25) */
     inline-size: var(--area-space-4); block-size: var(--area-space-4); border-radius: var(--area-radius-full);
     background: var(--_marker, var(--area-fg-muted));
   }
@@ -204,7 +204,7 @@
   .area-calendar__day-weekday, .area-calendar__day-month { color: var(--area-fg-muted); }
   .area-calendar--week .area-calendar__day-number { font-size: var(--area-control-xl-text); line-height: var(--area-control-xl-leading); }
   .area-calendar__day[data-selected] > :is(.area-calendar__day-weekday, .area-calendar__day-month) { color: inherit; }
-  .area-calendar--week .area-calendar__marker { inset-block-end: auto; inset-block-start: var(--area-space-4); inset-inline-start: auto; inset-inline-end: var(--area-space-4); translate: none; }
+  .area-calendar--week .area-calendar__marker { inset-block-end: auto; inset-block-start: var(--area-space-4); left: auto; inset-inline-end: var(--area-space-4); translate: none; }
   .area-calendar[aria-disabled="true"] { opacity: var(--area-opacity-disabled); }
   /* The calendar dims as a whole; its nav Buttons don't dim again inside it (audit F-14). */
   .area-calendar[aria-disabled="true"] .area-button:disabled { opacity: 1; }

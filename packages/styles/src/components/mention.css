@@ -25,6 +25,7 @@
     --_mention-line: transparent;
     --_mention-line-hover: transparent;
     display: inline;
+    unicode-bidi: isolate; /* its icon and words stay one piece in a line of the other direction (SF-25) */
     padding: var(--_mention-pad-block) var(--_mention-pad-inline);
     border: 0;
     border-radius: var(--area-radius-full);

@@ -597,6 +597,19 @@
   }
 
   /*
+   * Numbers, codes and keys read left to right in every direction (system review 2026-12-22, SF-25; docs/DESIGN_SYSTEM.md,
+   * "Right to left"). Their signs and separators are neutral characters, which the line around them reorders: in Arabic
+   * and Hebrew "99+" read "+99", "9:30 AM" "AM 30:9", "#FFFFFF" "FFFFFF#" and the shortcut "⌘K" "K⌘". The shell they stand
+   * in mirrors as everything does; the run itself is isolated and keeps its order.
+   */
+  .area-count, .area-indicator, .area-citation__count, .area-avatar-group__overflow, .area-badge-group__overflow-trigger,
+  :is(.area-edit-summary__added, .area-edit-summary__deleted, .area-edit-summary__removed),
+  .area-code:not(.area-token-row), .area-token, :is(.area-code, .area-token-row) > .area-code__label, .area-token-row__value,
+  .area-code-block__pre, .area-code-block__title, .area-diff, .area-kbd, .area-kbd-group,
+  .area-time-field__segments, .area-otp-field, .area-number-field__control, .area-number-field__unit,
+  .area-chart__svg { direction: ltr; unicode-bidi: isolate; }
+
+  /*
    * Two header bars (plan B4.1, 2026-11-14; DESIGN_SYSTEM.md, "Header bars"). A bar across the top of a region or a
    * surface that holds its title, its search or its controls is one of two, each built from the control it holds:
    *   region bar  the small control with the region room, 7, above and below: control-sm + 14 (38 / 40 / 44 at type 13

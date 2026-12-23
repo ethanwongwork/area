@@ -118,7 +118,7 @@
     content: "";
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-start: 50%;
+    left: 50%; /* physical, as the translate is (SF-25) */
     inline-size: var(--area-icon-sm);
     block-size: var(--area-icon-sm);
     translate: -50% -50%;
@@ -171,7 +171,7 @@
      bar's fill, so the item and its segment read as one value. */
   .area-plan__mark--ring { position: relative; }
   .area-plan__mark--ring::before,
-  .area-plan__mark--ring::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-start: 50%; translate: -50% -50%; border-radius: var(--area-radius-full); }
+  .area-plan__mark--ring::after { content: ""; position: absolute; inset-block-start: 50%; left: 50%; translate: -50% -50%; border-radius: var(--area-radius-full); }
   .area-plan__mark--ring::before { inline-size: calc(var(--area-icon-sm) - var(--area-space-4)); block-size: calc(var(--area-icon-sm) - var(--area-space-4)); box-sizing: border-box; border: var(--area-stroke-width) solid var(--area-selection-solid); }
   .area-plan__mark--ring::after { inline-size: calc(var(--area-icon-sm) - var(--area-space-8)); block-size: calc(var(--area-icon-sm) - var(--area-space-8)); background: conic-gradient(var(--area-selection-solid) calc(var(--_plan-item-progress, 0) * 1turn), transparent 0); }
   @media (forced-colors: active) {

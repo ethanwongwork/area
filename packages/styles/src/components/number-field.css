@@ -34,10 +34,17 @@
    * pushed to the far edge. The input sizes to its content
    * where supported; the shell's empty space still focuses it (NumberField handles the press).
    */
+  /* Right to left the shell mirrors and the value does not: the unit still follows the number ("24px"), at the start edge
+     (SF-25; the reading order of the value itself is inset.css, "Numbers, codes and keys"). */
+  .area-number-field:dir(rtl) > .area-number-field__control { order: 1; text-align: right; }
+  .area-number-field--split:dir(rtl) > .area-number-field__control { text-align: center; }
+  .area-number-field:dir(rtl) > .area-number-field__control ~ :is(.area-number-field__trailing, .area-number-field__steppers) { order: 2; }
   .area-number-field__unit { flex-shrink: 0; margin-inline-start: calc(var(--_gap) * -1); color: var(--area-fg-muted); white-space: nowrap; user-select: none; }
   @supports (field-sizing: content) {
     .area-number-field:has(> .area-number-field__unit) > .area-number-field__control { flex: 0 1 auto; field-sizing: content; min-inline-size: 1ch; }
     .area-number-field:has(> .area-number-field__unit) > .area-number-field__unit { margin-inline-end: auto; }
+    .area-number-field:has(> .area-number-field__unit):dir(rtl) > .area-number-field__control { margin-inline: auto 0; } /* its own line runs left to right, so its start is the left */
+    .area-number-field:has(> .area-number-field__unit):dir(rtl) > .area-number-field__unit { margin-inline-end: 0; }
   }
   /*
    * spec: the handle is the field's label or icon in a square the height of the control
