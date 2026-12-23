@@ -181,7 +181,9 @@ const unstretch = (stage: HTMLElement) => {
   delete wrapper.dataset.fitStretched;
   wrapper.style.removeProperty("inline-size");
 };
-/* The inked part of contentWidth: reads only, so every tile's can be read in one layout. */
+/* The inked part of contentWidth: reads only, so every tile's can be read in one layout. A Card with a media area is
+   filled to its edges, so its whole box counts, the area empty or not: a Card gives way to the width it is offered, and was laid
+   out at its words (DA-14, 2026-12-23). */
 function inkedWidth(stage: HTMLElement): number | undefined {
   let boxLeft = Infinity, inkLeft = Infinity, inkRight = -Infinity;
   for (const node of stage.querySelectorAll<Element>('[class*="area-"]')) {
@@ -196,7 +198,7 @@ function inkedWidth(stage: HTMLElement): number | undefined {
     range.selectNodeContents(text);
     for (const rect of range.getClientRects()) ink(rect);
   }
-  for (const node of stage.querySelectorAll<Element>("svg, img")) if (!node.parentElement?.closest("svg")) ink(node.getBoundingClientRect());
+  for (const node of stage.querySelectorAll<Element>("svg, img, .area-card:has(.area-card__media)")) if (!node.parentElement?.closest("svg")) ink(node.getBoundingClientRect());
   if (!Number.isFinite(boxLeft) || !Number.isFinite(inkRight)) return undefined;
   const scale = Number(stage.style.scale) || 1;
   return (inkRight - boxLeft + Math.max(0, inkLeft - boxLeft)) / scale;
