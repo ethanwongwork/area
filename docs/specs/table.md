@@ -446,3 +446,9 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-23 · Words and numbers in the reader's language (SF-51)
 
 - Additive `labels.sorted` on TableHeaderCell words what a sort says.
+
+### 2026-12-23 · Every control on its row's line (review of Phase 2, PR-03, PR-06)
+
+- Every control a cell holds (Button, Button group, Split button, Input, Number field, Input group, Select, Custom select, Combobox, Date picker, Checkbox, Radio, Switch) stands its words on the baseline of the row's words and never makes the row taller. SF-19 did it for Buttons only: a labelled Checkbox was 2.6 off, a Select or an Input 3.6. Now all are within 0.5, at the four type and density pairs the suite runs (`tests/behaviour/suites/table-lines.test.mjs`).
+- A control led by a glyph, an icon-only one and a lone box centre the glyph or box on the words' capitals (0.61 low before).
+- A large control overhangs the cell's padding and comes close to the row's rules; use small or medium in a row.

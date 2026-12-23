@@ -142,14 +142,32 @@
      it onto the edge with align. */
   .area-table th > .area-button { margin-block: calc((var(--area-ui-leading) - var(--_height)) / 2); }
 
-  /* One line per row (system review 2026-12-22, SF-19): a row's controls and marks centre on its first line of words, and
-     none makes the row taller. A Button overhangs the cell's padding as the header's does, its label on the words'
-     baseline (an icon-only one has none, so it centres on the line); it made a row 44 or 45 and sat 3.5 low. A lone
-     Checkbox and a Progress take the line as their box; they sat at the top of it. */
-  .area-table td > .area-button { margin-block: calc((var(--_cell-line) - var(--_height)) / 2 - 1px); }
-  .area-table td > :is(.area-button--icon-only, .area-button-group, .area-split-button) { vertical-align: top; }
-  .area-table td > .area-button--icon-only { margin-block: round(nearest, calc((var(--_cell-line) - var(--_height)) / 2), 1px); }
-  .area-table :is(td, th) > .area-checkbox:has(> input:only-child) { block-size: var(--_cell-line); vertical-align: top; }
+  /* One line per row (system review 2026-12-22, SF-19; every control since the review of Phase 2, PR-03, PR-06): whatever a
+     cell holds, its words stand on the baseline of the row's words, and it never makes the row taller. So each is inline
+     and aligned by that baseline, and overhangs the cell's padding as the header's Button does: its margins take what the
+     tallest control is over the line, a pixel to spare, so the line stays the words' own. A full-width one is inline too,
+     as wide as its cell. */
+  .area-table td > :is(.area-button, .area-button-group, .area-split-button, .area-input, .area-number-field, .area-input-group,
+    .area-select, .area-custom-select, .area-combobox, .area-date-picker) {
+    display: inline-flex;
+    margin-block: calc((var(--_cell-line) - var(--area-control-lg)) / 2 - 1px);
+    vertical-align: baseline;
+  }
+  /* A labelled choice or Switch: the label's baseline is the control's, where its box or track was. A choice hangs its lane
+     (choice.css) out of the line; a wrapped label or a description still grows the row. */
+  .area-table :is(td, th) > :is(.area-checkbox, .area-radio) > .area-choice-label,
+  .area-table :is(td, th) > .area-switch > .area-switch__text { align-self: baseline; }
+  .area-table :is(td, th) > :is(.area-checkbox, .area-radio) { margin-block: calc((var(--_cell-line) - var(--area-space-24)) / 2 - 1px); }
+  .area-table :is(td, th) > .area-switch { display: inline-flex; margin-block: calc((var(--_cell-line) - var(--_h)) / 2 - 1px); vertical-align: baseline; }
+  /* Led by a glyph, or a glyph or a box alone: a row of parts takes its first part's foot for its baseline, so the foot goes
+     as far under the words' as centres the glyph on their capitals; the control's own words, centred with it,
+     follow. A field's value fills its shell, so it can give the baseline itself. */
+  .area-table td > :is(.area-button--icon-only, .area-button:has(> .area-button__icon:first-child), .area-button-group:has(> .area-button:first-child > .area-button__icon:first-child),
+    .area-split-button:has(> .area-button:first-child > .area-button__icon:first-child), .area-custom-select:has(> * > .area-custom-select__icon:first-child), .area-date-picker:has(> * > .area-date-picker__icon:first-child)) {
+    vertical-align: calc((1cap - var(--_icon, var(--area-icon-md))) / 2);
+  }
+  .area-table td > :is(.area-input, .area-number-field, .area-combobox) :is(.area-input__control, .area-number-field__control) { align-self: baseline; }
+  .area-table :is(td, th) > :is(.area-checkbox, .area-radio):has(> input:only-child) { min-block-size: 0; margin-block: 0; vertical-align: calc((1cap - var(--_size)) / 2); }
   .area-table td > .area-progress { margin-block: round(nearest, calc((var(--_cell-line) - var(--_progress-size)) / 2), 1px); }
 
   /* Code that starts a cell starts on the cell's edge, as the heading above it does (owner, 2026-11-02: the token badges
