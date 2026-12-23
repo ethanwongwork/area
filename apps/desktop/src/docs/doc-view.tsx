@@ -12,7 +12,7 @@
  */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub, Textarea } from "@area/react";
-import { AddIcon, ArrowDownIcon, ArrowUpIcon, BarChartIcon, CheckIcon, CodeIcon, ColumnsIcon, DuplicateIcon, FrameIcon, GridIcon, GripVerticalIcon, HeadingIcon, ImageIcon, InfoIcon, LayoutDashboardIcon, ListIcon, MinusIcon, PaletteIcon, PencilIcon, TableIcon, TextIcon, TrashIcon, WorkflowIcon } from "@area/icons";
+import { AddIcon, ArrowDownIcon, ArrowUpIcon, ChartBarIcon, CheckIcon, CodeIcon, ColumnsIcon, DuplicateIcon, FrameIcon, GridIcon, GripVerticalIcon, HeadingIcon, ImageIcon, InfoIcon, LayoutDashboardIcon, ListIcon, MinusIcon, PaletteIcon, PencilIcon, TableIcon, TextIcon, TrashIcon, WorkflowIcon } from "@area/icons";
 import { areaBlock, chunks, headingOf, imageOf, isDivider, join, STARTERS } from "./doc-parse.ts";
 import { Chunk, chunkName } from "./doc-blocks.tsx";
 
@@ -29,7 +29,7 @@ const ADD: ReadonlyArray<{ heading: string; items: ReadonlyArray<{ id: Starter; 
     { id: "image", label: "Picture", icon: <ImageIcon /> }, { id: "colors", label: "Colors", icon: <PaletteIcon /> },
   ] },
   { heading: "Data", items: [
-    { id: "table", label: "Table", icon: <TableIcon /> }, { id: "chart", label: "Chart", icon: <BarChartIcon /> },
+    { id: "table", label: "Table", icon: <TableIcon /> }, { id: "chart", label: "Chart", icon: <ChartBarIcon /> },
     { id: "stats", label: "Numbers", icon: <ColumnsIcon /> }, { id: "facts", label: "Facts", icon: <ListIcon /> },
     { id: "diagram", label: "Diagram", icon: <WorkflowIcon /> }, { id: "steps", label: "Steps", icon: <ListIcon /> },
   ] },

@@ -4,7 +4,7 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
-**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, last sections), shipped as
+**Status (2026-12-23):** 976 sources (1,077 icons with turns, mirrors and thirteen deprecated names), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, last sections), shipped as
 `@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
 2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
 draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
@@ -6128,3 +6128,18 @@ three masters that had come out broken are right again: database-search at 1.15 
 inside the lens) and goal at 1.43 (its centre was cut to a crescent).
 
 **The overlap cut's default** in `geometry.mjs` is 2.5, the system's floor; it was 2.25. No source changes with it.
+
+## Names, 2026-12-23
+
+D-36 and D-37 of `docs/research/system-review-2026-12-22/README.md`; the owner approved the renames on 2026-12-23. A name takes its
+family's word and order, as amendment 53 gave the signs: file-user, folder-user, shield-user → file-person, folder-person,
+shield-person; document-add, -check, -remove → file-add, -check, -remove; bar-chart, pie-chart → chart-bar, chart-pie;
+monitor-settings, monitor-off → desktop-settings, desktop-off; phone-missed → call-missed; unpin → pin-off; moon-stars → moon-star (it
+draws one star). Earlier sections keep the names of their day.
+
+- **The old names stay as deprecated aliases:** `data-alias-of` and `data-deprecated="0.2.0"` on the old file; the components carry
+  `@deprecated`, the metadata `deprecated: { by, since }`. The generator puts them in no category, so the icon browser and the library
+  list an icon once, and `keywords.mjs` gives the new name the old one as a search word.
+- `document` and `document-dismiss` keep their names (`file-dismiss` is already the latter's alias), and `pushpin` keeps its own beside
+  `pin-off`: neither was in the owner's question.
+- `check-inset`, the ring's check as a component glyph, is gone: every boxed check is Checkbox's mark (D-34).

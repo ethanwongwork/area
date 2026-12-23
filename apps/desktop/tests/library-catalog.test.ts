@@ -83,7 +83,9 @@ test("every component family has an element, its tiles as its variants, and its 
 });
 
 test("every icon has an element, in its category's folder", () => {
-  for (const icon of ICONS) assert.ok(elements.get(`icon-${icon.name}`)?.kind === "icon", icon.name);
+  // An icon's earlier name (`deprecated`) is its alias, not a second icon.
+  for (const icon of ICONS) assert.equal(Boolean(icon.deprecated), !elements.has(`icon-${icon.name}`), icon.name);
+  for (const icon of ICONS) if (!icon.deprecated) assert.ok(elements.get(`icon-${icon.name}`)?.kind === "icon", icon.name);
   for (const category of CATEGORIES) assert.equal(folders.get(`area-icons-${category.slug}`)?.elements.length, category.icons.length, category.slug);
 });
 

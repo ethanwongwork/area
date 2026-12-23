@@ -131,7 +131,7 @@ function lineGlyphInk(icon, ctx) {
 // solids, `lines` the frame lines beside them, `cut` the badge's clear space.
 //   - A scrap: a piece of the body the cut leaves on its own, under BAY_ISLAND lines squared once its thin tips are gone,
 //     is dropped. It is judged on the body alone: a frame line that touches a scrap used to hide it, and the line's round
-//     end then grew a lump (calendar-sync's and calendar-clock's right wall, the arc over folder-user's head).
+//     end then grew a lump (calendar-sync's and calendar-clock's right wall, the arc over folder-person's head).
 //   - A corner: ink thinner than 2 × BAY_ROUND lines that touches the cut, or lies whole within BAY_ZONE of it, goes, so the cut's
 //     corners end round like a line. A corner goes whole or stays whole. The opening used to be clipped to a zone round the cut, and a corner the
 //     zone's edge crossed was left half round with a nick in it (globe-clock's lower band, server-settings' divider).

@@ -3,6 +3,25 @@
 `@area/icons` follows semantic versioning (README, "Versions, deprecation and credits"). The drawings' history before
 versioning, review round by review round, is in `docs/specs/icons.md`.
 
+## 0.2.0 (unreleased)
+
+- **Thirteen icons renamed** to their family's word (owner, 2026-12-23). Each old name still draws the icon, marked `@deprecated`
+  and `deprecated: { by, since }` in the metadata, until the next major; search finds the icon by either.
+
+  | Was | Now |
+  | --- | --- |
+  | `file-user`, `folder-user`, `shield-user` | `file-person`, `folder-person`, `shield-person` |
+  | `document-add`, `document-check`, `document-remove` | `file-add`, `file-check`, `file-remove` |
+  | `bar-chart`, `pie-chart` | `chart-bar`, `chart-pie` |
+  | `monitor-settings`, `monitor-off` | `desktop-settings`, `desktop-off` |
+  | `phone-missed` | `call-missed` |
+  | `unpin` | `pin-off` |
+  | `moon-stars` | `moon-star` |
+
+- `deprecated` names are in no category's `icons` list.
+- **Redrawn:** file-diff, file-audio, folder-person, calendar-sync, folder-sync, cloud-sync, calendar-clock, chat-pen, form,
+  desktop-settings, equal, townhouse and package-check, small defects only (`docs/specs/icons.md`, "Review of 2026-12-22").
+
 ## 0.1.0
 
 The first release.

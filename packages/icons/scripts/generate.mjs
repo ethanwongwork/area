@@ -26,9 +26,8 @@ const STATUS_SRC = join(SRC, "status");
 const STATUS_OUT = join(REPO, "packages/react/src/components/status-marks.ts");
 const GLYPHS_OUT = join(REPO, "packages/react/src/components/glyphs.ts");
 // Pilot icons that components draw themselves, replacing Fluent family by family
-// (docs/specs/icons.md, "Components"). A glyph is a whole icon, or one element of one
-// (check-inset is the check inside the Available ring, for boxed checks).
-const PACKAGE_GLYPHS = { "add": ["add"], "copy": ["copy"], "eyedropper": ["eyedropper"], "arrow-up": ["arrow-up"], "check": ["check"], "check-inset": ["status-available", 1], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
+// (docs/specs/icons.md, "Components"). A glyph is a whole icon, or one element of one.
+const PACKAGE_GLYPHS = { "add": ["add"], "copy": ["copy"], "eyedropper": ["eyedropper"], "arrow-up": ["arrow-up"], "check": ["check"], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
 const LIVE = [1.5, 14.5];      // stroke centrelines stay inside this box (ink 0.94–15.06 at 1.125px)
 const LIVE_FILL = [1, 15];     // filled shapes (dots) stay inside this box
 const WEIGHT = 1.0625;         // --area-weight-icon at 16 and the default type 13 (owner, 2026-12-09: 1.0625 for now; 1.125 at type 14 before, 1.045 at 13)
@@ -349,6 +348,10 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
     if (!existsSync(base)) fail(name, `data-alias-of names ${aliasOf}, which has no source`);
     else if (body(readFileSync(base, "utf8")) !== body(text)) fail(name, `an alias of ${aliasOf} must keep its drawing exactly`);
   }
+  // data-deprecated (owner, 2026-12-23): an icon's earlier name, kept as an alias of its new one from this version until
+  // the next major (README, "Versions, deprecation and credits").
+  const deprecated = root["data-deprecated"];
+  if (deprecated && !aliasOf) fail(name, "data-deprecated is for an earlier name: name its replacement in data-alias-of");
   const radial = ["radial", "free"].includes(root["data-angles"]);  // radial (gear) or free (triangle): angles set by the concept
   const keyline = root["data-keyline"];
   const notes = [];
@@ -565,7 +568,7 @@ for (const file of readdirSync(dir).filter(f => f.endsWith(".svg")).sort()) {
     if (w > kw + 0.25 || h > kh + 0.25) fail(name, `ink ${r2(w)}×${r2(h)} exceeds the ${keyline} keyline ${kw}×${kh}`);
   }
   sink = errors;
-  icons.push({ name, keyline, elements, ink: ink.map(r2), gaps, counters: counters.map(r2), notes, label: root["data-label"] ?? name, aliasOf, source: root["data-source"], group: root["data-group"] ?? "", rotations: root["data-rotations"] ?? "", off: root["data-off"] });
+  icons.push({ name, keyline, elements, ink: ink.map(r2), gaps, counters: counters.map(r2), notes, label: root["data-label"] ?? name, aliasOf, deprecated, source: root["data-source"], group: root["data-group"] ?? "", rotations: root["data-rotations"] ?? "", off: root["data-off"] });
 }
 return icons;
 }
@@ -979,7 +982,8 @@ const statusIn = Object.fromEntries(BATCHES.flatMap(b => Object.entries(b.icons)
 const byName = new Map(icons.map(i => [i.name, i]));
 // A turn or mirror follows its base drawing, an alias the icon it copies (batches.json's note).
 const reviewOf = icon => statusIn[icon.name] ?? (icon.derivedFrom ? reviewOf(byName.get(icon.derivedFrom)) : icon.aliasOf && byName.has(icon.aliasOf) ? reviewOf(byName.get(icon.aliasOf)) : { status: "review", batch: null });
-// Every icon in exactly one category (src/categories.ts), and no category naming something that is not an icon.
+// Every icon in exactly one category (src/categories.ts), and no category naming something that is not an icon. A deprecated
+// name is in none: its record takes its replacement's, and no browser of the set lists it twice.
 const placed = [...readFileSync(join(ROOT, "src/categories.ts"), "utf8").matchAll(/\{ slug: "([^"]+)", name: "[^"]+", icons: \[([^\]]*)\]/g)]
   .flatMap(([, slug, list]) => [...list.matchAll(/"([^"]+)"/g)].map(m => [m[1], slug]));
 const categoryOf = Object.fromEntries(placed);
@@ -988,8 +992,8 @@ const categoryOf = Object.fromEntries(placed);
   if (unknown.length) { console.error(`batches.json redraws names icons with no batch status: ${unknown.join(", ")}.`); process.exit(1); }
 }
 {
-  const names = placed.map(([name]) => name), missing = icons.filter(icon => !(icon.name in categoryOf)).map(icon => icon.name);
-  const unknown = names.filter(name => !byName.has(name)), twice = names.filter((name, index) => names.indexOf(name) !== index);
+  const names = placed.map(([name]) => name), missing = icons.filter(icon => !(icon.name in categoryOf) && !icon.deprecated).map(icon => icon.name);
+  const unknown = names.filter(name => !byName.has(name) || byName.get(name).deprecated), twice = names.filter((name, index) => names.indexOf(name) !== index);
   if (missing.length || unknown.length || twice.length) {
     console.error(`src/categories.ts is out of date.${missing.length ? ` No category: ${missing.join(", ")}.` : ""}${unknown.length ? ` Not icons: ${unknown.join(", ")}.` : ""}${twice.length ? ` Listed twice: ${twice.join(", ")}.` : ""}`);
     process.exit(1);
@@ -1013,10 +1017,10 @@ const KEYWORDS = JSON.parse(readFileSync(join(SRC, "keywords.json"), "utf8")).ic
 const iconMeta = icons.map(icon => {
   const { status, batch } = reviewOf(icon);
   const { keywords = [], names } = KEYWORDS[icon.name] ?? {};
-  return { name: icon.name, component: pkgName(icon) + "Icon", filledComponent: pkgName(icon) + "FilledIcon", category: categoryOf[icon.name] ?? null,
+  return { name: icon.name, component: pkgName(icon) + "Icon", filledComponent: pkgName(icon) + "FilledIcon", category: categoryOf[icon.deprecated ? icon.aliasOf : icon.name] ?? null,
     keyline: icon.keyline, fill: icon.elements.some(el => SOLID_ROLES.includes(el.filled)) ? "solid" : "weight", status, batch,
     ...(status !== "approved" && REDRAWS.has(icon.derivedFrom ?? icon.aliasOf ?? icon.name) ? { redrawn: true } : {}),
-    ...(icon.derivedFrom ? { derivedFrom: icon.derivedFrom, turn: icon.rotate ? `rotate(${icon.rotate})` : icon.flip } : {}), ...(icon.aliasOf ? { aliasOf: icon.aliasOf } : {}),
+    ...(icon.derivedFrom ? { derivedFrom: icon.derivedFrom, turn: icon.rotate ? `rotate(${icon.rotate})` : icon.flip } : {}), ...(icon.aliasOf ? { aliasOf: icon.aliasOf } : {}), ...(icon.deprecated ? { deprecated: { by: icon.aliasOf, since: icon.deprecated } } : {}),
     ...(RTL[icon.name] ? { rtl: "mirror" } : {}), ...(cutOf(icon) || cut10Of(icon) ? { cuts: [...(cut10Of(icon) ? [10] : []), ...(cutOf(icon) ? [12] : [])] } : {}), ...sourceOf(icon), keywords, ...(names ? { names } : {}) };
 });
 const GEN = "/** Generated by packages/icons/scripts/generate.mjs from packages/icons/sources. Do not edit by hand. */\n";
@@ -1024,8 +1028,10 @@ rmSync(PKG, { recursive: true, force: true }); mkdirSync(join(PKG, "icons"), { r
 writeFileSync(join(PKG, "runtime.ts"), GEN + `import type { SVGProps } from "react";\n\n` + RUNTIME.replaceAll("PilotIconProps", "IconProps"));
 for (const icon of icons) {
   const code = iconSource(icon, pkgName(icon)).replaceAll("PilotIconProps", "IconProps");
+  // A deprecated name says so on both exports, where an editor shows it.
+  const doc = icon.deprecated ? suffix => `/** @deprecated since ${icon.deprecated}: use \`${pkgName({ name: icon.aliasOf })}${suffix}\`. */\n` : icon.label !== icon.name ? suffix => `/** ${icon.label}${suffix === "FilledIcon" ? ", filled" : ""}. */\n` : null;
   const used = ["sw", "sw12", "sw10", "cutOpacity", "cut10Opacity", "lineShift", "filledPaths"].filter(f => new RegExp(`\\b${f}\\(`).test(code));
-  writeFileSync(join(PKG, "icons", icon.name + ".tsx"), GEN + `import { forwardRef } from "react";\nimport { root, ${[...used, "type IconProps"].join(", ")} } from "../runtime.ts";\n\n` + (icon.label !== icon.name ? `/** ${icon.label}. */\n` + code.replace("\n\nexport const", `\n\n/** ${icon.label}, filled. */\nexport const`) : code) + "\n");
+  writeFileSync(join(PKG, "icons", icon.name + ".tsx"), GEN + `import { forwardRef } from "react";\nimport { root, ${[...used, "type IconProps"].join(", ")} } from "../runtime.ts";\n\n` + (doc ? doc("Icon") + code.replace("\n\nexport const", `\n\n${doc("FilledIcon")}export const`) : code) + "\n");
 }
 // An entry with no icons (review, once every icon is approved) stays a module: `export {}`.
 for (const [file, status] of [["approved.ts", "approved"], ["review.ts", "review"]])

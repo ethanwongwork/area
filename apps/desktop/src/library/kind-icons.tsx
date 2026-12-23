@@ -16,7 +16,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import {
-  AgentIcon, AppWindowIcon, BackgroundBlurIcon, BarChartIcon, BlendIcon, BlocksIcon, BookIcon, BookmarkIcon, CameraIcon,
+  AgentIcon, AppWindowIcon, BackgroundBlurIcon, ChartBarIcon, BlendIcon, BlocksIcon, BookIcon, BookmarkIcon, CameraIcon,
   CaseSensitiveIcon, ClipboardListIcon, ColorIcon, ColumnsIcon, CompassIcon, ComponentIcon, CornerIcon, CubeIcon,
   DesktopIcon, DevicesIcon, DocumentIcon, DotsFourIcon, FileCodeIcon, FileSearchIcon, FlagIcon, FlowIcon, FolderIcon,
   GapIcon, HeadingIcon, HeartIcon, HomeIcon, ImageIcon, LayoutTemplateIcon, LibraryIcon, LinkIcon, MailIcon,
@@ -55,7 +55,7 @@ const GLYPHS: Record<string, Icon> = {
   illustration: PenToolIcon, "illustration-style": PaintbrushIcon, photo: ImageIcon, "photo-style": CameraIcon, render: CubeIcon,
   video: VideoIcon,
   // Components
-  component: ComponentIcon, pattern: BlocksIcon, chart: BarChartIcon,
+  component: ComponentIcon, pattern: BlocksIcon, chart: ChartBarIcon,
   // Screens
   screen: DesktopIcon, phone: PhoneIcon, page: AppWindowIcon, template: LayoutTemplateIcon, flow: FlowIcon, slide: PresentationIcon,
   email: MailIcon,

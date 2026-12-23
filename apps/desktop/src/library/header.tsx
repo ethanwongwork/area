@@ -14,7 +14,7 @@
  */
 import { memo, useState } from "react";
 import { Button, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub } from "@area/react";
-import { AddIcon, DocumentAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon,  PanelRightIcon } from "@area/icons";
+import { AddIcon, FileAddIcon, FolderAddIcon, FolderOpenIcon, GridIcon, LayoutDashboardIcon, ListIcon,  PanelRightIcon } from "@area/icons";
 import { ChromeButton, moveRegions } from "../studio.tsx";
 import { appScale } from "../app-scale.ts";
 import { addNamedFile } from "../library-parts.tsx";
@@ -90,7 +90,7 @@ const AddMenu = memo(function AddMenu() {
     {naming ? <NameDialog title="New folder" action="Create" initial="New folder" onCancel={() => setNaming(null)} onDone={name => { newFolder(naming, name); setNaming(null); }} /> : null}
     <Menu aria-label="Add" tooltip="Add" align="end" trigger={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<AddIcon />} aria-label="Add" />}>
       <MenuItem icon={<FolderAddIcon />} onClick={() => setNaming(subject)}>New folder…</MenuItem>
-      <MenuItem icon={<DocumentAddIcon />} onClick={() => addNamedFile(subject)}>Add file</MenuItem>
+      <MenuItem icon={<FileAddIcon />} onClick={() => addNamedFile(subject)}>Add file</MenuItem>
     </Menu>
     </>
   );
