@@ -12,7 +12,7 @@ export default {
     practices: [
       ["Do", "Use solid for the strongest action in a view, and soft or outline for secondary actions."],
       ["Do", "Use ghost for quiet actions in toolbars, headers and message actions."],
-      ["Do", "Set onColor on a Button that sits on a painted color (a color card): it takes the color's ink, with plates of that ink, as Badge's onColor."],
+      ["Do", "Set overColor on a Button that sits on a painted color (a color card): it takes the color's ink, with plates of that ink, as Badge's overColor."],
       ["Do", "Give an icon-only Button an aria-label: it is its only name."],
       ["Do", "Set loading while an action is pending: the Button keeps focus and ignores clicks, so a submit isn't sent twice."],
       ["Do", "Set inactive with inactiveText when the action can't run now for a reason that passes or that the person can change (\"Upgrade to export\", \"Saving…\"): it looks disabled but keeps focus and says why."],

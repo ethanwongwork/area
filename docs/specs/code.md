@@ -241,3 +241,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-23 · A swatch chip is its line box (ST-09)
 
 - With a swatch the chip is as tall as its line, as the plain chip (18 at 13/18; it was 21 and pushed lines apart), and its words stand on the line's baseline (they stood 1.5 above it).
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.

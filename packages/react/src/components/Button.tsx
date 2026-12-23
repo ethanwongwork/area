@@ -33,8 +33,10 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   align?: VariantProps<typeof MANIFESTS.button>["align"];
   /**
    * On a painted colour (a colour card, a swatch): the colour's own ink and no fill, its hover and press plates that ink
-   * at 12% and 20%, as Badge's `onColor`. Overrides the variant's and tone's paint.
+   * at 12% and 20%, as Badge's `overColor`. Overrides the variant's and tone's paint.
    */
+  overColor?: boolean;
+  /** @deprecated Use `overColor`. */
   onColor?: boolean;
   /** Rendered before the label. */
   icon?: ReactNode;
@@ -90,6 +92,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
     icon,
     trailingIcon,
     onColor,
+    overColor = onColor,
     className,
     children,
     disabled,
@@ -131,7 +134,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
       ref={ref}
       type={type}
       className={buttonVariants(
-        { variant, tone, size, fullWidth, iconOnly, pill: pill === true, rounded: pill === false, align, onColor },
+        { variant, tone, size, fullWidth, iconOnly, pill: pill === true, rounded: pill === false, align, onColor: overColor },
         className,
       )}
       disabled={disabled}

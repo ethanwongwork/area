@@ -686,7 +686,7 @@ export const GalleryChipInvalid = () => <Chip kind="input" invalid onDismiss={()
 
 export const GalleryCode = () => <Code>Code</Code>;
 export const CodeSubtle = () => <Code subtle>Code</Code>;
-export const CodeOnColor = () => <div style={{ alignSelf: "stretch", blockSize: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", inlineSize: "100%", background: "var(--area-accent-solid)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-on-accent)", padding: "var(--area-space-24)" }}><Code onColor>Code</Code></div>;
+export const CodeOnColor = () => <div style={{ alignSelf: "stretch", blockSize: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", inlineSize: "100%", background: "var(--area-accent-solid)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-on-accent)", padding: "var(--area-space-24)" }}><Code overColor>Code</Code></div>;
 export const CodeTokenSwatch = () => <Code swatch="var(--area-accent-solid)">--area-accent-solid</Code>;
 
 export const CodeInTable = () => (

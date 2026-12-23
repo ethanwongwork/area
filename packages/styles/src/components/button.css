@@ -514,7 +514,7 @@
 
   /*
    * On a colour (owner, 2026-10-24, the Color tab's cards: "copy added to color?"): the button sits on a painted ground
-   * and takes the ink its parent sets for it, as Badge's `onColor` does; no fill or edge at rest, the ink at 12% under
+   * and takes the ink its parent sets for it, as Badge's `overColor` does; no fill or edge at rest, the ink at 12% under
    * the pointer and 20% held, so each step is a plate in the colour's own ink on every step of every scale. Overrides
    * the variant's and tone's paint (two classes, after them).
    */

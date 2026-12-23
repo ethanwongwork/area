@@ -9,7 +9,7 @@ for (const [key, Component] of [["code", Code], ["token", Token]]) {
   for (const ground of MANIFESTS[key].booleans.filter(flag => flag !== "swatch")) {
     // packages/styles/src/manifest.ts (code, token booleans); packages/react/src/components/primitives.tsx Code, Token.
     test(`${key} ${ground} maps its boolean React prop to the hook`, () => {
-      const html = renderToString(h(Component, { [ground === "subtle" ? "subtle" : "onColor"]: true }, "accent"));
+      const html = renderToString(h(Component, { [ground === "subtle" ? "subtle" : "overColor"]: true }, "accent"));
       assert.match(html, /^<code\b/);
       assert.ok(html.match(/class="([^"]+)"/)[1].split(" ").includes(`area-${key}--${ground}`));
     });

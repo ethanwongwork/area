@@ -3,12 +3,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToString as render } from 'react-dom/server';
-import { Badge } from '../dist/modules/index.js';
+import { Badge, Button, Code, Token } from '../dist/modules/index.js';
 
-// docs/specs/badge.md (2026-10-15): Badge onColor is Code's on-colour chip.
-test('onColor adds the on-color modifier beside the variant', () => {
-  assert.match(render(h(Badge, { onColor: true, size: 'sm' }, 'AA · 4.61')), /class="area-badge area-badge--soft area-badge--neutral area-badge--sm area-badge--on-color"/);
+// docs/specs/badge.md (2026-10-15): Badge overColor is Code's on-colour chip. `onColor` is its
+// deprecated alias in all four families (D-51, 2026-12-22).
+test('overColor adds the on-color modifier beside the variant', () => {
+  assert.match(render(h(Badge, { overColor: true, size: 'sm' }, 'AA · 4.61')), /class="area-badge area-badge--soft area-badge--neutral area-badge--sm area-badge--on-color"/);
   assert.doesNotMatch(render(h(Badge, null, 'Draft')), /on-color/);
+});
+for (const [name, Part] of Object.entries({ Badge, Button, Code, Token })) test(`${name}: overColor, and onColor as its alias`, () => {
+  const on = props => /--on-color/.test(render(h(Part, props, 'x')).match(/class="[^"]*"/)[0]);
+  assert.ok(on({ overColor: true }) && on({ onColor: true }));
+  assert.ok(!on({ onColor: true, overColor: false }) && !on({}));
 });
 test('the on-color paint is one colour: the ink, and a line of it with no plate', () => {
   const css = readFileSync(new URL('../../styles/dist/area.css', import.meta.url), 'utf8');

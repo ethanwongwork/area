@@ -170,7 +170,7 @@ export function ColorCard({ scale, item, ink: inkProp, copy, labelPlace = "below
       // The ink paints its live step, as the card does, so a Neutral tint moves both together.
       paint={{ background: `var(--area-${scale}-${item.level})`, color: ink ? `var(--area-${scale}-${ink.level})` : item.contrast.fg }}
       label={<span className="studio-swatch__level">{name ?? item.level}</span>}
-      // Copy, in the card's corner on the level's line and in the colour's own ink (Button onColor); it shows while the card
+      // Copy, in the card's corner on the level's line and in the colour's own ink (Button overColor); it shows while the card
       // is under the pointer, focused or selected, and always where nothing hovers (styles/color.css).
       actions={
         <span className="studio-swatch__copy">

@@ -844,3 +844,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - A toned outline Badge's edge reads `<tone>-border`, which now scales with Edge contrast as the neutral edges do: unchanged at the default 4, gone at 0,
   twice as far from the ground at 8. It stayed at 1.4:1 at every setting while the neutral edge moved from 1.07 to 1.59.
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.

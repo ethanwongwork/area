@@ -510,3 +510,8 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 
 - The tone comment counts seven tones; two unread properties (`--_button-shape`, `--_button-height`) are gone. A trailing
   Kbd is known by its `keys` alone, since a component's name does not survive a build. No visual change.
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.

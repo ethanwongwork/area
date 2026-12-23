@@ -30,6 +30,8 @@ type Options = {
   /** Cuts a long label to one line with an ellipsis; the full text becomes its `title`. */
   truncate?: boolean;
   /** On a colored ground: the ground's own ink for the text and a 20% line of it, no plate, so the text keeps the ground's contrast. */
+  overColor?: boolean;
+  /** @deprecated Use `overColor`. */
   onColor?: boolean;
   /** A glyph before the label, in the label's ink; in `modern`, whose words are neutral, in the tone's mark color. */
   icon?: ReactNode;
@@ -56,7 +58,7 @@ type LinkProps = Options & AnchorHTMLAttributes<HTMLAnchorElement> & {
 export type BadgeProps = SpanProps | LinkProps;
 /** Static metadata or a native link. Icon/dot-only forms require an accessible name. */
 export const Badge = /* @__PURE__ */ forwardRef<HTMLSpanElement | HTMLAnchorElement, BadgeProps>(function Badge(
-  { as = "span", tone, variant, size, pill, dot, dotOnly, iconOnly, truncate, onColor, icon, trailingIcon, avatar, flag, onDismiss, dismissLabel, className, children, title, ...rest }, ref,
+  { as = "span", tone, variant, size, pill, dot, dotOnly, iconOnly, truncate, onColor, overColor = onColor, icon, trailingIcon, avatar, flag, onDismiss, dismissLabel, className, children, title, ...rest }, ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.
   variant = useSystemDefault("badge", "variant", variant, badgeVariants.manifest.variants.variant);
@@ -72,7 +74,7 @@ export const Badge = /* @__PURE__ */ forwardRef<HTMLSpanElement | HTMLAnchorElem
   if (onDismiss && !dismissLabel) throw new Error("Badge: dismissLabel is required for the dismiss button.");
   const props = {
     ...rest,
-    className: badgeVariants({ tone: tone === "inverted" ? "inverse" : tone, variant, size, dot, dotOnly, iconOnly, truncate, onColor, pill: pill === true, rounded: pill === false }, className),
+    className: badgeVariants({ tone: tone === "inverted" ? "inverse" : tone, variant, size, dot, dotOnly, iconOnly, truncate, onColor: overColor, pill: pill === true, rounded: pill === false }, className),
     title: title ?? (truncate && (typeof children === "string" || typeof children === "number") ? String(children) : undefined),
     role: rest.role ?? ((iconOnly || dotOnly) && as === "span" ? "img" : undefined),
     children: <>

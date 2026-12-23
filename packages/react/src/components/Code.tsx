@@ -9,13 +9,15 @@ export interface CodeProps extends HTMLAttributes<HTMLElement> {
   /** A quieter treatment for a derived reference. */
   subtle?: boolean;
   /** Uses the surrounding foreground on a coloured ground. */
+  overColor?: boolean;
+  /** @deprecated Use `overColor`. */
   onColor?: boolean;
 }
 
 export const Code = /* @__PURE__ */ forwardRef<HTMLElement, CodeProps>(function Code(
-  { children, swatch, subtle, onColor, className, ...rest }, ref,
+  { children, swatch, subtle, onColor, overColor = onColor, className, ...rest }, ref,
 ) {
-  return <code ref={ref} className={cx("area-code", swatch && "area-code--swatch", subtle && "area-code--subtle", onColor && "area-code--on-color", className)} {...rest}>
+  return <code ref={ref} className={cx("area-code", swatch && "area-code--swatch", subtle && "area-code--subtle", overColor && "area-code--on-color", className)} {...rest}>
     {swatch ? <span className="area-code__swatch" style={{ background: swatch }} aria-hidden="true" /> : null}
     {swatch ? <span className="area-code__label">{children}</span> : children}
   </code>;
@@ -35,6 +37,8 @@ export interface TokenProps extends HTMLAttributes<HTMLElement> {
   /** For a token naming something derived rather than primitive. */
   subtle?: boolean;
   /** On a coloured ground: takes the surrounding foreground instead of the page's. */
+  overColor?: boolean;
+  /** @deprecated Use `overColor`. */
   onColor?: boolean;
 }
 
@@ -49,7 +53,7 @@ export interface TokenProps extends HTMLAttributes<HTMLElement> {
  * owner 2026-09-30). Token stays exported so existing markup renders.
  */
 export const Token = /* @__PURE__ */ forwardRef<HTMLElement, TokenProps>(function Token(
-  { children, swatch, subtle, onColor, className, ...rest },
+  { children, swatch, subtle, onColor, overColor = onColor, className, ...rest },
   ref,
 ) {
   return (
@@ -58,7 +62,7 @@ export const Token = /* @__PURE__ */ forwardRef<HTMLElement, TokenProps>(functio
       className={cx(
         "area-token",
         subtle && "area-token--subtle",
-        onColor && "area-token--on-color",
+        overColor && "area-token--on-color",
         className,
       )}
       {...rest}

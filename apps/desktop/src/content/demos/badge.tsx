@@ -194,8 +194,8 @@ export const BadgeIndicatorZero = () => {
   return <div style={{display: "flex", gap: "var(--area-space-16)", alignItems: "center"}}><IndicatorAnchor indicator={<Indicator count={0} showZero={show} />}><Button aria-label={show ? "Button, 0" : "Button"}>Button</Button></IndicatorAnchor><Button size="sm" variant="soft" onClick={() => setShow(!show)}>{show ? "Hide zero" : "Show zero"}</Button></div>;
 };
 
-/* On a coloured ground: the ground's own ink, a plate of the ink's opposite and a line of the ink (Code's onColor). */
+/* On a coloured ground: the ground's own ink, a plate of the ink's opposite and a line of the ink (Code's overColor). */
 const ground = (background: string, color: string): CSSProperties => ({ alignSelf: "stretch", blockSize: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", inlineSize: "100%", background, borderRadius: "var(--area-radius-container)", color, padding: "var(--area-space-24)" });
-export const BadgeOnColor = () => <div style={ground("var(--area-accent-solid)", "var(--area-fg-on-accent)")}><Badge onColor>AA · 4.61</Badge></div>;
+export const BadgeOnColor = () => <div style={ground("var(--area-accent-solid)", "var(--area-fg-on-accent)")}><Badge overColor>AA · 4.61</Badge></div>;
 /* A light step with black ink, as the Color tab's cards: the ink line is the chip's only edge, on light steps as on dark. */
-export const BadgeOnColorLight = () => <div style={ground("var(--area-yellow-300)", "#000")}><Badge onColor>AAA · 12.90</Badge></div>;
+export const BadgeOnColorLight = () => <div style={ground("var(--area-yellow-300)", "#000")}><Badge overColor>AAA · 12.90</Badge></div>;

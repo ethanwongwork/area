@@ -505,7 +505,7 @@ export default {
       ["Do", "Mark identifiers, commands, file names and token names inside prose or table cells."],
       ["Do", "Pass swatch with a token's var() so the color follows the theme; a hex shows a fixed color."],
       ["Do", "Use subtle for a quieter, derived reference beside a primary one."],
-      ["Do", "Set onColor on a colored ground; it takes the surrounding ink."],
+      ["Do", "Set overColor on a colored ground; it takes the surrounding ink."],
       ["Do", "Use <Code swatch> for design tokens. Token is deprecated in its favour and renders the same."],
       ["Don't", "Size Code yourself; it follows the surrounding text."],
       ["Don't", "Use it for keyboard keys or for code longer than a line."],
