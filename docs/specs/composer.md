@@ -44,7 +44,7 @@ chatgpt  body 768 × 52, radius 26, no border; shadow 0 0 0 1px 4%, 0 2px 8px 4%
   footer grid, padding 8, column-gap 8: [36px action] [input] [actions]
   input  16px, 26px line, 13px from the top
   actions 36px round, ghost ink rgb(143); voice/send 36px round
-area     shell, padding 8 (7 + 1 border), radius 16, Card's edge (#ee), no resting shadow
+area     shell, padding 8 (7 + 1 border), radius 16, the chat edge (Blocks in light, the card edge in dark), no resting shadow
   entry  flex, gap 8: leading actions, textarea, trailing actions, 32px send Button (radius 8; `submitPill` makes it round)
   input  16/24, 4px block padding (32px row); 8 inline, none at the start after a leading action (inline layout)
 ```
@@ -54,7 +54,7 @@ area     shell, padding 8 (7 + 1 border), radius 16, Card's edge (#ee), no resti
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
 | input · type | **16/24** (`text-lg`) | ChatGPT 16px (26 line); type ramp body 16/24 | Was 14/20. The row stays 48px: (32 − 24) / 2 = 4px padding |
-| shell · edge | **1px Card's edge `light-dark(neutral-100, neutral-750)`** (rgb 238; composer.css:17-18) | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
+| shell · edge | **1px: the Blocks edge in light, the card edge (`composer-edge`) in dark** (owner, 2026-12-23; composer.css, `--_chat-ink`) | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
 | shell · hover | edge `input-edge-hover` #d4, not while focused or disabled (composer.css:36) | Audit S7a: Input's hover step | — |
 | shell · focus | edge and outline `composer-focus-color`, the quiet neutral (`border-subtle` at default contrast), plus the field halo (composer.css:37) | Audit S1 left Composer out of the blue field focus: a surface that holds a field | Input, Textarea and Select take the blue `field-focus-color` |
 | shell · shadow | none at rest (focus keeps its halo) | owner 2026-09-26: no control has a resting shadow | ChatGPT floats on 0 2px 8px 4%; superseded |
@@ -311,3 +311,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - `fullWidth` fills the column, as the fields' does; without it the composer stops at `--area-composer-inline-size` (480), unchanged. With `header` or `footer` the group takes it.
 - A press on the shell's padding or between the buttons of its actions row focuses the field; it did nothing.
+
+### 2026-12-23 · The stronger dark edge comes back (owner)
+
+- Owner, 2026-12-23: "restore the stronger dark edge". In dark the frame is the card edge again (`composer-edge`), 1.64:1 on the page and 2.61:1 on a gallery well, where the Blocks edge read 1.26:1 on both; light keeps the Blocks edge, 1.27:1. Composer and Approval still draw one edge. This supersedes the dark half of D-27; Plan, Queue, Edit summary and Code block keep the Blocks edge in both themes.

@@ -42,6 +42,7 @@
     --_approval-row: var(--area-space-6);
     /* A frame that carries a shadow follows Stroke width, as Card's (owner, D-71, 2026-12-22). */
     --_approval-edge: var(--area-border-width);
+    --_chat-ink: light-dark(var(--area-edge-blocks), var(--area-composer-edge)); /* Composer's and Approval's one edge: the chat cards' in light, and in dark the card edge, which reads stronger (owner, 2026-12-23) */
     --_approval-mat: max(0px, calc(var(--area-space-12) - var(--_approval-edge)));
     /* Each corner the one outside it less the gap between them (DESIGN_SYSTEM, nested radius: max(min(floor, own),
        outer − inset)): an answer's plate the card's less the mat (the edge counted once), never under a row's corner

@@ -150,7 +150,7 @@ The agent chat's shared rules (all five families):
 |---|---|---|
 | Lines in the transcript | text-base since 2026-11-02 (was the reply's text-lg); 4 between a line's parts | Cursor: cards 13 under a 14 reply; Cursor ToolCallLine gap 4 |
 | Cards (Edit summary, Plan) | one size, text-base; sm buttons | Cursor: cards 13 under a 14 reply |
-| Card frame | the Blocks edge at border-width (follows Stroke width, 2026-12-22), container corner, surface fill | Code block |
+| Card frame | Composer's edge at border-width: the Blocks edge in light, the card edge in dark (2026-12-23; follows Stroke width, 2026-12-22), container corner, surface fill | Code block |
 | Card column | text 12 in: Menu's list padding 4 + the row inset 8 | Menu; Cursor card header 0 12 |
 | Card head | one row tall, a rule under it when rows follow; a trailing button (row − control) / 2 from the end, never under 4 | Code block's header |
 | Card rows | Menu rows: row height, row inset, row corner, row plate (pressed: bg-component-pressed), Menu's row gap `gap-row` (12, compact 8) so a label after the icon slot lands on the list column, and `ui-row-gap` (2, compact 0) between rows | Menu (`--_menu-gap`, surface.css) |
@@ -382,3 +382,7 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · The stronger dark edge comes back (owner)
+
+- Owner, 2026-12-23: "restore the stronger dark edge". In dark the frame is the card edge again (`composer-edge`), 1.64:1 on the page and 2.61:1 on a gallery well, where the Blocks edge read 1.26:1 on both; light keeps the Blocks edge, 1.27:1. Composer and Approval still draw one edge. This supersedes the dark half of D-27; Plan, Queue, Edit summary and Code block keep the Blocks edge in both themes.

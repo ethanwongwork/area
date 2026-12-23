@@ -2,7 +2,7 @@
 // composer.md, design-card.md, box-model.md, 2026-12-23). `?dark` sets the dark theme.
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import { Attachment, Badge, BoxModel, Button, Composer, DesignCard, Diff, EditSummary, EditSummaryFile, Message, Plan } from "@area/react";
+import { Approval, Attachment, Badge, BoxModel, Button, Composer, DesignCard, Diff, EditSummary, EditSummaryFile, Message, Plan } from "@area/react";
 import "@area/styles/area.css";
 
 if (new URLSearchParams(location.search).has("dark")) document.documentElement.dataset.areaTheme = "dark";
@@ -28,6 +28,8 @@ function App() {
     <div dir="rtl"><Plan id="plan" items={[{ id: "a", label: "Item", status: "pending", meta: "0 of 2" }]} /></div>
     <Composer id="composer" layout="stacked" label="Message" leadingActions={<Button iconOnly variant="ghost" icon={icon} aria-label="Add" />} />
     <div style={{ inlineSize: 600 }}><Composer id="wide" fullWidth /></div>
+    <Approval id="approval" title="Title" items={[{ value: "a", label: "Option one" }]} onChoose={noop} />
+    <i id="blocks" style={{ color: "var(--area-edge-blocks)" }} />
     {["success", "info"].map(tone => <div key={tone}>
       <DesignCard look="frame" ground="surface" caption="head" name="Button" detail="Value" actions={<Badge size="sm" tone={tone} data-status={`head ${tone}`}>Ready</Badge>}
         controlsEnd={<><Button id={`solid-${tone}`} variant="solid" size="sm" iconOnly icon={icon} aria-label="Solid" /><Button id={`soft-${tone}`} variant="soft" size="sm" iconOnly icon={icon} aria-label="Soft" /></>}><Button>Continue</Button></DesignCard>

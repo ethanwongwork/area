@@ -86,4 +86,20 @@ behaviour("chat-design", ({ it }) => {
     for (const { at, ratio } of words) assert.ok(ratio >= 4.5, `${at}: ${ratio.toFixed(2)}:1`);
     for (const { at, ratio } of await page.eval(contrast, "#solid-success, #solid-info")) assert.ok(ratio >= 4.5, `${at}: ${ratio.toFixed(2)}:1`);
   }, { query });
+
+  // Owner, 2026-12-23: the dark edge had fallen from 1.64:1 to 1.26:1 on the page; light stays the chat cards'.
+  for (const query of ["", "?dark"]) it(`Composer and Approval draw one edge${query ? ", 1.6:1 in dark" : ", the chat cards', in light"}`, async page => {
+    const [composer, approval, blocks] = await page.eval(() => {
+      const at = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const paint = (...colors) => { at.clearRect(0, 0, 1, 1); for (const color of colors) { at.fillStyle = color; at.fillRect(0, 0, 1, 1); } return [...at.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const light = rgb => { const [r, g, b] = rgb.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const fill = getComputedStyle(document.querySelector("#composer")).backgroundColor;
+      return [["#composer", "borderTopColor"], ["#approval", "borderTopColor"], ["#blocks", "color"]].map(([id, key]) => {
+        const edge = paint(fill, getComputedStyle(document.querySelector(id))[key]), [a, b] = [light(edge), light(paint(fill))].sort((x, y) => y - x);
+        return { edge: edge.join(), ratio: (a + 0.05) / (b + 0.05) };
+      });
+    });
+    assert.equal(composer.edge, approval.edge);
+    if (query) assert.ok(composer.ratio >= 1.6, `${composer.ratio.toFixed(2)}:1`); else assert.equal(composer.edge, blocks.edge);
+  }, { query });
 });

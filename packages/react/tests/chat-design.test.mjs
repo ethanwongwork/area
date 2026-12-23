@@ -2,6 +2,7 @@
 // fixed words of Queue, Attachment and Zoom control). What shows in a browser is in tests/behaviour/suites/chat-design.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createElement as h } from "react";
 import { renderToString as render } from "react-dom/server";
 import { Attachment, Composer, EditSummary, EditSummaryFile, Queue, ZoomControl } from "../dist/modules/index.js";
@@ -49,4 +50,10 @@ test("Composer fills its column with fullWidth, its group when it has rows aroun
   assert.match(root(group), /class="area-composer-group" style="--area-composer-inline-size:100%"/);
   assert.equal(group.split("--area-composer-inline-size").length, 2, "once, on the root");
   assert.doesNotMatch(render(h(Composer)), /inline-size/);
+});
+
+test("Composer and Approval draw one edge: the chat cards' in light, the card edge in dark (owner, 2026-12-23)", () => {
+  const [composer, approval] = ["composer", "approval"].map(name => readFileSync(new URL(`../../styles/src/components/${name}.css`, import.meta.url), "utf8").match(/--_chat-ink:\s*([^;]+);/)?.[1]);
+  assert.equal(composer, "light-dark(var(--area-edge-blocks), var(--area-composer-edge))");
+  assert.equal(approval, composer);
 });
