@@ -469,3 +469,7 @@ Bare z-index 2 and -2 became named local layers. Nothing moved.
 ### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
 
 - A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-23 · Its own manifest only (SF-53, D-55)
+
+- The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.

@@ -96,7 +96,7 @@ const isApple = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test
  * A search field over a list of actions and places. Type to narrow, ↑/↓ to move, Enter to
  * run, Escape to close; focus stays in the field (combobox + listbox).
  */
-export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
+export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
   { items, open: openProp, defaultOpen = false, onOpenChange, inline, hotkey, query: queryProp, defaultQuery = "",
     onQueryChange, placeholder = "Search or run a command…", "aria-label": ariaLabel, label: labelProp, emptyText = "No results", resultsLabel = (count: number) => `${count} ${count === 1 ? "result" : "results"}`,
     footer, filter = matches, backLabel = "Back", previewLabel = "Preview", className, ...rest }, ref,

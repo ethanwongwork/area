@@ -51,7 +51,7 @@ const clamp = (value: number, lower: number, upper: number) => Math.min(upper, M
  * shared rail resolves pointer input so the nearer handle moves; otherwise the upper input would
  * capture every drag. Promoted from the docs composition (audit C-12, owner 2026-09-30).
  */
-export const SliderRange = forwardRef<HTMLDivElement, SliderRangeProps>(function SliderRange(
+export const SliderRange = /* @__PURE__ */ forwardRef<HTMLDivElement, SliderRangeProps>(function SliderRange(
   { value, defaultValue, onValueChange, onValueCommit, min = 0, max = 100, step = 1, size, variant = "rail", inputs = true,
     minLabel = "Minimum", maxLabel = "Maximum", name, form, disabled, className, style, ...rest }, ref,
 ) {

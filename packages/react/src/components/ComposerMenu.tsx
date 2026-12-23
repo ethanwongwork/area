@@ -52,7 +52,7 @@ type ComposerMenuCollection =
 export type ComposerMenuProps = ComposerMenuBaseProps & ComposerMenuName & ComposerMenuCollection;
 
 /** The @ and / suggestions above the Composer. The field keeps focus; the arrows, Enter, Tab and Esc are the field's. */
-export const ComposerMenu = forwardRef<HTMLDivElement, ComposerMenuProps>(function ComposerMenu(
+export const ComposerMenu = /* @__PURE__ */ forwardRef<HTMLDivElement, ComposerMenuProps>(function ComposerMenu(
   { "aria-label": ariaLabel, label, items, groups: groupsProp, activeId, onPick, onActiveChange, emptyLabel = "No matches", id: idProp, className, ...rest }, ref,
 ) {
   const groups = items ?? groupsProp ?? [];

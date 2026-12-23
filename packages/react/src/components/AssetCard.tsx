@@ -147,7 +147,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
 });
 
 interface AssetGridContext { open?: (value: string) => void; layout?: "grid" | "waterfall"; container?: AssetCardProps["container"] }
-const GridContext = createContext<AssetGridContext>({});
+const GridContext = /* @__PURE__ */ createContext<AssetGridContext>({});
 
 export interface AssetGridProps extends Omit<ListBoxProps, "layout"> {
   /** Opens a card: Enter on the focused card, or a double click. */

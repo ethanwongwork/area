@@ -25,7 +25,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   onValueChange?: (value: string, event: ChangeEvent<HTMLSelectElement>) => void;
 }
 
-export const Select = /* @__PURE__ */ fieldControl(forwardRef<HTMLSelectElement, SelectProps>(function Select(
+export const Select = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLSelectElement, SelectProps>(function Select(
   props,
   ref,
 ) {

@@ -83,7 +83,7 @@ export type ApprovalProps = ApprovalBaseProps & (
  * Takes the composer's place until answered: ArrowUp / ArrowDown move between the choices, 1–9 choose, Escape
  * dismisses, Enter in the field sends what to do instead. With `autoFocus` the first choice takes focus when it appears.
  */
-export const Approval = forwardRef<HTMLElement, ApprovalProps>(function Approval(
+export const Approval = /* @__PURE__ */ forwardRef<HTMLElement, ApprovalProps>(function Approval(
   { title, description, layout, variant, items: itemsProp, options: optionsProp, onChoose, onInstead, insteadPlaceholder = "Tell it what to do instead", onDismiss, dismissLabel = "cancel",
     value, onActiveChange, actions, footer, autoFocus = false, children, className, onKeyDown, ...rest }, ref,
 ) {

@@ -98,7 +98,7 @@ const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "S
  * trailing chevron (out of the Tab order, as Combobox's) or Alt+Down opens the times `step` minutes apart, the current
  * one checked and in view.
  */
-export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
+export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
   props,
   ref,
 ) {

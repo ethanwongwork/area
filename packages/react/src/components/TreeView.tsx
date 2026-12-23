@@ -93,7 +93,7 @@ const allEnabled = (items: TreeViewNode[]): string[] => items.flatMap(node => [.
  * multiselectable (WAI-ARIA tree view): Shift with ↓ or ↑ moves and checks, Ctrl or ⌘ with A checks every row (or
  * clears them when all are checked).
  */
-export const TreeView = forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
+export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps>(function TreeView(
   { items, selectionMode = "navigation", expandedIds, defaultExpandedIds = [], onExpandedChange,
     selectedIds, defaultSelectedIds = [], onSelectedChange, onActivate, currentId, size, guides, stickyBranches,
     className, onKeyDown, ...rest }, ref,
@@ -245,7 +245,7 @@ interface TreeRowProps {
   open: boolean; selected: boolean; current: boolean; tabStop: boolean;
 }
 /** One row. Memoised: it renders again only when its node or its own state changes. */
-const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size, selectionMode, open, selected, current, tabStop }: TreeRowProps) {
+const TreeRow = /* @__PURE__ */ memo(function TreeRow({ node, depth, position, count, api, size, selectionMode, open, selected, current, tabStop }: TreeRowProps) {
   const branch = Boolean(node.children?.length);
   const actions = useRef<HTMLSpanElement | null>(null);
   // The tree is one Tab stop: its rows' controls leave the Tab order and are reached by → (handleKeyDown).
@@ -289,7 +289,7 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
  * pin changing while scrolling re-renders the pins alone, never the rows (2026-11-25: with 2,000 open rows each change of
  * pins rebuilt every row's element, 10-20 ms a frame).
  */
-const PinnedBranches = memo(function PinnedBranches({ visible, size, api }: { visible: VisibleNode[]; size: TreeViewProps["size"]; api: RowApi }) {
+const PinnedBranches = /* @__PURE__ */ memo(function PinnedBranches({ visible, size, api }: { visible: VisibleNode[]; size: TreeViewProps["size"]; api: RowApi }) {
   const box = useRef<HTMLDivElement | null>(null);
   const [pinned, setPinned] = useState<string[]>([]);
   // The scroll that moves the rows, found once (reading computed style after the rows change would restyle the page

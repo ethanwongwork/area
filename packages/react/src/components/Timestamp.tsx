@@ -12,7 +12,7 @@ export interface TimestampProps extends Omit<HTMLAttributes<HTMLParagraphElement
 }
 
 /** When a turn was sent, centered between turns after a pause. */
-export const Timestamp = forwardRef<HTMLParagraphElement, TimestampProps>(function Timestamp({ dateTime, children, className, ...rest }, ref) {
+export const Timestamp = /* @__PURE__ */ forwardRef<HTMLParagraphElement, TimestampProps>(function Timestamp({ dateTime, children, className, ...rest }, ref) {
   const iso = typeof dateTime === "string" ? dateTime : dateTime.toISOString();
   return <p ref={ref} className={timestampVariants({}, className)} {...rest}><time dateTime={iso}>{children}</time></p>;
 });

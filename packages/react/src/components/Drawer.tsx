@@ -52,7 +52,7 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
  * modal `<dialog>`: the platform traps focus, Escape closes, focus returns to the trigger; a press
  * on the scrim closes it. Header, body and footer are Dialog's.
  */
-export const Drawer = forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
+export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(function Drawer(
   { title, description, footer, side, size, actions, modal: isModal = true, showCloseButton = true, onDismiss, dismissLabel = "Close", trigger, open: openProp, defaultOpen, onOpenChange,
     inline, className, children, ...rest }, ref,
 ) {

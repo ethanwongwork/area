@@ -18,7 +18,7 @@ interface ToggleGroupContextValue {
   disabled: boolean;
   inToolbar: boolean;
 }
-const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null);
+const ToggleGroupContext = /* @__PURE__ */ createContext<ToggleGroupContextValue | null>(null);
 
 export interface ToggleGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** The pressed toggles' values (controlled). */
@@ -48,7 +48,7 @@ export interface ToggleGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 const itemsIn = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>("[data-area-toggle-item]")].filter(item => !(item as HTMLButtonElement).disabled);
 
-export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
+export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
   { value: valueProp, defaultValue, onValueChange, selectionMode = "multiple", variant, size: sizeProp, fullWidth, disabled = false,
     name, form, required, className, onKeyDown, onFocusCapture, onBlurCapture, ...rest },
   ref,
@@ -154,7 +154,7 @@ export interface ToggleGroupItemProps extends Omit<ButtonProps, "selected" | "de
 }
 
 /** One toggle in a ToggleGroup: a Button whose pressed state the group keeps. */
-export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
+export const ToggleGroupItem = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
   { value, disabled, ...rest },
   ref,
 ) {

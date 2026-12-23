@@ -41,7 +41,7 @@ export function fileMatchesAccept(file: File, accept?: string) {
     rule.startsWith(".") ? fileName.endsWith(rule) : rule.endsWith("/*") ? type.startsWith(rule.slice(0, -1)) : type === rule);
 }
 
-export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
+export const FileUpload = /* @__PURE__ */ forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
   { onFiles, onReject, accept, multiple, maxSize, hint, disabled, invalid, name, labels, className, onClick, ...rest },
   ref,
 ) {
@@ -96,7 +96,7 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(function F
 
 /** FileUploadList's props: its element's own attributes. */
 export type FileUploadListProps = HTMLAttributes<HTMLUListElement>;
-export const FileUploadList = forwardRef<HTMLUListElement, FileUploadListProps>(function FileUploadList({ className, ...rest }, ref) {
+export const FileUploadList = /* @__PURE__ */ forwardRef<HTMLUListElement, FileUploadListProps>(function FileUploadList({ className, ...rest }, ref) {
   return <ul ref={ref} className={fileUploadListVariants({}, className)} {...rest} />;
 });
 
@@ -137,7 +137,7 @@ export interface FileUploadItemProps extends Omit<LiHTMLAttributes<HTMLLIElement
   labels?: { uploading?: string; complete?: string; remove?: string; cancel?: string; retry?: string };
 }
 
-export const FileUploadItem = forwardRef<HTMLLIElement, FileUploadItemProps>(function FileUploadItem(
+export const FileUploadItem = /* @__PURE__ */ forwardRef<HTMLLIElement, FileUploadItemProps>(function FileUploadItem(
   { name, size, status = "uploading", progress, error, icon, onDismiss: onDismissProp, onRemove, onRetry, labels, className, ...rest },
   ref,
 ) {

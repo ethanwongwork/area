@@ -25,7 +25,7 @@ export interface ToasterApi {
   dismiss: (id: number) => void;
 }
 
-const ToasterContext = createContext<ToasterApi | null>(null);
+const ToasterContext = /* @__PURE__ */ createContext<ToasterApi | null>(null);
 
 /** The Toaster in scope: `show` and `dismiss`. */
 export function useToaster(): ToasterApi {

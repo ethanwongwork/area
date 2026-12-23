@@ -83,7 +83,7 @@ const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", y
  * Calendar (pick one), and a Clear row. Picking a day sets it and closes; focus returns to the field.
  * The calendar keeps its own keyboard (arrows by day and week, Page keys by month).
  */
-export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
+export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

@@ -29,7 +29,7 @@ export interface PasswordFieldProps extends Omit<InputProps, "type" | "trailingA
  * of the surrounding form hides the value again, so a revealed password isn't left on screen after
  * sign-in.
  */
-export const PasswordField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
+export const PasswordField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
   props,
   ref,
 ) {

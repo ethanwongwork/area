@@ -13,7 +13,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Groups related Button actions while leaving each action independently focusable. */
-export const ButtonGroup = forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
+export const ButtonGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ButtonGroupProps>(function ButtonGroup(
   { variant, size, fullWidth, className, ...rest }, ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.

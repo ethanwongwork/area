@@ -33,7 +33,7 @@ interface ListBoxContext {
   focused: (value: string, event: SyntheticEvent) => void;
 }
 
-const Context = createContext<ListBoxContext | null>(null);
+const Context = /* @__PURE__ */ createContext<ListBoxContext | null>(null);
 
 const OPTION = '[role="option"]';
 /** The options this listbox owns, in document order, visible and enabled. */

@@ -96,7 +96,7 @@ export const InputAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, InputAc
  * The shell carries the chrome and the input inside it is stripped bare, which is what
  * lets icons, affixes and the focus ring share one border box.
  */
-export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, InputProps>(function Input(
+export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function Input(
   props,
   ref,
 ) {

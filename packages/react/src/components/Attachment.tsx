@@ -53,7 +53,7 @@ const extension = (name: string) => { const dot = name.lastIndexOf("."); return 
 
 /** Something attached to a message before it is sent: an image, a file, a quote or a video, with a remove control and
  *  its upload's progress or failure. */
-export const Attachment = forwardRef<HTMLDivElement, AttachmentProps>(function Attachment(
+export const Attachment = /* @__PURE__ */ forwardRef<HTMLDivElement, AttachmentProps>(function Attachment(
   { kind = "image", src, name, status: statusProp, progress, error, onRetry, badge: badgeProp, icon, text, onDismiss: onDismissProp, dismissLabel, onRemove, className, title, ...rest }, ref,
 ) {
   const onDismiss = onDismissProp ?? onRemove;

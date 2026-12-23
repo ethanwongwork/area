@@ -35,7 +35,7 @@ export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "
 };
 
 /** A native form switch for a setting that takes effect immediately. */
-export const Switch = fieldControl(forwardRef<HTMLInputElement, SwitchProps>(function Switch(props, ref) {
+export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SwitchProps>(function Switch(props, ref) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   let {
   size,

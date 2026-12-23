@@ -84,7 +84,7 @@ const runsPast = (pager: HTMLElement) => {
 
 const defaultStatus = (page: ReactNode, pageCount: ReactNode) => <>Page {page} of {pageCount}</>;
 
-export const Pagination = forwardRef<HTMLElement, PaginationProps>(function Pagination(
+export const Pagination = /* @__PURE__ */ forwardRef<HTMLElement, PaginationProps>(function Pagination(
   { pageCount, page: pageProp, defaultPage = 1, onPageChange, siblingCount = 1, boundaryCount = 1, getHref, layout, size, stepLabels = true, labels, className, "aria-label": ariaLabel, ...rest },
   ref,
 ) {

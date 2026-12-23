@@ -1,6 +1,7 @@
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
-import { MANIFESTS } from "../variants.ts";
+import type { MANIFESTS } from "../variants.ts";
+import { codeBlock as codeBlockManifest } from "@area/styles/manifest";
 import { CopyButton } from "./CopyButton.tsx";
 import { Select } from "./Select.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import type { ReactNode, SyntheticEvent } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
 import { useTabIndicator } from "./tab-indicator.ts";
-const codeBlockVariants = /* @__PURE__ */ createVariants(MANIFESTS.codeBlock);
+const codeBlockVariants = /* @__PURE__ */ createVariants(codeBlockManifest);
 
 /** A line's change, in the shared change words (components audit D6); `removed` is the deprecated spelling of `deleted`. */
 export type CodeLineMark = "added" | "deleted" | "removed";

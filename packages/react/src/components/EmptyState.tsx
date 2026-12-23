@@ -21,7 +21,7 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p";
 }
 
-export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
+export const EmptyState = /* @__PURE__ */ forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
   { title, description, icon, actions, size, titleAs: Title = "h2", className, ...rest },
   ref,
 ) {

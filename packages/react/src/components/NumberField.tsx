@@ -72,7 +72,7 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 }
 
 /** Text-entry spinbutton with deliberate commit/cancel and bounded arithmetic entry. */
-export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
+export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

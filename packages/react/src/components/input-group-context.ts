@@ -9,4 +9,4 @@ export interface InputGroupState {
   disabled?: boolean;
   validationStatus?: "error" | "success" | "warning";
 }
-export const InputGroupContext = createContext<InputGroupState>({});
+export const InputGroupContext = /* @__PURE__ */ createContext<InputGroupState>({});

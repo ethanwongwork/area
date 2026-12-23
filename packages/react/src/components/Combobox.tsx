@@ -84,7 +84,7 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  * through the list without leaving the field, Enter picks, Escape closes; the list is
  * Menu's surface and rows.
  */
-export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
+export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

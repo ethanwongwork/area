@@ -91,7 +91,7 @@ const same = (a: CalendarRange | null | undefined, b: CalendarRange | null | und
  * first day, then the last; Escape drops a half-picked range), and a Clear row. A preset or a finished range
  * sets the value and closes; focus returns to the field.
  */
-export const DateRangePicker = fieldControl(forwardRef<HTMLButtonElement, DateRangePickerProps>(function DateRangePicker(
+export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLButtonElement, DateRangePickerProps>(function DateRangePicker(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

@@ -47,7 +47,7 @@ export interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
  * it (keyboard focus opens it at once, as Tooltip). Escape closes it; touch never opens it (the
  * link is followed instead).
  */
-export const HoverCard = forwardRef<HTMLDivElement, HoverCardProps>(function HoverCard(
+export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardProps>(function HoverCard(
   { trigger, side = "bottom", align = "start", offset = POPOVER_OFFSET, delay, openDelay, closeDelay = HOVER_CARD.close, openOnFocus = true, open: openProp, defaultOpen, onOpenChange, className, children, ...rest }, ref,
 ) {
   const id = useId();

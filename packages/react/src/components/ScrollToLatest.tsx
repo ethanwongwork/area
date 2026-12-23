@@ -18,7 +18,7 @@ export interface ScrollToLatestProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Returns a long conversation to its newest message; shown only after scrolling away. */
-export const ScrollToLatest = forwardRef<HTMLDivElement, ScrollToLatestProps>(function ScrollToLatest(
+export const ScrollToLatest = /* @__PURE__ */ forwardRef<HTMLDivElement, ScrollToLatestProps>(function ScrollToLatest(
   { scrollRef, threshold = 200, label = "Scroll to latest", focusRef, buttonProps, className, ...rest }, ref,
 ) {
   const [visible, setVisible] = useState(false);

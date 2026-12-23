@@ -34,7 +34,7 @@ export interface ToggletipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   onOpenChange?: (open: boolean) => void;
 }
 
-export const Toggletip = forwardRef<HTMLButtonElement, ToggletipProps>(function Toggletip(
+export const Toggletip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggletipProps>(function Toggletip(
   { content, icon = "info", size, label, side = "top", align, offset, delay, open, defaultOpen, onOpenChange, className, type = "button", "aria-label": ariaLabel, ...rest },
   ref,
 ) {

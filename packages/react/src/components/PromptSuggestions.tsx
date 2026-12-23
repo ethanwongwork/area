@@ -32,7 +32,7 @@ export interface PromptSuggestionsProps extends Omit<HTMLAttributes<HTMLUListEle
 }
 
 /** Starter prompts under an empty composer, one row each, or as chips. */
-export const PromptSuggestions = forwardRef<HTMLUListElement, PromptSuggestionsProps>(function PromptSuggestions(
+export const PromptSuggestions = /* @__PURE__ */ forwardRef<HTMLUListElement, PromptSuggestionsProps>(function PromptSuggestions(
   { items, suggestions: legacySuggestions, onSelect, onDismiss, label = "Suggestions", layout = "list", className, ...rest }, ref,
 ) {
   const suggestions = items ?? legacySuggestions ?? NO_ITEMS;

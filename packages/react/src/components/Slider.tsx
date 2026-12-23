@@ -112,7 +112,7 @@ function normalizeSliderValue(
   return Math.min(upper, Math.max(lower, Number(stepped.toFixed(Math.min(precision, 12)))));
 }
 
-export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, SliderProps>(function Slider(
+export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(function Slider(
   props,
   ref,
 ) {

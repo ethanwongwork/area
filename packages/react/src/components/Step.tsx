@@ -38,7 +38,7 @@ interface LineProps extends DisclosureProps {
   spoken?: string;
 }
 
-const Line = forwardRef<HTMLDivElement, LineProps & Omit<HTMLAttributes<HTMLDivElement>, "children">>(function Line(
+const Line = /* @__PURE__ */ forwardRef<HTMLDivElement, LineProps & Omit<HTMLAttributes<HTMLDivElement>, "children">>(function Line(
   { verb, detail, meta, icon, status: statusProp, body, modifiers, open: openProp, defaultOpen, onOpenChange, spoken, className, ...rest }, ref,
 ) {
   const bodyId = useId();
@@ -83,7 +83,7 @@ export interface StepProps extends DisclosureProps, Omit<HTMLAttributes<HTMLDivE
 }
 
 /** One thing an agent did, on one line, opening to its input and output. */
-export const Step = forwardRef<HTMLDivElement, StepProps>(function Step({ status = "complete", children, ...rest }, ref) {
+export const Step = /* @__PURE__ */ forwardRef<HTMLDivElement, StepProps>(function Step({ status = "complete", children, ...rest }, ref) {
   return <Line ref={ref} status={status} body={children} modifiers={{}} spoken={shared(status) === "error" ? "Failed" : undefined} {...rest} />;
 });
 
@@ -101,7 +101,7 @@ export interface StepGroupProps extends DisclosureProps, Omit<HTMLAttributes<HTM
 }
 
 /** A run of steps folded under one line ("Explored 6 files", "Worked for 2m 5s"). */
-export const StepGroup = forwardRef<HTMLDivElement, StepGroupProps>(function StepGroup({ status = "complete", children, ...rest }, ref) {
+export const StepGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, StepGroupProps>(function StepGroup({ status = "complete", children, ...rest }, ref) {
   return <Line ref={ref} status={status} body={<div className="area-step__items">{children}</div>} modifiers={{ group: true }} {...rest} />;
 });
 
@@ -115,7 +115,7 @@ export interface ReasoningProps extends DisclosureProps, Omit<HTMLAttributes<HTM
 }
 
 /** The agent's thinking as one closed line ("Thought for 12s"), opening to its summary. */
-export const Reasoning = forwardRef<HTMLDivElement, ReasoningProps>(function Reasoning({ running, seconds, children, ...rest }, ref) {
+export const Reasoning = /* @__PURE__ */ forwardRef<HTMLDivElement, ReasoningProps>(function Reasoning({ running, seconds, children, ...rest }, ref) {
   return <Line ref={ref} status={running ? "running" : "complete"} verb={running ? "Thinking" : "Thought"}
     detail={!running && seconds !== undefined ? `for ${seconds}s` : undefined}
     body={running ? undefined : children} modifiers={{ reasoning: true }} {...rest} />;

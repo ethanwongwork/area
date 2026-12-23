@@ -6,7 +6,7 @@ import { timelineVariants, timelineItemVariants } from "../variants.ts";
 
 export type TimelineProps = OlHTMLAttributes<HTMLOListElement>;
 
-export const Timeline = forwardRef<HTMLOListElement, TimelineProps>(function Timeline({ className, ...rest }, ref) {
+export const Timeline = /* @__PURE__ */ forwardRef<HTMLOListElement, TimelineProps>(function Timeline({ className, ...rest }, ref) {
   // role="list" keeps list semantics where list-style: none drops them (Safari, VoiceOver).
   return <ol ref={ref} role="list" className={timelineVariants({}, className)} {...rest} />;
 });
@@ -30,7 +30,7 @@ export interface TimelineItemProps extends Omit<HTMLAttributes<HTMLLIElement>, "
   children?: ReactNode;
 }
 
-export const TimelineItem = forwardRef<HTMLLIElement, TimelineItemProps>(function TimelineItem(
+export const TimelineItem = /* @__PURE__ */ forwardRef<HTMLLIElement, TimelineItemProps>(function TimelineItem(
   { title, time, dateTime, meta, icon, media, current, children, className, ...rest },
   ref,
 ) {

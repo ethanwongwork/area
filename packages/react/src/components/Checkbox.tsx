@@ -52,7 +52,7 @@ export interface CheckboxProps extends ChoiceProps {
   onCheckedChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+export const Checkbox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   props,
   ref,
 ) {
@@ -139,7 +139,7 @@ interface CheckboxGroupContextValue {
   toggle: (value: string, checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null);
+const CheckboxGroupContext = /* @__PURE__ */ createContext<CheckboxGroupContextValue | null>(null);
 
 export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "children" | "defaultValue"> {
   /** `vertical` (default): one option under another. `horizontal`: in a row that wraps. */

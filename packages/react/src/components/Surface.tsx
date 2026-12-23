@@ -17,7 +17,7 @@ export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {
   size?: SurfaceVariants["size"];
 }
 
-export const Surface = forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ variant, size, className, ...rest }, ref) {
+export const Surface = /* @__PURE__ */ forwardRef<HTMLDivElement, SurfaceProps>(function Surface({ variant, size, className, ...rest }, ref) {
   // The system's defaults (SystemDefaults) where the use gives none.
   variant = useSystemDefault("surface", "variant", variant, surfaceVariants.manifest.variants.variant);
   size = useSystemDefault("surface", "size", size, surfaceVariants.manifest.variants.size);

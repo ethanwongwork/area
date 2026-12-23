@@ -55,7 +55,7 @@ type LinkProps = Options & AnchorHTMLAttributes<HTMLAnchorElement> & {
 };
 export type BadgeProps = SpanProps | LinkProps;
 /** Static metadata or a native link. Icon/dot-only forms require an accessible name. */
-export const Badge = forwardRef<HTMLSpanElement | HTMLAnchorElement, BadgeProps>(function Badge(
+export const Badge = /* @__PURE__ */ forwardRef<HTMLSpanElement | HTMLAnchorElement, BadgeProps>(function Badge(
   { as = "span", tone, variant, size, pill, dot, dotOnly, iconOnly, truncate, onColor, icon, trailingIcon, avatar, flag, onDismiss, dismissLabel, className, children, title, ...rest }, ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.

@@ -78,7 +78,7 @@ function useEasedHeight(expanded: boolean) {
   return [ref, measure] as const;
 }
 
-export const DescriptionList = forwardRef<HTMLDListElement, DescriptionListProps>(function DescriptionList(
+export const DescriptionList = /* @__PURE__ */ forwardRef<HTMLDListElement, DescriptionListProps>(function DescriptionList(
   { layout, divided, variant, framed, visibleCount, expanded: expandedProp, defaultExpanded = false, onExpandedChange,
     moreLabel = hidden => `Show ${hidden} more`, lessLabel = "Show less", id: idProp, className, children, ...rest },
   ref,
@@ -128,7 +128,7 @@ export interface DescriptionListItemProps extends Omit<HTMLAttributes<HTMLDivEle
 }
 
 /** One term and its value. A `div` groups the `dt` and `dd`, which a `dl` allows. */
-export const DescriptionListItem = forwardRef<HTMLDivElement, DescriptionListItemProps>(function DescriptionListItem(
+export const DescriptionListItem = /* @__PURE__ */ forwardRef<HTMLDivElement, DescriptionListItemProps>(function DescriptionListItem(
   { term, icon, children, className, ...rest },
   ref,
 ) {

@@ -9,7 +9,7 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
   /** Keeps the trail on one line, as in a bar of one fixed height: the ancestors shorten with an ellipsis first and the current page keeps its words. */
   nowrap?: boolean;
 }
-export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
+export const Breadcrumb = /* @__PURE__ */ forwardRef<HTMLElement, BreadcrumbProps>(function Breadcrumb(
   { className, nowrap, "aria-label": ariaLabel = "Breadcrumb", ...rest }, ref,
 ) {
   return <nav ref={ref} aria-label={ariaLabel} className={cx("area-breadcrumb", nowrap && "area-breadcrumb--nowrap", className)} {...rest} />;
@@ -17,7 +17,7 @@ export const Breadcrumb = forwardRef<HTMLElement, BreadcrumbProps>(function Brea
 
 /** BreadcrumbList's props: its element's own attributes. */
 export type BreadcrumbListProps = HTMLAttributes<HTMLOListElement>;
-export const BreadcrumbList = forwardRef<HTMLOListElement, BreadcrumbListProps>(function BreadcrumbList(
+export const BreadcrumbList = /* @__PURE__ */ forwardRef<HTMLOListElement, BreadcrumbListProps>(function BreadcrumbList(
   { className, ...rest }, ref,
 ) {
   return <ol ref={ref} className={cx("area-breadcrumb__list", className)} {...rest} />;
@@ -25,7 +25,7 @@ export const BreadcrumbList = forwardRef<HTMLOListElement, BreadcrumbListProps>(
 
 /** BreadcrumbItem's props: its element's own attributes. */
 export type BreadcrumbItemProps = HTMLAttributes<HTMLLIElement>;
-export const BreadcrumbItem = forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
+export const BreadcrumbItem = /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbItemProps>(function BreadcrumbItem(
   { className, ...rest }, ref,
 ) {
   return <li ref={ref} className={cx("area-breadcrumb__item", className)} {...rest} />;
@@ -42,7 +42,7 @@ const words = (children: ReactNode) => {
 
 /** BreadcrumbLink's props: its element's own attributes. */
 export type BreadcrumbLinkProps = AnchorHTMLAttributes<HTMLAnchorElement>;
-export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
+export const BreadcrumbLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>(function BreadcrumbLink(
   { className, children, ...rest }, ref,
 ) {
   return <LinkAnchor ref={ref} className={cx("area-breadcrumb__link", className)} {...rest}>{words(children)}</LinkAnchor>;
@@ -50,7 +50,7 @@ export const BreadcrumbLink = forwardRef<HTMLAnchorElement, BreadcrumbLinkProps>
 
 /** BreadcrumbPage's props: its element's own attributes. */
 export type BreadcrumbPageProps = HTMLAttributes<HTMLSpanElement>;
-export const BreadcrumbPage = forwardRef<HTMLSpanElement, BreadcrumbPageProps>(function BreadcrumbPage(
+export const BreadcrumbPage = /* @__PURE__ */ forwardRef<HTMLSpanElement, BreadcrumbPageProps>(function BreadcrumbPage(
   { className, children, ...rest }, ref,
 ) {
   return <span ref={ref} className={cx("area-breadcrumb__page", className)} {...rest} aria-current="page">{words(children)}</span>;
@@ -60,7 +60,7 @@ export interface BreadcrumbSeparatorProps extends HTMLAttributes<HTMLLIElement> 
   /** The mark between two pages; a chevron by default. */
   children?: ReactNode;
 }
-export const BreadcrumbSeparator = forwardRef<HTMLLIElement, BreadcrumbSeparatorProps>(function BreadcrumbSeparator(
+export const BreadcrumbSeparator = /* @__PURE__ */ forwardRef<HTMLLIElement, BreadcrumbSeparatorProps>(function BreadcrumbSeparator(
   { className, children, ...rest }, ref,
 ) {
   return <li ref={ref} className={cx("area-breadcrumb__separator", className)} {...rest} role="presentation" aria-hidden="true">{children ?? <Glyph name="chevron-down" rotate={270} />}</li>;
@@ -73,7 +73,7 @@ export interface BreadcrumbEllipsisProps extends HTMLAttributes<HTMLElement> {
    */
   items?: { label: ReactNode; href: string }[];
 }
-export const BreadcrumbEllipsis = forwardRef<HTMLElement, BreadcrumbEllipsisProps>(function BreadcrumbEllipsis(
+export const BreadcrumbEllipsis = /* @__PURE__ */ forwardRef<HTMLElement, BreadcrumbEllipsisProps>(function BreadcrumbEllipsis(
   { className, items, "aria-label": ariaLabel = "More pages", ...rest }, ref,
 ) {
   // The marker is Area's More glyph, as Pagination's gap is (visual pass, 2026-10-27: a typed "…" sat on the text's

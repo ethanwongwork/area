@@ -45,7 +45,7 @@ export interface ColorSwatchPickerProps extends Omit<HTMLAttributes<HTMLDivEleme
 }
 
 /** A single color choice backed by native radio inputs. */
-export const ColorSwatchPicker = forwardRef<HTMLDivElement, ColorSwatchPickerProps>(function ColorSwatchPicker(
+export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorSwatchPickerProps>(function ColorSwatchPicker(
   { label, items, options: legacyOptions, name, value, defaultValue, onValueChange, size, layout = "grid", columns = 6,
     disabled, required, className, style, onKeyDown, ...rest }, ref,
 ) {

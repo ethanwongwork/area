@@ -43,10 +43,10 @@ function keepsKey(target: HTMLElement, key: string, forward: string, backward: s
   }
   return Boolean(target.textContent); // a contenteditable with text keeps its arrows
 }
-const ToolbarOrientation = createContext<"horizontal" | "vertical">("horizontal");
+const ToolbarOrientation = /* @__PURE__ */ createContext<"horizontal" | "vertical">("horizontal");
 
 /** One Tab stop. Arrow keys move across commands without activating them. */
-export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
+export const Toolbar = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolbarProps>(function Toolbar(
   { variant, size, orientation = "horizontal", fullWidth, floating, className, onFocusCapture, onBlurCapture, onKeyDown, ...rest }, ref,
 ) {
   const lastFocused = useRef<HTMLElement | null>(null);
@@ -110,7 +110,7 @@ export function ToolbarItem({ children }: ToolbarItemProps) {
 /** Groups related commands. One-of-several choices (a mode switch, text alignment) are a
  * Segmented control placed in the toolbar, not a group variant. */
 export type ToolbarGroupProps = HTMLAttributes<HTMLDivElement>;
-export const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(function ToolbarGroup(
+export const ToolbarGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolbarGroupProps>(function ToolbarGroup(
   { className, ...rest }, ref,
 ) {
   return <div ref={ref} role="group" className={cx("area-toolbar__group", className)} {...rest} />;
@@ -118,7 +118,7 @@ export const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(functi
 
 /** ToolbarSeparator's props: its element's own attributes. */
 export type ToolbarSeparatorProps = HTMLAttributes<HTMLSpanElement>;
-export const ToolbarSeparator = forwardRef<HTMLSpanElement, ToolbarSeparatorProps>(function ToolbarSeparator(
+export const ToolbarSeparator = /* @__PURE__ */ forwardRef<HTMLSpanElement, ToolbarSeparatorProps>(function ToolbarSeparator(
   { className, ...rest }, ref,
 ) {
   const orientation = useContext(ToolbarOrientation);
@@ -139,7 +139,7 @@ export interface ToolbarOverflowProps extends Omit<MenuProps, "trigger"> {
  * MenuItems, SplitButton's model (audit S16, A-8). The trigger is one of the toolbar's roving
  * items; the menu opens in the top layer, placed by the shared overlay engine.
  */
-export const ToolbarOverflow = forwardRef<HTMLDivElement, ToolbarOverflowProps>(function ToolbarOverflow(
+export const ToolbarOverflow = /* @__PURE__ */ forwardRef<HTMLDivElement, ToolbarOverflowProps>(function ToolbarOverflow(
   { menuLabel, label, icon, side, align, ...rest }, ref,
 ) {
   const orientation = useContext(ToolbarOrientation);

@@ -15,7 +15,7 @@ type Mark = keyof typeof statusMarks | "solid";
 const normal: Record<NonNullable<PresenceProps["status"]>, Mark> = { available: "available", away: "away", busy: "solid", "do-not-disturb": "do-not-disturb", blocked: "blocked", offline: "offline", "out-of-office": "out-of-office", unknown: "unknown" };
 const outside: Record<NonNullable<PresenceProps["status"]>, Mark> = { ...normal, away: "out-of-office", offline: "out-of-office", busy: "unknown" };
 /** Standalone image semantics; attached presence is named by its owning element. */
-export const Presence = forwardRef<HTMLSpanElement, PresenceProps>(function Presence(
+export const Presence = /* @__PURE__ */ forwardRef<HTMLSpanElement, PresenceProps>(function Presence(
   {status = "available", size = "md", outOfOffice = false, className, ...rest}, ref,
 ) {
   const label = status.replaceAll("-", " ") + (outOfOffice && status !== "out-of-office" ? ", out of office" : "");

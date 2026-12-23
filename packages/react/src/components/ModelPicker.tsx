@@ -58,7 +58,7 @@ export interface ModelPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * back across the composer from the trigger's end), Enter, Space and the arrows to open,
  * Escape and Tab to close, and focus back on the trigger after a choice.
  */
-export const ModelPicker = forwardRef<HTMLDivElement, ModelPickerProps>(function ModelPicker(
+export const ModelPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ModelPickerProps>(function ModelPicker(
   { items, models: legacyModels, value, defaultValue, onValueChange, triggerProps, label = "Model", heading, size = "md",
     efforts, effort: effortProp, defaultEffort, onEffortChange, effortLabel = "Effort", className, ...rest }, ref,
 ) {

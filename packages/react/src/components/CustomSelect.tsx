@@ -148,7 +148,7 @@ const filterMatches = (option: CustomSelectOption, text: string) => {
  * the arrows open the list, typing jumps to a label, focus never leaves the trigger. The list is
  * Menu's surface and rows, placed by the shared overlay engine.
  */
-export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
+export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLButtonElement, CustomSelectProps>(function CustomSelect(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

@@ -121,7 +121,7 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
 };
 
 /** Month grid for choosing a date, a range or several dates, with the WAI-ARIA grid keyboard. */
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
+export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
   const { selectionMode = "single", value, defaultValue, onValueChange, variant, days, layout = "month", caption = "label", weekdayStyle = "short", markers, month, defaultMonth, onMonthChange,
     visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale = "en-US", showOutsideDays = true,
     fixedWeeks = false, today: todayProp, name, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {

@@ -30,7 +30,7 @@ export interface CountProps extends Omit<HTMLAttributes<HTMLSpanElement>, "child
   pill?: boolean;
 }
 
-export const Count = forwardRef<HTMLSpanElement, CountProps>(function Count(
+export const Count = /* @__PURE__ */ forwardRef<HTMLSpanElement, CountProps>(function Count(
   { count, max = 99, showZero = true, label, variant, size, pill, className, ...rest }, ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.

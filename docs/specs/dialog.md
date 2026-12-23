@@ -392,3 +392,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-22 · Fits the window (SF-29, D-33)
 
 - A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Its own manifest only (SF-53, D-55)
+
+- The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.

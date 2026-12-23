@@ -85,7 +85,7 @@ type Row = { kind: "option"; option: TagOption } | { kind: "create"; text: strin
  * open, Backspace in an empty field removes the last tag, Escape closes. With `onCreate`, text
  * that matches nothing offers to create a tag.
  */
-export const TagPicker = fieldControl(forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
+export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, TagPickerProps>(function TagPicker(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

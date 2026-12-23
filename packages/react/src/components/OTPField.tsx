@@ -54,7 +54,7 @@ const PATTERN = { digits: "[0-9]*", alphanumeric: "[0-9A-Za-z]*" };
  * Backspace, arrows, undo and select-all. The slots only draw it: the character in each, the caret in the
  * slot it will fill, the selection.
  */
-export const OTPField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
+export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
   props,
   ref,
 ) {

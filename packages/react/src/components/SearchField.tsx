@@ -41,7 +41,7 @@ const ariaKeys = (keys: string[]) => keys.map(key => ARIA_KEYS[key.toLowerCase()
  * field; Escape clears a query and, on an empty field, is left to the page
  * (a dialog can close).
  */
-export const SearchField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
+export const SearchField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SearchFieldProps>(function SearchField(
   props,
   ref,
 ) {

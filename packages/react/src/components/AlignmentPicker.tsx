@@ -38,7 +38,7 @@ export interface AlignmentPickerProps extends Omit<HTMLAttributes<HTMLDivElement
 }
 
 /** A physical 3×3 position choice. Arrow keys wrap within their row or column. */
-export const AlignmentPicker = forwardRef<HTMLDivElement, AlignmentPickerProps>(function AlignmentPicker(
+export const AlignmentPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, AlignmentPickerProps>(function AlignmentPicker(
   { label, name, value, defaultValue = "center", onValueChange, variant, size: _size, stretch: _stretch, "data-preview": preview, disabled, required, className, onKeyDown, ...rest }, ref,
 ) {
   const generatedName = useId();

@@ -45,7 +45,7 @@ export interface ConfirmDialogProps {
  * Escape and Cancel close it without acting. A press on the backdrop does nothing: a forced choice is made with
  * its buttons (owner, plan C5.4; the APG alert dialog, Radix AlertDialog).
  */
-export const ConfirmDialog = forwardRef<HTMLDivElement, ConfirmDialogProps>(function ConfirmDialog(
+export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmDialogProps>(function ConfirmDialog(
   { title, description, confirmLabel, cancelLabel = "Cancel", tone = "neutral", onConfirm, onCancel, trigger, open: openProp, defaultOpen = false,
     onOpenChange, inline, children, className }, ref,
 ) {

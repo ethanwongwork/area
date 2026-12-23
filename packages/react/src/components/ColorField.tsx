@@ -35,7 +35,7 @@ export interface ColorFieldProps extends Omit<InputProps, "value" | "defaultValu
 }
 
 /** A hex editor. Partial drafts stay visible; blur/Enter commit and Escape restores. */
-export const ColorField = fieldControl(forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
+export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).

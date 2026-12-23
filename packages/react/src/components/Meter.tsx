@@ -50,7 +50,7 @@ export interface MeterProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
 
 const percent = (part: number, whole: number) => `${whole > 0 ? Math.round((part / whole) * 100) : 0}%`;
 
-export const Meter = forwardRef<HTMLDivElement, MeterProps>(function Meter(
+export const Meter = /* @__PURE__ */ forwardRef<HTMLDivElement, MeterProps>(function Meter(
   { value, min = 0, max: maxProp, segments, label, description, valueText, tone, size, className, ...rest },
   ref,
 ) {

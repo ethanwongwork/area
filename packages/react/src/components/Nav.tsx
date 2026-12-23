@@ -228,6 +228,6 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
 /** NavSeparator's props: its element's own attributes. */
 export type NavSeparatorProps = HTMLAttributes<HTMLDivElement>;
 /** A rule between runs. Takes a ref and native props, as MenuSeparator does (audit S17). */
-export const NavSeparator = forwardRef<HTMLDivElement, NavSeparatorProps>(function NavSeparator({ className, ...rest }, ref) {
+export const NavSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, NavSeparatorProps>(function NavSeparator({ className, ...rest }, ref) {
   return <div ref={ref} role="separator" className={cx("area-nav__separator", className)} {...rest} />;
 });

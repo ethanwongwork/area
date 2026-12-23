@@ -1,7 +1,8 @@
 import { LinkAnchor } from "./link-component.tsx";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
-import { MANIFESTS } from "../variants.ts";
+import type { MANIFESTS } from "../variants.ts";
+import { card as cardManifest } from "@area/styles/manifest";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cx, createVariants } from "../variants.ts";
@@ -21,7 +22,8 @@ export interface CardProps extends Div {
   selected?: boolean;
 }
 
-const cardVariants = createVariants(MANIFESTS.card);
+// Built from the named manifest, never `MANIFESTS`: reading the whole object keeps every family's entry in a bundle (SF-53).
+const cardVariants = /* @__PURE__ */ createVariants(cardManifest);
 export const Card = /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(function Card({ layout, size, selected, className, ...rest }, ref) {
   // The system's defaults (SystemDefaults) where the use gives none.
   layout = useSystemDefault("card", "layout", layout, cardVariants.manifest.variants.layout);

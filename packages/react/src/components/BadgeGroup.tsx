@@ -19,7 +19,7 @@ export interface BadgeGroupProps extends HTMLAttributes<HTMLDivElement> {
   overflowLabel?: string;
 }
 /** Native auto-popover supplies Escape, light dismissal and focus restoration. */
-export const BadgeGroup = forwardRef<HTMLDivElement, BadgeGroupProps>(function BadgeGroup(
+export const BadgeGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, BadgeGroupProps>(function BadgeGroup(
   { overflow = "inline", visibleCount, overflowLabel = "More statuses", children, className, style, ...rest }, ref,
 ) {
   if (typeof visibleCount === "number" && (!Number.isFinite(visibleCount) || visibleCount < 0)) throw new RangeError("BadgeGroup: visibleCount must be a nonnegative finite number or auto.");

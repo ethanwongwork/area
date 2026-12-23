@@ -51,7 +51,7 @@ const itemsOf = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[
  * Opens a Menu where the pointer right-clicks or a touch long-presses (or at the focused element for Shift+F10 and
  * the Menu key). Choosing a row, Escape or a click elsewhere closes it and focus returns; Tab closes it and moves on.
  */
-export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
+export const ContextMenu = /* @__PURE__ */ forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
   { menu, menuLabel, label: labelProp, itemSelector, children, open: openProp, defaultOpen, onOpenChange, disabled, className, onContextMenu, onKeyDown, ...rest }, ref,
 ) {
   const area = useRef<HTMLDivElement | null>(null);

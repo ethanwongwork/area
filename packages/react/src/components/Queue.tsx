@@ -38,7 +38,7 @@ export interface QueueProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
 }
 
 /** Messages waiting their turn above the composer; each can be sent now (stopping the run) or removed. */
-export const Queue = forwardRef<HTMLElement, QueueProps>(function Queue(
+export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(function Queue(
   { items, title, onSendNow, onDismiss: onDismissProp, onRemove, onRetry, open: openProp, defaultOpen = true, onOpenChange, className, ...rest }, ref,
 ) {
   const onDismiss = onDismissProp ?? onRemove;

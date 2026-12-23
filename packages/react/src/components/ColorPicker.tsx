@@ -162,11 +162,11 @@ export interface ColorGamut {
 /** A color editor with spectrum, grid and slider views, six color models, a contrast check, a
  * before/after preview and saved swatches; or, with `gamut`, an exact OKLCH picker over the colors
  * a region allows. */
-export const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function ColorPicker(props, ref) {
+export const ColorPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps>(function ColorPicker(props, ref) {
   return props.gamut ? <GamutPicker {...props} gamut={props.gamut} ref={ref} /> : <SpectrumPicker {...props} ref={ref} />;
 });
 
-const SpectrumPicker = forwardRef<HTMLDivElement, ColorPickerProps>(function SpectrumPicker(
+const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps>(function SpectrumPicker(
   { variant, label = "Color", value, defaultValue = "#8D4DF3", onValueChange, name, disabled, alpha = true,
     model: modelProp, defaultModel = "hex", onModelChange, views = ["spectrum"], view: viewProp, defaultView, onViewChange,
     grid = AREA_COLOR_GRID, contrast, preview, eyedropper = true, header,
@@ -440,7 +440,7 @@ const PLANE = 128;
  * The gamut picker: lightness × chroma at a hue, painted only where the region reaches, with the hue on a track and the
  * value as three exact fields. A point past the reach is held at it, so the thumb never leaves what can be painted.
  */
-const GamutPicker = forwardRef<HTMLDivElement, ColorPickerProps & { gamut: ColorGamut }>(function GamutPicker(
+const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps & { gamut: ColorGamut }>(function GamutPicker(
   { variant, label = "Color", gamut, oklch, defaultOklch, onOklchChange, onValueChange, name, disabled, header,
     swatches = [], swatchesLabel = "Saved colors", className, style,
     value: _value, defaultValue: _defaultValue, alpha: _alpha, model: _model, defaultModel: _defaultModel, onModelChange: _onModelChange,

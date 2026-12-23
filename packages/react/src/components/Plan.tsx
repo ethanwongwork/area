@@ -61,7 +61,7 @@ const SPOKEN = { complete: "Done", current: "In progress", pending: "Not started
 const shareOf = (item: PlanItem) => statusOf(item) === "complete" ? 1 : item.status === "current" ? Math.min(1, Math.max(0, item.progress ?? 0)) : 0;
 
 /** What is done, what it is doing, what is next, and a count; folds to its head. */
-export const Plan = forwardRef<HTMLElement, PlanProps>(function Plan(
+export const Plan = /* @__PURE__ */ forwardRef<HTMLElement, PlanProps>(function Plan(
   { items, title = "Plan", count, bar, rail, variant, icon, open: openProp, defaultOpen = true, onOpenChange, className, ...rest }, ref,
 ) {
   const listId = useId();

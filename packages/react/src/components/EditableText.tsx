@@ -35,7 +35,7 @@ export interface EditableTextProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange">;
 }
 
-export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(function EditableText(
+export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, EditableTextProps>(function EditableText(
   { label, value: valueProp, defaultValue = "", onValueChange, defaultEditing = false, onEditingChange, placeholder, activation = "dblclick", fill, disabled,
     hint, inputProps, className, ...rest },
   ref,

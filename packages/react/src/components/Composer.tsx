@@ -99,7 +99,7 @@ export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
 }
 
 /** Message entry with native multiline editing and separate action and mode slots. */
-export const Composer = forwardRef<HTMLTextAreaElement, ComposerProps>(function Composer(
+export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, ComposerProps>(function Composer(
   { layout = "inline", value, defaultValue = "", onValueChange, onSubmit,
     placeholder = "Write a message…", label = "Message", disabled, loading: loadingProp, busy, onStop, onQueue, stopLabel = "Stop", maxLength,
     leadingActions, trailingActions, mode, submitLabel = "Send message", submitPill, submitOnEnter = true, context, menu, inputProps, onInputKeyDown,
@@ -252,7 +252,7 @@ export interface ComposerMicProps extends Omit<ButtonProps, "icon" | "iconOnly" 
  * Dictation in the composer: a ghost icon-only toggle Button, the mic at rest and the waveform while on (it is a toggle,
  * so `selected` / `onSelectedChange`). The app does the listening and writes into the composer's value.
  */
-export const ComposerMic = forwardRef<HTMLButtonElement, ComposerMicProps>(function ComposerMic(
+export const ComposerMic = /* @__PURE__ */ forwardRef<HTMLButtonElement, ComposerMicProps>(function ComposerMic(
   { label = "Dictate", selected, defaultSelected, onSelectedChange, size = "md", className, ...rest }, ref,
 ) {
   const [own, setOwn] = useState(Boolean(defaultSelected));
@@ -274,7 +274,7 @@ export interface ComposerAttachProps extends Omit<ButtonProps, "icon" | "iconOnl
 }
 
 /** The composer's +: a ghost icon-only Button that opens the file picker and hands the chosen files to `onFiles`. */
-export const ComposerAttach = forwardRef<HTMLButtonElement, ComposerAttachProps>(function ComposerAttach(
+export const ComposerAttach = /* @__PURE__ */ forwardRef<HTMLButtonElement, ComposerAttachProps>(function ComposerAttach(
   { onFiles, accept, multiple = true, label = "Add files", size = "md", className, disabled, ...rest }, ref,
 ) {
   const input = useRef<HTMLInputElement | null>(null);
@@ -289,7 +289,7 @@ export const ComposerAttach = forwardRef<HTMLButtonElement, ComposerAttachProps>
 /** ComposerNote's props: its element's own attributes. */
 export type ComposerNoteProps = HTMLAttributes<HTMLParagraphElement>;
 /** A quiet line under the composer, in its footer ("Answers can contain mistakes."). */
-export const ComposerNote = forwardRef<HTMLParagraphElement, ComposerNoteProps>(function ComposerNote(
+export const ComposerNote = /* @__PURE__ */ forwardRef<HTMLParagraphElement, ComposerNoteProps>(function ComposerNote(
   { className, ...rest }, ref,
 ) {
   return <p {...rest} ref={ref} className={cx(composerGroupVariants.element("note"), className)} />;

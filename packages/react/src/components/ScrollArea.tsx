@@ -23,7 +23,7 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
 /** The shortest thumb, so a long list keeps something to grab (Radix's 18). */
 const MIN_THUMB = 18;
 
-export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
+export const ScrollArea = /* @__PURE__ */ forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
   { type, scrollHideDelay = SCROLLBAR_HIDE, viewportRef, viewportProps, className, children, ...rest },
   ref,
 ) {

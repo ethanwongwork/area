@@ -50,7 +50,7 @@ export interface EditSummaryFileProps extends Omit<HTMLAttributes<HTMLDivElement
 }
 
 /** One changed file: its name and +N −N (a button that opens its diff), and Undo and Keep. */
-export const EditSummaryFile = forwardRef<HTMLDivElement, EditSummaryFileProps>(function EditSummaryFile(
+export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSummaryFileProps>(function EditSummaryFile(
   { name, added, deleted, removed, icon, status: statusProp, state: stateProp, onKeep, onUndo, diff, open: openProp, defaultOpen = false, onOpenChange, className, ...rest }, ref,
 ) {
   const state = statusProp ?? stateProp ?? "pending";
@@ -102,7 +102,7 @@ export interface EditSummaryChangeProps extends Omit<HTMLAttributes<HTMLDivEleme
 
 /** One change in the design's words: what changed, then its property from and to, muted after it ("Save button",
  *  "Corner 8 → 12"). No counts and no actions of its own: the summary's Keep all and Undo all settle it. */
-export const EditSummaryChange = forwardRef<HTMLDivElement, EditSummaryChangeProps>(function EditSummaryChange(
+export const EditSummaryChange = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSummaryChangeProps>(function EditSummaryChange(
   { name, property, from, to, status = "pending", className, ...rest }, ref,
 ) {
   return (
@@ -155,7 +155,7 @@ export interface EditSummaryProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 }
 
 /** What an agent changed in a turn: the count and +N −N, Undo all and Keep all, and a row per file. */
-export const EditSummary = forwardRef<HTMLElement, EditSummaryProps>(function EditSummary(
+export const EditSummary = /* @__PURE__ */ forwardRef<HTMLElement, EditSummaryProps>(function EditSummary(
   { title, added, deleted: deletedProp, removed, onKeepAll, onUndoAll, variant, code, codeLabel = "Show code", codeOpen, defaultCodeOpen = false, onCodeOpenChange,
     children, className, "aria-label": ariaLabel, ...rest }, ref,
 ) {
@@ -235,7 +235,7 @@ const lineName = (line: DiffLine) => {
 /** A unified diff in Code block sm's metrics and diff paint: old and new line numbers, a + or − marker and a tint on
  *  added and deleted lines, folds between hunks. A diff
  *  whose lines carry no numbers (an agent's edit before the file is read) draws no number columns. */
-export const Diff = forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, label, "aria-label": ariaLabel, onComment, notes, className, ...rest }, ref) {
+export const Diff = /* @__PURE__ */ forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, label, "aria-label": ariaLabel, onComment, notes, className, ...rest }, ref) {
   const numbered = hunks.some(hunk => hunk.lines.some(line => line.old !== undefined || line.new !== undefined));
   // The comment buttons' one Tab stop: the line last focused, the first until then.
   const [stop, setStop] = useState("0-0");

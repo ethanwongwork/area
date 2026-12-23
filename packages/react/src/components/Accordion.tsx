@@ -16,7 +16,7 @@ interface GroupContext {
   isOpen: (value: string) => boolean;
   setOpen: (value: string, open: boolean, event?: SyntheticEvent) => void;
 }
-const AccordionContext = createContext<GroupContext | null>(null);
+const AccordionContext = /* @__PURE__ */ createContext<GroupContext | null>(null);
 
 export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onToggle"> {
   /** The title the reader clicks. It names the trigger button. */
@@ -42,7 +42,7 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   size?: AccordionItemVariants["size"];
 }
 
-export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
+export const AccordionItem = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
   { heading, open: openProp, defaultOpen = false, onOpenChange, value: valueProp, headingLevel, disabled, variant, size, className, children, ...rest },
   ref,
 ) {
@@ -112,7 +112,7 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
   size?: AccordionItemVariants["size"];
 }
 
-export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
+export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
   { multiple = false, value: valueProp, defaultValue = [], onValueChange, headingLevel = 3, variant, size, className, children, ...rest },
   ref,
 ) {

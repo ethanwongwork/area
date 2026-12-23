@@ -22,7 +22,7 @@ interface RadioGroupContextValue {
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+const RadioGroupContext = /* @__PURE__ */ createContext<RadioGroupContextValue | null>(null);
 
 export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "children" | "onChange"> {
   /** `vertical` (default): one option under another. `horizontal`: in a row that wraps. */

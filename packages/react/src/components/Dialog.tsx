@@ -1,5 +1,6 @@
 import type { VariantProps } from "../variants.ts";
-import { MANIFESTS } from "../variants.ts";
+import type { MANIFESTS } from "../variants.ts";
+import { dialog as dialogManifest } from "@area/styles/manifest";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
@@ -11,7 +12,7 @@ import { createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
 /* --- Dialog --------------------------------------------------------------- */
 
-const dialogVariants = /* @__PURE__ */ createVariants(MANIFESTS.dialog);
+const dialogVariants = /* @__PURE__ */ createVariants(dialogManifest);
 
 export interface DialogProps extends Omit<Div, "title" | "onClose"> {
   /**

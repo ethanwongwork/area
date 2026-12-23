@@ -49,7 +49,7 @@ export interface SegmentedProps extends Omit<Div, "onChange" | "onSelect" | "def
  * exclusive — which is the distinction a screen reader needs and `aria-pressed` does not
  * convey.
  */
-export const Segmented = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
+export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
   props,
   ref,
 ) {

@@ -87,7 +87,7 @@ const PARTS = {
 const EMPTY: BoxValue = [0, 0, 0, 0];
 
 /** Padding or corner radius, edited linked or one field per side or corner. */
-export const BoxField = forwardRef<HTMLDivElement, BoxFieldProps>(function BoxField(
+export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps>(function BoxField(
   { kind = "sides", label, hideLabel, value, defaultValue = EMPTY, onValueChange,
     independent, defaultIndependent = false, onIndependentChange, toggle = true,
     size, variant, min = 0, max, step, unit, disabled, readOnly, name, className, ...rest }, ref,

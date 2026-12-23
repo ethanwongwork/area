@@ -39,7 +39,7 @@ export const FileTile = /* @__PURE__ */ forwardRef<HTMLDivElement, FileTileProps
 });
 
 interface FileGridContext { open?: (value: string) => void }
-const GridContext = createContext<FileGridContext>({});
+const GridContext = /* @__PURE__ */ createContext<FileGridContext>({});
 
 export interface FileGridProps extends Omit<ListBoxProps, "layout"> {
   /** Every tile's figure: `sm` 48, `md` 64 (default), `lg` 96; or set `--area-file-tile-figure`. */
