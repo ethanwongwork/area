@@ -219,7 +219,7 @@ test('text fields show disabled with field paint, not opacity', () => {
   assert.ok(composer, '.area-composer[data-disabled] missing');
   assert.doesNotMatch(composer.body, /opacity/, 'Composer dims a field twice');
   // InputGroup's disabled paint is field paint too (audit B-32).
-  const group = rules.find(rule => rule.selector.startsWith('.area-input-group:is([aria-disabled="true"]') && /background-color/.test(rule.body));
+  const group = rules.find(rule => rule.selector.startsWith('.area-input-group:is([aria-disabled="true"]') && /--_bg:\s*var\(--_bg-disabled\)/.test(rule.body));
   assert.ok(group, 'InputGroup disabled paint missing');
   assert.doesNotMatch(group.body, /opacity/);
 });
@@ -1816,7 +1816,7 @@ const withoutNot = s => { let r = s, prev; do { prev = r; r = r.replace(/:not\((
 test('every focus ring sits where the focus table puts it: controls at the offset, containers and text at the gap, rows, tabs and cells inside (plan A6.2)', () => {
   // DESIGN_SYSTEM.md, "The focus ring". A new ring joins one of these rows; a ring that matches none fails.
   const TABLE = [
-    ['inside', /swatch-picker--palette|tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box--grid|time-field__segment|code-block__toggle|color-picker__preview-original|board-column__add/],
+    ['inside', /swatch-picker--palette|tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box__item|property-list__handle|input-group > \.area-button|time-field__segment:focus-visible|code-block__toggle|color-picker__preview-original|board-column__add/],
     ['part', /tabs__(tab|panel):focus-visible::before/],
     ['gap', /\.area-toolbar|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
     ['offset', /./],
@@ -1842,8 +1842,8 @@ test('every focus ring sits where the focus table puts it: controls at the offse
   assert.ok(seen > 80, `only ${seen} focus rings found`);
   // A solid fill's ring takes the solid placement, and only a solid fill does (plan A6.1).
   const solid = mediaRules.filter(({ body, media }) => !/forced-colors/.test(media) && /outline-offset:\s*var\(--area-focus-solid-offset\)/.test(body));
-  for (const { selector } of solid) assert.match(selector, /--solid/, `${selector} takes the solid fill's ring placement`);
-  for (const fill of ['.area-button--solid:focus-visible', ':is(a, button).area-badge--solid:focus-visible'])
+  for (const { selector } of solid) assert.match(selector, /--solid|calendar__day\[data-selected\]/, `${selector} takes the solid fill's ring placement`);
+  for (const fill of ['.area-button--solid:focus-visible', ':is(a, button).area-badge--solid:focus-visible', '.area-calendar__day[data-selected]:focus-visible'])
     assert.ok(solid.some(({ selector }) => selector === fill), `${fill} has no solid placement: its ring would sit flush on a fill of its own colour`);
   for (const mark of [/area-checkbox__control:is\(:checked/, /area-radio__control:checked:focus-visible/, /switch__control:checked:focus-visible ~ \.area-switch__track/])
     assert.ok(mediaRules.some(({ selector, body }) => mark.test(selector) && /outline-offset:\s*var\(--area-focus-gap\)/.test(body)), `${mark} keeps its ring flush on its filled mark`);
@@ -2376,4 +2376,15 @@ test('a table row\'s controls and marks take its first line and never its height
   for (const selector of ['.area-table td > .area-button', '.area-table td > .area-button--icon-only', '.area-table td > .area-progress'])
     assert.match(ruleFor(selector)?.body ?? '', /margin-block:[^;]*var\(--_cell-line\)/, `${selector} is not placed on the cell's line`);
   assert.match(bodiesFor('.area-table :is(td, th) > .area-checkbox:has(> input:only-child)'), /block-size:\s*var\(--_cell-line\)/);
+});
+test('one ring per control: a field shows its ring for its text control only (SF-65)', () => {
+  const ring = rules.filter(rule => /var\(--_focus-outline\)/.test(rule.body) && /outline:/.test(rule.body));
+  assert.ok(ring.length, 'the field shell draws no ring');
+  for (const { selector } of ring) assert.doesNotMatch(selector, /:focus-within/, `${selector}: a control inside the field would draw a second ring`);
+});
+test('unavailable means disabled or inactive, in a Button group\'s seams too (SF-23)', () => {
+  const seams = rules.filter(rule => /^\.area-button-group.*::(before|after)$/.test(rule.selector) && /:disabled/.test(rule.selector));
+  assert.ok(seams.length >= 2);
+  for (const { selector } of seams) assert.match(selector, /\[data-inactive\]/, `${selector} leaves out an inactive button`);
+  assert.doesNotMatch(bodiesFor('.area-file-upload[data-disabled]'), /opacity/, 'a disabled File upload dims twice');
 });

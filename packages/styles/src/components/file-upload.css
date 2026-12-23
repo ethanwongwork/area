@@ -43,7 +43,10 @@
     transition-duration: 0s;
   }
   .area-file-upload[data-invalid] { --_edge: var(--area-input-invalid-color); --_edge-hover: var(--area-input-invalid-color); }
-  .area-file-upload[data-disabled] { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
+  /* Disabled, as every field: the disabled fill, the faint edge and the disabled ink, never an opacity over them (it dimmed
+     its action twice; system review 2026-12-22, SF-23; DESIGN_SYSTEM.md, "Disabled and read-only"). */
+  .area-file-upload[data-disabled] { --_edge: var(--area-border-faint); background-color: var(--area-input-bg-disabled); color: var(--area-fg-disabled); cursor: not-allowed; }
+  .area-file-upload[data-disabled] :is(.area-file-upload__icon, .area-file-upload__hint) { border-color: var(--area-border-faint); background-color: transparent; color: inherit; }
 
   /* spec: Untitled UI's 40 icon tile with a 20 glyph; the corner of a 40 control (Button lg). */
   .area-file-upload__icon,

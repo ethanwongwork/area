@@ -203,6 +203,13 @@
      first line of code, so they are 28 apart (36 / 2 + 20 / 2), 1.4 lines (the reference's JSON label to its first line:
      1.4 of its 18 pitch; sm 17 + 9 over 18). The block's inset stays below the last line. */
   .area-code-block__header + .area-code-block__body > .area-code-block__pre { padding-block-start: var(--_code-head-gap, 0); }
+  /* Linked line numbers take focus, and the first line starts on the scroller's top edge, which cut its ring: the scroller
+     reaches up by the ring's room and nothing moves (system review 2026-12-22, SF-65). */
+  .area-code-block__header + .area-code-block__body > .area-code-block__pre:has(a.area-code-block__linenumber) {
+    --_ring-room: calc(var(--area-focus-gap) + var(--area-focus-width));
+    margin-block-start: calc(-1 * var(--_ring-room));
+    padding-block-start: calc(var(--_code-head-gap, 0px) + var(--_ring-room));
+  }
 
   /* The first line keeps clear of the control that floats over it. */
   .area-code-block > .area-code-block__actions ~ .area-code-block__body
@@ -454,7 +461,7 @@
 
   .area-code-block[data-collapsed] .area-code-block__pre {
     /* Eight lines, or the count `collapsedLines` sets (Cursor's shell output shows 5; inspector-panel-2026-10-30). */
-    max-block-size: calc(var(--_code-leading) * var(--area-code-block-lines, 8) + var(--_code-block-inset) * 2);
+    max-block-size: calc(var(--_code-leading) * var(--area-code-block-lines, 8) + var(--_code-block-inset) * 2 + var(--_ring-room, 0px));
     overflow: hidden;
   }
 

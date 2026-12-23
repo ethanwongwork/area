@@ -50,10 +50,14 @@
   .area-list-box--grid .area-list-box__item[aria-selected="true"]:not([data-disabled]) { background: var(--area-bg-component-active); }
   /* Pressed is one step firmer than selected (layers.css, "Pressed"). */
   .area-list-box--grid .area-list-box__item:active:not([data-disabled]) { background: var(--area-bg-component-pressed); }
-  .area-list-box--grid .area-list-box__item:focus-visible {
+  /* The keyboard's place, in both layouts: an option takes real focus, and the list layout's plate alone was one step from
+     the chosen option's (system review 2026-12-22, SF-65). */
+  .area-list-box__item:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: calc(var(--area-focus-width) * -1);
   }
+  /* One indicator, the ring: a Menu row's focus plate steps aside for it (DESIGN_SYSTEM.md, "The focus ring"). */
+  .area-list-box .area-list-box__item:focus-visible:not(:active, [aria-selected="true"]) { background: transparent; }
   /* Selection when the list isn't focused (components audit V15, 2026-11-07; DESIGN_SYSTEM.md "Shared state paint"): the
      chosen option steps back to the hover plate, in both layouts, so the focused list reads as the active one; the check
      still says which it is. */

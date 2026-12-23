@@ -239,7 +239,8 @@
   /* One dimming (audit F-14): the picker dims as a whole, so its Buttons, Segmented options and
      swatch cells don't dim again, and its fields keep their ink. */
   .area-color-picker[aria-disabled="true"] :is(.area-button:disabled, .area-segmented__item:disabled, .area-color-swatch-picker__cell) { opacity: 1; }
-  .area-color-picker[aria-disabled="true"] :is(.area-input[data-disabled], .area-number-field[data-disabled], .area-select:disabled) { color: inherit; }
+  .area-color-picker[aria-disabled="true"] :is(.area-input-group, .area-input[data-disabled], .area-number-field[data-disabled], .area-select:disabled) { --_ink: var(--area-fg-default); color: var(--_ink); }
+  .area-color-picker.area-color-picker[aria-disabled="true"] :is(.area-number-field__unit, .area-input__affix, .area-input-group__text) { color: var(--area-fg-muted); }
   .area-color-picker[aria-disabled="true"] :is(.area-color-picker__area, .area-color-picker__slider) { cursor: not-allowed; }
   @media (forced-colors: active) {
     .area-color-picker__thumb { forced-color-adjust: none; border-color: Canvas; box-shadow: 0 0 0 1px CanvasText; }

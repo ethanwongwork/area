@@ -13,7 +13,9 @@
   /* A tone or disabled paint lands at once (motion, 2026-10-07); clearing it fades on fast. */
   .area-input-group:is([aria-disabled="true"], :has([data-success], [data-warning], [aria-invalid="true"], [data-invalid], > :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { --_t-paint: 0s; }
   /* Disabled uses field paint, like Input: the disabled fill, a faint edge and disabled ink. */
-  .area-input-group:is([aria-disabled="true"], :has(> :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { background-color: var(--area-input-bg-disabled); border-color: var(--area-border-faint); color: var(--area-fg-disabled); cursor: not-allowed; }
+  .area-input-group:is([aria-disabled="true"], :has(> :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { --_bg: var(--_bg-disabled); --_border: var(--_border-disabled); --_border-hover: var(--_border-disabled); --_ink: var(--area-fg-disabled); cursor: not-allowed; }
+  /* Read-only, the shell's: every field in it is, so the group is (system review 2026-12-22, SF-23). */
+  .area-input-group:has(> :is(.area-input, .area-number-field)[data-read-only]):not([aria-disabled="true"], :has(> :is(.area-input, .area-number-field):not([data-read-only]), > .area-select)) { --_bg: var(--_bg-read-only); --_border-hover: var(--_border); cursor: default; }
   .area-input-group > :is(.area-input, .area-number-field, .area-select) {
     --_height: inherit;
     --_radius: inherit;
@@ -61,6 +63,9 @@
     border-radius: 0;
     box-shadow: none;
   }
+  /* A segment's own ring sits inside it: the group clips what reaches past its edge (2026-12-22). */
+  .area-input-group > .area-button:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-input-group > .area-button--solid:focus-visible { outline-color: var(--_on-solid); }
   .area-input-group__text {
     display: inline-flex;
     align-items: center;

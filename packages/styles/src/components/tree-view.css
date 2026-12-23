@@ -105,6 +105,9 @@
      current row presses too (plan B7.2). */
   .area-tree-view [role="treeitem"]:active:not([data-disabled]) { --_tree-plate: var(--area-bg-component-pressed); }
   /* The current row is marked by fill and ink alone; the edge marker was removed (owner, pass 3). */
+  /* The row's own class keeps a page's focus rule for unclassed elements off it: that drew a second ring round this one
+     (system review 2026-12-22, SF-65). */
+  .area-tree-view__row:focus-visible { outline: none; }
   /* Inset ring, as Nav and Tabs (audit S11b). */
   .area-tree-view [role="treeitem"]:focus-visible::after { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   /* Disabled rows dim as a whole, icon and chevron included, as Nav, Menu and Tabs rows do (audit D-5). */

@@ -358,7 +358,8 @@ export const treeView = {
   booleans: ["guides"],
   // pinned, pin: stickyBranches' open branches held at the top of the scroll (2026-11-01).
   // unseen: a dot for a row changed since it was last looked at, apart from its status (components audit D6, 2026-11-07).
-  elements: ["chevron", "check", "icon", "label", "trailing", "unseen", "status", "actions", "pinned", "pin"],
+  // row: each treeitem, so a page's own focus rule for unclassed elements leaves it to the tree (2026-12-22).
+  elements: ["row", "chevron", "check", "icon", "label", "trailing", "unseen", "status", "actions", "pinned", "pin"],
   defaults: { selectionMode: "navigation", size: "md" },
 } as const satisfies ComponentManifest;
 

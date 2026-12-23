@@ -172,6 +172,10 @@
      the bar sits at the panel's edge, as Figma's panels draw it; sections keep their stack. */
   .area-panel__body.area-scroll-area { padding: 0; overflow: hidden; }
   .area-panel__body > .area-scroll-area__viewport { padding: 0 var(--_side-end) var(--_side) var(--_side-start); }
+  /* Room for a focus ring under the bar: the first heading's toggle and actions start on the scroller's top edge, which
+     cut theirs (system review 2026-12-22, SF-65). The body reaches that far up under the bar and nothing moves. */
+  .area-panel__bar + .area-panel__body.area-scroll-area { --_ring-room: calc(var(--area-focus-offset) + var(--area-focus-width)); margin-block-start: calc(-1 * var(--_ring-room)); }
+  .area-panel__bar + .area-panel__body > .area-scroll-area__viewport { padding-block-start: var(--_ring-room); scroll-padding-block-start: var(--_ring-room); }
   /*
    * Lists of rows in a panel (a Sidebar's Nav, a Tree view) hang their plates into the panel's inset by
    * the row's own side padding, so their text, group labels and trailing counts sit on the panel's one

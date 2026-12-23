@@ -242,6 +242,10 @@
     border-color: color-mix(in srgb, var(--_off-border) calc(var(--_dim) * 100%), transparent);
   }
   .area-button[data-inactive] > * { opacity: var(--_dim); }
+  /* Except on a solid neutral: its fill has already given way, so its words keep their ink. Faded as well they fell to
+     1.82:1 on it, where disabled, dimmed as one, keeps 3.02:1 (system review 2026-12-22, D-13). In a Button group it wears
+     the group's quiet skin and fades as the others. */
+  .area-button--solid.area-button--neutral[data-inactive]:not(.area-button-group > *) > * { opacity: 1; }
 
   /* Loading stays at full ink and keeps focus (audit S18): it is aria-disabled, not :disabled. */
   .area-button[data-loading] {

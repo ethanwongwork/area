@@ -140,7 +140,7 @@
   }
   @media (hover: hover) {
     :is(.area-input, .area-number-field, .area-tag-picker__field):hover:not([data-disabled], [data-read-only], :focus-within),
-    .area-input-group:hover:not(:focus-within, :has(:disabled, [data-disabled])),
+    .area-input-group:hover:not(:focus-within, [aria-disabled="true"], :has(:disabled, [data-disabled])),
     .area-select:hover:not(:disabled, :focus-visible),
     .area-textarea:hover:not(:disabled, :read-only, :focus),
     .area-custom-select:not([data-open]) > .area-custom-select__trigger:hover:not(:disabled, [data-read-only]),
@@ -150,10 +150,13 @@
       --_field-edge: var(--_border-hover);
     }
   }
-  /* Focus: a field with a caret shows it whenever it has focus (Input, Number field, Input group, Tag picker, Textarea);
+  /* Focus: a field with a caret shows it whenever its text control has focus (Input, Number field, Input group, Tag picker,
+     Textarea); a Button, an action or a stepper inside it shows its own ring and the field none, so one control never
+     reads as two (system review 2026-12-22, SF-65). A Time field's text control is its segments;
      a field that opens a picker shows it for keyboard focus only, as a Button (Select, Custom select, Date picker); OTP
      shows it on the slot the code continues in. */
-  :is(.area-input, .area-number-field, .area-input-group, .area-tag-picker__field):focus-within,
+  :is(.area-input, .area-number-field, .area-tag-picker__field):has(:is(.area-input__control, .area-number-field__control, .area-tag-picker__input, .area-time-field__segment):focus),
+  .area-input-group:has(:is(.area-input__control, .area-number-field__control, .area-time-field__segment):focus, > .area-select:focus-visible),
   .area-textarea:focus,
   :is(.area-select, .area-custom-select__trigger, .area-date-picker__trigger):focus-visible,
   .area-otp-field__slot[data-active] {

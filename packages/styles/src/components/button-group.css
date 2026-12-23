@@ -85,13 +85,14 @@
   .area-button-group--outline > .area-button + .area-button::before { content: none; }
   /* A disabled button dims on its own, so the seam beside it is drawn by the enabled neighbour,
      at full strength (audit A-23 A, owner 2026-09-30): a disabled button gives up its divider
-     and the enabled button before it draws one at its end instead. */
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled) + .area-button:disabled::before { content: none; }
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled):has(+ .area-button:disabled) { z-index: 1; }
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled):has(+ .area-button:disabled)::after {
+     and the enabled button before it draws one at its end instead, on the pixel the two edges share. An inactive
+     button is unavailable as a disabled one is (2026-12-22). */
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]) + .area-button:is(:disabled, [data-inactive])::before { content: none; }
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]):has(+ .area-button:is(:disabled, [data-inactive])) { z-index: 1; }
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]):has(+ .area-button:is(:disabled, [data-inactive]))::after {
     content: "";
     position: absolute;
-    inset-inline-end: 0;
+    inset-inline-end: calc(-1 * var(--area-stroke-width));
     inset-block: var(--_group-divider-inset);
     inline-size: var(--area-stroke-width);
     background: var(--_group-divider);
@@ -103,4 +104,7 @@
      parts overlap aren't dimmed twice (audit H-26). One disabled part still dims alone. */
   .area-button-group:has(> .area-button:disabled):not(:has(> .area-button:not(:disabled))) { opacity: var(--area-opacity-disabled); }
   .area-button-group:has(> .area-button:disabled):not(:has(> .area-button:not(:disabled))) > .area-button:disabled { opacity: 1; }
+  /* Every part unavailable and at least one inactive: the seams fade with the parts. Never the group: an inactive button
+     takes focus, and its ring stays at full strength. */
+  .area-button-group:has(> .area-button[data-inactive]):not(:has(> .area-button:not(:disabled, [data-inactive]))) { --_group-divider: color-mix(in srgb, var(--area-edge-control) calc(var(--area-opacity-disabled) * 100%), transparent); }
 }

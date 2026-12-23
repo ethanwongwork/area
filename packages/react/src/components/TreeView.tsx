@@ -258,7 +258,7 @@ const TreeRow = memo(function TreeRow({ node, depth, position, count, api, size,
     aria-selected={selectionMode === "navigation" ? selected : undefined}
     aria-checked={selectionMode === "checkbox" ? selected : undefined}
     aria-current={current ? "page" : undefined}
-    aria-disabled={node.disabled || undefined} tabIndex={tabStop ? 0 : -1}
+    aria-disabled={node.disabled || undefined} tabIndex={tabStop ? 0 : -1} className="area-tree-view__row"
     style={{ "--_tree-depth": depth - 1 } as React.CSSProperties}
     onFocus={() => api.focused(node.id)} onClick={event => { if (!node.disabled) { api.focusItem(node.id); api.activate(node.id, event); } }}>
     <span className="area-tree-view__chevron" aria-hidden="true" onClick={event => { if (!branch || node.disabled) return; event.stopPropagation(); api.toggle(node.id, !open, event); api.focusItem(node.id); }}>

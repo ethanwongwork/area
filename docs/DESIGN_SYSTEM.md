@@ -294,6 +294,12 @@ Three rules hold the table together (plan B7.1–B7.3, 2026-11-14; `cohesion.tes
   (`input.css`, "Press and open") for the pickers. A submenu's row is a list's highlight, not a trigger's press: it
   keeps the hover plate while its submenu shows.
 
+**One ring per control** (system review 2026-12-22, SF-65). A field shows its ring while its text control holds focus; a
+Button, an action or a stepper inside it shows its own and the field none. A ring never meets a clipped edge: a part
+that starts on one draws it inside (an Input group's Button, a Property list's handle, a List box's option), and a
+scroller whose first control starts on its top edge gives the ring room (Panel's body, a linked Code block). On a solid
+fill it takes the solid placement, a chosen Calendar day included.
+
 **Selection when the list isn't focused** (components audit V15, 2026-11-07; the code editor's inactive selection): a
 list with its own focus (List box, Tree view in navigation mode, a Table that holds a checkbox, link or focusable row)
 paints its selected rows on the selected fill only while focus is inside it (`:focus-within`); while focus is elsewhere
