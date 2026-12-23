@@ -197,3 +197,7 @@ Links and the ellipsis press at `bg-component-pressed`, one step past selected (
 ### 2026-12-22 · Narrow containers (SF-28, D-45)
 
 - Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-23 · The target is the plate (R-24)
+
+- A link's hit area covers its hover plate, 6 past the words at each side; a press there missed it.

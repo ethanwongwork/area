@@ -27,6 +27,10 @@
     line-height: var(--area-text-base-leading);
   }
 
+  /* In a panel the row hangs by its own inset, as Nav and Tree view do (panel.css), so its preview starts on the
+     section's text and its action ends on the panel's inset (2026-12-23, X-19; the preview stood 8 further in). */
+  .area-panel__section > .area-asset-row { margin-inline: calc(-1 * var(--area-ui-cluster)); }
+
   .area-asset-row__preview {
     display: grid;
     place-items: center;

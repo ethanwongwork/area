@@ -273,3 +273,7 @@ The four density holdouts took roles equal at the default and the family left th
 ### 2026-12-22 · Show more on the disclosure recipe (SF-39, D-59)
 
 - Show more and Show less ease the list's height (slow open, moderate close) while the rows past the count fade; they landed at once. The component sizes the list, since a `dl` holds no wrapper; at Motion 0 and under reduced motion the height lands at once.
+
+### 2026-12-23 · Show more starts with the terms (R-15)
+
+- Under a framed list the button started at the plain list's 16; it starts where the terms do, 12 from the frame's outer edge.

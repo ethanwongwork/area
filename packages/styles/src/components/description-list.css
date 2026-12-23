@@ -176,6 +176,9 @@
   }
   .area-description-list--columns + .area-description-list__more { --_term-inset: 0px; min-block-size: var(--area-ui-leading); margin-block-start: var(--area-ui-cluster); } /* a row of the list's rhythm */
   .area-description-list--justified + .area-description-list__more { --_term-inset: calc(var(--area-ui-cluster) * 2); margin-block-start: 0; min-block-size: calc(var(--area-ui-leading) + var(--area-space-24)); }
+  /* Under a framed list the button has no edge of its own: it starts where the terms do, 12 from the frame's outer edge
+     (2026-12-23, R-15; the plain list's 16 stood it 4 further in). */
+  .area-description-list--surface + .area-description-list__more { --_term-inset: calc(var(--area-space-4) + var(--area-ui-row-inset)); }
   .area-description-list__more > .area-description-list__icon > svg { transition: rotate var(--area-duration-fast) var(--area-ease-out); }
   .area-description-list__more[aria-expanded="true"] > .area-description-list__icon > svg { rotate: 180deg; }
   @media (hover: hover) {
