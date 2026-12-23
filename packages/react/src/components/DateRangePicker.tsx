@@ -1,6 +1,7 @@
 // DateRangePicker: a field showing a range of dates that opens a Popover with optional presets above a range
 // Calendar, and a Clear row. Date picker's field and panel; Notion's search date filter. docs/specs/date-range-picker.md.
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fromIso, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -78,12 +79,6 @@ export interface DateRangePickerProps extends Omit<ButtonHTMLAttributes<HTMLButt
 }
 
 const SHORT_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
-const fromIso = (iso: string | null | undefined) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
-  if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
-  return date.getMonth() === Number(match[2]) - 1 ? date : null;
-};
 const same = (a: CalendarRange | null | undefined, b: CalendarRange | null | undefined) => !!a && !!b && a.start === b.start && a.end === b.end;
 
 /**
@@ -96,9 +91,10 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = null, onValueChange, presets, placeholder = "Pick dates", icon, variant, size, fullWidth, invalid, validationStatus,
-    readOnly, name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
+    readOnly, name, required, min, max, isDateUnavailable, today, locale: localeProp, firstDayOfWeek, visibleMonths = 1, formatOptions = SHORT_DATE, clearable = true,
     open: openProp, defaultOpen, onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid,
     "data-validation-status": fieldStatus, ...rest } = useFieldControl(DateRangePicker, props);
+  const locale = useLocale(localeProp);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
   const [own, setOwn] = useState<CalendarRange | null>(defaultValue);
@@ -113,6 +109,10 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   const [month, setMonth] = useState<string | undefined>(undefined);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const label = rest["aria-label"];
+  // A name given from outside replaces the button's text, so it is joined with the text: "Start date, October 4, 2026"
+  // (SF-50). An aria-label is read off the button itself.
+  const valueId = `${triggerId}-value`;
+  const named = rest["aria-labelledby"] ?? (label ? triggerId : undefined);
   // A form reset returns an uncontrolled picker to its first range (plan C3).
   const initial = useRef(defaultValue);
   useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
@@ -138,12 +138,12 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
 
   const shown = format(selected);
-  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
+  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}
     className="area-date-picker__trigger" disabled={disabled} aria-invalid={status === "error" || undefined} {...validationAttributes(status)}
     // Read-only: a combobox that announces aria-readonly and never opens (a button has no read-only state).
     {...(readOnlyTrigger ? { role: "combobox", "aria-readonly": true, "aria-expanded": false, "data-read-only": "" } : {})}>
     {icon ? <span className="area-date-picker__icon" aria-hidden="true">{icon}</span> : null}
-    <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
+    <span id={valueId} className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
   const hidden = <>
     {name ? <>

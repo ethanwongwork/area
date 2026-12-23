@@ -287,3 +287,11 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The date in the name, the locale's order (SF-50)
+
+- With an `aria-label` or a Field label, the field's accessible name is the label and the shown date. A typed date is read by the locale's own order (`parseDate`, dates.ts), by month name or number, and must hold a day, a month and a year; ISO is always read; text left as the field wrote it is the date it holds. `onValueChange` is called once for a typed date (it was twice, on Enter and on the blur that follows).
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.

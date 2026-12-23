@@ -2547,3 +2547,8 @@ test('a scroller is a Tab stop through useScrollStop: only while it scrolls (SF-
   for (const file of ['Table.tsx', 'CodeBlock.tsx', 'ScrollArea.tsx', 'EditSummary.tsx']) assert.match(reactSources[file], /useScrollStop\(/, file);
   assert.deepEqual(bypasses(/scrollWidth > [\w.]*clientWidth[^;]*(setOverflows|tabIndex)/, ['scroll-stop.ts']), []);
 });
+
+test('dates come from dates.ts: one ISO form, one language, one parser (SF-50)', () => {
+  assert.deepEqual(bypasses(/const (toIso|fromIso|pad) =|function fromIso|new Date\((text|trimmed|input)\)/, ['dates.ts']), []);
+  for (const file of ['Calendar.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'TimeField.tsx']) assert.match(reactSources[file], /useLocale\(localeProp\)/, file);
+});

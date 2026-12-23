@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fromIso, pad, toIso, useLocale } from "./dates.ts";
 import { FormValue, useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
@@ -8,16 +9,6 @@ import { Glyph } from "./Glyph.tsx";
 import { useAnnouncement } from "./announce.ts";
 import { calendarVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 
-/* Dates are ISO calendar dates ("2026-09-15"): no time zone, safe in forms and on a server.
- * Arithmetic uses local Date objects at noon, which never cross a daylight-saving edge. */
-const pad = (n: number) => String(n).padStart(2, "0");
-const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function fromIso(iso: string): Date | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) return null;
-  const d = new Date(+m[1]!, +m[2]! - 1, +m[3]!, 12);
-  return toIso(d) === iso ? d : null;
-}
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const addMonths = (d: Date, n: number) => {
   const target = new Date(d.getFullYear(), d.getMonth() + n, 1, 12);
@@ -87,7 +78,7 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
   /** Dates that cannot be chosen, such as booked days. */
   isDateUnavailable?: (date: string) => boolean;
   /**
-   * 0 is Sunday.
+   * 0 is Sunday, in every language: pass 1 where weeks start on Monday, as `locale` doesn't change it.
    * @default 0
    */
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -99,8 +90,8 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
    */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /**
-   * The language and region the month, weekday and day names are written in.
-   * @default "en-US"
+   * The language and region the month, weekday and day names are written in (BCP 47); the browser's by default, as the
+   * date pickers'.
    */
   locale?: string;
   /**
@@ -126,10 +117,11 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
 /** Month grid for choosing a date, a range or several dates, with the WAI-ARIA grid keyboard. */
 export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
   const { selectionMode = "single", value, defaultValue, onValueChange, variant, days, layout = "month", caption = "label", weekdayStyle = "short", markers, month, defaultMonth, onMonthChange,
-    visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale = "en-US", showOutsideDays = true,
+    visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale: localeProp, showOutsideDays = true,
     fixedWeeks = false, today: todayProp, name, form, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {
       selectionMode?: "single" | "range" | "multiple"; value?: unknown; defaultValue?: unknown; onValueChange?: (value: unknown, event: MouseEvent<HTMLButtonElement>) => void };
   const id = useId();
+  const locale = useLocale(localeProp);
   // Today is read after mount so server and client render the same markup.
   const [clientToday, setClientToday] = useState<string | null>(null);
   useEffect(() => { if (!todayProp) setClientToday(toIso(new Date())); }, [todayProp]);

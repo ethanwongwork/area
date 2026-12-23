@@ -406,3 +406,7 @@ when it changes after the first render, once however many months show; the week 
 ### 2026-12-23 · Takes form (SF-45)
 
 - `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.

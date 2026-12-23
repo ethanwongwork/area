@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fromIso, parseDate, toIso, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -68,14 +69,6 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   onOpenChange?: (open: boolean) => void;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const toIso = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const fromIso = (iso: string | null | undefined) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
-  if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
-  return date.getMonth() === Number(match[2]) - 1 ? date : null;
-};
 const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" };
 
 /**
@@ -88,8 +81,9 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    name, required, min, max, isDateUnavailable, today, locale: localeProp, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
     onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(DatePicker, props);
+  const locale = useLocale(localeProp);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
   const [own, setOwn] = useState<string | null>(defaultValue);
@@ -108,6 +102,10 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
   const label = rest["aria-label"];
+  // A name given from outside replaces the button's text, so it is joined with the text: "Start date, October 4, 2026"
+  // (SF-50). An aria-label is read off the button itself.
+  const valueId = `${triggerId}-value`;
+  const named = rest["aria-labelledby"] ?? (label ? triggerId : undefined);
   // Today is read after mount, as Calendar's, so server and client render the same markup (quality 2026-12-11, R5).
   const [clientToday, setClientToday] = useState<string | null>(null);
   useEffect(() => { if (!today) setClientToday(toIso(new Date())); }, [today]);
@@ -122,24 +120,20 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   // Opened from outside (`open` or `defaultOpen`), the panel starts from the date as it is.
   const wasOpen = useRef(false);
   useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- prepares once per opening; prepare is a new function each render
+  const told = useRef(selected);
+  told.current = selected;
   const commit = (next: string | null, event?: SyntheticEvent) => {
     if (value === undefined) setOwn(next);
-    if (next !== selected) onValueChange?.(next, event);
+    // Enter commits and then closes, and the field's blur would commit again before React has rendered: told once.
+    if (next !== told.current) { told.current = next; onValueChange?.(next, event); }
   };
   const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
   const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max) && !isDateUnavailable?.(iso);
 
-  // Typed text: ISO first, then whatever the platform's date parser reads ("Oct 5 2026", "10/5/2026").
-  const parse = (input: string) => {
-    const trimmed = input.trim();
-    if (!trimmed) return null;
-    const iso = fromIso(trimmed);
-    if (iso) return toIso(iso);
-    const parsed = new Date(trimmed);
-    return Number.isNaN(parsed.getTime()) ? undefined : toIso(parsed);
-  };
   const commitText = (event: SyntheticEvent) => {
-    const next = parse(text);
+    // The field's own words, left as they were, are the date it holds, whatever the format (SF-50).
+    if (text === format(selected)) { setTextInvalid(false); return true; }
+    const next = parseDate(text, locale);
     if (next === undefined || (next && !allowed(next))) { setTextInvalid(true); return false; }
     setTextInvalid(false);
     commit(next, event);
@@ -154,12 +148,12 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
 
   const shown = format(selected);
-  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
+  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}
     className="area-date-picker__trigger" disabled={disabled} aria-invalid={status === "error" || undefined} {...validationAttributes(status)}
     // Read-only: a combobox that announces aria-readonly and never opens (a button has no read-only state).
     {...(readOnlyTrigger ? { role: "combobox", "aria-readonly": true, "aria-expanded": false, "data-read-only": "" } : {})}>
     {icon ? <span className="area-date-picker__icon" aria-hidden="true">{icon}</span> : null}
-    <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
+    <span id={valueId} className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
   const hidden = <>
     <FormValue name={name} form={form} disabled={disabled} value={selected ?? ""} />

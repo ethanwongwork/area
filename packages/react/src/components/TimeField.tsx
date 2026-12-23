@@ -1,6 +1,7 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { pad, useLocale } from "./dates.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -67,7 +68,6 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
 type Kind = "hour" | "minute" | "second" | "period";
 type Parts = { hour: number | null; minute: number | null; second: number | null; period: 0 | 1 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const parse = (text: string | null | undefined): Parts | null => {
   const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text ?? "");
   if (!match) return null;
@@ -105,13 +105,14 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
-  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale, variant, size, disabled, readOnly,
+  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale: localeProp, variant, size, disabled, readOnly,
     invalid: invalidProp, validationStatus, name, form, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
     "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TimeField, props);
   // A Field around it passes aria-invalid (its error) and its status; `invalid` and `validationStatus` say the same directly.
   // A submit that found no whole time marks the field invalid until one is typed (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   const { invalid, status } = resolveValidation({ validationStatus, invalid: invalidProp || missing, ariaInvalid, fieldStatus });
+  const locale = useLocale(localeProp);
   const cycle = hourCycle ?? localeCycle(locale);
   const seconds = granularity === "second";
   const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);

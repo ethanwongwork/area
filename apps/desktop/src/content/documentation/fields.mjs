@@ -536,7 +536,7 @@ export default {
     // Source: DatePicker.tsx handleTextKey; Popover; Calendar.tsx key().
     keyboard: [
       ["Enter or Space", "On the field, opens the panel with focus in the typed date, its text selected."],
-      ["Enter", "In the typed date, commits it and closes; text that isn't an allowed date stays, with the invalid edge."],
+      ["Enter", "In the typed date, commits it and closes, read in the locale's order (4/10/2026 is 4 October in British English) or as 2026-10-04; text without a day, a month and a year, or outside the allowed dates, stays with the invalid edge."],
       ["Tab", "Moves from the typed date to the month's arrows and days, then Clear."],
       ["Left or Right or Up or Down", "In the month, moves by day or by week."],
       ["PageUp or PageDown", "In the month, moves by month; with Shift, by year."],
@@ -545,6 +545,7 @@ export default {
     ],
     aria: [
       ["aria-haspopup, aria-expanded, aria-controls", "On the field: dialog, whether the panel is open, and its id."],
+      ["aria-labelledby", "On the field with an aria-label or a Field label: the label and the shown date, so its name is \"Start date October 4, 2026\"."],
       ["role=\"dialog\"", "On the panel, named by the picker's aria-label (\"Choose a date\" by default)."],
       ["aria-invalid", "On the field, from invalid."],
     ],
@@ -581,7 +582,7 @@ export default {
       ["Escape", "Drops a half-picked range; a second Escape closes the panel and focus returns to the field."],
     ],
     aria: [
-      ["aria-haspopup, aria-expanded, aria-controls", "On the field, as Date picker's."],
+      ["aria-haspopup, aria-expanded, aria-controls", "On the field, as Date picker's; its name is the label and the shown range."],
       ["role=\"dialog\"", "On the panel, named by the picker's aria-label (\"Choose dates\" by default)."],
       ["role=\"group\"", "Around the presets, named Presets."],
       ["aria-pressed", "On each preset: true for the one matching the range."],
