@@ -40,9 +40,9 @@
     /* The drawings (docs/specs/select.md, "Icon weight"): the native picker's #888 chevron, the base-select chevron and
        the chosen option's check, each a mask a stroke can't reach, so their line follows the type's icon weight by the
        ladder below (as Glyph's line does), and is these values at the default type 13. */
-    --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E"); /* spec */
-    --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.125' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E"); /* spec */
-    --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.125' stroke-linecap='round' stroke-linejoin='round' d='M3 8L6.5 11.5L13.5 4.5'/%3E%3C/svg%3E"); /* spec */
+    --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.0625' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E"); /* spec */
+    --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.0625' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E"); /* spec */
+    --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.0625' stroke-linecap='round' stroke-linejoin='round' d='M2 8L6 12L14 4'/%3E%3C/svg%3E"); /* spec */
     background-image: var(--_chevron-fallback);
     background-repeat: no-repeat;
     /* Position and padding come from the inset contract (inset.css), which loads later (audit B-27). */
@@ -58,30 +58,30 @@
      axis alone, so the five steps are every value it takes; packages/react/tests/icon-weight.test.mjs checks them. */
   @container style(--area-type-base: 12) {
     .area-select {
-      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.385' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
-      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.038' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
-      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.038' stroke-linecap='round' stroke-linejoin='round' d='M3 8L6.5 11.5L13.5 4.5'/%3E%3C/svg%3E");
+      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='0.981' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='0.981' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='0.981' stroke-linecap='round' stroke-linejoin='round' d='M2 8L6 12L14 4'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 14) {
     .area-select {
-      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.615' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
-      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.212' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
-      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.212' stroke-linecap='round' stroke-linejoin='round' d='M3 8L6.5 11.5L13.5 4.5'/%3E%3C/svg%3E");
+      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.144' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.144' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.144' stroke-linecap='round' stroke-linejoin='round' d='M2 8L6 12L14 4'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 15) {
     .area-select {
-      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.531' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
-      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.148' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
-      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.148' stroke-linecap='round' stroke-linejoin='round' d='M3 8L6.5 11.5L13.5 4.5'/%3E%3C/svg%3E");
+      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.085' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.085' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.085' stroke-linecap='round' stroke-linejoin='round' d='M2 8L6 12L14 4'/%3E%3C/svg%3E");
     }
   }
   @container style(--area-type-base: 16) {
     .area-select {
-      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.633' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5L8 10l3.5-3.5'/%3E%3C/svg%3E");
-      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.225' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
-      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.225' stroke-linecap='round' stroke-linejoin='round' d='M3 8L6.5 11.5L13.5 4.5'/%3E%3C/svg%3E");
+      --_chevron-fallback: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23888' stroke-width='1.157' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.157' stroke-linecap='round' stroke-linejoin='round' d='M3.5 5.5L8 10L12.5 5.5'/%3E%3C/svg%3E");
+      --_checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.157' stroke-linecap='round' stroke-linejoin='round' d='M2 8L6 12L14 4'/%3E%3C/svg%3E");
     }
   }
 
@@ -94,7 +94,7 @@
   @supports (appearance: base-select) {
     .area-select, .area-select::picker(select) { appearance: base-select; }
     /* The chevron and the check are the Area glyphs (chevron-down, check: the paths in glyphs.ts,
-       drawn at 1.125, the icon weight of type 14, where Glyph draws 1.045 at the default type 13); the chevron in the field's chevron ink (`input-chevron`,
+       drawn at Glyph's own line, D-35; packages/react/tests/select.test.mjs holds both to it); the chevron in the field's chevron ink (`input-chevron`,
        custom-select.md Q5, owner 2026-10-08), as Combobox and Custom select draw it; the #888
        data URI above stays only for the native picker (audit B-3 B, owner 2026-09-30). */
     .area-select { position: relative; background-image: none; }
