@@ -306,3 +306,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · One form value and one reset (SF-45)
 
 - What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · `fullWidth`; the empty room is the field's (X-17, CD-10)
+
+- `fullWidth` fills the column, as the fields' does; without it the composer stops at `--area-composer-inline-size` (480), unchanged. With `header` or `footer` the group takes it.
+- A press on the shell's padding or between the buttons of its actions row focuses the field; it did nothing.

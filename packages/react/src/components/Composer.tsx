@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { ChangeEvent, ClipboardEvent, DragEvent, HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from "react";
+import type { CSSProperties, ChangeEvent, ClipboardEvent, DragEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent, TextareaHTMLAttributes } from "react";
 import { composerGroupVariants, composerVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -15,6 +15,8 @@ const announceFiles = (count: number) => announce(`${count} ${count === 1 ? "fil
 export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "onSubmit" | "defaultValue"> {
   /** `inline` (default): the actions on the field's row. `stacked`: the field above a row of actions. */
   layout?: VariantProps<typeof MANIFESTS.composer>["layout"];
+  /** Fills its column, where it stops at the composer's own width (`--area-composer-inline-size`, 480) without it. */
+  fullWidth?: boolean;
   /** The draft text, controlled. */
   value?: string;
   /** The draft text at first, uncontrolled. */
@@ -101,12 +103,14 @@ export interface ComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
 
 /** Message entry with native multiline editing and separate action and mode slots. */
 export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, ComposerProps>(function Composer(
-  { layout = "inline", value, defaultValue = "", onValueChange, onSubmit,
+  { layout = "inline", fullWidth, value, defaultValue = "", onValueChange, onSubmit,
     placeholder = "Write a message…", label = "Message", disabled, loading: loadingProp, busy, onStop, onQueue, stopLabel = "Stop", maxLength,
     leadingActions, trailingActions, mode, submitLabel = "Send message", submitPill, submitOnEnter = true, context, menu, inputProps, onInputKeyDown,
     header, footer, onFiles, expandable, expanded: expandedProp, defaultExpanded = false, onExpandedChange, expandLabel = "Expand", collapseLabel = "Collapse",
-    className, ...rest }, ref,
+    className, ...attributes }, ref,
 ) {
+  // The one width hook the shell, the group and Prompt suggestions read; a width set in `style` still wins.
+  const rest = fullWidth ? { ...attributes, style: { "--area-composer-inline-size": "100%", ...attributes.style } as CSSProperties } : attributes;
   const loading = loadingProp ?? busy;
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
   const expanded = Boolean(expandable) && (expandedProp ?? ownExpanded);
@@ -203,7 +207,16 @@ export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Composer
     : <Button className="area-composer__submit" variant="solid" tone="neutral" size="md" iconOnly pill={submitPill}
       aria-label={submitLabel} disabled={disabled || loading || !text.trim()} onClick={submit} icon={<Glyph name="arrow-up" />} />;
   const grouped = Boolean(header || footer);
-  const shell = <div {...(grouped ? {} : rest)} {...drop} className={composerVariants({ layout }, grouped ? undefined : className)}
+  // A press on the shell's empty room (its padding, the actions row between the buttons) goes to the field, as a press on
+  // a text box's padding does (CD-10).
+  const press = (event: MouseEvent<HTMLDivElement>) => {
+    if (!grouped) rest.onMouseDown?.(event);
+    if (event.defaultPrevented || disabled || event.button !== 0) return;
+    if (!(event.target as Element).matches(".area-composer, .area-composer__entry, .area-composer__context, .area-composer__footer, .area-composer__actions")) return;
+    event.preventDefault();
+    inputRef.current?.focus();
+  };
+  const shell = <div {...(grouped ? {} : rest)} {...drop} onMouseDown={press} className={composerVariants({ layout }, grouped ? undefined : className)}
     data-disabled={disabled ? "" : undefined} data-dragging={dragging ? "" : (rest as Record<string, unknown>)["data-dragging"] as string | undefined}
     data-expanded={expanded ? "" : undefined} aria-busy={loading || undefined}>
     {menu}
