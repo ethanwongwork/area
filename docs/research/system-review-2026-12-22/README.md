@@ -367,7 +367,7 @@ Answers of 2026-12-23, after the build was shown:
 - **Built as the owner answered or later changed:** D-27, D-30, D-36, D-37, D-44, D-53, D-64, D-67, D-72.
 - **Kept as it was:** D-06, D-07, D-14, D-19, D-22, D-23, D-31, D-48, D-69.
 - **Built in part:** D-02 (the pressed step; the rest is P3-14).
-- **Approved and not built:** D-18, a reading measure of about 66ch (T-10).
+- **D-18 built (2026-12-23):** the reading measure is `66ch` in the app's four prose rules and in `docs/PRODUCT_UI.md`.
 - **Asked again:** D-16 (P3-09), D-20 (P3-19), D-32 (P3-26), D-66 (P3-24).
 - **Later:** D-56, at the first published version. D-57 and D-63, above.
 
@@ -659,7 +659,7 @@ IDs are the auditors'. Two files reused `F-`, so those read `fields/F-..` and `f
 | T-07 | P2 | `apps/desktop/src/styles/data.css:17-30` | The kits' data labels are mono; the rule (A9.11) is the sans | Mono 11; `.studio-data__total` mono 18 at 500 | `--area-font-sans`, 400 on the total | local | Left open: the kits' data labels are still mono |
 | T-08 | P3 | Type ramp | Unused and close steps | No component reads `title-md` or display; Chart alone reads `title-sm`. At type 12, `title-sm` / `title-md` are 17 / 18 | Owner decision | shared | Not a fault: the owner keeps the steps for products and specimens (D-19) |
 | T-09 | P3 | `design.css:314`, `materials.css:30`; also `elements.css` (about 20), `abstract-board.css` (9) and others | Literal type in app CSS | 10 / 14 and 13 / 1.5 are real UI; most others draw pictures | Move the two to the ramp | local | Fixed in part (`c1c8df77`). Left: `design.css:314` and a few specimen labels hold their size, one with its reason |
-| T-10 | P2 | `.studio-feed__prose`, `.studio-lede`, `doc.css:43` | Feed prose runs about 96 characters a line | 796 wide at 15px; `80ch` holds about 96 because "0" is 0.663em. WCAG 1.4.8 (AAA) asks for 80 | About `66ch` | shared | Left open: D-18 approved about 66ch, and it was not built; four app rules still say `80ch` |
+| T-10 | P2 | `.studio-feed__prose`, `.studio-lede`, `doc.css:43` | Feed prose runs about 96 characters a line | 796 wide at 15px; `80ch` holds about 96 because "0" is 0.663em. WCAG 1.4.8 (AAA) asks for 80 | About `66ch` | shared | Fixed: the four app rules and `docs/PRODUCT_UI.md` say `66ch` (D-18) |
 | T-11 | P3 | 54 `text-overflow: ellipsis` rules | Cut text has no stated way to be read in full | Only Attachment was found passing a title; two Home buttons are cut with none | One rule in DESIGN_SYSTEM.md, then a helper | shared → SF-26 | Fixed in part (`3b53bd88`). Left: the rule is in DESIGN_SYSTEM.md, "Text that cannot fit"; no shared way to read cut text in full |
 | T-12 | P2 | `fonts.css:37-44` | "Geist Fallback" is defined and never used | No stack names it. Stack swapped: height change 0, widest button 4.1px | Delete the face, correct the comment | shared → SF-15 | Fixed (`7adae8d9`) |
 | T-13 | P3 | `apps/desktop/src/index.html` | No preload for Geist; the CSP still allows `cdn.jsdelivr.net` | `font-display: swap` is set | Preload; drop the CSP entry | local | Left open: no preload, and the policy still allows the font host |

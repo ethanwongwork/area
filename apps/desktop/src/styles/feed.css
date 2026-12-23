@@ -15,7 +15,7 @@
   /* Copy in the feed: reading text (`text-lg`, Claude's 15/22 at type 13; owner, 2026-11-02), 4 in from the frames, at
      most the docs' measure, paragraphs its prose gap apart (16, Cursor's conversation blocks). A note under a block is
      secondary text (`text-sm`, Cursor's 12). */
-  .studio-feed__prose { display: grid; gap: var(--area-text-lg-prose-gap); max-inline-size: 80ch; margin-inline-start: var(--_text-inset); }
+  .studio-feed__prose { display: grid; gap: var(--area-text-lg-prose-gap); max-inline-size: 66ch; margin-inline-start: var(--_text-inset); }
   .studio-feed__prose > p { margin: 0; font-size: var(--area-text-lg-size); line-height: var(--area-text-lg-leading); letter-spacing: var(--area-text-lg-tracking); }
   /* Trimmed at the block's own edges only (2026-11-04 kit pass), as a reply's text is (Message): the prose gap then runs
      between line boxes, so paragraphs read the same 27 apart on their glyphs in the feed and in a chat. Every paragraph
