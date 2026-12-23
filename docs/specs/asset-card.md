@@ -565,3 +565,8 @@ recipe's corners and inset already (surface.css).
 - **Where:** the Library's folder cards (apps/desktop/src/library/gallery.tsx, Folders: Collage).
 - **Not done:** no gallery tile or demo yet; not reviewed by the owner.
 
+### 2026-12-23 · The frame alone reads the media edge (SF-10)
+
+- A containerless card with no head drew its frame in `border-divider`, 1.30:1, where every other frame reads the media edge. It reads `edge-media` too.
+- Tiles for the overlay caption and the collage mosaic.
+- Open: an image that fails to load shows the browser's own mark (CD-27). A fallback is a new part, so it is proposed, not built.
