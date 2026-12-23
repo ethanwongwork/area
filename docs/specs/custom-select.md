@@ -500,3 +500,12 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **C3.** `required` is a hidden required value (`form-value.tsx`): an empty submit is stopped, the trigger takes focus
   and is `aria-invalid` until an option is chosen; the browser's message is said.
 - Tests: `interaction-pass.test.mjs`, `cohesion.test.mjs` (Escape guards); behaviour `pickers`, `forms`.
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · An empty list says so (SF-32)
+
+- With no items the list shows `emptyText` in both forms; the plain form opened a blank strip 10 tall. While it loads with no items yet, the empty listbox takes no room.
+

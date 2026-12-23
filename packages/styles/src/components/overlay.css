@@ -93,6 +93,7 @@
   .area-menu__header,
   .area-menu__footer { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); padding: var(--_inset); flex-shrink: 0; }
   .area-menu__list { flex: 1 1 auto; min-block-size: 0; }
+  .area-menu__list[hidden] { display: none; } /* a list with no rows yet holds no padding under "Loading" (SF-32, 2026-12-22) */
   .area-menu__list.area-scroll-area { padding: 0; gap: 0; }
   .area-menu__list > .area-scroll-area__viewport { padding: var(--_inset); }
   .area-menu__list > .area-scroll-area__viewport > .area-scroll-area__content { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); }

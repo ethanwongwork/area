@@ -451,3 +451,7 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
 
 - The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.

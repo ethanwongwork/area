@@ -193,7 +193,11 @@ export const CustomSelect = fieldControl(forwardRef<HTMLButtonElement, CustomSel
   const [filterText, setFilterText] = useState("");
   // The panel: the list with its filter field above or its footer below, focus inside it while it is open (V7). A list
   // that loads is a panel too, so its loading row sits beside the listbox, which owns only options (Q5, Q14).
-  const panel = filterable || (footer !== undefined && footer !== null && footer !== false) || loadingProp !== undefined;
+  // So is a list with nothing in it: its words are not an option (SF-32). It stays one once it has been, so options that
+  // arrive while the list is open fill the same surface.
+  const wasEmpty = useRef(false);
+  if (options.length === 0) wasEmpty.current = true;
+  const panel = filterable || (footer !== undefined && footer !== null && footer !== false) || loadingProp !== undefined || wasEmpty.current;
   // The set as it was when the list opened, listed first, so rows don't jump while they are toggled.
   const openedWith = useRef<readonly string[]>(NO_ITEMS);
 

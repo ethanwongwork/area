@@ -69,3 +69,7 @@ stay as deprecated aliases for one release; `aria-label` and `items` win.
 ## Shared parts (plan B2), 2026-11-13
 
 - **Empty line (B2.6, G5).** Nothing matches is Menu's empty line (`.area-menu__empty` with its `.area-menu__text`); `__empty` is gone from the manifest.
+
+### 2026-12-22 · Rows keep the list's gap (SF-32)
+
+- A group's rows, and the presets, are `ui-row-gap` apart; they touched.

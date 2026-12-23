@@ -40,6 +40,7 @@
     border: var(--area-border-width) solid var(--area-edge-floating);
     background-color: var(--area-bg-float);
     color: var(--area-fg-default);
+    font-weight: var(--area-weight-regular); /* never the trigger's: a list opened inside strong text drew every option strong and the chosen one lighter (SF-32, 2026-12-22) */
     box-shadow: var(--_float-shadow);
   }
   /* Select's native picker: the same frame and stack (and the field list's corner, below), on the pseudo-element. */

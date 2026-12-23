@@ -73,11 +73,11 @@ export const ComposerMenu = forwardRef<HTMLDivElement, ComposerMenuProps>(functi
           </div>
         ));
         return group.label ? (
-          <div key={group.label} role="group" aria-labelledby={`${id}-group-${g}`}>
+          <div key={group.label} className={composerMenuVariants.element("group")} role="group" aria-labelledby={`${id}-group-${g}`}>
             <div id={`${id}-group-${g}`} className="area-menu__label" role="presentation"><span className="area-menu__label-text">{group.label}</span></div>
             {rows}
           </div>
-        ) : <div key={`group-${g}`} role="presentation">{rows}</div>;
+        ) : <div key={`group-${g}`} role="presentation" className={composerMenuVariants.element("group")}>{rows}</div>;
       })}
     </div>
   );

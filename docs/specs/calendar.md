@@ -390,3 +390,7 @@ when it changes after the first render, once however many months show; the week 
 ### 2026-12-22 · The ring reads on the chosen day (SF-65)
 
 - The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.

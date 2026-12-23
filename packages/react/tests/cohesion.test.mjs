@@ -2407,3 +2407,10 @@ test('ghost controls at a column\'s end pull out, and a heading\'s actions share
   assert.match(bodiesFor('.area-panel__heading > .area-panel__actions'), /margin-inline-end:\s*calc\(-1 \* var\(--_action-hang\)\)/);
 });
 
+test('a popup sets its own weight, and an empty list takes no room (SF-32)', () => {
+  const frame = rules.find(rule => rule.selector.startsWith(':where(.area-popover, .area-menu') && /background-color:\s*var\(--area-bg-float\)/.test(rule.body));
+  assert.match(frame?.body ?? '', /font-weight:\s*var\(--area-weight-regular\)/, 'a list opened inside strong text is strong');
+  assert.match(bodiesFor('.area-menu__list[hidden]'), /display:\s*none/);
+  for (const group of ['.area-date-range-picker__presets', '.area-composer-menu__group']) assert.match(bodiesFor(group), /gap:\s*var\(--area-ui-row-gap\)/, `${group}: its rows touch`);
+});
+

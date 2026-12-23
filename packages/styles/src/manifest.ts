@@ -640,7 +640,7 @@ export const attachment = {
 export const composerMenu = {
   block: "area-composer-menu", description: "The @ and / suggestions above the composer: Menu rows with an icon, a name and a muted path, in groups.",
   variants: {},
-  elements: ["path"],
+  elements: ["group", "path"],
   defaults: {},
 } as const satisfies ComponentManifest;
 

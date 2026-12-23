@@ -147,3 +147,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-22 · The ring reads on the chosen day (SF-65)
 
 - The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Rows keep the list's gap (SF-32)
+
+- A group's rows, and the presets, are `ui-row-gap` apart; they touched.
