@@ -258,7 +258,18 @@ plate: the selection ink at 5.1:1 or more in light and Lc 66 in dark; dark muted
 lowest, above the Lc 58.7 it has on the neutral selected plate of the same ground.
 
 `packages/styles/src/forced-colors.css` uses system colors for required marks, selected
-states, invalid indications and focus; Select restores its native arrow. These rules do
+states, invalid indications and focus; Select restores its native arrow. Its rules (2026-12-22, SF-24):
+
+- **What stands on the system selection is HighlightText**: every word, icon and mark in a selected row, tab, option or chip.
+  A mark's or a button's fill goes and its edge takes the same colour. A key keeps its own cap.
+- **Colour that is the content keeps its paint, with a CanvasText edge**: swatches, a color picker's tracks, a meter's parts
+  and key, a chart's series, a count on an Indicator.
+- **A frame or a line drawn as a fill or a shadow comes back at one width**: Board's cards and columns, Approval's answers,
+  a folder, and every divider painted as a background.
+- **Disabled is GrayText at full strength**, never dimmed a second time by an opacity. **Invalid is a dashed CanvasText
+  edge**, on a group's boxes too; Mark is a yellow that does not show on white.
+
+These rules do
 not replace native Windows forced-colors execution or assistive-technology testing.
 Respect motion preferences without removing the meaning of loading/progress states.
 

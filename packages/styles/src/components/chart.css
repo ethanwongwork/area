@@ -201,14 +201,12 @@
   }
 
   @media (forced-colors: active) {
-    .area-chart__mark, .area-chart--stacked .area-chart__wash { fill: CanvasText; }
-    .area-chart__wash { fill: transparent; }
-    .area-chart__line, .area-chart__part { stroke: CanvasText; }
-    .area-chart__dot { fill: Highlight; stroke: Canvas; }
+    /* A series is told by its colour, so the marks and their keys keep it (SS-05: all were CanvasText, one shape). */
+    .area-chart__mark, .area-chart__wash, .area-chart__line, .area-chart__part, .area-chart__dot { forced-color-adjust: none; }
+    .area-chart__dot { stroke: Canvas; }
     .area-chart__grid, .area-chart__baseline, .area-chart__guide { stroke: GrayText; }
     .area-chart__tick, .area-chart__center, .area-chart__center-label { fill: CanvasText; }
     .area-chart__band[data-active] { fill: Highlight; }
-    .area-chart__key { background-color: CanvasText; }
     .area-chart__legend-item[aria-pressed="false"] > .area-chart__key { background-color: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   }
 }

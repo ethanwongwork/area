@@ -94,8 +94,4 @@
   .area-meter__item-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-meter__item-value,
   .area-meter__item-share { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; text-align: end; }
-  /* Forced colours flatten every part to one ink; the gaps still show where parts meet and the legend names them. */
-  @media (forced-colors: active) {
-    .area-meter__segment, .area-meter__swatch { background-color: CanvasText; }
-  }
 }

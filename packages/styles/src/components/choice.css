@@ -381,7 +381,8 @@
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-gap);
   }
-  @media (forced-colors: active) { .area-checkbox--thumbnail > .area-checkbox__visual::after, .area-radio--thumbnail > .area-radio__visual::after { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { .area-checkbox--thumbnail > .area-checkbox__visual::after, .area-radio--thumbnail > .area-radio__visual::after { border: 1px solid CanvasText; }
+    .area-checkbox--thumbnail:has(> .area-checkbox__control:checked) > .area-checkbox__visual::after, .area-radio--thumbnail:has(> .area-radio__control:checked) > .area-radio__visual::after { border: var(--area-selected-width) solid Highlight; } }
 
   /*
    * Media: a picture choice shown with its answer row (owner, 2026-10-26, Setup's answered picture questions: "i want the
