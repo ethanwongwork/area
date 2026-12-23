@@ -1530,7 +1530,7 @@ export const COMPONENT_PAGES = [
     name: "Confirm dialog",
     manifest: "confirmDialog",
     examples: [
-      { id: "modal", title: "Modal", note: "ChatGPT's \"Delete chat?\": focus starts on Cancel; Escape and the scrim cancel. A promise from onConfirm keeps the dialog open with the action busy.", demo: "GalleryConfirmDialogModal" },
+      { id: "modal", title: "Modal", note: "ChatGPT's \"Delete chat?\": focus starts on Cancel; Escape cancels, and a press on the scrim does nothing. A promise from onConfirm keeps the dialog open with the action busy.", demo: "GalleryConfirmDialogModal" },
       { id: "default", title: "Destructive", demo: "GalleryConfirmDialog" },
       { id: "neutral", title: "Neutral", demo: "GalleryConfirmDialogNeutral" },
     ],

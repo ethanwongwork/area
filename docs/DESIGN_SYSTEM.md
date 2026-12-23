@@ -164,7 +164,7 @@ was last looked at) is a state apart: a 6 dot in `accent-indicator`, never a col
 
 **Emphasis roles.** Area has one chosen colour, the accent (any hue, strength and solid step), plus neutral. Components never
 offer an accent tone. They paint one of two roles, and the `action` and `selection` settings
-decide whether each is neutral or the accent. Action defaults to neutral, Selection to the accent (2026-10-22):
+decide whether each is neutral or the accent. Both default to neutral (Selection since 2026-10-25):
 
 | Role | Tokens | Paints |
 |---|---|---|
@@ -391,7 +391,7 @@ own step.
     custom-select.md Q3). `data-selected` is their hook; native Select's is `:checked`. The plate outranks the
     highlight and gives way to the press.
 - **Off states.**
-  - One off-track grey, `edge-control`, for the Switch track and the Slider and Progress
+  - One off-track grey, `fill-track`, for the Switch track and the Slider and Progress
     rails.
   - One glyph-edge grey, `edge-control-hover`, for Checkbox and Radio edges and the Slider
     thumb.
@@ -664,7 +664,7 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   - a footer sits as far under the last row as above the edge (Command palette: 12 and 12);
   - rows without rules take the plain UI row; the extra room ruled rows carry is for the rule (Shortcut list: 32, 36
     divided).
-- **A divider is the lightest line**, the Dividers group (`edge-dividers`, 3 by default: 7.5% of
+- **A divider is the lightest line**, the Dividers group (`edge-dividers`, 4 by default: 10% of
   the text colour), unless it carries data or is an opt-in that asks for weight (owner: "dividers
   that are inset to have a very light subtle stroke by default"). Increased contrast still firms every line. Was: a standalone divider
   sat a step darker than a seam. Enforced by `cohesion.test.mjs` ("dividers only where
@@ -996,8 +996,8 @@ draws 8 at Corner 10; that corner, the real medium control's at the current type
   is farther from the card (`bg-frame`, `bg-frame-raised`; `color/layers.ts` `FRAME_SAME`,
   since 2026-10-26 when Card shade and Layer contrast took every position). It is never a third tone, and its controls step from it (the `frame` and
   `frame-raised` grounds). At Layers 0 every tone is one and the edges set it apart.
-- Dark mode is near-black by default: the page is #020202, cards #121212 and sidebars
-  #0b0b0b.
+- Dark mode is near-black by default: the page, cards and sidebars are #020202 (Layer
+  contrast is 0 in dark), parted by their edges.
 
 ### Frames
 

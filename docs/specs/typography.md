@@ -4,7 +4,7 @@
 sizes, weights and foreground colors as possible, and let a single variable carry each
 distinction.
 
-## Current Area ramp (`packages/tokens/src/axes/type-size.ts`; faces and weights in `typography.ts`)
+## The ramp when this was measured (2026-09-25; today's is in `packages/tokens/src/axes/type-size.ts`)
 
 - Weights: regular 400 and strong 500 (never higher). Strong is used on control labels,
   field labels, nav and tab labels, badges, and every surface title (card, dialog,

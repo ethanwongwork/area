@@ -7,10 +7,8 @@
  * The neutral trio is the part worth understanding. `neutral` is chroma 0 at every rung;
  * `cool` carries hue ~248 and `warm` is cool mirrored -- +180 degrees in OKLCh, which is
  * negating a and b in OKLab -- so the two casts are exactly equal and opposite and neither
- * can drift from the other. Only chroma differs between the three, never lightness, so
- * every contrast pairing that passes on one passes on all three. That is a stronger
- * guarantee than the six hand-tinted neutrals this replaced, which held lightness equal by
- * construction but had no structural reason to stay that way.
+ * can drift from the other. Lightness differs between the three by at most 0.007 (OKLab L),
+ * so the contrast tests check every pairing on each.
  *
  * The tint runs 0.004 to 0.019 across the ladder: a tone should read as a temperature, not
  * as a decision.

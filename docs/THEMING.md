@@ -484,7 +484,7 @@ Contrast, Selection) keeps working over it in CSS.
 - `opacity-pending`: 0.72, the words of an item still on its way (a Message or a Queue row being sent). Not a disabled
   state: the item is live and its actions stay at full opacity, and its words stay at 4.5:1 on every ground (0.6 until
   2026-12-22, 4.06:1 on white).
-- `scrim`: the modal backdrop, 13% black in light and `bg-overlay` in dark. It is derived,
+- `scrim`: the modal backdrop, 13% black in light and 50% in dark. It is derived,
   so a themed subtree re-derives it.
 - `hue-<hue>-<role>` (components audit D5, 2026-11-07): every label hue's roles, `text`, `icon`, `border`, `bg`,
   `bg-hover`, `bg-active`, `accent`, `on-accent`, `bg-translucent`, `border-translucent`, for `neutral`, `gray`,

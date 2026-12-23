@@ -43,9 +43,9 @@
  * optical correction, and openai.com ships exactly -0.03em at 64px.
  */
 /**
- * Geist is self-hosted from jsDelivr rather than Google Fonts. The Google build is subset
- * to 288 glyphs with every stylistic set stripped, including `ss11` -- the one
- * vercel.com itself enables.
+ * Geist ships in `@area/styles`, from the `geist` package rather than Google Fonts, whose build is
+ * subset to 288 glyphs with every stylistic set stripped, including `ss11` -- the one vercel.com
+ * itself enables.
  */
 export const GEIST_TOKENS = {
   "font-sans": `"Geist", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`,
