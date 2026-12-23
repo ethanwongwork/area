@@ -45,7 +45,7 @@ test("Edit summary draws no control that does nothing (CD-21)", () => {
 
 test("Composer fills its column with fullWidth, its group when it has rows around it (X-17)", () => {
   const root = html => html.slice(0, html.indexOf(">"));
-  assert.match(root(render(h(Composer, { fullWidth: true, style: { color: "red" } }))), /class="area-composer [^>]*style="--area-composer-inline-size:100%;color:red"/);
+  assert.match(root(render(h(Composer, { fullWidth: true, style: { color: "red" } }))), /^<div style="--area-composer-inline-size:100%;color:red" class="area-composer /);
   const group = render(h(Composer, { fullWidth: true, footer: "x" }));
   assert.match(root(group), /class="area-composer-group" style="--area-composer-inline-size:100%"/);
   assert.equal(group.split("--area-composer-inline-size").length, 2, "once, on the root");
