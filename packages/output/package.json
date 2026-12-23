@@ -4,6 +4,23 @@
   "private": true,
   "type": "module",
   "description": "Area's output: a system written out as code its project owns (CSS, React, icons, DESIGN.md), the lock and three-way merge, checks and an MCP server.",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "code-generation",
+    "mcp",
+    "cli",
+    "area"
+  ],
+  "homepage": "https://github.com/ethanwongwork/area/tree/main/packages/output#readme",
+  "bugs": {
+    "url": "https://github.com/ethanwongwork/area/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethanwongwork/area.git",
+    "directory": "packages/output"
+  },
   "exports": {
     ".": {
       "types": "./dist/modules/index.d.ts",
@@ -14,7 +31,8 @@
   },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "engines": {
     "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
@@ -26,7 +44,8 @@
     "build": "node ../../scripts/build-modules.mjs .",
     "test": "node --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "fidelity": "node scripts/fidelity.mjs"
+    "fidelity": "node scripts/fidelity.mjs",
+    "prepack": "node ../../scripts/check-dist.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.2",

@@ -1,11 +1,30 @@
 {
   "name": "@area/styles",
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "sideEffects": [
     "*.css"
   ],
   "description": "Area component CSS. Framework-agnostic.",
+  "license": "MIT AND OFL-1.1",
+  "keywords": [
+    "css",
+    "components",
+    "cascade-layers",
+    "theming",
+    "design-system",
+    "area"
+  ],
+  "homepage": "https://github.com/ethanwongwork/area/tree/main/packages/styles#readme",
+  "bugs": {
+    "url": "https://github.com/ethanwongwork/area/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethanwongwork/area.git",
+    "directory": "packages/styles"
+  },
   "exports": {
     ".": "./dist/area.css",
     "./area.css": "./dist/area.css",
@@ -20,7 +39,8 @@
   },
   "files": [
     "dist",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
   ],
   "browserslist": [
     "chrome >= 125",
@@ -32,7 +52,8 @@
   "scripts": {
     "build": "node scripts/build.mjs && node ../../scripts/build-modules.mjs . && node scripts/check-manifest-parity.mjs && node scripts/check-token-refs.mjs",
     "lint:manifest": "node scripts/check-manifest-parity.mjs && node scripts/check-token-refs.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "node ../../scripts/check-dist.mjs"
   },
   "devDependencies": {
     "@area/tokens": "0.0.0",
