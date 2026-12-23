@@ -172,8 +172,8 @@
   .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows them. */
   @media (hover: hover) { .area-design-card--reveal :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 0; } }
-  @media (hover: hover) { .area-design-card--reveal:hover :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; } }
-  .area-design-card--reveal:focus-within :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; }
+  @media (hover: hover) { .area-design-card--reveal:hover :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; transition-duration: 0s; } }
+  .area-design-card--reveal:focus-within :is(.area-design-card__controls, .area-design-card__overlay) { opacity: 1; transition-duration: 0s; }
   .area-design-card--frame.area-design-card--below .area-design-card__name { color: inherit; }
   .area-design-card__controls {
     position: absolute;
@@ -423,6 +423,6 @@
   /* Reveal in a boxed frame: only the controls wait for hover or focus; the words and the room stay. */
   .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
   @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack) .area-design-card__tools { opacity: 0; } }
-  @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):hover .area-design-card__tools { opacity: 1; } }
-  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):focus-within .area-design-card__tools { opacity: 1; }
+  @media (hover: hover) { .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):hover .area-design-card__tools { opacity: 1; transition-duration: 0s; } }
+  .area-design-card--frame.area-design-card--reveal:is(.area-design-card--head, .area-design-card--stack):focus-within .area-design-card__tools { opacity: 1; transition-duration: 0s; }
 }

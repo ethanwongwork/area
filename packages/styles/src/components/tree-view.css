@@ -238,7 +238,7 @@
   /* Reveal-on-hover fades on the one shared timing (audit F-38). The control keeps its own colour transition beside it
      (motion sweep 2026-10-22: the opacity-only list dropped the ghost button's hover plate at once), and the reveal
      zeroes only the opacity's clock, so a plate leaving the button still fades while the row stays hovered. */
-  .area-tree-view__actions > * { --_reveal: var(--area-duration-fast); transition: var(--area-transition), opacity var(--_reveal) var(--area-ease-effects); }
+  .area-tree-view__actions > * { --_reveal: var(--area-fade-fast); transition: var(--area-transition), opacity var(--_reveal) var(--area-ease-effects); }
 
   /* --- sm, guides, status (owner 2026-10-30) ---------------------------------------------------------------------- */
   /*

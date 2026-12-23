@@ -141,7 +141,7 @@
       border-radius: inherit;
       background: linear-gradient(var(--_row-plate), var(--_row-plate)), var(--area-bg-surface);
     }
-    .area-edit-summary__file:hover > .area-edit-summary__actions { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-edit-summary__file:hover > .area-edit-summary__actions { opacity: 1; transition-duration: 0s; }
   }
   .area-edit-summary__file:focus-within > .area-edit-summary__actions { opacity: 1; transition-duration: 0s; }
   /* Kept or undone: settled. The counts go quiet; an undone file's name is struck. */
@@ -276,7 +276,7 @@
   /* Hidden only where there is hover (plan B7.11), over the line's numbers at its start. */
   @media (hover: hover) {
     .area-diff__comment { inset-inline: 0 auto; opacity: 0; }
-    .area-diff__line:hover > .area-diff__comment { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-diff__line:hover > .area-diff__comment { opacity: 1; transition-duration: 0s; }
   }
   /* The line's numbers leave while its + shows, so the + never sits half over a digit. */
   @media (hover: hover) { .area-diff[data-commentable] .area-diff__line:hover > .area-diff__number { visibility: hidden; } }

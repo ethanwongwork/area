@@ -83,7 +83,7 @@
       border-radius: inherit;
       background: linear-gradient(var(--_row-plate), var(--_row-plate)), var(--area-bg-surface);
     }
-    .area-queue__item:hover > .area-queue__actions { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-queue__item:hover > .area-queue__actions { opacity: 1; transition-duration: 0s; }
     :is(.area-queue__item--error, .area-queue__item--failed) > .area-queue__actions { position: static; padding: 0; margin-inline-end: calc(var(--_card-end) - var(--area-ui-row-inset)); background: none; }
   }
   .area-queue__item:focus-within > .area-queue__actions,

@@ -318,7 +318,7 @@
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows the chevron. */
   @media (hover: hover) {
     .area-panel__chevron { opacity: 0; }
-    .area-panel__heading:hover .area-panel__chevron { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-panel__heading:hover .area-panel__chevron { opacity: 1; transition-duration: 0s; }
   }
   /*
    * A section's count (owner, 2026-10-30, docs/research/inspector-panel-2026-10-30, "Section headings carry more"):

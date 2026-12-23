@@ -62,7 +62,7 @@
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows the handle. */
   @media (hover: hover) {
     .area-property-list__handle { opacity: 0; }
-    .area-property-list__item:hover > .area-property-list__handle { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-property-list__item:hover > .area-property-list__handle { opacity: 1; transition-duration: 0s; }
   }
   .area-property-list__handle:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); } /* inside: it starts on the scrolling body's edge, which cut the ring (2026-12-22) */
   .area-property-list[data-dragging] { cursor: grabbing; }

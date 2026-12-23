@@ -20,6 +20,16 @@ async function keyOpen(page, trigger, key = "Enter") {
   await page.press(key);
 }
 
+// Disclosures and shown marks (SF-39, SF-40, D-59, D-60, 2026-12-22): the body grows and shrinks frame by frame, the fades
+// read the fade clock (so reduced motion keeps them, short), and a modal's exit stays where it stood.
+const SLOW = 350, MODERATE = 280;
+const heights = async (page, sel, act, ms = 480) => {
+  const going = page.eval((s, m) => window.__heights(s, m), sel, ms);
+  await act();
+  return going;
+};
+const between = list => new Set(list.filter(h => h > Math.min(...list) + 1 && h < Math.max(...list) - 1)).size;
+
 behaviour("motion", ({ it }) => {
   it("a pointer-opened menu grows from the overlay scale on fast, ease-out, and leaves on fast, ease-exit", async page => {
     await page.step("click File", () => page.click("#menu-trigger"));
@@ -161,5 +171,62 @@ behaviour("motion", ({ it }) => {
       assert.equal(await page.style("#press-solid", "scale"), "1");
       await page.up();
     } finally { await unreduced(page); }
+  });
+
+  for (const [name, box, press] of [
+    ["Accordion", "#fold-accordion .area-accordion-item__content", "#fold-accordion button"],
+    ["Edit summary's Show code", "#fold-edits .area-edit-summary__files", "#fold-edits .area-edit-summary__code-toggle"],
+    ["Description list's Show more", "#fold-list", ".area-description-list__more"],
+  ]) it(`${name} opens and closes through its heights, never in one step`, async page => {
+    for (const way of ["opens", "closes"]) await page.step(way, async () => {
+      const seen = await heights(page, box, () => page.click(press));
+      assert.ok(between(seen) >= 4, `${between(seen)} heights between rest and rest: ${[...new Set(seen)].join(", ")}`);
+      await page.settle();
+    });
+  });
+
+  it("reduced motion: disclosures land at once and their content still fades", async page => {
+    await reduced(page);
+    try {
+      const seen = await heights(page, "#fold-list", () => page.click(".area-description-list__more"));
+      assert.equal(between(seen), 0, `the list moved: ${[...new Set(seen)].join(", ")}`);
+      assert.equal((await ran(page, "#fold-list > :last-child", "opacity"))?.duration, 160);
+      await clear(page); await page.click("#fold-accordion button");
+      assert.equal((await ran(page, "#fold-accordion .area-accordion-item__content", "opacity"))?.duration, 160);
+    } finally { await unreduced(page); }
+  });
+
+  it("reduced motion: a drawer, a mark and Scroll to latest fade where they stand", async page => {
+    await reduced(page);
+    try {
+      await clear(page); await page.eval(() => document.querySelector("#mark-toggle").click()); await page.frames();
+      assert.equal((await ran(page, "#mark .area-indicator-anchor__indicator", "opacity"))?.duration, 100);
+      assert.equal(await ran(page, "#mark .area-indicator-anchor__indicator", "scale"), undefined);
+      await page.eval(() => { document.querySelector("#latest-scroll").scrollTop = 800; });
+      await page.frames(3); await page.settle();
+      assert.equal(await page.style("#latest", "visibility"), "hidden");
+      await clear(page); await page.eval(() => { document.querySelector("#latest-scroll").scrollTop = 0; });
+      await page.frames(3);
+      assert.equal((await ran(page, "#latest", "opacity"))?.duration, 160);
+      await clear(page); await page.click("#drawer-trigger");
+      assert.equal((await ran(page, "#drawer", "opacity"))?.duration, 160);
+      assert.equal(await ran(page, "#drawer", "translate"), undefined);
+      await page.settle(); await clear(page);
+      await page.press("Escape"); await page.frames();
+      assert.equal((await ran(page, "#drawer", "opacity"))?.duration, 160);
+      assert.equal(await page.style("#drawer", "translate"), "none");
+    } finally { await unreduced(page); }
+  });
+
+  it("a dialog opened with a key only fades; a drawer keeps its slide (D-60)", async page => {
+    await keyOpen(page, "#dialog-trigger");
+    assert.equal(await ran(page, ".area-dialog__modal", "scale"), undefined);
+    assert.equal((await ran(page, ".area-dialog__modal", "opacity"))?.duration, BASE);
+    await page.press("Escape"); await page.settle(); await clear(page);
+    await keyOpen(page, "#drawer-trigger");
+    assert.equal((await ran(page, "#drawer", "translate"))?.duration, SLOW);
+    await page.settle(); await clear(page);
+    await page.press("Escape"); await page.frames();
+    assert.equal((await ran(page, "#drawer", "translate"))?.duration, MODERATE);
   });
 });

@@ -605,8 +605,8 @@
     .area-nav--trough > :is(.area-nav__row, .area-nav__item):hover + *::after { background-color: transparent; transition-duration: var(--area-hover-in); }
   }
   /*
-   * The close and the name's fade under it, on one clock: they arrive on hover-in and leave on quick together, so no
-   * close ever hangs over a whole name. The fade is a mask slid into place (mask-position), not swapped, so it eases.
+   * The close and the name's fade under it, on one clock: they arrive at once (every reveal's rule, docs/MOTION.md) and
+   * leave on quick together, so no close ever hangs over a whole name. The fade is a mask slid into place (mask-position), not swapped, so it eases.
    */
   .area-nav--trough > .area-nav__row--reveal > .area-nav__actions { transition: opacity var(--area-duration-quick) var(--area-ease-effects); }
   .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text {
@@ -618,8 +618,8 @@
   }
   .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 100% 0; }
   @media (hover: hover) {
-    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within) > .area-nav__actions { transition-duration: var(--area-hover-in); }
-    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: var(--area-hover-in); }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within) > .area-nav__actions { transition-duration: 0s; }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: 0s; }
     .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 0 0; }
   }
   .area-nav--trough > .area-nav__row--reveal:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: 0s; }

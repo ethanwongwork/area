@@ -561,15 +561,13 @@
   /* An overlay that appears with the pointer or keyboard focus, as Notion's and ChatGPT's
      card actions do; always shown where there is no hover. */
   .area-card__overlay--reveal {
-    /* spec: Notion's card toolbar fades in over 0.2s. */
-    /* Every reveal-on-hover fades on one timing, the fast motion token (audit F-38, H-20; was a
-       literal 200ms here and 100ms on Message actions). */
+    /* In at once, out on fade-fast: the one reveal rule (docs/MOTION.md, "Hover-revealed actions"; SF-41). */
     transition: opacity var(--area-fade-fast) var(--area-ease-effects);
   }
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows it. */
   @media (hover: hover) {
     .area-card__overlay--reveal { opacity: 0; }
-    .area-card:hover .area-card__overlay--reveal { opacity: 1; }
+    .area-card:hover .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; }
   }
   .area-card:focus-within .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; } /* focus lands at once (MOTION.md) */
 

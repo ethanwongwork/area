@@ -851,7 +851,7 @@ test('an icon size derived from the compact step lands on a native cut (2026-10-
     }
   }
   // Every disclosure body opens on Accordion's height recipe (2026-10-26).
-  const body = rules.find(rule => rule.selector.startsWith(':is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff)') && /interpolate-size/.test(rule.body));
+  const body = rules.find(rule => rule.selector.startsWith(':is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff, .area-edit-summary__code)') && /interpolate-size/.test(rule.body));
   assert.ok(body, 'the disclosure bodies share the height recipe (accordion.css)');
 });
 
@@ -1114,6 +1114,19 @@ test('opacity reads the fade clock, so reduced motion keeps the fade and drops t
   for (const { selector, body } of rules) {
     assert.doesNotMatch(body, /opacity var\(--area-duration-(fast|base|moderate|slow)\)/, `${selector} fades on a movement clock; read --area-fade-*`);
   }
+  // Written in longhands too (a recipe's transition-property beside its transition-duration), and the wait a hidden part's
+  // visibility holds for its fade (SF-40, 2026-12-22).
+  const parts = text => { const out = []; let depth = 0, at = ''; for (const c of text) { if (c === '(') depth++; if (c === ')') depth--; if (c === ',' && !depth) { out.push(at.trim()); at = ''; } else at += c; } return [...out, at.trim()]; };
+  let longhands = 0;
+  for (const { selector, body } of rules) {
+    const names = body.match(/transition-property:\s*([^;]+)/)?.[1], times = body.match(/transition-duration:\s*([^;]+)/)?.[1];
+    if (names && times) { const n = parts(names), t = parts(times); n.forEach((name, i) => { if (/^(opacity|visibility)$/.test(name)) { longhands++; assert.doesNotMatch(t[i % t.length], /--area-duration-/, `${selector} ${name} runs on a movement clock`); } }); }
+    for (const [, transition] of body.matchAll(/(?:^|[;\s])transition:\s*([^;]+)/g)) for (const part of parts(transition))
+      if (/^visibility\b/.test(part)) assert.doesNotMatch(part, /--area-duration-/, `${selector} hides on a movement clock while its fade runs`);
+    // A rule that only fades says so on the fade clock when it sets the time alone.
+    if (/(?:^|[;\s])opacity:/.test(body) && times && !names && !/scale|translate|size/.test(body)) assert.doesNotMatch(parts(times)[0], /--area-duration-(?!quick)/, `${selector} fades on a movement clock`);
+  }
+  assert.ok(longhands >= 1, `${longhands} longhand fades checked`);
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.match(reduced, /--area-fade-base:\s*160ms/, 'reduced motion keeps a short fade');
   assert.match(reduced, /\[data-area-motion="0"\][^{]*\{[^}]*--area-fade-base:\s*0ms/, 'Motion 0 keeps no fade, reduced or not');
@@ -1150,7 +1163,7 @@ test('an exit is never slower than its enter, and accelerates away (docs/MOTION.
 
 test('a surface opened from a key appears at its size: no scale, only the fade (plan A5.2)', () => {
   // overlay.ts writes data-opened-by="keyboard" on every popover and dialog a key opens; one hook, read here.
-  for (const selector of [':is(.area-popover, .area-menu, .area-tooltip)[popover][data-opened-by="keyboard"]', '.area-command-palette__modal[data-opened-by="keyboard"]'])
+  for (const selector of [':is(.area-popover, .area-menu, .area-tooltip)[popover][data-opened-by="keyboard"]', ':is(.area-dialog__modal, .area-command-palette__modal)[data-opened-by="keyboard"]'])
     assert.match(ruleFor(selector)?.body ?? '', /--_overlay-scale:\s*none\b/, `${selector} still scales`);
   // A context menu is the most frequent open: it never scales.
   assert.match(ruleFor('.area-menu.area-context-menu__menu[popover]')?.body ?? '', /--_overlay-scale:\s*none\b/, 'the context menu still scales');
@@ -1496,6 +1509,17 @@ test('hover-revealed actions hide by opacity, land at once and leave on the fade
     assert.match(show.body, /transition-duration:\s*0s/, `${host} does not land at once`);
     assert.doesNotMatch(hide.body, /display:\s*none|visibility:\s*hidden/, `${host} hides from the keyboard`);
   }
+  // Every family: a rule that shows something at full opacity because its host is hovered or holds focus lands at once
+  // (owner, 2026-12-22, D-58; thirteen families faded in on hover-in or fast). A pseudo-element is a plate, not an action.
+  let reveals = 0; const late = [];
+  for (const { selector, body } of rules) {
+    if (!/(?:^|[;\s])opacity:\s*1\s*(;|$)/.test(body) || /::/.test(selector)) continue;
+    if (!/:(?:hover|focus-within)[^,]*[\s>+~]+[.:\[]/.test(selector)) continue;
+    reveals++;
+    if (!/(?:transition(?:-duration)?|--_reveal):\s*(?:0s|none)/.test(body)) late.push(selector);
+  }
+  assert.deepEqual(late, [], 'these fade in; a reveal lands at once');
+  assert.ok(reveals >= 18, `only ${reveals} reveals found`);
 });
 
 test('a count and a status badge on one line share one shape and one text side (DESIGN_SYSTEM.md, "Marks on one line")', async () => {
