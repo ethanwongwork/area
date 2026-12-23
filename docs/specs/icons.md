@@ -4,7 +4,7 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
-**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`; thirteen went back to review on 2026-12-22, last section), shipped as
+**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, last sections), shipped as
 `@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
 2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
 draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
@@ -6103,7 +6103,8 @@ carried that construction; with the bite now cut by the generator they stay as s
 ## Review of 2026-12-22
 
 Findings I-03 to I-13, SF-56 and SF-57 of `docs/research/system-review-2026-12-22/README.md`. Defects only; no icon was redrawn for taste.
-The thirteen icons below are back in review and stay in the package's main entry (`batches.json` `redraws`).
+The thirteen icons below went back to review and stayed in the package's main entry; the owner approved them on 2026-12-23
+("approve the icon redraws"), and the twelve whose filled drawing changed are the filled baseline.
 
 | Icon | Change |
 |---|---|
