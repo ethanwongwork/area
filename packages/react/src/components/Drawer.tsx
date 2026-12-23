@@ -20,7 +20,7 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
   footer?: ReactNode;
   /** The edge it slides from: the inline end (default), the inline start, or the bottom. */
   side?: Manifest["side"];
-  /** The width from a side, or the height from the bottom: `sm` 384 (default) or `md` 480, as Dialog's. */
+  /** The width from a side: `sm` 384 (default) or `md` 480, as Dialog's. From the bottom it is the window's width and its content's height. */
   size?: Manifest["size"];
   /** The footer's actions: `row` (default), in a row at the end; `stacked`, one under another at full width. */
   actions?: Manifest["actions"];

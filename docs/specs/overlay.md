@@ -89,7 +89,7 @@ Area, headless Chromium (2026-09-27, gallery `behavior-*` tiles):
 | menu keys | wrap on; disabled skipped; typeahead resets after 1000ms; Tab closes | wrap: React Aria, Base UI, Fluent; skip: Radix, React Aria; APG Tab | Radix and ChatGPT keep focus on Tab (modal menu); APG, Fluent and Primer close |
 | menu item highlight | focused item takes the hover plate; keyboard focus adds the shared ring | ChatGPT plate; Area menu ring (cohesion audit) | — |
 | dismissal | Escape, outside press, choosing an item; focus returns to the trigger | APG; every system | — |
-| tooltip timing | 500ms; instant for 300ms after another closes; close 0 | Ariakit 500 / 300; Radix skip 300 | Radix 700, Base UI 600, React Aria 1500 |
+| tooltip timing | 300ms; instant for 300ms after another closes; close 0 | Ariakit 500 / 300; Radix skip 300 | Radix 700, Base UI 600, React Aria 1500 |
 | tooltip triggers | hover; keyboard focus only (`:focus-visible`); hidden on press, blur, Escape | React Aria, Base UI, Primer, MUI | — |
 | hover intent | Tooltip and Hover card share one shared hook, `useHoverIntent` (overlay.ts:108-145): a mouse or pen opens after the delay, touch never (a tap activates the trigger); keyboard focus (`:focus-visible`) opens at once; blur closes at once; Escape is one handler in the capture phase on `window` that consumes the event, so the Popover or modal Dialog underneath stays open | Audit E-18 A (owner 2026-09-30) | Tooltip opened for the mouse only and Hover card waited 700ms on focus; each had its own Escape handler |
 | tooltip hover | bridge over the gap on the trigger's side | WCAG 1.4.13; Primer's `::after` bridge | Radix uses a grace polygon |

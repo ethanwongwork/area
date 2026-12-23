@@ -54,7 +54,7 @@ Toast (after the fact, with Undo when undo is possible: prefer that to a confirm
 | description ink | default, not Dialog's muted | Radix Themes, Primer, Fluent 2, Atlassian, Spectrum (5 of 8); the type rule "one step between a title and its body" | The description is the dialog's only body; muted under a 16/500 title stepped size, weight and ink at once (owner 2026-11-06: "the type balance on this dialog looks wrong") |
 | description's last line | trimmed to its baseline (`text-box: trim-end cap alphabetic`) when no content follows it | DESIGN_SYSTEM.md Q-T2: text that closes a block is read on its glyphs, as the title's cap starts it | The gap to the buttons read 18–19 on the glyphs against the 16 inset (owner 2026-11-06: "the spacing looks off"); now 14–15 |
 | buttons | Button soft neutral Cancel; soft danger action (`tone="danger"`), solid neutral otherwise | ChatGPT (grey Cancel, red-tinted action) | Pills follow the theme's Pills setting |
-| close control | none; Escape, Cancel and the scrim cancel | ChatGPT | — |
+| close control | none; Escape and Cancel cancel, a press on the scrim does nothing | ChatGPT | — |
 | initial focus | Cancel | WAI alertdialog (least destructive); Radix, Primer measured | — |
 | footer gap above | Dialog's section gap, 16 (12 compact) | shadcn, Radix Themes, Base UI, Atlassian 16 (audit 2026-10-07) | ChatGPT 12; was 20 (an extra 4 that matched no reference) |
 

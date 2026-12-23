@@ -137,7 +137,7 @@ Tooltip's 5% white inset edge.
 | note · surface | Tooltip's (inverse #282828, 10 corner, 4 / 10 inset, 14/20, 288 max, its lift), a block that wraps; untrimmed (two lines 48) | ChatGPT and Notion show these notes on their tooltips; Carbon's is dark | Fluent and Spectrum use a light popover (12 and 24 insets), which reads as a task surface |
 | note · element | a `<span popover="manual">` after the button | Phrasing content, so the pair can sit in a `<p>` or label row (Hover card's #418 lesson) | — |
 | note · placement | Tooltip's: top, centred, 4 from the box, flips and shifts (`useAnchoredPosition`) | Tooltip spec; overlay spec | Products 6 from a box that is their mark's ink box; from ink Area is 7.4, theirs 7 and 7.9 |
-| open · hover | after 500 (Tooltip's delay), closes on leave unless the pointer moves onto the note (bridge) | ChatGPT and Notion open on hover; Tooltip's timing | Untitled 300 |
+| open · hover | after 300 (Tooltip's delay), closes on leave unless the pointer moves onto the note (bridge) | ChatGPT and Notion open on hover; Tooltip's timing | Untitled 300 |
 | open · focus | keyboard focus (`:focus-visible`) shows it at once; blur closes it | ChatGPT; Tooltip's rule | Fluent opens only on press |
 | open · press | a press (click, Enter, Space, tap) pins it: `aria-expanded="true"`; it stays until a second press, Escape, a press outside, or focus leaving both | Fluent, Spectrum, Carbon: the toggletip contract; touch has no hover | ChatGPT's press does nothing, so its note is unreachable on touch |
 | semantics | the note describes the button (`aria-describedby`); `aria-controls` points at it; no `role="tooltip"` | Tooltip's description; Carbon's `aria-expanded` | The note may hold a link, which a `tooltip` role must not |
@@ -148,7 +148,7 @@ Tooltip's 5% white inset edge.
 | State | Changes | Evidence |
 |---|---|---|
 | rest | mark in `stroke-control` ink, no plate | `area--default--rest--light` |
-| hover | `bg-component-hover` plate; ink unchanged; the note after 500 | `area--default--hover--light` |
+| hover | `bg-component-hover` plate; ink unchanged; the note after 300 | `area--default--hover--light` |
 | focus-visible | focus ring; the note at once | keyboard check (Verification) |
 | pinned (`aria-expanded="true"`) | `bg-component-active` plate; the note stays | `area--default--open--light`, `area--note--open--light` |
 | disabled | native `disabled` (the button takes no events) | test |
@@ -168,7 +168,7 @@ plate and ring follow the forced-colors stylesheet's button rules (not checked i
 
 | Peer | Shared role | Area value in peer | This component | Match / reason |
 |---|---|---|---|---|
-| Tooltip | annotation surface, delay, offset | inverse, 10, 4 / 10, 500, 4 | the same; a block that wraps | match |
+| Tooltip | annotation surface, delay, offset | inverse, 10, 4 / 10, 300, 4 | the same; a block that wraps | match |
 | Button ghost (neutral) | hover and pressed plates | `bg-component-hover` / `-active` | the same | match (was `bg-hover`, translucent, before the visual pass) |
 | Select, Combobox chevrons | quiet affordance ink | `--area-input-chevron` | the same | match |
 | Tag remove | small control inside text: corner formula, 24 target, ring offset 0 | yes | yes | match |

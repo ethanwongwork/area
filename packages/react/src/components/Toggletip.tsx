@@ -24,7 +24,7 @@ export interface ToggletipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   align?: OverlayAlign;
   /** The gap from the button, in pixels. */
   offset?: number;
-  /** Hover delay before the preview, in milliseconds (Tooltip's 500). */
+  /** Hover delay before the preview, in milliseconds (Tooltip's 300). */
   delay?: number;
   /** Whether the note is open, controlled. */
   open?: boolean;

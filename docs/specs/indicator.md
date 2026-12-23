@@ -216,7 +216,7 @@ Sources:
 | dot · size | 6px | Owner (relate to Badge): Badge dot disc is 6px; Untitled Badge Dot 6px | Figma measures 5px, Notion's status-tag dot 8px. Kept (third pass): 6px matches Badge's dot, and the products split either side; an odd 5px box also has no pixel centre at 1× |
 | dot · paint | danger role (`rgb(232, 9, 69)` light) | Figma danger (`#dc3412`), Untitled error | Hue differs from Figma's orange red; Area keeps its palette and semantic role |
 | count · height / min-width | 16px | Fluent small 16px | Untitled avatar count is 14px; 16px matches ChatGPT's 16px chrome pill and keeps two-digit counts round |
-| count · text | 12px / 16px (`control-xs`), weight 500, tabular numerals: Count sm's type | Count sm 12/16 500; Chip initials keep a 12px floor (Fluent small 10/14 and Untitled 10/13 were the earlier source) | Audit S20 B (owner 2026-09-30): the three 16px numeric marks share one type. Weight 500: Area text weights are 400/500 |
+| count · text | the mark text (11 at type 13), weight 400, tabular numerals: Count's type | Count sm 12/16 500; Chip initials keep a 12px floor (Fluent small 10/14 and Untitled 10/13 were the earlier source) | Audit S20 B (owner 2026-09-30): the three 16px numeric marks share one type. Weight 500: Area text weights are 400/500 |
 | count · padding-inline | 4px | Fluent small | — |
 | attached cutout (ring) | 1px surface | Owner 2026-09-25: match the 1px icon stroke | Untitled uses 1.5px; read as heavier than the rest of the system |
 | circular owner · placement | 2px outside the bounding-box corner | Owner 2026-09-25 (Untitled flush corner, moved 2px from centre) | — |

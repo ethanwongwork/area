@@ -28,7 +28,7 @@ Tooltip names or briefly describes a control on hover or focus, optionally with 
 keyboard shortcut. It holds no interactive content (Popover does) and no status (Toast).
 
 The Area component is the visual surface (`role="tooltip"`, sides, arrow). With a `trigger`
-it shows on hover after 500ms (`delay`) and at once on keyboard focus, hides on Escape, press,
+it shows on hover after 300ms (`delay`) and at once on keyboard focus, hides on Escape, press,
 blur or pointer leave (after `closeDelay`, default 0), stays while hovered, and anchors and flips (2026-09-27; see
 [overlay behavior](overlay.md)).
 
@@ -107,7 +107,7 @@ centred by construction ((28 − 20) / 2 = 4).
 
 ## States
 
-With a trigger: closed, delayed open (500ms), open, closing. See [overlay behavior](overlay.md).
+With a trigger: closed, delayed open (300ms), open, closing. See [overlay behavior](overlay.md).
 
 **State hooks (manifest).** `open` is the native popover's `:popover-open` (`stateAttributes`), the entry in `surface.css`.
 
@@ -159,7 +159,7 @@ new file was saved. Area keeps its documented differences (28 tall, corner 10, 1
 
 ## Motion and interaction, 2026-10-07
 
-Contract: [MOTION.md](../MOTION.md), "Tooltip". Owner values kept: open delay 500 (`TOOLTIP_DELAY`),
+Contract: [MOTION.md](../MOTION.md), "Tooltip". Owner values kept: open delay 300 (`TOOLTIP.delay`, plan C5.6; 500 until 2026-11-11),
 skip window 300 (`TOOLTIP_SKIP_DELAY`), `closeDelay` 0, keyboard focus opens at once; all are
 inside the contract (500–700, ~300).
 

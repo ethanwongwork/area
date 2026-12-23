@@ -41,7 +41,7 @@ opening are new; the menu is Menu. Not a dropdown Menu (opened from a button), n
 | Slot · property | Area value | Basis |
 |---|---|---|
 | name | `menuLabel` names the menu ("Context menu" by default; `label` is a deprecated alias); the menu is a sub-part, as SplitButton's `menuLabel`, so an `aria-label` lands on the area (ContextMenu.tsx:17-20, 142) | Audit D-18 (was `aria-label`, audit S17) |
-| open state | uncontrolled for opening (no `open` / `defaultOpen`); `onOpenChange` reports it. The position comes from the pointer or the focused element, so it cannot be opened from state: a documented exception to the overlay contract (overlay.md) | Audit S17 |
+| open state | `open`, `defaultOpen` and `onOpenChange`, as Menu (2026-11-07). Opened from state it has no pointer to open at, so it opens at the area's start, or its first item, as the keyboard does | Audit S17 |
 | position | the menu's top-left at the pointer; flipped across the pointer when it would leave the viewport (8 margin); keyboard: under the focused element, at its start | Notion; WAI |
 | surface, rows | Menu, unchanged | menu.md (same Notion lift) |
 | layer | native `popover="auto"` (top layer; Escape and click outside close it) | Popover |
