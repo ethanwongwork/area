@@ -66,7 +66,7 @@ const percent = (zoom: number) => `${Math.round(zoom * 100)}%`;
 /** A percentage button that opens the zoom menu. */
 export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomControlProps>(function ZoomControl(
   { value, defaultValue = 1, onValueChange, min = 0.02, max = 256, step = 2, presets = [0.5, 1, 2], onZoomToFit, shortcuts,
-    children, open: openProp, defaultOpen, onOpenChange, stepper = false, stops, valueLabel, views, stepRows = true, field = true, presetLabel = zoom => `Zoom to ${percent(zoom)}`, size = "sm", variant = "ghost", tone = "neutral", className, "aria-label": ariaLabel, ...rest },
+    children, open: openProp, defaultOpen, onOpenChange, stepper = false, stops, valueLabel, views, stepRows = true, field = true, presetLabel = zoom => `Zoom to ${percent(zoom)}`, size = "sm", variant = "ghost", tone = "neutral", className, disabled, inactive, inactiveText, loading, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
   const [own, setOwn] = useState(defaultValue);
@@ -88,7 +88,12 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   const canIn = zoomIn !== undefined && zoom < max;
   const canOut = zoomOut !== undefined && zoom > min;
   const shown = valueLabel ?? percent(zoom);
+  // One control, so every part is unavailable together (system review 2026-12-22, A7). Disabled takes each out of the
+  // Tab order; inactive and loading keep each one's focus and drop its press, as Button does. The percentage alone
+  // shows the spinner.
+  const held = Boolean(inactive || loading) && !disabled;
   const openChange = (next: boolean) => {
+    if (next && held) return; // an arrow key on the held button
     setOpen(next);
     if (next) { setText(percent(zoom)); setInvalid(false); }
   };
@@ -130,7 +135,7 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   const menu = (
     <Menu className="area-zoom-control__menu" open={open} onOpenChange={openChange} onKeyDown={field ? onMenuKey : undefined} align="end"
       trigger={<Button ref={ref} variant={variant} tone={tone} size={size} className={cx("area-zoom-control", stepper && "area-zoom-control--stepper", !stepper && className)}
-        aria-label={ariaLabel ?? `Zoom ${shown}`} trailingIcon={stepper ? undefined : <Glyph name="chevron-down" />} {...rest}>
+        aria-label={ariaLabel ?? `Zoom ${shown}`} trailingIcon={stepper ? undefined : <Glyph name="chevron-down" />} disabled={disabled} inactive={inactive} inactiveText={inactiveText} loading={loading} {...rest}>
         <span className="area-zoom-control__value">{shown}</span>
       </Button>}>
       {field ? <>
@@ -157,12 +162,15 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   );
   if (!stepper) return menu;
   // Icon-only, so each names itself in an Area Tooltip (docs/PRODUCT_UI.md, rule 4).
-  const stepButton = (label: string, glyph: "add" | "subtract", next: number | undefined, enabled: boolean) => (
-    <Tooltip side="bottom" describes={false} trigger={
+  // While the control says why it can't act, that takes the place of the name, as Button's `inactiveText`.
+  const reason = inactive && !disabled ? inactiveText : undefined;
+  const stepButton = (label: string, glyph: "add" | "subtract", next: number | undefined, enabled: boolean) => {
+    const button = (
       <Button variant={variant} tone={tone} size={size} iconOnly className="area-zoom-control__step" icon={<Glyph name={glyph} />}
-        aria-label={label} disabled={!enabled} onClick={event => { if (next !== undefined) set(next, event); }} />
-    }>{label}</Tooltip>
-  );
+        aria-label={label} disabled={disabled || !enabled} inactive={held} inactiveText={reason} onClick={event => { if (next !== undefined) set(next, event); }} />
+    );
+    return reason ? button : <Tooltip side="bottom" describes={false} trigger={button}>{label}</Tooltip>;
+  };
   return (
     <div role="group" aria-label={typeof ariaLabel === "string" ? ariaLabel : "Zoom"} className={cx("area-zoom-control__stepper", className)}>
       {stepButton("Zoom out", "subtract", zoomOut, canOut)}

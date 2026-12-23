@@ -22,9 +22,11 @@ commands and a typed entry inside the menu), not the canvas's own pinch or wheel
 
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
-| size | sm (default), md | Button's tiers; Figma's 24 is Area's sm in compact | Figma design panel header |
+| size | sm (default), md, lg | Button's tiers; Figma's 24 is Area's sm in compact | Figma design panel header |
+| stepper | boolean | Zoom out and Zoom in either side of the percentage, which keeps the menu and drops its chevron; plates 2 apart | A browser's "− 100% +" row (owner, 2026-10-14) |
+| views, valueLabel | named ways to show the content, radio rows before the presets; the button shows the name ("Fit") | The desktop gallery's automatic scale (owner, 2026-10-18) | Area's own app |
 | content | fit row (with `onZoomToFit`); presets (50 / 100 / 200%, the current one checked); view toggles as children | Figma's menu | Figma |
-| state | at a preset, disabled | Figma checks the current preset | Figma |
+| state | at a preset; disabled, inactive, loading (Button's, for every part at once) | Figma checks the current preset | Figma |
 
 ## Sources
 
@@ -70,7 +72,8 @@ keys (typing, editing, Home, End); ArrowDown and ArrowUp move to the first and t
 The field is the arrow order's first stop: ArrowUp from the first row, ArrowDown from the last and Home reach it, and a
 digit typed on a row starts a zoom in it. The menu opens on the current zoom's row. Rows follow Menu: an action or
 a preset closes the menu and returns focus to the button; a view toggle (`checked`) stays open. The page binds the
-shortcuts; the menu shows them.
+shortcuts; the menu shows them. `disabled` takes every part out of the Tab order; `inactive` (with `inactiveText`) and
+`loading` keep each part's focus and drop its press, and the menu stays shut. Only the percentage shows the spinner.
 
 **State hooks (manifest).** `open` is its Menu's (`statesFrom`, `:popover-open`).
 
@@ -112,7 +115,7 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
   either side of the percentage, which keeps the menu and drops its chevron; `stops` (the zooms − and + and the menu's
   Zoom in / out move between, else × / ÷ `step`); `valueLabel` ("Fit" while the view fits). The reference is a
   screenshot of a browser menu row, not a capture: sizes are Area's ghost sm Button, to be measured if the owner
-  wants Chrome's own. Not yet a gallery tile.
+  wants Chrome's own. Its gallery tile came on 2026-12-23.
 - 2026-10-18 · owner (desktop gallery: "make the zoom view options more clear … just be Auto, Fit 50% … 200% … remove
   the zoom in and zoom out options … is there not supposed to be a gap at all between the backplate") → `views` (named
   ways to show the content, radio rows before the presets), `stepRows` and `field` (to leave out the Zoom in / out rows
@@ -136,3 +139,11 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
 
 - **What changed:** keys reach the typed zoom (above); before, only a pointer did. Where the menu opens is unchanged.
 - **Why:** A1 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite.
+
+### 2026-12-23 · Unavailable as one (A7, A18)
+
+- **What changed:** `disabled`, `inactive`, `inactiveText` and `loading` reach the stepper's buttons; they reached the
+  percentage alone, so a disabled control still zoomed. An inactive or loading control's menu no longer opens with an
+  arrow key. New tiles: Variant / stepper and Size / lg.
+- **Why:** A7 and A18 in `docs/research/system-review-2026-12-22`. Held by `zoom-control.test.mjs` and the behaviour
+  suite `actions`.
