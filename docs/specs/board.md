@@ -303,3 +303,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-27 · The card's ring stays a shadow (S7)
 
 - Sampled at 1x, 1.25x, 1.5x and 2x, Stroke width 0, 1 and 2, light and dark: at every fractional layout position tried (0, 0.25, 0.4, 0.5, 0.75) the shadow ring paints the same device pixels as at a whole one, and at 1.25x and 1.5x the same as an outline does. Under a fractional `translate` it spreads over two pixels, and so do an outline and a border, so no other way of drawing it is sharper.
+
+### 2026-12-27 · Where a card's props go (system review, C5C-23)
+
+- `className` goes to the card; `style`, the ref and every other prop go to its link. The prop comment says so.

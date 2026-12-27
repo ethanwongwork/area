@@ -1,6 +1,7 @@
 // Citation: links a source from the text it supports. A pill (ChatGPT's answer citations) or a footnote number
 // (Wikipedia's [13]). docs/specs/citation.md.
 import { LinkAnchor } from "./link-component.tsx";
+import { useLocale } from "./dates.ts";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { citationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -33,6 +34,7 @@ export const Citation = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CitationPr
   { variant = "pill", label, title, icon, more = 0, ink, className, target, rel, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
+  const locale = useLocale(undefined);
   if (variant === "footnote") {
     return (
       <LinkAnchor ref={ref} className={citationVariants({ variant, ink: ink ?? "blue" }, className)} target={target} rel={rel}
@@ -41,13 +43,14 @@ export const Citation = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CitationPr
       </LinkAnchor>
     );
   }
-  const extra = more > 0 ? `, ${more} more source${more === 1 ? "" : "s"}` : "";
+  const count = more > 0 ? new Intl.NumberFormat(locale).format(more) : ""; // 1,200, grouped as the reader writes it
+  const extra = more > 0 ? `, ${count} more source${more === 1 ? "" : "s"}` : "";
   return (
     <LinkAnchor ref={ref} className={citationVariants({ variant, ink }, className)} target={target ?? "_blank"} rel={rel ?? "noopener noreferrer"}
       aria-label={ariaLabel ?? `${label}${title ? `: ${title}` : ""}${extra}`} {...rest}>
       {icon ? <span className="area-citation__icon" aria-hidden="true">{typeof icon === "string" ? <img src={icon} alt="" /> : icon}</span> : null}
       <span className="area-citation__label">{label}</span>
-      {more > 0 ? <span className="area-citation__count" aria-hidden="true">{`+${more}`}</span> : null}
+      {more > 0 ? <span className="area-citation__count" aria-hidden="true">{`+${count}`}</span> : null}
     </LinkAnchor>
   );
 });

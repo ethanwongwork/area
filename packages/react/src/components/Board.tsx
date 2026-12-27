@@ -62,6 +62,7 @@ export const BoardColumn = /* @__PURE__ */ forwardRef<HTMLElement, BoardColumnPr
   );
 });
 
+/** BoardCard's props. `className` goes to the card; `ref`, `style` and the rest go to its link, the title. */
 export interface BoardCardProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "title"> {
   /** The card's title; it is the link that opens the item. */
   title: ReactNode;

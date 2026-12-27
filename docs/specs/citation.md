@@ -217,3 +217,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-23 · "+N" on the name's baseline (review of Phase 3, R3-05)
 
 - The "+N" is a text part of the mark recipe, as the name is. It was centred as a line of its own, so at type 12 it stood 1 above the name (0.55 above the pill's middle, the name 0.43 under it). At the default type nothing moves by a pixel. Test: `data-display.test.mjs`, types 12 to 16.
+
+### 2026-12-27 · "+N" in the reader's numbers (system review, C5C-25)
+
+- `more={1200}` read "+1200"; it is grouped in the locale, as Count and Chart are.
+- Tiles for every footnote ink.
