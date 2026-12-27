@@ -33,13 +33,16 @@
     background-color: transparent;
     box-shadow: none;
   }
-  /* A grouped field keeps its value (system evaluation F3.2, 2026-11-11): its least width is its content, the value (or the
+  /* A grouped field keeps its value (system evaluation F3.2, 2026-11-11): what it asks for is its content, the value (or the
      placeholder) between its insets, so a group in a content-sized place (a toolbar, an inline row, a width that is a
      share of an unsized parent) clips nothing rather than falling to 0. A text control's own intrinsic width is 20
-     characters, so the control is sized by its content (field-sizing) and the field still grows to fill the group. Where
-     field-sizing is not supported the field keeps no minimum, as before. */
+     characters, so the control is sized by its content (field-sizing) and the field still grows to fill the group. It is
+     what the field asks for, never the least it takes: in a narrower group the value gives way and ends in an ellipsis, so
+     the parts after it stay in the group (C5A-01, 2026-12-27; as a minimum it pushed the action out). A Number field beside
+     another field keeps its digits. Where field-sizing is not supported the field asks for nothing, as before. */
   @supports (field-sizing: content) {
-    .area-input-group > :is(.area-input, .area-number-field) { min-inline-size: min-content; }
+    .area-input-group > :is(.area-input, .area-number-field) { inline-size: auto; }
+    .area-input-group > .area-number-field:is(:has(~ :is(.area-input, .area-number-field)), :is(.area-input, .area-number-field) ~ *) { min-inline-size: min-content; }
     .area-input-group > .area-input > .area-input__control,
     .area-input-group > .area-number-field > .area-number-field__control { field-sizing: content; }
   }
@@ -65,7 +68,9 @@
   }
   /* A segment's own ring sits inside it: the group clips what reaches past its edge (2026-12-22). */
   .area-input-group > .area-button:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
-  .area-input-group > .area-button--solid:focus-visible { outline-color: var(--_on-solid); }
+  /* On a solid fill the ring stands one pixel in, in the label's ink, as a solid Button's inside ring does (button.css):
+     flush with the edge it read as a smaller block (C5A-10). */
+  .area-input-group > .area-button--solid:focus-visible { outline-color: var(--_on-solid); outline-offset: calc(-1 * var(--area-focus-width) - 1px); /* spec: button.css, one pixel in */ }
   .area-input-group__text {
     display: inline-flex;
     align-items: center;

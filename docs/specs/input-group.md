@@ -95,7 +95,7 @@ The sizes (sm) radius was 8 at capture; since audit S4 it is 6.
 | segment rule | 1px `border-decorative` before each other child (`input-group.css:103`) | Figma value row: 1px gap between hex and opacity | Figma's colour row has none; kept (third pass): two fields in one group, and the rule marks where each edits |
 | affix | gutter sides (12 md), `fg-muted` | Peer: Input affix; Figma "%" at 50% | — |
 | child gap | children read the group's gap tier, 6 at sm, md and lg (`--_group-gap`, `input-group.css:8, :29-31`; passed on at `:53`, `:77`); compact sm 4 | Peer: Input, Button (audit S14) | Was 4 / 8 / 8 |
-| field minimum | a grouped Input or Number field is at least its content wide (`min-inline-size: min-content`, its control sized by `field-sizing: content`), so the value or placeholder and its insets always show; it still grows to fill the group. Where `field-sizing` is unsupported the field keeps no minimum | System evaluation F3.2 (VA4): in a content-sized place (an inline row, a width that is a share of an unsized parent) the field fell to 0 × 18 and Number field's "100%" clipped to "1(" | A text control's own intrinsic width is 20 characters, so `min-content` alone would hold the group at ~258 |
+| field width | a grouped Input or Number field asks for its content's width (`inline-size: auto`, its control sized by `field-sizing: content`), so a group in a content-sized place shows the value; it grows to fill the group and, in a narrower one, gives way with an ellipsis so the parts after it stay whole. A Number field beside another field keeps its digits. Where `field-sizing` is unsupported the field asks for nothing | System evaluation F3.2 (VA4): in a content-sized place (an inline row, a width that is a share of an unsized parent) the field fell to 0 × 18 and Number field's "100%" clipped to "1(" | A text control's own intrinsic width is 20 characters, so `min-content` alone would hold the group at ~258 |
 | mode select | 3 × H wide first child (`input-group.css:102`) | Existing Area recipe | — |
 | validation | invalid: danger edge, danger halo on focus; success / warning: tone edge, **held through focus with the tone halo** (`input-group.css:34-35, 41-45`) | Peer: Input and Select hold the tone; second pass item 11; third pass | Success and warning gave way to the focus edge on focus until the third pass |
 | disabled | field paint when the group is `aria-disabled` or a direct child is disabled: fill `input-bg-disabled`, `border-faint`, `fg-disabled` (InputGroupText included), no hover (`input-group.css`) | Audit "Disabled" (text fields); second pass item 11; audit B-10, B-14 | Was no group paint; InputGroupText kept its muted ink |
@@ -115,7 +115,7 @@ The sizes (sm) radius was 8 at capture; since audit S4 it is 6.
 
 `div role="group"`; name it with `aria-label` or `aria-labelledby`. `InputGroupText` is
 passive: include its meaning in the neighbouring control's name. Every child keeps its own
-tab stop and name. The group takes `disabled` and validation (`aria-invalid` or
+tab stop and name: a Field around the group names the group, never the control in it. The group takes `disabled` and validation (`aria-invalid` or
 `data-validation-status`), as a Field sets them, and passes them to its Input, NumberField and
 Select through `InputGroupContext` (`input-group-context.ts`); a disabled group sets
 `aria-disabled` and disables those controls. `required` is accepted and ignored on the group
@@ -247,3 +247,10 @@ width still follows its text's advance (fractional by nature, the divider is pix
 ### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
 
 - A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-27 · A long value gives way, and a solid action's ring (C5A-01, C5A-09, C5A-10)
+
+- The content width of 2026-11-11 was a minimum, so in a 200 group a long value grew the field to 325 to 337 and pushed the Button 192 to 228 past the end, where the group clipped it. It is what the field asks for now. The Button ends 1 inside the edge and the value has its ellipsis. The case the minimum was for still shows its value. Held by the behaviour suite `fit`.
+- A solid Button's focus ring in the group stands one pixel in, as the Button's own inside ring; flush, it read as a smaller block.
+- Documentation said a Field labels the group; it says now that each inner field needs its own name too.
+- Needs the owner: a Button with words is held to a square, so "Apply" shows as "Ap…" (C5A-11).
