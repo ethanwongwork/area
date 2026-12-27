@@ -297,3 +297,8 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 
 - `columns` is the most a grid draws; a narrower place gets fewer, and Up and Down read the columns drawn. Six columns ran 36 past a 140 column.
 - In a palette each color runs 1 under the cells after it, so a cell of fractional width leaves no hairline. The hovered, chosen and focused cell keeps to its own box.
+
+### 2026-12-27 · Whole height, and forced colors in a palette (C5A-16, C5A-30)
+
+- A palette's height rounds up to a whole pixel (27.5 → 28 in 220); its cells are a share of its width.
+- In forced colors the chosen palette cell has a Highlight ring at the selected width, on a Canvas line that parts it from its color; it had a dark line close to its neighbours'. The focused cell's ring is Highlight at the focus width, and a cell both chosen and focused has a second line inside.

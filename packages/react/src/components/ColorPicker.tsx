@@ -412,7 +412,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
       {/* Colour geometry is physical in every script, as AlignmentPicker's grid (audit F-16): the
           area's white sits left and the tracks' gradients run left to right, so both stay LTR. */}
       {view === "spectrum" && <div className="area-color-picker__area" dir="ltr"
-        onPointerDown={event => { if (disabled || event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.querySelector("input")?.focus(); point(event); }}
+        onPointerDown={event => { if (disabled || event.button !== 0) return; event.preventDefault(); /* the press's own default would take the focus back off the slider */ event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.querySelector("input")?.focus(); point(event); }}
         onPointerMove={event => { if (!disabled && event.currentTarget.hasPointerCapture(event.pointerId)) point(event); }}>
         {bandPath && <svg className="area-color-picker__band" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <defs><pattern id={`${id}-dots`} width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.4" /></pattern></defs>
@@ -561,7 +561,7 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
     {header && <div className="area-color-picker__header">{header}</div>}
     <div className="area-color-picker__body">
       <div className="area-color-picker__area area-color-picker__area--gamut" dir="ltr"
-        onPointerDown={event => { if (disabled || event.button !== 0) return; event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.querySelector("input")?.focus(); point(event); }}
+        onPointerDown={event => { if (disabled || event.button !== 0) return; event.preventDefault(); /* the press's own default would take the focus back off the slider */ event.currentTarget.setPointerCapture(event.pointerId); event.currentTarget.querySelector("input")?.focus(); point(event); }}
         onPointerMove={event => { if (!disabled && event.currentTarget.hasPointerCapture(event.pointerId)) point(event); }}>
         <canvas ref={canvas} className="area-color-picker__plane" width={PLANE} height={PLANE} aria-hidden="true" />
         <span className="area-color-picker__thumb" aria-hidden="true" />

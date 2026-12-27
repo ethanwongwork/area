@@ -79,6 +79,7 @@
     position: relative;
     border-radius: var(--area-radius-control-sm);
     overflow: clip;
+    block-size: calc-size(auto, round(up, size, 1px)); /* a share of the width is rarely whole; what follows starts on a pixel (C5A-16) */
   }
   /* The swatch ring, round the whole grid, on a layer over the cells: as the grid's own outline it was painted under
      them (each swatch is positioned), so a white cell lost its corner on a white page (round 81). The selected and
@@ -138,6 +139,19 @@
   }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):has(input:focus-visible) > .area-color-swatch { box-shadow: 0 0 0 1px #fff, var(--_focus-ground); /* spec: the chosen ring's outer line */ }
   @media (forced-colors: active) {
-    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch { outline-color: Highlight; }
+    /* That 1px edge (forced-colors.css, a later layer) holds the swatch's outline, so the focused cell's ring is drawn
+       inside it too; a chosen one's holds a second line, so focus and choice stay apart. */
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch {
+      --_ring-end: calc(var(--area-stroke-width) + var(--area-focus-width));
+      box-shadow: inset 0 0 0 var(--_ring-end) Highlight, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap)) Canvas;
+    }
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):has(input:focus-visible) > .area-color-swatch {
+      box-shadow: inset 0 0 0 var(--_ring-end) Highlight, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap)) Canvas, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap) + var(--area-stroke-width)) Highlight;
+    }
+    /* The chosen cell takes the rows' Highlight ring, on a Canvas line that parts it from any color (C5A-30). Drawn inside
+       the 1px edge every swatch keeps here. */
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):not(:has(input:focus-visible)) > .area-color-swatch {
+      box-shadow: inset 0 0 0 calc(var(--area-stroke-width) + var(--area-selected-width)) Highlight, inset 0 0 0 calc(var(--area-stroke-width) * 2 + var(--area-selected-width)) Canvas;
+    }
   }
 }
