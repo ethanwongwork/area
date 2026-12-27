@@ -2,8 +2,9 @@
 
   /* The data views page's system in the app's kit: a module's body is its plot, then its key or legend, 12 apart; a
      plot is drawn at its own width (overflow visible, so a halo or an end label may sit on the inset). Type, all on
-     Area's ramp: labels (axis ticks, units, legend words) Geist Mono 11/14 muted; a number on a mark 11/14 500; rows'
-     names 13/18; amounts tabular; the ring's total title-sm 500 in the mono. Strokes, all 1px: a guide is the muted ink
+     Area's ramp: labels (axis ticks, units, legend words) the UI sans 11/14, tabular, muted; a number on a mark 11/14 500; rows'
+     names 13/18; amounts tabular; the ring's total
+     title-sm 400 with its tracking (owner, 2026-11-11, plan A9.11; as Chart's). Strokes, all 1px: a guide is the muted ink
      at 45% over the card. An empty cell is the trough (bg-component). */
   .studio-data {
     --_guide: color-mix(in oklab, var(--area-fg-muted) 45%, var(--area-card-fill, var(--area-bg-surface)));
@@ -16,18 +17,18 @@
   .studio-data__plot > svg { inline-size: 100%; }
   .studio-data__label, .studio-data__axis, .studio-data__legend {
     color: var(--area-fg-muted);
-    font-family: var(--area-font-mono);
+    font-family: var(--area-font-sans);
     font-size: var(--area-text-xs-size);
     line-height: var(--area-text-xs-leading);
     font-variant-numeric: tabular-nums;
   }
   .studio-data__axis { fill: var(--area-fg-muted); }
-  .studio-data__value { fill: var(--area-fg-default); font-family: var(--area-font-mono); font-size: var(--area-text-xs-size); font-weight: var(--area-weight-strong); font-variant-numeric: tabular-nums; }
+  .studio-data__value { fill: var(--area-fg-default); font-family: var(--area-font-sans); font-size: var(--area-text-xs-size); font-weight: var(--area-weight-strong); font-variant-numeric: tabular-nums; }
   /* On the blue ladder every light step carries the text ink; dark's two brightest (300, 200) carry the page's. */
   .studio-data__value--on { fill: light-dark(var(--area-fg-default), var(--area-bg-page)); }
   .studio-data__empty { fill: var(--area-bg-component); }
   .studio-data__guide { stroke: var(--_guide); stroke-width: 1; }
-  .studio-data__total { fill: var(--area-fg-default); font-family: var(--area-font-mono); font-size: var(--area-title-sm-size); font-weight: var(--area-weight-strong); font-variant-numeric: tabular-nums; }
+  .studio-data__total { fill: var(--area-fg-default); font-family: var(--area-font-sans); font-size: var(--area-title-sm-size); letter-spacing: var(--area-title-sm-tracking); font-weight: var(--area-weight-regular); font-variant-numeric: tabular-nums; }
   /* A legend: keys 8 square (corner 2), 8 from their words, items 16 apart. */
   .studio-data__legend { display: flex; flex-wrap: wrap; gap: var(--area-space-4) var(--area-space-16); align-items: center; }
   .studio-data__keyed { display: inline-flex; align-items: center; gap: var(--area-space-8); min-inline-size: 0; }

@@ -869,7 +869,7 @@ type 13; every size moves with the Type setting, every gap with Density.
 | Metadata on a row's line (time, step count, size) | `text-sm` 12 on the row's 18 | muted | 400 | the row's end |
 | A caption or note standing alone, a timestamp | `text-sm` 12/16 | muted | 400 | under a block, 8 under it |
 | A figure | `title-lg` 26/30 | default | 400 | a stat card's value |
-| Data labels (axes, keys, ticks) | `text-xs` 11/14, mono | muted | 400 | charts and data views |
+| Data labels (axes, keys, ticks) | `text-xs` 11/14, the UI sans, tabular | muted | 400 | charts and data views |
 | Prose | `text-lg` 15/22, at most 66ch | default | 400 | paragraphs 16 apart between line boxes (`text-lg-prose-gap`; 27 on the glyphs, as a reply's), the block trimmed to its first cap and last baseline |
 | Code | mono 13/20 in Code block; inline code 0.875em of its text | default | 400 | |
 
