@@ -22,6 +22,9 @@ test("every old tab's link redirects to its place", () => {
     ["#components", "#system/area/components"],
     ["#components/button", "#system/area/components/button"],
     ["#components/button/size-sm", "#system/area/components/button/size-sm"],
+    // A tile that left the gallery (Split button's ghost with words, 2026-12-22) opens the one that took its place.
+    ["#components/split-button/ghost-text", "#system/area/components/split-button/ghost-icon-rest"],
+    ["#system/area/components/split-button/ghost-text", "#system/area/components/split-button/ghost-icon-rest"],
     ["#typography", "#system/area/typography"],
     ["#typography/heading-1", "#system/area/typography/heading-1"],
     ["#color/blue", "#system/area/colors/blue"],
