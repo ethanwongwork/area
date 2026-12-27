@@ -197,8 +197,9 @@ export const FileUploadItem = /* @__PURE__ */ forwardRef<HTMLLIElement, FileUplo
           <div className={fileUploadItemVariants.element("text")}>
             <p className={fileUploadItemVariants.element("name")}>{name}</p>
             <p className={fileUploadItemVariants.element("meta")}>
-              {size != null ? <><span>{formatFileSize(size)}</span><span className={fileUploadItemVariants.element("separator")} aria-hidden="true" /></> : null}
+              {size != null ? <span>{formatFileSize(size)}</span> : null}
               <span className={fileUploadItemVariants.element("status")}>
+                {size != null ? <span className={fileUploadItemVariants.element("separator")} aria-hidden="true" /> : null}
                 {status === "complete" ? <Glyph name="check" /> : null}<span>{statusText}</span>
               </span>
             </p>

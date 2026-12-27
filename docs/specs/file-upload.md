@@ -338,3 +338,7 @@ the row appears, so "Complete" says which file and a list of rows is not several
 ### 2026-12-23 · Submenu and upload handlers composed (SF-54)
 
 - A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.
+
+### 2026-12-27 · The size's line goes with its status (C5A-15)
+
+- The line between the size and the status belongs to the status, so when the status wraps under the size the line goes too. An error showed "1.2 MB" with a line and nothing after it. Side by side, nothing moves.
