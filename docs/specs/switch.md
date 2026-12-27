@@ -332,3 +332,7 @@ at 15, 16 at 16, every tier alike (sm and lg tracks are 4 either side of the tog
 ### 2026-12-23 · The error edge (D-11)
 
 - An invalid Switch wears the fields' error edge round its track, on or off; the hover layer stops inside the edge. Disabled drops it; in forced colors it is dashed.
+
+### 2026-12-27 · Whole height with a description (C5A-16)
+
+- A Switch with a description rounds its height up to a whole pixel: 29.61, 31.61 and 33.61 → 30, 32 and 34 at sm, md and lg. The words and the track do not move.

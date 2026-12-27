@@ -177,6 +177,8 @@
   .area-switch__label { text-box: trim-start cap alphabetic; }
   .area-switch__description { text-box: trim-end cap alphabetic; }
   .area-switch__label:only-child { text-box-trim: trim-both; }
+  /* The trimmed lines sum to a fraction (29.61 at the default), rounded up as a choice card's (choice.css; C5A-16). */
+  .area-switch { block-size: calc-size(auto, round(up, size, 1px)); }
   .area-switch__loading { display: inline-flex; align-items: center; min-block-size: var(--_h); order: 1; }
   .area-switch--end .area-switch__text { order: 2; }
   .area-switch--start .area-switch__text { order: -2; }
