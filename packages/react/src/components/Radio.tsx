@@ -6,6 +6,7 @@ import {
   forwardRef,
   useContext,
   useId,
+  useMemo,
   useRef,
 } from "react";
 import { useControllableValue } from "./controllable-value.ts";
@@ -80,10 +81,13 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
   const status = error ? "error" : validationStatus;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const legendId = useId();
-  const change = (event: ChangeEvent<HTMLInputElement>) => {
-    if (readOnly) return;
-    setSelectedValue(event.target.value, event);
-  };
+  // The radios render when what they read changes, not each time the page does (K-14): a choice calls this render's setter.
+  const choose = useRef<((event: ChangeEvent<HTMLInputElement>) => void) | null>(null);
+  choose.current = event => { if (!readOnly) setSelectedValue(event.target.value, event); };
+  const form = rest.form;
+  const context = useMemo<RadioGroupContextValue>(() => ({
+    name: groupName, value: selectedValue, disabled, readOnly, required, onChange: event => choose.current!(event), form,
+  }), [groupName, selectedValue, disabled, readOnly, required, form]);
 
   // A form reset returns an uncontrolled group to its first value, as Switch and Slider do
   // (audit C-9); the radios are controlled by the group, so the native reset alone can't.
@@ -112,7 +116,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
       <legend className="area-radio-group__legend" id={legendId}>{label}</legend>
       {description ? <span className="area-radio-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-radio-group__options">
-        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, required, onChange: change, form: rest.form }}>
+        <RadioGroupContext.Provider value={context}>
           {children}
         </RadioGroupContext.Provider>
       </div>

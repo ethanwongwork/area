@@ -3,7 +3,7 @@
 // the toggles join the toolbar's own roving instead. Spec: docs/specs/toggle-group.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
-import { createContext, forwardRef, useContext, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useMemo, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -79,17 +79,18 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
   </>;
   const [rootTabIndex, setRootTabIndex] = useState(0);
 
-  const context: ToggleGroupContextValue = {
-    pressed: item => value.includes(item),
-    toggle: (item, event) => {
-      const current = latest.current;
-      const next = current.includes(item) ? current.filter(v => v !== item) : selectionMode === "single" ? [item] : [...current, item];
-      latest.current = next;
-      setValue(next, event);
-    },
-    disabled,
-    inToolbar,
+  // The toggles render when what they read changes, not as focus enters or leaves the group (K-14): a press calls this
+  // render's setter.
+  const press = useRef<ToggleGroupContextValue["toggle"] | null>(null);
+  press.current = (item, event) => {
+    const current = latest.current;
+    const next = current.includes(item) ? current.filter(v => v !== item) : selectionMode === "single" ? [item] : [...current, item];
+    latest.current = next;
+    setValue(next, event);
   };
+  const context = useMemo<ToggleGroupContextValue>(() => ({
+    pressed: item => value.includes(item), toggle: (...by) => press.current!(...by), disabled, inToolbar,
+  }), [value, disabled, inToolbar]);
 
   // outline is ButtonGroup's joined look; soft (Segmented's track) and ghost (Toolbar's toggles) are the group's own.
   const classes = toggleGroupVariants({ variant, size, fullWidth }, cx(

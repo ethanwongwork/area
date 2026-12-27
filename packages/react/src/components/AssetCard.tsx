@@ -5,7 +5,7 @@
 // of cards (one Tab stop, arrows in two dimensions, typeahead) that also opens the focused card on Enter or a double
 // click, as FileGrid; as a waterfall its cards hug their assets in columns, each dropped into the shortest. Spec:
 // docs/specs/asset-card.md.
-import { createContext, forwardRef, useContext, useRef, isValidElement } from "react";
+import { createContext, forwardRef, useContext, useMemo, useRef, isValidElement } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
@@ -222,6 +222,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
   const box = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(box, ref);
   useWaterfall(box, layout === "waterfall");
+  const context = useMemo(() => ({ open: onOpen, layout, container }), [onOpen, layout, container]);
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || !onOpen || event.key !== "Enter") return;
@@ -231,7 +232,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
     onOpen(option.dataset.value);
   };
   return (
-    <GridContext.Provider value={{ open: onOpen, layout, container }}>
+    <GridContext.Provider value={context}>
       <ListBox ref={mergedRef}
         layout="grid" className={assetGridVariants({ layout }, className)} onKeyDown={keyDown} {...rest}>
         {children}

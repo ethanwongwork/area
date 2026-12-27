@@ -2,7 +2,7 @@
 // image's preview) over its name and a detail line, as Finder lays items out with the label below. The grid is a
 // ListBox grid of tiles (one Tab stop, arrows in two dimensions, typeahead, the row plates' paint) that also opens the
 // focused item on Enter or a double click. Spec: docs/specs/file-tile.md.
-import { createContext, forwardRef, useContext } from "react";
+import { createContext, forwardRef, useContext, useMemo } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { fileGridVariants, fileTileVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { ListBox, ListBoxItem, type ListBoxProps, type ListBoxItemProps } from "./ListBox.tsx";
@@ -51,6 +51,7 @@ export interface FileGridProps extends Omit<ListBoxProps, "layout"> {
 export const FileGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, FileGridProps>(function FileGrid(
   { size, onOpen, onKeyDown, className, children, ...rest }, ref,
 ) {
+  const context = useMemo(() => ({ open: onOpen }), [onOpen]);
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || !onOpen || event.key !== "Enter") return;
@@ -61,7 +62,7 @@ export const FileGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, FileGridProps
     onOpen(option.dataset.value);
   };
   return (
-    <GridContext.Provider value={{ open: onOpen }}>
+    <GridContext.Provider value={context}>
       <ListBox ref={ref} layout="grid" className={fileGridVariants({ size }, className)} onKeyDown={keyDown} {...rest}>
         {children}
       </ListBox>

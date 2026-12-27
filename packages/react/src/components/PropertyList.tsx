@@ -100,8 +100,11 @@ export const PropertyList = /* @__PURE__ */ forwardRef<HTMLUListElement, Propert
     moveDrag: event => {
       if (!drag.current) return;
       const next = slotAt(event.clientY);
-      dropRef.current = next && !next.noop ? { slot: next.slot, top: next.top } : null;
-      setDrop(dropRef.current);
+      const place = next && !next.noop ? { slot: next.slot, top: next.top } : null;
+      // A move within the same place draws nothing new, so the rows don't render for each one (K-14).
+      if (place?.slot === dropRef.current?.slot && place?.top === dropRef.current?.top) return;
+      dropRef.current = place;
+      setDrop(place);
     },
     endDrag: commit => {
       const state = drag.current;

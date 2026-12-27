@@ -1,7 +1,7 @@
 // Accordion and AccordionItem: a stack of collapsible items (one open at a time unless `multiple`),
 // and one item, which also stands alone as a Notion-style toggle. Spec: docs/specs/accordion.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
-import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { accordionVariants, accordionItemVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -119,14 +119,12 @@ export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionPro
   ref,
 ) {
   const [value, setValue] = useControllableValue(valueProp, defaultValue, onValueChange);
-  const context: GroupContext = {
-    variant, size, headingLevel,
-    isOpen: item => value.includes(item),
-    setOpen: (item, open, event) => {
-      const next = open ? (multiple ? [...value.filter(v => v !== item), item] : [item]) : value.filter(v => v !== item);
-      setValue(next, event);
-    },
-  };
+  // The items render when what they read changes, not each time the page does (K-14): a press calls this render's setter.
+  const change = useRef<GroupContext["setOpen"] | null>(null);
+  change.current = (item, open, event) => setValue(open ? (multiple ? [...value.filter(v => v !== item), item] : [item]) : value.filter(v => v !== item), event);
+  const context = useMemo<GroupContext>(() => ({
+    variant, size, headingLevel, isOpen: item => value.includes(item), setOpen: (...press) => change.current!(...press),
+  }), [variant, size, headingLevel, value]);
   return (
     <div ref={ref} {...rest} className={accordionVariants({}, className)}>
       <AccordionContext.Provider value={context}>{children}</AccordionContext.Provider>
