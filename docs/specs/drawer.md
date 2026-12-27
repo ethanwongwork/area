@@ -261,3 +261,7 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 ### 2026-12-22 · Fits the window (SF-29, D-33)
 
 - A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens and the drawer's own `close` event as it closes; a drawer that isn't modal passes the key or press that closed it. Held by the behaviour `open-change` suite.

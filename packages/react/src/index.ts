@@ -125,7 +125,7 @@ export * from "./components/Code.tsx";
 export * from "./components/CodeBlock.tsx";
 export * from "./components/Kbd.tsx";
 export { computePosition } from "./components/overlay.ts";
-export type { OverlayAlign, OverlaySide, Position, PositionOptions } from "./components/overlay.ts";
+export type { OpenChangeEvent, OverlayAlign, OverlaySide, Position, PositionOptions } from "./components/overlay.ts";
 export * from "./components/Select.tsx";
 export * from "./components/Textarea.tsx";
 export * from "./components/Checkbox.tsx";

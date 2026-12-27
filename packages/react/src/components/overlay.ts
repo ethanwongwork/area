@@ -10,11 +10,19 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject, SyntheticEvent } from "react";
 import { LONG_PRESS, LONG_PRESS_CLICK, LONG_PRESS_SLOP } from "./timing.ts";
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
 export type OverlayAlign = "start" | "center" | "end";
+
+/**
+ * What opened or closed a surface, the second argument of every `onOpenChange` (GOVERNANCE.md, section 4): React's event
+ * for a press or a key, the browser's own for what it reports itself (a popover's `toggle`, a shortcut on the window).
+ * Nothing did it when a form reset, a trigger scrolled away or an action finished, so the argument is optional.
+ */
+export type OpenChangeEvent = SyntheticEvent | Event;
+type SetOpen = (open: boolean, event?: OpenChangeEvent) => void;
 
 export interface PositionOptions {
   side: OverlaySide;
@@ -97,15 +105,15 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
 }
 
 /** Controlled or uncontrolled open state. */
-export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: SetOpen | undefined) {
   const [local, setLocal] = useState(defaultOpen ?? false);
   const value = open ?? local;
   // The latest callback, so a listener or timer made when a surface opened tells the caller's current one.
   const change = useRef(onOpenChange);
   change.current = onOpenChange;
-  const set = useCallback((next: boolean) => {
+  const set = useCallback<SetOpen>((next, event) => {
     if (open === undefined) setLocal(next);
-    change.current?.(next);
+    change.current?.(next, event);
   }, [open]);
   return [value, set] as const;
 }
@@ -118,14 +126,18 @@ export function useOpenState(open: boolean | undefined, defaultOpen: boolean | u
  * - Keyboard focus (`:focus-visible`) opens at once; blur closes at once.
  * - Escape closes only this surface, in the capture phase on `window`, and is consumed so the
  *   Popover or modal Dialog the trigger sits in stays open (WCAG 1.4.13, audit E-4).
+ * - It reports changes only: a blur, a press or a leave while closed is not a close.
  */
-export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, { delay, closeDelay, onClose }: { delay: number; closeDelay: number; onClose?: () => void }) {
+export function useHoverIntent(open: boolean, setOpen: SetOpen, { delay, closeDelay, onClose }: { delay: number; closeDelay: number; onClose?: () => void }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const clear = () => clearTimeout(timer.current);
-  const show = (wait = delay) => { clear(); if (wait <= 0) setOpen(true); else timer.current = setTimeout(() => setOpen(true), wait); };
-  const hide = (wait = closeDelay) => {
+  const now = useRef(open);
+  now.current = open;
+  const change: SetOpen = (next, event) => { if (next !== now.current) { now.current = next; setOpen(next, event); } };
+  const show = (event?: OpenChangeEvent, wait = delay) => { clear(); if (wait <= 0) change(true, event); else timer.current = setTimeout(() => change(true, event), wait); };
+  const hide = (event?: OpenChangeEvent, wait = closeDelay) => {
     clear();
-    const close = () => { onClose?.(); setOpen(false); };
+    const close = () => { onClose?.(); change(false, event); };
     if (wait <= 0) close(); else timer.current = setTimeout(close, wait);
   };
   useEffect(() => clear, []);
@@ -135,7 +147,7 @@ export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, 
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       event.stopPropagation();
-      hide(0);
+      hide(event, 0);
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
@@ -145,7 +157,7 @@ export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, 
     /** True for a pointer that can hover; touch is left to the trigger's own activation. */
     hovers: (event: { pointerType: string }) => event.pointerType === "mouse" || event.pointerType === "pen",
     /** Keyboard focus shows the surface at once; a pointer's focus does not. */
-    focused: (event: { currentTarget: Element }) => { if (event.currentTarget.matches(":focus-visible")) show(0); },
+    focused: (event: SyntheticEvent) => { if (event.currentTarget.matches(":focus-visible")) show(event, 0); },
   };
 }
 
@@ -199,7 +211,7 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
  * Escape) back through `onOpenChange`. Returns focus to the trigger when the surface closes
  * with focus inside it, or with nothing focused.
  */
-export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: (open: boolean) => void) {
+export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: SetOpen) {
   useLayoutEffect(() => {
     const node = surface.current;
     if (!node || typeof node.showPopover !== "function") return;
@@ -217,6 +229,10 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
       return () => cancelAnimationFrame(frame);
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs; only open shows or hides it
+  // Read as they are now: `toggle` can arrive before the effects of the render that showed the surface, and a listener
+  // from the render before told the caller about the same opening twice (a Tooltip on React 19).
+  const now = useRef({ open, setOpen });
+  now.current = { open, setOpen };
   useEffect(() => {
     const node = surface.current;
     if (!node) return;
@@ -226,11 +242,11 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
         const active = document.activeElement;
         if (!active || active === document.body || node.contains(active)) trigger.current?.focus({ preventScroll: true });
       }
-      if (next !== open) setOpen(next);
+      if (next !== now.current.open) now.current.setOpen(next, event);
     };
     node.addEventListener("toggle", onToggle);
     return () => node.removeEventListener("toggle", onToggle);
-  }, [open, setOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs, and a caller may pass a new trigger object each render
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs, and a caller may pass a new trigger object each render
 }
 
 /**
@@ -356,7 +372,7 @@ export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, si
  * press, light-dismissed it at once (Linux, Edge 159: CI run 50589730377 saw open, mousedown, closed). So it waits for
  * that click, or `LONG_PRESS_CLICK` where the browser makes none.
  */
-export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement }) => void) {
+export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement; event: ReactPointerEvent<HTMLElement> }) => void) {
   const press = useRef<{ id: number; x: number; y: number; target: HTMLElement; timer: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
   const swallow = useRef(false);
   const latest = useRef(onLongPress);
@@ -387,7 +403,7 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
         cancel();
         if (!held.held) return;
         swallow.current = true;
-        const fire = () => { drop(); latest.current({ x: held.x, y: held.y, target: held.target }); };
+        const fire = () => { drop(); latest.current({ x: held.x, y: held.y, target: held.target, event }); };
         lifted.current = { fire, wait: setTimeout(fire, LONG_PRESS_CLICK) };
       },
       onPointerCancel: () => cancel(),

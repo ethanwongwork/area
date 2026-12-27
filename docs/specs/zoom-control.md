@@ -152,3 +152,7 @@ Resolved 2026-10-10 (owner: "go with your recommendations"); kept for the record
 
 - `labels` translates Zoom, Zoom in, Zoom out and Zoom to fit, in the button's name, the field, the menu and the stepper. `presetLabel` still words the preset rows.
 - `ZoomControlLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.

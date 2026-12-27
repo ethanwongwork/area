@@ -8,7 +8,7 @@ import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { highlightMatch } from "./highlight.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
@@ -66,8 +66,8 @@ export interface ComboboxProps extends Omit<InputProps, "value" | "defaultValue"
   onCreate?: (text: string) => void;
   /** The Create row's words, to translate them: `create` takes the typed text (“Create “Teal””). */
   labels?: { create?: (text: string) => string };
-  /** Called when the list opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the list opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /**
    * The suggestions are on their way (a search sent to a server): the field shows Input's Spinner, and the open list a
    * loading row (a Spinner and `loadingText`) above the options it has, after a short wait, said politely; the list is
@@ -108,7 +108,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   // Read through a ref, so a form reset's listener (set up once) sees the list as it is now.
   const openNow = useRef(open);
   openNow.current = open;
-  const setOpen = (next: boolean) => { if (next !== openNow.current) setOpenState(next); };
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => { if (next !== openNow.current) setOpenState(next, event); };
   // While the list is open from a toggle (not typing), show every option, not just matches.
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(-1);
@@ -174,10 +174,10 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));
   }, [open, active]);
 
-  const openList = (all: boolean, highlight: "first" | "last" | "selected" | "none") => {
+  const openList = (all: boolean, highlight: "first" | "last" | "selected" | "none", event: OpenChangeEvent) => {
     if (disabled || readOnly) return;
     setShowAll(all);
-    setOpen(true);
+    setOpen(true, event);
     const typed = !all && text.trim() !== "" && text !== selectedOption?.label;
     const found = typed ? options.filter(option => filter(option, text)) : options;
     const groupOrder = [...new Set(found.map(option => option.group))];
@@ -186,7 +186,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     setActive(highlight === "none" ? -1 : highlight === "selected" && selectedIndex >= 0 ? selectedIndex
       : highlight === "last" ? pool.length - 1 : pool.length ? 0 : -1);
   };
-  const close = () => { setOpen(false); setActive(-1); setShowAll(false); };
+  const close = (event?: OpenChangeEvent) => { setOpen(false, event); setActive(-1); setShowAll(false); };
   // A created option is selected once the host adds it to `options`.
   const pendingCreate = useRef<string | null>(null);
   useEffect(() => {
@@ -199,11 +199,11 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }
     else if (!row.option.disabled) choose(row.option, event);
-    close();
+    close(event);
   };
   // Leaving the field: keep custom text if allowed, otherwise show the selection again.
   const settle = (event?: SyntheticEvent) => {
-    close();
+    close(event);
     const exact = options.find(option => option.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase());
     if (exact) { if (exact.value !== selected) choose(exact, event); else setText(exact.label); return; }
     if (allowsCustomValue) { if (selected !== null && text.trim() !== selectedOption?.label) { if (value === undefined) setOwnValue(null); onValueChange?.(null, event); } return; }
@@ -218,14 +218,14 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        if (!open) openList(false, event.altKey ? "none" : "selected");
+        if (!open) openList(false, event.altKey ? "none" : "selected", event);
         else if (!event.altKey) setActive(current => step(current, 1));
         break;
       case "ArrowUp":
         event.preventDefault();
         // Alt+Up closes the list, keeping the highlighted option if there is one (APG; audit B-31).
-        if (open && event.altKey) { if (active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event); else close(); }
-        else if (!open) openList(false, "last");
+        if (open && event.altKey) { if (active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event); else close(event); }
+        else if (!open) openList(false, "last", event);
         else setActive(current => step(current, -1));
         break;
       case "Enter":
@@ -233,7 +233,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         else if (open) { event.preventDefault(); settle(event); }
         break;
       case "Escape":
-        if (open) { event.preventDefault(); close(); }
+        if (open) { event.preventDefault(); close(event); }
         else if (text) { event.preventDefault(); setText(""); if (selected !== null) choose(null, event); }
         break;
       case "Tab":
@@ -290,13 +290,13 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
       loading={loading} loadingText={loadingText}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       autoComplete="off" value={text}
-      onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true); setActive(event.target.value.trim() ? 0 : -1); }}
+      onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true, event); setActive(event.target.value.trim() ? 0 : -1); }}
       onKeyDown={handleKeyDown}
       onFocus={onFocus}
       onBlur={event => { onBlur?.(event); settle(event); }}
       trailingAction={<InputAction tabIndex={-1} tooltip={toggleLabel} aria-expanded={open} aria-controls={listId} disabled={disabled || readOnly}
         onPointerDown={event => event.preventDefault()}
-        onClick={() => { if (open) close(); else { inputRef.current?.focus(); openList(true, "selected"); } }}
+        onClick={event => { if (open) close(event); else { inputRef.current?.focus(); openList(true, "selected", event); } }}
         icon={<Glyph name="chevron-down" />} />} />
     {/* The form gets the option's value, not its label; typed text only where custom values are allowed (audit B-12). */}
     <FormValue name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} />

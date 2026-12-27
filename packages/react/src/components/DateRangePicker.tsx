@@ -8,7 +8,7 @@ import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variant
 import { Calendar, type CalendarLabels, type CalendarRange } from "./Calendar.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
-import { useOpenState } from "./overlay.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
@@ -79,8 +79,8 @@ export interface DateRangePickerProps extends Omit<ButtonHTMLAttributes<HTMLButt
   open?: boolean;
   /** Whether the panel starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the panel opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the panel opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
 const SHORT_DATE: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
@@ -128,9 +128,9 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
     const formatter = new Intl.DateTimeFormat(locale, formatOptions);
     return start.getTime() === end.getTime() ? formatter.format(start) : formatter.formatRange(start, end);
   };
-  const setOpen = (next: boolean) => {
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => {
     if (next && (readOnly || disabled)) return;
-    setOpenState(next);
+    setOpenState(next, event);
     if (next) setMonth(selected?.start.slice(0, 7));
   };
   // Opened from outside (`open` or `defaultOpen`), the month starts at the range.
@@ -140,7 +140,7 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
     if (value === undefined) setOwn(next);
     if (!(next === selected || same(next, selected))) onValueChange?.(next, event);
   };
-  const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
+  const finish = (event?: SyntheticEvent) => { setOpen(false, event); document.getElementById(triggerId)?.focus(); };
 
   const shown = format(selected);
   const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}
@@ -163,13 +163,13 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   if (readOnly) return <div ref={rootRef} className={rootClass} style={style}>{trigger(true)}{hidden}</div>;
   return <div ref={rootRef} className={rootClass} style={style} data-open={open ? "" : undefined}>
     <Popover className="area-date-picker__panel" align="start"
-      open={open} onOpenChange={next => setOpen(next)} aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose dates"}
+      open={open} onOpenChange={setOpen} aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose dates"}
       trigger={trigger(false)}>
       {presets?.length ? <div className="area-date-range-picker__presets" role="group" aria-label={labels?.presets ?? "Presets"}>
         {presets.map(preset => {
           const current = same(preset.value, selected);
           return <button key={preset.label} type="button" className="area-menu__item area-date-range-picker__preset" aria-pressed={current} data-selected={current ? "" : undefined}
-            onClick={event => { commit(preset.value, event); finish(); }}>
+            onClick={event => { commit(preset.value, event); finish(event); }}>
             <span className="area-menu__text">{preset.label}</span>
             {current ? <span className="area-menu__check" aria-hidden="true"><Glyph name="check" /></span> : null}
           </button>;
@@ -179,11 +179,11 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
       <Calendar variant="plain" selectionMode="range" aria-label={typeof label === "string" ? label : labels?.dates ?? "Dates"} value={selected}
         month={month} onMonthChange={setMonth} visibleMonths={visibleMonths} min={min} max={max} isDateUnavailable={isDateUnavailable}
         today={today} locale={locale} labels={labels} firstDayOfWeek={firstDayOfWeek}
-        onValueChange={(next, event) => { commit(next, event); finish(); }} />
+        onValueChange={(next, event) => { commit(next, event); finish(event); }} />
       {clearable ? <div className="area-date-picker__footer">
         <div className="area-menu__separator" role="presentation" />
         <button type="button" className="area-menu__item" disabled={!selected} data-disabled={selected ? undefined : ""}
-          onClick={event => { commit(null, event); finish(); }}>
+          onClick={event => { commit(null, event); finish(event); }}>
           <span className="area-menu__text">{labels?.clear ?? "Clear"}</span>
         </button>
       </div> : null}

@@ -180,3 +180,7 @@ once) for lists of mentions. Recommendation: not yet; no reference product does 
 ### 2026-12-23 · Handlers composed (SF-54)
 
 - Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the pointer, focus or key event that did it; a card that waits passes the one that started the wait. Held by the behaviour `open-change` suite.

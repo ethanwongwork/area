@@ -9,7 +9,7 @@ import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants
 import { inputVariants } from "./Input.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
-import { scrollOptionIntoList, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 
@@ -50,8 +50,8 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   open?: boolean;
   /** Whether the list of times starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the list of times opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the list of times opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Submits the value under this name. */
   name?: string;
   /** The id of a form elsewhere on the page that the value submits with. */
@@ -176,7 +176,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const onSegmentKey = (kind: Kind, index: number) => (event: KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
     // Alt+Down opens the list from the field, as Combobox's does; its chevron stays out of the Tab order.
-    if (event.altKey && event.key === "ArrowDown" && times.length && !readOnly) { event.preventDefault(); setOpen(true); return; }
+    if (event.altKey && event.key === "ArrowDown" && times.length && !readOnly) { event.preventDefault(); setOpen(true, event); return; }
     const [min, max] = range(kind);
     const span = max - min + 1;
     const current = shownOf(kind);

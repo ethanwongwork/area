@@ -171,3 +171,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · The chosen preset wears the plate (D-12)
 
 - A chosen preset takes Menu's selected plate with its check, as every value picker's row (DESIGN_SYSTEM.md, "Selected rows"); it showed the check alone.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.

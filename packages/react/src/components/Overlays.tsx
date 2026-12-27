@@ -6,7 +6,7 @@
 import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { FocusEvent as ReactFocusEvent, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { clearToolbar, useAnchoredPosition, useHoverIntent, useNativePopover, useOpenState } from "./overlay.ts";
-import type { OverlayAlign, OverlaySide } from "./overlay.ts";
+import type { OpenChangeEvent, OverlayAlign, OverlaySide } from "./overlay.ts";
 import { TOOLTIP } from "./timing.ts";
 import { menuMove, useTypeahead } from "./list-keys.ts";
 import { focusInitial } from "./modal.ts";
@@ -42,7 +42,8 @@ export interface AnchoredProps {
   trigger: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the surface opens or closes, with the event that did it where there is one. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** The side of the trigger the surface prefers; it flips when that side lacks room. */
   side?: OverlaySide;
   align?: OverlayAlign;
@@ -64,10 +65,10 @@ function useTriggerRef(trigger: ReactNode) {
  * treats the trigger as the invoker (a press on it is not an outside press) and anchors to
  * it. Any other element falls back to toggling on click.
  */
-const toggleOnClick = (setOpen: (open: boolean) => void, open: boolean) => (event: ReactMouseEvent<HTMLElement>) => {
+const toggleOnClick = (setOpen: (open: boolean, event?: OpenChangeEvent) => void, open: boolean) => (event: ReactMouseEvent<HTMLElement>) => {
   const invoker = event.currentTarget as HTMLButtonElement;
   if (invoker.popoverTargetElement) return;
-  setOpen(!open);
+  setOpen(!open, event);
 };
 
 /* --- Popover -------------------------------------------------------------- */
@@ -139,7 +140,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
     const menu = event.currentTarget;
     // A nested submenu handles its own keys.
     if (event.defaultPrevented || (event.target as HTMLElement).closest("[role='menu']") !== menu) return;
-    if (event.key === "Tab") { setOpen(false); return; }
+    if (event.key === "Tab") { setOpen(false, event); return; }
     const items = enabledItems(menu);
     if (!items.length) return;
     const index = items.indexOf(document.activeElement as HTMLElement);
@@ -153,7 +154,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
     const item = (event.target as HTMLElement).closest<HTMLElement>(ITEM);
     // A checkbox row toggles and stays open; an action or a radio choice closes (audit D-11).
     if (!item || item.matches(":disabled, [aria-disabled='true'], [data-disabled], [role='menuitemcheckbox']") || item.dataset.keepOpen !== undefined) return;
-    setOpen(false);
+    setOpen(false, event);
     triggerNode.current?.focus({ preventScroll: true });
   };
   // The pointer moves focus, so the keyboard continues from the item under it.
@@ -180,7 +181,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
         if (event.currentTarget.getAttribute("aria-disabled") === "true") return;
         if (["Enter", " ", "ArrowDown"].includes(event.key)) { entry.current = "first"; }
         if (event.key === "ArrowUp") { entry.current = "last"; }
-        if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); }
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true, event); }
       }),
     }) : trigger;
   return <>
@@ -235,7 +236,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   const surfaceRefs = useMergedRefs(surfaceNode, surfaceRef);
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
-  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => hide(0) });
+  useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET + (arrow ? TOOLTIP_ARROW_REACH : 0), padding: OVERLAY_PADDING, onAnchorLeave: () => hide(undefined, 0) });
   useEffect(watchReturns, []);
   const shown = useRef(open);
   shown.current = open;
@@ -255,14 +256,14 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
     if (!open) return;
     const keyboard = () => !!triggerNode.current?.matches(":focus-visible");
     const away = (target: EventTarget | null) => !within(triggerNode.current, target) && !within(surfaceNode.current, target);
-    const onMove = (event: PointerEvent) => { if (event.pointerType !== "touch" && away(event.target) && !keyboard()) hide(); };
-    const onOut = (event: MouseEvent) => { if (!event.relatedTarget && !keyboard()) hide(0); };
-    const onGone = () => hide(0);
-    const onVisibility = () => { if (document.hidden) hide(0); };
+    const onMove = (event: PointerEvent) => { if (event.pointerType !== "touch" && away(event.target) && !keyboard()) hide(event); };
+    const onOut = (event: MouseEvent) => { if (!event.relatedTarget && !keyboard()) hide(event, 0); };
+    const onGone = (event: Event) => hide(event, 0);
+    const onVisibility = (event: Event) => { if (document.hidden) hide(event, 0); };
     const onScroll = (event: Event) => {
       const scroller = event.target;
       const holds = scroller === document || scroller === window || (scroller instanceof Node && !!triggerNode.current && scroller.contains(triggerNode.current));
-      if (holds && !keyboard()) hide(0);
+      if (holds && !keyboard()) hide(event, 0);
     };
     addEventListener("pointermove", onMove, true);
     addEventListener("scroll", onScroll, true);
@@ -285,15 +286,15 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
     {isValidElement(trigger) ? cloneElement(t, {
       ref: triggerRef,
       "aria-describedby": describedBy,
-      onPointerEnter: compose(t.props.onPointerEnter, (event: ReactPointerEvent) => { if (!hovers(event) || expanded(event.currentTarget as Element)) return; const skip = skipping(); setInstant(skip); show(skip ? 0 : delay); }),
+      onPointerEnter: compose(t.props.onPointerEnter, (event: ReactPointerEvent) => { if (!hovers(event) || expanded(event.currentTarget as Element)) return; const skip = skipping(); setInstant(skip); show(event, skip ? 0 : delay); }),
       // Moving onto the tooltip (or the bridge over the gap) keeps it open.
-      onPointerLeave: compose(t.props.onPointerLeave, (event: ReactPointerEvent) => { if (!within(surfaceNode.current, event.relatedTarget)) hide(); }),
-      onPointerDown: compose(t.props.onPointerDown, () => hide(0)),
+      onPointerLeave: compose(t.props.onPointerLeave, (event: ReactPointerEvent) => { if (!within(surfaceNode.current, event.relatedTarget)) hide(event); }),
+      onPointerDown: compose(t.props.onPointerDown, (event: ReactPointerEvent) => hide(event, 0)),
       onFocus: compose(t.props.onFocus, (event: ReactFocusEvent<HTMLElement>) => {
         if (returning === event.currentTarget || expanded(event.currentTarget)) { returning = null; return; }
         setInstant(skipping()); focused(event);
       }),
-      onBlur: compose(t.props.onBlur, () => hide(0)),
+      onBlur: compose(t.props.onBlur, (event: ReactFocusEvent) => hide(event, 0)),
     }) : trigger}
     {surface({
       id,
@@ -304,7 +305,7 @@ export function AnchoredTooltip({ trigger, open: openProp, defaultOpen, onOpenCh
       "data-passthrough": describes ? undefined : "",
       // Content on hover stays while the pointer is over it (WCAG 1.4.13).
       onPointerEnter: () => clear(),
-      onPointerLeave: (event: ReactPointerEvent) => { if (!within(triggerNode.current, event.relatedTarget)) hide(); },
+      onPointerLeave: (event: ReactPointerEvent) => { if (!within(triggerNode.current, event.relatedTarget)) hide(event); },
     } as Div & { ref: Ref<HTMLDivElement> })}
   </>;
 }
@@ -329,13 +330,16 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   // Closing with focus on the note's link returns it to the button. Focus is not pulled back from
   // the page: a refocused button would read as keyboard focus and reopen the preview.
-  const setOpen = (next: boolean) => {
+  const openNow = useRef(open);
+  openNow.current = open;
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => {
     previewing.current = next;
     if (!next) {
       setPinned(false);
       if (within(surfaceNode.current, document.activeElement)) triggerNode.current?.focus({ preventScroll: true });
     }
-    setOpenState(next);
+    // As Tooltip: a blur or a press outside while it is closed is not a close.
+    if (next !== openNow.current) setOpenState(next, event);
   };
   useNativePopover(surfaceNode, { current: null }, open, setOpen);
   useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset: offset ?? TOOLTIP_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false) });
@@ -343,7 +347,7 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
   // A manual popover has no light dismiss: a pinned note closes on a press outside it and its trigger.
   useEffect(() => {
     if (!pinned) return;
-    const onDown = (event: PointerEvent) => { if (!within(triggerNode.current, event.target) && !within(surfaceNode.current, event.target)) setOpen(false); };
+    const onDown = (event: PointerEvent) => { if (!within(triggerNode.current, event.target) && !within(surfaceNode.current, event.target)) setOpen(false, event); };
     addEventListener("pointerdown", onDown, true);
     return () => removeEventListener("pointerdown", onDown, true);
   }, [pinned]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener while pinned; setOpen and the ref read the latest state when called
@@ -357,19 +361,19 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
       "aria-describedby": [t.props?.["aria-describedby"], id].filter(Boolean).join(" "),
       "aria-expanded": pinned,
       "aria-controls": id,
-      onClick: compose(t.props.onClick, () => { clear(); if (pinnedNow.current) setOpen(false); else { setPinned(true); setOpenState(true); } }),
-      onPointerEnter: compose(t.props.onPointerEnter, (event: ReactPointerEvent) => { if (hovers(event) && !pinnedNow.current) show(delay); }),
-      onPointerLeave: compose(t.props.onPointerLeave, (event: ReactPointerEvent) => { if (!pinnedNow.current && !within(surfaceNode.current, event.relatedTarget)) hide(); }),
+      onClick: compose(t.props.onClick, (event: ReactMouseEvent) => { clear(); if (pinnedNow.current) setOpen(false, event); else { setPinned(true); if (!openNow.current) setOpenState(true, event); } }),
+      onPointerEnter: compose(t.props.onPointerEnter, (event: ReactPointerEvent) => { if (hovers(event) && !pinnedNow.current) show(event); }),
+      onPointerLeave: compose(t.props.onPointerLeave, (event: ReactPointerEvent) => { if (!pinnedNow.current && !within(surfaceNode.current, event.relatedTarget)) hide(event); }),
       onFocus: compose(t.props.onFocus, (event: ReactFocusEvent<HTMLElement>) => { if (!pinnedNow.current) focused(event); }),
-      onBlur: compose(t.props.onBlur, (event: ReactFocusEvent) => { if (leaves(event)) { clear(); setOpen(false); } }),
+      onBlur: compose(t.props.onBlur, (event: ReactFocusEvent) => { if (leaves(event)) { clear(); setOpen(false, event); } }),
     }) : trigger}
     {surface({
       id,
       ref: surfaceNode,
       popover: "manual",
       onPointerEnter: () => clear(),
-      onPointerLeave: (event: ReactPointerEvent) => { if (!pinnedNow.current && !within(triggerNode.current, event.relatedTarget)) hide(); },
-      onBlur: (event: ReactFocusEvent) => { if (leaves(event)) setOpen(false); },
+      onPointerLeave: (event: ReactPointerEvent) => { if (!pinnedNow.current && !within(triggerNode.current, event.relatedTarget)) hide(event); },
+      onBlur: (event: ReactFocusEvent) => { if (leaves(event)) setOpen(false, event); },
     } as Div & { ref: Ref<HTMLDivElement> })}
   </>;
 }

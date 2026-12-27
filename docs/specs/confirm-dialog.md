@@ -265,3 +265,8 @@ starts at y 328.07. That is Dialog's, reported to the lead rather than changed h
 ### 2026-12-23 · Native props (SF-54, floating/F-17)
 
 - `id`, `data-*`, `style`, `aria-label` and handlers pass to Dialog; they were dropped. The role stays `alertdialog`.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens, the dialog's `close` event as it is canceled, and the action's press as it finishes, also after a wait.
+- An action that finishes after the dialog has left the page tells nothing; it used to call `onOpenChange` anyway. Held by the behaviour `open-change` suite.

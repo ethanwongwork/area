@@ -483,3 +483,7 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-23 · An inactive trigger stays closed on the arrows (A7)
 
 - A trigger with `aria-disabled` (an inactive or loading Button) ignored a click but opened on ArrowDown and ArrowUp.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.

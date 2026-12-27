@@ -4,7 +4,7 @@ import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { composeProps } from "./compose.ts";
 import { AnchoredPopover } from "./Overlays.tsx";
-import type { OverlayAlign } from "./overlay.ts";
+import type { OverlayAlign, OpenChangeEvent } from "./overlay.ts";
 import { createContext, forwardRef, useContext, useId, useMemo, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, ReactNode, Ref, RefObject } from "react";
@@ -27,8 +27,8 @@ export interface PopoverProps extends Div {
   open?: boolean;
   /** Whether the popover starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the trigger, Escape or an outside press opens or closes the popover. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the trigger, Escape or an outside press opens or closes the popover. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Where the popover lines up along the trigger. */
   align?: OverlayAlign;
   /** The gap from the trigger, in pixels. */

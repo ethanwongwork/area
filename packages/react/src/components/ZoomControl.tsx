@@ -2,7 +2,7 @@
 // fit, or jump to a preset (Figma's "48%" zoom and view options). docs/specs/zoom-control.md.
 import { forwardRef, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
-import { useOpenState } from "./overlay.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Input } from "./Input.tsx";
@@ -62,8 +62,8 @@ export interface ZoomControlProps extends Omit<ButtonProps, "value" | "defaultVa
   open?: boolean;
   /** Whether the menu starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the menu opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
 const LABELS: ZoomControlLabels = { zoom: "Zoom", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomToFit: "Zoom to fit" };
@@ -99,9 +99,9 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   // Tab order; inactive and loading keep each one's focus and drop its press, as Button does. The percentage alone
   // shows the spinner.
   const held = Boolean(inactive || loading) && !disabled;
-  const openChange = (next: boolean) => {
+  const openChange = (next: boolean, event?: OpenChangeEvent) => {
     if (next && held) return; // an arrow key on the held button
-    setOpen(next);
+    setOpen(next, event);
     if (next) { setText(percent(zoom)); setInvalid(false); }
   };
   const input = useRef<HTMLInputElement | null>(null);

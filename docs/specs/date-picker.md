@@ -99,7 +99,7 @@ Field insets: Select's (text 10 at md; with an icon, the icon square 8 from the 
 
 The field is a button with `aria-haspopup=dialog`, `aria-expanded` and `aria-controls` (Popover's
 trigger path); the panel is a non-modal dialog named by the picker's `aria-label` ("Choose a date"
-when there is none; the month takes the same name, else "Date"). `onOpenChange(open)` reports
+when there is none; the month takes the same name, else "Date"). `onOpenChange(open, event)` reports
 opening and closing. Opening moves
 focus to the typed date (its text selected); Tab reaches the month's arrows and days (Calendar's
 own keys: arrows by day and week, Page Up/Down by month, Home/End within the week). Enter in the
@@ -299,3 +299,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-23 · Words and numbers in the reader's language (SF-51)
 
 - Additive `labels`, passed on to the Calendar, with the panel, field, presets and Clear words.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.

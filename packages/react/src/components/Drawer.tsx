@@ -5,7 +5,7 @@ import { drawerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
-import { useOpenState } from "./overlay.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { DRAG_THRESHOLD, SWIPE } from "./timing.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 
@@ -41,8 +41,8 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
   open?: boolean;
   /** Whether the drawer starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the drawer opens or closes: the trigger, Escape, the close control or the scrim. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the drawer opens or closes: the trigger, Escape, the close control or the scrim. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Render the surface in place, inside a positioned frame (documentation specimens). */
   inline?: boolean;
 }
@@ -83,7 +83,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
       if (node.contains(document.activeElement)) returnFocus.current?.focus();
     }
   }, [open, isModal]);
-  const backdrop = useBackdropDismiss(() => setOpen(false));
+  const backdrop = useBackdropDismiss(event => setOpen(false, event));
   /*
    * Swipe to close on touch (quality 2026-12-11, Q16; Base UI's Drawer, Vaul): a drag toward the edge the drawer came
    * from follows the finger and, past a third of its size or as a fling, closes it; short of that it slides back. A drag
@@ -137,7 +137,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
       const closes = state.delta > state.size * SWIPE.fraction || (state.speed > SWIPE.velocity && state.delta > DRAG_THRESHOLD.px);
       // The exit (or the slide back) continues from where the finger left it: the inline place goes, the transition runs.
       release(node);
-      if (closes) setOpen(false);
+      if (closes) setOpen(false, event);
     },
     onPointerCancel: () => { const node = surfaceNode.current; drag.current = null; if (node) release(node); },
   };
@@ -159,7 +159,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
         {description ? <p className="area-drawer__description" id={`${id}-description`}>{description}</p> : null}
       </div>
       {showCloseButton ? <Button variant="ghost" tone="neutral" size="md" iconOnly className="area-drawer__dismiss" aria-label={dismissLabel}
-        icon={<Glyph name="dismiss" />} onClick={() => { onDismiss?.(); setOpen(false); }} /> : null}
+        icon={<Glyph name="dismiss" />} onClick={event => { onDismiss?.(); setOpen(false, event); }} /> : null}
     </div> : null}
     {children ? <ScrollArea className="area-drawer__body" viewportProps={{ tabIndex: undefined }}>{children}</ScrollArea> : null}
     {footer ? <div className="area-drawer__footer">{footer}</div> : null}
@@ -170,13 +170,13 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
     {trigger ? cloneElement(trigger, {
       "aria-haspopup": "dialog",
       "aria-controls": modalId,
-      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented) setOpen(true); },
+      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented) setOpen(true, event); },
     } as Record<string, unknown>) : null}
     <dialog ref={modal} id={modalId} className="area-drawer__modal" {...labelled} {...(isModal ? {} : { popover: "manual" })}
-      onClose={event => { if (open && ownEvent(event)) setOpen(false); }}
+      onClose={event => { if (open && ownEvent(event)) setOpen(false, event); }}
       // A non-modal dialog gets no platform Escape; give it the same close. An Escape inside a modal opened from it is
       // that modal's.
-      onKeyDown={event => { if (!isModal && event.key === "Escape" && !event.defaultPrevented && (event.target as Element).closest("dialog") === event.currentTarget) { event.preventDefault(); setOpen(false); } }}
+      onKeyDown={event => { if (!isModal && event.key === "Escape" && !event.defaultPrevented && (event.target as Element).closest("dialog") === event.currentTarget) { event.preventDefault(); setOpen(false, event); } }}
       // The surface covers only its edge: a press that starts and ends on the <dialog> itself is on the scrim.
       {...backdrop}>
       {surface}

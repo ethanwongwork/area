@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react
 import { toggletipVariants, tooltipVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredToggletip } from "./Overlays.tsx";
-import type { OverlayAlign, OverlaySide } from "./overlay.ts";
+import type { OverlayAlign, OverlaySide, OpenChangeEvent } from "./overlay.ts";
 
 type ToggletipVariants = VariantProps<typeof MANIFESTS.toggletip>;
 
@@ -30,8 +30,8 @@ export interface ToggletipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   open?: boolean;
   /** Whether the note starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when a press, Escape or a click outside opens or closes the note. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when a press, Escape or a click outside opens or closes the note. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
 export const Toggletip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggletipProps>(function Toggletip(

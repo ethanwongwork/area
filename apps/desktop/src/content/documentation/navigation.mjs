@@ -405,10 +405,9 @@ export default {
       ["Do", "For a list, set itemSelector and make menu a function of the row, so one context menu serves every row and knows which one it acts on."],
       ["Do", "Name the menu with menuLabel, such as \"Page actions\"."],
       ["Do", "Mark the acted-on row with data-context-target, which it carries while the menu is open; Area paints nothing for it by default."],
-      ["Do", "Open it from outside with open (it opens at the area's start, or its first item), and hear every open and close in onOpenChange."],
+      ["Do", "Open it from outside with open (it opens at the area's start, or its first item), and hear every open and close, with the event that did it, in onOpenChange."],
       ["Do", "Expect touch to open it with a long press: held half a second, it opens at the press when the finger lifts; a move or a scroll cancels it."],
       ["Don't", "Put actions only in a context menu. A right-click and a long press are hard to discover, so give each action a visible way in too."],
-      ["Don't", "Try to open it from state: it opens only from the pointer or the keyboard, and reports through onOpenChange."],
     ],
     // Spec: Decisions; source: ContextMenu.tsx.
     parts: {
@@ -749,7 +748,7 @@ export default {
       ["Do", "Use actions=\"stacked\" for full-width buttons, primary first; the default row ends them as Dialog does."],
       ["Do", "Set modal={false} for a side peek that leaves the page usable; Escape and the close control still close it."],
       ["Do", "Give it a title, which names it; without one, pass aria-label."],
-      ["Do", "Use onDismiss for work the close control does before the drawer closes, as Dialog's; onOpenChange hears every close."],
+      ["Do", "Use onDismiss for work the close control does before the drawer closes, as Dialog's; onOpenChange hears every close, with its event."],
       ["Do", "Expect touch to close it with a swipe toward the edge it came from, past a third of its size or as a quick fling; short of that it slides back. A bottom drawer swipes by its header and footer, since its body scrolls."],
       ["Don't", "Use a Drawer for a short question; use Dialog or Confirm dialog."],
       ["Don't", "Turn off the close control on a non-modal Drawer: with no scrim, it and Escape are the only ways out."],

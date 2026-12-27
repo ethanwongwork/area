@@ -4,7 +4,7 @@ import { dialog as dialogManifest } from "@area/styles/manifest";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
-import { useOpenState } from "./overlay.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
 import { cloneElement, forwardRef, useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
@@ -50,8 +50,8 @@ export interface DialogProps extends Omit<Div, "title" | "onClose"> {
   dismissLabel?: string;
   /** Called by the close control before closing an enclosing native dialog. */
   onDismiss?: () => void;
-  /** Called when the modal opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the modal opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /**
    * Whether a press on the backdrop closes the modal. On by default; Confirm dialog turns it off, so a forced choice
    * is made with its buttons or Escape (owner, plan C5.4; the APG alert dialog).
@@ -139,7 +139,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
         onClick: (event: MouseEvent<HTMLElement>) => {
           trigger.props.onClick?.(event);
           if (event.defaultPrevented || modal.current?.open) return;
-          setOpen(true);
+          setOpen(true, event);
         },
       } as Record<string, unknown>) : null}
       <dialog
@@ -147,7 +147,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
         id={modalId}
         className="area-dialog__modal"
         {...labelled}
-        onClose={event => { if (open && ownEvent(event)) setOpen(false); }}
+        onClose={event => { if (open && ownEvent(event)) setOpen(false, event); }}
         // A click whose target is the <dialog> itself landed on the backdrop: the surface fills it. It closes only when
         // the press also began there: a drag out of the surface that ends on the scrim doesn't (audit E-20).
         {...backdrop}

@@ -6,7 +6,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { customSelectVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { Input } from "./Input.tsx";
@@ -123,8 +123,8 @@ export interface CustomSelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   onValueChange?: (value: string, event: SyntheticEvent) => void;
   /** With `multiple`, called with every chosen value, in the list's order, and the event that changed them. */
   onValuesChange?: (values: string[], event: SyntheticEvent) => void;
-  /** Called when the list opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the list opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /**
    * Called with the option the pointer or the arrow keys are on while the list is open, and `null` when it closes, so
    * a host can preview an option before it is chosen. A choice still arrives through `onValueChange` /
@@ -220,32 +220,32 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     return enabled(next) ? next : from;
   };
 
-  const setOpen = (next: boolean) => {
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => {
     if (next === open) return;
-    setOpenState(next);
+    setOpenState(next, event);
   };
-  const openList = (highlight: "selected" | "first" | "last" | number) => {
+  const openList = (highlight: "selected" | "first" | "last" | number, event: OpenChangeEvent) => {
     if (disabled || readOnly) return;
     if (panel) {
       // The rows reorder as the list opens; the effect below highlights the choice in the new order.
       openedWith.current = chosen;
       setActive(-1);
-      setOpen(true);
+      setOpen(true, event);
       return;
     }
     const current = rows.findIndex(option => option.value === selected);
     setActive(typeof highlight === "number" ? highlight
       : highlight === "first" ? firstEnabled() : highlight === "last" ? lastEnabled()
       : current >= 0 && enabled(current) ? current : firstEnabled());
-    setOpen(true);
+    setOpen(true, event);
   };
-  const close = () => { setOpen(false); setActive(-1); setFilterText(""); };
+  const close = (event?: OpenChangeEvent) => { setOpen(false, event); setActive(-1); setFilterText(""); };
   // Focus leaving the select (not moving between its trigger, filter, Select all and footer) closes the list.
   const leave = (event: FocusEvent) => {
     const next = event.relatedTarget as Element | null;
     // The list's own scroller taking focus (a press on its padding) is leaving too, as it was before the panel.
     if (next && rootRef.current?.contains(next) && !next.matches('[role="listbox"], [popover]')) return;
-    close();
+    close(event);
   };
   // Opened from outside (`open` or `defaultOpen`), the list highlights the choice, as a press on the trigger does.
   useEffect(() => {
@@ -345,13 +345,13 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     if (!open) {
       if (key === "ArrowDown" || key === "ArrowUp" || key === "Enter" || key === " ") {
         event.preventDefault();
-        openList(key === "ArrowUp" && !altKey && selected === null ? "last" : "selected");
+        openList(key === "ArrowUp" && !altKey && selected === null ? "last" : "selected", event);
       } else if (key === "Home" || key === "End") {
         event.preventDefault();
-        openList(key === "Home" ? "first" : "last");
+        openList(key === "Home" ? "first" : "last", event);
       } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !altKey) {
         const match = typeahead(key);
-        if (match >= 0) { event.preventDefault(); openList(match); }
+        if (match >= 0) { event.preventDefault(); openList(match, event); }
       }
       return;
     }
@@ -359,7 +359,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       case "ArrowDown": event.preventDefault(); setActive(current => grid && current >= 0 ? vertical(current, true) : move(current < 0 ? -1 : current, 1)); break;
       case "ArrowUp":
         event.preventDefault();
-        if (altKey) { if (!multiple) choose(active, event); close(); }
+        if (altKey) { if (!multiple) choose(active, event); close(event); }
         else setActive(current => grid && current >= 0 ? vertical(current, false) : move(current < 0 ? rows.length : current, -1));
         break;
       case "ArrowRight":
@@ -375,17 +375,17 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       case "PageDown": event.preventDefault(); setActive(current => move(current, PAGE)); break;
       case "PageUp": event.preventDefault(); setActive(current => move(current, -PAGE)); break;
       // A set stays open: Enter and Space toggle the row, Escape, Tab or Alt+Up close.
-      case "Enter": event.preventDefault(); choose(active, event); if (!multiple) close(); break;
+      case "Enter": event.preventDefault(); choose(active, event); if (!multiple) close(event); break;
       case " ":
         // A space inside a typeahead search is part of the label, not a choice.
         if (search.typing()) { const match = typeahead(key); if (match >= 0) setActive(match); event.preventDefault(); break; }
-        event.preventDefault(); choose(active, event); if (!multiple) close(); break;
-      case "Escape": event.preventDefault(); close(); break;
+        event.preventDefault(); choose(active, event); if (!multiple) close(event); break;
+      case "Escape": event.preventDefault(); close(event); break;
       case "Tab": {
         // A footer's controls are the next stop while the list is open.
         const control = !event.shiftKey ? listRef.current?.querySelector<HTMLElement>(".area-menu__footer :is(button, a[href], input, select, textarea, [tabindex]):not([disabled], [tabindex='-1'])") : null;
         if (control) { event.preventDefault(); control.focus(); break; }
-        if (!multiple) choose(active, event); close(); break;
+        if (!multiple) choose(active, event); close(event); break;
       }
       default:
         if (key.length === 1 && !event.ctrlKey && !event.metaKey && !altKey) {
@@ -413,7 +413,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
      
       onPointerDown={event => event.preventDefault()}
       onPointerMove={() => { if (!option.disabled && index !== active) setActive(index); }}
-      onClick={event => { if (option.disabled) return; choose(index, event); if (!multiple) close(); if (!panel) triggerRef.current?.focus(); }}>
+      onClick={event => { if (option.disabled) return; choose(index, event); if (!multiple) close(event); if (!panel) triggerRef.current?.focus(); }}>
       {grid ? [
         option.preview ? <span key="preview" className="area-custom-select__preview" aria-hidden="true">{option.preview}</span>
           : option.icon ? <span key="icon" className="area-menu__icon" aria-hidden="true">{option.icon}</span> : null,
@@ -461,12 +461,12 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       case "ArrowDown": event.preventDefault(); setActive(current => move(current < 0 ? -1 : current, 1)); break;
       case "ArrowUp":
         event.preventDefault();
-        if (event.altKey) close(); else setActive(current => move(current < 0 ? rows.length : current, -1));
+        if (event.altKey) close(event); else setActive(current => move(current < 0 ? rows.length : current, -1));
         break;
       case "PageDown": event.preventDefault(); setActive(current => move(current, PAGE)); break;
       case "PageUp": event.preventDefault(); setActive(current => move(current, -PAGE)); break;
-      case "Enter": event.preventDefault(); choose(active, event); if (!multiple) close(); break;
-      case "Escape": event.preventDefault(); close(); break;
+      case "Enter": event.preventDefault(); choose(active, event); if (!multiple) close(event); break;
+      case "Escape": event.preventDefault(); close(event); break;
     }
   };
 
@@ -477,7 +477,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       role="combobox" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       aria-invalid={status === "error" || undefined} aria-required={required || undefined} aria-readonly={readOnly || undefined}
       {...validationAttributes(status)} data-read-only={readOnly ? "" : undefined}
-      onClick={event => { onClick?.(event); if (event.defaultPrevented) return; if (open) close(); else openList("selected"); }}
+      onClick={event => { onClick?.(event); if (event.defaultPrevented) return; if (open) close(event); else openList("selected", event); }}
       onKeyDown={handleKeyDown}
       onBlur={event => { onBlur?.(event); leave(event); }}>
       {selectedOption?.icon ? <span className="area-custom-select__icon" aria-hidden="true">{selectedOption.icon}</span> : null}
@@ -491,7 +491,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       control={() => triggerRef.current} onInvalid={() => setMissing(true)} />
     {panel
       ? <div ref={listRef} popover="manual" className="area-menu area-custom-select__listbox area-custom-select__panel" onBlur={leave}
-          onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented && !composing(event)) { event.preventDefault(); close(); } }}>
+          onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented && !composing(event)) { event.preventDefault(); close(event); } }}>
           {filterable ? <div className="area-menu__header area-custom-select__header">
             <Input ref={filterRef} size="sm" variant="soft" fullWidth icon={<Glyph name="search" />} className="area-custom-select__filter"
               role="combobox" aria-label={filterLabel} placeholder={filterLabel} aria-expanded={open} aria-controls={listId}

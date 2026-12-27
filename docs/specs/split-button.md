@@ -326,3 +326,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
   button with no name.
 - **Tiles:** Ghost / text is gone (owner, D-42): the documentation advises against it.
 - Held by `split-button.test.mjs` and the behaviour suite `actions`.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.

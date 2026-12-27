@@ -4,7 +4,7 @@ import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { composeProps } from "./compose.ts";
 import { AnchoredTooltip } from "./Overlays.tsx";
-import type { OverlayAlign } from "./overlay.ts";
+import type { OverlayAlign, OpenChangeEvent } from "./overlay.ts";
 import { Children, forwardRef } from "react";
 import type { ReactNode, Ref } from "react";
 import { tooltipVariants } from "../variants.ts";
@@ -25,8 +25,8 @@ export interface TooltipProps extends Div {
   open?: boolean;
   /** Whether the tooltip starts shown, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when hover, focus, Escape or blur shows or hides the tooltip. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when hover, focus, Escape or blur shows or hides the tooltip. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Where the tooltip lines up along the trigger. */
   align?: OverlayAlign;
   /** The gap from the trigger, in pixels. */

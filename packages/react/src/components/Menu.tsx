@@ -5,7 +5,7 @@ import { ScrollArea } from "./ScrollArea.tsx";
 import { compose, composeProps } from "./compose.ts";
 import { AnchoredMenu, enabledItems, MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { menuMove, useTypeahead } from "./list-keys.ts";
-import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
+import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
 import { Children, forwardRef, useEffect, useId, useRef } from "react";
@@ -28,8 +28,8 @@ export interface MenuProps extends Div {
   open?: boolean;
   /** Whether the menu starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the menu opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** The trigger's side it opens on; bottom by default. */
   side?: OverlaySide;
   /** How it lines up with the trigger along that side; start by default. */

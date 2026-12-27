@@ -1,9 +1,9 @@
 import { cloneElement, forwardRef, useId, useRef } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { HTMLAttributes, ReactElement } from "react";
+import type { FocusEvent, HTMLAttributes, PointerEvent, ReactElement } from "react";
 import { popoverVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { useMergedRefs } from "./merge-refs.ts";
-import { useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign } from "./overlay.ts";
+import { useAnchoredPosition, useHoverIntent, useOpenState, type OverlayAlign, type OpenChangeEvent } from "./overlay.ts";
 import { compose, composeProps } from "./compose.ts";
 import { OVERLAY_PADDING, POPOVER_OFFSET } from "./Overlays.tsx";
 import { HOVER_CARD } from "./timing.ts";
@@ -38,8 +38,8 @@ export interface HoverCardProps extends HTMLAttributes<HTMLDivElement> {
   open?: boolean;
   /** Whether the card starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the card opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the card opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
 /**
@@ -55,11 +55,7 @@ export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardPro
   const surface = useRef<HTMLDivElement | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
   const openDelayMs = delay ?? openDelay ?? HOVER_CARD.delay;
-  const [open, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
-  // Report changes only: a blur or a leave while closed is not a close.
-  const current = useRef(open);
-  current.current = open;
-  const setOpen = (next: boolean) => { if (next !== current.current) { current.current = next; setOpenState(next); } };
+  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   // Tooltip's input rules (audit E-18): mouse and pen, keyboard focus at once, one Escape handler.
   const { show, hide, clear, hovers, focused } = useHoverIntent(open, setOpen, { delay: openDelayMs, closeDelay });
   // Shown before it is placed, in a layout effect, as Popover's useNativePopover: the engine then
@@ -84,7 +80,7 @@ export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardPro
   // Popover's engine and gap (audit S16, E-5): flips and shifts, reports its side for the motion
   // origin. spec: the card starts at the link's start rather than centring on it (GitHub's card
   // starts 20 before its link), so a card for a link near the page edge stays on the page.
-  useAnchoredPosition(anchor, surface, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => hide(0) });
+  useAnchoredPosition(anchor, surface, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => hide(undefined, 0) });
   const setRef = useMergedRefs(surface, ref);
   const triggerProps = trigger.props;
   const theirRef = childRef<HTMLElement>(trigger);
@@ -92,17 +88,17 @@ export const HoverCard = /* @__PURE__ */ forwardRef<HTMLDivElement, HoverCardPro
   return <>
     {cloneElement(trigger, {
       ref: triggerRef,
-      onPointerEnter: compose(triggerProps.onPointerEnter, (event: { pointerType: string }) => { if (hovers(event)) show(); }),
-      onPointerLeave: compose(triggerProps.onPointerLeave, (event: { pointerType: string }) => { if (hovers(event)) hide(); }),
-      onFocus: compose(triggerProps.onFocus, (event: { currentTarget: Element }) => { if (openOnFocus && !returning.current) focused(event); }),
-      onBlur: compose(triggerProps.onBlur, (event: { relatedTarget: EventTarget | null }) => { if (leaves(event.relatedTarget)) hide(0); }),
+      onPointerEnter: compose(triggerProps.onPointerEnter, (event: PointerEvent) => { if (hovers(event)) show(event); }),
+      onPointerLeave: compose(triggerProps.onPointerLeave, (event: PointerEvent) => { if (hovers(event)) hide(event); }),
+      onFocus: compose(triggerProps.onFocus, (event: FocusEvent) => { if (openOnFocus && !returning.current) focused(event); }),
+      onBlur: compose(triggerProps.onBlur, (event: FocusEvent) => { if (leaves(event.relatedTarget)) hide(event, 0); }),
     })}
     <div ref={setRef} id={cardId} popover="manual" {...rest}
       className={popoverVariants({ side }, ["area-hover-card", className].filter(Boolean).join(" "))}
       {...composeProps(rest, {
         onPointerEnter: () => clear(),
-        onPointerLeave: (event: { pointerType: string }) => { if (hovers(event)) hide(); },
-        onBlur: (event: { relatedTarget: EventTarget | null }) => { if (leaves(event.relatedTarget)) hide(0); },
+        onPointerLeave: (event: PointerEvent) => { if (hovers(event)) hide(event); },
+        onBlur: (event: FocusEvent) => { if (leaves(event.relatedTarget)) hide(event, 0); },
       })}>
       {children}
     </div>

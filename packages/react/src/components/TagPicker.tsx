@@ -9,7 +9,7 @@ import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } fr
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Tag, type TagColor, type TagTone } from "./Tag.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
@@ -64,8 +64,8 @@ export interface TagPickerProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   open?: boolean;
   /** Whether the list starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the list opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the list opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** A form cannot submit with no tag chosen: the field takes focus, shows the error and the browser's message is said. */
   required?: boolean;
   /**
@@ -110,7 +110,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   // Read through a ref, so a form reset's listener (set up once) sees the list as it is now.
   const openNow = useRef(open);
   openNow.current = open;
-  const setOpen = (next: boolean) => { if (next !== openNow.current) setOpenState(next); };
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => { if (next !== openNow.current) setOpenState(next, event); };
   // A submit that found no tag marks the field invalid until one is chosen (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   if (missing && chosen.length) setMissing(false);
@@ -185,12 +185,12 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));
   }, [open, active]);
 
-  const openList = () => {
+  const openList = (event: OpenChangeEvent) => {
     if (disabled || readOnly || open) return;
-    setOpen(true);
+    setOpen(true, event);
     setActive(rows.findIndex((_, index) => enabled(index)));
   };
-  const close = () => { setOpen(false); setActive(-1); setText(""); };
+  const close = (event?: OpenChangeEvent) => { setOpen(false, event); setActive(-1); setText(""); };
 
   // Tags are one stop with the field (plan C2.3, ref-behaviour 2.21): their remove buttons leave the Tab order and are
   // reached with ← from the start of the field; ← and → move between them, → past the last returns to the field,
@@ -224,17 +224,17 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        if (!open) openList(); else setActive(current => step(current, 1));
+        if (!open) openList(event); else setActive(current => step(current, 1));
         break;
       case "ArrowUp":
         event.preventDefault();
-        if (!open) openList(); else setActive(current => step(current, -1));
+        if (!open) openList(event); else setActive(current => step(current, -1));
         break;
       case "Enter":
         if (open && active >= 0) { event.preventDefault(); activate(rows[active], event); }
         break;
       case "Escape":
-        if (open) { event.preventDefault(); close(); }
+        if (open) { event.preventDefault(); close(event); }
         break;
       case "Backspace":
         if (!text && chosen.length && !readOnly) { event.preventDefault(); remove(chosen[chosen.length - 1]!, event); }
@@ -270,7 +270,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   return <div ref={rootRef} className={tagPickerVariants({ variant, size, fullWidth }, className)} style={style} data-open={open ? "" : undefined}>
     <div ref={fieldRef} onKeyDown={handleTagKeys} className="area-tag-picker__field" data-disabled={disabled ? "" : undefined} aria-invalid={status === "error" || undefined}
       {...validationAttributes(status)} data-read-only={readOnly ? "" : undefined}
-      onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); inputRef.current?.focus(); openList(); } }}>
+      onPointerDown={event => { if (event.target === event.currentTarget) { event.preventDefault(); inputRef.current?.focus(); openList(event); } }}>
       {chosen.map(item => {
         const option = byValue(item);
         const tagLabel = option?.label ?? item;
@@ -284,10 +284,10 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         placeholder={chosen.length ? undefined : placeholder}
         role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
         aria-invalid={status === "error" || undefined} aria-required={required || undefined} aria-describedby={description} autoComplete="off" value={text}
-        onChange={event => { setText(event.target.value); if (!open) setOpen(true); setActive(0); }}
+        onChange={event => { setText(event.target.value); if (!open) setOpen(true, event); setActive(0); }}
         onClick={compose(rest.onClick, openList)}
         onKeyDown={handleKeyDown}
-        onBlur={event => { onBlur?.(event); close(); }} />
+        onBlur={event => { onBlur?.(event); close(event); }} />
     </div>
     <FormValue name={name} form={form} disabled={disabled} value={chosen} />
     {/* The text field can't hold the tags, so a hidden required value does (plan C3). */}

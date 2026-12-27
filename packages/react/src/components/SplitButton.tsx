@@ -8,7 +8,7 @@ import { Menu } from "./Menu.tsx";
 import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
-import { clearToolbar, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { clearToolbar, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { popoverTargetProp } from "./react-versions.ts";
 
 export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClick" | "children"> {
@@ -47,8 +47,8 @@ export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   open?: boolean;
   /** Whether the menu starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the menu opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Extra props for the default action's button. */
   actionProps?: Omit<ButtonProps, "children" | "onClick" | "variant" | "tone" | "size" | "disabled" | "icon" | "loading">;
 }
@@ -104,7 +104,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
     if (!element) return;
     const onToggle = (event: Event) => {
       const next = (event as ToggleEvent).newState === "open";
-      if (next !== openNow.current) setOpenNow.current(next);
+      if (next !== openNow.current) setOpenNow.current(next, event);
       if (next) items(element).at(focusLast.current ? -1 : 0)?.focus();
       focusLast.current = false;
     };

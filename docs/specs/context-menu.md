@@ -183,3 +183,9 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
 ### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
 
 - The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the right-click, key or lifted finger that opened it, and the key or press that closed it.
+- An area that leaves the page between the press and its release opens nothing and tells nothing.
+- The page closing it with `open` tells nothing back, as every overlay; it said `false` when the popover's own `toggle` came before the render. Held by the behaviour `open-change` suite.

@@ -4,6 +4,7 @@ import { confirmDialogVariants, type VariantProps, MANIFESTS } from "../variants
 import { Button } from "./Button.tsx";
 import { Dialog } from "./Dialog.tsx";
 import { useModalHold } from "./modal.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 
 /** The two of Button's tones a confirmation takes. */
 type ConfirmTone = Extract<VariantProps<typeof MANIFESTS.button>["tone"], "neutral" | "danger">;
@@ -29,8 +30,8 @@ export interface ConfirmDialogProps extends Omit<HTMLAttributes<HTMLDivElement>,
   open?: boolean;
   /** Whether the dialog starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the dialog opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the dialog opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Render the surface in place, not as a modal (documentation specimens). */
   inline?: boolean;
   /** More content between the description and the buttons (a checkbox, a name to type). */
@@ -49,14 +50,10 @@ export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmD
   { title, description, confirmLabel, cancelLabel = "Cancel", tone = "neutral", onConfirm, onCancel, trigger, open: openProp, defaultOpen = false,
     onOpenChange, inline, children, className, ...rest }, ref,
 ) {
-  const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
+  // The latest `onOpenChange` hears an action finish, however long it took (useOpenState).
+  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const [busy, setBusy] = useState(false);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const setOpen = (next: boolean) => {
-    if (openProp === undefined) setOwn(next);
-    onOpenChange?.(next);
-  };
   // Dialog opens the native modal in its own effect, which runs first; then focus moves to Cancel.
   // A busy action resets as the dialog opens again, not as it closes: the exit fades out what was
   // on screen, the action still busy, instead of swapping its spinner back mid-fade (motion
@@ -70,8 +67,9 @@ export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmD
   // While the action runs nothing cancels it: Cancel is disabled and Escape does nothing, so no one is told it was
   // cancelled while it goes on (system review 2026-12-22, floating/F-07).
   useModalHold(cancelRef, busy && open);
+  // An action that ends after the dialog closed, or was unmounted, closes nothing.
   const shown = useRef(open);
-  shown.current = open;
+  useEffect(() => { shown.current = open; return () => { shown.current = false; }; }, [open]);
 
   const confirm = async (event: MouseEvent<HTMLButtonElement>) => {
     const button = event.currentTarget;
@@ -82,13 +80,13 @@ export const ConfirmDialog = /* @__PURE__ */ forwardRef<HTMLDivElement, ConfirmD
       setBusy(true);
       let done = false;
       // A failed action stays open and ready again; a finished one closes still busy.
-      try { await result; done = true; if (shown.current) setOpen(false); } finally { if (!done) setBusy(false); }
-    } else setOpen(false);
+      try { await result; done = true; if (shown.current) setOpen(false, event); } finally { if (!done) setBusy(false); }
+    } else setOpen(false, event);
   };
   return <Dialog {...rest} ref={ref} role="alertdialog" className={confirmDialogVariants({}, className)} title={title} description={description}
-    showCloseButton={false} dismissOnBackdrop={false} {...(inline ? {} : { trigger, open, onOpenChange: (next: boolean) => { if (!next && !busy) onCancel?.(); setOpen(next); } })}
+    showCloseButton={false} dismissOnBackdrop={false} {...(inline ? {} : { trigger, open, onOpenChange: (next: boolean, event?: OpenChangeEvent) => { if (!next && !busy) onCancel?.(); setOpen(next, event); } })}
     footer={<>
-      <Button ref={cancelRef} variant="soft" tone="neutral" disabled={busy} onClick={() => { onCancel?.(); setOpen(false); }}>{cancelLabel}</Button>
+      <Button ref={cancelRef} variant="soft" tone="neutral" disabled={busy} onClick={event => { onCancel?.(); setOpen(false, event); }}>{cancelLabel}</Button>
       <Button variant={tone === "danger" ? "soft" : "solid"} tone={tone} loading={busy} onClick={confirm}>{confirmLabel}</Button>
     </>}>
     {children}

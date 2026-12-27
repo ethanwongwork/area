@@ -396,3 +396,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-23 · Its own manifest only (SF-53, D-55)
 
 - The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens and the dialog's own `close` event as it closes. Held by the behaviour `open-change` suite.

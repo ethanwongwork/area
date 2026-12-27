@@ -34,12 +34,12 @@ export function focusInitial(surface: HTMLElement | null | undefined, parts: { b
  * that starts inside the surface and ends on the scrim, never closes it (audit E-20, ref-behaviour 2.16). Spread the
  * handlers on the `<dialog>`; a click whose target is the dialog itself landed on the backdrop.
  */
-export function useBackdropDismiss(close: () => void, enabled = true) {
+export function useBackdropDismiss(close: (event: MouseEvent<HTMLDialogElement>) => void, enabled = true) {
   const began = useRef(false);
   return {
     onPointerDown: (event: PointerEvent<HTMLDialogElement>) => { began.current = event.target === event.currentTarget; },
     onClick: (event: MouseEvent<HTMLDialogElement>) => {
-      if (enabled && began.current && event.target === event.currentTarget) close();
+      if (enabled && began.current && event.target === event.currentTarget) close(event);
       began.current = false;
     },
   };

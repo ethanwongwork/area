@@ -238,3 +238,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · A segment owns the field's height (S4-10)
 
 - A segment's target is 24 tall. Its width stays its words': segments stand side by side in one field, which is the exception written in docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.

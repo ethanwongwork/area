@@ -217,7 +217,7 @@ test("ModelPicker is a ghost menu button over single-choice Menu rows with notes
 
 test("Drawer takes Dialog's onDismiss: one close API across the modal family (components audit O7)", async () => {
   const source = (await import("node:fs")).readFileSync(new URL("../src/components/Drawer.tsx", import.meta.url), "utf8");
-  assert.match(source, /onClick=\{\(\) => \{ onDismiss\?\.\(\); setOpen\(false\); \}\}/);
+  assert.match(source, /onClick=\{event => \{ onDismiss\?\.\(\); setOpen\(false, event\); \}\}/);
   // The prop never reaches the DOM.
   assert.doesNotMatch(renderToString(h(Drawer, { inline: true, title: "Heading", onDismiss() {} }, "Body text")), /ondismiss/i);
 });

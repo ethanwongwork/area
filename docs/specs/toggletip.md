@@ -246,3 +246,8 @@ takes no Material under any bundle, as Tooltip.
 ### 2026-12-23 · A controlled note is pinned (SF-54, floating/F-18)
 
 - Opened by `open`, the button says `aria-expanded="true"` and one press closes the note; it said collapsed and took two.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key, focus or pointer event that did it.
+- Only changes are told: a blur or a press elsewhere while it is closed says nothing, and pinning a preview that is already open doesn't say `true` again. Held by the behaviour `open-change` suite.

@@ -296,3 +296,7 @@ Open questions: none new.
 
 - `headingLevel` names the title's level, `false` for a plain block; `level` is a deprecated alias.
 - Only a tour's "1 of 3" (`PopoverStep`) stands at the footer's start. Any first child did, which parted Cancel from the action; a pair now sits at the end, as Dialog's.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.

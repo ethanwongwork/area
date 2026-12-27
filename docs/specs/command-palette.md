@@ -365,3 +365,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · The footer's hints wrap (F-12)
 
 - Hints that don't fit one line take a second, 4 under the first. At 320 wide and type 16 the last was cut.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the shortcut's key, the press or the dialog's event that did it. Held by the behaviour `open-change` suite.

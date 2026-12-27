@@ -228,7 +228,7 @@ chosen); Home / End open on the first / last; a letter opens on the next label s
 Open: ↑/↓ move (clamped, disabled rows skipped), Home / End, Page Up / Down by 10, Enter and Space
 choose and close, Tab chooses and moves on, Alt+↑ chooses and closes, Escape closes; typing within
 half a second searches as one string, a repeated letter cycles. Clicking a row chooses it and
-returns focus to the trigger; blur closes. `onOpenChange(open)` reports opening and closing;
+returns focus to the trigger; blur closes. `onOpenChange(open, event)` reports opening and closing;
 `required` sets `aria-required` on the trigger. `name` submits the value through a hidden input; an
 uncontrolled select restores `defaultValue` on form reset. Forced colours: Menu's rules.
 With `multiple` (`CustomSelect.tsx:54-63`): the value is `values` / `defaultValues` /
@@ -520,3 +520,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Grid cells follow the type (PK-9)
 
 - The grid's column minimums are multiples of the interface size, 76 and 48 at type 13 as before, and a swatch cell's words have 2 at each side (was 4), so "Orange" and "Purple" are whole at every type.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.

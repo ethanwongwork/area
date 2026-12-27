@@ -6,7 +6,7 @@ import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts
 import { Calendar, type CalendarLabels } from "./Calendar.tsx";
 import { Input } from "./Input.tsx";
 import { Popover } from "./Popover.tsx";
-import { useOpenState } from "./overlay.ts";
+import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
@@ -70,8 +70,8 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   open?: boolean;
   /** Whether the calendar starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the calendar opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the calendar opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
 const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" };
@@ -117,9 +117,9 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const todayShown = today ?? clientToday;
 
   const prepare = () => { setText(format(selected)); setTextInvalid(false); setMonth(selected?.slice(0, 7)); };
-  const setOpen = (next: boolean) => {
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => {
     if (next && (readOnly || disabled)) return;
-    setOpenState(next);
+    setOpenState(next, event);
     if (next) prepare();
   };
   // Opened from outside (`open` or `defaultOpen`), the panel starts from the date as it is.
@@ -132,7 +132,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
     // Enter commits and then closes, and the field's blur would commit again before React has rendered: told once.
     if (next !== told.current) { told.current = next; onValueChange?.(next, event); }
   };
-  const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
+  const finish = (event?: SyntheticEvent) => { setOpen(false, event); document.getElementById(triggerId)?.focus(); };
   const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max) && !isDateUnavailable?.(iso);
 
   const commitText = (event: SyntheticEvent) => {
@@ -146,7 +146,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
     return true;
   };
   const handleTextKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !composing(event)) { event.preventDefault(); if (commitText(event)) finish(); }
+    if (event.key === "Enter" && !composing(event)) { event.preventDefault(); if (commitText(event)) finish(event); }
   };
 
   // A form reset returns an uncontrolled picker to its first date.
@@ -172,7 +172,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   </div>;
   return <div ref={rootRef}
     className={datePickerVariants({ variant, size, fullWidth }, className)} style={style} data-open={open ? "" : undefined}>
-    <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={next => setOpen(next)}
+    <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={setOpen}
       aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose a date"}
       trigger={trigger(false)}>
       <Input size="sm" fullWidth aria-label={labels?.date ?? "Date"} value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
@@ -182,11 +182,11 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
       <Calendar variant="plain" aria-label={typeof label === "string" ? label : labels?.date ?? "Date"} value={selected}
         month={month} onMonthChange={setMonth} min={min} max={max} isDateUnavailable={isDateUnavailable} today={today}
         locale={locale} labels={labels} firstDayOfWeek={firstDayOfWeek}
-        onValueChange={(next, event) => { commit(next, event); finish(); }} />
+        onValueChange={(next, event) => { commit(next, event); finish(event); }} />
       {clearable ? <div className="area-date-picker__footer">
         <div className="area-menu__separator" role="presentation" />
         <button type="button" className="area-menu__item" disabled={!selected} data-disabled={selected ? undefined : ""}
-          onClick={event => { commit(null, event); finish(); }}>
+          onClick={event => { commit(null, event); finish(event); }}>
           <span className="area-menu__text">{labels?.clear ?? "Clear"}</span>
         </button>
       </div> : null}
