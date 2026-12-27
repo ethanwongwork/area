@@ -7,16 +7,16 @@ const click = (selector, extra) => ({ click: selector, event: "click", ...extra 
 const type = (selector, text, event = "change") => ({ click: selector, type: text, event });
 // What is done to each, the value it tells, and the event it passes (`null`: the family's callback takes none).
 const FAMILIES = {
-  accordion: [click("button"), ["a"]], alignment: [click("label:first-child", { event: "change" }), "top-left"], boxLink: [click("button", { event: null }), true],
+  accordion: [click("button"), ["a"]], alignment: [click("label:first-child", { event: "change" }), "top-left"], boxLink: [click("button"), true],
   button: [click("button"), true], chartKeys: [click(".area-chart__legend-item"), ["one"]], chartView: [click(".area-chart__view"), "table"],
   checkboxes: [click("label:has([value=b])", { event: "change" }), ["a", "b"]], chip: [click("button"), true], code: [click("[role=tab]:last-of-type"), "css"],
   swatches: [click("label:last-child", { event: "change" }), "#3e63dd"], palette: [type("input", "y", null), "y"], composer: [type("textarea", "h"), "h"],
   composerGrow: [click("[aria-label=Collapse]"), false], mic: [click("button"), true], list: [click("button"), true], file: [click("button"), true],
-  fileCode: [click("button", { event: null }), true], editable: [{ click: ".area-editable-text__preview", type: "New", press: "Enter", event: "keydown" }, "New"],
+  fileCode: [click("button"), true], editable: [{ click: ".area-editable-text__preview", type: "New", press: "Enter", event: "keydown" }, "New"],
   nav: [click("button"), false], otp: [type("input", "4"), "4"], pagination: [click("[aria-label='Page 2']"), 2], section: [click("button"), true], plan: [click("button"), true],
   queue: [click("button"), true], radios: [click("label:has([value=b])", { event: "change" }), "b"], search: [type("input", "w"), "w"], segmented: [click("button:last-of-type"), "b"], segmentedPlain: [click("button:last-of-type"), "b"],
   step: [click("button"), true], switch: [click(".area-switch", { event: "change" }), true], table: [click("button"), false], tabs: [click("[role=tab]:last-of-type"), "b"],
-  tags: [click(".area-tag__dismiss", { event: null }), []], toggles: [click("button:last-of-type"), ["a", "b"]], treeOpen: [click(".area-tree-view__chevron"), ["a"]], treePick: [click(".area-tree-view__label"), ["a"]],
+  tags: [click(".area-tag__dismiss"), []], toggles: [click("button:last-of-type"), ["a", "b"]], treeOpen: [click(".area-tree-view__chevron"), ["a"]], treePick: [click(".area-tree-view__label"), ["a"]],
 };
 // Those a form's reset puts back.
 const RESETS = ["alignment", "boxLink", "checkboxes", "swatches", "composer", "otp", "radios", "search", "segmented", "segmentedPlain", "switch", "tags", "toggles"];

@@ -2,7 +2,7 @@
 import { forwardRef, useId, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
-import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { diffVariants, editSummaryVariants, MANIFESTS, type VariantProps } from "../variants.ts";
 import { useScrollStop } from "./scroll-stop.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
@@ -160,7 +160,7 @@ export interface EditSummaryProps extends Omit<HTMLAttributes<HTMLElement>, "tit
   /** Whether the files show at first (uncontrolled). */
   defaultCodeOpen?: boolean;
   /** Called when Show code shows or hides the files. */
-  onCodeOpenChange?: (open: boolean) => void;
+  onCodeOpenChange?: (open: boolean, event?: SyntheticEvent) => void;
   /** Keep and Undo for every pending file; leave out when none is pending. */
   onKeepAll?: () => void;
   /** Shows Undo all while a file is pending; called when it is pressed. */
@@ -180,7 +180,7 @@ export const EditSummary = /* @__PURE__ */ forwardRef<HTMLElement, EditSummaryPr
   const titleId = useId();
   const codeId = useId();
   const [showCode, setShowCode] = useControllableValue(codeOpen, defaultCodeOpen, onCodeOpenChange);
-  const toggleCode = () => setShowCode(!showCode);
+  const toggleCode = (event: SyntheticEvent) => setShowCode(!showCode, event);
   const deleted = deletedProp ?? removed;
   const counted = added !== undefined || deleted !== undefined;
   return (

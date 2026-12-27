@@ -417,3 +417,7 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 - The row's focus ring is drawn over the row (`::after`). It was the row's own outline, and the actions' backing covered its end, about a third of it.
 - A file without `diff` has nothing to open, so its name is text, not a button. Undo and Keep show only with `onUndo` and `onKeep`. A row with nothing to press takes no hover plate, as a design row takes none.
 - When a settled file has no name button, focus goes to its row, which wears the same ring. `onOpenChange` passes the click as a second argument (D-52).
+
+### 2026-12-27 · `onCodeOpenChange` passes its event (K-10)
+
+- `onCodeOpenChange(open, event)`: the second argument is the fold's click. A handler that takes one argument is unchanged.

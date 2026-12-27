@@ -271,7 +271,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         const option = byValue(item);
         const tagLabel = option?.label ?? item;
         return <Tag key={item} size={tagSize} color={option?.color} tone={option?.tone} disabled={disabled}
-          {...(disabled || readOnly ? {} : { onDismiss: () => { remove(item); inputRef.current?.focus(); }, dismissLabel: labels?.remove?.(tagLabel) ?? `Remove ${tagLabel}` })}>
+          {...(disabled || readOnly ? {} : { onDismiss: (event: SyntheticEvent) => { remove(item, event); inputRef.current?.focus(); }, dismissLabel: labels?.remove?.(tagLabel) ?? `Remove ${tagLabel}` })}>
           {tagLabel}
         </Tag>;
       })}

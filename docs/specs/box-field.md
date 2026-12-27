@@ -176,3 +176,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-23 · Takes form (SF-45)
 
 - `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-27 · `onIndependentChange` passes its event (K-10)
+
+- `onIndependentChange(independent, event)`: the second argument is the toggle's click. A handler that takes one argument is unchanged.

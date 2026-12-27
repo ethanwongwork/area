@@ -28,8 +28,8 @@ export interface BoxFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "def
   independent?: boolean;
   /** Whether the fields start one per side or corner, uncontrolled. */
   defaultIndependent?: boolean;
-  /** Called with the new mode when the toggle switches between linked and independent. */
-  onIndependentChange?: (independent: boolean) => void;
+  /** Called with the new mode, and the press, when the toggle switches between linked and independent. */
+  onIndependentChange?: (independent: boolean, event?: SyntheticEvent) => void;
   /** Show the toggle between linked and independent. Off keeps the current mode fixed. */
   toggle?: boolean;
   /** The height and type of every field and the toggle: `md` (default), `sm` or `lg`. */
@@ -131,7 +131,7 @@ export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps
     <div className={boxFieldVariants.element("fields")}>
       {fields.slice(0, 2)}
       {toggle ? <Button className={boxFieldVariants.element("toggle")} size={size} variant="ghost" tone="neutral" iconOnly
-        aria-label={toggleLabel} selected={split} disabled={disabled || readOnly} onClick={() => setSplit(!split)}
+        aria-label={toggleLabel} selected={split} disabled={disabled || readOnly} onClick={event => setSplit(!split, event)}
         icon={<Glyph name={kind === "sides" ? "sides" : "corners"} />} /> : null}
       {fields.slice(2)}
     </div>
