@@ -417,6 +417,7 @@
   .area-breadcrumb__text, :is(.area-breadcrumb__link, .area-breadcrumb__page):not(:has(> *)),
   .area-board-column__title, .area-board-column__add-label, .area-board-card__title,
   .area-code-block__title:not(:has(> *)), .area-code-block__language,
+  .area-card__footer > span:not([class]), .area-card__footer > .area-stack > span:not([class]), .area-card__footer > .area-card__description:not(:has(> *)),
   .area-panel__heading-text:not(:has(> :not(.area-panel__count))), .area-panel__toggle-text, .area-panel__summary:not(:has(> *)), .area-panel__summary > span:not([class]),
   .area-color-picker__header > span, .area-color-picker__heading > span, .area-color-picker__contrast-ratio,
   .area-asset-row__name, .area-attachment__name, .area-file-upload-item__meta > span:not(.area-file-upload-item__separator, .area-file-upload-item__status, .area-sr-only), .area-file-upload-item__status > span, .area-composer-group__note,

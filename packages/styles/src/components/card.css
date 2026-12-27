@@ -322,6 +322,7 @@
     letter-spacing: var(--area-title-lg-tracking);
     font-weight: var(--area-weight-regular);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word; /* a figure wider than its card wraps, never cuts (Chart's number) */
   }
   /* In a widget (a figure closing the card, with at most one line after it), a card taller
      than its content keeps the header at the top and sets the figure at the bottom. */
