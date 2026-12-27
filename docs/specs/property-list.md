@@ -144,3 +144,7 @@ Kept 0.4 distinct from `opacity-pending`; its line names the reason for `opacity
 ### 2026-12-23 · The handle is a written target exception (S4-10)
 
 - The handle is as wide as the list's side inset and as tall as its row, between the panel's edge and the first field, so it cannot own 24 across. The arrow keys move a row too. docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · A long word breaks (C5B-10)
+
+- A value written as text breaks inside a long word rather than run under the actions.

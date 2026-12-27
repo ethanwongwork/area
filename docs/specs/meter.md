@@ -250,3 +250,7 @@ the value now ends the label's row.
 ### 2026-12-23 · A small part says so (ST-27)
 
 - A segment under half a percent reads "<1%", not "0%", and a name cut short in the legend has its full text as `title`.
+
+### 2026-12-27 · A long label or value (C5B-11)
+
+- The label and the value are two tracks that fit their content and share the row evenly when both cannot, each wrapping; the value never gave way and lay on the label.

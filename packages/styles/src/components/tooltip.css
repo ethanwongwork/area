@@ -38,6 +38,7 @@
     font-size: var(--area-ui-size);
     line-height: var(--area-ui-leading);
     max-inline-size: calc(var(--area-space-96) * 3);
+    overflow-wrap: anywhere;
     /* The Elevation axis's tooltip role: 0 0 2 + 0 4 8 at half the step in % (4% at the default 8; 1.5% at 3, the
        default until 2026-11-05), transparent at 0, where the inverted fill alone separates it in light (the
        measured tooltips draw no shadow). Dark keeps its 5% white inset edge at every step. */

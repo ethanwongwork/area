@@ -25,7 +25,7 @@
      the hang less the button's room in that column, since its buttons end flush where a row's action is centred. */
   .area-panel__section .area-property-list__item { margin-inline-end: calc(-1 * max(0px, var(--_action-hang, 0px) - (var(--_row, 0px) - var(--area-control-sm)) / 2)); }
   /* A flex row, so the inline-flex control inside sets the row height (28, not 29 with a line box). */
-  .area-property-list__value { display: flex; align-items: center; min-inline-size: 0; }
+  .area-property-list__value { display: flex; align-items: center; min-inline-size: 0; overflow-wrap: anywhere; }
   .area-property-list__value > * { flex: 1; min-inline-size: 0; }
   .area-property-list__actions { display: flex; align-items: center; gap: var(--area-space-4); }
   /* spec: an off property (a hidden fill) dims its value; its buttons stay readable. */

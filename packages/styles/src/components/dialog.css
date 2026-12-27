@@ -245,6 +245,7 @@
    * The scroll box clips, so it reaches a focus ring beyond the content edge (padding in,
    * the same margin out): a full-width field's halo is no longer cut at the sides. */
   .area-dialog__body {
+    overflow-wrap: break-word; /* a long word breaks; a table's columns still hold their words (C5B-10) */
     --_dialog-bleed: calc(var(--area-focus-width) + var(--area-focus-gap));
     flex: 1 1 auto;
     min-block-size: 0;

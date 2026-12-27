@@ -400,3 +400,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the trigger's press as it opens and the dialog's own `close` event as it closes. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word breaks in the body (C5B-10)
+
+- The body breaks a word wider than itself (`overflow-wrap: break-word`, so a table's columns still hold their words); it was cut at the edge.

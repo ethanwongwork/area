@@ -252,3 +252,7 @@ scroll parent). Keyboard focus on the trigger keeps it open through a scroll, as
 
 - `onOpenChange(open, event)` passes the pointer, focus or key event that did it; a tooltip that waits passes the one that started the wait.
 - Only changes are told. A blur or a press while it was closed used to say `false`, and on React 19 one opening could be told twice (the pointer, then the popover's own `toggle`). Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word breaks (C5B-12)
+
+- An unbroken name wider than the 288 plate breaks inside it, as Toggletip's; it was painted past the edge.

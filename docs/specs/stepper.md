@@ -253,3 +253,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-22 · Narrow containers (SF-28, D-45)
 
 - Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-27 · A long word breaks in a vertical step (C5B-10)
+
+- A vertical step's title and description break inside a word wider than the column. Across, a step stays as wide as its longest word.
