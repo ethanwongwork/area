@@ -38,7 +38,7 @@
   .studio-chat .studio-doc__heading[data-level] { font-weight: var(--area-weight-strong); font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
   .studio-chat .studio-doc__block:is([data-block="h1"], [data-block="h2"], [data-block="h3"]):not(:first-child) { margin-block-start: calc(var(--area-space-24) - var(--_doc-gap)); }
 
-  /* Reading text (15/22), at most 80 characters a line. */
+  /* Reading text (15/22), at most 66 characters a line. */
   .studio-doc__text, .studio-doc__list, .studio-doc__quote {
     margin: 0;
     max-inline-size: 66ch;
