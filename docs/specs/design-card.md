@@ -56,7 +56,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 | `bare` | boolean | No container: no edge, fill or lift; the design alone and always whole (a part or a phone placed by the screen rule). A gallery's Plain view (Library, 2026-11-25). A colour keeps its paint |
 | `look` | `card` (default), `frame` | A frame: controls along its top, its title (a fact only when needed) in a row of the controls' height along its foot, the design between (2026-12-01; title row 2026-12-04) |
 | `ground` | `well` (default), `surface`, `plain` | A frame's paint: a light well (the tile's grey); the raised surface with the faint edge; or nothing, its faint edge shown on hover when interactive (2026-12-04) |
-| `caption` | `below`, `inside` (a frame's default), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
+| `caption` | `below` (a frame's default when it has an `overlay`), `inside` (a frame's default otherwise), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
 | `room` | boolean | A frame's aspect (or `--area-design-card-ratio`) is its room's, between the rows, and the frame hugs the room and its rows: a 1:1, 16:9 or content-shaped picture under the controls (2026-12-04) |
 
 ## Anatomy
@@ -91,7 +91,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 
 - selected: the ground's edge in `stroke-selected`, with the Selected stroke width and tint.
 - interactive: `:focus-visible` rings the ground. Hover lifts it, or at Hover lift 0 darkens its edge one step; a press
-  drops it.
+  drops it (not a press on a control inside it).
 
 ## Behavior and accessibility
 
@@ -303,3 +303,14 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 ### 2026-12-27 · A long detail is cut (CD-26)
 
 - A detail of free text ran past the card: 360 wide in 200, over its neighbour, and it left the name no room. It ends in an ellipsis as the name does. A short detail stays whole beside a long name, as before.
+
+### 2026-12-27 · A press, forced colors, and words over the design (system review, C5C-03, 07, 12, 13, 31)
+
+- A held press painted the same as hover: the hover rule had one class more. They weigh the same now, so a press drops the card; a press on a control inside keeps it raised.
+- In forced colors a color keeps its paint, with an edge in CanvasText. It was an empty frame.
+- `overlay` with the default caption drew two lines of words on each other (25 by 13 to 17). A frame with an overlay defaults its caption to `below`.
+- `scrim` shows only where the design runs under the words: with `reveal`, or a color. Over a `fill` that stops above the name it faded the well, and the name read 2.05:1.
+- A long name gives way before the detail, so a size reads whole (`200 × 640`).
+- A `fill` frame with no controls at its head lost its picture; it fills the room.
+- Open for the owner: whether an interactive frame on a well or a surface, or a bare one, answers hover and press (C5C-19).
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.

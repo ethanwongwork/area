@@ -113,7 +113,7 @@
   .area-design-card__name { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; /* the item name, strong (surface.css, plans B1.2, A9.5) */ text-overflow: ellipsis; white-space: nowrap; }
   /* A detail longer than the caption ends in an ellipsis, as the name does. The name gives way first, to a few letters, so a
      short detail (a size) stays whole beside a long name. */
-  .area-design-card__name:has(+ .area-design-card__detail) { flex-shrink: 1000; min-inline-size: 2em; }
+  .area-design-card__name:has(+ .area-design-card__detail) { flex-shrink: 1e6; min-inline-size: 2em; } /* at 1000 the detail still gave a part of a pixel, and ended in an ellipsis (C5C-31) */
   .area-design-card__detail { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   .area-design-card__actions { display: flex; flex: none; align-items: center; gap: var(--area-space-2); }
 
@@ -169,7 +169,9 @@
     min-inline-size: 0;
     padding: var(--_row);
   }
-  .area-design-card--scrim > :where(.area-design-card__ground) > .area-design-card__overlay {
+  /* The scrim is drawn only where the design runs under the words: a filled one with revealed rows, or a color. A design
+     that ends above its rows left it on the pale well, white words on it at 2:1 (C5C-13). */
+  .area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color) > :where(.area-design-card__ground) > .area-design-card__overlay {
     padding-block-start: calc(var(--_row) * 4);
     background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.5)); /* spec: a media scrim, half black at the foot */
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
@@ -214,7 +216,7 @@
   .area-design-card--sm.area-design-card--frame { --_foot: auto; --_foot-in: var(--area-space-2); }
   /* A name over a picture: the caption spans the frame's foot over the scrim, its words white. Over a colour: in the
      colour's own ink, which the host sets on the caption. */
-  .area-design-card--frame.area-design-card--inside.area-design-card--scrim > :where(.area-design-card__ground) > .area-design-card__caption {
+  .area-design-card--frame.area-design-card--inside.area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color) > :where(.area-design-card__ground) > .area-design-card__caption {
     inset-block-end: 0;
     inset-inline: 0;
     block-size: auto;
@@ -224,8 +226,8 @@
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
   }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) > :where(.area-design-card__ground) > :where(.area-design-card__caption) > .area-design-card__detail { opacity: 0.8; } /* spec: a pick, the fact a step under the name in the same ink; no ink role exists over a picture or a colour */
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim.area-design-card--fill.area-design-card--reveal, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim.area-design-card--fill.area-design-card--reveal, .area-design-card--color) > :where(.area-design-card__ground) > :where(.area-design-card__caption) > .area-design-card__detail { opacity: 0.8; } /* spec: a pick, the fact a step under the name in the same ink; no ink role exists over a picture or a colour */
 
   /* A frame's ground (owner's container references, 2026-12-04): well, the flat well (above); surface, the raised
      surface with the faint edge, a container that reads on any page; plain, no paint and no edge, the design and its rows
@@ -298,7 +300,20 @@
     }
     [data-area-shadow-hover="0"] .area-design-card--interactive:not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { --_edge: var(--_edge-state); border-color: var(--area-edge-control-hover); }
   }
-  .area-design-card--interactive:active > .area-design-card__ground { --_lift: 0 0 0 0 transparent, 0 0 0 0 transparent; transition-duration: var(--area-duration-fast), 0s; }
+  /* Held, the card sets down; after the hover it covers and at its weight (C5C-03, 2026-12-27; hover's outranked it, so a
+     press never showed). A press on a control inside is that control's. */
+  .area-design-card--interactive:not(.area-design-card--frame):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { --_lift: 0 0 0 0 transparent, 0 0 0 0 transparent; transition-duration: var(--area-duration-fast), 0s; }
+
+  /* A color is the content, so it keeps its paint in forced colors (CONTRAST.md; C5C-07), with a system edge; what stands on
+     it goes back to the system's. */
+  @media (forced-colors: active) {
+    .area-design-card--color:not(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground,
+    .area-design-card--color:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground > .area-design-card__room { forced-color-adjust: none; }
+    .area-design-card--color:not(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { border-color: CanvasText; outline: none; box-shadow: none; }
+    .area-design-card--color:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground > .area-design-card__room { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    .area-design-card--color.area-design-card--interactive:focus-visible > .area-design-card__ground { outline: var(--area-focus-width) solid Highlight; }
+    .area-design-card--color > .area-design-card__ground > *:not(.area-design-card__room), .area-design-card--color > .area-design-card__ground > .area-design-card__room > * { forced-color-adjust: auto; }
+  }
 
   /* --- Boxed frames: head and stack ------------------------------------------------------------------------------
      The owner's container references, 2026-12-05 (docs/research/containers-2026-12-05/, measured from 2× PNGs and

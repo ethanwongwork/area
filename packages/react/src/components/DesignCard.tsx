@@ -122,7 +122,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   controls?: ReactNode;
   /** A frame's controls at its top end. */
   controlsEnd?: ReactNode;
-  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's), or
+  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's, and the
+   *  default of a frame with an `overlay`, which holds the bottom), or
    *  stack: inside under its room, the name, the fact and the actions each on a line (a file explorer's small frame). */
   caption?: VariantProps<typeof MANIFESTS.designCard>["caption"];
   /** A frame's paint: well (the default, a flat well), surface (the raised surface with the faint edge) or plain (no
@@ -136,7 +137,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   reveal?: boolean;
   /** A frame's bottom row inside it, over the design: a picture's facts and a control or two. */
   overlay?: ReactNode;
-  /** A dark fade under the overlay, so its words read over a picture. */
+  /** A dark fade under the words along the bottom, so they read over a picture. Drawn where the picture runs under them:
+   *  `fill` with `reveal`, or a color. */
   scrim?: boolean;
   /** What the card holds. part (the default): a control, a component, a pattern or a type line. screen: a window, whole,
    *  in a 16:9 card. phone: a phone, standing from the top and running off the bottom. icon: an icon at whole multiples.
@@ -187,7 +189,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   const foot = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const at = captionAt ?? (look === "frame" ? "inside" : "below");
+  const at = captionAt ?? (look === "frame" && !overlay ? "inside" : "below");
   const inside = look === "frame" && (at === "inside" || at === "stack");
   const room = look === "frame" && Boolean(roomed);
   // Boxed (owner's container references, 2026-12-05): a frame whose design lives in a room of its own, which clips it at
@@ -240,7 +242,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
     // A filled design between a frame's rows keeps the mat from each (owner's references, 2026-12-04): the rows' own inset
     // from the edge, read where it is.
     if (fill && look === "frame" && !reveal) {
-      const mat = parseFloat(getComputedStyle(head.current ?? foot.current ?? g).insetBlockStart) || parseFloat(getComputedStyle(foot.current ?? g).insetBlockEnd) || 0;
+      const mat = parseFloat(head.current ? getComputedStyle(head.current).insetBlockStart : getComputedStyle(foot.current ?? g).insetBlockEnd) || 0;
       if (top) top += mat;
       if (bottom) bottom += mat;
     }
