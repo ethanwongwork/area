@@ -64,7 +64,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - root: the ground over the caption, the name's line 8 under the ground (the item name, plan B1.2).
 - ground: the container (corner `radius-container`, 16 at the default Corner 10; tile tone, card edge, lift). It clips what runs past it.
 - design: the design's box at true size, positioned by a transform.
-- caption: the name on the ground's edge, the detail (true size by default, muted, tabular figures), the actions at the end.
+- caption: the name on the ground's edge, the detail (true size by default, muted, tabular figures), the actions at the end. Where they do not fit, the name is cut first, down to 2em, and then the detail; the actions stay whole.
 - header (`caption="head"`): the title (name, detail, actions) and the tools (controls, end controls) in one row over the room.
 - title, tools: the header's two ends; in `stack` the tools lie over the room's top end, 4 in.
 - room (boxed frames): the design's box inside the mat, its own paint (`--area-design-card-room-paint`) and inner corner.
@@ -299,3 +299,7 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 ### 2026-12-23 · The tools own 24 (S4-04)
 
 - The header's and the stacked tools' Buttons are 20 plates 4 apart; each owns a 24 target (`inset.css`), centred on it, so two never overlap. Nothing drawn moves. It stays 24 under touch, since their centres are 24 apart.
+
+### 2026-12-27 · A long detail is cut (CD-26)
+
+- A detail of free text ran past the card: 360 wide in 200, over its neighbour, and it left the name no room. It ends in an ellipsis as the name does. A short detail stays whole beside a long name, as before.
