@@ -124,7 +124,7 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
   // a choice (a checked radio row: Model picker, zoom presets, sort) opens from the keyboard on that row instead, as a
   // picker shows its current value (owner, 2026-10-19; ChatGPT's model menu, macOS pop-up buttons, Radix Select).
   const entry = useRef<"surface" | "first" | "last">("surface");
-  const typeahead = useTypeahead();
+  const typeahead = useTypeahead(open);
   useNativePopover(surfaceNode, triggerNode, open, setOpen);
   // A menu from a toolbar command clears the bar (ToolbarOverflow, as SplitButton's tool menus).
   useAnchoredPosition(triggerNode, surfaceNode, open, { side, align, offset, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false), anchorRect: clearToolbar });

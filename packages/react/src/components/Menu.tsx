@@ -8,8 +8,8 @@ import { menuMove, useTypeahead } from "./list-keys.ts";
 import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
-import { Children, forwardRef, useEffect, useId, useRef } from "react";
-import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useId, useRef } from "react";
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import { cx, menuVariants } from "../variants.ts";
 import { Spinner } from "./Spinner.tsx";
 import { Tooltip } from "./Tooltip.tsx";
@@ -118,11 +118,14 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
       return <ScrollArea role="menu" className={menuVariants({}, className)} {...busy} {...rest} {...extra} viewportProps={{ tabIndex: undefined }} {...own}>{body}</ScrollArea>;
     };
     // The tooltip takes the trigger after the menu has, so both sets of handlers and refs compose.
-    const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" trigger={menuTrigger}>{tooltip}</Tooltip>;
+    // One that says the trigger's own name shows it and describes nothing, so it is read once (C5A-28).
+    const describes = !(isValidElement<{ "aria-label"?: string }>(trigger) && trigger.props["aria-label"] === tooltip);
+    const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" describes={describes} trigger={menuTrigger}>{tooltip}</Tooltip>;
     return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surfaceRef={ref} surface={surface} wrapTrigger={wrapTrigger} />;
   }
   /* A hosted menu: Up/Down move between items (wrapping), Home/End jump to the ends and a
      printable key moves to the next item starting with it, as in the WAI menu pattern. */
+  const { onBlur } = rest;
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const menu = event.currentTarget;
@@ -147,7 +150,12 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     if (event.defaultPrevented || event.pointerType !== "mouse") return;
     pointerFocus(event.currentTarget, event.target as HTMLElement);
   };
-  return <div ref={ref} role="menu" className={menuVariants({}, className)} onKeyDown={handleKeyDown} onPointerMove={handlePointerMove} {...busy} {...rest}>
+  // It can't tell when its host hides it, so the run of letters ends as focus leaves it (C5A-22).
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    onBlur?.(event);
+    if (!event.currentTarget.contains(event.relatedTarget)) typeahead.clear();
+  };
+  return <div ref={ref} role="menu" className={menuVariants({}, className)} {...busy} {...rest} onKeyDown={handleKeyDown} onPointerMove={handlePointerMove} onBlur={handleBlur}>
     {framed ? <>{top}<div className="area-menu__list">{body}</div>{bottom}</> : body}
   </div>;
 });

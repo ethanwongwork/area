@@ -242,3 +242,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · The list's button (C5A-28)
+
+- Its tooltip shows its name and no longer describes it with the same words. Menu's `tooltip` does so wherever it equals the trigger's `aria-label`.

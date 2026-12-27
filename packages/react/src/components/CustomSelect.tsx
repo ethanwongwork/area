@@ -6,7 +6,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { customSelectVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { giveFocusBack, scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { Input } from "./Input.tsx";
@@ -185,7 +185,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   const mergedRef = useMergedRefs(triggerRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const search = useTypeahead();
+  const search = useTypeahead(open);
   const initial = useRef(defaultValue);
   const initialValues = useRef(defaultValues ?? NO_ITEMS);
   const filterRef = useRef<HTMLInputElement | null>(null);
@@ -241,12 +241,16 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     setOpen(true, event);
   };
   const close = (event?: OpenChangeEvent) => { setOpen(false, event); setActive(-1); setFilterText(""); };
+  // Pressed away from its filter on nothing that takes focus, it gives focus back to the trigger, as every surface that took
+  // it (giveFocusBack; C5A-27).
+  const giveBack = () => { if (panel) requestAnimationFrame(() => giveFocusBack(listRef.current, triggerRef.current)); };
   // Focus leaving the select (not moving between its trigger, filter, Select all and footer) closes the list.
   const leave = (event: FocusEvent) => {
     const next = event.relatedTarget as Element | null;
     // The list's own scroller taking focus (a press on its padding) is leaving too, as it was before the panel.
     if (next && rootRef.current?.contains(next) && !next.matches('[role="listbox"], [popover]')) return;
     close(event);
+    if (!next && listRef.current?.contains(event.target)) giveBack();
   };
   // Opened from outside (`open` or `defaultOpen`), the list highlights the choice, as a press on the trigger does.
   useEffect(() => {

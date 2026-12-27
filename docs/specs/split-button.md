@@ -334,3 +334,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ### 2026-12-27 · The trigger keeps its width (C5A-12)
 
 - Beside a label that cannot fit, the menu trigger keeps its width (24, 26 and 34 at sm, md and lg; it shrank to 18) and the label ends in an ellipsis.
+
+### 2026-12-27 · Focus after a press outside (C5A-27)
+
+- A press on an empty part of the page left focus on the page; the trigger takes it back, as every surface that took focus (DESIGN_SYSTEM.md, Overlays).

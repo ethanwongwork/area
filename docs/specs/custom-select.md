@@ -533,3 +533,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · Closes when disabled
 
 - Put out of use (`disabled`, `readOnly`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again. The same holds for Combobox, Date picker, Date range picker and Time field, and for Split button and Zoom control (`disabled`, `loading`, Zoom control's `inactive`).
+
+### 2026-12-27 · Leaving and choosing again (C5A-22, C5A-27)
+
+- The letters typed are forgotten as the list closes: `b b Escape d` within a second opened nothing and now opens on the d.
+- With a filter, a press on an empty part of the page gives focus back to the trigger (it was the page's).

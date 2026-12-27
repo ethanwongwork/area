@@ -3,7 +3,7 @@
  * one typeahead; the lists under a field (Combobox, Tag picker, Command palette) share one step to the next enabled row.
  * A cohesion test fails when a family builds its own run of letters or its own loop.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { TYPEAHEAD } from "./timing.ts";
 
 /** The next enabled row from `from`, wrapping; -1 when none is. From nothing (-1), Down lands first and Up lands last. */
@@ -56,6 +56,8 @@ export function createTypeahead(now: () => number = Date.now) {
   return {
     /** Whether a run is under way: a space then belongs to the name being typed. */
     typing,
+    /** Forgets the run: a list that closes starts the next one from its first letter (C5A-22). */
+    clear() { run = ""; },
     find(key: string, rows: TypeaheadRows): number {
       const letter = key.toLocaleLowerCase();
       run = typing() ? run + letter : letter;
@@ -68,7 +70,9 @@ export function createTypeahead(now: () => number = Date.now) {
   };
 }
 
-export function useTypeahead() {
+/** One run for the life of a list; given `open`, it is forgotten as the list closes. */
+export function useTypeahead(open?: boolean) {
   const typeahead = useRef<ReturnType<typeof createTypeahead> | null>(null);
+  useEffect(() => { if (open === false) typeahead.current?.clear(); }, [open]);
   return (typeahead.current ??= createTypeahead());
 }

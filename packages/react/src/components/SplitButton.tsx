@@ -8,7 +8,7 @@ import { Menu } from "./Menu.tsx";
 import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
-import { clearToolbar, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { clearToolbar, giveFocusBack, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { popoverTargetProp } from "./react-versions.ts";
 
 export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClick" | "children"> {
@@ -108,6 +108,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
     const onToggle = (event: Event) => {
       const next = (event as ToggleEvent).newState === "open";
       if (next !== openNow.current) { setOpenNow.current(next, event); tell(count => count + 1); }
+      if (!next) giveFocusBack(element, trigger.current);
       if (next) items(element).at(focusLast.current ? -1 : 0)?.focus();
       focusLast.current = false;
     };

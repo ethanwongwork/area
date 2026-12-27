@@ -4,7 +4,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { contextMenuVariants } from "../variants.ts";
 import { Menu } from "./Menu.tsx";
-import { useCloseWhenOff, useLongPress, useToggleEvent, type OpenChangeEvent } from "./overlay.ts";
+import { giveFocusBack, useCloseWhenOff, useLongPress, useToggleEvent, type OpenChangeEvent } from "./overlay.ts";
 
 export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "content"> {
   /**
@@ -220,7 +220,12 @@ export const ContextMenu = /* @__PURE__ */ forwardRef<HTMLDivElement, ContextMen
   };
 
   // A light dismiss (an outside press) closes the popover itself; the menu then lets go of its point.
-  useToggleEvent(menuRef, event => { if (event.newState === "closed" && opened.current) { close(false, event); tell(count => count + 1); } });
+  // Pressed on nothing that takes focus, it gives focus back where it was (giveFocusBack; C5A-27).
+  useToggleEvent(menuRef, event => {
+    if (event.newState !== "closed" || !opened.current) return;
+    giveFocusBack(menuRef.current, returnFocus.current);
+    close(false, event); tell(count => count + 1);
+  });
 
   return <div ref={mergedRef} className={contextMenuVariants({}, className)} onContextMenu={open} onKeyDown={openFromKeyboard} {...rest} {...withPress}>
     {children}

@@ -264,3 +264,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · The same option again (C5A-22)
+
+- The chosen option chosen again puts its label back and does not call `onValueChange`, as Custom select.

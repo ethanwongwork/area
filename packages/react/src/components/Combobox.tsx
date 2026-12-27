@@ -199,7 +199,10 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const commitRow = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }
-    else if (!row.option.disabled) choose(row.option, event);
+    else if (!row.option.disabled) {
+      // The chosen option chosen again puts its label back and changes nothing, as in Custom select (C5A-22).
+      if (row.option.value === selected) setText(row.option.label); else choose(row.option, event);
+    }
     close(event);
   };
   // Leaving the field: keep custom text if allowed, otherwise show the selection again.

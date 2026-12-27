@@ -231,6 +231,16 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
 }
 
 /**
+ * A surface that took focus gives it back to what opened it when it closes with focus still inside or on nothing: Escape,
+ * a choice, or a press on an empty part of the page. A press on another control keeps that control's focus. The one rule of
+ * every trigger (C5A-27); a field whose focus never left it (Combobox, Tag picker) is simply left by such a press.
+ */
+export function giveFocusBack(surface: HTMLElement | null, trigger: HTMLElement | null | undefined) {
+  const active = document.activeElement;
+  if (!active || active === document.body || surface?.contains(active)) trigger?.focus({ preventScroll: true });
+}
+
+/**
  * Keeps a native popover in step with `open`, and reports light dismiss (outside press,
  * Escape) back through `onOpenChange`. Returns focus to the trigger when the surface closes
  * with focus inside it, or with nothing focused. The browser shows or hides the surface before the page is asked, so a
@@ -267,10 +277,7 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
     if (!node) return;
     const onToggle = (event: Event) => {
       const next = (event as ToggleEvent).newState === "open";
-      if (!next) {
-        const active = document.activeElement;
-        if (!active || active === document.body || node.contains(active)) trigger.current?.focus({ preventScroll: true });
-      }
+      if (!next) giveFocusBack(node, trigger.current);
       if (next !== now.current.open) { now.current.setOpen(next, event); tell(count => count + 1); }
     };
     const onBefore = (event: Event) => {

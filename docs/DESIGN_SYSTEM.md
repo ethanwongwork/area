@@ -1130,6 +1130,9 @@ fails one that does.
   round 2 rows, the container 2). Overlays expose their widths: `--area-popover-inline-size`, `--area-dialog-inline-size`
   (the default size; a size class still sets its own), `--area-confirm-dialog-inline-size`, `--area-drawer-inline-size`,
   `--area-command-palette-inline-size`, `--area-toast-inline-size`, `--area-menu-min-inline-size`.
+- **A surface that took focus gives it back** (`giveFocusBack`, overlay.ts; C5A-27). It closes with focus on its trigger, by
+  Escape, a choice or a press on an empty part of the page; a press on another control keeps that control's focus. A field
+  whose focus never left it (Combobox, Tag picker, Custom select without a filter) is simply left by such a press.
 - **A floating surface fits the window** (2026-12-22, SF-29; owner, D-33: the window's cap, no smaller measure). A menu and a
   popover stay 8 from each side, a long label cut in its row. A popover taller than the room beside its trigger scrolls its
   body between header and footer (`data-capped`), or whole when it has none. A titled close never stands nearer
