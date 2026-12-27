@@ -1,7 +1,8 @@
 // Charts, tables, cards and players at their edges (system review 2026-12-22, phase 5, C5C; docs/specs/chart.md, table.md,
-// design-card.md, video-player.md, card.md). `?rtl` sets dir="rtl", `?big` the largest type and density.
+// design-card.md, video-player.md, card.md). `?charts` adds the charts (each measures its
+// own labels, a slow page), `?rtl` sets dir="rtl", `?big` the largest type and density.
 import { createRoot } from "react-dom/client";
-import { AssetCard, Attachment, Button, Card, CardCarousel, CardContent, CardDescription, CardMedia, CardTitle, Chart, Checkbox, CodeBlock, DesignCard, Table, TableHeaderCell, TableLink, VideoPlayer } from "@area/react";
+import { AssetCard, Attachment, Button, Card, CardCarousel, CardContent, CardDescription, CardFooter, CardMedia, CardTitle, Chart, Checkbox, CodeBlock, DesignCard, Table, TableHeaderCell, TableLink, VideoPlayer } from "@area/react";
 import "@area/styles/area.css";
 
 const query = new URLSearchParams(location.search);
@@ -27,18 +28,26 @@ function Rows({ rows = 12, columns = 6, ...props }) {
 
 function App() {
   return <div style={{ display: "grid", gap: 24, padding: 24, inlineSize: 400 }}>
+    {query.has("charts") && <>
     {["bar", "line", "area"].flatMap(kind => Object.entries(labels).map(([name, x]) => <div key={kind + name} data-chart={`${kind} ${name}`} style={{ inlineSize: 340 }}>
       <Chart kind={kind} label="Chart" x="x" series={one} data={x.map((x, i) => ({ x, a: 10 + i }))} />
     </div>))}
     <div data-chart="bar small" style={{ inlineSize: 340 }}><Chart kind="bar" label="Chart" x="x" series={one} data={[{ x: "A", a: 0.0012 }, { x: "B", a: 0.0031 }]} /></div>
     <div data-chart="many" style={{ inlineSize: 340 }}><Chart kind="bar" label="Chart" x="x" series={[...one, { key: "b", label: "Item two" }]} data={Array.from({ length: 300 }, (_, i) => ({ x: `${i}`, a: 1 + i % 5, b: 2 }))} /></div>
+    </>}
     <div id="sticky" style={{ inlineSize: 300 }}><Rows stickyHeader stickyFirstColumn wrapperProps={{ style: { maxBlockSize: 180 } }} /></div>
     <div id="flush" style={{ inlineSize: 300 }}><Rows flush rows={3} /></div>
     <div id="host" style={{ inlineSize: 300, overflow: "auto" }}><Table flush interactive aria-label="Narrow"><tbody><tr aria-selected="true"><td>One</td><td>Two</td></tr></tbody></Table></div>
     <div id="host-wide" style={{ inlineSize: 300, overflow: "auto" }}><Rows flush rows={3} /></div>
+    {query.has("charts") && <>
     {["sm", "md", "lg"].flatMap(size => [2034, 123456791, 123456789015, 12345678901237, 923456789012348].map(total => <div key={size + total} data-donut={`${size} ${total}`} style={{ inlineSize: 220 }}><Chart kind="donut" size={size} label="Chart" x="x" series={one} data={[{ x: "A", a: total - 3 }, { x: "B", a: 3 }]} /></div>))}
     <div data-donut="sm unbroken" style={{ inlineSize: 220 }}><Chart kind="donut" size="sm" label="Chart" x="x" series={one} formatValue={() => "123456789012345678901234"} data={[{ x: "A", a: 1 }]} /></div>
+    </>}
     <div id="design" style={{ inlineSize: 240 }}><DesignCard interactive tabIndex={0} name="Name"><span>Text</span></DesignCard></div>
+    {["inside", "scrim", "reveal"].map(name => <div key={name} id={`frame-${name}`} style={{ inlineSize: 300 }}>
+      <DesignCard look="frame" name="Name" fill={name !== "inside"} scrim={name !== "inside"} reveal={name === "reveal"} overlay={name === "inside" ? <span>Title</span> : undefined}><div style={{ blockSize: "100%" }} /></DesignCard>
+    </div>)}
+    <div id="immersive-footer" style={{ inlineSize: 320 }}><Card layout="immersive" style={{ blockSize: 340 }}><CardMedia aria-hidden="true" /><CardContent><CardTitle>Title</CardTitle></CardContent><CardFooter><Button size="sm">Open</Button></CardFooter></Card></div>
     <div id="color" style={{ inlineSize: 160 }}><DesignCard kind="color" color="rgb(226, 34, 68)" name="Name" /></div>
     {["black", "steelblue"].flatMap(color => ["sm", "md", "lg"].map(size => <div key={color + size} data-immersive={`${color} ${size}`} style={{ inlineSize: 280 }}>
       <Card size={size} layout="immersive"><CardMedia><img alt="" src={paint(color)} /></CardMedia><CardContent><CardTitle>Title</CardTitle><CardDescription>{text.repeat(3)}</CardDescription></CardContent></Card>

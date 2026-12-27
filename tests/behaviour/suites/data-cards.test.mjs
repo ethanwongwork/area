@@ -8,32 +8,6 @@ behaviour("data-cards", ({ it }) => {
     try { await page.settle(); await fn(); } finally { await page.send("Emulation.setEmulatedMedia", { features: [] }); }
   };
 
-  for (const query of ["", "?big", "?rtl"]) it(`a chart's x labels stay inside it and apart, however long they are${query && ` (${query.slice(1)})`} (C5C-02)`, async page => {
-    const read = await page.eval(() => [...document.querySelectorAll("[data-chart]")].map(at => {
-      const plot = at.querySelector(".area-chart__svg").getBoundingClientRect();
-      const boxes = [...at.querySelectorAll(".area-chart__tick[dominant-baseline]")].map(text => text.getBoundingClientRect()).sort((a, b) => a.left - b.left);
-      return { at: at.dataset.chart, count: boxes.length, out: Math.max(0, ...boxes.map(b => Math.max(plot.left - b.left, b.right - plot.right))), gap: Math.min(99, ...boxes.slice(1).map((b, i) => b.left - boxes[i].right)) };
-    }));
-    assert.equal(read.length, 14);
-    for (const r of read) {
-      assert.ok(r.count > 0, `${r.at}: it has a label`);
-      assert.ok(r.out <= 0.6, `${r.at}: a label runs ${r.out} past the plot`);
-      assert.ok(r.gap >= 7.95, `${r.at}: labels ${r.gap} apart`);
-    }
-  }, { query, timeout: 60000 });
-
-  it("a chart of small numbers labels each gridline with its own value (C5C-01)", async page => {
-    const ticks = await page.eval(() => [...document.querySelectorAll('[data-chart="bar small"] .area-chart__tick:not([dominant-baseline])')].map(t => t.textContent));
-    assert.equal(new Set(ticks).size, ticks.length, ticks.join(" "));
-    assert.ok(ticks.some(t => /^0\.00\d/.test(t)), ticks.join(" "));
-  }, { fresh: false });
-
-  it("three hundred rows of bars are a pixel wide or more, inside the plot (C5C-09)", async page => {
-    const [least, past] = await page.eval(() => { const at = document.querySelector('[data-chart="many"]'), plot = at.querySelector("svg").getBoundingClientRect(), bars = [...at.querySelectorAll("path.area-chart__mark")].map(b => b.getBoundingClientRect()); return [Math.min(...bars.map(b => b.width)), Math.max(...bars.map(b => b.right)) - plot.right]; });
-    assert.ok(least >= 0.99, `${least} wide`);
-    assert.ok(past <= 0.5, `${past} past the plot`);
-  }, { fresh: false });
-
   for (const query of ["", "?rtl"]) it(`rows pass under a sticky header and first column, and a control that takes focus is clear of both${query && " (rtl)"} (C5C-04, C5C-05)`, async page => {
     await page.settle();
     const seen = await page.eval(() => {
@@ -80,11 +54,11 @@ behaviour("data-cards", ({ it }) => {
 
   it("an interactive flush table widens no scroller around it, and its selected row still hangs past both ends (C5C-05b, C5C-05c)", async page => {
     assert.deepEqual(await page.eval(() => ["#host", "#host-wide"].map(at => { const el = document.querySelector(at); return el.scrollWidth - el.clientWidth; })), [0, 0]);
-    const [shadow, side] = await page.eval(() => { const cell = document.querySelector("#host tr[aria-selected] > :first-child"), s = getComputedStyle(cell, "::before"); return [s.boxShadow, getComputedStyle(cell).getPropertyValue("--_flush-side")]; });
+    const [shadow, side] = await page.eval(() => { document.getAnimations().forEach(one => one.effect.getComputedTiming().iterations !== Infinity && one.finish()); const cell = document.querySelector("#host tr[aria-selected] > :first-child"), s = getComputedStyle(cell, "::before"); return [s.boxShadow, getComputedStyle(cell).getPropertyValue("--_flush-side")]; });
     assert.match(shadow, /-10px 0px 0px 0px, .* 10px 0px 0px 0px$/, `${shadow} (${side})`);
   }, { fresh: false });
 
-  for (const query of ["", "?big", "?rtl"]) it(`a donut's total and label stand clear of the ring, every digit of a grouped number kept${query && ` (${query.slice(1)})`} (C5C-10)`, async page => {
+  for (const query of ["?charts", "?charts&big", "?charts&rtl"]) it(`a donut's total and label stand clear of the ring, every digit of a grouped number kept${query.includes("&") ? ` (${query.split("&")[1]})` : ""} (C5C-10)`, async page => {
     const read = await page.eval(() => [...document.querySelectorAll("[data-donut]")].map(at => {
       const [ring, thick] = { sm: [128, 12], md: [160, 14], lg: [192, 16] }[at.dataset.donut.slice(0, 2)], box = at.querySelector(".area-chart__svg").getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
       const texts = [...at.querySelectorAll("text")];
@@ -103,6 +77,26 @@ behaviour("data-cards", ({ it }) => {
     await page.down(); await page.settle();
     assert.notEqual(await lift(), hovered);
     await page.up(); await page.move(0, 0);
+  }, { fresh: false });
+
+  // The owner's defaults (docs/specs/design-card.md, 2026-12-27): changing one is his decision.
+  it("a frame's name is inside with an overlay too, and a scrim is drawn with or without reveal; a filled picture has its room", async page => {
+    const [inside, scrims, tall] = await page.eval(() => {
+      const box = s => document.querySelector(s).getBoundingClientRect();
+      const name = box("#frame-inside .area-design-card__name"), ground = box("#frame-inside .area-design-card__ground");
+      return [name.bottom < ground.bottom && name.top > ground.top + ground.height / 2, ["scrim", "reveal"].map(id => { const c = getComputedStyle(document.querySelector(`#frame-${id} .area-design-card__caption`)); return c.backgroundImage.includes("gradient") && c.color; }), box("#frame-scrim .area-design-card__design").height];
+    });
+    assert.ok(inside, "the name is inside the frame");
+    assert.ok(scrims[0] && scrims[0] === scrims[1], `one scrim and one ink (${scrims})`);
+    assert.ok(tall > 100, `the picture is ${tall} tall`);
+  }, { fresh: false });
+
+  it("an immersive card's text stands midway between the picture's room and its footer, on one ground (C5C-08)", async page => {
+    const [above, under, gap] = await page.eval(() => {
+      const box = s => document.querySelector(`#immersive-footer ${s}`).getBoundingClientRect(), card = box(".area-card"), title = box(".area-card__title"), foot = box(".area-card__footer"), pad = card.bottom - foot.bottom;
+      return [title.top - card.top - pad, foot.top - title.bottom, foot.top - box(".area-card__content").bottom];
+    });
+    assert.ok(Math.abs(above - (under - gap)) <= 1, `${above} above, ${under - gap} under`);
   }, { fresh: false });
 
   it("in forced colors a color keeps its paint, a player its tracks, and a selected row its whole fill (C5C-06b, C5C-07, C5C-07b)", page => forced(page, async () => {
@@ -174,4 +168,30 @@ behaviour("data-cards", ({ it }) => {
     const wide = await page.eval(() => Math.max(...[...document.querySelectorAll("#broken [class$='__missing'] svg")].map(svg => svg.getBoundingClientRect().width)));
     assert.ok(wide <= 32, `the icon is an icon, not a picture (${wide})`);
   }, { fresh: false });
+
+  for (const query of ["?charts", "?charts&big", "?charts&rtl"]) it(`a chart's x labels stay inside it and apart, however long they are${query.includes("&") ? ` (${query.split("&")[1]})` : ""} (C5C-02)`, async page => {
+    const read = await page.eval(() => [...document.querySelectorAll("[data-chart]")].map(at => {
+      const plot = at.querySelector(".area-chart__svg").getBoundingClientRect();
+      const boxes = [...at.querySelectorAll(".area-chart__tick[dominant-baseline]")].map(text => text.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+      return { at: at.dataset.chart, count: boxes.length, out: Math.max(0, ...boxes.map(b => Math.max(plot.left - b.left, b.right - plot.right))), gap: Math.min(99, ...boxes.slice(1).map((b, i) => b.left - boxes[i].right)) };
+    }));
+    assert.equal(read.length, 14);
+    for (const r of read) {
+      assert.ok(r.count > 0, `${r.at}: it has a label`);
+      assert.ok(r.out <= 0.6, `${r.at}: a label runs ${r.out} past the plot`);
+      assert.ok(r.gap >= 7.95, `${r.at}: labels ${r.gap} apart`);
+    }
+  }, { query, timeout: 60000 });
+
+  it("a chart of small numbers labels each gridline with its own value (C5C-01)", async page => {
+    const ticks = await page.eval(() => [...document.querySelectorAll('[data-chart="bar small"] .area-chart__tick:not([dominant-baseline])')].map(t => t.textContent));
+    assert.equal(new Set(ticks).size, ticks.length, ticks.join(" "));
+    assert.ok(ticks.some(t => /^0\.00\d/.test(t)), ticks.join(" "));
+  }, { query: "?charts", fresh: false });
+
+  it("three hundred rows of bars are a pixel wide or more, inside the plot (C5C-09)", async page => {
+    const [least, past] = await page.eval(() => { const at = document.querySelector('[data-chart="many"]'), plot = at.querySelector("svg").getBoundingClientRect(), bars = [...at.querySelectorAll("path.area-chart__mark")].map(b => b.getBoundingClientRect()); return [Math.min(...bars.map(b => b.width)), Math.max(...bars.map(b => b.right)) - plot.right]; });
+    assert.ok(least >= 0.99, `${least} wide`);
+    assert.ok(past <= 0.5, `${past} past the plot`);
+  }, { query: "?charts", fresh: false });
 });
