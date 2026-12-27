@@ -858,3 +858,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-27 · An avatar's letter fits its disc (ST-26)
 
 - The letter is the smaller of the xs text and 0.7 of the disc, the side of the square a circle holds (1 / √2). It was the xs text at every size: 11 in a disc of 10 at sm and 14 at md, so a "W" (10.7) was wider than the sm disc. At type 13 it is 7 / 9.8 / 11 at sm / md / lg; at type 16, 11.2 / 14 / 14. lg keeps the xs text at every type but 14, where 12 becomes 11.2.
+
+### 2026-12-27 · On a colored ground: the ring and the line (C5B-17, C5B-31)
+
+- The focus ring of an `onColor` link and of its remove is the ground's own ink (6.39:1 on #0b57d0; the page's ring was 2.31:1).
+- Its line steps from 20% to 80% of the ink under increased contrast (32% to 92% hovered).

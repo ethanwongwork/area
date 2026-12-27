@@ -284,11 +284,15 @@
     --_bg: transparent;
     --_bg-hover: transparent;
     --_bg-pressed: var(--_on-color-hover);
-    --_border: color-mix(in oklab, currentcolor 20%, transparent);
-    --_border-hover: color-mix(in oklab, currentcolor 32%, transparent);
+    /* Firmer under increased contrast, as every edge (C5B-31): 80% of an ink that keeps 4.61:1 keeps 3:1. */
+    --_border: color-mix(in oklab, currentcolor calc(20% + 60% * var(--area-contrast-more)), transparent);
+    --_border-hover: color-mix(in oklab, currentcolor calc(32% + 60% * var(--area-contrast-more)), transparent);
     --_dot-color: currentcolor;
     box-shadow: none;
   }
+  /* The ring is drawn in the ground's own ink too: the page's ring can fall under 3:1 on it (2.31:1 on #0b57d0; C5B-17). */
+  :is(a, button).area-badge--on-color:focus-visible,
+  .area-badge--on-color > .area-badge__dismiss:focus-visible { outline-color: currentcolor; }
   .area-badge--color { --_dot-color: var(--_mark-tint, var(--_solid)); }
   .area-badge--modern { --_dot-color: var(--_mark, var(--_solid)); }
   .area-badge--modern :is(.area-badge__leading-icon, .area-badge__trailing-icon) { color: var(--_mark, var(--_solid)); }
