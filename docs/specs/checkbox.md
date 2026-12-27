@@ -479,3 +479,11 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 
 - Owner, 2026-12-23: "keep the equal gap". Options stand one gap apart whether or not they have a description; D-30's extra 8 after a
   described option is not built.
+
+### 2026-12-27 · Long words, a soft thumbnail's answer, and forced colors (C5A-06, C5A-08, C5A-17, C5A-21)
+
+- A title, a description, a group's label and its message break inside a word when they must. In 200 a long word ran 130 past a plain option and up to 212 past a card.
+- `soft` with `thumbnail` answers the pointer: its frame takes `edge-control-hover`, as `surface` does, and the card gives by Feedback's wide scale under a press. Its hover edge was its rest edge, so nothing moved.
+- `media` and `media-row` with no `meta` have no column for it. Its gap stood between the words and the inset, so the end side was 12 wider than the start.
+- In forced colors a chosen `preview` card's edge takes the selected width; it differed from the others by hue alone.
+- Needs the owner: an unchosen `surface` preview card has no fill or edge of its own in dark (C5A-05).
