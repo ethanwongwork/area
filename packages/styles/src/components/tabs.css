@@ -130,9 +130,11 @@
   .area-tabs--md { --_tab-height: var(--area-control-md); }
   .area-tabs--lg { --_tab-height: var(--area-control-lg); --_tab-text: var(--area-control-lg-text); --_tab-leading: var(--area-control-lg-leading); --_tab-gap: calc(var(--area-space-24) - var(--area-space-4) * var(--area-ui-gap-step)); --_tab-icon: var(--area-icon-lg); --_tab-item-gap: var(--area-gap-lg); }
   .area-tabs--horizontal {} /* the default: the row above */
-  .area-tabs--vertical { flex-direction: row; gap: var(--area-inset-surface-md); }
-  .area-tabs--vertical .area-tabs__list { flex-direction: column; gap: var(--area-space-4); flex-shrink: 0; border-block-end: 0; border-inline-end: 0; }
-  .area-tabs--vertical .area-tabs__tab { justify-content: flex-start; padding-inline-start: calc(var(--area-space-2) + var(--area-ui-row-inset)); /* the 2 rail plus the glyph edge, 8 at every density (audit D-21: was an unmarked 10) */ }
+  /* Two columns that fit their content; when both cannot, they share the room, a tab's words end in an ellipsis and the
+     panel's wrap (C5B-10). */
+  .area-tabs--vertical { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; gap: var(--area-inset-surface-md); }
+  .area-tabs--vertical .area-tabs__list { min-inline-size: 0; flex-direction: column; gap: var(--area-space-4); border-block-end: 0; border-inline-end: 0; }
+  .area-tabs--vertical .area-tabs__tab { max-inline-size: 100%; min-inline-size: 0; justify-content: flex-start; padding-inline-start: calc(var(--area-space-2) + var(--area-ui-row-inset)); /* the 2 rail plus the glyph edge, 8 at every density (audit D-21: was an unmarked 10) */ }
   .area-tabs--vertical .area-tabs__tab::after { inset-block: var(--area-space-4); inset-inline: 0 auto; inline-size: var(--area-space-2); block-size: auto; }
   .area-tabs--vertical .area-tabs__panel { --_tab-line: calc((var(--_tab-height) - var(--area-ui-leading)) / 2); padding-block-start: var(--_tab-line); /* its first line level with the first tab's, at every size */ min-inline-size: 0; }
 

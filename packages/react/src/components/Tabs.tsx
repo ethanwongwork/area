@@ -2,7 +2,8 @@ import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { CHANGE_MARK, changeStatus, type ChangeStatusInput } from "./change-status.ts";
-import { forwardRef, useId, useMemo, useRef } from "react";
+import { forwardRef, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import { useControllableValue } from "./controllable-value.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { tabsVariants } from "../variants.ts";
@@ -67,6 +68,23 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const list = useRef<HTMLDivElement>(null);
   useTabIndicator(list, buttons, value, tabs);
+  // The selected tab stands in view in a strip that scrolls, at first and whenever the page or a press changes it (the
+  // arrows' focus already does); only the strip moves, never the page (C5B-07).
+  useLayoutEffect(() => {
+    const strip = list.current, tab = value === undefined ? undefined : buttons.current.get(value);
+    if (!strip || !tab) return;
+    const box = strip.getBoundingClientRect(), item = tab.getBoundingClientRect();
+    // Rects are in viewport pixels and the scroll in the strip's own, which differ where it is drawn scaled.
+    const zoom = strip.offsetWidth ? box.width / strip.offsetWidth : 1;
+    const room = (parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0) * zoom; // its focus ring's
+    const by = (start: number, end: number) => (start < 0 ? start : end > 0 ? Math.min(end, start) : 0) / zoom;
+    if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += by(item.left - room - box.left, item.right + room - box.right);
+    if (strip.scrollHeight > strip.clientHeight) strip.scrollTop += by(item.top - box.top, item.bottom - box.bottom);
+  }, [value]);
+  // The one Tab stop is the selected tab; with manual activation, the tab the arrows moved to while focus is in the
+  // list, so Tab goes on to the panel and not back to the selected tab (C5B-23).
+  const [focused, setFocused] = useState<string | null>(null);
+  const stop = tabs.find(tab => activationMode === "manual" && tab.id === focused && !tab.disabled)?.id ?? value;
   // With nothing to show (a panel's or a page's views, drawn by the caller) there are no panels: empty ones held their
   // room under the tabs and sat them off the centre of a bar.
   const panels = tabs.some(tab => tab.content != null) || (children != null && children !== false);
@@ -94,8 +112,10 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
               const next = enabled[event.key === "Home" ? 0 : event.key === "End" ? enabled.length - 1 : (index + step + enabled.length) % enabled.length];
               if (next) { if (activationMode === "automatic") select(next.id, event); buttons.current.get(next.id)?.focus(); }
             }}
-            // Only the selected tab is in the tab order; arrow keys move between them.
-            tabIndex={tab.id === value ? 0 : -1}
+            onFocus={() => setFocused(tab.id)}
+            onBlur={event => { if (!list.current?.contains(event.relatedTarget)) setFocused(null); }}
+            // Only one tab is in the tab order; arrow keys move between them.
+            tabIndex={tab.id === stop ? 0 : -1}
             disabled={tab.disabled}
             className="area-tabs__tab"
             {...(tab.id === value ? { "data-selected": "" } : {})}

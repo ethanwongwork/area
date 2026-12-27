@@ -398,3 +398,9 @@ status. Tile: Change words and unseen.
 - The last underlined tab's focus ring has the start side's room at the list's end while it is focused, drawn back by a margin, so nothing moves; `scroll-padding-inline` keeps a scrolled tab's ring in view.
 - A vertical panel starts `(tab height - UI line) / 2` down, so its first line is level with the first tab's at every size.
 - Gallery: plate at lg and vertical.
+
+### 2026-12-27 · The selected tab in view, manual Tab, long names (C5B-07, C5B-10, C5B-23)
+
+- In a strip that scrolls, the selected tab is brought into view on mount and whenever the value changes; only the strip moves.
+- With manual activation the Tab stop follows focus while it is in the list, so Tab goes from the focused tab to the panel.
+- Vertical: the list and the panel are two tracks that fit their content and share the room when both cannot; a tab's name then ends in an ellipsis. Held by the behaviour `fit-rows` suite.
