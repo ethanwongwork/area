@@ -180,3 +180,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · `onIndependentChange` passes its event (K-10)
 
 - `onIndependentChange(independent, event)`: the second argument is the toggle's click. A handler that takes one argument is unchanged.
+
+### 2026-12-27 · Its least width (C5A-23)
+
+- A split `lg` field shows a four-digit value from 220 across; at 200 it shows "1,2…". At `sm` and `md` 200 is enough. Nothing changed but the Documentation.

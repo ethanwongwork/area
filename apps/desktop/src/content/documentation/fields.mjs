@@ -4,7 +4,7 @@ export default {
     // Spec: Job and boundaries.
     instead: [
       ["A set of checkboxes or radios that shares one label and message", ["checkbox", "radio"], "Their groups label and validate the whole set; Field labels exactly one control."],
-      ["Several values that share one shell", ["input-group"], "Input group draws the shell; wrap the group in one Field to label, disable or invalidate it."],
+      ["Several values that share one shell", ["input-group"], "Input group draws the shell; wrap the group in one Field to label the group and to disable or invalidate its fields. Give each field inside its own aria-label; Field names the group only."],
     ],
     // Spec: Variants, Behavior and accessibility; source: Field.tsx JSDoc.
     practices: [
@@ -178,7 +178,7 @@ export default {
       ["Up or Down", "Steps the value by step, within min and max."],
       ["Shift+Up or Shift+Down", "Steps by ten steps."],
       ["PageUp or PageDown", "Steps by ten steps, as Shift with an arrow."],
-      ["Alt+Up or Alt+Down", "Steps by a tenth of a step."],
+      ["Alt+Up or Alt+Down", "Steps by a tenth of a step, rounded to the decimals of the value, step and min. With whole numbers a step under 5 moves nothing, and no change is reported."],
       ["Home or End", "Sets min or max, when the field has one."],
       ["Enter", "Commits typed text or arithmetic, such as 24*2; with nothing typed, it submits the form."],
       ["Escape", "Cancels typed text or a scrub in progress, restoring the value; otherwise it reaches the surrounding popover or dialog."],
@@ -205,6 +205,7 @@ export default {
       ["Do", "Use kind=\"corners\" for a radius and the default sides for padding."],
       ["Do", "Turn the toggle off where the mode is fixed, as a popover that always edits each corner."],
       ["Do", "Set name to submit the four values as one CSS shorthand."],
+      ["Do", "Give a split lg field at least 220 across: narrower, a value of four digits ends in an ellipsis. At sm and md 200 is enough."],
       ["Don't", "Read Mixed as zero: a linked field shows Mixed while its parts differ, and typing writes every part it covers."],
       ["Don't", "Expect left and right to swap in right-to-left; they are physical sides, as padding values are."],
     ],
