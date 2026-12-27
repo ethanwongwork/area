@@ -87,8 +87,8 @@ rgb(0, 119, 52) (success), rgb(164, 79, 0) (warning) (`area--description-error`,
 | label · type | 14/20 **400** `fg-default` | Type rule: 500 only for labels on fills (DESIGN_SYSTEM "Color and focus") | UUI 500 neutral-700 |
 | description · type | 12/16 `fg-muted` (`text-xs`, field.css:35-39; was `control-sm-text`, now 14) | UUI hint 12/18 at sm | UUI 14/20 at md; Area keeps supporting text one step below the control |
 | validation · ink | `fg-danger-vivid` / `fg-success-vivid` / `fg-warning-vivid` | Semantic tone roles | UUI turns only the hint red |
-| required mark | `field-error-color`, aria-hidden | UUI mark (brand, red when invalid) | Neutral-by-default does not apply: required is a warning cue, not selection |
-| horizontal · columns | label max-content + control `input-inline-size`, gap 8; in a Panel 1fr / 1.5fr | Contained width rule; Figma inspector rows | — |
+| required mark | `field-error-color`, aria-hidden; inline, 4 after the label's last word | UUI mark (brand, red when invalid) | Neutral-by-default does not apply: required is a warning cue, not selection |
+| horizontal · columns | label up to max-content, shrinking and wrapping when the row is narrower, + control up to `input-inline-size`, gap 8; in a Panel 1fr / 1.5fr | Contained width rule; Figma inspector rows | — |
 | horizontal · label ink | `fg-muted` | Figma inspector: labels secondary to values (50% unit ink, `figma--color-row` node 15) | — |
 | label in a Panel | `fg-muted`, stacked or horizontal (`panel.css:147`) | Second pass: the Panel heading (default ink, 14/20) outranks muted labels, as Figma's section title does | Figma's heading is 550; Area keeps 400 (type rule) |
 | disabled · label | `fg-muted`; description and messages unchanged | "Keep instructions readable" (`field.css:54-57`) | UUI dims all to 50% |
@@ -229,3 +229,11 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
 ### 2026-12-23 · A label with a mark (S4-02)
 
 - A label that carries a swatch or an icon keeps its line: the trim read the mark's foot as the baseline, set the words high, and a label that shortens cut the mark. The words beside a mark trim themselves, in a part of their own.
+
+### 2026-12-27 · Long labels, messages and counts (C5A-02, C5A-03, C5A-08, C5A-14)
+
+- A long label wraps, breaking inside a word when it must, in every orientation. In a 280 horizontal or inline Field it held one line, the control fell to about 16 and the row ran 43 to 97 past the end. Descriptions and messages break the same way.
+- The required mark follows the label's last word; beside a two-line label it stood at the far end, centered on both lines.
+- In `auto` the count stands at the end of the description's last line. A long description ran under it.
+- A label with `labelAction` still keeps one line, so the action stays right after its words (2026-10-27).
+- Held by the behaviour suite `fit`.
