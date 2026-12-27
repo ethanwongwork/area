@@ -484,3 +484,11 @@ Bare z-index 2 and -2 became named local layers. Nothing moved.
 
 - A footer's words sat 0.61 high beside an icon, an Avatar or a Button (0.68 at type 16): their line box was centred, not their cap. A `span` or CardDescription in the footer, or in a Stack in it, is a line slot now (`inset.css`), so the offset is 0.01. Bare text has no box of its own to trim; the Task template's name is a `span`.
 - `CardValue` wraps in a card narrower than its figure, as Chart's number: 21 characters ran to 283 in a card of 160.
+
+### 2026-12-27 · Words over a picture, and slots straight in the card (system review, C5C-08, 14, 15, 21)
+
+- An immersive card's scrim was measured as shares of the card, so tall text stood on the clear picture: a title at 1.42:1 and a description at 1.46:1. The ground is the text's own now, at full strength behind it and faded over the 32 above. On black: 14.74 and 6.01 in light, 17.88 and 10.57 in dark. It runs 1 past the picture's sides and foot, which hides the hairline at the corners.
+- The words go in CardContent (and CardFooter): text straight in the Card has no ground. A card that hugs its text covers the picture with it, so give an immersive card a height or a ratio.
+- Slots straight in a horizontal or thumbnail card stack beside the media, up to eight; they were columns. In a thumbnail card CardContent still centers the text on the picture.
+- A carousel is a Tab stop only while it scrolls (`useScrollStop`, SF-49), and a `tabIndex` of its host's wins.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.

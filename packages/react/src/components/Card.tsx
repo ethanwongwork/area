@@ -3,10 +3,12 @@ import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import type { MANIFESTS } from "../variants.ts";
 import { card as cardManifest } from "@area/styles/manifest";
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useScrollStop } from "./scroll-stop.ts";
 /* --- Card ----------------------------------------------------------------- */
 
 export interface CardProps extends Div {
@@ -140,8 +142,12 @@ export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardActi
 /** CardCarousel's props: its element's own attributes. */
 export type CardCarouselProps = HTMLAttributes<HTMLUListElement>;
 /** A row of items that scrolls sideways with scroll snap; each child is an `<li>`. Name it with `aria-label`. */
-export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex = 0, ...rest }, ref) {
-  return <ul ref={ref} role="list" tabIndex={tabIndex} className={cx("area-card__carousel", className)} {...rest} />;
+export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex, ...rest }, ref) {
+  const row = useRef<HTMLUListElement | null>(null);
+  const mergedRef = useMergedRefs(row, ref);
+  // A stop only while there is something to scroll (SF-49, C5C-15); a host's own tabIndex wins.
+  const scrolls = useScrollStop(row);
+  return <ul ref={mergedRef} role="list" tabIndex={tabIndex ?? (scrolls ? 0 : undefined)} className={cx("area-card__carousel", className)} {...rest} />;
 });
 
 export interface CardFooterProps extends Div {

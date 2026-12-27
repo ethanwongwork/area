@@ -205,6 +205,28 @@
     .area-card--horizontal > .area-card__media:not(.area-card__media--bleed):first-child { margin-block-start: calc(-1 * var(--_card-pull)); }
     .area-card--horizontal > .area-card__media:not(.area-card__media--bleed):last-child { margin-block-end: calc(-1 * var(--_card-pull)); }
   }
+  /* Slots put straight in the card stack beside the media, as they do under it (C5C-14, 2026-12-27; each was a column of
+     its own). The media spans their rows; the last row takes the room left, so a footer drops to the bottom. CardContent
+     alone beside the media is the pair above. */
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(3 of :not(.area-card__overlay))) {
+    --_card-rows: 1; /* the rows before the last */
+    display: grid;
+    grid-template-rows: repeat(var(--_card-rows), auto) 1fr;
+    & > .area-card__media { grid-row: 1 / -1; }
+    & > .area-card__media:where(:first-child) ~ :where(:not(.area-card__media, .area-card__overlay)) { grid-column: 2; }
+    & > :where(:not(.area-card__media, .area-card__overlay)):has(~ .area-card__media) { grid-column: 1; }
+    & > .area-card__media:where(:not(:first-child)) { grid-column: 2; }
+  }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(4 of :not(.area-card__overlay))) { --_card-rows: 2; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(5 of :not(.area-card__overlay))) { --_card-rows: 3; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(6 of :not(.area-card__overlay))) { --_card-rows: 4; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(7 of :not(.area-card__overlay))) { --_card-rows: 5; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(8 of :not(.area-card__overlay))) { --_card-rows: 6; }
+  .area-card--horizontal { --_card-columns: calc((100% - var(--_card-gap)) * 0.4) minmax(0, 1fr); }
+  .area-card--horizontal:has(> :not(.area-card__media, .area-card__overlay) ~ .area-card__media) { --_card-columns: minmax(0, 1fr) calc((100% - var(--_card-gap)) * 0.4); }
+  @container (width < 480px) { /* spec: the stacking width above */
+    .area-card.area-card--horizontal:has(> .area-card__media):has(> :nth-child(3 of :not(.area-card__overlay))) > :is(.area-card__media, :not(.area-card__overlay)) { grid-column: 1 / -1; grid-row: auto; }
+  }
   /* A thumbnail beside the text; the text keeps the card's text inset from it, as it does
      from the media in a horizontal card. */
   /* An 84 picture at the media inset: its column is 84 less the pull it steps out by. */
@@ -222,11 +244,34 @@
     inset: calc(var(--_card-inset) - var(--_card-border));
     border-radius: var(--_card-media-radius);
   }
+  /* The scrim runs a pixel past the picture's sides and foot, where it is the card's own color: two layers clipped by one
+     curve left a hairline of the picture at its corners (C5C-21, 2026-12-27). */
+  .area-card--immersive::before {
+    inset: calc(var(--_card-inset) - var(--_card-border)) calc(var(--_card-inset) - var(--_card-border) - 1px) calc(var(--_card-inset) - var(--_card-border) - 1px);
+    border-radius: var(--_card-media-radius); /* a pixel out on the same corner, so it covers the picture's */
+  }
   .area-card--immersive > .area-card__media { aspect-ratio: auto; z-index: var(--_layer-media); }
   .area-card--immersive::before {
     content: "";
-    background: linear-gradient(180deg, transparent 25%, var(--area-bg-card) 70%);
+    background: linear-gradient(180deg, transparent 25%, var(--_card-scrim) 70%);
     z-index: -1;
+  }
+  /* The gradient's stops are shares of the card, so text taller than its foot, or a card that hugs its text, stood on the
+     bare picture (C5C-08). The text carries its own ground: the card's color out to the picture's edges, and a fade over it
+     that takes no room in the layout: placed at the content's own start, not from an inset, so the content stays unpositioned
+     and a CardLink still covers the whole card. */
+  .area-card--immersive { --_card-scrim: var(--area-card-fill, var(--area-bg-card)); --_card-fade: var(--area-space-32); }
+  .area-card--immersive > :is(.area-card__content, .area-card__footer) { background-color: var(--_card-scrim); box-shadow: 0 0 0 calc(var(--_card-pull) + 1px) var(--_card-scrim); }
+  .area-card--immersive > .area-card__content ~ .area-card__footer { margin-block-start: 0; } /* the content takes the room above, so the two are one block */
+  .area-card--immersive > .area-card__content::before {
+    content: "";
+    position: absolute;
+    block-size: var(--_card-fade);
+    inline-size: calc(100% - 2 * (var(--_card-inset) - var(--_card-border)) + 2px);
+    margin-block-start: calc(-1 * (var(--_card-pull) + var(--_card-fade)));
+    margin-inline-start: calc(-1 * (var(--_card-pull) + 1px));
+    background: linear-gradient(to bottom, transparent, var(--_card-scrim));
+    pointer-events: none;
   }
   /* Over a picture the text sits at the space like any card's, at the bottom. */
   .area-card.area-card--immersive > .area-card__content { flex: 0 0 auto; margin-block-start: auto; }
