@@ -2,11 +2,11 @@
 // Lints the named sources (--only --emit), measures each one's apparent size at 24 (√ ink hull, as measure.mjs) against
 // the set's median from measure.json and the Lucide / Phosphor reading of the same concept, and renders Before (built
 // dist, the restored set) beside After (sources now), between info, square-plus, document and folder at 16 / 24 / 48.
-import { build } from "/Users/ethanwong/Desktop/area/node_modules/esbuild/lib/main.js";
+import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { edgeShot, edgeDump } from "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0/docs/research/icon-review/2026-10-07/edge.mjs";
-const D = new URL(".", import.meta.url).pathname, W = "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0";
+import { edgeShot, edgeDump } from "../2026-10-07/edge.mjs";
+const D = new URL(".", import.meta.url).pathname, W = new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
 const [out, list] = process.argv.slice(2); const names = list.split(",");
 const REF = ["info", "square-plus", "document", "folder"];
 const all = [...new Set([...names, ...REF])];
@@ -15,7 +15,7 @@ catch (e) { console.log(String(e.stdout) + String(e.stderr)); process.exit(1); }
 writeFileSync(D + "e.tsx", `import { createElement as h } from "react"; import { renderToStaticMarkup as r } from "react-dom/server"; import * as A from "./after.tsx";
 const pas = n => n.split("-").map(s => s[0].toUpperCase() + s.slice(1)).join("");
 export const svg = (n, s, f) => r(h(A["Pilot" + pas(n) + (f ? "Filled" : "") + "Icon"], { size: s }));`);
-await build({ entryPoints: [D + "e.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "e.cjs", nodePaths: ["/Users/ethanwong/Desktop/area/node_modules"], jsx: "automatic", logLevel: "error" });
+await build({ entryPoints: [D + "e.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "e.cjs", nodePaths: [W + "/node_modules"], jsx: "automatic", logLevel: "error" });
 const { svg: raw } = (await import(D + "e.cjs?" + Date.now())).default;
 let k = 0; const svg = (n, s, f) => { const u = "u" + (k++) + "_"; return raw(n, s, f).replace(/id="([^"]+)"/g, (m, i) => 'id="' + u + i + '"').replace(/url\(#([^)]+)\)/g, (m, i) => "url(#" + u + i + ")"); };
 const dist = (n, s) => readFileSync(`${W}/packages/icons/dist/svg/${s}/${n}.svg`, "utf8");

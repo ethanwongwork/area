@@ -1,21 +1,21 @@
 // Toggle pairs: A, B, and B over A (A light), at 16 / 24 / 48, outline and filled. Before (built dist) and After (sources).
-import { build } from "/Users/ethanwong/Desktop/area/node_modules/esbuild/lib/main.js";
+import { build } from "esbuild";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { edgeShot } from "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0/docs/research/icon-review/2026-10-07/edge.mjs";
-const D = new URL(".", import.meta.url).pathname, W = "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0";
+import { edgeShot } from "../2026-10-07/edge.mjs";
+const D = new URL(".", import.meta.url).pathname, W = new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
 const [out, ...pairs] = process.argv.slice(2); const P = pairs.map(p => p.split(","));
 const names = [...new Set(P.flat())];
 execFileSync("node", [W + "/packages/icons/scripts/generate.mjs", "--only", names.join(","), "--emit", D + "t.tsx"], { cwd: W, stdio: "ignore" });
 writeFileSync(D + "te.tsx", `import { createElement as h } from "react"; import { renderToStaticMarkup as r } from "react-dom/server"; import * as A from "./t.tsx";
 const pas = n => n.split("-").map(s => s[0].toUpperCase() + s.slice(1)).join("");
 export const svg = (n, s, f) => r(h(A["Pilot" + pas(n) + (f ? "Filled" : "") + "Icon"], { size: s }));`);
-await build({ entryPoints: [D + "te.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "te.cjs", nodePaths: ["/Users/ethanwong/Desktop/area/node_modules"], jsx: "automatic", logLevel: "error" });
+await build({ entryPoints: [D + "te.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "te.cjs", nodePaths: [W + "/node_modules"], jsx: "automatic", logLevel: "error" });
 const { svg: raw } = (await import(D + "te.cjs?" + Date.now())).default;
 writeFileSync(D + "tb.tsx", `import { createElement as h } from "react"; import { renderToStaticMarkup as r } from "react-dom/server"; import * as A from "./main.tsx";
 const pas = n => n.split("-").map(s => s[0].toUpperCase() + s.slice(1)).join("");
 export const svg = (n, s, f) => r(h(A["Pilot" + pas(n) + (f ? "Filled" : "") + "Icon"], { size: s }));`);
-await build({ entryPoints: [D + "tb.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "tb.cjs", nodePaths: ["/Users/ethanwong/Desktop/area/node_modules"], jsx: "automatic", logLevel: "error" });
+await build({ entryPoints: [D + "tb.tsx"], bundle: true, format: "cjs", platform: "node", outfile: D + "tb.cjs", nodePaths: [W + "/node_modules"], jsx: "automatic", logLevel: "error" });
 const { svg: rawB } = (await import(D + "tb.cjs?" + Date.now())).default;
 let k = 0; const uniq = s => { const u = "q" + (k++) + "_"; return s.replace(/id="([^"]+)"/g, (m, i) => 'id="' + u + i + '"').replace(/url\(#([^)]+)\)/g, (m, i) => "url(#" + u + i + ")"); };
 const after = (n, s, f) => uniq(raw(n, s, f));

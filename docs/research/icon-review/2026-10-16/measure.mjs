@@ -1,9 +1,9 @@
 // Apparent size (sqrt of the ink's convex-hull area), ink coverage and ink centre for Area (24px outline), and
 // Lucide / Phosphor counterparts, all rasterised the same way at 96px. Output: measure.json.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
-import { edgeDump } from "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0/docs/research/icon-review/2026-10-07/edge.mjs";
-const D = new URL(".", import.meta.url).pathname, W = "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0";
-const R = "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-work-ea140f/packages/icons/.cache/refs";
+import { edgeDump } from "../2026-10-07/edge.mjs";
+const D = new URL(".", import.meta.url).pathname, W = new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
+const R = W + "/packages/icons/.cache/refs";
 const map = JSON.parse(readFileSync(W + "/docs/research/icon-audit/area-map.json", "utf8"));
 const audit = readFileSync(D + "audit.txt", "utf8").split("\n").map(l => l.match(/^\s+(\S+)\s+(square|circle|horizontal|vertical)\s/)).filter(Boolean).map(m => [m[1], m[2]]);
 const items = [];

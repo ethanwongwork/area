@@ -1,10 +1,10 @@
-import sys
+import os, sys
 sys.argv=['x']
 exec(open('survey2.py').read().split("def gl(f,ch)")[0])
 from lib import G
 from PIL import Image, ImageDraw, ImageChops
 import numpy as np
-SERIF.append(('Area Serif 0.3', lambda: TTFont('/Users/ethanwong/Desktop/area/.claude/worktrees/variable-serif-typeface-df1f42/typefaces/area-serif/build/AreaSerif-Regular.ttf')))
+SERIF.append(('Area Serif 0.3', lambda: TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../typefaces/area-serif/build/AreaSerif-Regular.ttf'))))
 want=['Georgia','Charter','PT Serif','Source Serif 4 (12)','Literata (12)','Roboto Serif (12)','Noto Serif','Serrif','Libre Baskerville','Area Serif 0.3']
 w=lambda s:s[1]-s[0]
 def mask(g, sc=0.5):

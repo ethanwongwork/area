@@ -5,7 +5,7 @@
 - `npm run build` in the pinned Area main checkout: passed tokens, styles and React. The served CSS SHA-256 is recorded in README, preset data and browser evidence. No package source was edited. The primary checkout advanced during the task. A final build at `eaa9222ebf98f7c260f9e0dd448940523003d4d3` incorporated the newly added family CSS, then the all-context browser audit and previews were refreshed. The represented component, token and capture sources are unchanged from the previous research baseline.
 - `npm test`: **9 files / 24,251 tests passed**. Existing suite unchanged.
 - `node packages/tokens/src/contrast/report.ts`: **464 passing assertions / 0 failures across 66 themes**. Existing report unchanged. This establishes the baseline token gate, not new composed-material contrast.
-- `node .../16-specimen/build.mjs --area-root /Users/ethanwong/Desktop/area --check`: exact static HTML and preset subset match their generator.
+- `node .../16-specimen/build.mjs --area-root ~/Desktop/area --check`: exact static HTML and preset subset match their generator.
 - `node .../16-specimen/check.mjs`: source records equal task 13; 288 tiles/eight contexts; 480 measured receivers; four original capture checksums; each file under 1 MB.
 - `node --check .../16-specimen/specimen.js`: passed syntax check. `git diff --check`: required before commit.
 
