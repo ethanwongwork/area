@@ -56,7 +56,7 @@
     font-size: var(--area-ui-size);
     line-height: var(--area-ui-leading);
   }
-  .area-command-palette--inline { --_elevation: 0 0 0 0 transparent; } /* no lift inline; the edge stays at Borderless */
+  .area-command-palette--inline { --_elevation: 0 0 0 0 transparent; max-inline-size: 100%; } /* no lift inline; the edge stays at Borderless */
 
   /* spec: Notion's search row: 48 tall, the field 12 in, 16/24 text after a 24 icon square. */
   .area-command-palette__search {
@@ -170,7 +170,6 @@
     inline-size: min(calc(100vw - var(--area-space-32)), 1006px); /* spec: Notion 1006, at every type */
     container-type: inline-size;
   }
-  .area-command-palette--inline[data-preview] { max-inline-size: 100%; }
   .area-command-palette__body { display: flex; flex: 1; min-block-size: 0; }
   .area-command-palette__body > .area-command-palette__list { flex: 3 1 0; /* spec: Notion 600 of 1006 */ min-inline-size: 0; }
   .area-command-palette__preview {

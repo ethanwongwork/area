@@ -369,3 +369,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the shortcut's key, the press or the dialog's event that did it. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Back and Escape, inline width (C5B-21, C5B-27)
+
+- Escape on the Back button left focus on the page, since Back goes with its step; every way back puts focus in the field.
+- An inline palette is never wider than its container; it was 600 in a 340 place. Held by the behaviour `fit-rows` suite.

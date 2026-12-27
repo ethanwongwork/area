@@ -133,7 +133,8 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
     changeQuery(next);
     setActive(0);
   };
-  const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); };
+  // Focus goes to the field: Back itself leaves with the step, and Escape pressed on it dropped focus (C5B-27).
+  const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); inputRef.current?.focus(); };
   // A closed palette opens at its first list again.
   useEffect(() => { if (!open && trail.length) setTrail([]); }, [open, trail.length]);
 
@@ -273,7 +274,7 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
     <div className="area-command-palette__search">
       {step
         ? <button type="button" className="area-command-palette__back" aria-label={backLabel}
-            onPointerDown={event => event.preventDefault()} onClick={() => { back(); inputRef.current?.focus(); }}>
+            onPointerDown={event => event.preventDefault()} onClick={back}>
             <Glyph name="arrow-up" rotate={270} />
           </button>
         : <span className="area-command-palette__search-icon" aria-hidden="true"><Glyph name="search" /></span>}
