@@ -74,9 +74,9 @@ area     div.area-alignment-picker[role=radiogroup][dir=ltr]  owns: grid, 1px tr
 ```
 
 Inset equation: 1px transparent border + 3px padding = 4px outer inset (`alignment-picker.css`);
-cells meet with no gap. Default frame (88 wide): 4 + 3 × 26.67 + 4 = 88 by 4 + 3 × 16 + 4 = 56
-(measured 2026-10-07); the floor is 3 × 16 + 8 = 56 each way. Cell radius = max(radius-floor 4,
-container 6 − inset 4) = 4 (container 8 until 2026-10-08). *The 80 × 80 table below predates the 2026-10-04 responsive change.*
+cells meet with no gap. Default frame (88 wide): 4 + 26 + 28 + 26 + 4 = 88 by 4 + 3 × 16 + 4 = 56
+(measured 2026-10-07); the floor is 3 × 16 + 8 = 56 each way. Cell radius = the container's less
+the 4 inset, floored at radius-floor and never more than the container's own: 8 − 4 = 4 at the default, 2 at Corner 4. *The 80 × 80 table below predates the 2026-10-04 responsive change.*
 
 ## Measurements
 
@@ -216,8 +216,8 @@ Crispness (MOTION.md rule 5): the bars were 60 / 100 / 40% of the 16 box, 9.6 / 
 (measured on `/alignment-picker.html`), so a centred bar sat 0.2px off the pixel grid. They are now
 `round(nearest, …, 2px)` of the icon size: 10 / 16 / 6 (12 / 20 / 8 at a 20 icon), centring exactly.
 Figma's measured bars are 9.59 / 16 / 6.40 (Measurements); the 0.4px difference is the price of a
-crisp centre. Cells stay fractional (a third of the track, 26.67 wide at 88): they are laid out,
-not transformed, so their plates are pixel-snapped at paint. No resting transform or `will-change`.
+crisp centre. The side columns are a third rounded to an even pixel and the middle takes the
+rest (26 / 28 / 26 at 88; 2026-12-27), so a dot centred in one rests on whole pixels across. No resting transform or `will-change`.
 
 ## Settled questions
 
@@ -340,3 +340,8 @@ Cells are not selectable. See [interaction polish](../research/interaction-polis
 ### 2026-12-23 · Its cells are a written target exception (S4-10)
 
 - In the smallest box a cell is 27 by 16. The nine cells touch and fill the box, so none can own 24 without taking a neighbour's. docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · Whole columns, and no cell rounder than its picker (space/P3-4, space/P3-7)
+
+- Columns were 26.67 at 88 and 37.33 at 120; they are 26 / 28 / 26 and 38 / 36 / 38. The picker's size is unchanged. An odd width leaves the odd pixel in the middle column. Rows are whole at the default 88 by 56; at a fluid height they stay thirds, since rounding them made the middle row 2 taller than its neighbours.
+- At Corner 4 the picker is 2 and its cells were 4, the floor. They are 2. Every other Corner reads as before.
