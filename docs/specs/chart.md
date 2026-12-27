@@ -125,7 +125,7 @@ at the top (half a label line clears the top tick), and 4 + one label line (14 a
 | Tooltip place | beside the x, 12 off, on the side with more room (a donut: outside its ring), held inside the plot's box; top at the plot's top | Tremor's crosshair tooltip | — |
 | Colours | series n by place (1–8, cycling): `-fill` for bars, areas, keys, donut parts; the mark `--area-series-<n>` for lines; `color` overrides | DESIGN_SYSTEM.md data colours | — |
 | Donut total | title-sm with its tracking, 400, sans, tabular (plan A9.11; was 500 mono); its label under it in the data label style | Kit `.studio-data__total` (title-sm mono 500); Notion 42.6/600 over 12 | — |
-| Number | label text-base muted; figure title-lg regular tabular (CardValue); change a soft Badge with an up / down arrow, note text-xs sans muted; 4 between parts, 8 in the change row | Kit stat tile (CardValue, Badge soft, note in the label style) | — |
+| Number | label text-base muted; figure title-lg regular tabular (CardValue); change a soft Badge with an up / down arrow, note text-xs sans muted; 4 between parts, 8 in the change row; a figure wider than the chart wraps, never cut | Kit stat tile (CardValue, Badge soft, note in the label style) | — |
 | Empty | `emptyText` "No values yet", fg-muted, centred in the plot's height | WRITING.md (name what is missing) | — |
 | Loading | Skeleton block filling the plot's box, with `delay`; root `aria-busy` | Skeleton `delay` (V6); Table's loading | — |
 
@@ -268,3 +268,7 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 - A legend name that wraps reads from its start with its key on its first line (it was centred). Pointed at, a name takes an underline, as Code block's text controls do; the ink stays.
 - The last series shown says it can't be hidden (`aria-disabled`) and stays in reach; pressing it did nothing, silently.
 - The data table's first cell in a row is its heading (`th scope="row"`), so values are read with their category.
+
+### 2026-12-27 · A long number stays in its chart (data/note-1)
+
+- A figure of 21 characters stood 265 wide in a chart of 180 (326 at type 16). It wraps inside the chart. It is not cut with an ellipsis, as a control's text is: a number missing its last digits reads as another number.

@@ -190,7 +190,7 @@
   /* --- The number: one figure, its label and its change ------------------- */
   /* Label (text, muted) · figure (CardValue's: title-lg, regular, tabular) · the change (a soft Badge) and what it is
      against (the data label style, sans, muted); 4 apart, as Card's text pairs. */
-  .area-chart--number { gap: var(--area-space-4); }
+  .area-chart--number { grid-template-columns: minmax(0, 1fr); gap: var(--area-space-4); }
   .area-chart__label { color: var(--area-fg-muted); overflow-wrap: anywhere; }
   .area-chart__figure {
     font-size: var(--area-title-lg-size);
@@ -198,6 +198,7 @@
     letter-spacing: var(--area-title-lg-tracking);
     font-weight: var(--area-weight-regular);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word; /* a figure wider than its tile wraps, never cuts: a cut number reads as another number. Not `anywhere`: beside other content a number that fits stays whole */
   }
   .area-chart__change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--area-space-4) var(--area-ui-cluster); min-inline-size: 0; }
   .area-chart__note {
