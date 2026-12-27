@@ -122,3 +122,7 @@ and `color` over 100ms.
 ### 2026-12-23 · Words that were out of date (A16)
 
 - The Split button peer row gives today's press (`bg-component-pressed`), and rows name the rule rather than a line number. No visual change.
+
+### 2026-12-27 · An icon-only part keeps its square (C5A-12)
+
+- Beside a label that cannot fit, an icon-only Button keeps its square and the label ends in an ellipsis; it shrank to 18 against 26, 30 and 38. In a full-width group every part still shares the row.

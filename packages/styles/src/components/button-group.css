@@ -37,6 +37,8 @@
     position: relative;
     box-shadow: none;
   }
+  /* An icon-only child keeps its square; the ones with words give way (C5A-12; DESIGN_SYSTEM.md, "Text that cannot fit"). */
+  .area-button-group:not(.area-button-group--full-width) > .area-button--icon-only { flex: none; }
   /*
    * The group paints its children, so a child keeps the group's quiet skin whatever variant
    * it names: a default (solid) Button reads as a ghost child, not a white label on the

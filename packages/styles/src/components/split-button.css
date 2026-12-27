@@ -35,6 +35,7 @@
     /* Never under the target floor (owner, 2026-11-13; WCAG 2.5.8): the trigger abuts its action, so its 24 is its own
        box, not borrowed room. 24 at sm (22 at the default, 20 Compact), its own H − 4 from a 28 control up. */
     inline-size: max(calc(var(--_height) - 4px), var(--area-space-24)); /* spec: H − 4 */
+    flex: none; /* the action's words give way, never the target (C5A-12) */
     padding-inline: 0;
     margin-inline-start: calc(-1 * var(--area-stroke-width));
     border-start-start-radius: 0;

@@ -330,3 +330,7 @@ Open question: the 12px chevron is still the 16-grid drawing scaled. A native 12
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · The trigger keeps its width (C5A-12)
+
+- Beside a label that cannot fit, the menu trigger keeps its width (24, 26 and 34 at sm, md and lg; it shrank to 18) and the label ends in an ellipsis.
