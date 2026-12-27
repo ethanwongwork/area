@@ -267,7 +267,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const scrolls = useScrollStop(pre);
   const panel = languageTabs && languages?.length
     ? { role: "tabpanel", "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}` }
-    : { role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" };
+    : scrolls ? { role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" } : null;
 
   return (
     <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : collapsible ? { "data-open": "" } : {})}
@@ -276,7 +276,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
       <div className="area-code-block__body">
         {/* The scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only while it has something to
             scroll (SF-49). With language tabs it is their panel, so there is one stop and it has the tab's name (C5C-18). */}
-        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(scrolls || panel.role === "tabpanel" ? panel : {})} {...(scrolls ? { tabIndex: 0 } : {})}>
+        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...panel} tabIndex={scrolls ? 0 : undefined}>
           <code className="area-code-block__code" ref={source}>
           {lines.map((text, index) => {
             const number = index + 1;
