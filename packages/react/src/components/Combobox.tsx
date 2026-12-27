@@ -8,7 +8,7 @@ import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { highlightMatch } from "./highlight.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
@@ -105,6 +105,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const text = inputValue ?? ownText;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // Read through a ref, so a form reset's listener (set up once) sees the list as it is now.
   const openNow = useRef(open);
   openNow.current = open;

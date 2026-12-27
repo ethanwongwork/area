@@ -10,7 +10,7 @@ import type { InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } fr
 import { tagPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Tag, type TagColor, type TagTone } from "./Tag.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
@@ -107,6 +107,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const [text, setText] = useState("");
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // Read through a ref, so a form reset's listener (set up once) sees the list as it is now.
   const openNow = useRef(open);
   openNow.current = open;

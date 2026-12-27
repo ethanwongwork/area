@@ -9,7 +9,7 @@ import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants
 import { inputVariants } from "./Input.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
-import { scrollOptionIntoList, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { scrollOptionIntoList, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 
@@ -138,6 +138,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const segmentRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const typed = useRef<{ kind: Kind | null; text: string }>({ kind: null, text: "" });
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  useCloseWhenOff(Boolean(disabled || readOnly), open, setOpen);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const commit = (next: Parts, event: SyntheticEvent) => {

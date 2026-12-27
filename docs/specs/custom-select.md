@@ -529,3 +529,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Closes when disabled
+
+- Put out of use (`disabled`, `readOnly`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again. The same holds for Combobox, Date picker, Date range picker and Time field, and for Split button and Zoom control (`disabled`, `loading`, Zoom control's `inactive`).

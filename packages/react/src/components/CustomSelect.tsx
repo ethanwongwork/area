@@ -6,7 +6,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { ButtonHTMLAttributes, FocusEvent, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { customSelectVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { Input } from "./Input.tsx";
@@ -173,6 +173,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   const chosenLabel = multiple ? chosenOptions.length > 2 ? selectedLabel(chosenOptions.length) : chosenOptions.map(option => option.label).join(", ") : selectedOption?.label;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // A submit that found nothing chosen marks the trigger invalid until something is (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   const hasValue = multiple ? chosen.length > 0 : selected !== null && selected !== "";

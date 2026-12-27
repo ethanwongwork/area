@@ -102,3 +102,7 @@ Open questions: none.
 ### 2026-12-27 · Open state and disabled (PK-30)
 
 - Additive `open`, `defaultOpen`, `onOpenChange` and `disabled`. It was the only picker that an app could not open, follow or disable without `triggerProps`. Disabled, the trigger dims as a disabled ghost Button and an open menu closes.
+
+### 2026-12-27 · Closes when disabled
+
+- Put out of use (`disabled`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again.

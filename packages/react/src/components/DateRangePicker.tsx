@@ -8,7 +8,7 @@ import { datePickerVariants, cx, type VariantProps, MANIFESTS } from "../variant
 import { Calendar, type CalendarLabels, type CalendarRange } from "./Calendar.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Popover } from "./Popover.tsx";
-import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
@@ -107,6 +107,7 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // A submit that found no range marks the field invalid until one is chosen (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   if (missing && selected) setMissing(false);

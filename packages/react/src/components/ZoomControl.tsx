@@ -2,7 +2,7 @@
 // fit, or jump to a preset (Figma's "48%" zoom and view options). docs/specs/zoom-control.md.
 import { forwardRef, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
-import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { cx } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Input } from "./Input.tsx";
@@ -78,7 +78,10 @@ export const ZoomControl = /* @__PURE__ */ forwardRef<HTMLButtonElement, ZoomCon
   const words = { ...LABELS, ...labels };
   const [own, setOwn] = useState(defaultValue);
   const zoom = value ?? own;
-  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const off = Boolean(disabled || inactive || loading);
+  const open = shownOpen && !off;
+  useCloseWhenOff(off, shownOpen, setOpen);
   // The field starts at the zoom; each opening sets it again.
   const [text, setText] = useState(() => percent(value ?? defaultValue));
   const [invalid, setInvalid] = useState(false);

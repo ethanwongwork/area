@@ -104,6 +104,18 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
   return { x: Math.round(x), y: Math.round(y), side, align: options.align, availableHeight: Math.floor(availableHeight), originX: Math.round(originX), originY: Math.round(originY) };
 }
 
+/**
+ * Closes a surface whose control stops being usable (disabled, read-only) while it is open, and tells the page: only
+ * hidden, it came back by itself when the control was usable again. One that starts out of use keeps its `defaultOpen`.
+ */
+export function useCloseWhenOff(off: boolean, open: boolean, setOpen: SetOpen) {
+  const was = useRef(off);
+  useEffect(() => {
+    if (off && !was.current && open) setOpen(false);
+    was.current = off;
+  }, [off]); // eslint-disable-line react-hooks/exhaustive-deps -- closes as the control goes out of use, never on an opening the page makes since
+}
+
 /** Controlled or uncontrolled open state. */
 export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: SetOpen | undefined) {
   const [local, setLocal] = useState(defaultOpen ?? false);

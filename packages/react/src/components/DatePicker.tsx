@@ -6,7 +6,7 @@ import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts
 import { Calendar, type CalendarLabels } from "./Calendar.tsx";
 import { Input } from "./Input.tsx";
 import { Popover } from "./Popover.tsx";
-import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
 import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
@@ -96,6 +96,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // A submit that found no date marks the field invalid until one is chosen (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   if (missing && selected) setMissing(false);

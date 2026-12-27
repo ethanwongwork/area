@@ -4,7 +4,7 @@ import { modelPickerVariants, type VariantProps, MANIFESTS } from "../variants.t
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem, MenuLabel, type MenuProps } from "./Menu.tsx";
-import { useOpenState } from "./overlay.ts";
+import { useCloseWhenOff, useOpenState } from "./overlay.ts";
 import { NO_ITEMS } from "./shared.ts";
 
 /** The trigger's sizes, Button's axis. */
@@ -88,6 +88,7 @@ export const ModelPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ModelPicke
   };
   const disabled = disabledProp ?? triggerProps?.disabled;
   const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  useCloseWhenOff(Boolean(disabled), shownOpen, setOpen);
   return <div ref={ref} className={modelPickerVariants({}, className)} {...rest}>
     <Menu aria-label={label} align="end" open={shownOpen && !disabled} onOpenChange={setOpen}
       trigger={<Button {...triggerProps} disabled={disabled} className={["area-model-picker__trigger", triggerProps?.className].filter(Boolean).join(" ")} variant="ghost" tone="neutral" size={size}
