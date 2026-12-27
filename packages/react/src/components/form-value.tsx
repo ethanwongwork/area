@@ -13,15 +13,20 @@ import { announce } from "./announce.ts";
 export function useFormReset(anchor: RefObject<Element | null>, onReset: () => void, { enabled = true, form }: { enabled?: boolean; form?: string } = {}): void {
   const latest = useRef(onReset);
   latest.current = onReset;
+  const heard = useRef<{ owner: Element; stop: () => void } | null>(null);
+  // The lookup runs after every render; the listener is added again only when the form is another one (PR-15).
   useEffect(() => {
-    if (!enabled) return;
-    const node = anchor.current as (Element & { form?: HTMLFormElement | null }) | null;
-    const owner = form ? node?.ownerDocument.getElementById(form) : node?.form ?? node?.closest("form");
+    const node = enabled ? anchor.current as (Element & { form?: HTMLFormElement | null }) | null : null;
+    const owner = (form ? node?.ownerDocument.getElementById(form) : node?.form ?? node?.closest("form")) ?? null;
+    if (owner === (heard.current?.owner ?? null)) return;
+    heard.current?.stop();
+    heard.current = null;
     if (!owner) return;
     const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) latest.current(); });
     owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
+    heard.current = { owner, stop: () => owner.removeEventListener("reset", reset) };
   });
+  useEffect(() => () => { heard.current?.stop(); heard.current = null; }, []);
 }
 
 export interface FormValueProps {
