@@ -262,7 +262,10 @@
      and a CardLink still covers the whole card. */
   .area-card--immersive { --_card-scrim: var(--area-card-fill, var(--area-bg-card)); --_card-fade: var(--area-space-32); }
   .area-card--immersive > :is(.area-card__content, .area-card__footer) { background-color: var(--_card-scrim); box-shadow: 0 0 0 calc(var(--_card-pull) + 1px) var(--_card-scrim); }
-  .area-card--immersive > .area-card__content ~ .area-card__footer { margin-block-start: 0; } /* the content takes the room above, so the two are one block */
+  /* Over a footer the text stands where the room above and under it is even. The content takes the lower half (a grow of 0.5
+     leaves the rest to its margin), so its ground runs down to the footer's with no strip of picture between them. */
+  .area-card.area-card--immersive > .area-card__content:has(~ .area-card__footer) { flex: 0.5 0 auto; }
+  .area-card--immersive > .area-card__content ~ .area-card__footer { margin-block-start: 0; }
   .area-card--immersive > .area-card__content::before {
     content: "";
     position: absolute;

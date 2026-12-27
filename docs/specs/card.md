@@ -492,3 +492,8 @@ Bare z-index 2 and -2 became named local layers. Nothing moved.
 - Slots straight in a horizontal or thumbnail card stack beside the media, up to eight; they were columns. In a thumbnail card CardContent still centers the text on the picture.
 - A carousel is a Tab stop only while it scrolls (`useScrollStop`, SF-49), and a `tabIndex` of its host's wins.
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
+
+### 2026-12-27 · An immersive card with a footer keeps its text's place (C5C-08)
+
+- The text's own ground had moved it down to the footer, 143.6 to 257 of 340 at `md`. It stands where it did, with the room above and under it even, and its ground runs down to the footer's. Before the ground its title read 1.51:1 and its description 1.11:1 over a black picture in light; they read 14.74 and 6.01.
+- Without a footer, a card whose text fits the scrim differs from before by 2 levels of 255 at most, except nine device pixels at each of the picture's bottom corners, where the hairline was (C5C-21).
