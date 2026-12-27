@@ -73,8 +73,8 @@ Every button is an Area Button (ghost, neutral, md, icon-only) inside an Area To
 | start | `control-lg` round, the glass, play / pause at `icon-md`; hover adds a white 12% tint | round 44; settings collisions fix |
 | idle | hide after 2000 ms while playing; never while paused or with focus inside; cursor hides too; minimal fades its round play | Plyr, Video.js, Vidstack, Media Chrome |
 | motion | controls and scrim in on `fast` ease-out, out on `moderate`, opacity only; the volume range opens on `fast` | Media Chrome in faster than out; MOTION.md |
-| narrow | floating under 400: one row, play · track · −remaining · full screen, inset all round, the same corner; bar under 400: no volume range, no captions or picture in picture; under 280: no duration | round 40; round 47 (not a pill); Video.js, Vidstack small |
-| `controls` | `auto` (hide when idle) or `always` | Kibo's always-visible bar |
+| narrow | floating under 400: one row, play · track · −remaining · full screen, inset all round, the same corner; bar under 400: no volume range, no captions or picture in picture; under 280: no duration, and no time in the floating pill; 240 and under: the bar keeps play, the track and full screen, the floating pill play and full screen | round 40; round 47 (not a pill); Video.js, Vidstack small |
+| `controls` | `auto` (hide when idle) or `always` (minimal keeps its round button too) | Kibo's always-visible bar |
 
 - The glass's paint is one recipe, `:where(.area-video-player, .area-attachment)` in `video-player.css`: `--_media-glass-fill` 72%, `-blur` 16px, `-saturate` 150%, `-edge` and `-hover` white 12%, `-selected` 16%, `-press` 20%, and `--_media-ground` black behind letterboxing. It is no theme role: it sits over media in every theme. Attachment reads it.
 
@@ -418,3 +418,11 @@ Media glass became one shared recipe, so the white tints and #000 are written on
 - A focused thumb shows `focus-gap` of the black ground between its fill and the ring, which keeps the controls' offset: both are near white, and read as one larger thumb.
 - Held by `packages/react/tests/video-player.test.mjs` and `tests/behaviour/suites/data-display.test.mjs`.
 - The bar's pills keep `radius-control-md`, 8: the player's corner less their 8 from its foot (16 − 8), measured at the default.
+
+### 2026-12-27 · Forced colors, the narrowest player, and the host's handlers (system review, C5C-07b, 13b, 14b, 19b)
+
+- In forced colors the seek and volume tracks went, since they are gradients. They are CanvasText, Highlight and GrayText.
+- At 200 the time lay under full screen, and the floating pill's full screen stood 39 outside the player. See the narrow row above.
+- `controls="always"` keeps minimal's button; it faded after 2.7 s.
+- The host's `onClick` and `onDoubleClick` on the video, and the handlers and `tabIndex` in `rootProps`, were replaced by the player's own. The host's runs first, and `preventDefault` stops the player's.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.

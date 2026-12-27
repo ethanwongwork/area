@@ -5,7 +5,7 @@
 import { ratioOf } from "./number-math.ts";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
-import type { CSSProperties, KeyboardEvent, ReactNode, VideoHTMLAttributes } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, SyntheticEvent, VideoHTMLAttributes } from "react";
 import { videoPlayerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { useAnnouncement } from "./announce.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -59,12 +59,16 @@ export interface VideoPlayerProps extends Omit<VideoHTMLAttributes<HTMLVideoElem
   labels?: Partial<VideoPlayerLabels>;
   /** Caption and subtitle tracks (`<track>` elements). */
   children?: ReactNode;
-  /** Props for the outer element (the group that holds the video and its controls). */
+  /** Props for the outer element (the group that holds the video and its controls). A handler here, or `onClick` and
+   *  `onDoubleClick` on the video, runs before the player's own; preventing the event skips the player's. */
   rootProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 /* spec: idle hide after 2000 ms while playing (Plyr, Video.js, Vidstack, Media Chrome). */
 const IDLE = MEDIA_IDLE;
+
+/** The host's handler first; Area's own unless the host prevented the event. */
+const after = <E extends SyntheticEvent>(host: ((event: E) => void) | undefined, own: ((event: E) => void) | undefined) => (event: E) => { host?.(event); if (!event.defaultPrevented) own?.(event); };
 
 const clock = (seconds: number) => {
   if (!Number.isFinite(seconds)) seconds = 0;
@@ -329,12 +333,12 @@ export const VideoPlayer = /* @__PURE__ */ forwardRef<HTMLVideoElement, VideoPla
   );
 
   return (
-    <div {...rootProps} ref={root} role="group" aria-label={label} tabIndex={0}
+    <div {...rootProps} ref={root} role="group" aria-label={label} tabIndex={rootProps?.tabIndex ?? 0}
       className={videoPlayerVariants({ layout, controls }, rootProps?.className)}
       data-started={started ? "" : undefined} data-idle={idle && playing ? "" : undefined}
-      onPointerMove={wake} onPointerDown={wake} onFocus={wake} onKeyDown={onKeyDown}>
+      onPointerMove={after(rootProps?.onPointerMove, wake)} onPointerDown={after(rootProps?.onPointerDown, wake)} onFocus={after(rootProps?.onFocus, wake)} onKeyDown={after(rootProps?.onKeyDown, onKeyDown)}>
       <video {...video} ref={mergedRef} className={[part("media"), className].filter(Boolean).join(" ")}
-        style={style} playsInline onClick={toggle} onDoubleClick={shape === "minimal" ? undefined : toggleFullscreen}>
+        style={style} playsInline onClick={after(video.onClick, toggle)} onDoubleClick={after(video.onDoubleClick, shape === "minimal" ? undefined : toggleFullscreen)}>
         {children}
       </video>
       {/* The round play: before the first play in every layout; in minimal it stays as the only control. */}
