@@ -524,6 +524,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · One picker trigger (K-05)
 
 - Custom select's and Date picker's trigger was written twice, line for line: its layout, motion, icon box and value. It is once in `input.css` ("One picker trigger"); each file keeps its paint inputs (Select's seam, the ghost plate). Computed styles are the same in every state and setting measured.
+- A ghost trigger draws no Field shadow, as Date picker's: with that setting above 0 it threw a shadow with no fill or edge over it.
 
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 

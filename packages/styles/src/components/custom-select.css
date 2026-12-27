@@ -34,6 +34,7 @@
    * and open", as an open Button), and it is as wide as its value.
    */
   .area-custom-select--ghost {
+    --_field-lift: 0 0 0 0 transparent; /* nothing to lift, as Date picker's ghost */
     --_bg: transparent;
     --_bg-hover: var(--area-bg-component-hover);
     --_bg-pressed: var(--area-bg-component-pressed);
