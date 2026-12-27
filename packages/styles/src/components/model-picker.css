@@ -6,12 +6,19 @@
  * rows with notes. docs/specs/model-picker.md.
  * ------------------------------------------------------------------------- */
 @layer area.components {
-  .area-model-picker { display: inline-flex; }
+  .area-model-picker { display: inline-flex; min-inline-size: 0; max-inline-size: 100%; }
   /* spec: the trigger keeps the wash while its menu is open (ChatGPT 5% while open). The menu
      is placed by Menu's trigger path, like every anchored surface (audit G-11). */
   /* While open the trigger shows the pressed plate every menu trigger takes (button.css; audit
-     G-12; ChatGPT's 5% wash was this trigger's alone). It never shrinks in the composer row. */
-  .area-model-picker__trigger { flex: none; }
+     G-12; ChatGPT's 5% wash was this trigger's alone). It keeps its width while there is
+     room and never passes its container (C5A-07): the model's name ends in an ellipsis, the effort and the chevron stay. */
+  .area-model-picker__trigger { min-inline-size: 0; }
+  /* A flex box cannot be trimmed, so its two parts are the cap slots (inset.css). */
+  .area-model-picker__trigger > .area-button__label:has(> .area-model-picker__effort) { display: flex; padding-block: 0; }
+  .area-model-picker__name:has(+ .area-model-picker__effort), .area-model-picker__effort { text-box: trim-both cap alphabetic; padding-block: 0.25em; }
+  .area-model-picker__trigger .area-model-picker__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+  .area-model-picker__trigger .area-model-picker__effort { flex: none; }
+  .area-model-picker__trigger .area-model-picker__effort::before { content: " "; white-space: pre; } /* the space between two flex items is not drawn */
   /* With an effort the name takes the default ink and the effort the muted one after it, so the two read apart (Claude's
      "Opus 5.5 Medium", Codex's "6 Astra Light"); alone the name keeps the ghost trigger's quiet ink. */
   .area-model-picker__name { color: var(--area-fg-default); }

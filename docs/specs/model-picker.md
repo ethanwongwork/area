@@ -106,3 +106,7 @@ Open questions: none.
 ### 2026-12-27 · Closes when disabled
 
 - Put out of use (`disabled`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again.
+
+### 2026-12-27 · A long model name (C5A-07)
+
+- The trigger is never wider than its place: the name ends in an ellipsis and the effort and the chevron stay. In 200 it ran 195 past the end. At a width that fits, nothing moves; at type 12 the effort's capitals now stand on the name's line (they sat 0.6 lower). Right to left, the effort follows the name at its end. Held by the behaviour suite `fit`.
