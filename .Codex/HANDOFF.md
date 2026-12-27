@@ -6,12 +6,13 @@
   finding with its status and commit, the checks and sizes, and what was not verified.
 - **This round (`bd54a77c` on, about 90 commits):** closed most findings the review had left open, then audited 441 of the 542
   unchecked cells and fixed what came up: long words and narrow places, forced colors, focus, sticky tables, charts, menus in small
-  windows, pictures that fail. 109 new findings: 90 fixed, 3 in part, 1 not a fault, 15 with the owner. 101 cells are still unchecked.
+  windows, pictures that fail. 109 new findings: 89 fixed, 3 in part, 1 not a fault, 16 with the owner. 101 cells are still unchecked.
 - **Waiting on the owner** (section 7 there): the second page's 26 questions (P3-01 to P3-26) and the older list; the history
   rewrite, prepared from main `8c76300f`, which changes every commit id, so decide it before or right after this branch merges; and
-  "Questions from the coverage pass". Read RV-03 first: two Design card defaults changed without the owner's yes (`c4ebedef`).
-- **Checks at `fcf547e8`:** all pass but two. One desktop test fails (`api-rows.test.ts`: `ColorSwatchPicker.defaultValue` has no readable
-  default since `7295029c`); it needs a small fix. One settings corner fails as before and waits on P3-20.
+  "Questions from the coverage pass". Two Design card looks this round had changed without asking are back as they were
+  (`7cf9f70e`; now questions C5C-12, C5C-13). Two Immersive Card looks were kept and need a yes (C5C-08, C5C-21).
+- **Checks at `d916e93e`:** all pass, except one settings corner that fails as before and waits on P3-20 (corners last run at
+  `fcf547e8`).
 - **Not seen in the Electron app.** Everything this round was measured in a headless browser. No component was marked complete.
 
 ## Current state (2026-12-17)
