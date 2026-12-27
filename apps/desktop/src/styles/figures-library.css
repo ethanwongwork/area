@@ -40,7 +40,8 @@
 .ill-sheet__part > .af-tile__demo { inline-size: max-content; min-inline-size: 0; max-inline-size: 480px; }
 .ill-sheet__part > .af-tile__demo:has(> :is(.area-slider, .area-progress, .area-meter, .area-tabs)) { inline-size: 240px; }
 
-/* The notes: dimension lines and names in the line's ink, 1px and 10px in the card's own pixels. */
+/* The notes: dimension lines and names in the line's ink, 1px and 10px (values and numbers 9) in the card's own
+   pixels: a picture's annotation, not UI text, and its room is cut for these sizes, so the ramp does not set them. */
 .ill-notes { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; pointer-events: none; }
 .ill-notes line { stroke: var(--af-line-ink, var(--area-fg-muted)); stroke-width: 1; shape-rendering: crispEdges; }
 .ill-notes .ill-notes__ext { stroke-dasharray: 1 2; opacity: 0.7; }
