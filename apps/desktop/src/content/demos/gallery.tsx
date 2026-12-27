@@ -1782,10 +1782,11 @@ export const GalleryNavTabs = () => (
     ))}
   </Nav>
 );
-/* A strip of open documents in one trough: a hairline between those at rest, the current one a plate that glides. */
+/* A strip of open documents in one trough, the current one a plate that glides. Two, since each is at least five rows wide:
+   a third ran past the card and was cut (R3-14); the strip is two at their least and its insets. NavTrough (nav.tsx) shows three, with the hairline between those at rest. */
 export const GalleryNavTrough = () => (
-  <Nav orientation="horizontal" selection="trough" aria-label="Label">
-    <NavItem href="#gallery-nav-trough" current>Item one</NavItem><NavItem href="#gallery-nav-trough">Item two</NavItem><NavItem href="#gallery-nav-trough">Item three</NavItem>
+  <Nav orientation="horizontal" selection="trough" aria-label="Label" style={{ minInlineSize: "calc(var(--area-ui-row) * 10 + var(--area-space-4))" }}>
+    <NavItem href="#gallery-nav-trough" current>Item one</NavItem><NavItem href="#gallery-nav-trough">Item two</NavItem>
   </Nav>
 );
 /* An icon-only item: the square plate the desktop app's Home tab is, first before the closable tabs (Figma's file browser
