@@ -4,7 +4,8 @@ import { MANIFESTS } from "../variants.ts";
 import { useScrollStop } from "./scroll-stop.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { Children, forwardRef, isValidElement, useId, useRef, useState } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
+import { observeLayout } from "./after-layout.ts";
 import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
@@ -214,6 +215,20 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   // focusable region named after the table while it overflows (axe scrollable-region-focusable).
   const wrapper = useRef<HTMLDivElement | null>(null);
   const overflows = useScrollStop(wrapper, { initial: false });
+  // What sticks covers the scroller's start, so a control that takes focus stops clear of it (table.css, scroll-padding).
+  useEffect(() => {
+    const node = wrapper.current, table = node?.querySelector<HTMLTableElement>(":scope > table");
+    if (!node || !table || !(stickyHeader || stickyFirstColumn)) return;
+    const first = table.rows[0]?.cells[0];
+    const measure = () => {
+      const room = getComputedStyle(node), px = (value: string) => parseFloat(value) || 0; // a flush table stands in from the edges
+      node.style.setProperty("--_sticky-block", `${stickyHeader ? (table.tHead?.offsetHeight ?? 0) + px(room.paddingBlockStart) : 0}px`);
+      node.style.setProperty("--_sticky-inline", `${stickyFirstColumn && first ? first.offsetWidth + px(room.paddingInlineStart) : 0}px`);
+    };
+    measure();
+    const stop = observeLayout([table.tHead, first ?? null], measure);
+    return () => { stop(); node.style.removeProperty("--_sticky-block"); node.style.removeProperty("--_sticky-inline"); };
+  }, [stickyHeader, stickyFirstColumn, loading]);
   // The region's name: the table's own, else its caption's (SF-49).
   const captionId = useId();
   const [caption, setCaption] = useState<string>();

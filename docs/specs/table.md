@@ -131,7 +131,7 @@ table with shared row plates ([cohesion audit](../research/cohesion-audit.md#thi
    and per-cell "open" chips (`notion--body-row--hover` nodes 4, 11). Area's opt-in
    `interactive` rows keep the shared hover plate.
 
-- Sticky stacking is named on the root: the first column 1, `--_layer-header` 2, `--_layer-corner` 3.
+- Sticky stacking is named on the root: the first column `--_layer-column` 2, `--_layer-header` 3, `--_layer-corner` 4; a row's own controls are 1, so they pass under all three (C5C-04).
 
 ## States
 
@@ -467,3 +467,13 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 - The last row of a group that isn't the table's last has its rule under the heading too; it stopped after the first column, since the rule that drops a last row's line named the heading and the one that puts it back did not.
 - The same for a last row with a Checkbox (its foot), `baseline`, and a Button, field, Progress or Meter in the heading. A heading is in `:where()`, so no rule for a cell gained weight.
 - Held by `tests/behaviour/suites/data-display.test.mjs`: the same rows with a plain first cell and with a heading compute alike.
+
+### 2026-12-27 · What sticks stays on top; a flush table scrolls (system review, C5C-04, 05, 05b, 05c, 06b, 29)
+
+- A control in a linked row sat at the sticky column's level and was drawn over its names. The three sticky levels are one higher.
+- Shift+Tab left the focused control under the header (32) or the column (80). The wrapper's `scroll-padding` is the measured header and column, so a control that takes focus stops clear of both.
+- A flush table wider than its container ran out of it (519 in 268) and ignored the sticky options. Its wrapper scrolls, padded by the plate's overhang and pulled out by the same, so nothing at rest moved. A page that wraps an interactive flush table in a scroller of its own with no padding scrolls by that overhang, 10.
+- The plate's overhang was a cell's shadow, which a table with collapsed borders never paints: the text touched its plate's edge. The row's end cells draw it now. The test read the computed shadow, so it passed; it reads pixels now.
+- In forced colors a selected row's heading and its sticky cell take Highlight as the other cells do (it was white on pale grey).
+- A fixed table's first column keeps its 27%: a word with no break wraps (414 before, 98.8 after, in 366).
+- Held by `tests/behaviour/suites/data-cards.test.mjs` and `data-display.test.mjs`.

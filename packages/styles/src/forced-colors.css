@@ -115,20 +115,25 @@
        paint them with the system selection pair, and draw the Nav marker in Highlight. */
     .area-nav:not(.area-nav--marker) .area-nav__item[aria-current]:not([aria-current="false"]),
     .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
-    .area-table tbody tr:is([data-selected], [aria-selected="true"]) td,
+    .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"]),
+    .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :first-child::before, .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :last-child::after,
     .area-menu__item[data-selected],
     .area-select option:checked {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }
+    /* A sticky cell lays its row's paint over its ground as an image, which would cover the selection's; Highlight can be part
+       transparent, so its own ground stays under it (C5C-06b). */
+    .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child,
+    .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child::before { background: linear-gradient(Highlight, Highlight) Canvas; }
     .area-select option:checked::checkmark { background-color: HighlightText; }
     /* One rule for what stands on the system selection (system review 2026-12-22, SF-24: R-05, SS-01, DA-10): the row opts
        out of forced colours, so everything in it kept its theme ink on Highlight. Every word, icon and mark takes
        HighlightText; a mark's or a button's own fill goes, and an edge says where it was. */
     :is(.area-nav:not(.area-nav--marker) :is(.area-nav__item[aria-current]:not([aria-current="false"]), .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__actions),
       .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
-      .area-table tbody tr:is([data-selected], [aria-selected="true"]) td,
+      .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"]),
       .area-menu__item[data-selected], .area-list-box--grid .area-list-box__item[aria-selected="true"],
       .area-custom-select--grid .area-custom-select__option[aria-selected="true"]:not(:has(> .area-custom-select__preview)),
       .area-tabs--plate .area-tabs__tab[data-selected], .area-segmented__item[data-selected],
@@ -143,7 +148,7 @@
       & :focus-visible { outline-color: HighlightText; }
     }
     :is(.area-nav:not(.area-nav--marker) .area-nav__item[aria-current]:not([aria-current="false"]), .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
-      .area-menu__item[data-selected], .area-list-box__item[aria-selected="true"], .area-table tbody tr:is([data-selected], [aria-selected="true"]) td):focus-visible { outline-color: HighlightText; }
+      .area-menu__item[data-selected], .area-list-box__item[aria-selected="true"], .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"])):focus-visible { outline-color: HighlightText; }
     /* The tree's plate is its row's ::after; the row under it paints nothing, or its square corners show. */
     .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]) { background-color: transparent; }
     .area-nav--marker .area-nav__item[aria-current]:not([aria-current="false"])::before {
@@ -164,6 +169,8 @@
       background-color: Highlight;
       color: HighlightText;
     }
+    /* The person's bubble is its ground alone, which goes: an edge says whose words they are (C5C-27). */
+    .area-message__bubble { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-approval__option[data-selected], .area-approval__tile:has(> .area-approval__option[data-selected]) {
       outline: var(--area-selected-width) solid Highlight;
       outline-offset: calc(-1 * var(--area-selected-width));

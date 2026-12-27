@@ -50,21 +50,37 @@ behaviour("data-display", ({ it }) => {
   const same = async (page, row, read, say) => { const [td, th] = await twin(page, row, read); assert.deepEqual(th, td, say); return td; };
 
   it("a row's heading looks like the cell it stands in: the flush plate's overhang at rest, selected, hovered and pressed (DA-24, R3-01)", async page => {
-    const shadow = "getComputedStyle(el).boxShadow", spread = value => value.match(/-?[\d.]+px/g)?.map(parseFloat)[0] ?? 0;
-    const [start, end] = await same(page, "selected", shadow, "selected");
-    assert.ok(spread(start) < 0 && spread(end) > 0, `the plate runs past both ends (${start} / ${end})`);
+    // Read off the screen (C5C-05c, 2026-12-27): the overhang was a cell's shadow, computed but never painted in a table with
+    // collapsed borders. Each end of the row, near its top and so above the words, 4 outside its cells and 1 inside, against the page beside it.
+    const painted = async at => {
+      await page.settle();
+      const box = await page.eval(at => { const t = document.querySelector(at), r = t.getBoundingClientRect(); if (r.top < 40 || r.bottom > innerHeight) t.scrollIntoView({ block: "center" }); const b = t.getBoundingClientRect(); return [b.left, b.top + 5, b.right]; }, at);
+      const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+      return page.eval(async (data, [l, y, r]) => {
+        const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), k = bitmap.width / innerWidth;
+        const ctx = Object.assign(document.createElement("canvas"), { width: bitmap.width, height: bitmap.height }).getContext("2d", { willReadFrequently: true }); ctx.drawImage(bitmap, 0, 0);
+        const px = x => [...ctx.getImageData(Math.floor(x * k), Math.floor(y * k), 1, 1).data.slice(0, 3)].join();
+        return { start: px(l - 4), first: px(l + 1), last: px(r - 2), end: px(r + 4), ground: px(l - 14) };
+      }, data, box);
+    };
+    const whole = (seen, say) => {
+      assert.equal(seen.start, seen.first, `${say}: the start overhang is the row's plate`);
+      assert.equal(seen.end, seen.last, `${say}: the end overhang is the row's plate`);
+      assert.notEqual(seen.start, seen.ground, `${say}: the plate reads against the page`);
+    };
+    for (const at of ["td", "th"]) whole(await painted(`[data-heading="${at}"] [data-row="selected"]`), `selected ${at}`);
     await same(page, "selected", "getComputedStyle(el).transition", "the overhang fades with the fill");
-    const read = async at => { await page.settle(); return page.eval(at => [...document.querySelector(`[data-heading="${at}"] [data-row="rest"]`).children].map(el => [getComputedStyle(el).boxShadow, getComputedStyle(el).backgroundColor]), at); };
+    const read = async at => { await page.settle(); return page.eval(at => [...document.querySelector(`[data-heading="${at}"] [data-row="rest"]`).children].map(el => getComputedStyle(el).backgroundColor), at); };
     for (const state of ["hovered", "pressed"]) {
       const seen = {};
       for (const at of ["td", "th"]) {
         await page.hover(`[data-heading="${at}"] [data-row="rest"] td:last-child`);
         if (state === "pressed") await page.down();
         seen[at] = await read(at);
+        whole(await painted(`[data-heading="${at}"] [data-row="rest"]`), `${state} ${at}`);
         if (state === "pressed") await page.up();
       }
       assert.deepEqual(seen.th, seen.td, state);
-      assert.ok(spread(seen.th[0][0]) < 0, `${state}: the start overhang is drawn (${seen.th[0][0]})`);
     }
     await page.move(0, 0);
   });

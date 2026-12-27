@@ -30,10 +30,14 @@
    * values look sparse. Primer, OpenAI and shadcn all set tables at 14.
    */
   .area-table {
-    /* Local layers (DESIGN_SYSTEM.md, "Local stacking"): a sticky first column is 1, the sticky header over it, and the
-       corner cell, in both, over both. */
-    --_layer-header: 2;
-    --_layer-corner: 3;
+    /* Local layers (DESIGN_SYSTEM.md, "Local stacking"): a control in a linked row is 1, over the row's link; a sticky first
+       column passes over it, the sticky header over the column, and the corner cell, in both, over both. */
+    --_layer-column: 2;
+    --_layer-header: 3;
+    --_layer-corner: 4;
+  }
+  /* The cells' insets. A flush table's wrapper reads them too, for the room its plates hang into (below). */
+  .area-table, .area-table-wrapper:has(> .area-table--flush) {
     /* Above and below a cell: see --_cell-inset below (sm 4 / 2 and the UI line; compact pass, round 6). */
     /* spec: 12 at the sides, compact 8 (Notion table cells 12; VS Code's keybindings table 10). */
     --_cell-side: var(--area-inset-surface-sm);
@@ -52,6 +56,8 @@
        sides, about 11 on the ink). 9 at type 13 / 32, a 39 row (Cursor's settings rows 42, Primer's 44); 7 at Compact,
        13 at Comfortable. Read at the cell, where 1cap is its own text's. */
     --_cell-inset: max(var(--area-space-4), round(nearest, calc(var(--_cell-edge) - (var(--_cell-line) - 1cap) / 2), 1px));
+  }
+  .area-table {
     /* layout="fixed": the label column (owner, 2026-10-31, feed rhythm pick 3: Primer fixes its Name column at 27%). */
     --_label-column: 27%; /* spec */
     inline-size: 100%;
@@ -90,7 +96,7 @@
      columns after it still size to their content. It outranks a fit cell, and the last column always takes the rest, so a
      fit cell there can't hand its room back to the label column (a Token / Uses table drew its tokens 890 wide). */
   .area-table--auto { table-layout: auto; }
-  .area-table.area-table--fixed > * > tr > :first-child { inline-size: var(--_label-column); white-space: normal; }
+  .area-table.area-table--fixed > * > tr > :first-child { inline-size: var(--_label-column); white-space: normal; overflow-wrap: anywhere; } /* a word with no break never widens it */
   .area-table.area-table--fixed > * > tr > .area-table__cell--fit:last-child:not(:first-child) { inline-size: auto; }
 
   .area-table th {
@@ -206,11 +212,11 @@
     inline-size: 1%;
     white-space: nowrap;
   }
-  .area-table--sm { --_cell-line: var(--area-ui-leading); --_cell-inset: calc(var(--area-space-4) - var(--area-space-2) * var(--area-ui-dense)); --_cell-edge: var(--_cell-side); }
+  .area-table--sm, .area-table-wrapper:has(> .area-table--flush.area-table--sm) { --_cell-line: var(--area-ui-leading); --_cell-inset: calc(var(--area-space-4) - var(--area-space-2) * var(--area-ui-dense)); --_cell-edge: var(--_cell-side); }
   /* md: the base's prose line and balanced inset, stated so a md table inside an sm one keeps them. */
   .area-table--md { --_cell-line: var(--area-text-base-prose-leading); --_cell-edge: var(--area-table-edge, calc(var(--_cell-side) + var(--area-space-4))); --_cell-inset: max(var(--area-space-4), round(nearest, calc(var(--_cell-edge) - (var(--_cell-line) - 1cap) / 2), 1px)); }
   /* lg: a step more room above and below than md's balanced inset. */
-  .area-table--lg { --_cell-inset: max(var(--area-space-4), round(nearest, calc(var(--_cell-edge) - (var(--_cell-line) - 1cap) / 2 + var(--area-space-4)), 1px)); }
+  .area-table--lg, .area-table-wrapper:has(> .area-table--flush.area-table--lg) { --_cell-inset: max(var(--area-space-4), round(nearest, calc(var(--_cell-edge) - (var(--_cell-line) - 1cap) / 2 + var(--area-space-4)), 1px)); }
   /*
    * A selectable row (a row with a selection Checkbox; plan B2.5 follow-up, 2026-11-14) is a row of controls, so its
    * height is a ladder height, the rule counted once inside it (DESIGN_SYSTEM.md, "Rows and composites are on the
@@ -236,18 +242,25 @@
    * docs/PRODUCT_UI.md, rule 11). No edge, corner or fill; the header keeps its muted labels on no
    * ground. Its text and its rules share the content's edges (owner, 2026-10-12: "divider lines
    * going almost all the way across … should align with the content"): the outer cells drop their
-   * side inset, and a row's hover and selected plate reaches that inset past each edge as a shadow
-   * of its own fill, so text never touches its plate while the rules stay on the content.
+   * side inset, and a row's hover and selected plate reaches that inset past each edge as a strip of
+   * its own fill beside the row, so text never touches its plate while the rules stay on the content.
+   * The wrapper scrolls as a framed one does (C5C-05b, 2026-12-27; it was `overflow: visible`, so a wide table ran over
+   * what was beside it). A scroller clips, so it takes the room its table hangs into as padding and gives it back as
+   * margin: nothing moves, and the plates, a control's focus ring and the last line's descenders are drawn whole.
    */
   .area-table-wrapper:has(> .area-table--flush) {
+    --_flush-side: 0px; /* the room at each side, when something is drawn there */
+    --_flush-room: max(var(--area-space-8), var(--_cell-inset)); /* above and below: the interactive table's hang, or a descender */
+    box-sizing: content-box; /* a size a page gives it is the table's */
+    margin: calc(-1 * var(--_flush-room)) calc(-1 * var(--_flush-side));
+    padding: var(--_flush-room) var(--_flush-side);
     border: 0;
     border-radius: 0;
     background-color: transparent;
-    overflow: visible;
+    font-size: var(--area-ui-size); /* the cells', so 1cap in their inset is one length here and there */
   }
-  .area-table--flush {
-    --_flush-side: var(--_cell-side); /* the cells' side inset */
-  }
+  .area-table-wrapper:has(> .area-table--flush.area-table--interactive),
+  .area-table-wrapper:has(> .area-table--flush):has(tr:is([data-selected], [aria-selected="true"]), a, button, input, select, textarea, [tabindex]) { --_flush-side: var(--_cell-side); }
   /* A flush table meets what is above and below as a card or a paragraph does (owner, 2026-10-22: "make sure the gaps
      vertically are correct and consistent"). Read, not chosen: its first row drops the cell inset above it and its last
      row the inset below, and their text is trimmed to cap and baseline, as Area trims titles; a cell holding a framed
@@ -262,17 +275,29 @@
   .area-table--flush th { background-color: transparent; }
   .area-table--flush :is(th, td):first-child { padding-inline-start: 0; }
   .area-table--flush :is(th, td):last-child { padding-inline-end: 0; }
-  @media (hover: hover) {
-    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
-    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
+  /* The plate's overhang: a strip beside each end of the row in the row's own plate, whatever its state (`--_plate`, below).
+     It is a part of the end cells placed on the row, not a cell's shadow, which a table with collapsed borders never paints
+     (C5C-05c), nor a part of the row, which a table wraps in a cell of its own. */
+  .area-table--flush tbody tr { position: relative; }
+  .area-table--flush tbody tr > :is(td, th[scope="row"]):first-child::before,
+  .area-table--flush tbody tr > :is(td, th[scope="row"]):last-child::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: auto 100%;
+    inline-size: var(--_flush-side);
+    background-color: var(--_plate, transparent);
+    pointer-events: none;
+    /* It fades with the fill (docs/MOTION.md, "Hover plate"). */
+    transition: background-color var(--_plate-in, var(--area-duration-quick)) var(--area-ease-effects);
   }
-  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-active); }
-  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-active); }
+  .area-table--flush tbody tr > :is(td, th[scope="row"]):last-child::after { inset-inline: 100% auto; }
+  @media (hover: hover) {
+    .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover { --_plate: var(--area-bg-component-hover); --_plate-in: var(--area-hover-in); }
+  }
+  .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) { --_plate: var(--area-bg-component-active); --_plate-in: var(--area-hover-in); }
   /* The overhang presses with the cells, a selected row's included (plan B7.2), after the selected overhang it covers. */
-  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-pressed); }
-  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-pressed); }
-  /* The overhang fades with the fill (docs/MOTION.md, "Hover plate"). */
-  .area-table--flush tbody :is(td, :where(th[scope="row"])) { transition: background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-quick) var(--area-ease-effects); }
+  .area-table--flush.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) { --_plate: var(--area-bg-component-pressed); --_plate-in: var(--area-press-in); }
 
   /* Baseline: every cell in a row lines up on its first line's baseline (inset.css, first-line
      alignment), for rows whose cells are set at different sizes, such as a type specimen beside
@@ -284,8 +309,7 @@
      while focus is elsewhere, so the focused list reads as the active one. A table with nothing to focus can't be the
      active list, so its selection keeps the firm plate. */
   .area-table:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) { background: var(--area-bg-component-hover); --_row-paint: var(--area-bg-component-hover); }
-  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) :is(td, :where(th[scope="row"])):first-child { box-shadow: calc(var(--_flush-side) * -1) 0 0 0 var(--area-bg-component-hover); }
-  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) :is(td, :where(th[scope="row"])):last-child { box-shadow: var(--_flush-side) 0 0 0 var(--area-bg-component-hover); }
+  .area-table--flush:not(:focus-within):has(tbody :is(input, button, a[href], [tabindex])) tbody tr:is([data-selected], [aria-selected="true"]):not(:active) { --_plate: var(--area-bg-component-hover); }
   /* The manifest's `selected` state is a body row's (`aria-selected="true"` on the tr); the block holds it while a row is
      selected (2026-11-07, O7), so the state has a home on the block for the parity check. */
   .area-table:has(tr[aria-selected="true"]) {}
@@ -309,8 +333,39 @@
     border-block-end-color: transparent;
     box-shadow: inset 0 calc(-1 * var(--area-stroke-width)) 0 var(--area-edge-dividers);
   }
-  .area-table--flush.area-table--sticky-header > thead > tr > th { background-color: var(--area-table-fill, var(--area-bg-surface)); }
-  .area-table--sticky-first-column > * > tr > :first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+  .area-table--flush.area-table--sticky-header > thead > tr > th,
+  .area-table--flush.area-table--sticky-first-column > thead > tr > th:first-child { background-color: var(--area-table-fill, var(--area-bg-surface)); }
+  .area-table--sticky-first-column > * > tr > :first-child { position: sticky; inset-inline-start: 0; z-index: var(--_layer-column); }
+  /* Flush: the rows scroll through the room around the table too, so what sticks covers it. The header's ground reaches over
+     the room above it and at its ends (short of its rule, which stays on the content); the first column's covers the room
+     beside it, with its row's plate. */
+  .area-table--flush.area-table--sticky-header > thead > tr > th::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: calc(-1 * var(--_flush-room)) var(--area-stroke-width);
+    inset-inline: 0;
+    background-color: var(--area-table-fill, var(--area-bg-surface));
+    pointer-events: none;
+  }
+  .area-table--flush.area-table--sticky-header > thead > tr > th:first-child::before { inset-inline-start: calc(-1 * var(--_flush-side)); }
+  .area-table--flush.area-table--sticky-header > thead > tr > th:last-child::before { inset-inline-end: calc(-1 * var(--_flush-side)); }
+  .area-table--flush.area-table--sticky-first-column:not(.area-table--sticky-header) > thead > tr > :first-child::before,
+  .area-table--flush.area-table--sticky-first-column > tbody > tr > :is(td, th[scope="row"]):first-child::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: auto 100%;
+    inline-size: var(--_flush-side);
+    background-color: var(--area-table-fill, var(--area-bg-surface));
+    background-image: linear-gradient(var(--_plate, transparent), var(--_plate, transparent));
+    pointer-events: none;
+  }
+  /* A control that takes focus scrolls clear of what sticks (WCAG 2.4.11; C5C-05): Table.tsx measures the header and the first
+     column. One that stands in them is already in view, and asks for no room under itself. */
+  .area-table-wrapper:has(> :is(.area-table--sticky-header, .area-table--sticky-first-column)) { scroll-padding-block-start: var(--_sticky-block, 0px); scroll-padding-inline-start: var(--_sticky-inline, 0px); }
+  .area-table--sticky-header > thead * { scroll-margin-block-start: calc(-1 * var(--_sticky-block, 0px)); }
+  .area-table--sticky-first-column > * > tr > :first-child * { scroll-margin-inline-start: calc(-1 * var(--_sticky-inline, 0px)); }
   .area-table--sticky-first-column.area-table--sticky-header > thead > tr > th:first-child { z-index: var(--_layer-corner); }
   .area-table.area-table--sticky-first-column > tbody > tr > :is(td, th):first-child {
     background-color: var(--area-table-fill, var(--area-bg-surface));

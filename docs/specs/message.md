@@ -216,3 +216,7 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ### 2026-12-23 · A bare link's ring stands off by the gap (CD-14)
 
 - A link in a reply takes `focus-gap`, as Link and every ring round text; it took the controls' offset for one day.
+
+### 2026-12-27 · The person's bubble in forced colors (system review, C5C-27)
+
+- The bubble is its ground alone, which forced colors drop, so a sent message read as a reply. It has an edge in CanvasText.
