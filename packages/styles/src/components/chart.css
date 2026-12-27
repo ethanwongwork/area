@@ -94,6 +94,9 @@
   /* The donut's centre: the total, the second-rank figure (plan A9.11: one figure role, sans, 400, tabular, title-sm with
      its tracking), over its label in the data label style. */
   .area-chart__center { fill: var(--area-fg-default); font-size: var(--area-title-sm-size); letter-spacing: var(--area-title-sm-tracking); font-weight: var(--area-weight-regular); font-variant-numeric: tabular-nums; }
+  /* A total wider than the hole steps down in size (Chart.tsx measures it): the text's size, then the small text's. */
+  .area-chart__center[data-step="1"] { font-size: var(--area-text-base-size); letter-spacing: var(--area-text-base-tracking); }
+  .area-chart__center[data-step="2"] { font-size: var(--area-text-sm-size); letter-spacing: normal; }
   .area-chart__center-label { fill: var(--area-fg-muted); }
   .area-chart--donut .area-chart__plot { display: flex; justify-content: center; }
   .area-chart--donut .area-chart__mark[data-active] { fill: color-mix(in oklab, var(--_chart-fill) 80%, var(--area-fg-default)); /* spec: a slice under the pointer, a step deeper */ }
@@ -157,8 +160,9 @@
   }
   .area-chart__legend-item > .area-chart__key { margin-block-start: calc((var(--area-text-xs-leading) - var(--area-space-8)) / 2); }
   /* Text that acts takes an underline under the pointer, as Code block's line links and toggle; its ink stays. */
-  .area-chart__legend-label { text-decoration: underline transparent; text-decoration-thickness: var(--area-stroke-width); text-underline-offset: var(--area-underline-offset); }
-  @media (hover: hover) { .area-chart__legend-item:not([aria-disabled="true"], [aria-pressed="false"]):hover > .area-chart__legend-label { text-decoration-color: currentColor; } }
+  .area-chart__legend-label { text-decoration-thickness: var(--area-stroke-width); text-underline-offset: var(--area-underline-offset); }
+  /* The line is drawn on hover only: a clear one at rest is painted in the text colour by forced colours, which would underline every name. */
+  @media (hover: hover) { .area-chart__legend-item:not([aria-disabled="true"], [aria-pressed="false"]):hover > .area-chart__legend-label { text-decoration-line: underline; } }
   @media (hover: hover) { .area-chart__legend-item[aria-pressed="false"]:hover > .area-chart__legend-label { text-decoration-line: underline line-through; } }
   /* The last series shown can't be hidden: it stays in reach and says it is unavailable. */
   .area-chart__legend-item[aria-disabled="true"] { cursor: default; }
@@ -170,8 +174,9 @@
   }
   .area-chart__legend-item[aria-pressed="false"] > .area-chart__legend-label { text-decoration-line: line-through; text-decoration-color: currentColor; }
   .area-chart__legend-label { overflow-wrap: anywhere; }
-  /* The table toggle sits at the legend's end. */
+  /* The table toggle sits at the legend's end; a donut's, on its own row, in the middle with the legend. */
   .area-chart__view { margin-inline-start: auto; }
+  .area-chart--donut .area-chart__view { margin-inline-start: 0; }
 
   /* The table view: Area's Table in place of the plot. */
   .area-chart__table { min-inline-size: 0; }

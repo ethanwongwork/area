@@ -117,8 +117,8 @@ at the top (half a label line clears the top tick), and 4 + one label line (14 a
 | Gridlines | 1px `--area-edge-dividers`, horizontal only; baseline `--area-border-divider` | Kit: grid decorative, baseline divider; "horizontal only, no y-axis line, one baseline" (round 1) | Gridlines take the Dividers stroke group (the 2026-10-30 rule for every divider) |
 | Guide | 1px dashed 2 2, the muted ink at 45% over the ground | Kit round 6 | — |
 | Labels | text-xs (11/14 at type 13), the UI sans, tabular, fg-muted (owner, 2026-11-11, plan A9.11; was Geist Mono); y labels 8 from the plot, x labels 4 under | Kit (round 3, round 9); area-type-usage "a data label" | — |
-| Ticks | about one per 48 of height, at round steps (1, 2, 2.5, 5 × 10ⁿ) from zero | Kit `ticksFor` (4 on 192) | — |
-| X labels | bars: every category that fits (label + 16), else every second, third…; lines: about one per 96, the ends always | Kit `tickIdx` (one per 96) | Categories are each a name worth reading, so bars show them all where they fit |
+| Ticks | about one per 48 of height, at round steps (1, 2, 2.5, 5 × 10ⁿ) from zero, written with the decimals the step has | Kit `ticksFor` (4 on 192) | — |
+| X labels | bars: every category that fits (label + 16), else every second, third…; lines: about one per 96, the ends always; in every kind only labels that stand 8 clear of the next and inside the plot, a longer one cut with an ellipsis (the tooltip and the table keep it whole) | Kit `tickIdx` (one per 96) | Categories are each a name worth reading, so bars show them all where they fit |
 | Legend | key 8 square, corner 2, 8 to its words; items 16 apart, wrapped rows 24 from top to top; text-xs, fg-muted; 12 under the plot | Kit legend (round 9: blocks 12 apart) | Words in the sans (area-type-usage: numbers in mono, words in Geist) |
 | Hidden series | the key empties to the trough with the control edge, the words struck through; at least one stays | Chat app `._LegendItem[data-d-hidden]`; kit (opacity 0.4, one stays) | Opacity took the words under 4.5:1; the strike and the empty key say "off" at full contrast |
 | Tooltip | Area's Tooltip (inverse ground), the x in 500, then rows: key 8, name, value tabular, 8 apart (16 before the value) | Cursor chat tooltip (context, labels, values 500 tabular, 16 between label and value); the kit used `.area-tooltip` | The value stays regular: the tooltip's one strong line is its title |
@@ -126,7 +126,7 @@ at the top (half a label line clears the top tick), and 4 + one label line (14 a
 | Colours | series n by place (1–8, cycling): `-fill` for bars, areas, keys, donut parts; the mark `--area-series-<n>` for lines; `color` overrides | DESIGN_SYSTEM.md data colours | — |
 | Donut total | title-sm with its tracking, 400, sans, tabular (plan A9.11; was 500 mono); its label under it in the data label style | Kit `.studio-data__total` (title-sm mono 500); Notion 42.6/600 over 12 | — |
 | Number | label text-base muted; figure title-lg regular tabular (CardValue); change a soft Badge with an up / down arrow, note text-xs sans muted; 4 between parts, 8 in the change row; a figure wider than the chart wraps, never cut | Kit stat tile (CardValue, Badge soft, note in the label style) | — |
-| Empty | `emptyText` "No values yet", fg-muted, centred in the plot's height | WRITING.md (name what is missing) | — |
+| Empty | no rows, or no number in any of them: `emptyText` "No values yet", fg-muted, centred in the plot's height | WRITING.md (name what is missing) | — |
 | Loading | Skeleton block filling the plot's box, with `delay`; root `aria-busy` | Skeleton `delay` (V6); Table's loading | — |
 
 - The plot heights are named once on the root, `--_plot-sm` / `-md` / `-lg` (128 / 192 / 256); the donut's sm and lg read them (its md, 160, is its own). Fixed at every type and density, marked so on their lines; `Chart.tsx` draws in the same numbers (`HEIGHT`, `RING`) and says so.
@@ -272,3 +272,13 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 ### 2026-12-27 · A long number stays in its chart (data/note-1)
 
 - A figure of 21 characters stood 265 wide in a chart of 180 (326 at type 16). It wraps inside the chart. It is not cut with an ellipsis, as a control's text is: a number missing its last digits reads as another number.
+
+### 2026-12-27 · Labels, small numbers and many rows (system review, C5C-01, 02, 09, 10, 16, 17, 24, 30)
+
+- Ticks take their decimals from the step: 0.0012 and 0.0031 read 0, 0, 0, 0, 0 up the axis and read 0.001, 0.002… now.
+- X labels are chosen by their measured widths: dates at 360 overlapped by 20.6 and long names by 109.6, running 25.7 out of the chart (115.6 at type 16). They keep 7.4 or more between them and none leaves the plot, at type 12, 13 and 16, right to left too.
+- A bar is never under 1 wide nor past its band: at 150 stacked rows it was 0.21 and drawn backwards.
+- A donut's label is cut to the hole's width at its own height, and a long total steps its size down. A 14-digit total at `sm`, type 16, is still 13.9 wider than the hole: give it a `formatValue`.
+- Rows without one number are empty. A donut's parts are keyed by place, so two rows of one name toggle apart. The legend's line shows on hover only in forced colors; its rows start on one edge and the table's toggle has a row of its own.
+- Open for the owner: what a donut whose total is 0 draws.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.
