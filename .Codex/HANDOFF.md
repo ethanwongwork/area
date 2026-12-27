@@ -1,15 +1,18 @@
 # Handoff
 
-## Current state (2026-12-23)
-- **System review, all four phases done** on branch `claude/area-design-system-refinement-593ea9` (local; nothing pushed, no
-  pull request). It holds main `8c76300f` (PR #260 included) and the fixes to foundations, components, icons, docs and
-  packages. The one record is `docs/research/system-review-2026-12-22/README.md`: every finding with its status and commit,
-  today's checks and sizes, and what was not verified.
-- **Waiting on the owner** (section 7 there): 26 questions, P3-01 to P3-26; two gallery grounds (S4-09, S4-13); three written
-  target exceptions; removing public data and tokens (K-12, SF-59); icon credits; the APCA formula; private vulnerability
-  reporting on GitHub; and pushing the history rewrite. That one is prepared from main `8c76300f` and changes every commit id,
-  so decide it before or right after this branch merges.
-- **Checks:** all pass, except one settings corner that waits on P3-20. No component was marked complete.
+## Current state (2026-12-27)
+- **System review: four phases and a coverage pass done** on branch `claude/area-design-system-refinement-593ea9` (local; nothing
+  pushed, no pull request). It holds main `8c76300f`. The one record is `docs/research/system-review-2026-12-22/README.md`: every
+  finding with its status and commit, the checks and sizes, and what was not verified.
+- **This round (`bd54a77c` on, about 90 commits):** closed most findings the review had left open, then audited 441 of the 542
+  unchecked cells and fixed what came up: long words and narrow places, forced colors, focus, sticky tables, charts, menus in small
+  windows, pictures that fail. 109 new findings: 90 fixed, 3 in part, 1 not a fault, 15 with the owner. 101 cells are still unchecked.
+- **Waiting on the owner** (section 7 there): the second page's 26 questions (P3-01 to P3-26) and the older list; the history
+  rewrite, prepared from main `8c76300f`, which changes every commit id, so decide it before or right after this branch merges; and
+  "Questions from the coverage pass". Read RV-03 first: two Design card defaults changed without the owner's yes (`c4ebedef`).
+- **Checks at `fcf547e8`:** all pass but two. One desktop test fails (`api-rows.test.ts`: `ColorSwatchPicker.defaultValue` has no readable
+  default since `7295029c`); it needs a small fix. One settings corner fails as before and waits on P3-20.
+- **Not seen in the Electron app.** Everything this round was measured in a headless browser. No component was marked complete.
 
 ## Current state (2026-12-17)
 - **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
