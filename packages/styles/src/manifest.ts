@@ -1398,8 +1398,8 @@ export const designCard = {
   // hugs the room and its rows (a 1:1, 16:9 or content-shaped picture under the controls, its name under it).
   // fill: the design fills the room between the rows (a swatch, a picture, a mark drawn to its room), never placed.
   // caption (2026-12-01): a frame's name inside along its bottom (its default) or below it, as a card's; reveal: a frame's
-  // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the words, drawn only where
-  // the picture runs under them (fill with reveal, or a color).
+  // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the overlay, for words
+  // over a picture.
   booleans: ["interactive", "bare", "fill", "reveal", "scrim", "room"],
   states: ["selected"],
   elements: ["ground", "design", "caption", "name", "detail", "actions", "controls", "overlay", "room", "header", "title", "tools"],

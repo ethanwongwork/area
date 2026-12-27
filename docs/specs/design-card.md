@@ -56,7 +56,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 | `bare` | boolean | No container: no edge, fill or lift; the design alone and always whole (a part or a phone placed by the screen rule). A gallery's Plain view (Library, 2026-11-25). A colour keeps its paint |
 | `look` | `card` (default), `frame` | A frame: controls along its top, its title (a fact only when needed) in a row of the controls' height along its foot, the design between (2026-12-01; title row 2026-12-04) |
 | `ground` | `well` (default), `surface`, `plain` | A frame's paint: a light well (the tile's grey); the raised surface with the faint edge; or nothing, its faint edge shown on hover when interactive (2026-12-04) |
-| `caption` | `below` (a frame's default when it has an `overlay`), `inside` (a frame's default otherwise), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
+| `caption` | `below`, `inside` (a frame's default), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
 | `room` | boolean | A frame's aspect (or `--area-design-card-ratio`) is its room's, between the rows, and the frame hugs the room and its rows: a 1:1, 16:9 or content-shaped picture under the controls (2026-12-04) |
 
 ## Anatomy
@@ -308,11 +308,10 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 
 - A held press painted the same as hover: the hover rule had one class more. They weigh the same now, so a press drops the card; a press on a control inside keeps it raised.
 - In forced colors a color keeps its paint, with an edge in CanvasText. It was an empty frame.
-- `overlay` with the default caption drew two lines of words on each other (25 by 13 to 17). A frame with an overlay defaults its caption to `below`.
-- `scrim` shows only where the design runs under the words: with `reveal`, or a color. Over a `fill` that stops above the name it faded the well, and the name read 2.05:1.
+- Open for the owner (C5C-12): `overlay` with the default caption draws two lines of words on each other, 25 by 13 to 17. Set `caption="below"` with an `overlay`, as the tile does. A default of `below` was tried and put back the same day: it moved the name from 269 of 300 to 308, and a default look is the owner's to change.
+- Open for the owner (C5C-13): `fill` with `scrim` and no `reveal` fades the well under the name, whose white reads 2.05 to 2.68:1 in light. Drawing the scrim only where the design runs under the words was tried and put back the same day: it took away a 45% scrim and the white name.
 - A long name gives way before the detail, so a size reads whole (`200 × 640`).
 - A `fill` frame with no controls at its head lost its picture; it fills the room.
 - Open for the owner: whether an interactive frame on a well or a surface, or a bare one, answers hover and press (C5C-19).
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
-- For the owner to confirm (RV-03): a frame with an `overlay` now has its caption `below` by default (it was `inside`, two lines of words on each other), and `scrim` is drawn only where the picture runs under the words (it was drawn under any overlay).
 - A card mounted where it is not displayed read no width, took its design for a fluid one and kept 16rem for it once shown (RV-05). It is measured only where it is displayed.
