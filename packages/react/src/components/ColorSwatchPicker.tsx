@@ -52,7 +52,7 @@ const drawnColumns = (node: HTMLElement) => {
 
 /** A single color choice backed by native radio inputs. */
 export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorSwatchPickerProps>(function ColorSwatchPicker(
-  { label, items, options: legacyOptions, name, value, defaultValue, onValueChange, size, layout = "grid", columns = 6,
+  { label, items, options: legacyOptions, name, value, defaultValue = "", onValueChange, size, layout = "grid", columns = 6,
     disabled, required, className, style, onKeyDown, ...rest }, ref,
 ) {
   const options = items ?? legacyOptions ?? NO_ITEMS;
@@ -62,10 +62,10 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   // No preselection: with neither value nor defaultValue nothing is chosen, so `required` can
   // fail and "no colour" is representable (audit S17, F-19).
-  const [selected, select, put] = useControllableValue(value, defaultValue ?? "", onValueChange);
+  const [selected, select, put] = useControllableValue(value, defaultValue, onValueChange);
   const columnCount = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
 
-  useFormReset(root, () => put(defaultValue ?? ""));
+  useFormReset(root, () => put(defaultValue));
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
