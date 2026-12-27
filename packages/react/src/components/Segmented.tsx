@@ -66,9 +66,9 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const first = defaultValue ?? options.find(option => !option.disabled)?.value;
   const initial = useRef(first);
   const [value, setValue, putValue] = useControllableValue(controlledValue, first, onValueChange);
-  const hidden = useRef<HTMLInputElement | null>(null);
-  // A form reset returns an uncontrolled control to its first value, as the pickers do (audit C-9).
-  useFormReset(hidden, () => putValue(initial.current));
+  const track = useRef<HTMLDivElement | null>(null);
+  // A form reset returns an uncontrolled control to its first value, named or not, as the pickers do (audit C-9).
+  useFormReset(track, () => putValue(initial.current), { form });
   const entry = options.find(option => option.value === value && !option.disabled) ?? options.find(option => !option.disabled);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   // In a toolbar every option is a roving item: the toolbar's arrows move focus across the
@@ -81,7 +81,6 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   // One plate slides to the chosen option (docs/MOTION.md, "Tabs / Segmented indicator"; owner, 2026-10-24: subtle
   // motion): the track measures the selected option and paints the plate behind it (`data-plate`), so it moves rather
   // than jumping. Until it has measured (and in static markup) each option paints its own plate, as before.
-  const track = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(track, ref);
   const selectedValue = entry && entry.value === value ? entry.value : undefined;
   // The options by value: a parent that passes a new array each render (`items={[...list]}`) keeps the same buttons, so
@@ -152,7 +151,7 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
         // docs/PRODUCT_UI.md); the label is already its name, so the tooltip only shows.
         return iconOnly ? <Tooltip key={option.value} side="bottom" describes={false} trigger={button}>{option.label}</Tooltip> : button;
       })}
-      <FormValue inputRef={hidden} name={name} form={form} disabled={disabled} value={value ?? ""} />
+      <FormValue name={name} form={form} disabled={disabled} value={value ?? ""} />
     </div>
   );
 }));

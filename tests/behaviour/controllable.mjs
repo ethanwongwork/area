@@ -14,12 +14,12 @@ const FAMILIES = {
   composerGrow: [click("[aria-label=Collapse]"), false], mic: [click("button"), true], list: [click("button"), true], file: [click("button"), true],
   fileCode: [click("button", { event: null }), true], editable: [{ click: ".area-editable-text__preview", type: "New", press: "Enter", event: "keydown" }, "New"],
   nav: [click("button"), false], otp: [type("input", "4"), "4"], pagination: [click("[aria-label='Page 2']"), 2], section: [click("button"), true], plan: [click("button"), true],
-  queue: [click("button"), true], radios: [click("label:has([value=b])", { event: "change" }), "b"], search: [type("input", "w"), "w"], segmented: [click("button:last-of-type"), "b"],
+  queue: [click("button"), true], radios: [click("label:has([value=b])", { event: "change" }), "b"], search: [type("input", "w"), "w"], segmented: [click("button:last-of-type"), "b"], segmentedPlain: [click("button:last-of-type"), "b"],
   step: [click("button"), true], switch: [click(".area-switch", { event: "change" }), true], table: [click("button"), false], tabs: [click("[role=tab]:last-of-type"), "b"],
   tags: [click(".area-tag__dismiss", { event: null }), []], toggles: [click("button:last-of-type"), ["a", "b"]], treeOpen: [click(".area-tree-view__chevron"), ["a"]], treePick: [click(".area-tree-view__label"), ["a"]],
 };
 // Those a form's reset puts back.
-const RESETS = ["alignment", "boxLink", "checkboxes", "swatches", "composer", "otp", "radios", "search", "segmented", "switch", "tags", "toggles"];
+const RESETS = ["alignment", "boxLink", "checkboxes", "swatches", "composer", "otp", "radios", "search", "segmented", "segmentedPlain", "switch", "tags", "toggles"];
 
 const log = page => page.eval(() => window.__log.splice(0));
 // All that shows or says a family's value.
@@ -36,13 +36,18 @@ const act = async (page, family, does) => {
 const reset = async (page, family) => { await page.eval(f => document.getElementById(f).reset(), family); await page.settle(); };
 
 export function controllable(it, query = "") {
-  it("holding its own value, each takes a change, tells it once with its event, and a reset puts the first back silently", async page => {
+  it("holding its own value, each takes a change, tells it once with its event, keeps it through a canceled reset, and a reset puts the first back silently", async page => {
     for (const [family, [does, value]] of Object.entries(FAMILIES)) {
       const before = await state(page, family);
       await act(page, family, does);
       assert.deepEqual(await log(page), [[family, value, does.event]]);
       assert.notEqual(await state(page, family), before, `${family} shows the change`);
-      if (RESETS.includes(family)) { await reset(page, family); assert.deepEqual(await log(page), [], family); assert.equal(await state(page, family), before, `${family} after a reset`); }
+      if (RESETS.includes(family)) {
+        const after = await state(page, family);
+        await page.eval(f => document.getElementById(f).addEventListener("reset", event => event.preventDefault(), { once: true }), family);
+        await reset(page, family); assert.equal(await state(page, family), after, `${family} after a canceled reset`);
+        await reset(page, family); assert.deepEqual(await log(page), [], family); assert.equal(await state(page, family), before, `${family} after a reset`);
+      }
     }
     assert.deepEqual(await page.eval(() => window.__errors), []);
   }, { query: `?mode=own${query}`, timeout: 90000 });

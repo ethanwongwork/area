@@ -48,6 +48,7 @@ const FAMILIES = {
   radios: [value("a"), p => <RadioGroup label="Radios" {...p}><Radio value="a" label="One" /><Radio value="b" label="Two" /></RadioGroup>],
   search: [value(""), p => <SearchField aria-label="Search" {...p} />],
   segmented: [value("a"), p => <Segmented label="View" name="view" items={ab} {...p} />],
+  segmentedPlain: [value("a"), p => <Segmented label="View" items={ab} {...p} />], // no name: it still resets with its form
   range: [value([20, 80]), p => <SliderRange label="Range" {...p} />],
   step: [open, p => <Step verb="Searched" {...p}>Detail</Step>],
   switch: [["checked", "defaultChecked", "onCheckedChange", false], p => <Switch label="Sync" {...p} />],

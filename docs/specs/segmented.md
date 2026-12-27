@@ -301,3 +301,7 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 - `fullWidth` with `iconOnly`: each option fills its column, as a text option does. It stayed a square in a wider column,
   so most of the track answered nothing and the raised plate sat at one side. Without `fullWidth` it is still a square.
 - Held by the behaviour suite `actions`.
+
+### 2026-12-27 · Resets without a name
+
+- An uncontrolled Segmented with no `name` ignored its form's reset. It goes back to its first value, as every other control does. A canceled reset leaves it.
