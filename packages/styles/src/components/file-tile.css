@@ -34,8 +34,11 @@
     text-align: center;
     /* One grid column wide wherever it stands (figure + 24 each side, as the grid's column), so a long name wraps to
        its two lines instead of running on (round 83: a tile outside a grid ran its name on one line). */
-    max-inline-size: calc(var(--_figure) + 2 * var(--area-space-24)); /* spec: the grid's column, pick */
+    max-inline-size: calc(var(--_figure) + 2 * var(--_side)); /* spec: the grid's column, pick */
   }
+  /* The room each side of the figure: 24, growing with the type so a small tile's words keep the width they have at the
+     default (at type 16 "Description" was cut, 76 of its 84; SS-15). */
+  .area-file-tile, .area-file-grid { --_side: max(var(--area-space-24), round(nearest, calc(var(--area-ui-size) * 1.85), 1px)); /* spec: 24 / 13 */ }
   .area-file-tile--sm { --_figure: var(--_figure-sm); } /* spec: Folder sm */
   .area-file-tile--md { --_figure: var(--_figure-md); } /* spec: Finder iconSize 64 */
   .area-file-tile--lg { --_figure: var(--_figure-lg); } /* spec: Folder lg */
@@ -101,7 +104,7 @@
   .area-file-grid--lg { --area-file-tile-figure: var(--_figure-lg); } /* spec: Folder lg */
   .area-file-grid.area-list-box--grid:has(> .area-list-box__item),
   .area-file-grid.area-list-box--grid .area-list-box__options {
-    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-file-tile-figure) + 2 * var(--area-space-24)), 1fr)); /* spec: pick */
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-file-tile-figure) + 2 * var(--_side)), 1fr)); /* spec: pick */
   }
   /* Every tile starts at the top of its row, so figures line up whether a name takes one line or two (ListBox's
      grid centres its cells; this rule is as specific and comes with the block's own class to win). */

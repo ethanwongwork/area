@@ -48,7 +48,7 @@ Excluded for now: the framed "card" layout (Figma, ChatGPT: edge, radius 13–16
 | meta | `text-xs`, `fg-muted`, tabular, one line | coherence pass 2026-10-19 (Asset card's detail line) |
 | padding | 8 | Fluent Card small 8 |
 | figure → name | 8 | coherence pass 2026-10-19 (Asset card's caption, 8 under its frame) |
-| column | figure + 48; a tile outside a grid is at most one column wide, so its name wraps as in the grid (round 83) | pick |
+| column | figure + 24 each side at types 12 and 13, the room growing with the type (26 / 28 / 30 at 14 / 15 / 16); a tile outside a grid is at most one column wide, so its name wraps as in the grid (round 83) | pick |
 | bare glyph | 50% of the square, `fg-muted`, line `stroke-width` (non-scaling) | owner ("way too thick"); coherence pass 2026-10-19 (one weight with Folder and File page) |
 | image | contained, `radius-small`, the swatch ring, on `bg-well` | Asset row's preview; coherence pass (kept: it stands on the bare surface) |
 | paint | ListBox's grid plates; hover changes the plate only | PRODUCT_UI rules 2 and 11 |
@@ -67,7 +67,7 @@ Excluded for now: the framed "card" layout (Figma, ChatGPT: edge, radius 13–16
 | meta | muted, one line, tabular | Figma black 50%, ChatGPT rgb(93), Notion rgb(125) |
 | padding | 8 | Fluent Card small 8 |
 | figure → name | 6 | pick |
-| column | figure + 48 | pick (Finder's gridSpacing 54 measures something else, unverified) |
+| column | figure + 48 (more from type 14: Slot table) | pick (Finder's gridSpacing 54 measures something else, unverified) |
 | glyph figure | 50%, line ≈ 1.5px | was 62.5% at the 24px drawing's scaled line (2.5px): owner, "way too thick"; use File page for files |
 | row alignment | tiles start at the top of their row | owner: "arent correctly positioned" (ListBox's grid centred them, so a one-line name sat lower) |
 
@@ -169,3 +169,7 @@ card's images sit inside a frame).
 ## System status step C, 2026-11-18 (shared sources)
 
 The tile's and the grid's 48 / 64 / 96 literals now read Folder's shared figure scale. Nothing moved.
+
+### 2026-12-27 · A tile's room follows the type (SS-15)
+
+- The room each side of the figure was a fixed 24, so at type 16 a small tile gave its words 76 and cut "Description" (84). It is 24 / 13 of the interface size, on a whole pixel and at least 24, for a tile alone and for a File grid's column: 24 / 24 / 26 / 28 / 30 at types 12 to 16.
