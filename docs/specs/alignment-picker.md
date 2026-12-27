@@ -345,3 +345,4 @@ Cells are not selectable. See [interaction polish](../research/interaction-polis
 
 - Columns were 26.67 at 88 and 37.33 at 120; they are 26 / 28 / 26 and 38 / 36 / 38. The picker's size is unchanged. An odd width leaves the odd pixel in the middle column. Rows are whole at the default 88 by 56; at a fluid height they stay thirds, since rounding them made the middle row 2 taller than its neighbours.
 - At Corner 4 the picker is 2 and its cells were 4, the floor. They are 2. Every other Corner reads as before.
+- The height is whole too, in every parent (C5A-16): `calc-size(stretch, round(down, size, 1px))`. 120 wide was 76.36 tall and is 76; a parent 60 or 101 tall is still filled, one 60.5 tall gives 60.

@@ -24,6 +24,10 @@
     box-sizing: border-box;
     inline-size: 100%;
     block-size: 100%;
+    /* A whole height too: 88 / 56 of a width is rarely one (120 was 76.36 tall), nor is every parent's. `stretch` is the
+       parent's height when it sets one and the proportion's when it does not, so one length rounds both, down, so it never
+       passes its parent (C5A-16). An engine without calc-size() keeps the 100%. */
+    block-size: calc-size(stretch, round(down, size, 1px));
     aspect-ratio: var(--_aspect);
     min-inline-size: calc(3 * var(--_min-cell) + var(--area-space-8));
     min-block-size: calc(3 * var(--_min-cell) + var(--area-space-8));
