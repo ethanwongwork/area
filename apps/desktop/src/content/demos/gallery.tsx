@@ -1588,8 +1588,8 @@ export const GalleryMenuMixedRows = () => (
     <MenuItem shortcut={<Kbd keys={["cmd", "+"]} size="sm" />}><span className="area-menu__text">Zoom in</span></MenuItem>
     <MenuItem shortcut={<Kbd keys={["cmd", "-"]} size="sm" />}><span className="area-menu__text">Zoom out</span></MenuItem>
     <MenuSeparator />
-    <MenuItem checked shortcut={<Kbd keys={["shift", "R"]} size="sm" />}><span className="area-menu__text">Rulers</span></MenuItem>
-    <MenuItem checked={false} shortcut={<Kbd keys={["shift", "G"]} size="sm" />}><span className="area-menu__text">Layout guides</span></MenuItem>
+    <MenuItem checked shortcut={<Kbd keys={["shift", "R"]} size="sm" />}><span className="area-menu__text">Item one</span></MenuItem>
+    <MenuItem checked={false} shortcut={<Kbd keys={["shift", "G"]} size="sm" />}><span className="area-menu__text">Item two</span></MenuItem>
   </Menu>
 );
 
@@ -2365,7 +2365,7 @@ const ToasterButtons = () => {
 export const GalleryToaster = () => <Toaster><ToasterButtons /></Toaster>;
 export const GalleryToastDismissible = () => {
   const [visible, setVisible] = useState(true);
-  return visible ? <Toast icon={<CheckIcon />} tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show notification</Button>;
+  return visible ? <Toast icon={<CheckIcon />} tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show toast</Button>;
 };
 
 export const GalleryTooltip = () => (
