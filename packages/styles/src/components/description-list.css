@@ -56,7 +56,10 @@
   }
   /* spec: Notion's 16 property icon in the term's muted ink. */
   .area-description-list__icon { display: inline-grid; place-items: center; flex: none; inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
-  .area-description-list__icon > svg { inline-size: 100%; block-size: 100%; }
+  .area-description-list__icon > svg { inline-size: 100%; block-size: var(--area-icon-md); }
+  /* A term's icon is its first line's (DESIGN_SYSTEM.md, "Multiline content aligns to the first line"): a box one line tall
+     at the term's top, the glyph centred in it, however many lines the term takes (C5B-13). */
+  .area-description-list__term > .area-description-list__icon { align-self: flex-start; block-size: var(--area-ui-leading); }
   .area-description-list__value {
     flex: 1 1 auto;
     min-inline-size: 0;
@@ -75,11 +78,13 @@
     --_pad-block: var(--area-gap-row);
     --_inset: calc(var(--area-ui-cluster) * 2); /* spec: ChatGPT's 16 at the default (Compact 12, Comfortable 20) */
   }
-  .area-description-list--justified > .area-description-list__item { justify-content: space-between; gap: var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  /* Two tracks that fit their content and share what is left evenly when both cannot, so a long value never crushes a
+     short term (C5B-04: as flex items they gave way by length, and "Owner" stood a letter a line). */
+  .area-description-list--justified > .area-description-list__item { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
   /* The term at its start, its value at the end. Layout moves a label, not its role (plan A9.13): the term keeps the
      muted 400 of every layout and the value leads in the default ink (it was 500 in the default ink, ChatGPT's 14/20). */
-  .area-description-list--justified .area-description-list__term { inline-size: auto; flex: 0 1 auto; padding-inline: 0; }
-  .area-description-list--justified .area-description-list__value { flex: 0 1 auto; margin: 0; padding-inline: 0; text-align: end; }
+  .area-description-list--justified .area-description-list__term { inline-size: auto; padding-inline: 0; }
+  .area-description-list--justified .area-description-list__value { margin: 0; padding-inline: 0; text-align: end; }
   /* --- columns: the facts list -------------------------------------------- */
   /* One grid for every row (rows are subgrids), so all values line up: the term column fits the longest term, up to
      --area-description-list-term (40% by default), the value the gap row (12, compact 8) after it; rows 8 apart (ui
@@ -125,7 +130,7 @@
   /* --- divided, and the surface frame --------------------------------------------------- */
   /* spec: ChatGPT's 1px rule under each row but the last, inset by the row's side padding (Table's divider role). */
   .area-description-list--divided { --_divider: var(--area-edge-dividers); }
-  .area-description-list--divided > .area-description-list__item:not(:last-child)::after {
+  .area-description-list--divided > .area-description-list__item:not(:last-child, :has(+ [hidden]))::after { /* nor under the last row shown while the rest are folded (C5B-14) */
     content: "";
     position: absolute;
     inset-inline: var(--_inset);

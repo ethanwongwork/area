@@ -22,7 +22,7 @@ file's details). It is a native `<dl>`. Not a PropertyList (Figma's fill and eff
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | columns (default) | Terms in a fixed column, values after them | Notion page properties |
-| layout | justified | Term at the start, value at the end | ChatGPT Settings › Account |
+| layout | justified | Term at the start, value at the end; where both cannot fit they share the row evenly, a short one whole | ChatGPT Settings › Account |
 | divided | boolean | A rule between rows | ChatGPT's settings card |
 | variant | `plain` (default) · `surface` | `surface`: the list stands alone in Table's frame (the one frame prop, plan B1.1; `framed` stays as a deprecated alias) | ChatGPT's settings card |
 | content | icon on the term; any value (text, Badge, person, Link) | Notion's property icons; rich values | Notion |
@@ -277,3 +277,9 @@ The four density holdouts took roles equal at the default and the family left th
 ### 2026-12-23 · Show more starts with the terms (R-15)
 
 - Under a framed list the button started at the plain list's 16; it starts where the terms do, 12 from the frame's outer edge.
+
+### 2026-12-27 · Long values, icons and folded rows (C5B-04, C5B-13, C5B-14)
+
+- A justified row is two tracks that fit their content and share what is left, so a long value no longer crushes a short term ("Owner" stood a letter a line at 240). Rows that fit are unchanged.
+- A term's icon is centred on its first line, in both layouts; it was centred on the wrapped term.
+- A folded list draws no rule under the last row it shows. Held by the behaviour `fit-rows` suite.
