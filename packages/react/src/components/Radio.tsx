@@ -7,8 +7,8 @@ import {
   useContext,
   useId,
   useRef,
-  useState,
 } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, ReactNode } from "react";
 import { MANIFESTS, radioGroupVariants, radioVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
@@ -68,7 +68,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
     "aria-describedby": describedBy, ...rest },
   ref,
 ) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  const [selectedValue, setSelectedValue, putSelectedValue] = useControllableValue(value, defaultValue, onValueChange);
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
   const initial = useRef(defaultValue);
@@ -76,20 +76,18 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
   const errorId = useId();
   const generatedName = useId();
   const groupName = name ?? generatedName;
-  const selectedValue = value ?? uncontrolledValue;
   const validationMessage = error ?? validation;
   const status = error ? "error" : validationStatus;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const legendId = useId();
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     if (readOnly) return;
-    if (value === undefined) setUncontrolledValue(event.target.value);
-    onValueChange?.(event.target.value, event);
+    setSelectedValue(event.target.value, event);
   };
 
   // A form reset returns an uncontrolled group to its first value, as Switch and Slider do
   // (audit C-9); the radios are controlled by the group, so the native reset alone can't.
-  useFormReset(root, () => { if (value === undefined) setUncontrolledValue(initial.current); });
+  useFormReset(root, () => putSelectedValue(initial.current));
 
   return (
     <fieldset

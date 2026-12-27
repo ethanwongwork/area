@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { compose } from "./compose.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
@@ -102,8 +103,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const options = items ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
-  const [own, setOwn] = useState<string[]>(defaultValue ?? NO_ITEMS);
-  const chosen = value ?? own;
+  const [chosen, commit, put] = useControllableValue(value, defaultValue ?? (NO_ITEMS as string[]), onValueChange);
   const [text, setText] = useState("");
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
@@ -132,10 +132,6 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const enabled = (index: number) => !!rows[index] && !(rows[index]!.kind === "option" && (rows[index] as { option: TagOption }).option.disabled);
   const step = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
 
-  const commit = (next: string[], event?: SyntheticEvent) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, event);
-  };
   const say = (tag: string, added: boolean) => announce(added ? labels?.added?.(tag) ?? `${tag} added` : labels?.removed?.(tag) ?? `${tag} removed`);
   const toggle = (option: TagOption, event?: SyntheticEvent) => {
     if (option.disabled) return;
@@ -167,7 +163,7 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
 
   // A form reset returns an uncontrolled picker to its first tags.
   useFormReset(inputRef, () => {
-    if (value === undefined) setOwn(initial.current);
+    put(initial.current);
     setText(""); setOpen(false); setActive(-1); setMissing(false);
   });
 

@@ -4,6 +4,7 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import { createContext, forwardRef, useContext, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
@@ -60,8 +61,7 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
   const toolbarSize = useContext(ToolbarSize);
   // Its own size, else a toolbar's, else the system's.
   const size = sizeProp ?? toolbarSize ?? systemSize;
-  const [local, setLocal] = useState<string[]>(defaultValue ?? []);
-  const value = valueProp ?? local;
+  const [value, setValue, putValue] = useControllableValue(valueProp, defaultValue ?? [], onValueChange);
   // Presses read the latest set, so two in one tick (before a re-render) both count.
   const latest = useRef(value);
   latest.current = value;
@@ -70,7 +70,7 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRoot = useMergedRefs(rootRef, ref);
   const initial = useRef(defaultValue ?? []);
-  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } }, { form });
+  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; putValue(initial.current); } }, { form });
   // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.
   const formParts = <>
     <FormValue name={name} form={form} disabled={disabled} value={value} />
@@ -85,8 +85,7 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
       const current = latest.current;
       const next = current.includes(item) ? current.filter(v => v !== item) : selectionMode === "single" ? [item] : [...current, item];
       latest.current = next;
-      if (valueProp === undefined) setLocal(next);
-      onValueChange?.(next, event);
+      setValue(next, event);
     },
     disabled,
     inToolbar,

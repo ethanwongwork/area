@@ -5,7 +5,8 @@ import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MANIFESTS } from "../variants.ts";
-import { forwardRef, useContext, useRef, useState } from "react";
+import { forwardRef, useContext, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { segmentedVariants } from "../variants.ts";
@@ -62,20 +63,19 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const toolbarSize = useContext(ToolbarSize);
   // Its own size, else a toolbar's, else the system's.
   const size = sizeProp ?? toolbarSize ?? systemSize;
-  const [localValue, setLocalValue] = useState(defaultValue ?? options.find(option => !option.disabled)?.value);
-  const initial = useRef(localValue);
+  const first = defaultValue ?? options.find(option => !option.disabled)?.value;
+  const initial = useRef(first);
+  const [value, setValue, putValue] = useControllableValue(controlledValue, first, onValueChange);
   const hidden = useRef<HTMLInputElement | null>(null);
   // A form reset returns an uncontrolled control to its first value, as the pickers do (audit C-9).
-  useFormReset(hidden, () => { if (controlledValue === undefined) setLocalValue(initial.current); });
-  const value = controlledValue ?? localValue;
+  useFormReset(hidden, () => putValue(initial.current));
   const entry = options.find(option => option.value === value && !option.disabled) ?? options.find(option => !option.disabled);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   // In a toolbar every option is a roving item: the toolbar's arrows move focus across the
   // options and the other commands, Space or Enter chooses (WAI-ARIA toolbar with a radio group).
   const inToolbar = useContext(InToolbar);
   const select = (next: string, event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>) => {
-    if (controlledValue === undefined) setLocalValue(next);
-    onValueChange?.(next, event);
+    setValue(next, event);
     onSelect?.(next);
   };
   // One plate slides to the chosen option (docs/MOTION.md, "Tabs / Segmented indicator"; owner, 2026-10-24: subtle

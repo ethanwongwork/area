@@ -1,4 +1,5 @@
-import { forwardRef, useId, useRef, useState } from "react";
+import { forwardRef, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { FormValue, useFormReset } from "./form-value.tsx";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
@@ -95,29 +96,22 @@ export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps
     size, variant, min = 0, max, step, unit, disabled, readOnly, name, form, className, ...rest }, ref,
 ) {
   const labelId = useId();
-  const [internal, setInternal] = useState<BoxValue>(defaultValue);
-  const values = value ?? internal;
-  const [internalIndependent, setInternalIndependent] = useState(defaultIndependent);
-  const split = independent ?? internalIndependent;
+  const [values, setValues, putValues] = useControllableValue(value, defaultValue, onValueChange);
+  const [split, setSplit, putSplit] = useControllableValue(independent, defaultIndependent, onIndependentChange);
   // A form reset puts back the first values and linking (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
   const initial = useRef({ values: defaultValue, independent: defaultIndependent });
   useFormReset(rootRef, () => {
-    if (value === undefined) setInternal(initial.current.values);
-    if (independent === undefined) setInternalIndependent(initial.current.independent);
+    putValues(initial.current.values);
+    putSplit(initial.current.independent);
   }, { form });
   const noun = label.toLowerCase();
 
   const update = (indices: number[], next: number | null, event?: SyntheticEvent) => {
     const copy = [...values] as [number | null, number | null, number | null, number | null];
     for (const index of indices) copy[index] = next;
-    if (value === undefined) setInternal(copy);
-    onValueChange?.(copy, event);
-  };
-  const setSplit = (next: boolean) => {
-    if (independent === undefined) setInternalIndependent(next);
-    onIndependentChange?.(next);
+    setValues(copy, event);
   };
 
   const parts: Part[] = PARTS[kind][split ? "independent" : "linked"];

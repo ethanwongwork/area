@@ -8,8 +8,8 @@ import {
   useContext,
   useId,
   useRef,
-  useState,
 } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, MouseEvent, ReactNode } from "react";
 import { MANIFESTS, checkboxVariants, checkboxGroupVariants } from "../variants.ts";
@@ -184,9 +184,8 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
   const errorId = useId();
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  const [uncontrolledValue, setUncontrolledValue] = useState<readonly string[] | undefined>(defaultValue);
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange);
   const initial = useRef(defaultValue);
-  const selected = value ?? uncontrolledValue;
   const validationMessage = error ?? validation;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const status = error ? "error" : validationStatus;
@@ -194,12 +193,11 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
     if (readOnly) return;
     const current = selected ?? [];
     const next = checked ? (current.includes(option) ? [...current] : [...current, option]) : current.filter(entry => entry !== option);
-    if (value === undefined) setUncontrolledValue(next);
-    onValueChange?.(next, event);
+    setSelected(next, event);
   };
 
   // A form reset returns an uncontrolled group to its first values, as Radio group's does.
-  useFormReset(root, () => { if (value === undefined && initial.current !== undefined) setUncontrolledValue(initial.current); });
+  useFormReset(root, () => { if (initial.current !== undefined) putSelected(initial.current); });
 
   return (
     <fieldset

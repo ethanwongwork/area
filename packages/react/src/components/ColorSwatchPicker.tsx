@@ -1,4 +1,5 @@
-import { forwardRef, useId, useRef, useState } from "react";
+import { forwardRef, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
@@ -61,12 +62,10 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
   // No preselection: with neither value nor defaultValue nothing is chosen, so `required` can
   // fail and "no colour" is representable (audit S17, F-19).
-  const initial = defaultValue ?? "";
-  const [localValue, setLocalValue] = useState(initial);
-  const selected = value ?? localValue;
+  const [selected, select, put] = useControllableValue(value, defaultValue ?? "", onValueChange);
   const columnCount = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
 
-  useFormReset(root, () => { if (value === undefined) setLocalValue(defaultValue ?? ""); });
+  useFormReset(root, () => put(defaultValue ?? ""));
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
@@ -121,10 +120,7 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
       <input ref={node => { inputs.current[index] = node; }} type="radio" name={name ?? generatedName}
         value={option.value} checked={selected === option.value} disabled={disabled || option.disabled}
         required={required} aria-label={option.label}
-        onChange={event => {
-          if (value === undefined) setLocalValue(option.value);
-          onValueChange?.(option.value, event);
-        }} />
+        onChange={event => select(option.value, event)} />
       <ColorSwatch color={option.value} aria-hidden="true" />
     </label>)}
   </div>;

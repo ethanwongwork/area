@@ -1,6 +1,7 @@
 // SearchField: an Input for a query, with a search glyph, a clear action once there is text, Escape
 // to clear, and an optional shortcut hint while empty. Spec: docs/specs/search-field.md.
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
@@ -48,17 +49,12 @@ export const SearchField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = "", onValueChange, onClear, onSubmit, shortcut, clearLabel = "Clear search", leadingIcon, icon,
     size, disabled, readOnly, className, onChange, onKeyDown, placeholder = "Search", ...rest } = useFieldControl(SearchField, props);
-  const [own, setOwn] = useState(defaultValue);
-  const query = value ?? own;
+  const [query, update, put] = useControllableValue(value, defaultValue, onValueChange);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRefs = useMergedRefs(inputRef, ref);
   // A form reset puts back the first query (plan C3); the clear action and shortcut hint follow it.
-  useFormReset(inputRef, () => { if (value === undefined) setOwn(defaultValue); });
+  useFormReset(inputRef, () => put(defaultValue));
 
-  const update = (next: string, event: SyntheticEvent) => {
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, event);
-  };
   const clear = (event: SyntheticEvent) => {
     update("", event);
     onClear?.();

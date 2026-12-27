@@ -1,5 +1,6 @@
 // OTPField: a one-time code drawn as a row of character slots over one real input. Spec: docs/specs/otp-field.md.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, ClipboardEvent, CompositionEvent, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -66,8 +67,8 @@ export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     inputMode, onCompositionEnd, incompleteMessage = `Enter all ${length} characters`, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(OTPField, props);
   // Full-width digits and letters (a Japanese keyboard's) fold to their ASCII forms before the filter (Q19).
   const clean = useCallback((text: string) => text.normalize("NFKC").replace(FILTER[characters], "").slice(0, length), [characters, length]);
-  const [own, setOwn] = useState(() => clean(defaultValue));
-  const code = clean(value ?? own);
+  const [given, setCode, putCode] = useControllableValue(value, () => clean(defaultValue), onValueChange);
+  const code = clean(given);
   // The latest code, so a composition's end and the input event after it apply one change once.
   const codeNow = useRef(code);
   codeNow.current = code;
@@ -79,7 +80,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const partial = Boolean(rest.required) && !disabled && !readOnly && code.length > 0 && code.length < length;
   useEffect(() => { inputRef.current?.setCustomValidity(partial ? incompleteMessage : ""); }, [partial, incompleteMessage]);
   // A form reset puts back the first code (plan C3).
-  useFormReset(inputRef, () => { if (value === undefined) setOwn(clean(defaultValue)); setComposed(null); });
+  useFormReset(inputRef, () => { putCode(clean(defaultValue)); setComposed(null); });
   const setRefs = useMergedRefs(inputRef, ref);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<[number, number]>([0, 0]);
@@ -130,8 +131,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
       return;
     }
     codeNow.current = next;
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, event as ChangeEvent<HTMLInputElement>);
+    setCode(next, event as ChangeEvent<HTMLInputElement>);
     if (next.length === length && before.length < length) onComplete?.(next);
   };
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -157,8 +157,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     const next = clean(code.slice(0, start) + pasted + code.slice(end));
     const caret = Math.min(start + pasted.length, next.length);
     if (next !== code) {
-      if (value === undefined) setOwn(next);
-      onValueChange?.(next, event);
+      setCode(next, event);
       if (next.length === length && code.length < length) onComplete?.(next);
     }
     requestAnimationFrame(() => { input.setSelectionRange(caret, caret); readSelection(); });

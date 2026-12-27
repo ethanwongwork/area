@@ -1,7 +1,8 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
-import { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useId, useImperativeHandle, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./Spinner.tsx";
 import { MANIFESTS, switchVariants, type VariantProps } from "../variants.ts";
@@ -69,11 +70,10 @@ export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   useImperativeHandle(ref, () => input.current!, []);
   const id = useId();
   const initial = useRef(defaultChecked);
-  const [local, setLocal] = useState(defaultChecked);
-  const value = checked ?? local;
+  const [value, setValue, putValue] = useControllableValue(checked, defaultChecked, onCheckedChange);
   const blocked = !!(disabled || readOnly || loading);
 
-  useFormReset(input, () => { if (checked === undefined) setLocal(initial.current); });
+  useFormReset(input, () => putValue(initial.current));
 
   return (
     <label
@@ -104,8 +104,7 @@ export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
           if (blocked) return;
           onChange?.(event);
           if (event.defaultPrevented) return;
-          if (checked === undefined) setLocal(event.target.checked);
-          onCheckedChange?.(event.target.checked, event);
+          setValue(event.target.checked, event);
         }}
         onClick={event => {
           if (blocked) {

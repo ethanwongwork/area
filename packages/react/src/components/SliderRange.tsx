@@ -1,4 +1,5 @@
 import { forwardRef, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { AriaAttributes, CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, SyntheticEvent } from "react";
 import { sliderRangeVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { composing } from "./composing.ts";
@@ -90,12 +91,12 @@ export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     minLabel = "Minimum", maxLabel = "Maximum", name, form, disabled, className, style,
     // An invalid range is said on each control: a group can't carry it. No range input takes `required`: it always has a value.
     "aria-invalid": ariaInvalid, "aria-errormessage": errorMessage, required: _required, ...rest } = useFieldControl(SliderRange, props) as SliderRangeProps & { required?: boolean };
-  const [own, setOwn] = useState<SliderRangeValue>(defaultValue ?? [min, max]);
-  const range = value ?? own;
+  const first: SliderRangeValue = defaultValue ?? [min, max];
+  const [range, setRange, putRange] = useControllableValue(value, first, onValueChange);
   const track = useRef<HTMLDivElement>(null);
   // A form reset puts back the first pair (plan C3).
-  const initial = useRef<SliderRangeValue>(defaultValue ?? [min, max]);
-  useFormReset(track, () => { if (value === undefined) setOwn(initial.current); });
+  const initial = useRef(first);
+  useFormReset(track, () => putRange(initial.current));
   const startInput = useRef<HTMLInputElement>(null);
   const endInput = useRef<HTMLInputElement>(null);
   const active = useRef<Handle | null>(null);
@@ -122,8 +123,7 @@ export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const commit = (next: SliderRangeValue, event: SyntheticEvent) => {
     if (same(next, latest.current)) return;
     latest.current = next;
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, event);
+    setRange(next, event);
   };
   const snap = (next: number) => snapToStep(next, min, max, step);
   const setStart = (next: number, event: SyntheticEvent) => {
