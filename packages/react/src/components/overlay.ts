@@ -145,7 +145,9 @@ export function useHoverIntent(open: boolean, setOpen: SetOpen, { delay, closeDe
   const clear = () => clearTimeout(timer.current);
   const now = useRef(open);
   now.current = open;
-  const change: SetOpen = (next, event) => { if (next !== now.current) { now.current = next; setOpen(next, event); } };
+  // Told once until the next render, which a page that refuses gets too: it is asked again the next time.
+  const [, tell] = useState(0);
+  const change: SetOpen = (next, event) => { if (next !== now.current) { now.current = next; setOpen(next, event); tell(count => count + 1); } };
   const show = (event?: OpenChangeEvent, wait = delay) => { clear(); if (wait <= 0) change(true, event); else timer.current = setTimeout(() => change(true, event), wait); };
   const hide = (event?: OpenChangeEvent, wait = closeDelay) => {
     clear();
@@ -221,16 +223,21 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
 /**
  * Keeps a native popover in step with `open`, and reports light dismiss (outside press,
  * Escape) back through `onOpenChange`. Returns focus to the trigger when the surface closes
- * with focus inside it, or with nothing focused.
+ * with focus inside it, or with nothing focused. The browser shows or hides the surface before the page is asked, so a
+ * page that holds `open` and refuses the change has it put back, with the focus it held.
  */
 export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: SetOpen) {
+  // Counts the changes told to the page: each renders with the page's answer, so `open` is applied also when it stayed.
+  const [told, tell] = useState(0);
+  const held = useRef<HTMLElement | null>(null); // what had focus in the surface as the browser hid it
   useLayoutEffect(() => {
     const node = surface.current;
     if (!node || typeof node.showPopover !== "function") return;
     const sync = () => {
       const shown = node.matches(":popover-open");
-      if (open && !shown) node.showPopover();
+      if (open && !shown) { node.showPopover(); held.current?.focus({ preventScroll: true }); }
       if (!open && shown) node.hidePopover();
+      held.current = null;
     };
     // Showing or hiding while another popover is mid-show throws InvalidStateError (2026-10-23: a Menu's keepOpen
     // item regrouped the Icons Canvas, a hover card under the pointer opened as the Menu lit up, and the throw from a
@@ -240,7 +247,7 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
       const frame = requestAnimationFrame(() => { if (node.isConnected) try { sync(); } catch { /* superseded by a later change */ } });
       return () => cancelAnimationFrame(frame);
     }
-  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs; only open shows or hides it
+  }, [open, told]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs; only open shows or hides it
   // Read as they are now: `toggle` can arrive before the effects of the render that showed the surface, and a listener
   // from the render before told the caller about the same opening twice (a Tooltip on React 19).
   const now = useRef({ open, setOpen });
@@ -254,10 +261,14 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
         const active = document.activeElement;
         if (!active || active === document.body || node.contains(active)) trigger.current?.focus({ preventScroll: true });
       }
-      if (next !== now.current.open) now.current.setOpen(next, event);
+      if (next !== now.current.open) { now.current.setOpen(next, event); tell(count => count + 1); }
     };
+    const onBefore = (event: Event) => {
+      if ((event as ToggleEvent).newState === "closed") held.current = node.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+    };
+    node.addEventListener("beforetoggle", onBefore);
     node.addEventListener("toggle", onToggle);
-    return () => node.removeEventListener("toggle", onToggle);
+    return () => { node.removeEventListener("beforetoggle", onBefore); node.removeEventListener("toggle", onToggle); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs, and a caller may pass a new trigger object each render
 }
 

@@ -352,14 +352,15 @@ export function AnchoredToggletip({ trigger, open: openProp, defaultOpen, onOpen
     return () => removeEventListener("pointerdown", onDown, true);
   }, [pinned]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener while pinned; setOpen and the ref read the latest state when called
   // Opened from outside (a controlled `open`), it is pinned, so one press closes it; closed from outside, nothing stays pinned.
-  useEffect(() => { if (open !== pinned && !(open && previewing.current)) setPinned(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- follows open alone: a pin made while open must not run it
+  // So too when the page refuses a press: the pin goes back to what shows.
+  useEffect(() => { if (open !== pinned && !(open && previewing.current)) setPinned(open); }, [open, pinned]);
   const leaves = (event: ReactFocusEvent) => !within(triggerNode.current, event.relatedTarget) && !within(surfaceNode.current, event.relatedTarget);
   const t = trigger as Trigger;
   return <>
     {isValidElement(trigger) ? cloneElement(t, {
       ref: triggerRef,
       "aria-describedby": [t.props?.["aria-describedby"], id].filter(Boolean).join(" "),
-      "aria-expanded": pinned,
+      "aria-expanded": pinned && open,
       "aria-controls": id,
       onClick: compose(t.props.onClick, (event: ReactMouseEvent) => { clear(); if (pinnedNow.current) setOpen(false, event); else { setPinned(true); if (!openNow.current) setOpenState(true, event); } }),
       onPointerEnter: compose(t.props.onPointerEnter, (event: ReactPointerEvent) => { if (hovers(event) && !pinnedNow.current) show(event); }),

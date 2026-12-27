@@ -189,3 +189,8 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
 - `onOpenChange(open, event)` passes the right-click, key or lifted finger that opened it, and the key or press that closed it.
 - An area that leaves the page between the press and its release opens nothing and tells nothing.
 - The page closing it with `open` tells nothing back, as every overlay; it said `false` when the popover's own `toggle` came before the render. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · `open` decides
+
+- A controlled menu opens and closes only when `open` changes. A right-click, a long press or Shift+F10 asks through `onOpenChange(true, event)` and the menu opens where it was asked for once `open` is true; it opened whatever the page said. Escape, a chosen row and a press outside ask the same way, and a page that keeps `open` true keeps the menu, with focus in it.
+- Disabled while open, it closes and tells `onOpenChange(false)`.

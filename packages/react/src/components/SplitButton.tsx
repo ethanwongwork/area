@@ -1,4 +1,4 @@
-import { forwardRef, useContext, useEffect, useId, useRef } from "react";
+import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEventHandler, ReactNode } from "react";
 import { Button, type ButtonProps, type ButtonTone } from "./Button.tsx";
@@ -8,7 +8,7 @@ import { Menu } from "./Menu.tsx";
 import { MANIFESTS, splitButtonVariants, type VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
-import { clearToolbar, useAnchoredPosition, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { clearToolbar, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { popoverTargetProp } from "./react-versions.ts";
 
 export interface SplitButtonProps extends Omit<HTMLAttributes<HTMLDivElement>, "onClick" | "children"> {
@@ -78,13 +78,16 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
   const group = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(group, ref);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const triggerDisabled = Boolean(disabled || loading);
+  const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const open = shownOpen && !triggerDisabled;
+  useCloseWhenOff(triggerDisabled, shownOpen, setOpen);
+  const [told, tell] = useState(0); // as useNativePopover: the page's answer is applied also when it refuses
   // The popover's own toggle reports through the latest setter; the listener is set up once.
   const openNow = useRef(open);
   openNow.current = open;
   const setOpenNow = useRef(setOpen);
   setOpenNow.current = setOpen;
-  const triggerDisabled = disabled || loading;
   // spec (docs/specs/split-button.md, "Menu placement"): placed like every anchored menu
   // (overlay.ts), 4 away, flipping to the other side without room.
   // - A text split hangs under the whole group, flush with its end edge (Notion's New menu:
@@ -104,7 +107,7 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
     if (!element) return;
     const onToggle = (event: Event) => {
       const next = (event as ToggleEvent).newState === "open";
-      if (next !== openNow.current) setOpenNow.current(next, event);
+      if (next !== openNow.current) { setOpenNow.current(next, event); tell(count => count + 1); }
       if (next) items(element).at(focusLast.current ? -1 : 0)?.focus();
       focusLast.current = false;
     };
@@ -117,9 +120,9 @@ export const SplitButton = /* @__PURE__ */ forwardRef<HTMLDivElement, SplitButto
     const element = popup.current;
     if (!element || typeof element.showPopover !== "function") return;
     const shown = element.matches(":popover-open");
-    if (open && !shown && !triggerDisabled) element.showPopover();
+    if (open && !shown) element.showPopover();
     if (!open && shown) element.hidePopover();
-  }, [open, triggerDisabled]);
+  }, [open, told]);
 
   const close = () => { if (popup.current?.matches(":popover-open")) popup.current.hidePopover(); };
 

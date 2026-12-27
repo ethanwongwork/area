@@ -16,7 +16,7 @@ behaviour("open-change", ({ it }) => {
   });
 
   it("a press elsewhere closes, told once with an event", async page => {
-    for (const name of ["popover", "menu", "split", "zoom", "toggletip", "context", "combobox", "select", "tags", "date", "range", "time"]) {
+    for (const name of ["popover", "menu", "split", "zoom", "model", "toggletip", "context", "combobox", "select", "tags", "date", "range", "time"]) {
       await pressOpen(page, name); await log(page);
       await page.move(1270, 790); await page.down(); await page.up(); await page.settle();
       const told = await log(page);
@@ -49,6 +49,16 @@ behaviour("open-change", ({ it }) => {
     await page.eval(() => window.__unmount("context")); await page.up("right"); await page.settle();
     assert.deepEqual(await log(page), []);
   });
+
+  for (const query of ["", "?held", "?later", "?held&rtl"]) it(`${query || "uncontrolled"}: Context menu opens at the pointer, and closing gives focus back`, async page => {
+    await page.eval(() => document.getElementById("context").focus());
+    const at = await page.rect("#context"); await pressOpen(page, "context"); await page.clock.tick(200); await page.settle();
+    const menu = await page.rect(".area-context-menu__menu");
+    const edge = query.includes("rtl") ? menu.x + menu.width : menu.x;
+    assert.ok(Math.abs(edge - at.cx) <= 1 && Math.abs(menu.y - at.cy) <= 1, `the menu at ${edge}, ${menu.y}; the pointer at ${at.cx}, ${at.cy}`);
+    await page.press("Escape"); await page.settle(); await page.clock.tick(200); await page.settle();
+    assert.equal(await shown(page), 0); assert.equal(await page.eval(() => document.activeElement.id), "context");
+  }, { query });
 
   for (const off of ["disabled", "readOnly"]) it(`${off}: no picker opens or says it did, by press, key or an open prop`, async page => {
     for (const name of ["combobox", "select", "tags", "date", "range"]) {

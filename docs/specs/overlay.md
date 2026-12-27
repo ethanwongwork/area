@@ -123,3 +123,9 @@ Safari, touch, screen readers, RTL alignment on screen, nested popovers.
 ### 2026-12-23 · Belongs to its trigger (SF-43)
 
 - The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-27 · A controlled `open` decides what shows
+
+- The browser shows or hides a surface before the page is asked (`popovertarget`, Escape, a press outside). When a page holding `open` refused the change, the surface stayed as the browser left it while the trigger's `aria-expanded` said otherwise. `useNativePopover` now applies `open` after each change it tells, so a refused opening closes, and a refused closing shows again with the focus it held. Popover, Menu, Split button, Zoom control, Model picker, Date picker, Date range picker and Time field, Toggletip's pin, and Context menu (its own spec).
+- A hover surface whose page refused is asked again at the next hover or Escape; it was asked once.
+- Not the modals: a modal whose owner keeps `open` closes and gives the page back (docs/specs/dialog.md).
