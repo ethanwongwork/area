@@ -633,7 +633,7 @@ export const attachment = {
   // kind: file, quote and video beside the image (components audit V10, 2026-11-07). status: the shared words
   // (Governance § 4) and the upload's own; ready is a deprecated alias of complete, kept for one release.
   variants: { kind: ["image", "file", "quote", "video"], status: ["complete", "uploading", "error", "ready"] },
-  elements: ["image", "overlay", "mark", "dismiss", "play", "body", "head", "icon", "name", "badge", "quote", "text"],
+  elements: ["image", "missing", "overlay", "mark", "dismiss", "play", "body", "head", "icon", "name", "badge", "quote", "text"],
   defaults: { kind: "image", status: "complete" },
 } as const satisfies ComponentManifest;
 
@@ -1374,7 +1374,7 @@ export const assetCard = {
   variants: { kind: ["asset", "image", "color", "group"], container: ["framed", "basic", "containerless"], caption: ["above", "below", "overlay", "outside"], fill: ["recessed", "raised", "checker"], aspect: ["square", "landscape", "hug", "wide", "screen"], fit: ["natural", "cover", "contain"], mosaic: ["grid", "strip", "collage"] },
   booleans: ["interactive", "borderless"],
   states: ["selected"],
-  elements: ["head", "name", "actions", "frame", "media", "mosaic", "cell", "thumb", "badge"],
+  elements: ["head", "name", "actions", "frame", "media", "missing", "mosaic", "cell", "thumb", "badge"],
   defaults: { kind: "asset", container: "framed", caption: "above", fill: "recessed", aspect: "square", fit: "natural", mosaic: "grid" },
 } as const satisfies ComponentManifest;
 

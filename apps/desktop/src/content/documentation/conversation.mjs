@@ -167,6 +167,7 @@ export default {
     parts: {
       root: "A tile on the Composer's button corner with a 1px card edge drawn over it: 64 square for an image or a video, 64 by 160 for a file or a quote, taller from type 14 so two lines clear the badge; a failed tile takes the fields' invalid edge.",
       image: "The thumbnail (a video's poster), filling the tile; it has no alt text of its own, the tile is named by the file.",
+      missing: "The image icon in the thumbnail's place when it can't load.",
       overlay: "Over the tile, under a veil: a progress ring while uploading, or the failure's mark and Retry when it failed.",
       mark: "The failure's danger mark, named by the reason.",
       play: "A video's play mark at the middle, on the on-media glass; it does not play here.",

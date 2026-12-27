@@ -195,6 +195,10 @@
     object-fit: cover;
   }
   .area-asset-card--image > .area-asset-card__frame { aspect-ratio: auto; }
+  /* An image that can't load: the image icon in the middle of its place, at the image's shape (square until it is known). */
+  .area-asset-card__missing { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--area-fg-muted); }
+  .area-asset-card__missing > svg { inline-size: var(--area-icon-xl); block-size: var(--area-icon-xl); }
+  .area-asset-card--image .area-asset-card__missing { block-size: auto; aspect-ratio: 1; }
   /* A colour paints the frame; its edge is the swatch ring over it (Color swatch's), so a white or a near-ground colour
      keeps its outline and a saturated one keeps its reach. */
   .area-asset-card--color .area-asset-card__frame {

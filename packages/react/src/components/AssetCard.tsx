@@ -7,6 +7,7 @@
 // docs/specs/asset-card.md.
 import { createContext, forwardRef, useContext, useMemo, useRef, isValidElement } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { assetCardVariants, assetGridVariants } from "../variants.ts";
@@ -98,8 +99,10 @@ export interface AssetCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   captionProps?: PartProps;
 }
 
+/** An image, or, when it can't load, the image icon in its place at its shape (C5C-20). */
 const image = (source: string, alt: string, ratio?: number) => (
-  <img src={source} alt={alt} loading="lazy" decoding="async" draggable={false} style={ratio ? { aspectRatio: ratio } : undefined} />
+  <FallbackImage src={source} alt={alt} loading="lazy" decoding="async" draggable={false} style={ratio ? { aspectRatio: ratio } : undefined}
+    fallback={<span className={assetCardVariants.element("missing")} role={alt ? "img" : undefined} aria-label={alt || undefined} style={ratio ? { aspectRatio: ratio } : undefined}><ImageGlyph /></span>} />
 );
 /** A strip shows at most this many; the rest run past the card's end anyway. */
 const STRIP = 8;

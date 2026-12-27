@@ -25,9 +25,10 @@ const OUT = join(REPO, "apps/docs/src/pilot-icons.tsx");
 const STATUS_SRC = join(SRC, "status");
 const STATUS_OUT = join(REPO, "packages/react/src/components/status-marks.ts");
 const GLYPHS_OUT = join(REPO, "packages/react/src/components/glyphs.ts");
+const IMAGE_GLYPH_OUT = join(REPO, "packages/react/src/components/glyph-image.ts");
 // Pilot icons that components draw themselves, replacing Fluent family by family
 // (docs/specs/icons.md, "Components"). A glyph is a whole icon, or one element of one.
-const PACKAGE_GLYPHS = { "add": ["add"], "copy": ["copy"], "eyedropper": ["eyedropper"], "arrow-up": ["arrow-up"], "check": ["check"], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
+const PACKAGE_GLYPHS = { "add": ["add"], "copy": ["copy"], "eyedropper": ["eyedropper"], "arrow-up": ["arrow-up"], "check": ["check"], "chevron-down": ["chevron-down"], "dismiss": ["dismiss"], "grip": ["grip"], "subtract": ["subtract"], "corner": ["corner"], "corners": ["corners"], "padding-side": ["padding-side"], "padding-axis": ["padding-axis"], "sides": ["sides"], "search": ["search"], "stop": ["stop", undefined, "solid"], "more": ["more-horizontal"], "open": ["open"], "upload": ["upload"], "document": ["document"], "image": ["image"], "reset": ["reset"], "info": ["info"], "help": ["help"], "dismiss-circle": ["error", undefined, "knockout"], "eye": ["eye"], "eye-off": ["eye-off"], "clock": ["clock"], "return": ["return"], "mic": ["mic"], "waveform": ["waveform"], "play": ["play"], "pause": ["pause"], "volume": ["volume"], "volume-off": ["volume-off"], "captions": ["captions"], "picture-in-picture": ["picture-in-picture"], "maximize": ["maximize"], "minimize": ["minimize"], "fast-forward": ["fast-forward"], "play-filled": ["play", undefined, "solid"], "pause-filled": ["pause", undefined, "solid"], "fast-forward-filled": ["fast-forward", undefined, "solid"], "volume-filled": ["volume", undefined, "body"], "volume-off-filled": ["volume-off", undefined, "body"], "captions-filled": ["captions", undefined, "knockout"], "picture-in-picture-filled": ["picture-in-picture", undefined, "body"], "person": ["person"], "calendar": ["calendar"], "link": ["link"] };
 const LIVE = [1.5, 14.5];      // stroke centrelines stay inside this box (ink 0.94–15.06 at 1.125px)
 const LIVE_FILL = [1, 15];     // filled shapes (dots) stay inside this box
 const WEIGHT = 1.0625;         // --area-weight-icon at 16 and the default type 13 (owner, 2026-12-09: 1.0625 for now; 1.125 at type 14 before, 1.045 at 13)
@@ -1121,6 +1122,9 @@ const glyphData = Object.fromEntries(Object.entries(PACKAGE_GLYPHS).map(([glyph,
   else if (elements.some(dot)) glyphFills[glyph] = elements.flatMap((el, i) => dot(el) ? [i] : []);
   return [glyph, elements.map(el => el.tag === "rect" ? rectD(el.attrs) : el.tag === "circle" ? circleD(el.attrs) : el.attrs.d)];
 }));
+// The image icon is written to a module of its own (IMAGE_GLYPH_OUT), out of the set every glyph's user carries.
+const imageGlyph = glyphData.image, imageGlyphFills = glyphFills.image ?? [];
+delete glyphData.image; delete glyphFills.image;
 // 12px cuts of whole-icon line glyphs: Glyph draws them when its size is 12, dots by index as glyphFills.
 const glyphCuts12 = {}, glyphCutFills12 = {};
 for (const [glyph, [source, index, paint]] of Object.entries(PACKAGE_GLYPHS)) {
@@ -1164,3 +1168,10 @@ export const glyphCuts10: Partial<Record<GlyphName, readonly string[]>> = ${JSON
 export const glyphCutFills10: Partial<Record<GlyphName, readonly number[]>> = ${JSON.stringify(glyphCutFills10)};
 `);
 console.log("wrote packages/react/src/components/glyphs.ts");
+writeFileSync(IMAGE_GLYPH_OUT, `/** The image icon, for a picture that can't load (fallback-image.tsx), generated as glyphs.ts is. Do not edit by hand.
+ * A module of its own: every component that draws a glyph carries the whole of glyphs.ts, and two draw this one. */
+export const imageGlyph: readonly string[] = ${JSON.stringify(imageGlyph, null, 2)};
+/** Its filled dots, by path index. */
+export const imageGlyphFills: readonly number[] = ${JSON.stringify(imageGlyphFills)};
+`);
+console.log("wrote packages/react/src/components/glyph-image.ts");

@@ -569,4 +569,8 @@ recipe's corners and inset already (surface.css).
 
 - A containerless card with no head drew its frame in `border-divider`, 1.30:1, where every other frame reads the media edge. It reads `edge-media` too.
 - Tiles for the overlay caption and the collage mosaic.
-- Open: an image that fails to load shows the browser's own mark (CD-27). A fallback is a new part, so it is proposed, not built.
+- An image that fails to load showed the browser's own mark (CD-27); it falls back since 2026-12-27, below.
+
+### 2026-12-27 · A picture that fails (system review, C5C-20)
+
+- The image icon, muted, stands in the picture's place at its shape, as Avatar falls back to its initials (`FallbackImage`, shared with Attachment). With `mediaAlt` it keeps the picture's name.

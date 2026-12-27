@@ -7,6 +7,7 @@ import { useAnnouncement } from "./announce.ts";
 import { Badge } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 import { Spinner } from "./Spinner.tsx";
 // ---- Attachment ----
 
@@ -91,7 +92,8 @@ export const Attachment = /* @__PURE__ */ forwardRef<HTMLDivElement, AttachmentP
   return (
     <div ref={ref} role="group" aria-label={name} className={attachmentVariants({ kind, status }, className)}
       title={tip} aria-busy={status === "uploading" || undefined} {...rest}>
-      {(kind === "image" || kind === "video") && src ? <img className="area-attachment__image" src={src} alt="" /> : null}
+      {(kind === "image" || kind === "video") && src ? <FallbackImage className="area-attachment__image" src={src} alt=""
+        fallback={kind === "image" ? <span className="area-attachment__missing" aria-hidden="true"><ImageGlyph /></span> : null} /> : null}
       {kind === "video" ? <span className="area-attachment__play" aria-hidden="true"><Glyph name="play-filled" size={12} /></span> : null}
       {kind === "file" ? (
         <span className="area-attachment__body">

@@ -184,3 +184,7 @@ The glass literals moved to the shared media glass recipe, and the head's 6 gap 
 - A name cut to two lines showed the tops of the third line's letters: the line slot (inset.css) gives room under the last line, and a clamp only hides what its box cuts. The name keeps the slot's first line and ends on its own last line.
 - `labels` translates the tile's own words; `dismissLabel` still names Remove and wins.
 - `AttachmentLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-27 · A picture that fails (system review, C5C-20)
+
+- The image icon, muted, stands in the tile; the tile's own name is unchanged. A video whose poster fails keeps its ground and play mark.

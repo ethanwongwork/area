@@ -56,6 +56,9 @@
   .area-attachment--uploading { --_attachment-edge: var(--area-edge-cards); }
   .area-attachment--error { --_attachment-edge: var(--area-input-invalid-color); }
   .area-attachment__image { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; object-fit: cover; }
+  /* A picture that can't load: the image icon in the file icon's ink. */
+  .area-attachment__missing { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--area-fg-muted); }
+  .area-attachment__missing > svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
 
   /* Uploading or failed: the picture dims under a veil (Codex: the media background at 50%, blurred), with a ring
      showing how far it has got, or the failure's mark. */
