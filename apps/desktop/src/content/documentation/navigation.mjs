@@ -204,7 +204,7 @@ export default {
     aria: [
       ["aria-label", "On the nav (\"Pagination\") and on each page (\"Page 3\"), from labels."],
       ["aria-current", "\"page\" on the current page."],
-      ["aria-disabled", "On Previous or Next at an end, in place of native disabled."],
+      ["aria-disabled, role=\"link\"", "On Previous or Next at an end, in place of native disabled; as a link it drops its href and leaves the Tab order, once focus moves on from it."],
       ["aria-live", "\"polite\" on the compact status, since focus stays on a step while the page changes."],
       ["rel", "\"prev\" and \"next\" on the steps when they are links."],
       ["aria-hidden", "On each ellipsis."],
@@ -278,7 +278,7 @@ export default {
       check: "The checkbox mark in checkbox mode, in the icon column; it shows the row's checked state.",
       icon: "An optional type glyph per row, hidden from assistive tech.",
       label: "The row's text, and what typeahead matches.",
-      trailing: "End-of-row text such as a count or a value.",
+      trailing: "End-of-row text such as a count or a value. The label gives way first; text longer than half the row ends in an ellipsis.",
       unseen: "A small dot before the status in the accent's indicator color, for a row changed since it was last looked at; read as \"Unseen\".",
       status: "How the item changed: A (added), M (modified), D (deleted), U (untracked) or R (renamed), in its change color, read out as the word.",
       actions: "Row controls at the end (lock, visibility), shown on hover, focus and selection. Out of the Tab order; Right reaches them. A click, Enter or Space on one doesn't activate the row.",
@@ -291,7 +291,7 @@ export default {
       ["Up or Down", "Moves to the previous or next enabled row; it stops at the ends."],
       ["Home or End", "Moves to the first or last enabled row."],
       ["Right", "Expands a closed branch. On a leaf or an open branch, moves into the row's actions when it has some, else to an open branch's first child. Right and Left swap in right-to-left text."],
-      ["Left", "Collapses an open branch, or moves to the row's parent."],
+      ["Left", "Collapses an open branch, or moves to the row's parent; past a disabled one, to the nearest that isn't."],
       ["Right or Left", "On an action, moves along the row's actions; Left from the first returns to the row, Right from the last moves to an open branch's first child."],
       ["Escape", "On an action, returns to the row."],
       ["Enter or Space", "Activates the row in navigation mode, or toggles its check in checkbox mode. On an action, presses the action."],
@@ -307,7 +307,7 @@ export default {
       ["aria-selected, aria-checked", "aria-selected in navigation mode, aria-checked in checkbox mode."],
       ["aria-multiselectable", "\"true\" on the root in checkbox mode."],
       ["aria-current", "\"page\" on the row named by currentId."],
-      ["aria-disabled", "On a disabled row, which the arrow keys and typeahead skip."],
+      ["aria-disabled", "On a disabled row, which takes no focus and which the arrow keys and typeahead skip."],
     ],
   },
 
@@ -377,7 +377,7 @@ export default {
       ["Right", "On a MenuSub row, opens its submenu on the first row (Left in right-to-left text); Enter or Space also open it."],
       ["Left or Escape", "In a submenu, closes it and returns to its row."],
       ["Escape", "Closes the menu and returns focus to the trigger."],
-      ["Tab", "Closes the menu and moves focus on."],
+      ["Tab", "Closes the menu, from a submenu's row too, and moves focus on."],
     ],
     aria: [
       ["role=\"menu\"", "On the surface, labelled by the trigger unless you pass aria-label or aria-labelledby."],
@@ -773,6 +773,7 @@ export default {
     ],
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the drawer's id."],
+      ["aria-expanded", "On the trigger when modal is false: whether the drawer is open."],
       ["aria-labelledby, aria-describedby", "On the native dialog, from title and description; your aria-label or aria-labelledby wins."],
       ["popover", "\"manual\" when modal is false: the top layer, without making the page inert."],
       ["role=\"dialog\"", "On the surface when it renders inline."],
