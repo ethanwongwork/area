@@ -131,6 +131,9 @@
    "4px",
    "9px 9px 0px 0px"
   ],
+  "card · area-card__content": [
+   "0px"
+  ],
   "chart · area-chart__svg": [
    "0px"
   ],
