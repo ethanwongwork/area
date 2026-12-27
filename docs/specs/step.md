@@ -95,7 +95,7 @@ From the stylesheets (not capture-compare tables; no live captures yet):
 | failed | verb in fg-danger | codex ✘, claude-code failure dot | — |
 | group children | 4 apart, a 1px divider rule, content 12 in | claude-code rail at 12 | the rule keeps a folded run legible at 256 |
 | reasoning body | muted text, pre-wrap | claude-code (secondary), cursor | — |
-| row focus | the focus ring, offset 2, on the row's corner (`radius-row`, a full-width row) | DESIGN_SYSTEM focus; plan A2.2 | Was `radius-small` (6) |
+| row focus | the focus ring inside the row by its own width, on the row's corner (`radius-row`, a full-width row); the row holds the ring and its gap (4) at each side, starting that far before the words, so the ring stands 2 clear of them | DESIGN_SYSTEM focus; plans A2.2, A6.2; C5B-18 | Was `radius-small` (6) |
 
 ## States
 
@@ -259,3 +259,8 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ### 2026-12-23 · Steps one after another keep their lines (X-09)
 
 - Two outermost Steps in a row each gave back their half-leading, so their lines overlapped (13.6 apart on an 18 line in a Message, 13.3 in the app's chat). A run outside a group keeps whole lines, 4 apart, as in one: 22. `onOpenChange(open, event)` passes the press (D-52).
+
+### 2026-12-27 · The ring clears the words; a long word breaks (C5B-10, C5B-18)
+
+- The focus ring crossed the first letter: it is drawn inside a row with no side padding. The row starts 4 before the text column and keeps 4 at its end inside it, so the words keep their place, the ring stands 2 clear of them and nothing scrolls sideways.
+- Reasoning's body breaks inside a long word. Held by the behaviour `fit-rows` suite.
