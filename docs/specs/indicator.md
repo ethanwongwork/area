@@ -585,3 +585,7 @@ recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner ex
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-27 · The dot is a token (K-15)
+
+- Its 6 is `space-6`, as Badge's and Timeline's dots: the same length at every setting, written once.

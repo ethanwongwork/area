@@ -15,7 +15,7 @@
     --_gap: var(--area-gap-row);
     --_spacing: calc(var(--area-ui-cluster) * 2);
     --_line: var(--area-stroke-width); /* spec: Figma 1px */
-    --_dot: 6px; /* spec: Indicator's dot */
+    --_dot: var(--area-space-6); /* spec: Indicator's dot, 6 */
     /* spec (owner, review round 8, after Linear's issue activity and an activity feed): the line stops short of
        every marker, so each mark stands on its own. */
     --_line-gap: var(--area-space-4); /* spec: owner, "small gaps around the indicators" */
