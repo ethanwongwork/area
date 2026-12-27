@@ -860,7 +860,7 @@ type 13; every size moves with the Type setting, every gap with Density.
 |---|---|---|---|---|
 | Section title | `title-xs` 16/22 | default | 500 | `CanvasSection`, 4 in on the text edge |
 | Section count | `text-xs` 11/14 on Count's soft plate | muted | 400 | after a collection's title only |
-| Section lede | `text-sm` 12, prose line 18 | muted | 400 | one sentence, explaining pages only; the kit has none |
+| Section lede, a page's lede | `text-base` 13, prose line 20 | muted | 400 | one sentence, explaining pages only; the kit has none |
 | Card name | `text-base` 13/18 | default | 400 | 4 under the card (or in its head), on the text edge |
 | Card value | Badge, `text-xs` 11/14 | tone | 500 | the end of the name's row |
 | A frame's title | `text-base` 13/18 | default | 500 | Card in the feed's frames (data views, stat cards, the tester), Card's title hook (Q-T1, applied) |

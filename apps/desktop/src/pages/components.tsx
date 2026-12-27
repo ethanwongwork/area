@@ -407,6 +407,8 @@ function FamilyPage({ family, tab, onTab, overview, onOpenFamily }: {
   const purpose = manifestOf(family)?.description;
   return (
     <>
+    {/* The page's own heading, for the outline only: no title shows over the Canvas (PRODUCT_UI.md; owner, 2026-10-14). */}
+    <h1 className="area-sr-only">{family.name}</h1>
     {purpose ? <p className="studio-lede" {...appScale()}>{purpose}</p> : null}
     <Tabs className="studio-family-tabs" size="sm" aria-label={`${family.name} views`} value={tab} onValueChange={next => onTab(next as FamilyTab)}
       items={FAMILY_TABS.map(entry => ({ id: entry.id, label: entry.label }))} {...appScale()}>

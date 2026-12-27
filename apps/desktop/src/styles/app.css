@@ -501,9 +501,9 @@
      line, wrapping anywhere, without inline Code's chip, which broke in two over a long name (owner, 2026-10-30,
      docs/research/inspector-panel-2026-10-30, "Code in the Inspector"). */
   .studio-mono { font-family: var(--area-font-mono); font-size: var(--area-text-xs-size); overflow-wrap: anywhere; }
-  /* A page's opening sentence (a family's purpose): a subtitle, as a section's (the feed's one size, 13/18, muted), at a
-     reading measure, trimmed to cap and baseline so
+  /* A page's opening sentence (a family's purpose): a subtitle, as a section's (Section heading's lede: the UI size on
+     its prose line, 13/20, muted), at a reading measure, trimmed to cap and baseline so
      the Canvas's margin and the 24 to the tabs measure to its ink. */
-  .studio-lede { margin: 0 0 var(--area-space-24) var(--_text-inset); max-inline-size: 66ch; /* pick: the docs' measure */ color: var(--area-fg-muted); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); text-box: trim-both cap alphabetic; }
+  .studio-lede { margin: 0 0 var(--area-space-24) var(--_text-inset); max-inline-size: 66ch; /* pick: the docs' measure */ color: var(--area-fg-muted); font-size: var(--area-text-base-size); line-height: var(--area-text-base-prose-leading); text-box: trim-both cap alphabetic; }
   .studio-tabular { font-variant-numeric: tabular-nums; }
   .studio-prop { display: block; }
