@@ -1,0 +1,52 @@
+// Charts, tables, cards and players at their edges (system review 2026-12-22, phase 5, C5C; docs/specs/chart.md, table.md,
+// design-card.md, video-player.md, card.md). `?rtl` sets dir="rtl", `?big` the largest type and density.
+import { createRoot } from "react-dom/client";
+import { AssetCard, Attachment, Button, Card, CardCarousel, CardContent, CardDescription, CardMedia, CardTitle, Chart, Checkbox, CodeBlock, DesignCard, Table, TableHeaderCell, TableLink, VideoPlayer } from "@area/react";
+import "@area/styles/area.css";
+
+const query = new URLSearchParams(location.search);
+if (query.has("rtl")) document.documentElement.dir = "rtl";
+if (query.has("big")) { document.documentElement.dataset.areaType = "16"; document.documentElement.dataset.areaDensity = "36"; }
+const one = [{ key: "a", label: "Item one" }];
+const long = "Customer acquisition and retention programme";
+const labels = { dates: Array.from({ length: 12 }, (_, i) => `September ${i + 1}, 2026`), words: [long, "Operations", "Research and development", "Monthly recurring revenue", "Supercalifragilisticexpialidocious"], short: ["A", "B", "C"], single: [long] };
+const paint = color => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${color}"/></svg>`)}`;
+const text = "A description long enough to run over several lines of a narrow card. ";
+window.__calls = [];
+const say = name => () => { window.__calls.push(name); };
+
+function Rows({ rows = 12, columns = 6, ...props }) {
+  return <Table aria-label="Table" interactive {...props}>
+    <thead><tr>{Array.from({ length: columns }, (_, i) => <TableHeaderCell key={i}>{i ? `Column ${i}` : "Name"}</TableHeaderCell>)}</tr></thead>
+    <tbody>{Array.from({ length: rows }, (_, row) => <tr key={row} aria-selected={row === 1 || undefined}>
+      <TableHeaderCell scope="row"><TableLink href={`#${row}`}>Item name {row}</TableLink></TableHeaderCell>
+      {Array.from({ length: columns - 1 }, (_, i) => <td key={i} style={{ whiteSpace: "nowrap" }}>{i === 1 ? <Checkbox aria-label={`Choose ${row}`} /> : "Cell text"}</td>)}
+    </tr>)}</tbody>
+  </Table>;
+}
+
+function App() {
+  return <div style={{ display: "grid", gap: 24, padding: 24, inlineSize: 400 }}>
+    {["bar", "line", "area"].flatMap(kind => Object.entries(labels).map(([name, x]) => <div key={kind + name} data-chart={`${kind} ${name}`} style={{ inlineSize: 340 }}>
+      <Chart kind={kind} label="Chart" x="x" series={one} data={x.map((x, i) => ({ x, a: 10 + i }))} />
+    </div>))}
+    <div data-chart="bar small" style={{ inlineSize: 340 }}><Chart kind="bar" label="Chart" x="x" series={one} data={[{ x: "A", a: 0.0012 }, { x: "B", a: 0.0031 }]} /></div>
+    <div data-chart="many" style={{ inlineSize: 340 }}><Chart kind="bar" label="Chart" x="x" series={[...one, { key: "b", label: "Item two" }]} data={Array.from({ length: 300 }, (_, i) => ({ x: `${i}`, a: 1 + i % 5, b: 2 }))} /></div>
+    <div id="sticky" style={{ inlineSize: 300 }}><Rows stickyHeader stickyFirstColumn wrapperProps={{ style: { maxBlockSize: 180 } }} /></div>
+    <div id="flush" style={{ inlineSize: 300 }}><Rows flush rows={3} /></div>
+    <div id="design" style={{ inlineSize: 240 }}><DesignCard interactive tabIndex={0} name="Name"><span>Text</span></DesignCard></div>
+    <div id="color" style={{ inlineSize: 160 }}><DesignCard kind="color" color="rgb(226, 34, 68)" name="Name" /></div>
+    {["black", "steelblue"].flatMap(color => ["sm", "md", "lg"].map(size => <div key={color + size} data-immersive={`${color} ${size}`} style={{ inlineSize: 280 }}>
+      <Card size={size} layout="immersive"><CardMedia><img alt="" src={paint(color)} /></CardMedia><CardContent><CardTitle>Title</CardTitle><CardDescription>{text.repeat(3)}</CardDescription></CardContent></Card>
+    </div>))}
+    <div id="straight" style={{ inlineSize: 600 }}><Card layout="horizontal"><CardMedia><img alt="" src={paint("steelblue")} /></CardMedia><CardTitle>Title</CardTitle><CardDescription>Description</CardDescription></Card></div>
+    <div id="carousels"><Card><CardCarousel aria-label="Few"><li>One</li></CardCarousel><CardCarousel aria-label="Many">{["One", "Two", "Three", "Four", "Five", "Six"].map(x => <li key={x}>{x}</li>)}</CardCarousel></Card></div>
+    <div id="player"><VideoPlayer label="Video" src="missing.mp4" onClick={event => { say("click")(); event.preventDefault(); }} rootProps={{ tabIndex: -1, onKeyDown: say("key"), onPointerMove: say("move"), onPointerDown: say("down"), onFocus: say("focus") }} /></div>
+    <div id="code" style={{ inlineSize: 268 }}><CodeBlock title="example.tsx" languages={["JavaScript", "TypeScript", "Python", "Ruby"]} languageTabs code={"const value = someFunction(argument, another).that.runs.past.the.edge;"} /></div>
+    <div id="code-short" style={{ inlineSize: 268 }}><CodeBlock languages={["npm", "bun"]} languageTabs code="x" /></div>
+    <div id="broken"><AssetCard name="Name" media="missing.png" /><Attachment name="Name" src="missing.png" /></div>
+  </div>;
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));
