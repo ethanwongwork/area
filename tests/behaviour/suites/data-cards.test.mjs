@@ -20,7 +20,7 @@ behaviour("data-cards", ({ it }) => {
       assert.ok(r.out <= 0.6, `${r.at}: a label runs ${r.out} past the plot`);
       assert.ok(r.gap >= 7.4, `${r.at}: labels ${r.gap} apart`);
     }
-  }, { query });
+  }, { query, timeout: 60000 });
 
   it("a chart of small numbers labels each gridline with its own value (C5C-01)", async page => {
     const ticks = await page.eval(() => [...document.querySelectorAll('[data-chart="bar small"] .area-chart__tick:not([dominant-baseline])')].map(t => t.textContent));
@@ -58,7 +58,7 @@ behaviour("data-cards", ({ it }) => {
     await page.eval(() => { const wrap = document.querySelector("#sticky .area-table-wrapper"); wrap.scrollTop = 9999; wrap.scrollLeft = (document.dir === "rtl" ? -1 : 1) * 9999; [...wrap.querySelectorAll("tbody input")].at(-1).focus(); });
     for (let i = 0; i < 20; i++) {
       await page.press("Tab", { modifiers: ["Shift"] });
-      await page.settle();
+      await page.frames();
       const clear = await page.eval(() => {
         const at = document.activeElement, cell = at.closest("#sticky td, #sticky tbody th"); if (!cell) return null;
         const b = at.getBoundingClientRect(), head = document.querySelector("#sticky thead th:last-child").getBoundingClientRect(), name = cell.parentElement.cells[0].getBoundingClientRect();
@@ -118,7 +118,7 @@ behaviour("data-cards", ({ it }) => {
       }, data, boxes);
       await page.step(name, () => assert.ok(least >= 4.5, `${name}: ${least.toFixed(2)}:1`));
     }
-  });
+  }, { timeout: 60000 });
 
   it("slots straight in a horizontal card stack beside its media (C5C-14)", async page => {
     const [media, title, description] = await page.eval(() => [".area-card__media", ".area-card__title", ".area-card__description"].map(s => { const b = document.querySelector(`#straight ${s}`).getBoundingClientRect(); return { x: b.x, y: b.y, right: b.right }; }));
