@@ -171,7 +171,7 @@ Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifier
   (Table's headings, V3); a fold is `open` / `defaultOpen` / `onOpenChange(open, event)`, as an overlay (Table's row
   groups' and Description list's `expanded` are deviations, renamed when they reopen);
 - on/off is `checked` or `selected`;
-- an overlay is `open` / `defaultOpen` / `onOpenChange`, and so is any list or menu a field or button opens (Combobox,
+- an overlay is `open` / `defaultOpen` / `onOpenChange(open, event)`, and so is any list or menu a field or button opens (Combobox,
   Custom select, Tag picker, the Date pickers, Time field, Split button, Zoom control, Context menu; Nav group's fold);
 - a close is `onDismiss` / `dismissLabel`;
 - read-only is `readOnly`, painted `data-read-only` (never `readonly`);

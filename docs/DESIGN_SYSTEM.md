@@ -870,10 +870,11 @@ and `emit/base.ts`; never copy a table into a component
   Tag's removes first did. Nothing visible moves. A target never takes a neighbour's: toward a neighbour target the
   axis keeps the part's own size or splits the gap. Splitter's handle is the written exception: 4 at rest, 12 once the
   pointer rests on it, 20 under a coarse pointer, since a wider one covers the panes' own edges; its keys do everything a
-  drag does (docs/specs/splitter.md; owner, D-46, 2026-12-22). Three more keep one axis, because a neighbour fills it
+  drag does (docs/specs/splitter.md; owner, D-46, 2026-12-22). Four more keep one axis, because a neighbour fills it
   (system pass 2026-12-23): Alignment picker's cells in its smallest box (27 by 16, nine that touch), a Property list's
-  handle (as wide as the side inset, as tall as its row; the arrow keys move the row) and a Time field's segments (their
-  words' width, 24 tall). A Design card's tools, 20 plates 4 apart, own 24 each, and Color picker's tracks are 24 on their
+  handle (as wide as the side inset, as tall as its row; the arrow keys move the row), a Time field's segments (their
+  words' width, 24 tall) and a Code block's linked line numbers (24 across, as tall as their line, which the next line
+  follows at once; docs/specs/code-block.md, 2026-12-27). A Design card's tools, 20 plates 4 apart, own 24 each, and Color picker's tracks are 24 on their
   short axis, as Slider's. So a field's action, a chip's remove and breadcrumb parts are 24
   across and grow only in height under touch; joined items (Segmented, soft Toggle group, Split button's trigger,
   Number field's steppers) keep their width; Nav row actions 2 apart split the gap (a lone one takes 24); Steps in a
