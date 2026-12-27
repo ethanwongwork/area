@@ -1458,6 +1458,7 @@ export const GalleryModelPickerHeading = () => (
     { value: "three", label: "Option three", description: "Description", disabled: true },
   ]} />
 );
+export const GalleryModelPickerDisabled = () => <ModelPicker disabled items={modelOptions} defaultValue="two" />;
 
 export const GalleryPanelFigma = () => (
   <Panel size="sm" actionColumn title="Frame" aria-label="Design properties" style={{ "--area-panel-inline-size": "280px" } as CSSProperties} action={inspectorButton("More frame actions", <MoreHorizontalIcon />)}>

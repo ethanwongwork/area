@@ -769,6 +769,8 @@ export const modelPicker = {
   block: "area-model-picker",
   description: "Chooses the model a message is sent with, and how hard it works, from inside the composer.",
   variants: {},
+  states: ["open", "disabled"], // its Menu's and its trigger Button's (PK-30, 2026-12-27)
+  statesFrom: { open: "menu", disabled: "button" },
   elements: ["trigger", "name", "effort"],
   defaults: {},
 } as const satisfies ComponentManifest;

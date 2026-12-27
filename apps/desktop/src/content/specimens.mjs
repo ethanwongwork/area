@@ -249,6 +249,7 @@ function gallerySpecimenTable() {
       { id: "composer", title: "In the composer", demo: "GalleryModelPicker" },
       { id: "heading", title: "With a heading and a disabled row", demo: "GalleryModelPickerHeading" },
       { id: "content-effort", title: "Content / effort", demo: "GalleryModelPickerEffort" },
+      { id: "state-disabled", title: "State / disabled", demo: "GalleryModelPickerDisabled" },
     ],
     "scroll-to-latest": [
       { id: "default", title: "In a conversation", demo: "GalleryScrollToLatest" },

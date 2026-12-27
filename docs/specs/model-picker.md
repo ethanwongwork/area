@@ -40,6 +40,7 @@ rows      36 tall (46 with a note), radius 12, padding 6 10, label 14/20, note 1
 | focus | opens on the current model; choosing closes and returns focus | WAI menu button | — |
 | name | the menu is named "Model" (`label`) by its `aria-label`, which now wins over the trigger's `aria-labelledby` ("Model: Option two" in the gallery; `label`: current model, ModelPicker.tsx:50) | Audit D-12 | Was named by the trigger: the consumer label was overwritten |
 | props | `triggerProps` (props and ref) go to the trigger Button; `ref` and other props stay on the wrapper; `onValueChange(value, event)` passes the row's click event | Audit S17: one place for each element's props | — |
+| open state, disabled | `open`, `defaultOpen`, `onOpenChange` and `disabled`, as Custom select and Date picker name them; `disabled` is the trigger Button's, wins over `open` and falls back to `triggerProps.disabled` | Peer: Custom select (PK-30) | — |
 
 Menu gained `MenuItem.description` (`.area-menu__lines`, `.area-menu__description`) for this;
 two-line rows keep full line boxes (the one-line cap trim is off inside them).
@@ -97,3 +98,7 @@ Open questions: none.
 ## State paint (plan B7.1), 2026-11-14
 
 - Its open plate is Button's open rule, now for every popup kind; no change in look.
+
+### 2026-12-27 · Open state and disabled (PK-30)
+
+- Additive `open`, `defaultOpen`, `onOpenChange` and `disabled`. It was the only picker that an app could not open, follow or disable without `triggerProps`. Disabled, the trigger dims as a disabled ghost Button and an open menu closes.

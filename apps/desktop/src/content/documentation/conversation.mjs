@@ -287,6 +287,7 @@ export default {
       ["Do", "Give a model a description for a short note under its name (\"Best for code\")."],
       ["Do", "Set label to what is being chosen (\"Model\", \"Mode\"); it names the menu and starts the trigger's name."],
       ["Do", "Pass props for the trigger Button through triggerProps; other props stay on the wrapper."],
+      ["Do", "Follow the menu with onOpenChange, or hold it with open; defaultOpen starts it open."],
       ["Don't", "Put other settings in its menu; it holds one choice of model."],
       ["Don't", "Give the trigger a fill or a pill shape: it is a ghost Button, quiet in the composer."],
     ],
@@ -296,6 +297,10 @@ export default {
       trigger: "A ghost neutral Button with the current model's name and a trailing chevron; it holds its pressed plate while open.",
       name: "With an effort, the model's name in the default ink.",
       effort: "How hard the model works, muted after its name (\"Option one Medium\"); chosen in its own Effort group under the models.",
+    },
+    states: {
+      open: "The menu shows; the trigger holds its pressed plate.",
+      disabled: "The trigger dims, leaves the tab order and opens nothing; an open menu closes.",
     },
     // Source: Menu trigger path (Overlays.tsx AnchoredMenu) and ModelPicker.tsx JSDoc.
     keyboard: [

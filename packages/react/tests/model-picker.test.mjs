@@ -36,6 +36,22 @@ test("ModelPicker forwards every supported trigger size", () => {
   }
 });
 
+test("ModelPicker opens and is disabled by its own props, as Menu and the pickers", () => {
+  const trigger = props => renderToString(h(ModelPicker, { models, ...props })).match(/<button[^>]*>/)[0];
+  assert.match(trigger({}), /aria-expanded="false"/);
+  assert.doesNotMatch(trigger({}), /disabled=""/);
+  for (const props of [{ open: true }, { defaultOpen: true }]) assert.match(trigger(props), /aria-expanded="true"/);
+  assert.match(trigger({ open: false, defaultOpen: true }), /aria-expanded="false"/);
+  // Disabled wins over open, and triggerProps.disabled still disables.
+  for (const props of [{ disabled: true, open: true }, { disabled: true, defaultOpen: true }, { triggerProps: { disabled: true }, open: true }]) {
+    assert.match(trigger(props), / disabled=""/);
+    assert.match(trigger(props), /aria-expanded="false"/);
+  }
+  assert.doesNotMatch(trigger({ disabled: false, triggerProps: { disabled: true } }), / disabled=""/);
+  // None of them reaches the wrapper.
+  assert.doesNotMatch(renderToString(h(ModelPicker, { models, disabled: true, defaultOpen: true, onOpenChange() {} })).match(/<div[^>]*>/)[0], /open|disabled/i);
+});
+
 // No DOM here: the focus rule is read from the anchored menu's source (Overlays.tsx, AnchoredMenu).
 test("a keyboard-opened menu lands on its checked radio row, so the picker opens on the current model", async () => {
   const { readFileSync } = await import("node:fs");
