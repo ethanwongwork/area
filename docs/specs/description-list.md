@@ -22,7 +22,7 @@ file's details). It is a native `<dl>`. Not a PropertyList (Figma's fill and eff
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | columns (default) | Terms in a fixed column, values after them | Notion page properties |
-| layout | justified | Term at the start, value at the end; where both cannot fit they share the row evenly, a short one whole | ChatGPT Settings › Account |
+| layout | justified | Term at the start, value at the end; where both cannot fit they share the row, no word broken that it can hold; where two words cannot stand side by side the value goes under its term | ChatGPT Settings › Account |
 | divided | boolean | A rule between rows | ChatGPT's settings card |
 | variant | `plain` (default) · `surface` | `surface`: the list stands alone in Table's frame (the one frame prop, plan B1.1; `framed` stays as a deprecated alias) | ChatGPT's settings card |
 | content | icon on the term; any value (text, Badge, person, Link) | Notion's property icons; rich values | Notion |
@@ -283,3 +283,4 @@ The four density holdouts took roles equal at the default and the family left th
 - A justified row is two tracks that fit their content and share what is left, so a long value no longer crushes a short term ("Owner" stood a letter a line at 240). Rows that fit are unchanged.
 - A term's icon is centred on its first line, in both layouts; it was centred on the wrapped term.
 - A folded list draws no rule under the last row it shows. Held by the behaviour `fit-rows` suite.
+- A side's longest word is its floor, so no word its row can hold breaks into letters at any setting: "Owner" at type 16 Comfortable in 240 had an even half of 76 and needs 77. Where the two floors do not fit side by side the value goes under its term, 4 below, at the row's end. A word longer than the row has 40% of it for a floor. Rows that fit are unchanged. Without `calc-size()` the even halves stay.

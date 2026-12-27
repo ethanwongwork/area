@@ -78,13 +78,21 @@
     --_pad-block: var(--area-gap-row);
     --_inset: calc(var(--area-ui-cluster) * 2); /* spec: ChatGPT's 16 at the default (Compact 12, Comfortable 20) */
   }
-  /* Two tracks that fit their content and share what is left evenly when both cannot, so a long value never crushes a
-     short term (C5B-04: as flex items they gave way by length, and "Owner" stood a letter a line). */
-  .area-description-list--justified > .area-description-list__item { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  /* Each as wide as its text, and an even half where both cannot be, so a long value never crushes a short term (C5B-04: it
+     stood a letter a line). A side's longest word is its floor, so a word is never broken into letters while the row can
+     hold it; where the two floors do not fit side by side the value goes under its term. A word longer than the row has
+     40% of it for a floor, and breaks. An engine without calc-size() keeps the even halves. */
+  .area-description-list--justified > .area-description-list__item { flex-wrap: wrap; justify-content: space-between; gap: var(--area-space-4) var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  .area-description-list--justified > .area-description-list__item > * {
+    flex: 1 1 0;
+    max-inline-size: max-content;
+    min-inline-size: calc-size(min-content, max(min(size, 40%), min(size, (100% - size) * 1000)));
+    overflow-wrap: break-word; /* so min-content is a word, not a letter */
+  }
   /* The term at its start, its value at the end. Layout moves a label, not its role (plan A9.13): the term keeps the
      muted 400 of every layout and the value leads in the default ink (it was 500 in the default ink, ChatGPT's 14/20). */
   .area-description-list--justified .area-description-list__term { inline-size: auto; padding-inline: 0; }
-  .area-description-list--justified .area-description-list__value { margin: 0; padding-inline: 0; text-align: end; }
+  .area-description-list--justified .area-description-list__value { margin: 0; margin-inline-start: auto; padding-inline: 0; text-align: end; }
   /* --- columns: the facts list -------------------------------------------- */
   /* One grid for every row (rows are subgrids), so all values line up: the term column fits the longest term, up to
      --area-description-list-term (40% by default), the value the gap row (12, compact 8) after it; rows 8 apart (ui
