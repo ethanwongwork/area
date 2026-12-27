@@ -129,6 +129,8 @@
        transparent, so its own ground stays under it (C5C-06b). */
     .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child,
     .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child::before { background: linear-gradient(Highlight, Highlight) Canvas; }
+    /* A flush table that fits throws its overhang as a shadow from one part as wide as the row (table.css, data-fits). */
+    .area-table-wrapper[data-fits] > .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :first-child::before { background: transparent; box-shadow: calc(-1 * var(--_flush-side)) 0 0 Highlight, var(--_flush-side) 0 0 Highlight; }
     .area-select option:checked::checkmark { background-color: HighlightText; }
     /* One rule for what stands on the system selection (system review 2026-12-22, SF-24: R-05, SS-01, DA-10): the row opts
        out of forced colours, so everything in it kept its theme ink on Highlight. Every word, icon and mark takes

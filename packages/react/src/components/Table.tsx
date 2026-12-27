@@ -215,20 +215,33 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   // focusable region named after the table while it overflows (axe scrollable-region-focusable).
   const wrapper = useRef<HTMLDivElement | null>(null);
   const overflows = useScrollStop(wrapper, { initial: false });
+  // A flush table that fits is no scroller, so its rows' plates hang past it as paint and widen no scroller around it
+  // (table.css, data-fits). Until it is measured, and with something that sticks, it stays one.
+  const [measured, setMeasured] = useState(false);
+  useEffect(() => setMeasured(true), []);
+  const fits = flush && measured && !overflows && !stickyHeader && !stickyFirstColumn;
+  // The header and the first cell as they are now: a page may draw others in their place, and each is measured.
+  const [stuck, setStuck] = useState<readonly [HTMLElement | null, HTMLElement | null]>([null, null]);
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- children read after every draw; the same two set nothing
+    if (!stickyHeader && !stickyFirstColumn) return;
+    const table = wrapper.current?.querySelector<HTMLTableElement>(":scope > table");
+    const head = table?.tHead ?? null, first = table?.rows[0]?.cells[0] ?? null;
+    if (head !== stuck[0] || first !== stuck[1]) setStuck([head, first]);
+  });
   // What sticks covers the scroller's start, so a control that takes focus stops clear of it (table.css, scroll-padding).
   useEffect(() => {
     const node = wrapper.current, table = node?.querySelector<HTMLTableElement>(":scope > table");
     if (!node || !table || !(stickyHeader || stickyFirstColumn)) return;
-    const first = table.rows[0]?.cells[0];
+    const [head, first] = stuck;
     const measure = () => {
       const room = getComputedStyle(node), px = (value: string) => parseFloat(value) || 0; // a flush table stands in from the edges
-      node.style.setProperty("--_sticky-block", `${stickyHeader ? (table.tHead?.offsetHeight ?? 0) + px(room.paddingBlockStart) : 0}px`);
+      node.style.setProperty("--_sticky-block", `${stickyHeader ? (head?.offsetHeight ?? 0) + px(room.paddingBlockStart) : 0}px`);
       node.style.setProperty("--_sticky-inline", `${stickyFirstColumn && first ? first.offsetWidth + px(room.paddingInlineStart) : 0}px`);
     };
     measure();
-    const stop = observeLayout([table.tHead, first ?? null], measure);
+    const stop = observeLayout([head, first], measure);
     return () => { stop(); node.style.removeProperty("--_sticky-block"); node.style.removeProperty("--_sticky-inline"); };
-  }, [stickyHeader, stickyFirstColumn, loading]);
+  }, [stickyHeader, stickyFirstColumn, stuck]);
   // The region's name: the table's own, else its caption's (SF-49).
   const captionId = useId();
   const [caption, setCaption] = useState<string>();
@@ -240,7 +253,7 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   const name = rest["aria-label"];
   const labelledBy = rest["aria-labelledby"] ?? caption;
   return (
-    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)}
+    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)} data-fits={fits ? "" : undefined}
       {...(overflows ? { tabIndex: 0, role: name || labelledBy ? "region" : undefined, "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
       <table
         ref={ref}

@@ -261,6 +261,11 @@
   }
   .area-table-wrapper:has(> .area-table--flush.area-table--interactive),
   .area-table-wrapper:has(> .area-table--flush):has(tr:is([data-selected], [aria-selected="true"]), a, button, input, select, textarea, [tabindex]) { --_flush-side: var(--_cell-side); }
+  /* A page's own scroller around an interactive flush table scrolled by the hang, 10. Measured to fit (Table.tsx, `data-fits`),
+     it is no scroller and takes no room at its sides: the hang is a shadow, which is paint and widens nothing. While it
+     scrolls (`tabindex`) it gives its end room no margin, so its box ends where the content does. */
+  .area-table-wrapper[data-fits]:has(> .area-table--flush) { overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .area-table-wrapper[tabindex]:has(> .area-table--flush) { inline-size: calc(100% - var(--_flush-side)); margin-inline-end: 0; }
   /* A flush table meets what is above and below as a card or a paragraph does (owner, 2026-10-22: "make sure the gaps
      vertically are correct and consistent"). Read, not chosen: its first row drops the cell inset above it and its last
      row the inset below, and their text is trimmed to cap and baseline, as Area trims titles; a cell holding a framed
@@ -292,6 +297,16 @@
     transition: background-color var(--_plate-in, var(--area-duration-quick)) var(--area-ease-effects);
   }
   .area-table--flush tbody tr > :is(td, th[scope="row"]):last-child::after { inset-inline: 100% auto; }
+  /* In a table that fits, one part as wide as the row throws it past both ends. Forced colors would drop the shadow. */
+  .area-table-wrapper[data-fits] > .area-table--flush tbody tr > :is(td, th[scope="row"]):first-child::before {
+    inset-inline: 0;
+    inline-size: auto;
+    background-color: transparent;
+    box-shadow: calc(-1 * var(--_flush-side)) 0 0 var(--_plate, transparent), var(--_flush-side) 0 0 var(--_plate, transparent);
+    transition-property: box-shadow;
+    forced-color-adjust: none;
+  }
+  .area-table-wrapper[data-fits] > .area-table--flush tbody tr > :is(td, th[scope="row"]):last-child::after { content: none; }
   @media (hover: hover) {
     .area-table--flush.area-table--interactive tbody tr:not([data-selected], [aria-selected="true"]):hover { --_plate: var(--area-bg-component-hover); --_plate-in: var(--area-hover-in); }
   }

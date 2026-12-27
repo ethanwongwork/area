@@ -472,8 +472,10 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 
 - A control in a linked row sat at the sticky column's level and was drawn over its names. The three sticky levels are one higher.
 - Shift+Tab left the focused control under the header (32) or the column (80). The wrapper's `scroll-padding` is the measured header and column, so a control that takes focus stops clear of both.
-- A flush table wider than its container ran out of it (519 in 268) and ignored the sticky options. Its wrapper scrolls, padded by the plate's overhang and pulled out by the same, so nothing at rest moved. A page that wraps an interactive flush table in a scroller of its own with no padding scrolls by that overhang, 10.
+- A flush table wider than its container ran out of it (519 in 268) and ignored the sticky options. Its wrapper scrolls, padded by the plate's overhang and pulled out by the same, so nothing at rest moved.
 - The plate's overhang was a cell's shadow, which a table with collapsed borders never paints: the text touched its plate's edge. The row's end cells draw it now. The test read the computed shadow, so it passed; it reads pixels now.
 - In forced colors a selected row's heading and its sticky cell take Highlight as the other cells do (it was white on pale grey).
 - A fixed table's first column keeps its 27%: a word with no break wraps (414 before, 98.8 after, in 366).
 - Held by `tests/behaviour/suites/data-cards.test.mjs` and `data-display.test.mjs`.
+- A flush table in a page's own scroller with no padding no longer scrolls it by the overhang (10). Measured to fit (`data-fits` on the wrapper, set by Table), the wrapper is no scroller and the overhang is a shadow, which is paint; while it scrolls, its box ends where the content does. With a sticky option it stays a scroller and keeps its room, so such a scroller still needs the overhang as padding.
+- The room for what sticks follows a header or a first cell drawn in the place of others (it kept the one before: 0 for a column of 189).
