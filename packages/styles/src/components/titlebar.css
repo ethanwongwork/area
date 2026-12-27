@@ -61,7 +61,7 @@
      beside 7 at the end). Not the end slot, which is the first element of a bar whose title is bare text (C5B-15). */
   .area-titlebar:not(.area-titlebar--floating, .area-titlebar--macos):is(
     :has(> :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"])),
-    :has(> :first-child:not(.area-titlebar__end) > :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"]))
+    :has(> :first-child > :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"]):not(.area-titlebar__end > *))
   ) { --_titlebar-start: var(--_titlebar-even); }
   .area-titlebar--macos { --_titlebar-start: 83px; } /* spec: Cursor's traffic lights, 13 + 54 + 16 */
   /* md (the default): Panel's md bar, as the base rule. */

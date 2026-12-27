@@ -28,9 +28,9 @@ test('beside a trigger with room at neither side, it falls below or above and st
   const below = narrow({ x: 150, y: 200, width: 80, height: 32 }, { width: 288, height: 120 });
   assert.deepEqual([below.side, below.x, below.y], ['bottom', 46, 236]);
   assert.equal(narrow({ x: 150, y: 600, width: 80, height: 32 }, { width: 288, height: 120 }).side, 'top');
-  // Under 96 above and below, it covers its trigger rather than leave the window.
+  // Under 96 above and below, it covers its trigger rather than leave the window, on the roomier side (138 to 133).
   const short = narrow({ x: 150, y: 60, width: 80, height: 32 }, { width: 288, height: 120 }, 150);
-  assert.equal(short.side, 'right'); assert.ok(short.x >= 8 && short.x + 288 <= 367);
+  assert.equal(short.side, 'left'); assert.ok(short.x >= 8 && short.x + 288 <= 367);
 });
 
 test('aligns on the cross axis and shifts inside the padded viewport', () => {

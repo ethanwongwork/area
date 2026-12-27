@@ -22,5 +22,6 @@ test('the on-color paint is one colour: the ink, and a line of it with no plate'
   assert.match(rule, /--_fg: currentcolor/);
   assert.match(rule, /--_bg: transparent/);
   assert.match(rule, /--_bg-hover: transparent/);
-  assert.match(rule, /--_border: color-mix\(in oklab, currentcolor 20%, transparent\)/);
+  // 20% of the ink, 80% under increased contrast (C5B-31).
+  assert.match(rule, /--_border: color-mix\(in oklab, currentcolor calc\(20% \+ 60% \* var\(--area-contrast-more\)\), transparent\)/);
 });
