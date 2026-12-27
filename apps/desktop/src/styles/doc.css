@@ -25,16 +25,17 @@
   .studio-doc__block { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--_doc-gap); min-inline-size: 0; }
   .studio-doc__block > * { margin: 0; min-inline-size: 0; }
 
-  /* Headings: three, by size alone (26, 18, 16), all strong. A section's heading stands 48 from what is over it, a
+  /* Headings: three, by size (26, 18, 16) and the weight table's two weights: a document's title and its title-sm
+     headings are `weight-heading`, the title-xs one strong (DESIGN_SYSTEM.md, "Ink and weight"). A section's heading stands 48 from what is over it, a
      smaller one 24; the first block of a document takes no room over it. */
   .studio-doc__heading { margin: 0; padding-inline-start: var(--_doc-text-inset); font-weight: var(--area-weight-strong); text-wrap: balance; }
-  .studio-doc__heading[data-level="1"] { font-size: var(--area-title-lg-size); line-height: var(--area-title-lg-leading); letter-spacing: var(--area-title-lg-tracking); }
-  .studio-doc__heading[data-level="2"] { font-size: var(--area-title-sm-size); line-height: var(--area-title-sm-leading); letter-spacing: var(--area-title-sm-tracking); }
+  .studio-doc__heading[data-level="1"] { font-weight: var(--area-weight-heading); font-size: var(--area-title-lg-size); line-height: var(--area-title-lg-leading); letter-spacing: var(--area-title-lg-tracking); }
+  .studio-doc__heading[data-level="2"] { font-weight: var(--area-weight-heading); font-size: var(--area-title-sm-size); line-height: var(--area-title-sm-leading); letter-spacing: var(--area-title-sm-tracking); }
   .studio-doc__heading[data-level="3"] { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
   .studio-doc__block[data-block="h2"]:not(:first-child) { margin-block-start: calc(var(--area-space-48) - var(--_doc-gap)); }
   .studio-doc__block[data-block="h3"]:not(:first-child) { margin-block-start: calc(var(--area-space-24) - var(--_doc-gap)); }
-  /* In a chat a reply has one heading style (the Chat kit): every level is the 16 title, 24 from what is over it. */
-  .studio-chat .studio-doc__heading[data-level] { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
+  /* In a chat a reply has one heading style (the Chat kit): every level is the 16 title at strong, 24 from what is over it. */
+  .studio-chat .studio-doc__heading[data-level] { font-weight: var(--area-weight-strong); font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); letter-spacing: var(--area-title-xs-tracking); }
   .studio-chat .studio-doc__block:is([data-block="h1"], [data-block="h2"], [data-block="h3"]):not(:first-child) { margin-block-start: calc(var(--area-space-24) - var(--_doc-gap)); }
 
   /* Reading text (15/22), at most 80 characters a line. */
