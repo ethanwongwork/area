@@ -130,10 +130,14 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     if (parsed === null) { setError(true); return; }
     commitValue(parsed, event);
   };
+  // A step that moves nothing (at a bound, or smaller than the value's own digits) is no change, so nobody is told (C5A-24).
+  const commitStep = (next: number, event?: SyntheticEvent) => {
+    if (!mixed && next === numeric) { setDraft(null); setError(false); } else commitValue(next, event);
+  };
   const stepBy = (delta: number, event?: SyntheticEvent) => {
     if (disabledState) return;
     const next = steppedNumber(mixed ? clampNumber(0, min, max) : numeric ?? clampNumber(0, min, max), delta, validStep, min, max);
-    commitValue(next, event);
+    commitStep(next, event);
   };
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     // Keys while an input method is composing belong to the composition (audit B-13).
@@ -147,9 +151,9 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
         event.preventDefault();
         stepBy((event.key === "PageUp" ? 10 : -10), event);
       } else if (event.key === "Home" && min !== undefined) {
-        event.preventDefault(); commitValue(min, event);
+        event.preventDefault(); commitStep(clampNumber(min, min, max), event);
       } else if (event.key === "End" && max !== undefined) {
-        event.preventDefault(); commitValue(max, event);
+        event.preventDefault(); commitStep(clampNumber(max, min, max), event);
       } else if (event.key === "Enter" && draft !== null) {
         // Enter commits an edit; with nothing to commit it submits the form, as Input (audit B-30).
         event.preventDefault(); commitDraft(event);

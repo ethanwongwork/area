@@ -276,3 +276,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - A number too long for its box ends in an ellipsis at rest, as Input's text does; it was cut against the unit or the steppers. The caret still reaches all of it.
 - The handle `scrub` draws is the `grip` glyph turned upright (two lines at the icon weight), not a private three-line drawing.
 - Needs the owner: a Custom select in the trailing slot has a 6 corner, 4 in from an 8 corner; the concentric rule gives 4. Not changed.
+
+### 2026-12-27 · A step that moves nothing (C5A-24)
+
+- At a bound, or when a tenth of a step rounds back to the same value (Alt+Up at 12 with step 2), `onValueChange` and `onValueCommit` are not called. A mixed field still takes the value. Documentation states the rounding.
