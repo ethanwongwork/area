@@ -616,3 +616,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - An invalid Slider wears the fields' error edge (`fg-danger-vivid`) on its rail and its knob, Slider range on its rail and both knobs. It said so only through `aria-invalid`. The fill keeps the selection's color and covers the edge up to the value; a label-inside bar draws the edge over its grey fill, all the way round. Disabled drops it; in forced colors the edge is dashed.
 - In a Setting row's control slot, which is sized by its content, a Slider or Slider range takes the group's control column (`--area-setting-row-control`) or a field's width, and fills the slot where the row stacks. It fell to its thumb.
 - Minimum width: Slider range with its number fields needs about 190 (two fields, two gaps and an 80 rail); below that use `inputs={false}`.
+
+### 2026-12-27 · A long label, and the grip in forced colors (C5A-04, C5A-18)
+
+- Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
+- With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.
