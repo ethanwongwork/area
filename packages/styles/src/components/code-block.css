@@ -110,8 +110,12 @@
     --_code-block-inset: var(--area-code-block-inset, var(--area-inset-surface-sm)); /* 12, compact 8 */
     --_code-inline-inset: var(--area-inset-surface-md); /* 16, compact 12 */
     --_code-start: var(--area-code-block-inset, var(--area-inset-surface-sm)); /* 12, compact 8 */
-    --_code-gutter: calc(var(--area-space-24) + var(--area-space-8));
-    --_code-diff-gutter: var(--area-space-48);
+    /* The measured gutter, and never narrower than its digits with 4 before them: at types 15 and 16 two digits ran past
+       the block's edge and were cut, and so did a hundredth line at every type (2026-12-27). */
+    --_code-digits: 2;
+    --_code-number-room: calc(var(--area-space-4) + var(--_code-digits) * 1ch + var(--_code-number-end));
+    --_code-gutter: max(calc(var(--area-space-24) + var(--area-space-8)), round(up, var(--_code-number-room), 1px));
+    --_code-diff-gutter: max(var(--area-space-48), round(up, calc(var(--_code-number-room) + var(--area-space-12)), 1px));
     --_code-number-start: var(--area-space-6);
     --_code-number-end: var(--area-inset-surface-sm);
     --_code-ui-size: var(--area-ui-size);
@@ -137,8 +141,8 @@
     --_code-inline-inset: calc(var(--area-space-8) - var(--area-space-2) * var(--area-ui-dense)); /* spec: Figma line padding 8 */
     --_code-start: var(--area-code-block-inset, calc(var(--area-space-8) - var(--area-space-2) * var(--area-ui-dense))); /* spec */
     /* spec: numbers 4 in, code 28 in (Figma 4 and 29, less its 1px column); compact 24. */
-    --_code-gutter: calc(var(--area-space-24) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense));
-    --_code-diff-gutter: calc(var(--area-space-40) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)); /* spec: 4 + 8 marker + 4 + two digits + 12 */
+    --_code-gutter: max(calc(var(--area-space-24) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)), round(up, var(--_code-number-room), 1px));
+    --_code-diff-gutter: max(calc(var(--area-space-40) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)), round(up, calc(var(--_code-number-room) + var(--area-space-12)), 1px)); /* spec: 4 + 8 marker + 4 + two digits + 12 */
     --_code-number-start: var(--area-space-4); /* spec: Figma 4 */
     /* The header's words (a file name, the language) are words, so text-sm (plan A9.2: text-xs is for marks); the code
        keeps the small step. */
@@ -150,6 +154,10 @@
        card's (above). */
     --_code-header-block: var(--_code-copy-top);
   }
+
+  /* A digit more from the hundredth line and the thousandth. */
+  .area-code-block:has(.area-code-block__line:nth-child(100)) { --_code-digits: 3; }
+  .area-code-block:has(.area-code-block__line:nth-child(1000)) { --_code-digits: 4; }
 
   .area-code-block {
     text-align: start;

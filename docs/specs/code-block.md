@@ -107,7 +107,7 @@ ground; batch 22 moved syntax to the 500 rungs, see Decisions). Tabs (`area--lan
 |---|---|---|---|
 | type | 14/20 mono throughout (`code.css:161-162, 252-260`) | Owner (prior) | Geist 13/20 |
 | block inset | 12, compact 8 (`code.css:163`) | Owner (prior: Area tokens, not Geist's 16) | — |
-| gutter | 32 (`code.css:166`) | Owner (prior) | — |
+| gutter | 32, or 4 + the digits + the number's end inset when that is wider | Owner (prior) | Two digits at types 15 and 16, and a hundredth line at any type, ran past the block's edge (2026-12-27) |
 | unnumbered · text inset | **12 start**, compact 8 (`code.css:288-291`) | Third pass: code starts where the header's filename and the numbers do | Was 0: hidden numbers left the code at the block's edge. Diff lines keep their marker column (`code.css:293-297`) |
 | shell radius / edge / ground | **the chat card's corner** (`surface.css`, plan B1.3, 2026-11-13): 16 at the default, the transcript's one card corner with Plan, Queue, Edit summary, Approval and the Composer; the copy keeps its own corner. Was the copy's corner + its inset + the border, 6 + 4 + 1 = 11 (owner, 2026-10-22), measured 13 beside Plan's 16 and the Composer's 19 (VS1). Card's edge, `border-card`, `bg-code`: the page white in light (dark: neutral 800) | Peers: the chat cards; audit S7a (owner 2026-09-30): a block standing alone takes Card's edge | Ground was #fafafa (neutral 25); edge was `border-decorative` #f3 |
 | header | min `control-md` 32, padding 4/12, compact 4/8 (`code.css:31-42`); the trailing action ends 4 from the edge (`code.css:46-48`) | Toolbar rhythm; equal insets (owner 2026-10-01) | — |
@@ -120,7 +120,7 @@ ground; batch 22 moved syntax to the 500 rungs, see Decisions). Tabs (`area--lan
 | linked line (`:target`) | `bg-active` + **2px `fg-selection` rail on the inline-start edge** (neutral: `fg-default`; `code.css:419-425`) | Owner (2026-09-26); emphasis roles (D1); peer Nav marker | Was `accent-solid`, and a physical left rail in RTL |
 | highlighted line | `bg-active` #00000011 (`code.css:383-385`); its inks (syntax, numbers, markers) 0.075 darker in light, lifted in dark past raised L 0.225 (`code.css:394-397`) | Translucent over any ground; owner 2026-10-16 (4.5:1 on the plate) | — |
 | diff lines | success / danger surface, vivid markers (`code.css:400-416`); inks 0.05 darker in light (`code.css:398`) | Semantic tones; owner 2026-10-16 | — |
-| diff gutter | 48 when the block has diff lines; marker at the gutter's start, number at its end | Fit: 6 + 8 marker + 4 + two digits + 12 | The 32px gutter could not hold a marker and a number, so the marker overflowed to the block's edge |
+| diff gutter | 48 (or its parts, when the digits need more) when the block has diff lines; marker at the gutter's start, number at its end | Fit: 6 + 8 marker + 4 + two digits + 12 | The 32px gutter could not hold a marker and a number, so the marker overflowed to the block's edge |
 | syntax | danger, discovery, info, accent vivid; punctuation and comments muted | Owner (prior); the vivid rung is each family's most saturated rung that clears 4.6:1 on the block's ground | On the white ground every family lands one rung lighter (500): keyword #e80945 4.61, tag #8d4df3 4.68, attr #006df5 4.66, string #5c5dfe 4.72 (was 550 on #fafafa, 5.4-5.5). Since 2026-10-16 the vivid inks follow the light page (tokens color/layers.ts VIVID_ROLES) |
 | toggle · label | UI type, `fg-muted`, **400** (`code.css:497-503`) | Type ramp: 500 is for labels on fills; the toggle is transparent | Was 500 |
 | collapsed | 8 lines; toggle floats with a `bg-code` fade (`code.css:482-485, 555-570`) | Area's own | — |
@@ -503,3 +503,8 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ### 2026-12-23 · A flush block's ring is inside it
 
 - A flush block runs to its host's edges, which clip, so its ring lost 4 on three sides. It is drawn inside, as DESIGN_SYSTEM's "One ring per control" asks.
+
+### 2026-12-27 · A linked number's target, and numbers that stay in the block (DA-34)
+
+- A linked line number was 7 by 16 (sm) and 8 by 18 (md). Its target is 24 across, centred on it, and as tall as its line. It cannot be 24 tall: the numbers stand on the code's own lines, one straight after another, so a taller target would take the next line's (docs/DESIGN_SYSTEM.md, "Targets": the axis toward a neighbour keeps its own size). WCAG 2.5.8 excepts a target whose size the information it sits in sets, and a line can still be referenced from its URL. A target never reaches the code, whose nearest edge is 13 from a digit's centre at the default.
+- The gutter was a fixed 32 (28 at sm). At type 16 Comfortable a two-digit number began 4 outside the block and was cut, and so did three digits at the default. The gutter is that or the digits with 4 before them; the digits counted are 2, and 3 or 4 from the hundredth or thousandth line. Two digits at types 12 to 14 are where they were.

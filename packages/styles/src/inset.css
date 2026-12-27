@@ -768,7 +768,7 @@
   .area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
   .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider,
-  .area-checkbox__control, .area-radio__control, .area-slider, .area-chart__legend-item {
+  .area-checkbox__control, .area-radio__control, .area-slider, .area-chart__legend-item, a.area-code-block__linenumber {
     --_hit: var(--area-space-24);
     --_hit-coarse: calc(var(--area-space-40) + var(--area-space-4));
     position: relative;
@@ -780,7 +780,7 @@
   }
   :is(.area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
-  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider, .area-slider-range .area-slider, .area-chart__legend-item)::after,
+  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider, .area-slider-range .area-slider, .area-chart__legend-item, a.area-code-block__linenumber)::after,
   :is(.area-checkbox__control, .area-radio__control)::before {
     content: "";
     position: absolute;
@@ -833,4 +833,7 @@
   .area-color-picker__slider::after { z-index: -1; }
   /* A chart's legend rows stand 24 apart when they wrap (chart.css): 24 tall each, and no taller under touch. */
   .area-chart__legend-item { --_hit-block: var(--area-space-24); }
+  /* A code block's linked numbers stand on the code's own lines, one straight after another: 24 across the gutter, the
+     line tall (DA-34). */
+  a.area-code-block__linenumber { --_hit-inline: var(--area-space-24); --_hit-block: 100%; }
 }
