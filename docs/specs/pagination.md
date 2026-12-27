@@ -173,7 +173,7 @@ systems and Area's peers decide.
 | page pressed | plate `bg-component-pressed`, one step past selected | interaction polish 2026-10-16; pagination.css:93 |
 | current | plate `bg-component-active` (rgb 238), ink `fg-default` (rgb 40), no hover change | `area--default--rest--light` |
 | focus-visible | 2px `focus-color` outline at `focus-offset` (2), as Button | read on the harness with Tab |
-| step at an end | Button's disabled 50% via `data-disabled`, `aria-disabled`. Buttons: focus stays on the step. Links (`getHref`): no `href`, so the step is not focusable | `area--state-first--rest--light`; gallery: six Next presses end on 10 with focus on Next (buttons); Pagination.tsx:107-109 |
+| step at an end | Button's disabled 50% via `data-disabled`, `aria-disabled`. Buttons: focus stays on the step. Links (`getHref`): no `href`, so the step is not focusable, but the one in use keeps focus until it moves on | `area--state-first--rest--light`; gallery: six Next presses end on 10 with focus on Next (buttons); Pagination.tsx:107-109 |
 | forced colors | current page Highlight / HighlightText | as Calendar's selected day |
 
 ## Behavior and accessibility
@@ -182,7 +182,8 @@ systems and Area's peers decide.
 "Page n" (`labels.page`) with the number as text, or `<a href>` with `getHref`. The current page has
 `aria-current="page"`. Steps keep their label as text (or `area-sr-only` when chevrons only); with
 `getHref` they are links with `rel="prev"` / `rel="next"`, and a step at an end is an `<a>` without
-`href`, out of the tab order, while a button step at an end keeps focus. Tab order follows the row; no arrow-key
+`href` (`role="link"`, `aria-disabled`), out of the tab order once focus moves on from it, while a button step at an
+end stays in it. A modified click on a link (Cmd, Ctrl, Shift, Alt) leaves this page as it was. Tab order follows the row; no arrow-key
 roving (none of the references has it). The compact status is `aria-live="polite"`, since focus stays
 on a step while the page changes. Chevrons mirror in RTL (`:dir(rtl)`). Controlled (`page`) or
 uncontrolled (`defaultPage`); a page outside 1…`pageCount` is clamped. `paginationRange` is exported
@@ -283,3 +284,8 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ### 2026-12-22 · Narrow containers (SF-28, D-45)
 
 - Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-27 · Links at an end, modified clicks (C5B-08, C5B-20)
+
+- Enter on a Next link that reached the last page dropped focus on the page: the link lost its `href` while focused. The step in use stays focusable (`tabindex="0"`) until focus leaves it, then leaves the Tab order as recorded. Through a router's link the new anchor is handed the focus.
+- Cmd+click on a link opened a tab and also changed this page; a modified click no longer calls `onPageChange`. Held by the behaviour `fit-rows` suite.

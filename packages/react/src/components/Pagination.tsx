@@ -1,7 +1,8 @@
 // Pagination: moves between the pages of a long list. Previous and Next are ghost Buttons; the page
 // numbers are options in a set with the current one plated. Spec: docs/specs/pagination.md.
 import { LinkAnchor } from "./link-component.tsx";
-import { forwardRef, useRef } from "react";
+import { forwardRef, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
 import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
@@ -100,12 +101,21 @@ export const Pagination = /* @__PURE__ */ forwardRef<HTMLElement, PaginationProp
   const pageLabel = labels?.page ?? (n => `Page ${n}`);
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
+    // A modified click on a link opens the page elsewhere (a new tab, a window, a download); this one stays (C5B-20).
+    if (getHref && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     if (next < 1 || next > count || next === current) return;
     setPage(next, event);
   };
 
   // A step at its end stays focusable and announced as unavailable (aria-disabled, as a loading
-  // Button), so focus is not dropped when Next reaches the last page under the pointer.
+  // Button), so focus is not dropped when Next reaches the last page under the pointer. A link at its end has no address
+  // and leaves the Tab order, but the one in use keeps focus, and its Tab stop, until focus moves on (C5B-08). A router's
+  // link becomes a plain anchor there, a new element, so it is handed the focus again.
+  const [held, setHeld] = useState<"previous" | "next" | null>(null);
+  const heldNode = useRef<HTMLAnchorElement | null>(null);
+  useLayoutEffect(() => {
+    if (held && heldNode.current && heldNode.current !== document.activeElement && (!document.activeElement || document.activeElement === document.body)) heldNode.current.focus({ preventScroll: true });
+  }, [held, current]);
   const step = (direction: "previous" | "next") => {
     const target = direction === "previous" ? current - 1 : current + 1;
     const disabled = target < 1 || target > count;
@@ -125,7 +135,9 @@ export const Pagination = /* @__PURE__ */ forwardRef<HTMLElement, PaginationProp
     };
     return <li className={paginationVariants.element("item")}>
       {getHref
-        ? <LinkAnchor {...props} href={disabled ? undefined : getHref(target)} rel={direction === "previous" ? "prev" : "next"}>{content}</LinkAnchor>
+        ? <LinkAnchor {...props} ref={held === direction ? heldNode : undefined} href={disabled ? undefined : getHref(target)} rel={direction === "previous" ? "prev" : "next"}
+            {...(disabled ? { role: "link", tabIndex: held === direction ? 0 : undefined } : {})}
+            onFocus={() => setHeld(direction)} onBlur={event => { if (document.activeElement !== event.currentTarget) setHeld(null); /* not the window losing focus */ }}>{content}</LinkAnchor>
         : <button {...props} type="button">{content}</button>}
     </li>;
   };
