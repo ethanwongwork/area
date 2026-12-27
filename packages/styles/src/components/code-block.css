@@ -76,6 +76,10 @@
      again keeps it clear of the filename, 6 at the defaults (round 77: it crossed the filename's last letter). Only the
      tabs: the room is the Tabs' own, and a picker inside some other Tabs would inherit it. */
   .area-tabs.area-code-block__languages { margin-inline-start: var(--_focus-room); }
+  /* More languages than the header holds scroll in their own row (Tabs' list scrolls), sharing the room with the filename,
+     so the filename keeps its start and the copy its place (C5C-11). */
+  .area-code-block__header > .area-tabs.area-code-block__languages { flex: 0 1 auto; align-items: stretch; }
+  .area-code-block__header > .area-tabs.area-code-block__languages > .area-tabs__list { min-inline-size: 0; scrollbar-width: none; }
 
   /*
    * The picker is chrome inside the header rather than a form control on a page, so it
@@ -543,18 +547,18 @@
 
   /* Copy feedback is CopyButton's (copy-button.css): the check enters as a small mark. */
 
-  /* The code is in the tab order so a keyboard can scroll it (the scrolling pre, or the language tab panel; audit
-     G-21), but it showed no ring when focused (2026-10-26, the interaction pass: measured across every family). The
+  /* The code is in the tab order so a keyboard can scroll it (the scrolling pre, which is the language tab panel too; audit
+     G-21, C5C-18), but it showed no ring when focused (2026-10-26, the interaction pass: measured across every family). The
      ring goes around the whole block, Diff's and Board card's rule for a focused region: its frame is what moves. */
-  .area-code-block:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) {
+  .area-code-block:has(> .area-code-block__body > .area-code-block__pre:focus-visible) {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-gap);
   }
 
   /* Flush, the block runs to its host's edges, which clip: the ring goes inside, as a row's does, and
      the ground behind the copy stops short of it (2026-12-23). */
-  .area-code-block--flush:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) { outline-offset: calc(-1 * var(--area-focus-width)); }
-  .area-code-block--flush:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) > .area-code-block__actions::before { right: calc(var(--area-focus-width) - var(--_code-copy-end)); }
+  .area-code-block--flush:has(> .area-code-block__body > .area-code-block__pre:focus-visible) { outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-code-block--flush:has(> .area-code-block__body > .area-code-block__pre:focus-visible) > .area-code-block__actions::before { right: calc(var(--area-focus-width) - var(--_code-copy-end)); }
 
   .area-code-block__toggle:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);

@@ -246,3 +246,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
   (`--on-color`) and the paint are unchanged.
+
+### 2026-12-27 · A short code stays whole (system review, C5C-26)
+
+- `--token` broke after its dashes at a line's end. A code of up to 12 characters with no space doesn't wrap (`data-short`), except in a table's cell, where the column's width rules.

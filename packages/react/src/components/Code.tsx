@@ -14,10 +14,15 @@ export interface CodeProps extends HTMLAttributes<HTMLElement> {
   onColor?: boolean;
 }
 
+/** The most characters a name keeps on one line: few enough to fit any column text is set in. */
+const SHORT = 12;
+
 export const Code = /* @__PURE__ */ forwardRef<HTMLElement, CodeProps>(function Code(
   { children, swatch, subtle, onColor, overColor = onColor, className, ...rest }, ref,
 ) {
-  return <code ref={ref} className={cx("area-code", swatch && "area-code--swatch", subtle && "area-code--subtle", overColor && "area-code--on-color", className)} {...rest}>
+  // A short name with no space stays whole at a line's end ("--token", "aria-label"); a longer one still wraps.
+  const short = typeof children === "string" && children.length <= SHORT && !/\s/.test(children);
+  return <code ref={ref} data-short={short ? "" : undefined} className={cx("area-code", swatch && "area-code--swatch", subtle && "area-code--subtle", overColor && "area-code--on-color", className)} {...rest}>
     {swatch ? <span className="area-code__swatch" style={{ background: swatch }} aria-hidden="true" /> : null}
     {swatch ? <span className="area-code__label">{children}</span> : children}
   </code>;

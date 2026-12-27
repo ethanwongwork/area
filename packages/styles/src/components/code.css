@@ -87,4 +87,6 @@
      at a hyphen (owner, 2026-10-12: "aria-" / "label"), so the column is as wide as its longest name,
      as Vercel's and Primer's prop tables set them. Other cells still wrap, so a narrow table holds. */
   .area-table__cell--fit .area-code { white-space: nowrap; }
+  /* In prose a short name stays whole: a line broke it after its hyphens ("--" / "token"; C5C-26). */
+  .area-code[data-short]:not(:is(td, th) *) { white-space: nowrap; }
 }

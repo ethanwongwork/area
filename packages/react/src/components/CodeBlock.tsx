@@ -209,7 +209,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
               {...(selected ? { "data-selected": "" } : {})}
               ref={node => { if (node) tabButtons.current.set(item, node); else tabButtons.current.delete(item); }}
               aria-selected={selected}
-              aria-controls={`${id}-panel`}
+              aria-controls={`${id}-code`}
               /* Only the selected tab is in the tab order; arrows move between them. */
               tabIndex={selected ? 0 : -1}
               onKeyDown={event => {
@@ -266,17 +266,17 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const pre = useRef<HTMLPreElement | null>(null);
   const scrolls = useScrollStop(pre);
   const panel = languageTabs && languages?.length
-    ? { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}`, tabIndex: 0 }
-    : {};
+    ? { role: "tabpanel", "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}` }
+    : { role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" };
 
   return (
     <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : collapsible ? { "data-open": "" } : {})}
       style={collapsedLines === undefined ? style : { ...style, ["--area-code-block-lines" as string]: Math.floor(collapsedLines) }} {...rest}>
       {header}
-      <div className="area-code-block__body" {...panel}>
-        {/* Without the tab panel, the scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only
-            while it has something to scroll (SF-49). */}
-        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(panel.role || !scrolls ? {} : { tabIndex: 0, role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" })}>
+      <div className="area-code-block__body">
+        {/* The scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only while it has something to
+            scroll (SF-49). With language tabs it is their panel, so there is one stop and it has the tab's name (C5C-18). */}
+        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...(scrolls || panel.role === "tabpanel" ? panel : {})} {...(scrolls ? { tabIndex: 0 } : {})}>
           <code className="area-code-block__code" ref={source}>
           {lines.map((text, index) => {
             const number = index + 1;

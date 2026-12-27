@@ -167,9 +167,9 @@ floating copy 4 from the outer top and end (1 + 3), the titled header 33 (2 + 28
 ## Behavior and accessibility
 
 Language tabs are a `tablist` named by `languageLabel` ("Language" by default) with Arrow,
-Home and End keys (mirrored in RTL); only the selected tab is in the tab order. The body is the
-`tabpanel`, always focusable, so a keyboard can scroll the code (2026-10-19: with `linkLines` it had dropped out of
-the Tab order, and the line links are not in it). The picker alternative is the
+Home and End keys (mirrored in RTL); only the selected tab is in the tab order. The scrolling `pre` is the
+`tabpanel`, named by its tab, and a Tab stop only while the code scrolls (C5C-18, 2026-12-27; the body was, which never
+scrolled). Tabs that don't fit scroll in their own list. The picker alternative is the
 shared Select, named by the same `languageLabel`. Without tabs, the scrolling `pre` takes focus
 (named by a string `title`, else "Code") so a keyboard can scroll it. Line numbers are
 `user-select: none`; with `linkLines` each is a link named "Line n" to its own `#<id>-L<n>`
@@ -508,3 +508,9 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 
 - A linked line number was 7 by 16 (sm) and 8 by 18 (md). Its target is 24 across, centred on it, and as tall as its line. It cannot be 24 tall: the numbers stand on the code's own lines, one straight after another, so a taller target would take the next line's (docs/DESIGN_SYSTEM.md, "Targets": the axis toward a neighbour keeps its own size). WCAG 2.5.8 excepts a target whose size the information it sits in sets, and a line can still be referenced from its URL. A target never reaches the code, whose nearest edge is 13 from a digit's centre at the default.
 - The gutter was a fixed 32 (28 at sm). At type 16 Comfortable a two-digit number began 4 outside the block and was cut, and so did three digits at the default. The gutter is that or the digits with 4 before them; the digits counted are 2, and 3 or 4 from the hundredth or thousandth line. Two digits at types 12 to 14 are where they were.
+
+### 2026-12-27 · Many languages, and one stop (system review, C5C-11, C5C-18)
+
+- Language tabs squeezed the title to 1 and pushed Copy 43 out of the block. They shrink and scroll in their list; Copy stays inside and the title keeps its room.
+- The tab panel was a stop that didn't scroll, and the `pre` inside a second one with no name. The `pre` is the tab panel, named by its tab, and the only stop, while it scrolls.
+- Held by `tests/behaviour/suites/data-cards.test.mjs` and `packages/react/tests/code-block.test.mjs`.
