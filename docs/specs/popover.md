@@ -300,3 +300,7 @@ Open questions: none new.
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
+
+- Beside its trigger with no room at either side, it falls below or above; short of three lines for its body, it scrolls whole, the footer inside the frame. docs/specs/overlay.md.

@@ -104,7 +104,7 @@ Items:
 | surface · radius, inset, border | 12, 4, 1px decorative (unchanged) | Notion 10 and 4; ChatGPT 16 and 10 | Concentric item radius follows |
 | keyboard | Up/Down (wrap), Home/End, typeahead in one 1000ms window (`useTypeahead`, list-keys.ts) shared by hosted and anchored Menu, List box, Select and Tree view: a repeated letter cycles (SF-44) | WAI menu pattern; Radix and React Aria 1s; Notion | Was none (SplitButton had its own copy); then a window per list (audit D-11) |
 | submenu row | `MenuSub`: a menuitem row with a trailing chevron (`chevron-down` rotated −90°, +90° in RTL) in `fg-muted`, its edge 8 from the row's end as a check's; an open submenu keeps its row on the hover plate (surface.css:1127-1141) | Audit D-10 A (owner); Notion submenus | — |
-| submenu placement | beside the parent menu, 4 from its edge (`MENU_OFFSET`), its first row level with the trigger row (the submenu's padding and border taken out); flips and shifts as every anchored menu | Audit D-10; verified live | — |
+| submenu placement | beside the parent menu, 4 from its edge (`MENU_OFFSET`), its first row level with the trigger row (the submenu's padding and border taken out); flips and shifts as every anchored menu; where neither side of the parent holds it, it opens below or above its own row, lined up with the menu | Audit D-10; verified live; C5B-02 | — |
 | forced colours | a `data-selected` row paints `Highlight` / `HighlightText`; focus a `Highlight` ring (`forced-colors.css`) | Audit D-14 | The plate alone vanished |
 
 ## Behavior and accessibility
@@ -487,3 +487,10 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Long lists, narrow windows, long words (C5B-01, C5B-02, C5B-09, C5B-10, C5B-21b, C5B-25)
+
+- Rows, labels and separators never give way (`flex: none`), so a long Context menu or submenu scrolls: 40 rows were 16 tall in a 700 window, and are the UI row (30 at the default).
+- A submenu with room on neither side opens below or above its row; the safe area follows it there.
+- Trailing text keeps its words up to half the row, then ends in an ellipsis; a note breaks inside a long word.
+- Tab from a submenu's row closes every level, as from the menu's own. A submenu opens on its first row, an inactive one too, as the menu does. Held by the behaviour `fit-rows` suite.

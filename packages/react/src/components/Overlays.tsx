@@ -138,9 +138,11 @@ export function AnchoredMenu({ trigger, open: openProp, defaultOpen, onOpenChang
 
   const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const menu = event.currentTarget;
-    // A nested submenu handles its own keys.
-    if (event.defaultPrevented || (event.target as HTMLElement).closest("[role='menu']") !== menu) return;
+    if (event.defaultPrevented) return;
+    // Tab closes every level, from a submenu's row too (C5B-21b).
     if (event.key === "Tab") { setOpen(false, event); return; }
+    // A nested submenu handles its own keys.
+    if ((event.target as HTMLElement).closest("[role='menu']") !== menu) return;
     const items = enabledItems(menu);
     if (!items.length) return;
     const index = items.indexOf(document.activeElement as HTMLElement);

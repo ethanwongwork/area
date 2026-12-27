@@ -81,7 +81,7 @@ Area, headless Chromium (2026-09-27, gallery `behavior-*` tiles):
 | popover gap | 8 (Popover, Hover card); + 17 with the arrow | Radix Themes, React Aria, Spectrum 2 (adds arrow size); audit S16 E-5 A for Hover card | — |
 | tooltip gap | 4; + 4 with the arrow | Radix Themes, Fluent, Primer; Spectrum 2 adds the arrow | shadcn, Base UI 0 |
 | viewport padding | 8 | Ariakit 8; Radix Themes 10; React Aria 12 | — |
-| flip / shift | flip to the opposite side when it has more room; shift along the edge | Radix, Floating UI | — |
+| flip / shift | flip to the opposite side when it has more room; a surface asked for beside its trigger, where neither side holds its width, falls below or above it (whichever holds it or has more room, 96 at least), lined up by its `align`; shift along the edge; 8 from the window on every side | Radix, Floating UI (`fallbackAxisSide`) | Off the window until 2026-12-27 (C5B-02) |
 | defaults | Menu bottom/start; Popover bottom/center; Tooltip top/center | Radix Themes, Fluent Menu, Primer (start); Radix, Base UI, React Aria tooltips | Popover centres, so its arrow faces the trigger's centre; shifted at a screen edge, the arrow follows the trigger (SF-43) |
 | menu height | capped at the room on its side, scrolls | Radix Themes `available-height` | — |
 | popover focus | first control, else the surface | Radix FocusScope, Base UI | — |
@@ -129,3 +129,8 @@ Safari, touch, screen readers, RTL alignment on screen, nested popovers.
 - The browser shows or hides a surface before the page is asked (`popovertarget`, Escape, a press outside). When a page holding `open` refused the change, the surface stayed as the browser left it while the trigger's `aria-expanded` said otherwise. `useNativePopover` now applies `open` after each change it tells, so a refused opening closes, and a refused closing shows again with the focus it held. Popover, Menu, Split button, Zoom control, Model picker, Date picker, Date range picker and Time field, Toggletip's pin, and Context menu (its own spec).
 - A hover surface whose page refused is asked again at the next hover or Escape; it was asked once.
 - Not the modals: a modal whose owner keeps `open` closes and gives the page back (docs/specs/dialog.md).
+
+### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
+
+- A surface beside its trigger flipped but never left that axis, so with room on neither side it stood outside the window: a Popover asked for on the right 184 past a 375 window, a submenu 30 past a 320 one. It falls below or above the trigger, 8 inside the window. With under 96 there too, it covers the trigger rather than leave the window.
+- A capped popover's body scrolls only while three of its lines show (or all of a shorter body); with less room the whole surface scrolls (`data-capped="surface"`; `body` otherwise). A long header had left a body of nothing and a footer drawn on the page. Held by the behaviour `fit-rows` suite.

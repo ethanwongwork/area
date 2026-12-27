@@ -32,8 +32,8 @@ export interface PositionOptions {
   /** Space kept between the surface and the viewport edge. */
   padding: number;
   /** The box to place against, when it is not the trigger's own box (a menu that clears the
-   * toolbar its trigger sits in). Defaults to the trigger's bounding box. */
-  anchorRect?: (trigger: HTMLElement) => Rect;
+   * toolbar its trigger sits in). Defaults to the trigger's bounding box. `side` is the one being tried. */
+  anchorRect?: (trigger: HTMLElement, side: OverlaySide) => Rect;
 }
 
 export interface Rect { x: number; y: number; width: number; height: number }
@@ -51,10 +51,15 @@ export interface Position {
 }
 
 const OPPOSITE: Record<OverlaySide, OverlaySide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
+const beside = (side: OverlaySide) => side === "left" || side === "right";
+/** The least room above or below worth falling to: about three rows, under which a capped surface shows too little. */
+const FALL_ROOM = 96;
 
 /**
  * Places `floating` beside `anchor` inside `viewport`. The preferred side flips to the
- * opposite one when it does not fit and the opposite fits better; the surface then shifts
+ * opposite one when it does not fit and the opposite fits better. Beside its anchor a surface has to fit whole (its
+ * width is never capped to the room left there), so where neither side holds it, it falls below or above, whichever
+ * holds it or has the more room, and only with no room there either does it cover its anchor (C5B-02). It then shifts
  * along its edge to stay `padding` inside the viewport. Coordinates are viewport-relative,
  * for a `position: fixed` surface. Right-to-left callers mirror `align` before calling.
  */
@@ -69,7 +74,11 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
 
   let side = options.side;
   if (room(side) < need(side) && room(OPPOSITE[side]) > room(side)) side = OPPOSITE[side];
-  const vertical = side === "top" || side === "bottom";
+  if (beside(side) && room(side) < need(side)) {
+    const across = room("bottom") >= floating.height || room("bottom") >= room("top") ? "bottom" : "top";
+    if (room(across) >= Math.min(floating.height, FALL_ROOM)) side = across;
+  }
+  const vertical = !beside(side);
 
   // Main axis.
   let x = 0, y = 0;
@@ -95,6 +104,7 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
   if (vertical) {
     x = place(anchor.x, anchor.x + anchor.width - floating.width, anchor.x + (anchor.width - floating.width) / 2, floating.width, viewport.width);
   } else {
+    x = clamp(x, floating.width, viewport.width);
     y = place(anchor.y, anchor.y + anchor.height - floating.height, anchor.y + (anchor.height - floating.height) / 2, floating.height, viewport.height);
   }
 
@@ -308,16 +318,21 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       const anchor = trigger.current, node = surface.current;
       if (!anchor || !node) return;
       const rtl = getComputedStyle(anchor).direction === "rtl";
-      // Start and end are along the line only above and below the trigger; beside it they are its top and bottom.
-      const mirrored = rtl && (side === "top" || side === "bottom") && align !== "center" ? (align === "start" ? "end" : "start") : align;
-      const box = anchorRect ? anchorRect(anchor) : anchor.getBoundingClientRect();
+      const boxAt = (side: OverlaySide) => anchorRect ? anchorRect(anchor, side) : anchor.getBoundingClientRect();
+      const box = boxAt(side);
       // Under CSS `zoom` (a scaled-down preview, a zoomed page region) the surface's own lengths are
       // multiplied by its zoom: measure in viewport pixels, write in the surface's own.
       const zoom = (node as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
       // A capped popover's own height is what it would take whole, so it stops scrolling as soon as there is room.
-      const part = node.querySelector<HTMLElement>(":scope > .area-popover__body"), body = part ?? node;
-      const height = node.offsetHeight + (node.hasAttribute("data-capped") ? Math.max(0, body.scrollHeight - body.clientHeight) : 0);
-      const at = (tall: number) => computePosition(box, { width: node.offsetWidth * zoom, height: tall }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      const part = node.querySelector<HTMLElement>(":scope > .area-popover__body"), scroller = part && node.dataset.capped !== "surface" ? part : node;
+      const height = node.offsetHeight + (node.hasAttribute("data-capped") ? Math.max(0, scroller.scrollHeight - scroller.clientHeight) : 0);
+      const from = (side: OverlaySide, tall: number) => {
+        // Start and end are along the line only above and below the trigger; beside it they are its top and bottom.
+        const mirrored = rtl && !beside(side) && align !== "center" ? (align === "start" ? "end" : "start") : align;
+        return computePosition(boxAt(side), { width: node.offsetWidth * zoom, height: tall }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      };
+      // Fallen from beside the trigger to above or below it, it lines up there as one that asked for that side.
+      const at = (tall: number) => { const first = from(side, tall); return beside(side) && !beside(first.side) ? from(first.side, tall) : first; };
       let position = at(height * zoom);
       // Taller than its room, it is placed at the height its cap leaves it, on the side with the most.
       const capped = height * zoom > position.availableHeight + 0.5;
@@ -332,8 +347,12 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       node.style.setProperty("--area-overlay-anchor-x", `${(own.x + own.width / 2 - position.x) / zoom - node.clientLeft}px`);
       node.style.setProperty("--area-overlay-anchor-y", `${(own.y + own.height / 2 - position.y) / zoom - node.clientTop}px`);
       node.dataset.side = position.side;
-      if (part && capped) node.style.setProperty("--area-overlay-body-height", `${Math.max(0, position.availableHeight / zoom - (height - part.scrollHeight))}px`);
-      node.toggleAttribute("data-capped", capped);
+      // Only the body scrolls while three of its lines (or all of a shorter one) show; with less room than that the whole
+      // surface does, so a long header never leaves an empty body or a footer outside the frame (C5B-06).
+      const bodyRoom = part ? position.availableHeight / zoom - (height - part.scrollHeight) : 0;
+      const bodyScrolls = part !== null && bodyRoom >= Math.min(part.scrollHeight, 3 * (parseFloat(getComputedStyle(part).lineHeight) || 0));
+      if (capped && bodyScrolls) node.style.setProperty("--area-overlay-body-height", `${bodyRoom}px`);
+      if (capped) node.dataset.capped = bodyScrolls ? "body" : "surface"; else delete node.dataset.capped;
     };
     const schedule = () => { cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(place); };
     place();
@@ -368,15 +387,19 @@ export function clearToolbar(trigger: HTMLElement): Rect {
 
 /**
  * The submenu's safe area (plan C1.1; Radix's pointer grace polygon, Ariakit's hover intent, macOS menus): the triangle
- * from the point where the pointer left the submenu's row to the near edge of the open submenu. A pointer moving inside
+ * from the point where the pointer left the submenu's row to the near edge of the open submenu (beside the row, or below
+ * or above it in a narrow window). A pointer moving inside
  * it is on its way to the submenu, so the rows it crosses don't take it. The apex is pulled 4 px back from the submenu and
  * the edge widened by 4 px at both ends, so the row's own edge and the gap count as on the way.
  */
-export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, side: "left" | "right", point: { x: number; y: number }) {
+export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, side: OverlaySide, point: { x: number; y: number }) {
   const slack = 4;
-  const edge = side === "right" ? submenu.x : submenu.x + submenu.width;
-  const a = { x: apex.x + (side === "right" ? -slack : slack), y: apex.y };
-  const b = { x: edge, y: submenu.y - slack }, c = { x: edge, y: submenu.y + submenu.height + slack };
+  const back = side === "right" || side === "bottom" ? -slack : slack;
+  const right = submenu.x + submenu.width, bottom = submenu.y + submenu.height;
+  const x = side === "right" ? submenu.x : right, y = side === "bottom" ? submenu.y : bottom;
+  const [a, b, c] = beside(side)
+    ? [{ x: apex.x + back, y: apex.y }, { x, y: submenu.y - slack }, { x, y: bottom + slack }]
+    : [{ x: apex.x, y: apex.y + back }, { x: submenu.x - slack, y }, { x: right + slack, y }];
   const cross = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
   const d1 = cross(a, b, point), d2 = cross(b, c, point), d3 = cross(c, a, point);
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));

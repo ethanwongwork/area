@@ -23,6 +23,7 @@
    */
   .area-menu__item {
     display: flex;
+    flex: none; /* a list longer than its room scrolls; its rows never give way (C5B-01) */
     align-items: center;
     block-size: var(--area-ui-row);
     padding-inline: var(--area-ui-row-inset);
@@ -88,6 +89,7 @@
   .area-menu__empty,
   .area-menu__loading {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--_menu-gap, var(--area-ui-cluster));
     block-size: var(--area-ui-row);
@@ -133,6 +135,7 @@
     color: var(--area-fg-muted);
     font-size: var(--area-text-sm-size);
     line-height: var(--area-text-sm-leading);
+    overflow-wrap: anywhere;
   }
 
   /* spec: danger keeps its red label; its plate follows Danger hover, red by default (below), the neutral wash at Neutral
@@ -227,6 +230,7 @@
      share it. */
   .area-menu__label {
     display: flex;
+    flex: none;
     align-items: center;
     block-size: var(--area-ui-row);
     padding-inline: var(--area-ui-row-inset);
@@ -250,6 +254,7 @@
   }
 
   .area-menu__separator {
+    flex: none;
     block-size: var(--area-border-width); /* a seam inside the menu, as Panel's rules (consistency pass 2026-10-12) */
     /*
      * spec: 6px from the rows on each side, compact 5 (the row gap plus the rest; owner
@@ -319,12 +324,14 @@
   .area-menu__trailing {
     margin-inline-start: auto;
     flex-shrink: 0;
+    max-inline-size: 50%; /* the label gives way first; longer words than half the row end in an ellipsis (C5B-09) */
     display: inline-flex;
     align-items: center;
     gap: var(--area-space-4);
     color: var(--area-fg-muted);
     font-variant-numeric: tabular-nums;
   }
+  .area-menu__trailing:not(:has(> *)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-menu__trailing + .area-menu__shortcut,
   .area-menu__trailing + :is(.area-menu__check, .area-menu__toggle) { margin-inline-start: 0; }
   /* spec: 12px in the UI font, quiet ink (the measured shortcuts: 12px, tertiary, not monospace): text-sm, 12/16 at

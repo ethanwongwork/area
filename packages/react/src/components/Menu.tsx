@@ -186,9 +186,9 @@ export interface MenuSubProps extends Omit<Div, "children"> {
  * The trailing chevron points along the reading direction.
  */
 export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(function MenuSub(
-  { label, icon, disabled, className, children, ...rest }, ref,
+  { label, icon, disabled, className, children, id: givenId, ...rest }, ref,
 ) {
-  const id = useId();
+  const ownId = useId(), id = givenId ?? ownId; // the row's aria-controls names the submenu by whichever it has
   const row = useRef<HTMLButtonElement | null>(null);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(surfaceNode, ref);
@@ -199,17 +199,21 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
   // level with this one (the submenu's own 4px padding is taken out).
   useAnchoredPosition(row, surfaceNode, open, {
     side: "right", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false),
-    anchorRect: node => {
+    // Where neither side of the menu holds it (a phone, a narrow window) it opens below or above its own row instead.
+    anchorRect: (node, side) => {
       const own = node.getBoundingClientRect();
       const menu = node.closest("[role='menu']")?.getBoundingClientRect() ?? own;
+      if (side === "top" || side === "bottom") return { x: menu.x, y: own.y, width: menu.width, height: own.height };
       const inset = surfaceNode.current ? parseFloat(getComputedStyle(surfaceNode.current).paddingTop) + parseFloat(getComputedStyle(surfaceNode.current).borderTopWidth) : 0;
       return { x: menu.x, y: own.y - inset, width: menu.width, height: own.height };
     },
   });
+  // The first row the arrows reach, an inactive one too (it says why it can't act), as every menu's own opening (C5B-25).
+  const focusFirst = () => { if (surfaceNode.current) enabledItems(surfaceNode.current)[0]?.focus({ preventScroll: true }); };
   useEffect(() => {
     if (!open || !entry.current) return;
     entry.current = false;
-    surfaceNode.current?.querySelector<HTMLElement>("[role^='menuitem']:not(:disabled, [aria-disabled='true'])")?.focus({ preventScroll: true });
+    focusFirst();
   }, [open]);
   // Moving to another row of the parent menu closes the submenu: the pointer moves focus to the row it rests on, unless
   // it is on its way to the submenu (the safe area, below).
@@ -242,7 +246,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     if (!parent || !sub) return;
     stopPath();
     const apex = { x, y }, last = { x, y };
-    const side = sub.dataset.side === "left" ? "left" : "right";
+    const side = (sub.dataset.side ?? "right") as OverlaySide;
     const onMove = (event: globalThis.PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       last.x = event.clientX; last.y = event.clientY;
@@ -302,7 +306,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
         if (disabled) return;
         if (event.key === openKey() || event.key === "Enter" || event.key === " ") {
           event.preventDefault(); event.stopPropagation(); entry.current = true; setOpen(true);
-          if (open) surfaceNode.current?.querySelector<HTMLElement>("[role^='menuitem']:not(:disabled)")?.focus({ preventScroll: true });
+          if (open) focusFirst();
         }
       }}>
       {icon ? <span className="area-menu__icon" aria-hidden="true">{icon}</span> : null}

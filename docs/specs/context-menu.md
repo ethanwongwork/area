@@ -194,3 +194,7 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
 
 - A controlled menu opens and closes only when `open` changes. A right-click, a long press or Shift+F10 asks through `onOpenChange(true, event)` and the menu opens where it was asked for once `open` is true; it opened whatever the page said. Escape, a chosen row and a press outside ask the same way, and a page that keeps `open` true keeps the menu, with focus in it.
 - Disabled while open, it closes and tells `onOpenChange(false)`.
+
+### 2026-12-27 · A long menu scrolls (C5B-01)
+
+- Its rows keep the UI row's height and the menu scrolls at the window less 16; they were squashed to 16 before it did. docs/specs/menu.md.
