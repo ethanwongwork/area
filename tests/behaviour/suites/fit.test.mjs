@@ -19,6 +19,11 @@ const SPILL = prefix => [...document.querySelectorAll(`[data-fit^="${prefix}"]`)
 const none = async (page, prefix) => { must(await page.eval(p => document.querySelectorAll(`[data-fit^="${p}"]`).length >= 4, prefix), `${prefix} is drawn at all four settings`); assert.deepEqual(await page.eval(SPILL, prefix), []); };
 
 behaviour("fit", ({ it }) => {
+  it("an Alignment picker is a whole number of pixels tall, and fills the parent that sets a height (C5A-16)", async page => {
+    const read = await page.eval(() => [...document.querySelectorAll("[data-align]")].map(at => [at.dataset.align, at.querySelector(".area-alignment-picker").getBoundingClientRect().height]));
+    assert.deepEqual(read, [["auto", 56], ["auto", 76], ["auto", 84], ["auto", 127], ["60", 60], ["101", 101], ["60.5", 60]]);
+  });
+
   it("an Input group's long value gives way with an ellipsis and its action stays whole in the group (C5A-01)", async page => {
     await none(page, "input-group");
     const bad = await page.eval(() => [...document.querySelectorAll('[data-fit^="input-group"]')].filter(c => { const g = c.querySelector(".area-input-group").getBoundingClientRect(), b = c.querySelector("button").getBoundingClientRect(), i = c.querySelector("input"); return b.right > g.right || b.left < g.left || i.clientWidth < 24 || i.scrollWidth <= i.clientWidth || getComputedStyle(i).textOverflow !== "ellipsis"; }).map(c => c.dataset.fit));

@@ -3,7 +3,7 @@
 // presses.
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
-import { Button, ButtonGroup, Checkbox, CheckboxGroup, ColorPicker, Field, FileUploadItem, FileUploadList, Input, InputGroup, InputGroupText, Link, ModelPicker, NumberField, Radio, RadioGroup, Slider, SplitButton, MenuItem } from "@area/react";
+import { AlignmentPicker, Button, ButtonGroup, Checkbox, CheckboxGroup, ColorPicker, Field, FileUploadItem, FileUploadList, Input, InputGroup, InputGroupText, Link, ModelPicker, NumberField, Radio, RadioGroup, Slider, SplitButton, MenuItem } from "@area/react";
 import { SearchIcon } from "@area/icons";
 import "@area/styles/area.css";
 
@@ -32,6 +32,7 @@ function Live() {
     {[["checkbox", Checkbox], ["radio", Radio]].flatMap(([k, One]) => ["surface", "soft"].flatMap(v => ["md", "lg"].map(s => <div key={k + v + s} data-thumb={`${k} ${v} ${s}`} style={{ inlineSize: 148 }}><One variant={v} size={s} layout="thumbnail" leadingVisual={<span style={{ background: "#888" }} />} label="Label" value="x" name={k + v + s} /></div>)))}
     <div id="media" style={{ inlineSize: 148 }}><Radio variant="soft" layout="media" leadingVisual={<span />} label="Label" description="Description" value="x" name="media" /></div>
     <div id="area"><ColorPicker label="Fill" defaultValue="#8D4DF3" /></div>
+    {[["88"], ["120"], ["133"], ["200"], ["120", 60], ["120", 101], ["200", 60.5]].map(([w, h]) => <div key={w + h} data-align={h ?? "auto"} style={{ inlineSize: +w, blockSize: h }}><AlignmentPicker label="Alignment" /></div>)}
     <div id="number"><NumberField aria-label="Number" value={n} step={2} min={0} max={14} onValueChange={v => { window.__log.push(`change ${v}`); setN(v); }} onValueCommit={v => window.__log.push(`commit ${v}`)} /></div>
     <div id="upload" style={{ inlineSize: 280 }}><FileUploadList><FileUploadItem name="Report.pdf" size={1234567} status="complete" /><FileUploadItem name="Report.pdf" size={1234567} status="error" error="The upload failed before it finished" /></FileUploadList></div>
     <div id="content-sized" style={{ inlineSize: "fit-content" }}><InputGroup style={{ inlineSize: "100%" }}><NumberField aria-label="Opacity" defaultValue={100} unit="%" steppers={false} /></InputGroup></div>

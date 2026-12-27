@@ -87,9 +87,16 @@ behaviour("fit-rows", ({ it }) => {
     assert.deepEqual(await page.eval(() => window.__log), []);
   });
 
-  still("a Description list keeps a short term whole and shares the room between long ones (C5B-04)", ["list"], async page => {
-    const bad = await page.eval(() => [...document.querySelectorAll('[data-fit^="list justified"]')].flatMap(c => { const l = c.querySelector(".area-description-list__label"), r = document.createRange(); r.selectNodeContents(l); const [a, b] = getComputedStyle(c.querySelector(".area-description-list__item")).gridTemplateColumns.split(" ").map(parseFloat); return r.getClientRects().length > 1 && a < b - 1 ? [c.dataset.fit] : []; }));
-    assert.deepEqual(bad, [], "on one line, or with half the room");
+  still("a justified Description list breaks no word its row can hold (C5B-04)", ["list"], async page => {
+    const [read, bad] = await page.eval(() => { let read = 0; const bad = [];
+      for (const row of document.querySelectorAll('[data-fit^="list justified"] .area-description-list__item')) { const s = getComputedStyle(row), room = row.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+        for (const at of row.querySelectorAll(".area-description-list__label, .area-description-list__value")) for (const n of at.childNodes) if (n.nodeType === 3) for (const word of n.data.matchAll(/\S+/g)) {
+          const r = document.createRange(); r.setStart(n, word.index); r.setEnd(n, word.index + word[0].length); read++;
+          const lines = [...r.getClientRects()], wide = lines.reduce((sum, l) => sum + l.width, 0) + 24; // the term's icon and its gap
+          if (new Set(lines.map(l => Math.round(l.top))).size > 1 && wide < room) bad.push(`${row.closest("[data-fit]").dataset.fit}: ${word[0]}`);
+        } }
+      return [read, bad]; });
+    must(read > 40, "words were read"); assert.deepEqual(bad, []);
   });
 
   still("a Tree view row's name gives way before its trailing text (C5B-05)", ["tree"], async page => {
@@ -104,7 +111,7 @@ behaviour("fit-rows", ({ it }) => {
       await page.click("#t"); await page.waitFor(() => document.querySelector("#x").matches(":popover-open")); await page.settle();
       const at = await page.eval(PARTS); inside(await box(page, "#x"), "popover");
       if (at.capped === "surface") { assert.ok(at.scrolls); assert.ok(at.whole, "the body is whole, reached by scrolling"); }
-      else { assert.ok(at.body >= Math.min(3 * at.line, at.body) && (at.whole || at.body >= 3 * at.line - 1), `body ${at.body}`); assert.ok(at.footerIn); }
+      else { assert.ok(at.whole || at.body >= 3 * at.line - 1, `body ${at.body}`); assert.ok(at.footerIn); }
       await page.eval(() => { document.querySelector("#x").scrollTop = 1e4; });
       assert.ok((await page.eval(PARTS)).footerIn, "the footer is reached inside the frame");
     });

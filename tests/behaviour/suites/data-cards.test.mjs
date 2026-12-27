@@ -18,7 +18,7 @@ behaviour("data-cards", ({ it }) => {
     for (const r of read) {
       assert.ok(r.count > 0, `${r.at}: it has a label`);
       assert.ok(r.out <= 0.6, `${r.at}: a label runs ${r.out} past the plot`);
-      assert.ok(r.gap >= 7.4, `${r.at}: labels ${r.gap} apart`);
+      assert.ok(r.gap >= 7.95, `${r.at}: labels ${r.gap} apart`);
     }
   }, { query, timeout: 60000 });
 
@@ -77,6 +77,23 @@ behaviour("data-cards", ({ it }) => {
     assert.ok(past <= 0.5, `it stays in its width (${past} past)`);
     assert.equal(plain, 0, "it does not scroll up and down");
   }, { fresh: false });
+
+  it("an interactive flush table widens no scroller around it, and its selected row still hangs past both ends (C5C-05b, C5C-05c)", async page => {
+    assert.deepEqual(await page.eval(() => ["#host", "#host-wide"].map(at => { const el = document.querySelector(at); return el.scrollWidth - el.clientWidth; })), [0, 0]);
+    const [shadow, side] = await page.eval(() => { const cell = document.querySelector("#host tr[aria-selected] > :first-child"), s = getComputedStyle(cell, "::before"); return [s.boxShadow, getComputedStyle(cell).getPropertyValue("--_flush-side")]; });
+    assert.match(shadow, /-10px 0px 0px 0px, .* 10px 0px 0px 0px$/, `${shadow} (${side})`);
+  }, { fresh: false });
+
+  for (const query of ["", "?big", "?rtl"]) it(`a donut's total and label stand clear of the ring, every digit of a grouped number kept${query && ` (${query.slice(1)})`} (C5C-10)`, async page => {
+    const read = await page.eval(() => [...document.querySelectorAll("[data-donut]")].map(at => {
+      const [ring, thick] = { sm: [128, 12], md: [160, 14], lg: [192, 16] }[at.dataset.donut.slice(0, 2)], box = at.querySelector(".area-chart__svg").getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+      const texts = [...at.querySelectorAll("text")];
+      const reach = Math.max(...texts.flatMap(t => { const r = t.getBoundingClientRect(), half = parseFloat(getComputedStyle(t).fontSize) * 0.36, mid = (r.top + r.bottom) / 2; return [r.left, r.right].flatMap(px => [mid - half, mid + half].map(py => Math.hypot(px - x, py - y))); }));
+      return { at: at.dataset.donut, clear: ring / 2 - thick - reach, total: texts.filter(t => t.matches(".area-chart__center")).map(t => t.textContent).join("") };
+    }));
+    assert.equal(read.length, 16);
+    for (const r of read) { assert.ok(r.clear >= 2, `${r.at}: ${r.clear} from the ring`); assert.ok(r.total.endsWith("…") ? /unbroken|sm 923/.test(r.at) : r.total.replace(/\D/g, "") === r.at.split(" ")[1], `${r.at}: ${r.total}`); }
+  }, { query, timeout: 60000 });
 
   it("a press sets a Design card down (C5C-03)", async page => {
     const lift = () => page.eval(() => getComputedStyle(document.querySelector("#design .area-design-card__ground")).boxShadow);
