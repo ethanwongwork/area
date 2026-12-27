@@ -8,7 +8,8 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   /* The trigger is the one field shell (input.css, "One field shell"): its tiers, edge, corner, fill, soft, focus and
-     status. Date picker reads Select's public seam (select-*). */
+     status. Date picker reads Select's public seam (select-*). Its layout, motion, icon box and value
+     are one recipe for both pickers there ("One picker trigger"; K-05). */
   .area-date-picker {
     --_bg: var(--area-select-bg);
     --_bg-hover: var(--_bg);
@@ -24,10 +25,6 @@
     --_tone-warning: var(--area-select-warning-color);
     --_tone-warning-halo: var(--area-select-warning-halo-color);
     --_trigger-width: var(--area-select-inline-size);
-    display: inline-flex;
-    vertical-align: middle;
-    min-inline-size: 0;
-    max-inline-size: 100%;
   }
   /* Notion's property value: no chrome until hovered, as wide as its text (Custom select ghost). */
   .area-date-picker--ghost {
@@ -42,58 +39,16 @@
     --_bg-read-only: var(--area-bg-component); /* one fill step deeper than none */
     --_trigger-width: auto;
   }
-  .area-date-picker--full-width { display: flex; inline-size: 100%; }
-  .area-date-picker--full-width > .area-date-picker__trigger { flex: 1; inline-size: auto; }
-
-  /* The field: the one field shell; sides from the inset contract (inset.css). */
-  .area-date-picker__trigger {
-    appearance: none;
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--_gap);
-    inline-size: var(--_trigger-width);
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    margin: 0;
-    text-align: start;
-    cursor: pointer;
-    outline: none;
-    /* Motion (docs/MOTION.md), as Custom select's trigger: colour enters a state at once and leaves
-       on fast ease-out; the focus halo is not in the list, so the ring never fades. */
-    transition: var(--area-transition);
-    transition-property: background-color, border-color, color;
-    user-select: none;
-  }
   @media (hover: hover) {
     /* The shell sets the hover edge; a ghost trigger shows its plate. */
     .area-date-picker__trigger:hover:not(:disabled, [aria-expanded="true"], [data-read-only], :active) { background-color: var(--_bg-hover); }
-    .area-date-picker__trigger:hover { transition-duration: var(--area-hover-in); }
   }
-  .area-date-picker__trigger:focus-visible { transition-duration: 0s; }
   /* Held and open: the one open paint (input.css, "Press and open"; plan B7.1): the hover edge on a field, the pressed
      plate on a ghost. Until 2026-11-14 an open field kept the focus edge, so under Focus ring Halo it read as focused. */
   /* Read-only (O2) and disabled are the field shell's (input.css): read-only a date set elsewhere, one fill step deeper,
      keeping its focus ring and answering no pointer; disabled the field's disabled paint, the icon included. */
-  /* A leading calendar glyph in the field's icon ink, as InputGroup's. */
-  .area-date-picker__icon {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    inline-size: var(--_icon);
-    block-size: var(--_icon);
-    color: var(--area-input-icon);
-  }
-  .area-date-picker__icon > svg { inline-size: 100%; block-size: 100%; }
-  .area-date-picker__value {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    font-variant-numeric: tabular-nums; /* plan A9.8: a numeric value */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .area-date-picker__value[data-placeholder] { color: var(--area-input-placeholder); }
+  .area-date-picker__icon { color: var(--area-input-icon); } /* a leading calendar glyph in the field's icon ink, as InputGroup's */
+  .area-date-picker__value { font-variant-numeric: tabular-nums; } /* plan A9.8: a numeric value */
 
   /*
    * The panel: a Popover. spec (notion--date-property-editor): the typed date sits in a small

@@ -521,6 +521,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - The grid's column minimums are multiples of the interface size, 76 and 48 at type 13 as before, and a swatch cell's words have 2 at each side (was 4), so "Orange" and "Purple" are whole at every type.
 
+### 2026-12-27 · One picker trigger (K-05)
+
+- Custom select's and Date picker's trigger was written twice, line for line: its layout, motion, icon box and value. It is once in `input.css` ("One picker trigger"); each file keeps its paint inputs (Select's seam, the ghost plate). Computed styles are the same in every state and setting measured.
+
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.

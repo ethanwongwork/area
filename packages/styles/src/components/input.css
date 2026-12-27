@@ -71,6 +71,53 @@
     --_border-disabled: var(--area-border-faint);
     --_bg-read-only: var(--_bg-soft);
   }
+  /*
+   * One picker trigger (K-05, 2026-12-27): Custom select's and Date picker's (Date range picker's too), a button that shows
+   * a value and opens a list or a panel: its layout, motion, icon box and value. A family's file keeps its paint inputs
+   * (Select's seam, the ghost plate) and what differs: when its hover plate stops, Custom select's chevron, and a date's
+   * icon ink and tabular figures.
+   */
+  .area-custom-select, .area-date-picker { display: inline-flex; vertical-align: middle; min-inline-size: 0; max-inline-size: 100%; }
+  .area-custom-select--full-width, .area-date-picker--full-width { display: flex; inline-size: 100%; }
+  :is(.area-custom-select--full-width > .area-custom-select__trigger, .area-date-picker--full-width > .area-date-picker__trigger) { flex: 1; inline-size: auto; }
+  /* Sides come from the inset contract (inset.css): the value's cap or its icon at the start. */
+  .area-custom-select__trigger, .area-date-picker__trigger {
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--_gap);
+    inline-size: var(--_trigger-width);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+    /* Motion (docs/MOTION.md): colour leaves a state on fast ease-out and enters it at once (hover, press, focus, open).
+       The focus halo is not in the list: rings never fade. */
+    transition: var(--area-transition);
+    transition-property: background-color, border-color, color;
+    user-select: none;
+  }
+  @media (hover: hover) { :is(.area-custom-select__trigger, .area-date-picker__trigger):hover { transition-duration: var(--area-hover-in); } }
+  :is(.area-custom-select__trigger, .area-date-picker__trigger):focus-visible { transition-duration: 0s; }
+  .area-custom-select__icon, .area-date-picker__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--_icon);
+    block-size: var(--_icon);
+  }
+  :is(.area-custom-select__icon, .area-date-picker__icon) > svg { inline-size: 100%; block-size: 100%; }
+  .area-custom-select__value, .area-date-picker__value {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :is(.area-custom-select__value, .area-date-picker__value)[data-placeholder] { color: var(--area-input-placeholder); }
   /* The tiers. A field inside a group takes the group's (input-group.css). */
   .area-input--sm, .area-number-field--sm, .area-input-group--sm, .area-select--sm, .area-textarea--sm, .area-custom-select--sm,
   .area-date-picker--sm, .area-tag-picker--sm, .area-otp-field--sm {

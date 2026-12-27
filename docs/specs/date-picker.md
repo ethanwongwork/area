@@ -300,6 +300,10 @@ server the field has no placeholder until the browser fills it. `packages/react/
 
 - Additive `labels`, passed on to the Calendar, with the panel, field, presets and Clear words.
 
+### 2026-12-27 · One picker trigger (K-05)
+
+- Custom select's and Date picker's trigger was written twice, line for line: its layout, motion, icon box and value. It is once in `input.css` ("One picker trigger"); each file keeps its paint inputs (Select's seam, the ghost plate). Computed styles are the same in every state and setting measured.
+
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
