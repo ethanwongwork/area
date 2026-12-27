@@ -49,6 +49,17 @@ const tableBody = (interactive = false) => (
 const tableHead = <thead><tr><th scope="col">Name</th><th scope="col">Status</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead>;
 export const GalleryTableLarge = () => <Table size="lg" aria-label="Table">{tableHead}{tableBody()}</Table>;
 export const GalleryTableInteractive = () => <Table interactive aria-label="Table">{tableHead}{tableBody(true)}</Table>;
+// Flush: no frame; text and rules on the content's edges, a row's plate reaching past them.
+export const GalleryTableFlush = () => <Table flush interactive aria-label="Table">{tableHead}{tableBody(true)}</Table>;
+// Baseline: cells of different sizes stand on one line.
+export const GalleryTableBaseline = () => (
+  <Table baseline aria-label="Table">
+    <tbody>
+      <tr><td><span style={{ fontSize: "var(--area-title-sm-size)", lineHeight: "var(--area-title-sm-leading)" }}>Name</span></td><td>Description</td></tr>
+      <tr><td>Name</td><td>Description</td></tr>
+    </tbody>
+  </Table>
+);
 // Fixed: term / value rows whose first column is the label column, so tables stacked in one feed line up.
 export const GalleryTableFixed = () => (
   <Table layout="fixed" aria-label="Table">

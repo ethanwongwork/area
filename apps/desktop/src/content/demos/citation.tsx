@@ -45,6 +45,31 @@ export const GalleryCitationFootnoteLink = () => (
 export const GalleryCitationFootnoteInherit = () => (
   <p style={article}>Body text.<Citation variant="footnote" ink="inherit" href="#cite-note-13" label="13" /></p>
 );
+/* Each other ink, as Link's: blue is the default. */
+export const GalleryCitationFootnoteMuted = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="muted" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteAction = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="action" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnotePurple = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="purple" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnotePink = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="pink" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteGreen = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="green" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteRed = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="red" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteOrange = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="orange" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteBrown = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="brown" href="#cite-note-13" label="13" /></p>
+);
 /* Hover or focus previews the source, as Wikipedia's reference previews. */
 export const GalleryCitationFootnoteHoverCard = () => (
   <div style={article}>Body text.
