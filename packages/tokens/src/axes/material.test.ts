@@ -3,6 +3,7 @@ import { AXES } from "./registry.ts";
 import { WCAG, wcagContrastHex } from "../color/contrast.ts";
 import { mixOklab } from "../color/generate.ts";
 import { resolveTheme } from "../semantic/resolve.ts";
+import { PREFIX } from "./schema.ts";
 import { MATERIAL_BUNDLES, MATERIAL_LEVERS, materialDefaults, materialDerived, materialRules } from "./material.ts";
 
 describe("material (docs/research/astra/materials/27-levers)", () => {
@@ -40,25 +41,100 @@ describe("material (docs/research/astra/materials/27-levers)", () => {
  */
 describe("material: a label on a primary part", () => {
   type C = [number, number, number];
+  type Paint = { c: C; a: number };
   const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as C;
   const hex = (c: C) => `#${c.map(x => Math.round(x).toString(16).padStart(2, "0")).join("")}`;
-  const over = (under: C, c: C, a: number) => under.map((x, i) => x * (1 - a) + c[i]! * a) as C;
-  const WHITE: C = [255, 255, 255], BLACK: C = [0, 0, 0];
+  const over = (under: C, { c, a }: Paint) => under.map((x, i) => x * (1 - a) + c[i]! * a) as C;
+  // The emitted CSS is read, never restated (system review PR-16): a gradient that changes in material.ts changes what
+  // is measured here, and one written in a form this can't read throws.
+  const split = (css: string, at = ",") => {
+    const out = [""];
+    let depth = 0;
+    for (const ch of css) {
+      depth += ch === "(" ? 1 : ch === ")" ? -1 : 0;
+      if (ch === at && depth === 0) out.push(""); else out[out.length - 1] += ch;
+    }
+    return out.map(part => part.trim()).filter(Boolean);
+  };
+  const call = (css: string, name: string) => css.startsWith(`${name}(`) && css.endsWith(")") ? split(css.slice(name.length + 1, -1)) : null;
+  // A percentage reads as its fraction and an angle in radians.
+  const number = (css: string): number => {
+    const js = css.replace(/([\d.]+)%/g, "($1/100)").replace(/([\d.]+)deg/g, "($1*Math.PI/180)").replace(/\bcalc\(/g, "(").replace(/\b(sin|cos|min)\(/g, "Math.$1(");
+    if (!/^[\d\s.+\-*/(),]*$/.test(js.replace(/Math\.(sin|cos|min|PI)/g, ""))) throw new Error(`not a number: ${css}`);
+    return Function(`return ${js}`)() as number;
+  };
+  const colour = (css: string, light: boolean): Paint => {
+    if (css === "transparent") return { c: [0, 0, 0], a: 0 };
+    if (css === "white") return { c: [255, 255, 255], a: 1 };
+    if (/^#[\da-f]{6}$/i.test(css)) return { c: rgb(css), a: 1 };
+    const themed = call(css, "light-dark"), mix = call(css, "color-mix"), plain = call(css, "rgb");
+    if (themed) return colour(themed[light ? 0 : 1]!, light);
+    if (plain) { const [channels, alpha] = split(plain[0]!, "/"); return { c: channels!.split(" ").map(Number) as C, a: Math.min(1, number(alpha!)) }; }
+    if (mix?.[0] === "in srgb" && mix[2] === "transparent") { const [of, share] = split(mix[1]!, " "); return { c: colour(of!, light).c, a: Math.min(1, number(share!)) }; }
+    if (mix?.[0] === "in oklab") { const [to, share] = split(mix[2]!, " "); return { c: rgb(mixOklab(hex(colour(mix[1]!, light).c), to!, number(share!))), a: 1 }; }
+    throw new Error(`not a colour this reads: ${css}`);
+  };
+  /** The paint of one emitted gradient on the part's vertical centre line, `y` of the way down. */
+  const paintAt = (css: string, y: number, light: boolean): Paint => {
+    const linear = call(css, "linear-gradient"), radial = call(css, "radial-gradient");
+    const stops: Array<{ at: number | null; paint: Paint }> = (linear ?? radial)!.slice(1).flatMap(stop => {
+      const [paint, ...places] = split(stop, " ");
+      return (places.length ? places.map(number) : [null]).map(place => ({ at: place, paint: colour(paint!, light) }));
+    });
+    // A lever that is off draws nothing, wherever the light is (Soft tilts it, and has neither gradient nor sheen).
+    if (stops.every(stop => stop.paint.a === 0)) return { c: [0, 0, 0], a: 0 };
+    let at: number;
+    if (linear) {
+      const down = -Math.cos(number(linear[0]!));
+      if (Math.abs(Math.abs(down) - 1) > 1e-9) throw new Error(`measured with the light from the top, not ${linear[0]}`);
+      at = down > 0 ? y : 1 - y;
+    } else {
+      const [size, place] = radial![0]!.split(" at "), [cx, cy] = split(place!, " ").map(number);
+      if (Math.abs(cx! - 0.5) > 1e-9) throw new Error(`off the centre line: ${place}`);
+      at = Math.abs(y - cy!) / number(split(size!, " ")[1]!);
+    }
+    stops[0]!.at ??= 0; stops.at(-1)!.at ??= 1;
+    if (stops.some(stop => stop.at === null)) throw new Error(`a middle stop without a place: ${css}`);
+    if (at <= stops[0]!.at!) return stops[0]!.paint;
+    const next = stops.findIndex(stop => stop.at! >= at);
+    if (next < 0) return stops.at(-1)!.paint;
+    // Between two stops CSS mixes premultiplied, so a colour fading to transparent keeps its hue.
+    const from = stops[next - 1]!, to = stops[next]!, t = to.at === from.at ? 1 : (at - from.at!) / (to.at! - from.at!);
+    const a = from.paint.a * (1 - t) + to.paint.a * t;
+    return { a, c: a ? from.paint.c.map((x, i) => (x * from.paint.a * (1 - t) + to.paint.c[i]! * to.paint.a * t) / a) as C : [0, 0, 0] };
+  };
+  const inputs = (id: string) => ({ ...materialDefaults(), ...materialRules().find(([selector]) => selector === `[data-area-material="${id}"]`)![1], ...materialDerived() });
+  /** The gradients a primary part paints under a bundle, the bottom one first, every `var()` filled in. */
+  const images = (id: string, tokens: Readonly<Record<string, string>>) => {
+    const set: Record<string, string> = inputs(id);
+    const fill = (css: string): string => css.replace(/var\((--[\w-]+)\)/g, (_, name: string) => {
+      const value = set[name] ?? tokens[name.replace(PREFIX, "")];
+      if (value === undefined) throw new Error(`${name} is set nowhere`);
+      return fill(value);
+    });
+    return split(fill(set["--area-material-primary-image"]!)).reverse();
+  };
   const worst = (id: string, theme: "light" | "dark", tone: string) => {
-    const t = resolveTheme({ theme, neutral: "neutral", accent: "blue" }).tokens, light = theme === "light";
-    const { levers = {}, switches = {} } = MATERIAL_BUNDLES[id]!, g = (levers.gradient ?? 0) / 8, s = (levers.sheen ?? 0) / 8;
-    const lit = rgb(switches["gradient-color"] === "accent" ? mixOklab("#ffffff", t["accent-solid"]!, 0.55) : "#ffffff");
+    const t = resolveTheme({ theme, neutral: "neutral", accent: "blue" }).tokens as Record<string, string>, light = theme === "light";
+    const layers = images(id, t);
     let low = Infinity;
-    for (const state of ["", "-hover"]) for (let y = 0.28; y <= 0.74; y += 0.01) {
-      let c = rgb(t[`${tone}-solid${state}`]!);
-      if (switches["sheen-shape"] === "band") { if (y < 0.495) c = over(c, WHITE, s * (light ? 0.55 : 0.2)); }
-      else c = over(c, WHITE, s * (light ? 0.7 : 0.22) * Math.max(0, 1 - y / 0.62));
-      if (switches["gradient-shape"] === "radial") c = over(c, lit, g * (light ? 0.55 : 0.28) * Math.max(0, 1 - (y - 0.05) / 1.1 / 0.6));
-      else c = y < 0.5 ? over(c, lit, g * (light ? 0.45 : 0.24) * (1 - y / 0.5)) : over(c, BLACK, g * (light ? 0.22 : 0.4) * (y - 0.5) * 2);
-      low = Math.min(low, wcagContrastHex(t[`fg-on-${tone}`]!, hex(c)));
+    for (let y = 0.28; y <= 0.74; y += 0.01) {
+      const paints = layers.map(layer => paintAt(layer, y, light));
+      for (const state of ["", "-hover"]) low = Math.min(low, wcagContrastHex(t[`fg-on-${tone}`]!, hex(paints.reduce(over, rgb(t[`${tone}-solid${state}`]!)))));
     }
     return low;
   };
+  it("reads the emitted image: nothing with no material, the light and the dark end of a gradient", () => {
+    const t = resolveTheme({ theme: "light", neutral: "neutral", accent: "blue" }).tokens as Record<string, string>;
+    for (const layer of images("none", t)) for (const y of [0, 0.3, 0.7, 1]) expect(paintAt(layer, y, true).a, layer).toBe(0);
+    const [gradient, radial, , band] = images("jelly", t).reverse();
+    expect(paintAt(gradient!, 0, true)).toMatchObject({ c: [255, 255, 255] });
+    expect(paintAt(gradient!, 0, true).a).toBeGreaterThan(paintAt(gradient!, 0.25, true).a);
+    expect(paintAt(gradient!, 0.5, true).a).toBe(0);
+    expect(paintAt(gradient!, 1, true)).toMatchObject({ c: [0, 0, 0] });
+    expect(paintAt(gradient!, 1, true).a).toBeGreaterThan(0);
+    for (const off of [radial!, band!]) expect(paintAt(off, 0.1, true).a).toBe(0);
+  });
   it("the neutral solid's label keeps 4.5:1 in every bundle", () => {
     for (const id of Object.keys(MATERIAL_BUNDLES)) for (const theme of ["light", "dark"] as const)
       expect(worst(id, theme, "neutral"), `${id} ${theme}`).toBeGreaterThanOrEqual(WCAG.TEXT);
