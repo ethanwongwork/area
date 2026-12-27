@@ -2435,7 +2435,7 @@ test('unavailable means disabled or inactive, in a Button group\'s seams too (SF
 });
 
 test('a container sets the UI\'s text (SF-30)', () => {
-  for (const root of ['.area-panel', '.area-toolbar', '.area-titlebar']) {
+  for (const root of ['.area-panel', '.area-toolbar', '.area-titlebar', '.area-stack']) {
     const body = bodiesFor(root);
     assert.match(body, /font-size:\s*var\(--area-ui-size\)/, `${root}: bare text in it is the page's`);
     assert.match(body, /line-height:\s*var\(--area-ui-leading\)/, `${root}: no UI line`);

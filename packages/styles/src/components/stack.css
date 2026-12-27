@@ -5,6 +5,9 @@
  */
 @layer area.components {
   .area-stack {
+    /* The UI's text, as Panel, Toolbar and Titlebar (SF-30, X-S5, 2026-12-27): bare text in it was the page's 15 / 22 beside 13 / 18. */
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
     --_stack-gap: var(--area-gap-row);
     display: flex;
     flex-direction: column;
