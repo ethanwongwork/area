@@ -7,6 +7,7 @@
 // marks follow the data views system (apps/desktop/src/data-views.tsx). Assistive tech reads a visually hidden Table of
 // the same data; the plot is one tab stop whose arrow keys walk x and say each value through the shared announcer.
 import { forwardRef, useId, useMemo, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { chartVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -156,10 +157,9 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const share = (part: number, whole: number) => written.share.format(part / (whole || 1));
   const tier = size ?? "md";
   const donut = kind === "donut";
-  const [ownHidden, setOwnHidden] = useState<readonly string[]>(() => defaultHiddenKeys ?? []);
-  const hidden = new Set(hiddenProp ?? ownHidden);
-  const [ownView, setOwnView] = useState<ChartView>(defaultView);
-  const view = viewProp ?? ownView;
+  const [hiddenKeys, setHiddenKeys] = useControllableValue(hiddenProp, () => defaultHiddenKeys ?? [], onHiddenKeysChange);
+  const hidden = new Set(hiddenKeys);
+  const [view, setView] = useControllableValue(viewProp, defaultView, onViewChange);
   const [active, setActive] = useState<number | null>(null);
   const [tip, setTip] = useState<HTMLDivElement | null>(null);
   const [tipWidth, setTipWidth] = useState(0);
@@ -201,14 +201,12 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     else if (legendItems.filter(item => !next.has(item.key)).length > 1) next.add(key);
     else return; // the last one shown stays
     const keys = legendItems.map(item => item.key).filter(item => next.has(item));
-    if (hiddenProp === undefined) setOwnHidden(keys);
-    onHiddenKeysChange?.(keys, event);
+    setHiddenKeys(keys, event);
     setActive(null);
   };
   const switchView = (event: MouseEvent<HTMLButtonElement>) => {
     const next: ChartView = view === "table" ? "chart" : "table";
-    if (viewProp === undefined) setOwnView(next);
-    onViewChange?.(next, event);
+    setView(next, event);
     setActive(null);
   };
 

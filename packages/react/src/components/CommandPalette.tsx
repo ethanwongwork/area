@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -107,8 +108,7 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
   const listId = `${id}-list`;
   const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = inline ? true : shownOpen;
-  const [ownQuery, setOwnQuery] = useState(defaultQuery);
-  const query = queryProp ?? ownQuery;
+  const [query, changeQuery] = useControllableValue(queryProp, defaultQuery, onQueryChange);
   const [active, setActive] = useState(0);
   // The steps opened so far: each a row with `items`, the last one's items listed (V4).
   const [trail, setTrail] = useState<CommandItem[]>([]);
@@ -130,8 +130,7 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
   // A press closes only when it began on the backdrop: a selection dragged out of the field doesn't (plan C5.3).
   const backdrop = useBackdropDismiss(event => setOpen(false, event));
   const setQuery = (next: string) => {
-    if (queryProp === undefined) setOwnQuery(next);
-    onQueryChange?.(next);
+    changeQuery(next);
     setActive(0);
   };
   const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); };

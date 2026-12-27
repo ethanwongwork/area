@@ -1,6 +1,7 @@
 // EditableText: text that turns into a field in place to rename it (Figma's layer names, Notion's
 // titles). Enter or leaving the field commits; Escape cancels. Spec: docs/specs/editable-text.md.
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { editableTextVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Tooltip } from "./Tooltip.tsx";
@@ -42,8 +43,7 @@ export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, Editable
 ) {
   // A native aria-label names both parts, as on every other control (F-27); it sat on the wrapper, which has no role.
   const name = ariaLabel ?? label;
-  const [valueState, setValueState] = useState(defaultValue);
-  const value = valueProp ?? valueState;
+  const [value, setValue] = useControllableValue(valueProp, defaultValue, onValueChange);
   const [editing, setEditing] = useState(defaultEditing);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,10 +66,7 @@ export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, Editable
     setEditing(false);
     onEditingChange?.(false);
     returnFocus.current = refocus;
-    if (commit && draft !== value) {
-      if (valueProp === undefined) setValueState(draft);
-      onValueChange?.(draft, event);
-    }
+    if (commit && draft !== value) setValue(draft, event);
   };
   // The whole text is selected when editing starts (Figma), and focus returns to the text after a
   // keyboard commit or cancel.

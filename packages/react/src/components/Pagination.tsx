@@ -1,7 +1,8 @@
 // Pagination: moves between the pages of a long list. Previous and Next are ghost Buttons; the page
 // numbers are options in a set with the current one plated. Spec: docs/specs/pagination.md.
 import { LinkAnchor } from "./link-component.tsx";
-import { forwardRef, useRef, useState } from "react";
+import { forwardRef, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useRoom } from "./room.ts";
@@ -88,9 +89,9 @@ export const Pagination = /* @__PURE__ */ forwardRef<HTMLElement, PaginationProp
   { pageCount, page: pageProp, defaultPage = 1, onPageChange, siblingCount = 1, boundaryCount = 1, getHref, layout, size, stepLabels = true, labels, className, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
-  const [localPage, setLocalPage] = useState(defaultPage);
+  const [page, setPage] = useControllableValue(pageProp, defaultPage, onPageChange);
   const count = Math.max(1, Math.floor(pageCount));
-  const current = Math.min(Math.max(1, pageProp ?? localPage), count);
+  const current = Math.min(Math.max(1, page), count);
   // Too wide for its place, the pages lose the steps' words, then give way to the compact form (room.ts, SF-28).
   const root = useRef<HTMLElement>(null);
   const forms = layout === "compact" ? 0 : 2;
@@ -100,8 +101,7 @@ export const Pagination = /* @__PURE__ */ forwardRef<HTMLElement, PaginationProp
 
   const go = (next: number, event: MouseEvent<HTMLElement>) => {
     if (next < 1 || next > count || next === current) return;
-    if (pageProp === undefined) setLocalPage(next);
-    onPageChange?.(next, event);
+    setPage(next, event);
   };
 
   // A step at its end stays focusable and announced as unavailable (aria-disabled, as a loading

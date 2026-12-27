@@ -1,4 +1,5 @@
 import { forwardRef, memo, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -98,10 +99,10 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
     selectedIds, defaultSelectedIds = [], onSelectedChange, onActivate, currentId, size, guides, stickyBranches,
     className, onKeyDown, ...rest }, ref,
 ) {
-  const [ownExpanded, setOwnExpanded] = useState(defaultExpandedIds);
-  const [ownSelected, setOwnSelected] = useState(defaultSelectedIds);
-  const expanded = useMemo(() => new Set(expandedIds ?? ownExpanded), [expandedIds, ownExpanded]);
-  const selected = useMemo(() => new Set(selectedIds ?? ownSelected), [selectedIds, ownSelected]);
+  const [expandedNow, setExpanded] = useControllableValue(expandedIds, defaultExpandedIds, onExpandedChange);
+  const [selectedNow, setSelected] = useControllableValue(selectedIds, defaultSelectedIds, onSelectedChange);
+  const expanded = useMemo(() => new Set(expandedNow), [expandedNow]);
+  const selected = useMemo(() => new Set(selectedNow), [selectedNow]);
   const visible = useMemo(() => flatten(items, expanded), [items, expanded]);
   const [focused, setFocused] = useState<string | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
@@ -117,18 +118,15 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
   const setExpansion = (id: string, open: boolean, event: SyntheticEvent) => {
     const next = new Set(expanded);
     if (open) next.add(id); else next.delete(id);
-    if (expandedIds === undefined) setOwnExpanded([...next]);
-    onExpandedChange?.([...next], event);
+    setExpanded([...next], event);
   };
   const activate = (id: string, event: SyntheticEvent) => {
     if (selectionMode === "checkbox") {
       const next = new Set(selected);
       if (next.has(id)) next.delete(id); else next.add(id);
-      if (selectedIds === undefined) setOwnSelected([...next]);
-      onSelectedChange?.([...next], event);
+      setSelected([...next], event);
     } else {
-      if (selectedIds === undefined) setOwnSelected([id]);
-      onSelectedChange?.([id], event);
+      setSelected([id], event);
       onActivate?.(id);
     }
   };
@@ -178,8 +176,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       const every = allEnabled(items);
       const all = every.every(id => selected.has(id));
       const nextIds = all ? [...selected].filter(id => !every.includes(id)) : [...new Set([...selected, ...every])];
-      if (selectedIds === undefined) setOwnSelected(nextIds);
-      onSelectedChange?.(nextIds, event);
+      setSelected(nextIds, event);
       return;
     }
     // A space inside a typeahead run is part of the name typed, not a check (audit Q6).

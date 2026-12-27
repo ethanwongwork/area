@@ -6,6 +6,7 @@ import { useScrollStop } from "./scroll-stop.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Select } from "./Select.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
@@ -163,18 +164,17 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const source = useRef<HTMLElement>(null);
   const tabButtons = useRef(new Map<string, HTMLButtonElement>());
   const tabList = useRef<HTMLDivElement>(null);
-  const [localLanguage, setLocalLanguage] = useState(() => value ?? languages?.[0]);
+  const [chosenLanguage, chooseLanguage] = useControllableValue(value, () => value ?? languages?.[0], onValueChange);
   const [own, setOwn] = useState(defaultOpen);
   const collapsed = !(openProp ?? (own || !collapsible));
 
-  const activeLanguage = value ?? localLanguage ?? languages?.[0];
+  const activeLanguage = chosenLanguage ?? languages?.[0];
   useTabIndicator(tabList, tabButtons, languageTabs ? activeLanguage : undefined, languages);
   const highlighted = parseLineNumbers(highlightLines);
   const lines = (html ?? code ?? "").split("\n");
 
   const selectLanguage = (next: string, event: SyntheticEvent) => {
-    if (value === undefined) setLocalLanguage(next);
-    onValueChange?.(next, event);
+    chooseLanguage(next, event);
     onLanguageChange?.(next);
   };
 

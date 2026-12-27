@@ -1,4 +1,5 @@
 import { forwardRef, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
@@ -112,9 +113,8 @@ export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Composer
   // The one width hook the shell, the group and Prompt suggestions read; a width set in `style` still wins.
   const rest = fullWidth ? { ...attributes, style: { "--area-composer-inline-size": "100%", ...attributes.style } as CSSProperties } : attributes;
   const loading = loadingProp ?? busy;
-  const [ownExpanded, setOwnExpanded] = useState(defaultExpanded);
-  const expanded = Boolean(expandable) && (expandedProp ?? ownExpanded);
-  const setExpanded = (next: boolean, event?: SyntheticEvent) => { if (expandedProp === undefined) setOwnExpanded(next); onExpandedChange?.(next, event); };
+  const [grown, setExpanded] = useControllableValue(expandedProp, defaultExpanded, onExpandedChange);
+  const expanded = Boolean(expandable) && grown;
   // Whether the draft has passed the field's cap: the Expand control shows from then on (and while expanded).
   const [overflowing, setOverflowing] = useState(false);
   // Files over the shell: counted, since dragenter and dragleave fire for every child crossed.
@@ -141,8 +141,7 @@ export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Composer
     onFiles(files, event);
     announceFiles(files.length);
   };
-  const [ownValue, setOwnValue] = useState(defaultValue);
-  const text = value === undefined ? ownValue : value;
+  const [text, setText, putText] = useControllableValue(value, defaultValue, onValueChange);
   const id = useId();
   // A consumer's inputProps.id wins over the generated one (audit G-15).
   const inputId = inputProps?.id ?? id;
@@ -175,19 +174,16 @@ export const Composer = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Composer
     observer.observe(input);
     return () => observer.disconnect();
   }, [text, layout, expanded, expandable]);
-  const change = (event: ChangeEvent<HTMLTextAreaElement>) => {
-    if (value === undefined) setOwnValue(event.target.value);
-    onValueChange?.(event.target.value, event);
-  };
+  const change = (event: ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value, event);
   // Leading blank lines and trailing whitespace go; a pasted block keeps its indentation (audit G-15).
   const submit = () => {
     if (disabled || !text.trim()) return;
     if (loading && !onQueue) return;
     (loading ? onQueue : onSubmit)?.(text.replace(/^\s*\n/, "").trimEnd());
-    if (value === undefined) setOwnValue("");
+    putText("");
   };
   // A form reset clears an uncontrolled composer, as the native textarea would (audit G-15).
-  useFormReset(inputRef, () => { if (value === undefined) setOwnValue(defaultValue); });
+  useFormReset(inputRef, () => putText(defaultValue));
   const keyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onInputKeyDown?.(event);
     if (event.defaultPrevented) return;
@@ -263,10 +259,9 @@ export interface ComposerMicProps extends Omit<ButtonProps, "icon" | "iconOnly" 
 export const ComposerMic = /* @__PURE__ */ forwardRef<HTMLButtonElement, ComposerMicProps>(function ComposerMic(
   { label = "Dictate", selected, defaultSelected, onSelectedChange, size = "md", className, ...rest }, ref,
 ) {
-  const [own, setOwn] = useState(Boolean(defaultSelected));
-  const on = selected ?? own;
+  const [on, setOn] = useControllableValue(selected, Boolean(defaultSelected), onSelectedChange);
   return <Button {...rest} ref={ref} className={cx("area-composer__mic", className)} variant="ghost" tone="neutral" size={size} iconOnly
-    selected={on} onSelectedChange={(next, event) => { if (selected === undefined) setOwn(next); onSelectedChange?.(next, event); }}
+    selected={on} onSelectedChange={setOn}
     aria-label={label} icon={<Glyph name={on ? "waveform" : "mic"} />} />;
 });
 

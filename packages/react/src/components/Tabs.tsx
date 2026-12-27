@@ -2,7 +2,8 @@ import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { CHANGE_MARK, changeStatus, type ChangeStatusInput } from "./change-status.ts";
-import { forwardRef, useId, useMemo, useRef, useState } from "react";
+import { forwardRef, useId, useMemo, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { tabsVariants } from "../variants.ts";
 import { type Div, NO_ITEMS } from "./shared.ts";
@@ -61,8 +62,7 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   const source = items ?? legacyTabs ?? NO_ITEMS;
   const tabs = useMemo(() => source.map(tab => ({ ...tab, id: (tab.value ?? tab.id)! })), [source]);
   const id = useId();
-  const [localValue, setLocalValue] = useState(defaultValue ?? tabs.find(tab => !tab.disabled)?.id);
-  const candidate = controlledValue ?? localValue;
+  const [candidate, select] = useControllableValue(controlledValue, defaultValue ?? tabs.find(tab => !tab.disabled)?.id, onValueChange);
   const value = tabs.find(tab => tab.id === candidate && !tab.disabled)?.id ?? tabs.find(tab => !tab.disabled)?.id;
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const list = useRef<HTMLDivElement>(null);
@@ -70,10 +70,6 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   // With nothing to show (a panel's or a page's views, drawn by the caller) there are no panels: empty ones held their
   // room under the tabs and sat them off the centre of a bar.
   const panels = tabs.some(tab => tab.content != null) || (children != null && children !== false);
-  const select = (next: string, event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>) => {
-    if (controlledValue === undefined) setLocalValue(next);
-    onValueChange?.(next, event);
-  };
   return (
     <div ref={ref} className={tabsVariants({ size, track, orientation, selection }, className)} {...rest}>
       <div ref={list} className="area-tabs__list" role="tablist" aria-label={ariaLabel ?? label ?? "Views"} aria-orientation={orientation}>
