@@ -434,3 +434,8 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
 - A checkbox tree drew the icon set's check at the icon weight in the 16 icon slot. It draws Checkbox's box (`mark-box`, 14 at type 13) and mark (`M5 8.5l2 2 4-5` on a fixed 16 grid, 1.5 at type 13, stepping with the icon weight), centred in the same slot, so the columns do not move.
 - Row actions read the row's own height: at sm they fill the row (inset 0, the row's corner), where they stood 2 in from the end and 0 from the top; in a panel at md they stand 2 in on every side, where they touched the end.
 - Measured in 200 and 240 wide columns at type 12 Compact, 13 and 16 Comfortable: a long name fades, a short one never does.
+
+### 2026-12-27 · Disabled rows and trailing text (C5B-03, C5B-05)
+
+- A press on a disabled row focused it, and Enter then activated it (Space checked it). A disabled row takes no focus and a press on it leaves focus where it was; Left skips a disabled parent; the arrows step from a row's own place in the list.
+- The name gives way before the trailing text, which keeps its words up to half the row, then ends in an ellipsis: at 180 wide a "12" had a box of 2.6 and ended 5 past the row. Held by the behaviour `fit-rows` suite.

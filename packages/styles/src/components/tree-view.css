@@ -177,16 +177,19 @@
   .area-tree-view__icon { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); block-size: var(--area-icon-md); } /* ink: the row table's (inset.css) */
   /* spec: the label follows the row's even 6px gap; its own inset is 0 (pass 3). */
   /* The label fills the row to its trailing part; a cut one fades (inset.css, "A row's cut name fades"). */
-  .area-tree-view__label { flex: 1 1 auto; overflow: hidden; white-space: nowrap; padding-inline-start: var(--_tree-label-inset); }
+  .area-tree-view__label { flex: 1 1 0; min-inline-size: 3em; /* spec: a few letters, however deep the row and long its trailing text */ overflow: hidden; white-space: nowrap; padding-inline-start: var(--_tree-label-inset); }
   /* A field in the label's place (rename in place) is never faded or cut: it fills the label's room. */
   .area-tree-view__label[data-field] { overflow: visible; display: flex; min-inline-size: 0; }
   .area-tree-view__label[data-field] > * { flex: 1 1 auto; min-inline-size: 0; }
   /* An Editable text's own side padding sits outside the label's line, so the name does not move as editing starts. */
   .area-tree-view__label[data-field] > .area-editable-text { margin-inline: calc(-1 * var(--_pad-x)) 0; }
-  .area-tree-view__trailing { margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
+  /* The name gives way first (its basis is 0): the trailing part keeps its words, up to half the row, then ends in an
+     ellipsis (C5B-05). */
+  .area-tree-view__trailing { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 50%; margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
   /* Holding a mark (a dot, a badge), it is a flex box, so the mark sits on the row's centre and not on the text's middle
      line (1 off). Words alone keep the row's own line: as a flex box they sat 0.6 high (rendered check, cap centring). */
   .area-tree-view__trailing:has(> *) { display: inline-flex; align-items: center; }
+  .area-tree-view__trailing:not(:has(> *)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /*
    * Row controls at the end (Figma's lock and visibility). Hidden until the row is hovered,
    * focused or selected; a control that records a non-default state (locked, hidden) sets

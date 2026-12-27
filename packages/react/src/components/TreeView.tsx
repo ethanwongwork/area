@@ -166,8 +166,10 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
     }
     const enabled = visible.filter(row => !row.node.disabled);
-    const index = enabled.findIndex(row => row.node.id === eventId);
-    const current = visible.find(row => row.node.id === eventId)!;
+    const place = visible.findIndex(row => row.node.id === eventId);
+    const current = visible[place]!;
+    // From a disabled row (a key on one of its controls) the arrows step from its place in the list: the rows before it.
+    const index = current.node.disabled ? visible.slice(0, place).filter(row => !row.node.disabled).length - 0.5 : enabled.indexOf(current);
     let next: string | undefined;
     const multiple = selectionMode === "checkbox";
     // Ctrl or ⌘ with A checks every row, or clears them when every row is checked (WAI-ARIA tree view).
@@ -183,7 +185,7 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
     const typing = key === " " && typeahead.typing();
     switch (typing ? "" : key) {
       case "ArrowDown": case "ArrowUp":
-        next = enabled[key === "ArrowDown" ? Math.min(index + 1, enabled.length - 1) : Math.max(index - 1, 0)]?.node.id;
+        next = enabled[key === "ArrowDown" ? Math.min(Math.floor(index + 1), enabled.length - 1) : Math.max(Math.ceil(index - 1), 0)]?.node.id;
         // Shift moves and checks the row it lands on (WAI-ARIA tree view, multi-select).
         if (multiple && event.shiftKey && next && next !== eventId) activate(next, event);
         break;
@@ -201,12 +203,16 @@ export const TreeView = /* @__PURE__ */ forwardRef<HTMLDivElement, TreeViewProps
       }
       case "ArrowLeft":
         if (current.node.children?.length && expanded.has(eventId)) setExpansion(eventId, false, event);
-        else next = current.parentId;
+        else { // the nearest branch above that isn't disabled; with none, it stays
+          let above = visible.find(row => row.node.id === current.parentId);
+          while (above?.node.disabled) { const id = above.parentId; above = visible.find(row => row.node.id === id); }
+          next = above?.node.id;
+        }
         break;
-      case "Enter": case " ": activate(eventId, event); break;
+      case "Enter": case " ": if (!current.node.disabled) activate(eventId, event); break;
       default:
         if (event.key.length === 1 && !event.ctrlKey && !event.altKey && !event.metaKey && !(target !== row && target.closest(ACTIONS))) {
-          next = enabled[typeahead.find(event.key, { count: enabled.length, from: index, text: row => enabled[row]!.node.label, restart: true })]?.node.id;
+          next = enabled[typeahead.find(event.key, { count: enabled.length, from: Math.floor(index), text: row => enabled[row]!.node.label, restart: true })]?.node.id;
         } else return;
     }
     event.preventDefault();
@@ -254,9 +260,11 @@ const TreeRow = /* @__PURE__ */ memo(function TreeRow({ node, depth, position, c
     aria-selected={selectionMode === "navigation" ? selected : undefined}
     aria-checked={selectionMode === "checkbox" ? selected : undefined}
     aria-current={current ? "page" : undefined}
-    aria-disabled={node.disabled || undefined} tabIndex={tabStop ? 0 : -1} className="area-tree-view__row"
+    aria-disabled={node.disabled || undefined} tabIndex={node.disabled ? undefined : tabStop ? 0 : -1} className="area-tree-view__row"
     style={{ "--_tree-depth": depth - 1 } as React.CSSProperties}
-    onFocus={() => api.focused(node.id)} onClick={event => { if (!node.disabled) { api.focusItem(node.id); api.activate(node.id, event); } }}>
+    // A disabled row takes no focus, and a press on it leaves focus where it was (C5B-03); its controls keep their own.
+    onMouseDown={event => { const control = (event.target as HTMLElement).closest(FOCUSABLE); if (node.disabled && !(control && event.currentTarget.contains(control))) event.preventDefault(); }}
+    onFocus={() => { if (!node.disabled) api.focused(node.id); }} onClick={event => { if (!node.disabled) { api.focusItem(node.id); api.activate(node.id, event); } }}>
     <span className="area-tree-view__chevron" aria-hidden="true" onClick={event => { if (!branch || node.disabled) return; event.stopPropagation(); api.toggle(node.id, !open, event); api.focusItem(node.id); }}>
       {branch && <Glyph name="chevron-down" size={size === "sm" ? 12 : 16} />}
     </span>
