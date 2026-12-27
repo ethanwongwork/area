@@ -254,9 +254,9 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
     const node = surface.current;
     if (!node || typeof node.showPopover !== "function") return;
     const sync = () => {
-      const shown = node.matches(":popover-open");
-      if (open && !shown) { node.showPopover(); held.current?.focus({ preventScroll: true }); }
-      if (!open && shown) node.hidePopover();
+      if (open !== node.matches(":popover-open")) {
+        if (open) { node.showPopover(); held.current?.focus({ preventScroll: true }); } else node.hidePopover();
+      }
       held.current = null;
     };
     // Showing or hiding while another popover is mid-show throws InvalidStateError (2026-10-23: a Menu's keepOpen
@@ -281,7 +281,8 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
       if (next !== now.current.open) { now.current.setOpen(next, event); tell(count => count + 1); }
     };
     const onBefore = (event: Event) => {
-      if ((event as ToggleEvent).newState === "closed") held.current = node.contains(document.activeElement) ? document.activeElement as HTMLElement : null;
+      const active = document.activeElement as HTMLElement | null;
+      if ((event as ToggleEvent).newState === "closed") held.current = node.contains(active) ? active : null;
     };
     node.addEventListener("beforetoggle", onBefore);
     node.addEventListener("toggle", onToggle);

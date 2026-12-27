@@ -253,7 +253,7 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   const name = rest["aria-label"];
   const labelledBy = rest["aria-labelledby"] ?? caption;
   return (
-    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)} data-fits={fits ? "" : undefined}
+    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)} data-fits={fits ? "auto" : undefined}
       {...(overflows ? { tabIndex: 0, role: name || labelledBy ? "region" : undefined, "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
       <table
         ref={ref}

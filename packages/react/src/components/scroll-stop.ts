@@ -13,10 +13,10 @@ export function useScrollStop(ref: RefObject<HTMLElement | null>, { initial = tr
     const node = ref.current;
     if (!node || !enabled) return;
     const measure = () => {
-      const { overflowX, overflowY } = getComputedStyle(node);
-      const fits = node.hasAttribute("data-fits"); // a flush Table's wrapper, a scroller again once its table no longer fits
-      const scrolls = (whole: number, shown: number, overflow: string) => shown > 1 && whole > shown + 1 && (fits || /auto|scroll/.test(overflow));
-      const next = scrolls(node.scrollWidth, node.clientWidth, overflowX) || scrolls(node.scrollHeight, node.clientHeight, overflowY);
+      const style = getComputedStyle(node);
+      // `data-fits` is the overflow a flush Table's wrapper takes again once its table no longer fits (table.css).
+      const scrolls = (whole: number, shown: number, overflow: string) => shown > 1 && whole > shown + 1 && /auto|scroll/.test(node.dataset.fits ?? overflow);
+      const next = scrolls(node.scrollWidth, node.clientWidth, style.overflowX) || scrolls(node.scrollHeight, node.clientHeight, style.overflowY);
       // Losing its tabindex would drop focus to the page: a focused region waits until focus leaves.
       if (next || document.activeElement !== node) setStops(next);
     };
