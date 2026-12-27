@@ -140,7 +140,17 @@ const paintAt = (place: number, own?: string) => {
   return { fill: own ?? `var(--area-series-${n}-fill)`, stroke: own ?? `var(--area-series-${n})` };
 };
 
-interface Box { width: number; height: number; font: number }
+/** `shown`: the plot is displayed, so its text can be measured. */
+interface Box { width: number; height: number; font: number; shown: boolean }
+
+/** A long figure in two lines, broken between two groups of digits or at a space, where the wider line is narrowest; null when
+ *  no such place fits `room`. `upTo` is the width of its first characters. */
+const inTwo = (text: string, upTo: (end: number) => number, room: number): string[] | null => {
+  const places = [...text.matchAll(/(?<=\d)[.,'’٬](?=\d)|\s/g)].map(found => found.index + 1);
+  const wider = (at: number) => Math.max(upTo(at), upTo(text.length) - upTo(at));
+  const at = places.sort((a, b) => wider(a) - wider(b))[0];
+  return at && wider(at) <= room ? [text.slice(0, at).trimEnd(), text.slice(at)] : null;
+};
 
 /* --- How wide a label is ------------------------------------------------------------------------------------------- */
 /** A text the plot draws: the part it is drawn as, and the donut total's step down in size. */
@@ -154,9 +164,10 @@ const MEASURED = 120;
 
 /**
  * Each text's width as the plot draws it, one number for each of its beginnings (the last is the whole), read from the
- * drawing's own type in one pass; read again when the texts, the type or the loaded faces change.
+ * drawing's own type in one pass; read again when the texts, the type or the loaded faces change, and when a chart that was
+ * not displayed (a hidden tab, `display: none`) is: text that is not drawn has no width, and asking for it throws (RV-01).
  */
-function useDrawnWidths(plot: HTMLElement | null, texts: readonly Drawn[], font: number): ReadonlyMap<string, readonly number[]> {
+function useDrawnWidths(plot: HTMLElement | null, texts: readonly Drawn[], font: number, shown: boolean): ReadonlyMap<string, readonly number[]> {
   const [widths, setWidths] = useState<ReadonlyMap<string, readonly number[]>>(() => new Map());
   const [faces, setFaces] = useState(0);
   const wanted = texts.map(drawnKey).join("\n");
@@ -168,7 +179,7 @@ function useDrawnWidths(plot: HTMLElement | null, texts: readonly Drawn[], font:
   }, [plot]);
   useLayoutEffect(() => {
     const svg = plot?.querySelector("svg");
-    if (!svg) return;
+    if (!svg || !svg.getClientRects().length) return; // `shown` follows a frame later
     const box = document.createElementNS("http://www.w3.org/2000/svg", "g");
     box.setAttribute("visibility", "hidden");
     const nodes = texts.map(one => {
@@ -180,10 +191,15 @@ function useDrawnWidths(plot: HTMLElement | null, texts: readonly Drawn[], font:
       return node;
     });
     svg.append(box);
-    const next = new Map(texts.map((one, i) => [drawnKey(one), one.text ? Array.from({ length: one.text.length }, (_, j) => nodes[i]!.getSubStringLength(0, j + 1)) : [0]] as const));
+    // Only the characters drawn can be asked about: a blank label has none. A DOM that draws no text (a test's) keeps the guess.
+    const beginnings = (node: SVGTextElement, text: string) => {
+      const count = node.getNumberOfChars();
+      return count ? Array.from({ length: text.length }, (_, j) => node.getSubStringLength(0, Math.min(j + 1, count))) : [0];
+    };
+    const next = new Map(typeof nodes[0]?.getSubStringLength === "function" ? texts.map((one, i) => [drawnKey(one), beginnings(nodes[i]!, one.text)] as const) : []);
     box.remove();
     setWidths(was => was.size === next.size && [...next].every(([key, of]) => Math.abs((was.get(key)?.at(-1) ?? -1) - of.at(-1)!) < 0.05) ? was : next);
-  }, [plot, wanted, font, faces]); // eslint-disable-line react-hooks/exhaustive-deps -- `wanted` is what `texts` says
+  }, [plot, wanted, font, faces, shown]); // eslint-disable-line react-hooks/exhaustive-deps -- `wanted` is what `texts` says
   return widths;
 }
 
@@ -211,14 +227,14 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const [tip, setTip] = useState<HTMLDivElement | null>(null);
   const [tipWidth, setTipWidth] = useState(0);
   const [plot, setPlot] = useState<HTMLDivElement | null>(null);
-  const [box, setBox] = useState<Box>(() => ({ width: DEFAULT_WIDTH, height: donut ? RING[tier][0] : HEIGHT[tier], font: DEFAULT_FONT }));
+  const [box, setBox] = useState<Box>(() => ({ width: DEFAULT_WIDTH, height: donut ? RING[tier][0] : HEIGHT[tier], font: DEFAULT_FONT, shown: false }));
 
   useLayoutEffect(() => {
     if (!plot) return;
     const measure = () => {
       const font = parseFloat(getComputedStyle(plot).fontSize) || DEFAULT_FONT;
-      const next = { width: Math.round(plot.clientWidth) || DEFAULT_WIDTH, height: Math.round(plot.clientHeight) || HEIGHT[tier], font };
-      setBox(current => (current.width === next.width && current.height === next.height && current.font === next.font ? current : next));
+      const next = { width: Math.round(plot.clientWidth) || DEFAULT_WIDTH, height: Math.round(plot.clientHeight) || HEIGHT[tier], font, shown: plot.getClientRects().length > 0 };
+      setBox(current => (current.width === next.width && current.height === next.height && current.font === next.font && current.shown === next.shown ? current : next));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -286,12 +302,13 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const drawn: Drawn[] = empty || loading || view !== "chart" ? [] : donut
     ? [...[0, 1, 2].map((step): Drawn => ({ part: "center", text: total, step })), ...[first?.label ?? "", "…"].map((text): Drawn => ({ part: "center-label", text }))]
     : [...new Set([...ticks.map(tickText), "…", ...[...new Set(data.map((_, i) => xText(i)))].sort((a, b) => b.length - a.length).slice(0, MEASURED)])].map((text): Drawn => ({ part: "tick", text }));
-  const widths = useDrawnWidths(plot, drawn, box.font);
+  const widths = useDrawnWidths(plot, drawn, box.font, box.shown);
   const widthOf = (text: string, part: Drawn["part"] = "tick") => widths.get(drawnKey({ part, text }))?.at(-1) ?? guessed(text, box.font);
   /** A text no wider than `room`: its beginning and an ellipsis when it is longer. */
-  const fitted = (text: string, room: number, part: Drawn["part"] = "tick") => {
-    if (widthOf(text, part) <= room) return text;
-    const upTo = widths.get(drawnKey({ part, text })), left = room - widthOf("…", part);
+  const fitted = (text: string, room: number, part: Drawn["part"] = "tick", step = 0) => {
+    const upTo = widths.get(drawnKey({ part, text, step }));
+    if ((upTo?.at(-1) ?? guessed(text, box.font)) <= room) return text;
+    const left = room - widthOf("…", part === "center" ? "center-label" : part);
     let end = 0;
     while (end < text.length && (upTo?.[end] ?? guessed(text.slice(0, end + 1), box.font)) <= left) end++;
     return `${text.slice(0, end).replace(/[\ud800-\udbff]$/, "").trimEnd()}…`;
@@ -460,13 +477,17 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
         : `M${point(r, a0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${point(r, a1)}L${point(inner, a1)}A${inner},${inner} 0 ${a1 - a0 > Math.PI ? 1 : 0} 0 ${point(inner, a0)}Z`;
       return <path key={part.key} className={chartVariants.element("mark")} fillRule="evenodd" data-active={active === i ? "" : undefined} style={{ "--_chart-fill": paint.fill } as CSSProperties} d={d} />;
     });
-    // Both lines stay in the hole, 4 clear of the ring at each side: a long label is cut, a long total steps down in size (cut,
-    // it would read as another number).
+    // Both lines stay in the hole, 4 clear of the ring at each side: a long label is cut, a long total steps down in size
+    // before anything else.
     const chord = (away: number) => Math.max(0, 2 * Math.sqrt(Math.max(0, inner * inner - away * away)) - TICK_GAP);
-    const step = [0, 1].find(one => (widths.get(drawnKey({ part: "center", text: total, step: one }))?.at(-1) ?? guessed(total, box.font * (one ? 13 : 16) / 11)) <= chord(line)) ?? 2;
+    const totalTo = (end: number, one: number) => widths.get(drawnKey({ part: "center", text: total, step: one }))?.[end - 1] ?? guessed(total.slice(0, end), box.font * [16, 13, 12][one]! / 11);
+    const step = [0, 1, 2].find(one => totalTo(total.length, one) <= chord(line)) ?? 2;
+    // Too wide at its smallest, it takes two lines, as any long figure does; one with no place to break ends in an ellipsis.
+    const halves = totalTo(total.length, step) <= chord(line) ? null : inTwo(total, end => totalTo(end, 2), chord(line * 1.3));
+    const lines = halves ?? [fitted(total, chord(line), "center", step)];
     return <>
       {arcs}
-      <text className={chartVariants.element("center")} data-step={step || undefined} x={r} y={fixed(r - line / 2)} dominantBaseline="central" textAnchor="middle">{total}</text>
+      {lines.map((text, i) => <text key={i} className={chartVariants.element("center")} data-step={step || undefined} x={r} y={fixed(r + (halves ? i - 1 : -0.5) * line)} dominantBaseline="central" textAnchor="middle">{text}</text>)}
       <text className={chartVariants.element("center-label")} x={r} y={fixed(r + line)} dominantBaseline="central" textAnchor="middle">{fitted(first?.label ?? "", chord(line * 1.3), "center-label")}</text>
     </>;
   };

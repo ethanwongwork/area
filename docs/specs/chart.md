@@ -276,9 +276,10 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 ### 2026-12-27 · Labels, small numbers and many rows (system review, C5C-01, 02, 09, 10, 16, 17, 24, 30)
 
 - Ticks take their decimals from the step: 0.0012 and 0.0031 read 0, 0, 0, 0, 0 up the axis and read 0.001, 0.002… now.
-- X labels are chosen by their measured widths: dates at 360 overlapped by 20.6 and long names by 109.6, running 25.7 out of the chart (115.6 at type 16). They keep 7.4 or more between them and none leaves the plot, at type 12, 13 and 16, right to left too.
+- X labels are chosen by their measured widths: dates at 360 overlapped by 20.6 and long names by 109.6, running 25.7 out of the chart (115.6 at type 16). They keep 8 between them and none leaves the plot, at type 12, 13 and 16, right to left too.
 - A bar is never under 1 wide nor past its band: at 150 stacked rows it was 0.21 and drawn backwards.
-- A donut's label is cut to the hole's width at its own height, and a long total steps its size down. A 14-digit total at `sm`, type 16, is still 13.9 wider than the hole: give it a `formatValue`.
+- A donut's label is cut to the hole's width at its own height, and a long total steps its size down. Still too wide at its smallest, it takes two lines, broken where the digits group (a 14-digit total at `sm`, type 16, was 13.9 wider than the hole; it stands 4.4 clear); only a figure with no such place, or too long for two lines, ends in an ellipsis.
 - Rows without one number are empty. A donut's parts are keyed by place, so two rows of one name toggle apart. The legend's line shows on hover only in forced colors; its rows start on one edge and the table's toggle has a row of its own.
 - Open for the owner: what a donut whose total is 0 draws.
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
+- A chart that is not displayed (a tab not selected, `display: none`) threw as it measured its text and took the page down, as did a `formatX` that returns a space (RV-01). It measures only what is drawn, and again when it is shown; a DOM that measures no text keeps the estimate. Held by `tests/behaviour/suites/shown.test.mjs`.

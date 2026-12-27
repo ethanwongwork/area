@@ -1,3 +1,4 @@
+import { observeLayout } from "./after-layout.ts";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
@@ -69,17 +70,24 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   const list = useRef<HTMLDivElement>(null);
   useTabIndicator(list, buttons, value, tabs);
   // The selected tab stands in view in a strip that scrolls, at first and whenever the page or a press changes it (the
-  // arrows' focus already does); only the strip moves, never the page (C5B-07).
+  // arrows' focus already does); only the strip moves, never the page (C5B-07). A strip that
+  // is not displayed can't scroll and forgets where it stood, so it is brought there again each time it is shown.
   useLayoutEffect(() => {
     const strip = list.current, tab = value === undefined ? undefined : buttons.current.get(value);
     if (!strip || !tab) return;
-    const box = strip.getBoundingClientRect(), item = tab.getBoundingClientRect();
-    // Rects are in viewport pixels and the scroll in the strip's own, which differ where it is drawn scaled.
-    const zoom = strip.offsetWidth ? box.width / strip.offsetWidth : 1;
-    const room = (parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0) * zoom; // its focus ring's
-    const by = (start: number, end: number) => (start < 0 ? start : end > 0 ? Math.min(end, start) : 0) / zoom;
-    if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += by(item.left - room - box.left, item.right + room - box.right);
-    if (strip.scrollHeight > strip.clientHeight) strip.scrollTop += by(item.top - box.top, item.bottom - box.bottom);
+    let displayed = false;
+    const bring = () => {
+      if (displayed === (displayed = strip.getClientRects().length > 0) || !displayed) return;
+      const box = strip.getBoundingClientRect(), item = tab.getBoundingClientRect();
+      // Rects are in viewport pixels and the scroll in the strip's own, which differ where it is drawn scaled.
+      const zoom = strip.offsetWidth ? box.width / strip.offsetWidth : 1;
+      const room = (parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0) * zoom; // its focus ring's
+      const by = (start: number, end: number) => (start < 0 ? start : end > 0 ? Math.min(end, start) : 0) / zoom;
+      if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += by(item.left - room - box.left, item.right + room - box.right);
+      if (strip.scrollHeight > strip.clientHeight) strip.scrollTop += by(item.top - box.top, item.bottom - box.bottom);
+    };
+    bring();
+    return observeLayout([strip], bring);
   }, [value]);
   // The one Tab stop is the selected tab; with manual activation, the tab the arrows moved to while focus is in the
   // list, so Tab goes on to the panel and not back to the selected tab (C5B-23).

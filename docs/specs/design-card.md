@@ -314,3 +314,5 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 - A `fill` frame with no controls at its head lost its picture; it fills the room.
 - Open for the owner: whether an interactive frame on a well or a surface, or a bare one, answers hover and press (C5C-19).
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
+- For the owner to confirm (RV-03): a frame with an `overlay` now has its caption `below` by default (it was `inside`, two lines of words on each other), and `scrim` is drawn only where the picture runs under the words (it was drawn under any overlay).
+- A card mounted where it is not displayed read no width, took its design for a fluid one and kept 16rem for it once shown (RV-05). It is measured only where it is displayed.

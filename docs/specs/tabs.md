@@ -404,3 +404,7 @@ status. Tile: Change words and unseen.
 - In a strip that scrolls, the selected tab is brought into view on mount and whenever the value changes; only the strip moves.
 - With manual activation the Tab stop follows focus while it is in the list, so Tab goes from the focused tab to the panel.
 - Vertical: the list and the panel are two tracks that fit their content and share the room when both cannot; a tab's name then ends in an ellipsis. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-27 · A strip shown later (RV-05)
+
+- A strip mounted in a hidden place stood at its start once shown, its selected tab out of view (C5B-07 brings it there, and a strip that is not displayed cannot scroll). It is brought into view each time it is shown.

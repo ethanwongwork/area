@@ -204,7 +204,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   report.current = onPlace;
   const place = useCallback(() => {
     const g = ground.current, d = design.current;
-    if (!g) return;
+    if (!g || !g.getClientRects().length) return; // not displayed: it has no sizes to read, and is placed once shown
     const width = d ? d.offsetWidth : 0, height = d ? d.offsetHeight : 0;
     if (d && !width && designWidth === undefined && layout !== "color" && !fluid && !fill) { setFluid(true); return; }
     const rule: DesignKind = bare && (layout === "part" || layout === "phone") ? "screen" : layout;
