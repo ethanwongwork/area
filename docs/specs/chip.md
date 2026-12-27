@@ -360,3 +360,7 @@ Since 2026-10-17 the underline offset is Link's 0.08em, close under the text (li
   target. The first 9 pixels and the gap showed hover and did nothing. No measured box moves.
 - Unused hooks are gone from the stylesheet (`[data-hover]`, `--_remove-hover`, `--_remove-active`).
 - Held by the behaviour suite `actions`.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the picture goes with its box, and the label names the chip. `fallback-image.tsx`, shared with Asset card and Attachment.

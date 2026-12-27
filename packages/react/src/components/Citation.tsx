@@ -5,6 +5,7 @@ import { useLocale } from "./dates.ts";
 import { forwardRef } from "react";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { citationVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { FallbackImage } from "./fallback-image.tsx";
 
 type CitationVariants = VariantProps<typeof MANIFESTS.citation>;
 
@@ -48,7 +49,8 @@ export const Citation = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CitationPr
   return (
     <LinkAnchor ref={ref} className={citationVariants({ variant, ink }, className)} target={target ?? "_blank"} rel={rel ?? "noopener noreferrer"}
       aria-label={ariaLabel ?? `${label}${title ? `: ${title}` : ""}${extra}`} {...rest}>
-      {icon ? <span className="area-citation__icon" aria-hidden="true">{typeof icon === "string" ? <img src={icon} alt="" /> : icon}</span> : null}
+      {typeof icon === "string" && icon ? <FallbackImage src={icon} alt="" fallback={null} within={picture => <span className="area-citation__icon" aria-hidden="true">{picture}</span>} />
+        : icon ? <span className="area-citation__icon" aria-hidden="true">{icon}</span> : null}
       <span className="area-citation__label">{label}</span>
       {more > 0 ? <span className="area-citation__count" aria-hidden="true">{`+${count}`}</span> : null}
     </LinkAnchor>

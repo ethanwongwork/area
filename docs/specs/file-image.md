@@ -82,3 +82,7 @@ CanvasText edge and lines, no shadow.
 ## System status step C, 2026-11-18 (shared sources)
 
 The 48 / 64 / 96 literals now read Folder's shared figure scale. Nothing moved.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the drawn landscape stands in the frame. `fallback-image.tsx`, shared with Asset card and Attachment.

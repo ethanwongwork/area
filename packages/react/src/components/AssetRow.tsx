@@ -3,6 +3,7 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { assetRowVariants } from "../variants.ts";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 
 export interface AssetRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
   /** The asset's name ("icon/heart"). */
@@ -23,7 +24,7 @@ export const AssetRow = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetRowProps
   return (
     <div ref={ref} className={assetRowVariants({}, className)} {...rest}>
       <span className="area-asset-row__preview" aria-hidden={typeof preview === "string" ? undefined : "true"}>
-        {typeof preview === "string" ? <img src={preview} alt={previewAlt} /> : preview}
+        {typeof preview === "string" ? <FallbackImage src={preview} alt={previewAlt} fallback={<ImageGlyph label={previewAlt} />} /> : preview}
       </span>
       <span className="area-asset-row__text">
         <span className="area-asset-row__name">{name}</span>

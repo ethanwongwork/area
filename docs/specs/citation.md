@@ -222,3 +222,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - `more={1200}` read "+1200"; it is grouped in the locale, as Count and Chart are.
 - Tiles for every footnote ink.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the site's icon goes with its box, and the label names the source. `fallback-image.tsx`, shared with Asset card and Attachment.

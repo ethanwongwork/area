@@ -9,6 +9,7 @@ import { useControllableValue } from "./controllable-value.ts";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx, chipVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
+import { FallbackImage } from "./fallback-image.tsx";
 /* --- Chip ----------------------------------------------------------------- */
 
 export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
@@ -77,7 +78,7 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
     <>
       {swatch ? <span className="area-chip__swatch" style={{ background: swatch }} aria-hidden="true" /> : null}
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}
-      {image ? <span className="area-chip__image"><img src={image} alt={imageAlt ?? ""} /></span> : null}
+      {image ? <FallbackImage src={image} alt={imageAlt ?? ""} fallback={null} within={picture => <span className="area-chip__image">{picture}</span>} /> : null}
       {icon ? <span className="area-chip__icon" aria-hidden="true">{icon}</span> : null}
       {swatchOnly ? null : <span className="area-chip__label">{children}</span>}
     </>
@@ -178,7 +179,7 @@ export const ChipLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ChipLinkPr
   return (
     <LinkAnchor ref={ref} className={chipVariants({ kind: "suggestion", size, link: treatment === "underline", linkIcon: treatment === "icon", pill: pill === true, rounded: pill === false }, className)} {...rest}>
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}
-      {image ? <span className="area-chip__image"><img src={image} alt={imageAlt ?? ""} /></span> : null}
+      {image ? <FallbackImage src={image} alt={imageAlt ?? ""} fallback={null} within={picture => <span className="area-chip__image">{picture}</span>} /> : null}
       {icon ? <span className="area-chip__icon" aria-hidden="true">{icon}</span> : null}
       <span className="area-chip__label">{children}</span>
       {treatment === "icon" && trailingIcon ? <span className="area-chip__trailing-icon" aria-hidden="true">{trailingIcon}</span> : null}

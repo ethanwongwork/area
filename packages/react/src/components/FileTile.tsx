@@ -6,6 +6,7 @@ import { createContext, forwardRef, useContext, useMemo } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { fileGridVariants, fileTileVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { ListBox, ListBoxItem, type ListBoxProps, type ListBoxItemProps } from "./ListBox.tsx";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 
 type TileSize = VariantProps<typeof MANIFESTS.fileTile>["size"];
 
@@ -28,7 +29,8 @@ export const FileTile = /* @__PURE__ */ forwardRef<HTMLDivElement, FileTileProps
   return (
     <div ref={ref} className={fileTileVariants({ size }, className)} {...rest}>
       <span className="area-file-tile__figure" aria-hidden={typeof figure === "string" && figureAlt ? undefined : "true"}>
-        {typeof figure === "string" ? <img src={figure} alt={figureAlt} loading="lazy" decoding="async" draggable={false} /> : figure}
+        {typeof figure === "string" ? <FallbackImage src={figure} alt={figureAlt} loading="lazy" decoding="async" draggable={false}
+          fallback={<ImageGlyph label={figureAlt} />} /> : figure}
       </span>
       <span className="area-file-tile__text">
         <span className="area-file-tile__name">{name}</span>

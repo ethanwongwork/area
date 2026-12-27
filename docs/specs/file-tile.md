@@ -173,3 +173,7 @@ The tile's and the grid's 48 / 64 / 96 literals now read Folder's shared figure 
 ### 2026-12-27 · A tile's room follows the type (SS-15)
 
 - The room each side of the figure was a fixed 24, so at type 16 a small tile gave its words 76 and cut "Description" (84). It is 24 / 13 of the interface size, on a whole pixel and at least 24, for a tile alone and for a File grid's column: 24 / 24 / 26 / 28 / 30 at types 12 to 16.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the image icon stands in the square, named by `figureAlt`. `fallback-image.tsx`, shared with Asset card and Attachment.

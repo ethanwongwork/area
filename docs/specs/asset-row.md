@@ -135,3 +135,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-23 · Hangs in a panel (X-19)
 
 - Directly in a Panel section the row hangs by its inset, as Nav and Tree view: its preview starts on the section's text (14) and its action ends on the panel's inset; both stood 8 further in.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the image icon stands in the well, named by `previewAlt`. `fallback-image.tsx`, shared with Asset card and Attachment.
