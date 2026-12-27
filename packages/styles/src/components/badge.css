@@ -294,7 +294,9 @@
   .area-badge--modern :is(.area-badge__leading-icon, .area-badge__trailing-icon) { color: var(--_mark, var(--_solid)); }
   .area-badge__avatar, .area-badge__flag { display: inline-flex; inline-size: var(--_media); block-size: var(--_media); flex: none; border-radius: var(--area-radius-full); overflow: hidden; }
   .area-badge__avatar > *, .area-badge__flag > * { inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .area-badge__avatar > .area-avatar { --_size: var(--_media); --_text: var(--area-control-xs-text); }
+  /* An avatar's letter is at most 0.7 of its disc: the side of the square a circle holds (1 / √2), so it never touches the
+     edge. At sm and md the xs text filled the 10 and 14 discs (ST-26); at lg the text role is the smaller at every type but 14. */
+  .area-badge__avatar > .area-avatar { --_size: var(--_media); --_text: min(var(--area-control-xs-text), calc(var(--_media) * 0.7)); /* spec: badge.md, avatar letter */ }
   .area-badge:has(> :is(.area-badge__dot, .area-badge__avatar, .area-badge__flag)) { gap: var(--_media-gap); }
   /* spec: the dismiss box already holds 2px of air around its glyph (Untitled gap-0.5). */
   .area-badge:has(> .area-badge__dismiss) { gap: var(--area-space-2); }

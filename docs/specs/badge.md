@@ -854,3 +854,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - A `plain` badge has no edge: a transparent border is drawn in the text's colour there, so it takes the page's.
 - The plate a browser puts behind forced text is a line tall and covered a small mark's top and bottom edge. The words name the system colours themselves and have no plate.
+
+### 2026-12-27 · An avatar's letter fits its disc (ST-26)
+
+- The letter is the smaller of the xs text and 0.7 of the disc, the side of the square a circle holds (1 / √2). It was the xs text at every size: 11 in a disc of 10 at sm and 14 at md, so a "W" (10.7) was wider than the sm disc. At type 13 it is 7 / 9.8 / 11 at sm / md / lg; at type 16, 11.2 / 14 / 14. lg keeps the xs text at every type but 14, where 12 becomes 11.2.
