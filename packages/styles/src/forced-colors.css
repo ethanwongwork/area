@@ -11,6 +11,8 @@
     .area-toolbar--surface:focus-visible { outline: var(--area-focus-width) solid Highlight; outline-offset: var(--area-focus-offset); }
     /* The floating Selection bar draws its edge the same way (selection-bar.css). */
     .area-selection-bar--floating { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    /* The floating Titlebar too (titlebar.css; C5B-16). */
+    .area-titlebar--floating { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     /* A change mark is a painted dot (Setting row's modified, Filter bar's unsaved): keep it in the text colour. */
     .area-setting-row__modified, .area-filter-bar__dirty { forced-color-adjust: none; background-color: CanvasText; }
     /* Every field shell keeps a system edge, soft variants included (audit B-11). */

@@ -120,3 +120,8 @@ Figma's panel tabs measure 8 and 8. (app-shell.css)
 ### 2026-12-22 · The UI's text (SF-30)
 
 - The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
+
+### 2026-12-27 · Bare text with an end slot, forced colors (C5B-15, C5B-16)
+
+- A bar whose title is bare text starts on Panel's inset column (14) with an `end` too; the end slot counted as the first control and pulled it to 7.
+- The floating bar keeps an edge in forced colors, drawn inside as the floating Toolbar's.
