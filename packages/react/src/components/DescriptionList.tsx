@@ -1,6 +1,7 @@
 // Description list: labelled values, a term and its value per row, as a native <dl>.
 // Spec: docs/specs/description-list.md.
-import { Children, cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
 import { cx, descriptionListVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -85,8 +86,7 @@ export const DescriptionList = /* @__PURE__ */ forwardRef<HTMLDListElement, Desc
 ) {
   if (visibleCount !== undefined && (!Number.isFinite(visibleCount) || visibleCount < 0)) throw new RangeError("DescriptionList: visibleCount must be a nonnegative finite number.");
   const autoId = useId();
-  const [localExpanded, setLocalExpanded] = useState(defaultExpanded);
-  const expanded = expandedProp ?? localExpanded;
+  const [expanded, setExpanded] = useControllableValue(expandedProp, defaultExpanded, onExpandedChange);
   const items = Children.toArray(children);
   const shown = visibleCount === undefined ? items.length : Math.floor(visibleCount);
   const hidden = Math.max(0, items.length - shown);
@@ -99,8 +99,7 @@ export const DescriptionList = /* @__PURE__ */ forwardRef<HTMLDListElement, Desc
   const id = idProp ?? `${autoId}-list`;
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     measure();
-    if (expandedProp === undefined) setLocalExpanded(!expanded);
-    onExpandedChange?.(!expanded, event);
+    setExpanded(!expanded, event);
   };
   // Rows past the count stay in the document, hidden, so the list keeps its order and a revealed row is the same node.
   const rows = items.map((item, index) => index < shown || expanded || !isValidElement(item)

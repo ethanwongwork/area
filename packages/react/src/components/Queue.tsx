@@ -1,5 +1,6 @@
 // Queue, one of the chat additions around the Composer. Spec: docs/specs/queue.md.
-import { forwardRef, useId, useState } from "react";
+import { forwardRef, useId } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { queueVariants } from "../variants.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
@@ -66,8 +67,7 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
   const onDismiss = onDismissProp ?? onRemove;
   const listId = useId();
   const titleId = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
   // A message that could not be sent is said with its words, as Message and Attachment say theirs (components audit O6).
   // Remove, Send now and Retry take their own row's controls away: focus goes to the next message's, else the head (SF-48).
   const settle = (event: MouseEvent<HTMLButtonElement>, act: (() => void)) => {
@@ -80,7 +80,7 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
   return (
     <section ref={ref} className={queueVariants({}, className)} data-open={open ? "" : undefined} aria-labelledby={titleId} {...rest}>
       <button type="button" className="area-queue__head" aria-expanded={open} aria-controls={listId}
-        onClick={event => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next, event); }}>
+        onClick={event => setOpen(!open, event)}>
         <span id={titleId} className="area-queue__title">{title ?? words.queued(items.length)}</span>
         <span className="area-queue__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
       </button>

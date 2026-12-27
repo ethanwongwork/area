@@ -2,6 +2,7 @@
 // and one item, which also stands alone as a Notion-style toggle. Spec: docs/specs/accordion.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { accordionVariants, accordionItemVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -117,15 +118,13 @@ export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionPro
   { multiple = false, value: valueProp, defaultValue = [], onValueChange, headingLevel = 3, variant, size, className, children, ...rest },
   ref,
 ) {
-  const [valueState, setValueState] = useState(defaultValue);
-  const value = valueProp ?? valueState;
+  const [value, setValue] = useControllableValue(valueProp, defaultValue, onValueChange);
   const context: GroupContext = {
     variant, size, headingLevel,
     isOpen: item => value.includes(item),
     setOpen: (item, open, event) => {
       const next = open ? (multiple ? [...value.filter(v => v !== item), item] : [item]) : value.filter(v => v !== item);
-      if (valueProp === undefined) setValueState(next);
-      onValueChange?.(next, event);
+      setValue(next, event);
     },
   };
   return (

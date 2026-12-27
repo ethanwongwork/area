@@ -1,5 +1,6 @@
 import { LinkAnchor } from "./link-component.tsx";
-import { createContext, forwardRef, useContext, useId, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "../variants.ts";
@@ -128,12 +129,9 @@ export const NavGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, NavGroupProps
   const labelId = useId();
   const itemsId = useId();
   const folds = Boolean(label && (onOpenChange || defaultOpen !== undefined));
-  const [own, setOwn] = useState(defaultOpen ?? true);
-  const shown = !folds || (openProp ?? own);
-  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
-    if (openProp === undefined) setOwn(!shown);
-    onOpenChange?.(!shown, event);
-  };
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen ?? true, onOpenChange);
+  const shown = !folds || open;
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => setOpen(!shown, event);
   return (
     <div ref={ref} className={cx("area-nav__group", nested && "area-nav__group--nested", className)} role={label ? "group" : undefined} aria-labelledby={label ? labelId : undefined} {...rest}>
       {label ? (

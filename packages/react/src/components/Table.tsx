@@ -5,6 +5,7 @@ import { useScrollStop } from "./scroll-stop.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Children, forwardRef, isValidElement, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, tableVariants } from "../variants.ts";
@@ -143,14 +144,13 @@ export const TableGroup = /* @__PURE__ */ forwardRef<HTMLTableSectionElement, Ta
   { heading, count, summary, colSpan, expanded: expandedProp, defaultExpanded = true, onExpandedChange, className, children, ...rest },
   ref,
 ) {
-  const [own, setOwn] = useState(defaultExpanded);
-  const expanded = expandedProp ?? own;
+  const [expanded, setExpanded] = useControllableValue(expandedProp, defaultExpanded, onExpandedChange);
   return <tbody ref={ref} className={cx("area-table__group", className)} data-collapsed={expanded ? undefined : ""} {...rest}>
     <tr className="area-table__group-heading">
       <th scope="rowgroup" colSpan={colSpan}>
         <span className="area-table__group-row">
           <button type="button" className="area-table__group-toggle" aria-expanded={expanded}
-            onClick={event => { if (expandedProp === undefined) setOwn(!expanded); onExpandedChange?.(!expanded, event); }}>
+            onClick={event => setExpanded(!expanded, event)}>
             <span className="area-table__group-chevron" aria-hidden="true"><Glyph name="chevron-down" rotate={expanded ? undefined : 270} /></span>
             <span className="area-table__group-name">{heading}</span>
             {count !== undefined ? <span className="area-table__group-count">{count}</span> : null}

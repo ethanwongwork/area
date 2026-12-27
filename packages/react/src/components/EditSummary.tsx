@@ -1,5 +1,6 @@
 // EditSummary, EditSummaryChange, EditSummaryFile and Diff: what an agent changed, and how. Spec: docs/specs/edit-summary.md.
 import { forwardRef, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { diffVariants, editSummaryVariants, MANIFESTS, type VariantProps } from "../variants.ts";
@@ -62,9 +63,8 @@ export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSu
   const base = cut < 0 ? name : name.slice(cut + 1);
   const folder = cut < 0 ? "" : name.slice(0, cut);
   const diffId = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
-  const toggle = (event: MouseEvent<HTMLButtonElement>) => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next, event); };
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => setOpen(!open, event);
   // Undo and Keep settle the file, and leave: focus goes to the next pending file's, else back to this file's name
   // while it opens a diff, else to the row, whose words say what it is now (SF-48).
   const settle = (event: MouseEvent<HTMLButtonElement>, act: () => void) => {
@@ -179,9 +179,8 @@ export const EditSummary = /* @__PURE__ */ forwardRef<HTMLElement, EditSummaryPr
 ) {
   const titleId = useId();
   const codeId = useId();
-  const [ownCode, setOwnCode] = useState(defaultCodeOpen);
-  const showCode = codeOpen ?? ownCode;
-  const toggleCode = () => { const next = !showCode; if (codeOpen === undefined) setOwnCode(next); onCodeOpenChange?.(next); };
+  const [showCode, setShowCode] = useControllableValue(codeOpen, defaultCodeOpen, onCodeOpenChange);
+  const toggleCode = () => setShowCode(!showCode);
   const deleted = deletedProp ?? removed;
   const counted = added !== undefined || deleted !== undefined;
   return (

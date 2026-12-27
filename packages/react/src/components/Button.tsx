@@ -1,7 +1,8 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
-import { Children, forwardRef, isValidElement, useState } from "react";
+import { Children, forwardRef, isValidElement } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { buttonVariants, cx, tooltipVariants } from "../variants.ts";
 import { AnchoredTooltip } from "./Overlays.tsx";
@@ -106,14 +107,12 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
   variant = useSystemDefault("button", "variant", variant, buttonVariants.manifest.variants.variant);
   tone = useSystemDefault("button", "tone", tone, buttonVariants.manifest.variants.tone);
   size = useSystemDefault("button", "size", size, buttonVariants.manifest.variants.size);
-  const [localSelected, setLocalSelected] = useState(defaultSelected);
-  const selected = selectedProp ?? localSelected;
+  const [selected, setSelected] = useControllableValue(selectedProp, defaultSelected, onSelectedChange);
   // Only a toggle (one with a selected state) flips on press; a plain button never gains aria-pressed.
   const toggle = selected === undefined ? onClick : (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
-    if (selectedProp === undefined) setLocalSelected(!selected);
-    onSelectedChange?.(!selected, event);
+    setSelected(!selected, event);
   };
   const leading = loading ? <span className="area-spinner area-spinner--md" aria-hidden="true" /> : icon;
   // Disabled wins: a native disabled button can't take focus, so it can't be inactive.

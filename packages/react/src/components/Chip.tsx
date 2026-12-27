@@ -4,7 +4,8 @@ import { MANIFESTS } from "../variants.ts";
 import { focusAfterRemoval } from "./focus-after.ts";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { forwardRef, useState } from "react";
+import { forwardRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx, chipVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
@@ -63,8 +64,7 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
   // The system's defaults (SystemDefaults) where the use gives none.
   const kind = useSystemDefault("chip", "kind", kindProp, chipVariants.manifest.variants.kind) ?? "filter";
   size = useSystemDefault("chip", "size", size, chipVariants.manifest.variants.size);
-  const [localSelected, setLocalSelected] = useState(defaultSelected);
-  const currentSelected = selected ?? localSelected;
+  const [currentSelected, setSelected] = useControllableValue(selected, defaultSelected, onSelectedChange);
   const selectable = kind === "filter";
   const primaryInteractive = selectable || clickable || Boolean(onClick);
   const classes = chipVariants({ kind, size, swatchOnly, pill: pill === true, rounded: pill === false }, className);
@@ -85,9 +85,7 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented || disabled || !selectable) return;
-    const next = !currentSelected;
-    if (selected === undefined) setLocalSelected(next);
-    onSelectedChange?.(next, event);
+    setSelected(!currentSelected, event);
   };
 
   const onDismiss = onDismissProp ?? onRemove;

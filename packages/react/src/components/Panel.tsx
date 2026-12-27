@@ -4,6 +4,7 @@ import { MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
 import { cx, panelVariants } from "../variants.ts";
@@ -200,10 +201,9 @@ export const PanelSection = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelSect
   // drop), as a Canvas section's (product UI rule 9).
   const tally = count != null && count !== false ? <span className="area-panel__count">{count}</span> : null;
   const sectionClass = cx("area-panel__section", Boolean(revealActions && actions) && "area-panel__section--reveal", className);
-  const [openState, setOpenState] = useState(defaultOpen);
-  const open = openProp ?? openState;
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
   if (collapsible && heading) {
-    const toggle = (event: MouseEvent<HTMLButtonElement>) => { const next = !open; if (openProp === undefined) setOpenState(next); onOpenChange?.(next, event); };
+    const toggle = (event: MouseEvent<HTMLButtonElement>) => setOpen(!open, event);
     return (
       <section ref={ref} className={sectionClass} data-collapsed={open ? undefined : ""} {...rest}>
         <div className="area-panel__heading">
