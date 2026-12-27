@@ -170,7 +170,9 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
     {trigger ? cloneElement(trigger, {
       "aria-haspopup": "dialog",
       "aria-controls": modalId,
-      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented) setOpen(true, event); },
+      // Only a non-modal drawer leaves its trigger in reach while open: it says so, and a press then asks for nothing (C5B-28).
+      ...(isModal ? {} : { "aria-expanded": open }),
+      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented && !open) setOpen(true, event); },
     } as Record<string, unknown>) : null}
     <dialog ref={modal} id={modalId} className="area-drawer__modal" {...labelled} {...(isModal ? {} : { popover: "manual" })}
       onClose={event => { if (open && ownEvent(event)) setOpen(false, event); }}

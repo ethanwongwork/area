@@ -265,3 +265,8 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the trigger's press as it opens and the drawer's own `close` event as it closes; a drawer that isn't modal passes the key or press that closed it. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word, and an open drawer's trigger (C5B-10, C5B-28)
+
+- The body breaks a word wider than itself, as Dialog's.
+- A non-modal drawer's trigger has `aria-expanded`; pressed while the drawer is open it no longer calls `onOpenChange(true)` again.

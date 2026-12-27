@@ -139,6 +139,7 @@
   /* Header, title, description and close: Dialog's title group, one rule for both (dialog.css). */
   /* The body scrolls between a fixed header and footer, with Dialog's bleed for focus rings. */
   .area-drawer__body {
+    overflow-wrap: break-word; /* as Dialog's (C5B-10) */
     --_drawer-bleed: calc(var(--area-focus-width) + var(--area-focus-gap));
     flex: 1 1 auto;
     min-block-size: 0;
