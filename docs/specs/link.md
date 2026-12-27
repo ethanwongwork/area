@@ -297,3 +297,7 @@ The hued inks read the hue role table (`--area-hue-<hue>-<role>`, packages/token
 - The app's Default note gives the line's real ink, the link's own (40% until review round 2, 2026-10-09).
 - The button form's `disabled` takes the disabled ink and drops the underline rather than dimming to the disabled
   opacity: it stands inside a sentence, where the words beside it stay at full strength. Kept as is.
+
+### 2026-12-27 · A word longer than its line (C5A-08)
+
+- A link breaks inside a word that is longer than its line, such as an address; it ran 131 past a 200 column.

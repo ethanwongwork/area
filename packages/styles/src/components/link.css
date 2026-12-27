@@ -29,6 +29,7 @@
        "Close underline"). */
     text-underline-offset: var(--area-underline-offset);
     text-decoration-skip-ink: auto;
+    overflow-wrap: break-word; /* an address wider than its line breaks inside (C5A-08) */
     border-radius: var(--area-radius-min);
     cursor: pointer;
     /* As a button (Link `as="button"`, a place with no address) it is the same text: none of the control's own box,
