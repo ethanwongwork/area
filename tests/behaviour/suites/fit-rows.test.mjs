@@ -200,10 +200,12 @@ behaviour("fit-rows", ({ it }) => {
     await page.press("Escape"); await page.frames();
     assert.equal(await page.eval(() => document.activeElement.getAttribute("role")), "combobox");
   });
-  live("a non-modal Drawer's trigger says it is open and asks once (C5B-28)", "drawer&side=none", async page => {
+  live("a non-modal Drawer's trigger says it is open, and pressed again closes it (C5B-28)", "drawer&side=none", async page => {
     assert.equal(await page.eval(() => document.querySelector("#t").getAttribute("aria-expanded")), "false");
-    await page.click("#t"); await page.settle(); await page.click("#t");
+    await page.click("#t"); await page.settle();
     assert.equal(await page.eval(() => document.querySelector("#t").getAttribute("aria-expanded")), "true");
-    assert.deepEqual(await page.eval(() => window.__log), ["drawer true"]);
+    await page.click("#t"); await page.settle();
+    assert.equal(await page.eval(() => document.querySelector("#t").getAttribute("aria-expanded")), "false");
+    assert.deepEqual(await page.eval(() => window.__log), ["drawer true", "drawer false"]);
   });
 });
