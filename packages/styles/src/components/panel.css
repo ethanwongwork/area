@@ -44,6 +44,9 @@
     /* Published under the panel prefix for nested parts (PropertyList), so a Popover's or a
        ColorPicker's own --_inset can't leak into them (audit F-27). */
     --_panel-inset: var(--_side);
+    /* How far a list of rows may hang its plates into the inset: 2 short of the panel's outer edge (owner, 2026-12-28,
+       P3-15). A small panel at Compact is 6 in, the rows' own pad, so its plates met the edge. */
+    --_panel-hang: calc(var(--_inset) - var(--area-space-2));
     /* The drawn corner, published so a Surface inside the panel nests concentrically with it (surface.css). */
     --_panel-corner: var(--_fr-block); /* the frame recipe's block corner (surface.css) */
     /* spec (owner, 2026-09-28: "shouldn't there be differences in text size and gaps between medium and
@@ -193,7 +196,7 @@
     /* The panel sets the width: the list fills it, its own default measure (Nav's 240) set aside. */
     inline-size: auto;
     max-inline-size: none;
-    margin-inline: calc(var(--_panel-row-pad) * -1);
+    margin-inline: calc(min(var(--_panel-row-pad), var(--_panel-hang)) * -1);
   }
   /* A Nav group's heading standing alone in a panel, over a list that is not a Nav (the desktop app's Sidebar: a list's
      name and its search over a Tree view, 2026-11-01), takes the same pad, so its name sits on the panel's text column

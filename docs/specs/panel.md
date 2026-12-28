@@ -511,3 +511,8 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ### 2026-12-23 · Only a ghost Button hangs in a heading (S4-03)
 
 - A heading's action hangs into the row actions' column only when it is a ghost Button, whose glyph is what is seen. A Segmented, an outline or a solid Button ends on the column, as the fields under it; it ran 8 past them.
+
+### 2026-12-28 · A list keeps 2 of the panel's edge (P3-15)
+
+- In a small panel at Compact the inset (8) and a row's own pad were equal, so a Nav's or a tree's plates touched the panel's edge. The list hangs out by its row's pad, or by the inset less `space-2` where that is less: plates 0 from the outer edge at types 12 and 13, density 28, now 2, and their words 6, now 8. Every other setting is unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
