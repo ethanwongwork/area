@@ -29,7 +29,7 @@ export default {
       "leading-icon": "An icon before the label, centred in the Badge's rounded end. Decorative.",
       label: "The text, cap-centred on the plate; with truncate it ends in an ellipsis.",
       "trailing-icon": "An icon after the label. Decorative.",
-      avatar: "A round person image before the label. Decorative: the label names the person.",
+      avatar: "A round person image before the label; at sm a person with no picture shows a plain disc, with no letter. Decorative: the label names the person.",
       flag: "A round locale flag before the label. Decorative.",
       dismiss: "A native button at the end with the Area dismiss glyph; its hit target is larger than the visible box.",
     },

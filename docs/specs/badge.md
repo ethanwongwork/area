@@ -81,7 +81,7 @@ code (Code). BadgeGroup lays badges out; it adds no badge paint.
 | size | sm 16, md 20 (default), lg 24 | Owner (2026-09-25) | Kbd 16/20; Indicator count 16; Notion 20; ChatGPT 16 and 22; Figma 16 and 18; Untitled 22/24/28 |
 | composition | dot, dot only | Status with a colored dot; a dot with no label | Notion status property (every status tag); Untitled with-dot; gallery "Dot only" |
 | composition | leading/trailing icon, icon-only | Glyph plus label | Untitled with-icon; none of the target products showed one |
-| composition | avatar, flag | Person or locale | Untitled with-avatar/flag; none of the target products showed one |
+| composition | avatar, flag | Person or locale; at sm an avatar shows its picture or plate, never a letter (2026-12-28) | Untitled with-avatar/flag; none of the target products showed one |
 | composition | dismiss | Removable label | Untitled with-close; none of the target products showed one on a badge |
 | composition | link | Badge that navigates | Figma "AI" label is inside a link |
 | behaviour | truncate | Long labels | Notion status truncates with an ellipsis |
