@@ -60,7 +60,7 @@ export interface CommandPaletteProps extends Omit<HTMLAttributes<HTMLDivElement>
   hotkey?: string;
   /** The search text, controlled. */
   query?: string;
-  /** The search text at first, uncontrolled. */
+  /** The search text at first, uncontrolled; closing the palette clears it. */
   defaultQuery?: string;
   /** Called with the search text as it is typed. */
   onQueryChange?: (query: string) => void;
@@ -137,6 +137,12 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
   const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); inputRef.current?.focus(); };
   // A closed palette opens at its first list again.
   useEffect(() => { if (!open && trail.length) setTrail([]); }, [open, trail.length]);
+  // And with an empty search, however it closed (C5B-19): only a chosen row cleared it. A page that holds `query` keeps it.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open && queryProp === undefined && query) setQuery("");
+    wasOpen.current = open;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- only a close clears it, never the first render's defaultQuery
 
   // Rows, grouped in the order each group first appears; the flat order is the arrow order.
   const rows = useMemo(() => {
@@ -227,7 +233,8 @@ export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, Command
     else if (event.key === "Enter") { if (composing(event)) return; event.preventDefault(); run(rows[current], event); }
     else if (event.key === "Backspace" && !query && trail.length && !event.repeat) { event.preventDefault(); back(); }
     // An Escape that dismisses an input method's candidates neither clears the query nor steps back (Q2).
-    else if (event.key === "Escape" && (!inline || trail.length)) { if (composing(event)) return; event.preventDefault(); escape(event); }
+    // Inline with neither, Escape is the page's.
+    else if (event.key === "Escape" && (!inline || trail.length || query)) { if (composing(event)) return; event.preventDefault(); escape(event); }
   };
 
   let index = -1;

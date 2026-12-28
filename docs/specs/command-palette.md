@@ -106,7 +106,8 @@ skipping disabled rows), Ctrl+Home/End jump, Enter runs the highlighted row and 
 with `items` opens a step instead of running (its `onSelect` still runs): the field empties, its placeholder becomes
 the item's, the trail of steps sits muted before the typed text (`aria-describedby` on the field), Back takes the
 search icon's place, and Escape or Backspace in an empty field goes back; the step's name is announced. A closed
-palette opens at its first list.
+palette opens at its first list with an empty search, however it closed; a page that holds `query` decides for itself.
+Inline, Escape clears the search, then leaves a step, and with neither it is the page's.
 `hotkey="mod+k"` toggles it (⌘ on Apple platforms, Ctrl elsewhere).
 
 **State hooks (manifest).** `open` is the modal dialog's own `[open]` (`stateAttributes: { open: "open" }`): the entry and exit read it (`surface.css`, the dialog and palette rules).
@@ -374,3 +375,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - Escape on the Back button left focus on the page, since Back goes with its step; every way back puts focus in the field.
 - An inline palette is never wider than its container; it was 600 in a 340 place. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-28 · An empty search each time; Escape inline (C5B-19, C5B-26)
+
+- Closed by the scrim, the hotkey or the page, the palette kept its search and opened on old results; only a chosen row cleared it. Every close clears it and `onQueryChange("")` says so once, also when it began with `defaultQuery`. A page that passes `query` keeps it.
+- Inline, Escape did nothing to a search. It clears it, and that Escape goes no further; with an empty search the key is the page's, as before.
+- The owner took both recommendations on 2026-12-28. Held by the behaviour `surfaces-rows` suite.

@@ -445,6 +445,7 @@ export default {
       ["Do", "Add keywords for words people search by that aren't in the label or description."],
       ["Do", "Set keepOpen on an item that should leave the palette open after it runs."],
       ["Do", "Use inline for a search embedded in a page or sidebar; it renders in place, as a search landmark."],
+      ["Do", "Expect an empty search each time it opens: every close clears it. Hold query yourself to keep one."],
       ["Do", "Give a result that lives somewhere a path (\"Label / Item one\"): it follows the name in the muted ink and shortens first."],
       ["Do", "Give items a preview when seeing the result helps choose it, such as a page; the pane hides when the palette is narrow."],
       ["Do", "Give a command that needs more input items of its own and a label ending in an ellipsis: choosing it opens them as a step."],
@@ -481,7 +482,7 @@ export default {
       ["Ctrl+P or Ctrl+K", "Moves the highlight up, as Up; where Ctrl+K is the hotkey, it closes the palette instead."],
       ["Ctrl+Home or Ctrl+End", "Highlights the first or last enabled row."],
       ["Enter", "Runs the highlighted row and closes the palette, unless the item keeps it open."],
-      ["Escape", "Clears the search, then leaves a step, then closes the palette; an Escape that belongs to an input method's composition does none of these. Right to left, the step chevron and Back mirror."],
+      ["Escape", "Clears the search, then leaves a step, then closes the palette (inline, it is then the page's); an Escape that belongs to an input method's composition does none of these. Right to left, the step chevron and Back mirror."],
       ["Backspace", "In an empty field inside a step, goes back a step."],
     ],
     aria: [

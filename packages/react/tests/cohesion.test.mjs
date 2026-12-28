@@ -2320,7 +2320,7 @@ test('every Escape handler on a text entry checks composing() first (Q2)', () =>
   const guarded = {
     'EditableText.tsx': /if \(composing\(event\)\) return;\s*if \(event\.key === "Enter"\)[^\n]*\n\s*else if \(event\.key === "Escape"\)/,
     'Composer.tsx': /event\.key === "Escape" && expanded && !composing\(event\)/,
-    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length\)\) \{ if \(composing\(event\)\) return;/,
+    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length \|\| query\)\) \{ if \(composing\(event\)\) return;/,
     'CustomSelect.tsx': /const filterKeyDown = [^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(composing\(event\)\) return;/,
     'Combobox.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
     'TagPicker.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
