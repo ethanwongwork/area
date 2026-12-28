@@ -210,7 +210,7 @@
   .area-color-picker__fields.area-input-group > .area-number-field { padding-inline-end: 0; }
   .area-color-picker__fields.area-input-group > .area-number-field:has(> .area-number-field__unit) { padding-inline-end: var(--area-ui-cluster); } /* a unit keeps opacity's inset: "°" touched the edge (PK-8) */
   /* The opacity part is Color field's (batch 9): as wide as three tabular digits and "%", the number
-     at the inset and "%" 8 from the end. A fixed 54 (Figma's, at 11px) squeezed "100" under the "%" at
+     closed up to a "%" 8 from the end (P3-03). A fixed 54 (Figma's, at 11px) squeezed "100" under the "%" at
      Area's 14px. */
   .area-color-picker__fields.area-input-group > .area-color-picker__opacity { flex: 0 0 auto; inline-size: max-content; padding-inline-end: var(--area-ui-cluster); /* spec: "%" 8 from the end (compact 6) */ }
   .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__control { flex: 0 0 auto; field-sizing: content; min-inline-size: 3.1ch; text-align: right; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */ }
