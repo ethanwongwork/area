@@ -257,7 +257,7 @@
   @media (hover: hover) { :is(a, button).area-badge:hover { background: var(--_bg-hover); border-color: var(--_border-hover); transition-duration: var(--area-hover-in); } }
   /* Pressed: each paint's own pressed step (2026-12-23, system review C-09; it laid the hover wash over the hover fill).
      The dismiss button presses on its own. */
-  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { color: var(--_fg-pressed, var(--_fg)); background: var(--_bg-pressed); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
+  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { background: var(--_bg-pressed); color: var(--_fg-pressed, var(--_fg)); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
   :is(a, button).area-badge:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* A solid badge never takes the ring flush on its fill (plan A6.1), as a solid Button. */
   :is(a, button).area-badge--solid:focus-visible { outline-color: color-mix(in srgb, var(--area-focus-color), var(--_on-solid) calc(var(--area-focus-solid-inside) * 100%)); outline-offset: var(--area-focus-solid-offset); }

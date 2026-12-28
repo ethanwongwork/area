@@ -59,6 +59,9 @@ test("Badge presses on its paint's pressed role, and Modern's shadow draws no se
     assert.match(badge, new RegExp(`--_surface-pressed: var\\(--area-${tone}-surface-active\\)`));
   }
   assert.match(badge, /--_surface-pressed: var\(--area-bg-mark-pressed\)/);
+  // A gray link's muted words were 4.22:1 on its pressed plate in light: they take the text ink there (P3-12).
+  assert.match(badge, /\.area-badge--color:where\(\.area-badge--neutral\) \{ --_fg-pressed: light-dark\(var\(--area-fg-default\), var\(--_fg\)\)/);
+  assert.match(badge, /color: var\(--_fg-pressed, var\(--_fg\)\)/);
   assert.match(badge, /var\(--area-shadow-control-framed\)/); assert.doesNotMatch(badge, /var\(--area-shadow-control\)/);
   assert.doesNotMatch(badge, /currentColor (12|20)%/);
 });
