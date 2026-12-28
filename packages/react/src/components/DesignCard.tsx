@@ -159,7 +159,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   designHeight?: number;
   /** Selected: the card's edge in the selection colour. */
   selected?: boolean;
-  /** The card is a control of its own (it opens or selects): hover lifts it, a press drops it, focus rings it. */
+  /** The card is a control of its own (it opens or selects): hover lifts it, a press drops it, focus rings it.
+   *  A frame's edge steps instead, and a bare card shows the hover and pressed plates. */
   interactive?: boolean;
   /** No container: no edge, fill or lift, the design alone on the page and always whole (a part or a phone is placed as
    *  a screen is, never held and cropped, since there is no frame to crop it at). A colour keeps its paint. */

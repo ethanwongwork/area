@@ -370,14 +370,14 @@ export default {
       ["Do", "Set scrim for words over a picture that fills the frame (fill with reveal) or a color. Where the picture ends above the words no fade is drawn and they keep the text ink."],
       ["Do", "Use caption stack for a file explorer's small containers: the title under a square room, the controls on hover."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
-      ["Don't", "Rely on the card's hover lift or selected edge when it is bare: there is no ground to show them, so the host shows hover and selection on its own slot (the Library's Plain view tints the slot)."],
+      ["Don't", "Rely on the selected edge when the card is bare: there is no ground to show it, so the host shows selection on its own slot (the Library's Plain view tints the slot). An interactive bare card does show hover and press."],
       ["Don't", "Show a part past 100% in a gallery: the card never enlarges a design, and Full view zooms it."],
       ["Don't", "Set interactive without making the card a control: give it a role, a tab stop and aria-pressed yourself."],
     ],
     // Spec: Anatomy; source: DesignCard.tsx.
     parts: {
       root: "The card: the ground with its caption under it, 4 apart.",
-      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge, its lift on hover; it clips what runs past it. With bare it draws nothing and clips nothing.",
+      ground: "The container: Card's corner (16 at the default), the tile tone with the card edge; it clips what runs past it. Interactive, a card lifts on hover; a frame steps its edge and takes a plate when pressed. Bare, it draws nothing at rest.",
       design: "The design's box at its true size, placed by its kind's rule as a transform, so it stays live DOM at every scale.",
       caption: "The row under the ground: the name's line 8 under it, on its edge, the detail, the controls at the end.",
       name: "The design's name, the item name every picture card shares: the UI text, strong, one line, then an ellipsis.",

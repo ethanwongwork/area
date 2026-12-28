@@ -306,6 +306,24 @@
      press never showed). A press on a control inside is that control's. */
   .area-design-card--interactive:not(.area-design-card--frame):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { --_lift: 0 0 0 0 transparent, 0 0 0 0 transparent; transition-duration: var(--area-duration-fast), 0s; }
 
+  /* A frame has no lift and a bare card no edge, so they answer the pointer in the shared state paint (C5C-19, owner
+     2026-12-28). A frame takes the hover edge the cards take at Hover lift 0; held, the strong edge and a plate: the pressed
+     fill, or the hover fill in a boxed frame, whose fact (#6d6d6d) reads 4.7:1 on it and 4:1 a step further. A bare card
+     takes the translucent hover and pressed plates, since what is under it is unknown; one whose design covers its ground
+     (fill) shows its edge instead. A color keeps its paint. The press outranks the hover and a press on a control inside
+     is that control's. */
+  .area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare) { --_press: var(--area-bg-component-pressed); }
+  .area-design-card--interactive.area-design-card--frame:is(.area-design-card--head, .area-design-card--stack) { --_press: var(--area-bg-component-hover); }
+  .area-design-card--interactive.area-design-card--frame.area-design-card--plain { --_press: var(--area-bg-hover); }
+  .area-design-card--interactive.area-design-card--bare { --_press: var(--area-bg-pressed); }
+  .area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare) > .area-design-card__ground { transition: border-color var(--area-fade-fast) var(--area-ease-effects), background-color var(--area-duration-quick) var(--area-ease-effects), box-shadow var(--area-duration-base) var(--area-ease-in); }
+  @media (hover: hover) {
+    .area-design-card--interactive:is(.area-design-card--frame:not(.area-design-card--bare, .area-design-card--plain), .area-design-card--bare.area-design-card--fill):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { --_edge: var(--_edge-state); border-color: var(--area-edge-control-hover); transition-duration: var(--area-hover-in); }
+    .area-design-card--interactive.area-design-card--bare:not(.area-design-card--color, .area-design-card--fill):hover > .area-design-card__ground { background-color: var(--area-bg-hover); transition-duration: var(--area-hover-in); }
+  }
+  .area-design-card--interactive:is(.area-design-card--frame:not(.area-design-card--bare), .area-design-card--bare.area-design-card--fill):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { --_edge: var(--_edge-state); border-color: var(--area-edge-control-strong); transition-duration: var(--area-press-in); }
+  .area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare):is(:not(.area-design-card--color), .area-design-card--head, .area-design-card--stack):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { background-color: var(--_press); transition-duration: var(--area-press-in); }
+
   /* A color is the content, so it keeps its paint in forced colors (CONTRAST.md; C5C-07), with a system edge; what stands on
      it goes back to the system's. */
   @media (forced-colors: active) {
@@ -406,6 +424,9 @@
     --_weight: var(--area-weight-regular);
     padding-inline: var(--area-space-4) 2px; /* spec */
   }
+  /* The head's controls are set into the frame's corner, the mat and its edge from both sides, so they are concentric with it:
+     16 − 9 = 7 (P3-06, owner 2026-12-28; it was the plate's own 6). The rule is inset.css's, "A corner control". */
+  .area-design-card__header .area-button { --_cc-corner: var(--_corner); --_cc-at: calc(var(--_edge) + var(--_row)); }
   /* The frame's plate and ink are the quiet controls'; a solid one, or one in a tone, keeps its own pair, or its icon is
      black on its fill (CD-25, 2026-12-23). */
   .area-design-card__tools .area-button.area-button--neutral:not(.area-button--solid) {
@@ -427,9 +448,6 @@
     --_surface: light-dark(var(--area-green-150), var(--area-success-surface)); /* spec #b4ffbe, Area's green 150 #b5fac0 */
     --_tone-fg: var(--area-fg-success); /* the references' #259b35 on this tint is 2.99:1; 4.6:1 (D-01, owner 2026-12-22) */
   }
-  /* The head's controls are set into the frame's corner, the mat and its edge from both sides, so they are concentric with it:
-     16 − 9 = 7 (P3-06, owner 2026-12-28; it was the plate's own 6). The rule is inset.css's, "A corner control". */
-  .area-design-card__header .area-button { --_cc-corner: var(--_corner); --_cc-at: calc(var(--_edge) + var(--_row)); }
   :is(.area-design-card__title, .area-design-card--stack > :where(.area-design-card__ground) > .area-design-card__caption) .area-badge--info.area-badge--soft {
     --_surface: light-dark(var(--area-blue-150), var(--area-info-surface)); /* pick: the same step of blue */
     --_tone-fg: light-dark(var(--area-blue-600), var(--area-fg-info));

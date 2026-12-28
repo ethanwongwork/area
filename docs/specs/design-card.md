@@ -52,11 +52,11 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 | | `color` | A colour painting the card, with the swatch ring |
 | `aspect` | `square` (default), `wide` (16:9) | A screen is wide unless set. Asset card's `wide` is 2:1 and its 16:9 is `screen`; `screen` can't be an aspect here (it is a layout, one class), so the two meet when Asset card retires (system gaps C8, 2026-11-07) |
 | `focus` (prop) | `center` (default), `top`, `start`, `whole` | Where a held part is kept when the card crops it; `whole` never holds and crops it: the part shrinks to fit, as a screen does (an element's variants, Library, 2026-11-25) |
-| `interactive` | boolean | The card is a control: hover lifts, focus rings, a press drops |
+| `interactive` | boolean | The card is a control: hover lifts, focus rings, a press drops. A frame steps its edge and a bare card shows a plate instead (States) |
 | `bare` | boolean | No container: no edge, fill or lift; the design alone and always whole (a part or a phone placed by the screen rule). A gallery's Plain view (Library, 2026-11-25). A colour keeps its paint |
 | `look` | `card` (default), `frame` | A frame: controls along its top, its title (a fact only when needed) in a row of the controls' height along its foot, the design between (2026-12-01; title row 2026-12-04) |
 | `ground` | `well` (default), `surface`, `plain` | A frame's paint: a light well (the tile's grey); the raised surface with the faint edge; or nothing, its faint edge shown on hover when interactive (2026-12-04) |
-| `caption` | `below`, `inside` (a frame's default), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
+| `caption` | `below` (a card's default, and a frame's with an `overlay`), `inside` (a frame's default otherwise), `stack`, `head` | Where a frame's name sits. `head` (2026-12-05) is the boxed frame's header: the name, the muted fact and the actions (a status Badge) at the start, the controls and the end controls at the end, one 20 row over the room. `stack` (boxed since 2026-12-05) puts the room first, the controls over its top end, and the name, fact and actions each on a line under it (the file explorer's small container) |
 | `room` | boolean | A frame's aspect (or `--area-design-card-ratio`) is its room's, between the rows, and the frame hugs the room and its rows: a 1:1, 16:9 or content-shaped picture under the controls (2026-12-04) |
 
 ## Anatomy
@@ -67,7 +67,10 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - caption: the name on the ground's edge, the detail (true size by default, muted, tabular figures), the actions at the end. Where they do not fit, the name is cut first, down to 2em, and then the detail; the actions stay whole.
 - header (`caption="head"`): the title (name, detail, actions) and the tools (controls, end controls) in one row over the room.
 - title, tools: the header's two ends; in `stack` the tools lie over the room's top end, 4 in.
-- room (boxed frames): the design's box inside the mat, its own paint (`--area-design-card-room-paint`) and inner corner.
+- room (boxed frames): the design's box inside the mat, its own paint (`--area-design-card-room-paint`) and inner corner: the
+  frame's less its edge and mat, 7 (16 − 1 − 8; 12 − 1 − 4 in a stack). The header's tools, set in as far, take 7 too
+  (`inset.css`, "A corner control"); a stack's keep a plate's own 6.
+- scrim: under the words only where the design can run under them (`reveal`, a color, or a design cropped by the frame).
 
 ## Decisions
 
@@ -92,6 +95,11 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - selected: the ground's edge in `stroke-selected`, with the Selected stroke width and tint.
 - interactive: `:focus-visible` rings the ground. Hover lifts it, or at Hover lift 0 darkens its edge one step; a press
   drops it (not a press on a control inside it).
+- interactive frame (well, surface, or a color): hover takes `edge-control-hover`, as the cards do at Hover lift 0; a press takes
+  `edge-control-strong` and a plate, `bg-component-pressed`, or `bg-component-hover` in a boxed frame (its fact, `#6d6d6d`,
+  is 4.7:1 on it and 4.0:1 on the pressed one). A plain frame keeps its faint hover edge and presses on `bg-hover`.
+- interactive and bare: `bg-hover`, then `bg-pressed`, on the ground's shape; with `fill` the edge steps instead, since the
+  design covers the ground. A color keeps its paint in every state. The words' ink never changes.
 
 ## Behavior and accessibility
 
@@ -308,10 +316,21 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 
 - A held press painted the same as hover: the hover rule had one class more. They weigh the same now, so a press drops the card; a press on a control inside keeps it raised.
 - In forced colors a color keeps its paint, with an edge in CanvasText. It was an empty frame.
-- Open for the owner (C5C-12): `overlay` with the default caption draws two lines of words on each other, 25 by 13 to 17. Set `caption="below"` with an `overlay`, as the tile does. A default of `below` was tried and put back the same day: it moved the name from 269 of 300 to 308, and a default look is the owner's to change.
-- Open for the owner (C5C-13): `fill` with `scrim` and no `reveal` fades the well under the name, whose white reads 2.05 to 2.68:1 in light. Drawing the scrim only where the design runs under the words was tried and put back the same day: it took away a 45% scrim and the white name.
+- Then open for the owner, answered 2026-12-28 (C5C-12): `overlay` with the default caption draws two lines of words on each other, 25 by 13 to 17. Set `caption="below"` with an `overlay`, as the tile does. A default of `below` was tried and put back the same day: it moved the name from 269 of 300 to 308, and a default look is the owner's to change.
+- Then open for the owner, answered 2026-12-28 (C5C-13): `fill` with `scrim` and no `reveal` fades the well under the name, whose white reads 2.05 to 2.68:1 in light. Drawing the scrim only where the design runs under the words was tried and put back the same day: it took away a 45% scrim and the white name.
 - A long name gives way before the detail, so a size reads whole (`200 × 640`).
 - A `fill` frame with no controls at its head lost its picture; it fills the room.
-- Open for the owner: whether an interactive frame on a well or a surface, or a bare one, answers hover and press (C5C-19).
+- Then open for the owner, answered 2026-12-28: whether an interactive frame on a well or a surface, or a bare one, answers hover and press (C5C-19).
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
 - A card mounted where it is not displayed read no width, took its design for a fluid one and kept 16rem for it once shown (RV-05). It is measured only where it is displayed.
+
+### 2026-12-28 · The owner's answers (P3-06, P3-22, P3-23, C5C-12, C5C-13, C5C-19)
+
+- The owner took the recommendation on each.
+- P3-06: the header's tools are concentric with the frame, corner 7 (was 6).
+- P3-22: the room, and a filled design between rows, count the frame's edge: corner 7 (was 8), as Asset card counts it.
+- P3-23: the Scrim tile holds its overlay shown. The card still waits for the pointer.
+- C5C-12: a frame with an `overlay` puts its name below by default; a `caption` given still wins. The two were drawn on each other, 25 by 13 to 17.
+- C5C-13: the scrim is drawn only where the design can run under the words. Over a `fill` that ends above the name, the name is in the text ink.
+- C5C-19: an interactive frame, and a bare card, answer hover and press (States, above). They painted the same at rest, hovered and held.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.

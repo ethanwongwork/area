@@ -1,6 +1,6 @@
 // Charts, tables, cards and players at their edges (system review 2026-12-22, phase 5, C5C; docs/specs/chart.md, table.md,
 // design-card.md, video-player.md, card.md). `?charts` adds the charts (each measures its
-// own labels, a slow page), `?rtl` sets dir="rtl", `?big` the largest type and density.
+// own labels, a slow page), `?rtl` sets dir="rtl", `?frames` draws the interactive frames alone, `?big` the largest type and density.
 import { createRoot } from "react-dom/client";
 import { AssetCard, Attachment, Button, Card, CardCarousel, CardContent, CardDescription, CardFooter, CardMedia, CardTitle, Chart, Checkbox, CodeBlock, DesignCard, Table, TableHeaderCell, TableLink, VideoPlayer } from "@area/react";
 import "@area/styles/area.css";
@@ -26,7 +26,12 @@ function Rows({ rows = 12, columns = 6, ...props }) {
   </Table>;
 }
 
+/** Every kind of interactive frame, and a bare card (C5C-19). */
+const Frames = () => [["well", {}], ["surface", { ground: "surface" }], ["below", { caption: "below" }], ["head", { ground: "surface", caption: "head" }], ["stack", { ground: "surface", caption: "stack" }], ["plain", { ground: "plain" }], ["color", { kind: "color", color: "rgb(226, 34, 68)" }], ["bare", { bare: true, look: "card" }], ["bare-fill", { bare: true, fill: true, look: "card" }], ["still", { interactive: false }]].map(([name, props]) =>
+  <div key={name} data-frame={name} style={{ inlineSize: 240 }}><DesignCard look="frame" interactive tabIndex={0} name="Name" detail="Value" controlsEnd={props.look ? undefined : <Button size="sm" iconOnly icon={<svg />} aria-label="More" />} {...props}><span>Text</span></DesignCard></div>);
+
 function App() {
+  if (query.has("frames")) return <div style={{ display: "grid", gap: 24, padding: 24 }}><Frames /></div>;
   return <div style={{ display: "grid", gap: 24, padding: 24, inlineSize: 400 }}>
     {query.has("charts") && <>
     {["bar", "line", "area"].flatMap(kind => Object.entries(labels).map(([name, x]) => <div key={kind + name} data-chart={`${kind} ${name}`} style={{ inlineSize: 340 }}>
@@ -41,13 +46,16 @@ function App() {
     <div id="host-wide" style={{ inlineSize: 300, overflow: "auto" }}><Rows flush rows={3} /></div>
     {query.has("charts") && <>
     {["sm", "md", "lg"].flatMap(size => [2034, 123456791, 123456789015, 12345678901237, 923456789012348].map(total => <div key={size + total} data-donut={`${size} ${total}`} style={{ inlineSize: 220 }}><Chart kind="donut" size={size} label="Chart" x="x" series={one} data={[{ x: "A", a: total - 3 }, { x: "B", a: 3 }]} /></div>))}
+    {["sm", "md", "lg"].map(size => <div key={size} data-zero={size} style={{ inlineSize: 220 }}><Chart kind="donut" size={size} label="Chart" x="x" series={one} data={[{ x: "A", a: 0 }, { x: "B", a: 0 }]} /></div>)}
     <div data-donut="sm unbroken" style={{ inlineSize: 220 }}><Chart kind="donut" size="sm" label="Chart" x="x" series={one} formatValue={() => "123456789012345678901234"} data={[{ x: "A", a: 1 }]} /></div>
     </>}
     <div id="design" style={{ inlineSize: 240 }}><DesignCard interactive tabIndex={0} name="Name"><span>Text</span></DesignCard></div>
     {["inside", "scrim", "reveal"].map(name => <div key={name} id={`frame-${name}`} style={{ inlineSize: 300 }}>
       <DesignCard look="frame" name="Name" fill={name !== "inside"} scrim={name !== "inside"} reveal={name === "reveal"} overlay={name === "inside" ? <span>Title</span> : undefined}><div style={{ blockSize: "100%" }} /></DesignCard>
-    {["sm", "md", "lg"].map(size => <div key={size} data-zero={size} style={{ inlineSize: 220 }}><Chart kind="donut" size={size} label="Chart" x="x" series={one} data={[{ x: "A", a: 0 }, { x: "B", a: 0 }]} /></div>)}
     </div>)}
+    <div id="frame-caption" style={{ inlineSize: 300 }}><DesignCard look="frame" caption="inside" name="Name" overlay={<span>Title</span>}><span>Text</span></DesignCard></div>
+    <div id="frame-open" style={{ inlineSize: 300 }}><DesignCard look="frame" name="Name"><span>Text</span></DesignCard></div>
+    <Frames />
     <div id="immersive-footer" style={{ inlineSize: 320 }}><Card layout="immersive" style={{ blockSize: 340 }}><CardMedia aria-hidden="true" /><CardContent><CardTitle>Title</CardTitle></CardContent><CardFooter><Button size="sm">Open</Button></CardFooter></Card></div>
     <div id="color" style={{ inlineSize: 160 }}><DesignCard kind="color" color="rgb(226, 34, 68)" name="Name" /></div>
     {["black", "steelblue"].flatMap(color => ["sm", "md", "lg"].map(size => <div key={color + size} data-immersive={`${color} ${size}`} style={{ inlineSize: 280 }}>

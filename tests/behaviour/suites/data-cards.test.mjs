@@ -85,17 +85,47 @@ behaviour("data-cards", ({ it }) => {
     await page.up(); await page.move(0, 0);
   }, { fresh: false });
 
-  // The owner's defaults (docs/specs/design-card.md, 2026-12-27): changing one is his decision.
-  it("a frame's name is inside with an overlay too, and a scrim is drawn with or without reveal; a filled picture has its room", async page => {
-    const [inside, scrims, tall] = await page.eval(() => {
-      const box = s => document.querySelector(s).getBoundingClientRect();
-      const name = box("#frame-inside .area-design-card__name"), ground = box("#frame-inside .area-design-card__ground");
-      return [name.bottom < ground.bottom && name.top > ground.top + ground.height / 2, ["scrim", "reveal"].map(id => { const c = getComputedStyle(document.querySelector(`#frame-${id} .area-design-card__caption`)); return c.backgroundImage.includes("gradient") && c.color; }), box("#frame-scrim .area-design-card__design").height];
-    });
-    assert.ok(inside, "the name is inside the frame");
-    assert.ok(scrims[0] && scrims[0] === scrims[1], `one scrim and one ink (${scrims})`);
-    assert.ok(tall > 100, `the picture is ${tall} tall`);
+  // The owner's answers of 2026-12-28 (docs/specs/design-card.md): changing one is his decision.
+  it("a frame's name goes below it with an overlay, inside without one, and where a caption says (C5C-12)", async page => {
+    assert.deepEqual(await page.eval(() => ["inside", "open", "caption"].map(id => { const box = s => document.querySelector(`#frame-${id} ${s}`).getBoundingClientRect(); return box(".area-design-card__name").top >= box(".area-design-card__ground").bottom ? "below" : "inside"; })), ["below", "inside", "inside"]);
   }, { fresh: false });
+
+  for (const theme of ["light", "dark"]) it(`a scrim is drawn only where the picture runs under the name, which reads either way; a filled picture has its room (C5C-13, ${theme})`, async page => {
+    await page.eval(theme => { document.documentElement.dataset.areaTheme = theme; }, theme); await page.settle();
+    const [plain, reveal, tall] = await page.eval(() => {
+      const at = document.createElement("canvas").getContext("2d"), rgb = c => { at.clearRect(0, 0, 1, 1); at.fillStyle = c; at.fillRect(0, 0, 1, 1); return [...at.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const read = id => { const words = document.querySelector(`#frame-${id} .area-design-card__caption`), [x, y] = [getComputedStyle(words.querySelector(".area-design-card__name")).color, getComputedStyle(document.querySelector(`#frame-${id} .area-design-card__ground`)).backgroundColor].map(lum).sort((m, n) => n - m); return { scrim: getComputedStyle(words).backgroundImage.includes("gradient"), ink: rgb(getComputedStyle(words).color).join(), ratio: (x + 0.05) / (y + 0.05) }; };
+      return [read("scrim"), read("reveal"), document.querySelector("#frame-scrim .area-design-card__design").getBoundingClientRect().height];
+    });
+    assert.deepEqual([plain.scrim, reveal.scrim, reveal.ink], [false, true, "255,255,255"]);
+    assert.ok(plain.ratio >= 4.5, `the name reads ${plain.ratio.toFixed(2)}:1`);
+    assert.ok(tall > 100, `the picture is ${tall} tall`);
+  });
+
+  it("a boxed frame's room and header tools count its edge and its mat, a pill stays a pill and Corner 0 is square (P3-06, P3-22)", async page => {
+    const read = () => page.eval(() => ["head .area-design-card__room", "head .area-design-card__tools .area-button", "stack .area-design-card__room"].map(at => { const [name, part] = [at.split(" ")[0], at.slice(at.indexOf(" ") + 1)]; return parseFloat(getComputedStyle(document.querySelector(`[data-frame="${name}"] ${part}`)).borderTopLeftRadius); }));
+    assert.deepEqual(await read(), [7, 7, 7]);
+    await page.eval(() => { document.documentElement.dataset.areaRadius = "0"; }); await page.settle();
+    assert.deepEqual(await read(), [0, 0, 0]);
+  });
+
+  for (const theme of ["light", "dark"]) it(`an interactive frame and a bare card answer hover and press, a press on a control inside is its own, and the ink stays (C5C-19, ${theme})`, async page => {
+    await page.eval(theme => { document.documentElement.dataset.areaTheme = theme; }, theme);
+    const look = name => page.eval(name => { const at = document.querySelector(`[data-frame="${name}"]`), s = getComputedStyle(at.querySelector(".area-design-card__ground")); return { edge: s.borderTopColor, fill: s.backgroundColor, ink: getComputedStyle(at.querySelector(".area-design-card__name")).color }; }, name);
+    for (const name of ["well", "surface", "below", "head", "stack", "plain", "color", "bare", "bare-fill", "still"]) await page.step(name, async () => {
+      await page.move(0, 0); await page.settle();
+      const rest = await look(name);
+      const [x, y, cx, cy] = await page.eval(name => { const at = document.querySelector(`[data-frame="${name}"]`); at.scrollIntoView({ block: "center" }); const b = at.querySelector(".area-design-card__ground").getBoundingClientRect(), c = at.querySelector(".area-button")?.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2, c ? c.x + c.width / 2 : 0, c ? c.y + c.height / 2 : 0]; }, name);
+      await page.move(x, y); await page.settle(); const hover = await look(name);
+      await page.down(); await page.settle(); const press = await look(name); await page.up();
+      if (name === "still") { assert.deepEqual([hover, press], [rest, rest]); return; }
+      assert.notDeepEqual(hover, rest, "hover shows"); assert.notDeepEqual(press, hover, "the press outranks the hover");
+      assert.deepEqual([hover.ink, press.ink], [rest.ink, rest.ink]);
+      if (name === "color") assert.equal(press.fill, rest.fill, "a color keeps its paint");
+      if (cx) { await page.move(cx, cy); await page.settle(); await page.down(); await page.settle(); assert.deepEqual(await look(name), hover, "a press on its control"); await page.up(); }
+    });
+  }, { query: "?frames", timeout: 60000 });
 
   it("an immersive card's text stands midway between the picture's room and its footer, on one ground (C5C-08)", async page => {
     const [above, under, gap] = await page.eval(() => {
