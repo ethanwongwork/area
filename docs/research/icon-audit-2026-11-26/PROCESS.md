@@ -203,4 +203,9 @@ reason beside it in the code; no exception was added and no threshold loosened.
 The whole set went from 472 to 216. The new rules also name 14 drawings the old ones passed: ten frames with
 r 1.5 or 2 (gas-can, gas-pump, layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar,
 washing-machine; microwave's window is r 0.5), one small part with r 1 (dialog), and dots that stand over a line without being an i, ! or ? (cake, clip-content,
-midi, mosque). They stay warnings. The owner approved those drawings, so a change is the owner's.
+midi, mosque). The owner approved those drawings, so a change was the owner's.
+
+**Decided 2026-12-28 (P3-10):** the ten frames and the dialog are redrawn to the rule, with three frames the check cannot see (desk,
+projector-screen, rename); the dots are kept and are exceptions (`parts.dots-rings`). Spec, "Frame corners, 2026-12-28". The
+set went from 217 warnings to 191. Three are new and are side effects on drawings that did not change, because the redrawn frames moved the
+groups they are measured in: clipboard-paste (`parts.identity`), balloon and person-standing (`size.apparent`).

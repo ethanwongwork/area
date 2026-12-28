@@ -326,3 +326,11 @@ round-by-round record is in `docs/specs/icons.md`; add each new decision here to
 - The review page shows what changed and the whole latest set together. No approval questions on the page, no round-by-round history.
 - Thin-part fixes are for extreme cases only (specks, spikes, parts that nearly touch). The globe with pointed tips is preferred to squared tips.
 - A question mark gets longer at the stem under the hook (toward the dot), not at the hook's start.
+
+## 2026-12-28
+
+- Frame corners follow the rule with no per-icon exception: 1, or 0.5 where a closed part's short side is under 3.5. gas-can, gas-pump,
+  layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar, washing-machine and dialog were redrawn to it
+  (P3-10), and desk, projector-screen and rename with them, as they share the frame.
+- cake, clip-content, midi and mosque keep their dots over a line: a flame, a crop mark, a key, a tower. The ⌀1.75 dot at 2.375 is for i, !
+  and ? only.
