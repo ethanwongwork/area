@@ -515,3 +515,11 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 
 - The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
   (`--on-color`) and the paint are unchanged.
+
+## Every solid darkens on press, 2026-12-28 (P3-13, PR-07)
+
+- **What changed:** warning and caution darken on hover and press in both themes, as every other solid. Light warning
+  #fe9c51 → #fe8c30 → #fd7b00 (black label 10.1, 9.0, 8.0:1; it went to 14.2). Dark caution #f9ba1d → #f3b303 → #edac00,
+  as in light. Dark warning #fe9c51 → #fa994f → #f6964d (10.1, 9.7, 9.4:1).
+- **Why:** owner, on the decisions page: one press should look like one press. This supersedes the lightening above.
+- **Dark warning's step is small** because its label is near its floor in dark (Lc 63.6 at rest, 60 needed); the floor holds.

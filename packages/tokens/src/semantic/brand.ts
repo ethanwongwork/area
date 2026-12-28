@@ -17,7 +17,7 @@
  *   bg-brand-page,    the primary family's lightest (light) or deepest (dark) rung as a page, its 900 as a deep ground with
  *   bg-brand-ground   its label; the page and the inverse ground with no brand
  */
-import { type BuiltScale, type ScaleSpec, type Theme, buildScale } from "../color/scale.ts";
+import { type BuiltScale, type ScaleSpec, type Theme, buildScale, solidHoverHex } from "../color/scale.ts";
 import { type Family, brandFamily, harmonisedFamily, supportingFamilies, PALETTE_SUPPORT, paletteFamily } from "../color/brand.ts";
 import { SRGB, deltaEOk, parseHex, rgbToOklab } from "../color/oklab.ts";
 import { apcaMagnitude, wcagContrastHex } from "../color/contrast.ts";
@@ -82,7 +82,7 @@ function tonalTokens(prefix: "secondary" | "tertiary", scale: BuiltScale, base: 
   if (shade !== null) {
     const step = scale.solidSteps[shade], hexAt = (level: Level) => scale.steps.find(s => s.level === level)!.hex;
     out[`${prefix}-solid`] = hexAt(step.level);
-    out[`${prefix}-solid-hover`] = hexAt(step.hover);
+    out[`${prefix}-solid-hover`] = solidHoverHex(scale.steps, step);
     out[`fg-on-${prefix}`] = step.fg;
   }
   return out;

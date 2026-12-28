@@ -368,11 +368,13 @@ own step.
   inside by its own edge, so it never overlaps a neighbour in a tight toolbar. A ring never sits flush on a solid fill of
   its own colour, and under Contrast More every ring is 3px and off by the gap ([Contrast](CONTRAST.md#focus)).
 
-- **Solid fills** step one way: the press carries on from the hover in the hover's own direction, as far again at Pressed
-  fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). Hover goes away from
-  the page, with two exceptions. A fill whose label would fall under its contrast that way, on hover or on the press, goes
-  the other way: a white-labelled solid (blue, green, red, purple) darkens in dark too. The dark neutral solid steps down
-  from #f3 (#e2, #d1; owner, 2026-12-22), since near white has no room above it: up to #fa and #fff it hardly showed.
+- **Solid fills darken, on hover and again on press**, in light and dark, whatever their label (owner, 2026-12-28, P3-13:
+  a warning button that faded as you pressed it read as turning off). The press carries on from the hover, as far again at
+  Pressed fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). The hover is
+  one palette rung darker (`solidHoverAt`, `color/scale.ts`). A black label loses contrast as its fill darkens, so where a
+  rung would take it under its floor on the press the fill darkens only as far as the label holds: warning in dark goes
+  #fe9c51 → #fa994f → #f6964d (Lc 60.2, floor 60), a smaller step than its light one. Only a fill already at that
+  floor (an accent hue near 40 to 50, dark) still lightens. The dark neutral solid steps down from #f3 (#e2, #d1).
 - **Hover changes one thing:** the plate, the edge or the underline. Ink and opacity stay
   fixed. Pointer hover sits under `@media (hover: hover)` so a tap leaves no stuck plate.
 - **Hover-revealed content hides only where there is hover** (plan B7.11, 2026-11-14): row actions, a Card's
@@ -1186,8 +1188,8 @@ fails one that does.
   inset.css's list, or rounds as it does; a content-sized card whose trimmed text sums to a fraction rounds its height up
   (`calc-size(auto, round(up, size, 1px))`: Card, Surface, Popover, Dialog and the choice cards, one rule in `surface.css`
   and one in `choice.css`, SF-36). `cohesion.test.mjs` fails a padding that
-  reads `1cap` outside `round()`. A cap centred vertically in a row stays on its exact centre: the vertical cap rule
-  (0.1 px) outranks the grid there.
+  reads `1cap` outside `round()`. A cap centred vertically in a row or a mark stays on its exact centre: the vertical cap
+  rule (0.1 px) outranks the grid there.
 - **Glyphs draw at native sizes** (plan A11.3): a glyph's box reads an `icon-*` token or a native size (16, 20, 24, 32;
   the 12 and 10 cuts), and a figure that scales its glyph snaps to the nearest one (File page's 32 at 96, was 30).
 - **Nested boxes own their insets.** Swatches, dots, avatars and nested controls use their
@@ -1225,10 +1227,9 @@ fails one that does.
   Area's Tag). Tag and Kbd take the same mark text at every size and density (owner, 2026-11-11, plans B5.2 and A9.9:
   a mark's text follows its size prop, never density). They differ only in paint (a status carries its tone, a count stays neutral),
   weight (status 500, count 400) and the status mark. A one-character count drops its sides,
-  so it is a circle as a pill. Count, Badge and Tag centre their cap on one whole-pixel
-  baseline, `edge + round((H − 2 · edge + 1cap) / 2)` from the plate's top, so marks of one
-  height and text draw their words on the same pixel row at every type and density (owner,
-  2026-11-07; Tag dropped the optical lift that Citation keeps for lowercase site names). In a heading or a name, every mark is centred on the label's
+  so it is a circle as a pill. Every mark centres its cap in its plate exactly, `(H − 1cap) / 2` above and below it,
+  so marks of one height and text still share one baseline at every type and density (owner, 2026-12-28, P3-19: they stood
+  on a whole-pixel baseline from 2026-11-07, up to 0.48 off centre). In a heading or a name, every mark is centred on the label's
   cap and follows what precedes it by one space and 2 (the app's `.studio-count`). A count of things (rows in a tree,
   items in a section, a tab or a group) is a plain Count, a muted number with no plate and no sides; a count that asks
   for attention (unread, new, errors) keeps the soft plate (owner, 2026-11-25).
@@ -1242,7 +1243,8 @@ fails one that does.
     (Tag md is 11/14 like Badge, owner 2026-11-11);
   - side: (H − 6) / 2 from the outer edge, the edge counted once (4 / 6 / 8 at type 13); a one-character count drops its
     sides, a circle;
-  - baseline: `edge + round((H − 2 · edge + 1cap) / 2)` from the plate's top, and a dot or icon centres on that cap;
+  - cap: centred in the plate, `(H − 1cap) / 2` above and below, never rounded to a pixel (owner, 2026-12-28, P3-19); a
+    dot or icon is centred in the plate too;
   - corner: the pill role for status and counts (Badge, Count by their Pills flags; Citation and Indicator's count
     always), `radius-full` itself (one value, never full plus a corner; 2026-11-14), otherwise the Corner setting's
     corner for H; the chip role for objects (Tag, Kbd, inline Code, Stepper's marker), the small corner, at most H / 2.
