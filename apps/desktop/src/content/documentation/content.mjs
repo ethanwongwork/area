@@ -1048,6 +1048,7 @@ export default {
       center: "The donut's total, in the middle.",
       "center-label": "What the total counts, under it.",
       tooltip: "Area's Tooltip beside the value: its x, then a row per series with its key, name and value.",
+      track: "The empty ring of a donut whose total is 0, in the grey every empty track takes.",
       "tooltip-title": "The x the tooltip is about.",
       "tooltip-row": "One series in the tooltip: key, name and value.",
       key: "An 8 square of a series' color, in the legend and the tooltip.",

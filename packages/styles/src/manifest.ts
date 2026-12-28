@@ -1316,7 +1316,7 @@ export const chart = {
   states: ["active", "loading", "busy"],
   stateAttributes: { loading: "aria-busy", busy: "aria-busy" },
   elements: [
-    "plot", "svg", "grid", "baseline", "guide", "tick", "mark", "band", "line", "wash", "part", "dot", "center", "center-label",
+    "plot", "svg", "grid", "baseline", "guide", "tick", "mark", "band", "line", "wash", "part", "dot", "track", "center", "center-label",
     "tooltip", "tooltip-title", "tooltip-row", "key", "legend", "legend-item", "legend-label", "view", "table", "empty",
     "label", "figure", "change", "note",
   ],

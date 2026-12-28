@@ -51,6 +51,12 @@ behaviour("shown", ({ it }) => {
     assert.ok(await page.eval(() => document.querySelectorAll("#set path.area-chart__mark").length > 4));
   });
 
+  it("a donut whose total is 0, hidden then shown, draws its empty ring (C5C-16)", async page => {
+    await draw(page, { fresh: true, hide: true, zero: true }); await page.settle(); await alive(page);
+    await draw(page, { zero: true }); await page.settle(); await alive(page);
+    assert.equal(await page.eval(() => document.querySelectorAll("#set path.area-chart__track").length), 1);
+  });
+
   it("a DOM that measures no text still draws a chart (RV-01)", async page => {
     await page.eval(() => { for (const name of ["getSubStringLength", "getNumberOfChars", "getComputedTextLength"]) delete SVGTextContentElement.prototype[name]; });
     await draw(page, { fresh: true }); await page.settle(); await alive(page);

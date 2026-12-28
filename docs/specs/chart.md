@@ -84,6 +84,7 @@ root          div.area-chart                  owns: kind, size (--_chart-height)
       line    path.area-chart__line           a series' line: 1.5, the series mark, round caps and joins
       guide   line.area-chart__guide          the hovered x on a line or area: 1px dashed 2 2, the guide grey
       dot     circle.area-chart__dot          a point at the hovered x: r 4, a 2 ring in the ground
+      track   path.area-chart__track          a donut whose total is 0: the whole ring in `fill-track`, as Meter's rest
       center  text.area-chart__center         the donut's total: title-sm, 400
       center-label text                       what it counts: the data label style
     tooltip   div.area-tooltip.area-chart__tooltip   Area's Tooltip: title, then a row per series (key 8, name, value)
@@ -280,6 +281,9 @@ The repeated 128 and 192 became named plot heights. Nothing moved. Open for the 
 - A bar is never under 1 wide nor past its band: at 150 stacked rows it was 0.21 and drawn backwards.
 - A donut's label is cut to the hole's width at its own height, and a long total steps its size down. Still too wide at its smallest, it takes two lines, broken where the digits group (a 14-digit total at `sm`, type 16, was 13.9 wider than the hole; it stands 4.4 clear); only a figure with no such place, or too long for two lines, ends in an ellipsis.
 - Rows without one number are empty. A donut's parts are keyed by place, so two rows of one name toggle apart. The legend's line shows on hover only in forced colors; its rows start on one edge and the table's toggle has a row of its own.
-- Open for the owner: what a donut whose total is 0 draws.
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
 - A chart that is not displayed (a tab not selected, `display: none`) threw as it measured its text and took the page down, as did a `formatX` that returns a space (RV-01). It measures only what is drawn, and again when it is shown; a DOM that measures no text keeps the estimate. Held by `tests/behaviour/suites/shown.test.mjs`.
+
+### 2026-12-28 · A donut whose total is 0 (C5C-16)
+
+- Owner took the recommendation: the ring is an empty track, `fill-track` as Meter's and Progress's, with "0" in the middle as before. It drew no ring. In forced colors it is Canvas with a CanvasText edge, as Meter's rest. Held by `data-cards` and, not displayed, by `shown` (behaviour suites).

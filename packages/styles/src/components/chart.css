@@ -78,6 +78,8 @@
   /* Marks: a series' fill, flat, no edge (data views round 7). Bars and slices; the hovered band behind them is the
      hover plate. */
   .area-chart__mark { fill: var(--_chart-fill); }
+  /* A donut whose total is 0: the whole ring in the off-track grey, as Meter's rest (C5C-16, owner 2026-12-28). */
+  .area-chart__track { fill: var(--area-fill-track); }
   .area-chart__band { fill: transparent; }
   .area-chart__band[data-active] { fill: var(--area-bg-hover); }
   /* A line: the series' mark, 1.5, round caps and joins (spec: a notes app's line 1.25, the references' 2). */
@@ -218,6 +220,7 @@
     /* A series is told by its colour, so the marks and their keys keep it (SS-05: all were CanvasText, one shape). */
     .area-chart__mark, .area-chart__wash, .area-chart__line, .area-chart__part, .area-chart__dot { forced-color-adjust: none; }
     .area-chart__dot { stroke: Canvas; }
+    .area-chart__track { fill: Canvas; stroke: CanvasText; stroke-width: var(--area-stroke-width); forced-color-adjust: none; } /* as Meter's rest: empty, with its bounds */
     .area-chart__grid, .area-chart__baseline, .area-chart__guide { stroke: GrayText; }
     .area-chart__tick, .area-chart__center, .area-chart__center-label { fill: CanvasText; }
     .area-chart__band[data-active] { fill: Highlight; }

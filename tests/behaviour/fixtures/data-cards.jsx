@@ -46,6 +46,7 @@ function App() {
     <div id="design" style={{ inlineSize: 240 }}><DesignCard interactive tabIndex={0} name="Name"><span>Text</span></DesignCard></div>
     {["inside", "scrim", "reveal"].map(name => <div key={name} id={`frame-${name}`} style={{ inlineSize: 300 }}>
       <DesignCard look="frame" name="Name" fill={name !== "inside"} scrim={name !== "inside"} reveal={name === "reveal"} overlay={name === "inside" ? <span>Title</span> : undefined}><div style={{ blockSize: "100%" }} /></DesignCard>
+    {["sm", "md", "lg"].map(size => <div key={size} data-zero={size} style={{ inlineSize: 220 }}><Chart kind="donut" size={size} label="Chart" x="x" series={one} data={[{ x: "A", a: 0 }, { x: "B", a: 0 }]} /></div>)}
     </div>)}
     <div id="immersive-footer" style={{ inlineSize: 320 }}><Card layout="immersive" style={{ blockSize: 340 }}><CardMedia aria-hidden="true" /><CardContent><CardTitle>Title</CardTitle></CardContent><CardFooter><Button size="sm">Open</Button></CardFooter></Card></div>
     <div id="color" style={{ inlineSize: 160 }}><DesignCard kind="color" color="rgb(226, 34, 68)" name="Name" /></div>

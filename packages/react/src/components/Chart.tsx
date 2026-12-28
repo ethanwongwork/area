@@ -468,12 +468,13 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const point = (radius: number, angle: number) => `${fixed(r + radius * Math.cos(angle))},${fixed(r + radius * Math.sin(angle))}`;
   const drawDonut = (): ReactNode => {
     const gapAngle = shownParts.length > 1 ? GAP / mid : 0;
+    const whole = `M${point(r, -Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, -Math.PI / 2)}M${point(inner, -Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, -Math.PI / 2)}Z`;
     const arcs = shownParts.map((part, i) => {
       const [start, end] = angles[i]!, paint = paintAt(part.place);
       const a0 = start + gapAngle / 2, a1 = end - gapAngle / 2;
       if (a1 <= a0) return null;
       const d = a1 - a0 >= Math.PI * 2 - 1e-6
-        ? `M${point(r, -Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, -Math.PI / 2)}M${point(inner, -Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, -Math.PI / 2)}Z`
+        ? whole
         : `M${point(r, a0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${point(r, a1)}L${point(inner, a1)}A${inner},${inner} 0 ${a1 - a0 > Math.PI ? 1 : 0} 0 ${point(inner, a0)}Z`;
       return <path key={part.key} className={chartVariants.element("mark")} fillRule="evenodd" data-active={active === i ? "" : undefined} style={{ "--_chart-fill": paint.fill } as CSSProperties} d={d} />;
     });
@@ -486,7 +487,8 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     const halves = totalTo(total.length, step) <= chord(line) ? null : inTwo(total, end => totalTo(end, 2), chord(line * 1.3));
     const lines = halves ?? [fitted(total, chord(line), "center", step)];
     return <>
-      {arcs}
+      {/* A total of 0 has no parts: the ring is an empty track, as an empty Meter is (C5C-16). */}
+      {donutTotal > 0 ? arcs : <path className={chartVariants.element("track")} fillRule="evenodd" d={whole} />}
       {lines.map((text, i) => <text key={i} className={chartVariants.element("center")} data-step={step || undefined} x={r} y={fixed(r + (halves ? i - 1 : -0.5) * line)} dominantBaseline="central" textAnchor="middle">{text}</text>)}
       <text className={chartVariants.element("center-label")} x={r} y={fixed(r + line)} dominantBaseline="central" textAnchor="middle">{fitted(first?.label ?? "", chord(line * 1.3), "center-label")}</text>
     </>;

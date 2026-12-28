@@ -1,5 +1,5 @@
 // Families that measure themselves, mounted where nothing is displayed and shown later (review of phase 5, RV-01, RV-05;
-// docs/specs/chart.md). `__draw({ hide, other, blank })` draws the same set in a plain box, `__tabs()` in the unselected tab.
+// docs/specs/chart.md). `__draw({ hide, other, blank, zero })` draws the same set in a plain box, `__tabs()` in the unselected tab.
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { Card, CardCarousel, CardTitle, Chart, Chip, Citation, DesignCard, FileImage, FileTile, AssetRow, Stack, Table, TableHeaderCell, Tabs } from "@area/react";
@@ -21,7 +21,7 @@ const Set = ({ other }) => <div style={{ inlineSize: 300 }}>
 const root = createRoot(document.getElementById("root"), { onUncaughtError: error => { window.__error = String(error); } });
 let n = 0;
 const draw = node => flushSync(() => root.render(node));
-window.__draw = ({ hide, other, blank, fresh } = {}) => { if (fresh) n++; draw(<div id="set" key={n} style={{ display: hide ? "none" : "block" }}>{blank ? <Charts data={rows} formatX={() => " "} /> : <Set other={other} />}</div>); };
+window.__draw = ({ hide, other, blank, zero, fresh } = {}) => { if (fresh) n++; draw(<div id="set" key={n} style={{ display: hide ? "none" : "block" }}>{zero ? <Charts data={rows.map(row => ({ ...row, a: 0 }))} /> : blank ? <Charts data={rows} formatX={() => " "} /> : <Set other={other} />}</div>); };
 window.__tabs = () => draw(<div key={++n}><Tabs id="host" defaultValue="one" items={[{ id: "one", label: "First", content: "Text" }, { id: "two", label: "Second", content: <div id="set"><Set /></div> }]} /></div>);
 window.__sticky = (k, name) => draw(<div style={{ inlineSize: 300 }}><Table aria-label="Table" stickyHeader stickyFirstColumn wrapperProps={{ id: "stuck", style: { maxBlockSize: 100 } }}>
   <thead key={k}><tr>{[name, "Column", "Column", "Column", "Column"].map((x, i) => <TableHeaderCell key={i}>{x}</TableHeaderCell>)}</tr>{k > 1 ? <tr><TableHeaderCell>x</TableHeaderCell></tr> : null}</thead>

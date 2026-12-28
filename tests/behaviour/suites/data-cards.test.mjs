@@ -69,6 +69,12 @@ behaviour("data-cards", ({ it }) => {
     for (const r of read) { assert.ok(r.clear >= 2, `${r.at}: ${r.clear} from the ring`); assert.ok(r.total.endsWith("…") ? /unbroken|sm 923/.test(r.at) : r.total.replace(/\D/g, "") === r.at.split(" ")[1], `${r.at}: ${r.total}`); }
   }, { query, timeout: 60000 });
 
+  it("a donut whose total is 0 draws its ring as an empty track (C5C-16)", async page => {
+    const read = () => page.eval(() => [...document.querySelectorAll("[data-zero]")].map(at => { const track = at.querySelector(".area-chart__track"), s = getComputedStyle(track), probe = document.body.appendChild(document.createElement("i")); probe.style.color = "var(--area-fill-track)"; const token = getComputedStyle(probe).color; probe.remove(); return { wide: Math.round(track.getBBox().width), same: s.fill === token, stroke: s.stroke, marks: at.querySelectorAll(".area-chart__mark").length, total: at.querySelector(".area-chart__center").textContent }; }));
+    assert.deepEqual((await read()).map(({ stroke, ...r }) => r), [128, 160, 192].map(wide => ({ wide, same: true, marks: 0, total: "0" })));
+    await forced(page, async () => { for (const r of await read()) assert.notEqual(r.stroke, "none", "forced colors draw its bounds"); });
+  }, { query: "?charts" });
+
   it("a press sets a Design card down (C5C-03)", async page => {
     const lift = () => page.eval(() => getComputedStyle(document.querySelector("#design .area-design-card__ground")).boxShadow);
     const point = await page.eval(() => { const el = document.querySelector("#design .area-design-card__ground"); el.scrollIntoView({ block: "center" }); const b = el.getBoundingClientRect(); return [b.x + 10, b.y + 10]; });
