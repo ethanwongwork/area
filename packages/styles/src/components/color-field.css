@@ -23,8 +23,9 @@
   .area-input-group.area-color-field--alpha { inline-size: calc(var(--_color-field-width) + var(--area-space-48)); }
   /* spec (batch 9, owner: "the percentage fields … seem too large … Figma anchors % to the right"):
      the opacity part is as wide as its content, three tabular digits and "%", so the hex keeps the
-     room (Figma: hex 105, opacity 54, "%" in a box at the end). The number starts at the inset and
-     "%" ends on it; a plain NumberField keeps its unit right after the number. Was a fixed 72. */
+     room (Figma: hex 105, opacity 54, "%" in a box at the end). "%" ends on the inset and closes up to the number, as in
+     every Number field (P3-03, owner 2026-12-28: a gap stood between them), so a shorter number ends at the "%" and the
+     signs line up down a list. Was a fixed 72. */
   .area-input-group.area-color-field > .area-color-field__opacity {
     flex: 0 0 auto;
     inline-size: max-content;
@@ -38,8 +39,9 @@
     field-sizing: content;
     min-inline-size: 3.1ch; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */
     font-variant-numeric: tabular-nums;
+    text-align: right; /* the number runs left to right in both directions, the unit at its right */
   }
-  .area-input-group.area-color-field > .area-color-field__opacity > .area-number-field__unit { margin-inline: 0; }
+  .area-input-group.area-color-field > .area-color-field__opacity > .area-number-field__unit { margin-inline-end: 0; }
   .area-input-group.area-color-field--full-width { inline-size: 100%; }
   .area-input.area-color-field--full-width { inline-size: 100%; }
 }

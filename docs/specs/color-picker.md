@@ -450,3 +450,8 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 - The panel's parts are never wider than the panel, and the value fields go under the format where the row is too narrow for both (10.75em for RGB, HSL and HSB, 10.4em for OKLCH, 8em for Hex and CSS). The widths follow the text, not the digits, so a row does not change as a value does. In a 240 panel RGB ran 10 past and OKLCH 19, cutting the "%". At the picker's own width the row is one line as before, except where it did not fit: RGB, HSL and HSB at type 14 Compact and OKLCH at types 13 and 14 Compact.
 - The format select is as wide as the format chosen in forced colors too; the system's own select measured every option.
 - The grid view rounds up to a whole pixel (463.34 → 464).
+
+### 2026-12-28 · "%" closes up to the opacity (P3-03; owner took the recommendation)
+
+- The value row's opacity is Color field's: the number ends at the "%", which ends at the inset. The part is 6 narrower (59.2 → 53.2 at sm, type 13; 79.7 → 69.7 at type 16, Comfortable), and the hex or channels take the room.
+- The format select is still as wide as the format chosen: Select's own rule on its own is its longest option (P3-04), set aside here for the value fields' room.

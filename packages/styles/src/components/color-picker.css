@@ -213,8 +213,8 @@
      at the inset and "%" 8 from the end. A fixed 54 (Figma's, at 11px) squeezed "100" under the "%" at
      Area's 14px. */
   .area-color-picker__fields.area-input-group > .area-color-picker__opacity { flex: 0 0 auto; inline-size: max-content; padding-inline-end: var(--area-ui-cluster); /* spec: "%" 8 from the end (compact 6) */ }
-  .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__control { flex: 0 0 auto; field-sizing: content; min-inline-size: 3.1ch; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */ }
-  .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__unit { margin-inline: 0; }
+  .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__control { flex: 0 0 auto; field-sizing: content; min-inline-size: 3.1ch; text-align: right; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */ }
+  .area-color-picker__fields.area-input-group > .area-color-picker__opacity > .area-number-field__unit { margin-inline-end: 0; } /* closed up to the number, as every Number field (P3-03, owner 2026-12-28) */
   .area-color-picker__fields.area-input-group[data-model="hex"] > .area-color-picker__text-field { flex-grow: 2; }
   /* Channel fields take equal shares, and only one whose digits need more takes it from the others: a share alone gave
      OKLCH's three fields 23px each beside its wider select, too narrow for "150" at 14px (Figma fits at 11px with a fixed
