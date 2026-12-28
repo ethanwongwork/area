@@ -543,6 +543,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 ### 2026-12-28 · On its own, as wide as its longest option (P3-04; owner took the recommendation)
 
-- As Select, and the same widths: 62.2 for 10 / 25 / 100 at md, 203.1 for a 24-letter option (both were 256). In a Field, 256; `fullWidth` fills; ghost follows its value as before.
+- As Select, and the same widths: 62.2 for 10 / 25 / 100 at md, 203.1 for a 24-letter option (both were 256). In a Field, a Setting row or a Panel row, the field's 256 or its column (RV2-01, RV2-07); `fullWidth` fills; ghost follows its value as before.
 - A trigger that starts empty also has room for its placeholder. A list with icons keeps room for one. With `multiple`, two joined labels end in an ellipsis and do not widen it.
 - Date picker and Date range picker share the trigger and keep the field's 256: their value has no list to measure.
+- Held by the behaviour `field-widths` and `field-details` suites.

@@ -43,7 +43,7 @@ export interface CustomSelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   variant?: Manifest["variant"];
   /** The trigger's height and type: `md` (default), `sm` or `lg`. */
   size?: Manifest["size"];
-  /** The trigger fills its container's width. On its own it is as wide as its longest option; in a Field, a contained 16rem. */
+  /** The trigger fills its container's width. On its own it is as wide as its longest option; in a Field, a Setting row or a Panel row, a contained 16rem. */
   fullWidth?: boolean;
   /**
    * How the open list lays its options out. `list` (default): Menu's rows. `grid`: cells in equal columns, each its

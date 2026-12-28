@@ -26,7 +26,7 @@
     --_tone-warning-halo: var(--area-select-warning-halo-color);
     --_trigger-width: var(--area-select-inline-size, fit-content); /* on its own, as wide as its longest option (P3-04; the sizer below) */
   }
-  .area-field > .area-custom-select:not(.area-custom-select--ghost) { --_trigger-width: var(--area-select-inline-size, var(--area-input-inline-size)); } /* a Field's control keeps the field's width */
+  :is(.area-field, .area-setting-row__control, .area-panel__row-controls, .area-panel__row-cell) > .area-custom-select:not(.area-custom-select--ghost) { --_trigger-width: var(--area-select-inline-size, var(--area-input-inline-size)); } /* in a row of fields it keeps the field's width, as Select (select.css) */
   /*
    * The sizer (P3-04, owner 2026-12-28): one cell that holds the value and, in a box of no height behind it, every label the
    * trigger can show, one to a line, so the trigger is as wide as the longest whichever is chosen, as Select's is. It draws

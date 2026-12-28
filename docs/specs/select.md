@@ -382,6 +382,7 @@ ladder being CSS. `icon-weight.test.mjs` checks each step against the type axis'
 ### 2026-12-28 · On its own, as wide as its longest option (P3-04; owner took the recommendation)
 
 - Was 256 whatever it held. At md, outline: 10 / 25 / 100 is 62.2 (60.2 at sm, 69.2 at lg), a 24-letter option 203.1. The width does not move as the choice does.
-- In a Field it keeps the field's 256, `fullWidth` fills, a width set by hand holds, and an Input group sizes it as before. In a Toolbar it is its longest option too (it followed the chosen one: 53.5 → 62.2).
+- In a Field, a Setting row or a Panel row it keeps the field's 256 or its column (RV2-01, RV2-07: a short one in a Setting row had shrunk to 53 to 107 beside 256 sliders, against X-08, and one in a Panel row to 53 in a column of 134 or more). `fullWidth` fills, a width set by hand holds, and an Input group sizes it as before. In a Toolbar it is its longest option too (it followed the chosen one: 53.5 → 62.2).
 - `--area-select-inline-size` is unset by default and sets a width by hand.
 - How: `fit-content`, not `auto`, which a column of controls stretches. The browser's styled select measures only the chosen option, so React reads the labels off its options into `data-sizer`, before the first paint, and an unseen box of no height holds them. Markup a server sent is as wide as the chosen option until React takes it up. Plain HTML without `data-sizer` is as wide as the chosen option there, and the native picker as its longest.
+- Held by the behaviour `field-widths` and `field-details` suites.

@@ -15,7 +15,7 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
   variant?: VariantProps<typeof MANIFESTS.select>["variant"];
   /** The field's height and type: `md` (default), `sm` or `lg`. */
   size?: VariantProps<typeof MANIFESTS.select>["size"];
-  /** Stretch to the available inline size. On its own a Select is as wide as its longest option; in a Field, a contained 16rem. */
+  /** Stretch to the available inline size. On its own a Select is as wide as its longest option; in a Field, a Setting row or a Panel row, a contained 16rem. */
   fullWidth?: boolean;
   /** Internal Field-to-Select validation bridge; plain HTML uses the matching data attribute. */
   "data-validation-status"?: "error" | "success" | "warning";

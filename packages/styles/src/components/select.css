@@ -51,9 +51,10 @@
     background-size: var(--_icon);
   }
 
-  /* A Field's control keeps the field's width, in line with the Inputs beside it. */
-  .area-field > .area-select { inline-size: var(--area-select-inline-size, var(--area-input-inline-size)); }
-  .area-select--full-width, .area-field > .area-select--full-width { inline-size: 100%; }
+  /* In a row of fields (a Field, a Setting row, a Panel row) it keeps the field's width, in line with the controls beside it
+     and under it (P3-04, X-08; RV2-01, RV2-07); only one on its own takes its options' width. */
+  :is(.area-field, .area-setting-row__control, .area-panel__row-controls, .area-panel__row-cell) > .area-select:not(.area-select--full-width) { inline-size: var(--area-select-inline-size, var(--area-input-inline-size)); }
+  .area-select--full-width { inline-size: 100%; }
 
   /* Icon weight (docs/specs/select.md; DESIGN_SYSTEM.md, "Drawn marks follow the icon weight"): a mask can't take a
      variable stroke, so each drawing is restated at the other type steps, its line its type-13 line times Glyph's: the

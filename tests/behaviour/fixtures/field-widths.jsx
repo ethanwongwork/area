@@ -1,7 +1,7 @@
 // The owner's picks of 2026-12-28 on fields: Selects on their own and in a Field, Number fields in a Panel row, an Input
 // group's action, Input's loading spinner, a Color field's opacity, a File grid and preview cards. ?type= and ?density= set the page's settings.
 import { createRoot } from "react-dom/client";
-import { Button, Checkbox, ColorField, CustomSelect, Field, FileGrid, FileGridItem, Input, InputGroup, NumberField, Panel, PanelRow, PanelSection, Select } from "@area/react";
+import { Button, Checkbox, ColorField, CustomSelect, Field, FileGrid, FileGridItem, Input, InputGroup, NumberField, Panel, PanelRow, PanelSection, Select, SettingRow } from "@area/react";
 import { SearchIcon } from "@area/icons";
 import "@area/styles/area.css";
 
@@ -25,6 +25,15 @@ createRoot(document.getElementById("root")).render(
     </div>
     <Field label="Label"><Select id="native-field">{options}</Select></Field>
     <Field label="Label"><CustomSelect id="custom-field" items={items} defaultValue={labels[0]} /></Field>
+    <div id="rows" style={{ inlineSize: 700 }}>
+      <SettingRow label="Label"><Input aria-label="Label" /></SettingRow>
+      <SettingRow label="Label"><Select aria-label="Label"><option>One</option></Select></SettingRow>
+      <SettingRow label="Label"><CustomSelect aria-label="Label" items={items.slice(0, 1)} defaultValue={labels[0]} /></SettingRow>
+    </div>
+    <Panel id="panel-rows" aria-label="Panel" style={{ inlineSize: 240 }}><PanelSection heading="Heading">
+      <PanelRow label="Label"><Select aria-label="Label"><option>One</option></Select></PanelRow>
+      <PanelRow label={["Label", "Label"]}><Select aria-label="Label"><option>One</option></Select><CustomSelect aria-label="Label" items={items.slice(0, 1)} defaultValue={labels[0]} /></PanelRow>
+    </PanelSection></Panel>
     <Panel aria-label="Panel" style={{ inlineSize: 240 }}><PanelSection heading="Heading">
       <PanelRow label="Dimensions"><NumberField {...number} id="w" aria-label="Width" scrub="W" defaultValue={320} /><NumberField {...number} id="h" aria-label="Height" scrub="H" defaultValue={240} /></PanelRow>
     </PanelSection></Panel>

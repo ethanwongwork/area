@@ -40,6 +40,16 @@ behaviour("field-widths", ({ it }) => {
     assert.equal(m.value, "8"); assert.equal(m.slack, "right"); near(m.gap, 0, 0.5, "the % stands right after the number");
   }, { query: `?type=${type}&density=${density}` });
 
+  it("a Select and a Custom select in a Setting row or a Panel row keep the row's control width (X-08, RV2-01, RV2-07)", async page => {
+    const m = await page.eval(() => {
+      const wide = el => Math.round(el.getBoundingClientRect().width), rows = [...document.querySelectorAll("#panel-rows .area-panel__row-controls")];
+      return { setting: [...document.querySelectorAll("#rows .area-setting-row__control > *")].map(el => wide(el.querySelector(".area-custom-select__trigger") ?? el)), row: rows.map(wide), gap: parseFloat(getComputedStyle(rows[1]).columnGap), panel: rows.map(row => [...row.querySelectorAll(".area-select, .area-custom-select__trigger")].map(wide)) };
+    });
+    assert.deepEqual(m.setting, [256, 256, 256]);
+    assert.deepEqual(m.panel[0], [m.row[0]]);
+    assert.equal(m.panel[1][0], m.panel[1][1]); near(m.panel[1][0] * 2, m.row[1] - m.gap, 1, "two share the row");
+  });
+
   it("a chosen file is the edge alone, and a surface preview card shows in dark", async page => {
     const read = () => page.eval(() => {
       const fill = el => getComputedStyle(el).backgroundColor;
