@@ -58,14 +58,19 @@
     --_leading: inherit;
     --_icon: inherit;
     --_gap: inherit;
-    flex: 0 0 var(--_height);
+    /* As wide as its words, at a Button's own sides (inset.css); in a group too narrow for them the value gives way first,
+       to the least below, then the label ends in an ellipsis (C5A-11, owner 2026-12-28; it was held to the square below and cut to "Ap…"). */
+    flex: 0 1 auto;
+    min-inline-size: var(--_height);
     block-size: 100%;
-    inline-size: var(--_height);
-    padding-inline: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
   }
+  /* Beside an action the value keeps 24 between the field's insets, so some of it always shows (C5A-01). */
+  .area-input-group:where(:has(> .area-button)) > :is(.area-input, .area-number-field) { min-inline-size: calc(var(--area-space-24) + var(--_height) - 1cap); }
+  /* An icon-only action is a square, the field's height. */
+  .area-input-group > .area-button--icon-only { flex: 0 0 var(--_height); inline-size: var(--_height); padding-inline: 0; }
   /* A segment's own ring sits inside it: the group clips what reaches past its edge (2026-12-22). */
   .area-input-group > .area-button:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   /* On a solid fill the ring stands one pixel in, in the label's ink, as a solid Button's inside ring does (button.css):

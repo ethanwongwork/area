@@ -60,7 +60,7 @@ area   div.area-input-group  (shell: height, border, radius, fill, no resting sh
   text     span.area-input-group__text          gutter padding, fg-muted
   visual   span.area-input-group__text[data-visual]  H wide, 16px icon or a letter, centred
   child    .area-input / .area-number-field / .area-select  chrome stripped, flex 1, least width its content (fields), 1px decorative rule before it
-  action   .area-button (ghost)                 H wide, chrome stripped
+  action   .area-button (ghost)                 as wide as its words, icon-only H wide (C5A-11); chrome stripped
 ```
 
 Children inherit the group's tier through their private properties (`input-group.css:43-49`)
@@ -254,3 +254,8 @@ width still follows its text's advance (fractional by nature, the divider is pix
 - A solid Button's focus ring in the group stands one pixel in, as the Button's own inside ring; flush, it read as a smaller block.
 - Documentation said a Field labels the group; it says now that each inner field needs its own name too.
 - Needs the owner: a Button with words is held to a square, so "Apply" shows as "Ap…" (C5A-11).
+
+### 2026-12-28 · An action is as wide as its words (C5A-11; owner took the recommendation)
+
+- "Apply" was held to the square and read "Ap…": 26 / 30 / 38 → 49.8 / 53.8 / 61.8, at Button's own padding. The value gives way first, down to 24 between its insets; only then do the words end in an ellipsis. An icon-only Button is the square as before.
+- Tile: Action with words.

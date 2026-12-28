@@ -114,6 +114,7 @@ export default {
       ["Do", "Fold an InputGroupText's meaning, such as the currency or unit, into its neighbour's name: the text itself is passive."],
       ["Do", "Set size and variant on the group; the controls inside take its tier and draw no chrome of their own."],
       ["Do", "Wrap the group in a Field to label it; the Field's disabled and validation reach the Input, Number field and Select inside."],
+      ["Do", "Keep an action's words short: a Button inside is as wide as its words, and an icon-only one is a square."],
       ["Don't", "Use it for one value with an affix; Input's prefix and suffix do that."],
       ["Don't", "Leave a control inside without a name: the group's name doesn't name its children."],
     ],

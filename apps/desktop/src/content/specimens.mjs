@@ -1135,6 +1135,7 @@ function gallerySpecimenTable() {
       { id: "mode", title: "Mode picker", demo: "GalleryInputGroupMode" },
       { id: "phone", title: "Phone country code", demo: "GalleryInputGroupPhone" },
       { id: "action", title: "Independent action", demo: "GalleryInputGroupAction" },
+      { id: "action-text", title: "Action with words", demo: "GalleryInputGroupActionText" },
       { id: "size-sm", title: "Size / sm", demo: "GalleryInputGroupSizeSm" },
       { id: "size-md", title: "Size / md", demo: "GalleryInputGroupSizeMd" },
       { id: "size-lg", title: "Size / lg", demo: "GalleryInputGroupSizeLg" },

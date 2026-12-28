@@ -1503,6 +1503,8 @@ export const GalleryInputGroupAction = () => {
   return <div><InputGroup aria-label="Search"><Input type="search" aria-label="Search terms" placeholder="Search" value={query} onChange={event => setQuery(event.target.value)} /><Button type="button" variant="ghost" iconOnly icon={<SearchIcon />} aria-label="Run search" onClick={() => { if (query) announce(`Searched for ${query}`); }} /></InputGroup></div>;
 };
 
+export const GalleryInputGroupActionText = () => <InputGroup aria-label="Label"><Input aria-label="Value" defaultValue="Value" /><Button type="button" variant="ghost">Action</Button></InputGroup>;
+
 export const GalleryKbd = () => (
   <Kbd keys={["cmd", "K"]} />
 );

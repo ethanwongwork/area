@@ -967,6 +967,7 @@ export const COMPONENT_PAGES = [
       { id: "mode", title: "Mode picker", note: "A native Select chooses the unit independently of the numeric value.", demo: "GalleryInputGroupMode" },
       { id: "phone", title: "Phone country code", demo: "GalleryInputGroupPhone" },
       { id: "action", title: "Independent action", demo: "GalleryInputGroupAction" },
+      { id: "action-text", title: "Action with words", note: "A Button with words is as wide as its words; an icon-only one is a square.", demo: "GalleryInputGroupActionText" },
     ],
   },
   {
