@@ -122,8 +122,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   controls?: ReactNode;
   /** A frame's controls at its top end. */
   controlsEnd?: ReactNode;
-  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's), or
-   *  stack: inside under its room, the name, the fact and the actions each on a line (a file explorer's small frame). */
+  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's, and
+   *  a frame's with an `overlay`, which holds the bottom), or stack: inside under its room, the name, the fact and the actions each on a line (a file explorer's small frame). */
   caption?: VariantProps<typeof MANIFESTS.designCard>["caption"];
   /** A frame's paint: well (the default, a flat well), surface (the raised surface with the faint edge) or plain (no
    *  paint and no edge at rest; when interactive, its edge shows on hover). */
@@ -187,7 +187,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   const foot = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const at = captionAt ?? (look === "frame" ? "inside" : "below");
+  const at = captionAt ?? (look === "frame" && !overlay ? "inside" : "below");
   const inside = look === "frame" && (at === "inside" || at === "stack");
   const room = look === "frame" && Boolean(roomed);
   // Boxed (owner's container references, 2026-12-05): a frame whose design lives in a room of its own, which clips it at
