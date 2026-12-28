@@ -45,14 +45,14 @@
   "asset-card · area-asset-card__cell": [
    "11px"
   ],
-  "asset-card · area-asset-card__badge": [
-   "9999px"
-  ],
   "asset-card · area-asset-card__name": [
    "9999px"
   ],
   "asset-card · area-asset-card__actions": [
    "11px"
+  ],
+  "asset-card · area-asset-card__badge": [
+   "9999px"
   ],
   "asset-row · area-asset-row__preview": [
    "6px"
@@ -269,7 +269,7 @@
    "16px"
   ],
   "design-card · area-design-card__room": [
-   "8px"
+   "7px"
   ],
   "design-card · area-design-card__overlay": [
    "0px 0px 16px 16px"
@@ -403,14 +403,14 @@
   "meter · area-meter__rest": [
    "0px"
   ],
-  "nav · area-nav": [
-   "10px"
-  ],
   "nav · area-nav__item": [
    "8px"
   ],
   "nav · area-nav__row": [
    "8px"
+  ],
+  "nav · area-nav": [
+   "10px"
   ],
   "nav · area-nav__picture": [
    "6px"
