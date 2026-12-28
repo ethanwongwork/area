@@ -628,7 +628,7 @@ owner's picks:
 | Options | 4 (10%) | The edge of soft choice rows and choice cards | `choice.css` |
 | Tracks | 3 (7.5%) | The edge of slider, switch, progress and meter troughs | `progress.css`, `slider.css`, `switch.css` |
 | Tags | 4 (10%) | The edge of soft counts, tags and keys | `count.css`, `kbd.css`, `mention.css`, `tag.css` |
-| Media | 2 (5%) | A hairline round avatars and pictures | `asset-card.css`, `avatar.css` |
+| Media | 2 (5%) | A hairline round avatars and pictures | `asset-card.css`, `asset-row.css`, `avatar.css`, `color-picker.css`, `file-image.css`, `file-tile.css`, `preview-frame.css` |
 <!-- strokes:end -->
 
 Fixed, in no group: outline Button, Badge and Chip, outline fields, solid fills, ghost and toolbar buttons, rows, unchecked
