@@ -68,7 +68,7 @@ export interface TokensJson {
     {
       hue: number;
       peak: { level: number; C: number };
-      solid: { level: { light: number; dark: number }; hover: { light: number; dark: number }; hoverBlack: { light: number; dark: number }; foreground: string; wcag: number; apca: number; retreat: number };
+      solid: { level: { light: number; dark: number }; hover: { light: number; dark: number }; hoverGray: { light: number; dark: number }; foreground: string; wcag: number; apca: number; retreat: number };
       steps: Array<{
         level: number;
         hex: string;
@@ -173,7 +173,7 @@ function serialiseScale(id: string) {
     solid: {
       level: light.solid.level,
       hover: light.solid.hover,
-      hoverBlack: light.solid.hoverBlack,
+      hoverGray: light.solid.hoverGray,
       foreground: light.solid.foreground,
       wcag: light.solid.wcag,
       apca: light.solid.apca,

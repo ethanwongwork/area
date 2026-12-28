@@ -128,8 +128,8 @@ export function resolveWithRoles(selection: ThemeSelection, given: Partial<Recor
  * *colour* it wants and cannot silently follow an index if the ladder ever gains or loses a rung.
  */
 export function viewOf(scale: BuiltScale): ScaleView {
-  const { level, hover, hoverBlack } = scale.solid;
-  const hoverHex = (theme: Theme) => solidHoverHex(scale.steps, { level: level[theme], hover: hover[theme], hoverBlack: hoverBlack[theme] });
+  const { level, hover, hoverGray } = scale.solid;
+  const hoverHex = (theme: Theme) => solidHoverHex(scale.steps, { level: level[theme], hover: hover[theme], hoverGray: hoverGray[theme] });
   return {
     byLevel: { ...Object.fromEntries(scale.steps.map((s) => [s.level, s.hex])), white: WHITE },
     solid: { level: scale.solid.level, hoverHex: { light: hoverHex("light"), dark: hoverHex("dark") } },

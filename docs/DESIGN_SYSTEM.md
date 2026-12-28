@@ -373,7 +373,7 @@ own step.
   Pressed fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). The hover is
   one palette rung darker (`solidHoverAt`, `color/scale.ts`). A black label loses contrast as its fill darkens, so where a
   rung would take it under its floor on the press the fill darkens only as far as the label holds: warning in dark goes
-  #fe9c51 → #fa994f → #f6964d (Lc 60.2, floor 60), a smaller step than its light one. Only a fill already at that
+  #fe9c51 → #f49c5a → #ea9c62 (Lc 60.3, floor 60), a smaller step than its light one. Only a fill already at that
   floor (an orange accent hue, 50 to 70, in dark) still lightens. The dark neutral solid steps down from #f3 (#e2, #d1).
 - **Hover changes one thing:** the plate, the edge or the underline. Ink and opacity stay
   fixed. Pointer hover sits under `@media (hover: hover)` so a tap leaves no stuck plate.
