@@ -125,3 +125,7 @@ Figma's panel tabs measure 8 and 8. (app-shell.css)
 
 - A bar whose title is bare text starts on Panel's inset column (14) with an `end` too; the end slot counted as the first control and pulled it to 7.
 - The floating bar keeps an edge in forced colors, drawn inside as the floating Toolbar's.
+
+### 2026-12-28 · A long title is the page's to cut (C5B-33)
+
+- Documentation only; no title part was added. The bar's start is whatever the page puts there (tabs, a field, words), so it cuts nothing: a long title pushes `end` along. Give the title its own element with `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis` and `white-space: nowrap`.

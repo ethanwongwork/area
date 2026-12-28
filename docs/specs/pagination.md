@@ -22,7 +22,7 @@ replace.
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | `pages` (default) | Numbered pages between the steps | Untitled UI "Page default" and "Button group", shadcn, Primer |
-| layout | `compact` | "Page 2 of 10" between chevron steps, for a narrow column | Untitled UI "Card minimal" ("Page 1 of 10"); ChatGPT's former 2/2 response switcher |
+| layout | `compact` | "Page 2 of 10" between chevron steps, for a narrow column; the narrowest form (a seven-digit count needs about 240) | Untitled UI "Card minimal" ("Page 1 of 10"); ChatGPT's former 2/2 response switcher |
 | size | `sm` 28, `md` 32, `lg` 40 | Area's control tiers, so a pager matches the Buttons and fields beside it | shadcn 32, Primer 32, Untitled UI 36 |
 | composition | step labels (`stepLabels`, default on) or chevrons only | shadcn and Untitled UI label the steps; a dense table footer uses chevrons | shadcn default, Untitled UI button group |
 | behavior | buttons, or links (`getHref`) | A router or a server-rendered list needs real addresses | shadcn renders anchors; Untitled UI renders buttons |
@@ -289,3 +289,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 
 - Enter on a Next link that reached the last page dropped focus on the page: the link lost its `href` while focused. The step in use stays focusable (`tabindex="0"`) until focus leaves it, then leaves the Tab order as recorded. Through a router's link the new anchor is handed the focus.
 - Cmd+click on a link opened a tab and also changed this page; a modified click no longer calls `onPageChange`. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-28 · The room compact needs (C5B-30)
+
+- Documentation only; the owner chose no smaller form. Compact is the narrowest. Page 1234567 of 7654321 takes 224 at sm, 232 at md and 248 at lg (type 13, default density), 240 to 264 at type 14 and 275 to 299 at type 16, so a seven-digit count needs about 240 at md. In less it runs past its container.

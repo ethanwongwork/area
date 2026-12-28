@@ -177,6 +177,7 @@ export default {
     // Spec: Variants, Behavior and accessibility; pages.mjs notes; source: Pagination.tsx JSDoc.
     practices: [
       ["Do", "Use the pages layout under a table or result list. Without room it drops its steps' words, then its numbers for the compact form (\"Page 2 of 10\"); set compact where the column is always narrow."],
+      ["Do", "Leave about 240 for a compact pager that counts in the millions (\"Page 1234567 of 7654321\" is 232 at md): compact is the narrowest form."],
       ["Do", "Pass getHref when pages have addresses: every item becomes a link that opens in a new tab and works without script. Inside LinkProvider they go through your router."],
       ["Do", "Match size to the controls beside it; sm, md and lg are Button's heights."],
       ["Do", "Turn stepLabels off in a dense table footer; the chevrons stay, and Previous and Next stay for assistive tech."],
