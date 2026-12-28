@@ -2343,29 +2343,29 @@ export const GalleryTextareaCount = () => {
   return <Field label="Label" characterCount><Textarea fullWidth rows={3} maxLength={160} value={value} onChange={event => setValue(event.target.value)} placeholder="Placeholder" /></Field>;
 };
 
-export const GalleryToast = () => <Toast tone="success" icon={<CheckIcon />}>Body text</Toast>;
-export const GalleryToastInfo = () => <Toast tone="info" icon={<InfoIcon />}>Body text</Toast>;
-export const GalleryToastWarning = () => <Toast tone="warning" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastDanger = () => <Toast tone="danger" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastTitle = () => <Toast tone="info" icon={<InfoIcon />} title="Title">Body text</Toast>;
-export const GalleryToastMultiline = () => <Toast tone="info" icon={<InfoIcon />} style={{ inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))" }}>Body text that wraps onto a second line in the toast</Toast>;
+export const GalleryToast = () => <Toast tone="success">Body text</Toast>;
+export const GalleryToastInfo = () => <Toast tone="info">Body text</Toast>;
+export const GalleryToastWarning = () => <Toast tone="warning">Body text</Toast>;
+export const GalleryToastDanger = () => <Toast tone="danger">Body text</Toast>;
+export const GalleryToastTitle = () => <Toast tone="info" title="Title">Body text</Toast>;
+export const GalleryToastMultiline = () => <Toast tone="info" style={{ inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))" }}>Body text that wraps onto a second line in the toast</Toast>;
 export const GalleryToastAction = () => {
   const [undone, setUndone] = useState(false);
-  return <Toast icon={<CheckIcon />} tone="success" actions={!undone ? <Button size="sm" variant="outline" onClick={() => setUndone(true)}>Undo</Button> : undefined}>Body text</Toast>;
+  return <Toast tone="success" actions={!undone ? <Button size="sm" variant="outline" onClick={() => setUndone(true)}>Undo</Button> : undefined}>Body text</Toast>;
 };
 /* A Toaster (audit E-11): announced through its own live regions, paused on hover and focus,
    5s by default, an Undo toast stays until dismissed; F8 reaches the stack. */
 const ToasterButtons = () => {
   const toaster = useToaster();
   return <div style={{ display: "flex", gap: "var(--area-space-8)" }}>
-    <Button variant="outline" onClick={() => toaster.show({ tone: "success", icon: <CheckIcon />, message: "Body text" })}>Action</Button>
+    <Button variant="outline" onClick={() => toaster.show({ tone: "success", message: "Body text" })}>Action</Button>
     <Button variant="outline" onClick={() => { const id = toaster.show({ icon: <TrashIcon />, message: "Body text", actions: <Button size="sm" variant="outline" onClick={() => toaster.dismiss(id)}>Undo</Button> }); }}>Delete</Button>
   </div>;
 };
 export const GalleryToaster = () => <Toaster><ToasterButtons /></Toaster>;
 export const GalleryToastDismissible = () => {
   const [visible, setVisible] = useState(true);
-  return visible ? <Toast icon={<CheckIcon />} tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show toast</Button>;
+  return visible ? <Toast tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show toast</Button>;
 };
 
 export const GalleryTooltip = () => (

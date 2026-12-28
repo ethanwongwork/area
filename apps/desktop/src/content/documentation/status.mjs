@@ -257,7 +257,7 @@ export default {
     // Spec: Behavior and accessibility; Toaster.tsx JSDoc.
     practices: [
       ["Do", "Wrap the app in a Toaster and call useToaster().show(); it announces each toast, even the first."],
-      ["Do", "Use the tone for the outcome; it colors the icon, and danger interrupts a screen reader."],
+      ["Do", "Use the tone for the outcome: it gives the toast its icon and the icon's color, and danger interrupts a screen reader. Pass icon for one of your own, or null for none; neutral has none by default."],
       ["Do", "Add an action (such as Undo) when the outcome can be reversed; a toast with an action stays until dismissed."],
       ["Do", "Pass announcement when the message or title isn't plain text, so a screen reader hears something useful."],
       ["Do", "Keep the F8 hotkey, or set hotkey to another key; it moves focus to the toasts and is part of the region's name."],
@@ -270,7 +270,7 @@ export default {
     // Spec: Behavior and accessibility; manifest elements.
     parts: {
       root: "The floating surface: owns the inset, the corner, the lift and the frame.",
-      icon: "An optional icon on the first line, colored by the tone. Decorative.",
+      icon: "The tone's icon, or yours, on the first line in the tone's color. Decorative: say the outcome in the words.",
       content: "Holds the title and description, and is the live region of a standalone Toast.",
       title: "A strong first line.",
       description: "The message, in muted ink under a title.",

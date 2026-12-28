@@ -21,8 +21,8 @@ export const GalleryAlertWarning = () => <Alert tone="warning" icon={<WarningIco
 /* Caution and discovery, Button's and Badge's seven tones (components audit 2026-11-07, O4). */
 export const GalleryAlertCaution = () => <Alert tone="caution" icon={<WarningIcon />} title="Title">Body text</Alert>;
 export const GalleryAlertDiscovery = () => <Alert tone="discovery" icon={<SparkleIcon />} title="Title">Body text</Alert>;
-export const GalleryToastCaution = () => <Toast tone="caution" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastDiscovery = () => <Toast tone="discovery" icon={<SparkleIcon />}>Body text</Toast>;
+export const GalleryToastCaution = () => <Toast tone="caution">Body text</Toast>;
+export const GalleryToastDiscovery = () => <Toast tone="discovery">Body text</Toast>;
 
 /* Figma's inspector fields: a letter in the leading slot that also drags the value. */
 export const GalleryNumberFieldPrefix = () => (
