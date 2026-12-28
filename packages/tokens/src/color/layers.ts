@@ -920,7 +920,8 @@ export function strokeEdge(k: keyof typeof EDGE_OFFSET.light, n: string = v("str
 
 /**
  * Edge contrast for the edges that are all there is of an empty control (owner, 2026-12-22; system review SS-16): an
- * outline field, an unchecked Checkbox or Radio, a soft field and a choice card. Under the default 4 it falls half as far
+ * outline field, an unchecked Checkbox or Radio, a soft field, a choice card, and Composer's and Approval's frame
+ * (2026-12-28). Under the default 4 it falls half as far
  * as the setting, so at 0 they keep half their edge (#f0 on white) while every other stroke goes; from 4 up it is the
  * setting's own. Every step still moves it.
  */
@@ -977,10 +978,11 @@ export const GROUND_EDGES = {
 export type GroundEdge = keyof typeof GROUND_EDGES;
 /** An edge role on the ground under it: its `-page` value moved by the edge shift (see GROUND_EDGES). `composer-edge`, the
  * frame of Composer, Approval and a host's own question card, is the chat cards' Blocks edge in light and moves only in
- * dark, where it is the card edge, which reads stronger (owner, 2026-12-23). */
+ * dark, where it is the card edge, which reads stronger (owner, 2026-12-23). Both halves keep half of it at Edge contrast 0
+ * (`controlStrength`; PR-17, 2026-12-28), since it is the frame of something you type or choose in. */
 export function onGround(role: GroundEdge): string {
   const page = v(`${role}-page`), keep = GROUND_EDGES[role] === "mixed" ? ` * (1 - ${v("contrast-more")})` : "";
-  const light = role === "composer-edge" ? v("edge-blocks") : `oklab(from ${page} calc(l - ${v("edge-shift-light")}${keep}) a b)`;
+  const light = role === "composer-edge" ? v("edge-blocks-control") : `oklab(from ${page} calc(l - ${v("edge-shift-light")}${keep}) a b)`;
   return `light-dark(${light}, oklab(from ${page} calc(l + ${v("edge-shift-dark")}${keep}) a b))`;
 }
 /** How far a ground moves the edges on it (the model of `edge-shift-light` / `-dark`): its distance past the page (light)

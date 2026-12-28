@@ -8,7 +8,7 @@
  * mixed in sRGB as Cursor and Claude mix theirs (docs/research/control-edges-2026-10-27, "Groups by role"). Being
  * translucent, a stroke keeps its distance from any ground it sits on, light or dark. Edge contrast (`stroke`, depth.ts)
  * is the master over the groups: its 4 leaves each group's amount as set, 0 removes every group stroke but Fields and Options, which keep
- * half (2026-12-22), and 8 doubles them.
+ * half (2026-12-22; so does the Blocks edge where Composer and Approval draw it, 2026-12-28), and 8 doubles them.
  * Contrast More takes each one the rest of the way to the 3:1 control stroke, as it does every edge. One amount serves
  * light and dark; one width (Stroke width, surface.ts) serves the frames. Defaults are the owner's picks (Defined), but
  * Dividers and Tags moved 3 → 4 (7.5% → 10%, plan A10.3, 2026-11-11): at 7.5% a rule or a mark's ring was about a 7%
@@ -77,14 +77,19 @@ export const STROKE_GROUP_AXES: readonly AxisDefinition[] = STROKE_GROUPS.map(gr
  * Contrast level's share of the way to the 3:1 control stroke. Derived (emit/base.ts), never registered.
  */
 export function strokeGroupDerived(): Record<string, string> {
-  return Object.fromEntries(STROKE_GROUPS.map(group => {
-    const strength = FLOORED.has(group.id) ? controlStrength() : v("stroke-strength");
+  const paint = (group: StrokeGroup, strength: string): string => {
     const share = `calc(${v(`stroke-${group.id}-step`)} * ${STROKE_GROUP_STEP}% * ${strength})`;
     // The floating frame in dark is the one edge a floating surface draws (plan A7.1): the group's amount or the Shadow
     // rim's (depth.ts floatRimAlpha), whichever is brighter, since the rim is no longer drawn outside a frame.
     const edge = group.id === "floating"
       ? `light-dark(color-mix(in srgb, ${v("fg-default")} ${share}, transparent), color-mix(in srgb, ${v("fg-default")} max(${share}, calc(${floatRimAlpha()} * 100%)), transparent))`
       : `color-mix(in srgb, ${v("fg-default")} ${share}, transparent)`;
-    return [`${PREFIX}edge-${group.id}`, `color-mix(in srgb, ${edge}, ${v("stroke-control")} calc(${v("contrast-more")} * 100%))`];
-  }));
+    return `color-mix(in srgb, ${edge}, ${v("stroke-control")} calc(${v("contrast-more")} * 100%))`;
+  };
+  return {
+    ...Object.fromEntries(STROKE_GROUPS.map(group => [`${PREFIX}edge-${group.id}`, paint(group, FLOORED.has(group.id) ? controlStrength() : v("stroke-strength"))])),
+    // The Blocks amount round something you type or choose in (Composer, Approval; PR-17, 2026-12-28): the same edge from
+    // Edge contrast 4 up, and half of it kept at 0, as Fields and Options keep theirs. Code blocks and tables keep `edge-blocks`.
+    [`${PREFIX}edge-blocks-control`]: paint(STROKE_GROUPS.find(group => group.id === "blocks")!, controlStrength()),
+  };
 }

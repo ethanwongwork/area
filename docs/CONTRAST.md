@@ -136,7 +136,8 @@ component does not take them as precedent.
   (Composer's frame, or the strong stroke) follow the same switch, so every field reaches 3:1 under
   increased contrast (boundary sweep, 2026-10-15). `composer-edge` is the frame of Composer, of Approval and of a host's own
   question card: in light the Blocks group's edge (owner, D-27, 2026-12-22), which takes that switch too, and in dark the
-  card edge, which reads stronger (owner, 2026-12-23: "restore the stronger dark edge").
+  card edge, which reads stronger (owner, 2026-12-23: "restore the stronger dark edge"). As an empty control's edge, it keeps half at Edge contrast 0
+  (`edge-blocks-control` in light; 2026-12-28: 1.12:1 light, 1.16:1 dark, where it vanished).
 - `edge-<group>` (the twelve stroke groups, axes/stroke-groups.ts, 2026-10-30): a decorative amount of the text colour
   at standard contrast, which a group may set to 0; the level takes each one the rest of the way to `stroke-control`
   (3:1), so More restores every group's edge whatever its amount. A required boundary never rides a group (the fixed

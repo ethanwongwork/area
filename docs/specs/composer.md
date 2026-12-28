@@ -54,7 +54,7 @@ area     shell, padding 8 (7 + 1 border), radius 16, the chat edge (Blocks in li
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
 | input · type | **16/24** (`text-lg`) | ChatGPT 16px (26 line); type ramp body 16/24 | Was 14/20. The row stays 48px: (32 − 24) / 2 = 4px padding |
-| shell · edge | **1px: the Blocks edge in light, the card edge (`composer-edge`) in dark** (owner, 2026-12-23; one token holds both, `composer-edge`) | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
+| shell · edge | **1px: the Blocks edge in light, the card edge (`composer-edge`) in dark** (owner, 2026-12-23; one token holds both, `composer-edge`); half of it stays at Edge contrast 0 | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
 | shell · hover | edge `input-edge-hover` #d4, not while focused or disabled (composer.css:36) | Audit S7a: Input's hover step | — |
 | shell · focus | edge and outline `composer-focus-color`, the quiet neutral (`border-subtle` at default contrast), plus the field halo (composer.css:37) | Audit S1 left Composer out of the blue field focus: a surface that holds a field | Input, Textarea and Select take the blue `field-focus-color` |
 | shell · shadow | none at rest (focus keeps its halo) | owner 2026-09-26: no control has a resting shadow | ChatGPT floats on 0 2px 8px 4%; superseded |
@@ -320,3 +320,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - `composer-edge` holds both halves (the Blocks edge in light, the card edge in dark), so a host's own question card that reads it
   matches; it held the card edge in both modes, and the app's question set stood on a lighter edge in light. Nothing moves in Area's own.
+
+### 2026-12-28 · The edge stays at Edge contrast 0 (PR-17)
+
+- The frame of Composer and Approval vanished at Edge contrast 0 (1:1 in both themes). It now keeps half of its default there, by the
+  rule Fields and Options have (D-70, `controlStrength`): 1.12:1 in light and 1.16:1 in dark on the page, rising to the same 1.27 and
+  1.64:1 at 4. From 4 up nothing moves. `composer-edge` reads `edge-blocks-control` in light, so Code block, Plan, Queue and Table,
+  which read `edge-blocks`, still lose theirs at 0.

@@ -280,9 +280,9 @@ function derivedOnPage(): Record<string, string> {
       `color-mix(in srgb, var(${PREFIX}field-focus-color) 14%, transparent)`,
     // Composer is a surface that holds a field; it keeps the quiet neutral focus edge. Its resting frame is the card
     // edge, and the strong control stroke under increased contrast, where a field's boundary targets 3:1 (CONTRAST.md;
-    // the card edge alone read 1.16:1 light, 1.33:1 dark, 2026-10-15).
+    // the card edge alone read 1.16:1 light, 1.33:1 dark, 2026-10-15). It keeps half at Edge contrast 0 (PR-17).
     [`${PREFIX}composer-edge-page`]:
-      contrastMix(strokeEdge("card"), `var(${PREFIX}stroke-control)`),
+      contrastMix(strokeEdge("card", controlStrength()), `var(${PREFIX}stroke-control)`),
     [`${PREFIX}composer-focus-color-page`]:
       contrastMix(rawEdge("subtle"), `var(${PREFIX}focus-color)`),
     // The keyboard ring (plan A6.1, A6.3): the Focus ring setting's width and offset (axes/states.ts), and under Contrast

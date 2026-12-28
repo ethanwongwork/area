@@ -600,7 +600,7 @@ line ([audit](research/consistency-audit-2026-10-12.md)).
   - frames with no shadow to carry them (Table, Description list, Code block, File upload,
     Asset card's inner frame), and Composer's frame. Its colour is `composer-edge`, as Approval's: in light the Blocks
     group's, one edge for every card in a thread (owner, D-27, 2026-12-22), and in dark the stronger card edge (owner,
-    2026-12-23).
+    2026-12-23). It keeps half of that at Edge contrast 0, as a field does (2026-12-28).
 - `border-width` follows Stroke width, and is 1px again under increased contrast. It draws:
   - the frames of surfaces that carry a shadow (floating surfaces, Panel, Card, Approval);
   - the seams inside them;

@@ -460,6 +460,7 @@ test('soft fields draw a boundary under increased contrast', () => {
   // control stroke under increased contrast as the Fields edge does.
   assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--_chat-ink\)/, 'Composer leaves the chat cards\' edge');
   assert.match(css, /--area-edge-blocks:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge lost its contrast switch, so Composer has no strong edge under increased contrast');
+  assert.match(css, /--area-edge-blocks-control:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge Composer reads lost its contrast switch, so Composer has no strong edge under increased contrast');
 });
 
 // DESIGN_SYSTEM.md, "Layers": a component that paints a ground under anything with a control fill (a plate, a soft

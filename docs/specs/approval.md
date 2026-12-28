@@ -391,3 +391,10 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 
 - `composer-edge` holds both halves (the Blocks edge in light, the card edge in dark), so a host's own question card that reads it
   matches; it held the card edge in both modes, and the app's question set stood on a lighter edge in light. Nothing moves in Area's own.
+
+### 2026-12-28 · The edge stays at Edge contrast 0 (PR-17)
+
+- The frame of Composer and Approval vanished at Edge contrast 0 (1:1 in both themes). It now keeps half of its default there, by the
+  rule Fields and Options have (D-70, `controlStrength`): 1.12:1 in light and 1.16:1 in dark on the page, rising to the same 1.27 and
+  1.64:1 at 4. From 4 up nothing moves. `composer-edge` reads `edge-blocks-control` in light, so Code block, Plan, Queue and Table,
+  which read `edge-blocks`, still lose theirs at 0.
