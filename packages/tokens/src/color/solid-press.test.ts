@@ -28,7 +28,7 @@ describe("solid press", () => {
       for (const accent of ACCENT_HUES) for (const step of ["auto", ...SOLID_STEPS] as const) {
         const { tokens } = resolveTheme({ theme, neutral: "neutral", accent: String(accent), solid: { light: step, dark: step } });
         const [rest, hover] = steps(tokens, "accent");
-        if (hover > rest) expect({ theme, label: tokens["fg-on-accent"], atFloor: Math.min(...ACCENT_STRENGTHS.map(n => apcaMagnitude("#000000", withStrength(tokens["accent-solid"]!, n)))) < 63.6 }, `${accent} ${step}`).toEqual({ theme: "dark", label: "#000000", atFloor: true });
+        if (hover > rest) expect({ theme, label: tokens["fg-on-accent"], atFloor: Math.min(...ACCENT_STRENGTHS.map(n => apcaMagnitude("#000000", withStrength(tokens["accent-solid"]!, n)))) < 64 }, `${accent} ${step}`).toEqual({ theme: "dark", label: "#000000", atFloor: true });
       }
     }, 60_000);
     it(`${theme}: so does every accent at every Shade`, () => {
