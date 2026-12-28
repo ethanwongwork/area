@@ -189,7 +189,7 @@
 .studio-viewer__design--icon { display: grid; place-items: center; inline-size: 100%; block-size: 100%; }
 /* An image's design fills its frame at the zoom, with the container corner a standalone image takes (owner, 2026-10-18:
    images rounded by size, 12 large) and the swatch ring, as Inspiration's viewer drew it. */
-.studio-viewer__image { display: block; inline-size: 100%; block-size: 100%; border-radius: var(--area-radius-container); box-shadow: 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring); }
+.studio-viewer__image { display: block; inline-size: 100%; block-size: 100%; border-radius: var(--area-radius-container); box-shadow: 0 0 0 var(--area-stroke-width) var(--area-edge-media); }
 /* The pixel grid from 800% (Figma's): a hairline at every whole pixel of the design, in the ground's rim ink. */
 .studio-viewer__pixels {
   position: absolute;

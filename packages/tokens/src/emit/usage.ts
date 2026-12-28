@@ -137,7 +137,7 @@ const STROKE_GROUP_USE: Record<string, string> = {
   options: "The edge of soft choice rows and choice cards",
   tracks: "The edge of slider, switch, progress and meter troughs",
   tags: "The edge of soft counts, tags and keys",
-  media: "A hairline round avatars, swatches and pictures",
+  media: "A hairline round avatars and pictures",
 };
 
 const RUNG_USE: Record<string, string> = {
@@ -237,7 +237,7 @@ const ENTRIES: Entry[] = [
   [/^edge-blocks-control$/, () => ({ kind: "role", usage: "The Blocks edge round something you type or choose in (Composer, Approval), which keeps half at Edge contrast 0; read it as `composer-edge`.", rules: [GROUP_REQUIRED] })],
   [/^edge-(cards|blocks|callouts|floating|regions|dividers|fields|buttons|options|tracks|tags|media)$/, m => ({ kind: "role", usage: `${STROKE_GROUP_USE[m[1]!]} (the ${cap(m[1]!)} stroke group).`, rules: m[1] === "dividers" ? [DIVIDER_LIGHTEST, GROUP_REQUIRED] : [GROUP_REQUIRED] })],
   [/^fill-(track|toggle)(-hover)?$/, m => ({ kind: "role", usage: `The ${m[1] === "track" ? "rail of Progress, Meter, Slider and the off Switch" : "fill of an off toggle"}${m[2] ? " under the pointer" : ""}.`, rules: [RAILS] })],
-  [/^token-(swatch-ring|bg|bg-subtle|edge|text)$/, m => ({ kind: "component", usage: m[1] === "swatch-ring" ? "The 10% ring round a swatch, a color area or an image well." : `Token row's ${m[1]!.replace("bg", "fill").replace("-", " ")}.`, rules: m[1] === "swatch-ring" ? [TRANSLUCENT_LINES] : [COMPONENT_ROLE] })],
+  [/^token-(swatch-ring|bg|bg-subtle|edge|text)$/, m => ({ kind: "component", usage: m[1] === "swatch-ring" ? "The ring round a sample of a color (a swatch, a color card): 20% of the ink, 24% in dark." : `Token row's ${m[1]!.replace("bg", "fill").replace("-", " ")}.`, rules: m[1] === "swatch-ring" ? [TRANSLUCENT_LINES] : [COMPONENT_ROLE] })],
 
   // Focus.
   [/^focus-(color|width|offset|gap)$/, m => ({ kind: "role", usage: `The focus ring's ${m[1]}${m[1] === "gap" ? ", off containers and text" : ""}.`, rules: [FOCUS, FOCUS_GEOMETRY] })],

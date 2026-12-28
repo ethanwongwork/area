@@ -20,13 +20,13 @@
     --_rhythm: var(--area-gap-row); /* spec: 12, compact 8: the gap step, whole (plan A1.1; was 10 at the default type 13) */
     --_track: 16px; /* spec */
     --_thumb-ring: 4px; /* spec */
-    --_hairline: var(--area-token-swatch-ring); /* the swatch ring: the area, tracks and previews show colour too */
+    --_hairline: var(--area-edge-media); /* the area and tracks are full of color; a sample (the preview, the contrast pair) takes the swatch ring */
     /* spec (owner, review round 16: "the slider circle transparency on the outer stroke is kinda odd"): the thumb is as
        tall as its track, so a translucent outer edge (Figma's black 20%) sat half over the colour and half over the
        panel and changed colour around the circle. It is opaque now, one grey all round; the inner edge between the white
-       ring and the fill is the swatch ring (black 10%), as every swatch. */
+       ring and the fill is the picture hairline. */
     --_thumb-edge: var(--area-edge-control-hover); /* Slider's thumb edge: #d4, stronger under increased contrast */
-    --_thumb-inner: var(--area-token-swatch-ring);
+    --_thumb-inner: var(--area-edge-media);
     /* A functional shadow, not an elevation role: it keeps the handle visible on a full-colour gradient, so the
        Elevation setting doesn't move it, step 0 included (docs/research/elevation-2026-10-14.md). */
     --_thumb-lift: 0 1px 3px -2px rgb(0 0 0 / 0.1), 0 5px 12px -2px rgb(0 0 0 / 0.13); /* spec: outside depth, the handle's lift on any colour */
@@ -163,7 +163,7 @@
   .area-color-picker__contrast-pair {
     position: relative; flex: none; overflow: clip;
     inline-size: var(--area-icon-md); block-size: var(--area-icon-md); border-radius: var(--area-radius-full);
-    background: var(--_swatch-color); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--_hairline);
+    background: var(--_swatch-color); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring);
   }
   .area-color-picker__contrast-pair > span { position: absolute; inset: 0 0 0 50%; background: var(--_swatch-color); }
   .area-color-picker__contrast-ratio { font-variant-numeric: tabular-nums; }
@@ -180,7 +180,7 @@
   .area-color-picker__preview {
     display: grid; grid-template-rows: 1fr 1fr; flex: none; align-self: stretch;
     inline-size: var(--area-control-sm); border-radius: var(--area-radius-control-sm); overflow: clip;
-    box-shadow: inset 0 0 0 var(--area-stroke-width) var(--_hairline);
+    box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring);
   }
   .area-color-picker__preview-new,
   .area-color-picker__preview-original {

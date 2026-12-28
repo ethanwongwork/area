@@ -212,3 +212,7 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 ### 2026-12-23 · The value on the name's baseline (review of Phase 3, R3-05)
 
 - The value is a cap slot, as the name is (`inset.css`, "One centring model"). It was centred as an untrimmed line, so at type 12 it stood 0.55 above the name; at the other types it moves by less than 0.1. Test: `data-display.test.mjs`, types 12 to 16.
+
+## The swatch's edge, 2026-12-28 (P3-18, R-18)
+
+- A pale swatch in light and a near-black one in dark now show on the plate: the edge is 20% and 24% of the ink (it was 5%).

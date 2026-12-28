@@ -1056,9 +1056,9 @@ test('every stroke group\'s members draw its edge, and the groups are the only e
   for (const [group, list] of Object.entries(members)) for (const [selector, paint] of list) {
     assert.ok(rules.some(rule => rule.selector === selector && paint.test(rule.body)), `${selector} does not draw the ${group} group's edge`);
   }
-  // Soft fields and swatches reach their groups through their own roles.
+  // Soft fields reach their group through their own role; a color sample's ring is in no group (P3-18), and pictures read the Media group's.
   assert.match(css, /--area-input-edge-soft:\s*var\(--area-edge-fields\)/, 'a soft field\'s edge is not the Fields group\'s');
-  assert.match(css, /--area-token-swatch-ring:\s*var\(--area-edge-media\)/, 'a swatch\'s ring is not the Media group\'s');
+  assert.match(css, /--area-token-swatch-ring:\s*color-mix\(in oklab, light-dark\(color-mix\(in srgb, var\(--area-fg-default\) calc\(20% \* max\([^;]*var\(--area-fg-default\) calc\(24% \* max\([^;]*var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'a swatch\'s ring is not 20% and 24% of the ink, or lost its contrast switch');
   assert.match(css, /\.area-checkbox--soft,\s*\.area-radio--soft\s*\{[^}]*--_card-edge:\s*var\(--area-edge-options\)/, 'a soft option row does not draw the Options group\'s edge');
 });
 

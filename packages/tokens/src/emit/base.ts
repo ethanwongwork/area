@@ -480,13 +480,14 @@ function derivedOnPage(): Record<string, string> {
     // a role, so it still moves with the ground under it.
     [`${PREFIX}token-edge`]: `light-dark(var(${PREFIX}border-subtle), var(${PREFIX}border-faint))`,
     [`${PREFIX}token-text`]: `var(${PREFIX}fg-default)`,
-    // The swatch ring, shared by Code's swatch, ColorSwatch and Asset row's preview: a translucent line drawn over
-    // the colour, so it shows evenly all round on any colour and still outlines white on white (Figma's swatch
-    // edge, black 10%; owner 2026-10-12, reversing the solid #f7 edge of 2026-09-28, which merged with light
-    // grounds on straight edges and showed only as fringe at the corners).
-    // The swatch ring steps with every other stroke (owner, 2026-10-18), to the strong stroke at More.
-    // A swatch's hairline is the Media stroke group's (axes/stroke-groups.ts, 2026-10-30; was 10% black or white at 4).
-    [`${PREFIX}token-swatch-ring`]: `var(${PREFIX}edge-media)`,
+    // The swatch ring: the edge of a sample of a color, a translucent line over the color (Code's and Token row's swatch,
+    // Color swatch, a color card), so it shows evenly all round on any color. 20% of the ink in light and 24% in dark
+    // (owner, 2026-12-28, P3-18; system review R-18): at the Media group's 5% a near-white sample in light, and a
+    // near-black one in dark, was not seen on its plate (the edge 1.10 and 1.13:1 from the sample; now 1.48 and 2.05). A required edge, in no
+    // stroke group, so it keeps half at Edge contrast 0, and it takes Contrast as every stroke does. Pictures keep `edge-media`.
+    [`${PREFIX}token-swatch-ring`]: contrastMix(
+      `light-dark(color-mix(in srgb, var(${PREFIX}fg-default) calc(20% * ${controlStrength()}), transparent), color-mix(in srgb, var(${PREFIX}fg-default) calc(24% * ${controlStrength()}), transparent))`,
+      `var(${PREFIX}stroke-control)`),
     // Heights, rows, gaps, insets and marks from the type size and the density (axes/type-size.ts,
     // axes/density.ts): live calc, so a subtree that sets either re-derives them here.
     ...sizeDerivations(),

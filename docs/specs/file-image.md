@@ -45,7 +45,7 @@ area-file-image          the square icon box
 | frame · corner | 8% of the box (8 at 96, 5 at 64, 4 at 48) | File page's corner on screen (40 of 360 at 72% of the box) |
 | outline | `bg-component` fill, an inset edge in `border` at `--_edge` (1px to 96) | File page's outline |
 | scene | lines at `--_edge`, File page's quiet ink (`fg-muted` 45% toward the fill) | one weight for every stroke in the family |
-| picture ring | `token-swatch-ring` at `stroke-width`, inside, over the picture | DESIGN_SYSTEM, image rings |
+| picture ring | `edge-media` at `stroke-width`, inside, over the picture | DESIGN_SYSTEM, image rings |
 
 ## States
 

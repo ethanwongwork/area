@@ -15,7 +15,7 @@
  * luminance step on near black and vanished there.
  *
  * Fixed, in no group: outline Buttons, Badges and Chip (the edge is the shape), solid fills, ghost and toolbar buttons,
- * list and menu rows, unchecked Checkbox and Radio boxes, outline fields, focus rings, selected edges, field state edges.
+ * list and menu rows, unchecked Checkbox and Radio boxes, outline fields, focus rings, selected edges, field state edges, and a color sample's ring (`token-swatch-ring`, 2026-12-28).
  */
 import { type AxisDefinition, PREFIX, tokens } from "./schema.ts";
 import { floatRimAlpha } from "./depth.ts";
@@ -45,7 +45,7 @@ export const STROKE_GROUPS: readonly StrokeGroup[] = [
   { id: "options", label: "Options", hint: "The edge of soft choice rows and choice cards", amount: 4 },
   { id: "tracks", label: "Tracks", hint: "The edge of slider, switch, progress and meter troughs", amount: 3 },
   { id: "tags", label: "Tags", hint: "The edge of soft counts, tags and keys", amount: 4 },
-  { id: "media", label: "Media", hint: "A hairline round avatars, swatches and pictures", amount: 2 },
+  { id: "media", label: "Media", hint: "A hairline round avatars and pictures", amount: 2 },
 ];
 
 /** A step of the ladder, as a share of the text colour (2.5% each). */

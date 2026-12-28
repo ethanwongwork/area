@@ -75,7 +75,7 @@
     background: var(--_swatch-color);
     box-shadow: inherit;
   }
-  /* The swatch ring (`token-swatch-ring`, black 10% / white 10% in dark), inside the shape, so a swatch is
+  /* The swatch ring (`token-swatch-ring`, 20% of the ink, 24% in dark), inside the shape, so a swatch is
      outlined on any ground and the colour shows through its rim. A required edge: `stroke-width`, so it stays
      under the Borderless surface preset (was Elevated) (audit F-5; consistency pass 2026-10-12, it had regressed to `border-width`). */
   .area-color-swatch {

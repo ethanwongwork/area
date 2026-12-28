@@ -71,7 +71,7 @@ From the capture nodes (node 0):
 | size | 16 / 20 / 24 (`mark-sm/md/lg`) | Figma 14 and 16 | sm fills Input's 16px icon slot |
 | size in a menu row's or Custom select's icon slot | **the icon box less 2** (14 in a 16, 18 in a 20; round 56, Figma's 14 chit; round 55: less 4, 12), whatever `size` says, with the sm swatch's corner (4 at the default; round 55: "can it be 2px rounder?") (color.css, `:is(.area-menu__icon, .area-custom-select__icon) .area-color-swatch`) | Owner (2026-10-19: "the swatch seems very large" beside the other marks in the setting pickers); Area's square icon keyline, ink 12.1–13 (`area-icon-construction`, Keylines); Figma's 14 chit in a fill row | There it stands in for a glyph, so it reads the size of the glyphs and marks beside it; a solid counts heavier than a line, so it takes the keyline's 12, under Figma's 14. Color field's preview and the picker's cells are the value itself and keep their size |
 | radius | **20% of the side, rounded to even pixels** (4 at sm, md and lg at the default; 12 → 2), times the corner setting ÷ 8 elsewhere, square at Sharp | Owner (2026-09-28: "make it more consistent"); radius audit 2026-10-03 (D6, all even, one corner setting); Figma 20% (`figma--swatches`, the edge layer) | Was `min(radius-small, size / 4)`: 25% to 24px, then capped at 6; then 3.2 / 4 / 4.8 |
-| edge | **a 1px translucent ring over the colour**: an `outline` at `stroke-width`, offset inward by it, painted over the layers (they sit at z-index −1 in the swatch's isolated stack; as positioned layers above it they hid the ring until round 55) (a required edge, audit F-5), `--area-token-swatch-ring` (black 10% light, white 10% dark); the layers fill the shape (`--_edge: 0`) | Owner (2026-10-12: "yes apply the swatch fix"); Figma's swatch edge, black 10% | Was (2026-09-28) a solid `bg-component` band around the colour: it merged with light grounds on straight edges and showed only as fringe at the corners. Before that, `fg-default` 22% (too dark) |
+| edge | **a 1px translucent ring over the colour**: an `outline` at `stroke-width`, offset inward by it, painted over the layers (they sit at z-index −1 in the swatch's isolated stack; as positioned layers above it they hid the ring until round 55) (a required edge, audit F-5), `--area-token-swatch-ring` (20% of the ink in light, 24% in dark; owner, 2026-12-28); the layers fill the shape (`--_edge: 0`) | Owner (2026-10-12: "yes apply the swatch fix"); Figma's swatch edge, black 10% | Was (2026-09-28) a solid `bg-component` band around the colour: it merged with light grounds on straight edges and showed only as fringe at the corners. Before that, `fg-default` 22% (too dark) |
 | checker | **a 2 × 2 pixel tile used as a mask, 5 cells across at every size** (ink cells in all four corners), `fg-default` 16% over `bg-surface` (color.css:3-15) | Owner (2026-09-28: a pixel image that meets the edges exactly and scales) | Figma 10.67px #fff/#e1e1e1; Area's follows the theme while the colour does not (owner). Was 8px conic-gradient tiles |
 | colour | consumer value, unchanged by theme | Owner (above) | — |
 
@@ -255,3 +255,13 @@ kept as the owner's choice.
 ### 2026-12-22 · Forced colours, one pass (SF-24)
 
 - What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+## A stronger edge, 2026-12-28 (P3-18, R-18)
+
+- The ring of a colour sample is 20% of the ink in light and 24% in dark (it was the Media stroke group's 5%). From a
+  near-white sample (#fafafa) it reads 1.48:1 in light and from a near-black one (#1c1c1c) 2.05:1 in dark; it read 1.10 and 1.13.
+- It covers every sample: Color swatch, the swatch palette, Code's and Token row's swatch, Chip's swatch, Color picker's preview
+  and contrast pair, and a colour painted on a card (Asset card, Design card, Preview frame), which match the swatch by the owner's
+  rule (2026-10-23). It is a required edge in no stroke group: half stays at Edge contrast 0, and More takes it to 3:1.
+- Pictures (Asset row's well, File tile, File image, Preview frame's well and checker) and Color picker's area and tracks keep the
+  Media hairline, so nothing moves there.

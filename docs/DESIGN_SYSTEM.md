@@ -628,7 +628,7 @@ owner's picks:
 | Options | 4 (10%) | The edge of soft choice rows and choice cards | `choice.css` |
 | Tracks | 3 (7.5%) | The edge of slider, switch, progress and meter troughs | `progress.css`, `slider.css`, `switch.css` |
 | Tags | 4 (10%) | The edge of soft counts, tags and keys | `count.css`, `kbd.css`, `mention.css`, `tag.css` |
-| Media | 2 (5%) | A hairline round avatars, swatches and pictures | `asset-card.css`, `avatar.css` |
+| Media | 2 (5%) | A hairline round avatars and pictures | `asset-card.css`, `avatar.css` |
 <!-- strokes:end -->
 
 Fixed, in no group: outline Button, Badge and Chip, outline fields, solid fills, ghost and toolbar buttons, rows, unchecked
@@ -677,8 +677,10 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   disabled field's `border-faint`) may use the raw rungs.
 - **The raised-plate edge** (Segmented thumb, soft Toggle group selection, Badge modern) is
   `edge-selected` with `shadow-control`.
-- **Translucent lines are only for content Area cannot know.** The swatch ring is 10% black
-  or white over swatches, colour areas, tracks and image wells. Code's on-colour edge is
+- **Translucent lines are only for content Area cannot know.** The swatch ring (`token-swatch-ring`) is
+  20% of the ink in light and 24% in dark over a sample of a colour (a swatch, a colour card), so a sample near its
+  plate's colour is still outlined (owner, 2026-12-28, P3-18). Pictures, image wells, colour areas and tracks take the
+  Media hairline (`edge-media`, 5%). Code's on-colour edge is
   `currentColor` at 20%. On a ground Area knows, lines are opaque.
 - **Translucent fills follow the same rule.** They are `bg-hover`, `bg-active` and
   `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour, in the ink

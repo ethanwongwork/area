@@ -57,7 +57,7 @@
      stroke, the weight File page and Folder draw at. */
   .area-file-tile__figure > svg { inline-size: 50%; block-size: 50%; color: var(--area-fg-muted); --area-weight-icon: var(--area-stroke-width); --area-type-icon-line: 1; }
   .area-file-tile__figure > svg :is(path, circle, ellipse, line, polyline, polygon, rect) { vector-effect: non-scaling-stroke; }
-  /* An image is contained in the square, its own shape kept, with the swatch ring (Asset row's preview). */
+  /* An image is contained in the square, its own shape kept, with the picture hairline (Asset row's preview). */
   .area-file-tile__figure > img {
     display: block;
     max-inline-size: 100%;
@@ -68,7 +68,7 @@
     /* The image ring inside the image, as Asset row's well and Color swatch: an inset outline, which paints over the
        picture (an img takes no ::after, and an inset box-shadow paints under it) and snaps to device pixels (MOTION.md,
        Crispness 3). Was an outset ring, drawn outside the box. */
-    outline: var(--area-stroke-width) solid var(--area-token-swatch-ring);
+    outline: var(--area-stroke-width) solid var(--area-edge-media);
     outline-offset: calc(-1 * var(--area-stroke-width));
     object-fit: contain;
     background: var(--area-bg-well);
