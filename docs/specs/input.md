@@ -119,7 +119,7 @@ hint): 28 tall, padding 4 10, radius 10, fill rgb(40), ink rgb(250), opacity 0 a
 | read-only | the variant's rest paint (no soft fill), no hover edge, default cursor (`input.css:66, :111`) | Audit B-9 B (owner); `area--readonly` predates it |
 | disabled | the field shell's recipe (input.css, "Disabled and read-only"): fill #f7, `border-faint` (a soft field stays edgeless), ink, placeholder, affixes, icons and the action `fg-disabled`; no opacity. Read-only: the fill one step deeper (outline on the soft fill, soft on its hover step), the value's ink and edge kept, no hover edge | plan B7.8, B7.10 |
 | invalid / success / warning | border and halo in the tone colour, kept on focus | `input.css:73-95`; `area--invalid`, `--success`, `--warning` |
-| loading | Spinner in the icon slot; `aria-busy`; still editable | `area--loading`, `area--loading-leading` |
+| loading | Spinner in the icon slot, the slot's 16 at every size (C5A-13); `aria-busy`; still editable | `area--loading`, `area--loading-leading` |
 | action hover / focus-visible | plate `bg-component-hover` (soft field: `bg-hover`); 2px focus ring; hint opens after Tooltip's delay (hover, or keyboard focus) | `input.css:197`; [overlay.md](overlay.md) tooltip timing |
 
 ## Behavior and accessibility
@@ -357,3 +357,7 @@ Action buttons press at `bg-component-pressed`, one step past selected (Notion p
 ### 2026-12-23 · A picker's field is painted editable (review of Phase 2, PR-18)
 
 - An Input that is read-only to typing but opens a picker (`aria-haspopup`) has no `data-read-only`, so it keeps the editable ground. The native `readonly` attribute stays. One that is only read-only is unchanged.
+
+### 2026-12-28 · The loading spinner is the icon's size (C5A-13; owner took the recommendation)
+
+- 12 / 16 / 24 at sm / md / lg → 16 at each. It reads the slot's `--_icon`, so it follows the type as the icons do.

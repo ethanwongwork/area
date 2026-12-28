@@ -139,7 +139,6 @@ export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTM
   // changes its value, so it is painted as the editable field it is (review of Phase 2, PR-18).
   const picks = rest["aria-haspopup"] !== undefined && rest["aria-haspopup"] !== false && rest["aria-haspopup"] !== "false";
   const startIcon = icon ?? leadingIcon;
-  const spinnerSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
   const resolvedLoaderPosition = loaderPosition === "auto" ? (startIcon ? "leading" : "trailing") : loaderPosition;
 
   return (
@@ -155,7 +154,7 @@ export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTM
       {...(loading ? { "data-loading": "" } : {})}
     >
       {loading && resolvedLoaderPosition === "leading" ? (
-        <span className="area-input__icon"><Spinner size={spinnerSize} label={loadingText} /></span>
+        <span className="area-input__icon"><Spinner label={loadingText} /></span>
       ) : startIcon ? (
         <span className="area-input__icon" aria-hidden="true">
           {startIcon}
@@ -178,7 +177,7 @@ export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTM
       {suffix ? <span className="area-input__affix">{suffix}</span> : null}
       {loading && resolvedLoaderPosition === "trailing" ? (
         <span className="area-input__icon">
-          <Spinner size={spinnerSize} label={loadingText} />
+          <Spinner label={loadingText} />
         </span>
       ) : trailingAction ? (
         trailingAction

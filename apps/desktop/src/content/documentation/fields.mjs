@@ -70,7 +70,7 @@ export default {
     parts: {
       root: "The shell: owns the height by size, the 1px edge, corner, fill, focus halo and validation paint. className and style land here.",
       control: "The native input, stripped bare; it takes the ref and native props and fills the space between the slots.",
-      icon: "A square icon slot at either end, in the muted icon ink; a Spinner takes it while loading.",
+      icon: "A square icon slot at either end, in the muted icon ink; a Spinner of the icon's own size takes it while loading.",
       affix: "Static prefix or suffix text, such as a currency or unit, muted; not part of the value.",
       action: "The slot at the logical end that holds one InputAction; it replaces a trailing icon.",
       "action-button": "The action's button: the field's height less 8, its corner concentric with the field's, with hover and press plates.",
