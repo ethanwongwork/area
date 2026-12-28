@@ -76,8 +76,9 @@ Modal (default): a native modal `<dialog>` (focus trapped, Escape closes, focus 
 trigger, page behind inert and unscrollable), named by the title and described by the description
 (or `aria-label` / `aria-labelledby` / `aria-describedby`); a press that starts and ends on the scrim
 closes it. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover; the page stays usable,
-focus moves to its first focusable control on open, Escape and the close control close it, and focus
-returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`;
+focus moves to its first focusable control on open, Escape, the close control and its trigger pressed again close it, and
+focus returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`, and
+`aria-expanded` when not modal;
 `open` / `defaultOpen` / `onOpenChange` control it (shared `useOpenState`). The close is named by
 `dismissLabel` ("Close" by default). `start`/`end` follow the writing direction. On touch a swipe toward the edge it came
 from closes it (past a third of its size, or a fling over 0.5 px/ms; `SWIPE` in timing.ts): the surface follows the
@@ -87,7 +88,8 @@ scroll the body; a bottom drawer swipes by its header and footer (`touch-action:
 the same line. A drag across the line or away from the edge is left to the page. `inline` renders the
 surface in place with `role="dialog"` for documentation.
 
-**State hooks (manifest).** `open` is the modal dialog's `[open]`, or `:popover-open` when it is not modal (`stateAttributes: { open: "open" }`; `drawer.css`, the slide in and out).
+**State hooks (manifest).** `scrolled` (`data-scrolled`): the body has left its top, so the header has a rule under it, as
+Dialog's (`useScrolledHeader`, modal.ts; the rule is dialog.css's). `open` is the modal dialog's `[open]`, or `:popover-open` when it is not modal (`stateAttributes: { open: "open" }`; `drawer.css`, the slide in and out).
 
 ## Verification
 
@@ -270,3 +272,9 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 
 - The body breaks a word wider than itself, as Dialog's.
 - A non-modal drawer's trigger has `aria-expanded`; pressed while the drawer is open it no longer calls `onOpenChange(true)` again.
+
+### 2026-12-28 · A rule under a scrolled header; the trigger closes it (C5B-22, C5B-28)
+
+- Content passed under the header with no edge, where Dialog draws a rule. Drawer takes Dialog's: one hook (`useScrolledHeader`) sets `data-scrolled` from the body's scroll, and one CSS rule draws both, edge to edge, in the middle of the header-to-body gap, on every side.
+- A non-modal drawer's trigger, pressed while the drawer is open, closes it (`onOpenChange(false, event)`); `aria-expanded` follows and focus stays on the trigger. It did nothing since 2026-12-27. A modal drawer's trigger is out of reach while it is open.
+- The owner took both recommendations on 2026-12-28. Held by the behaviour `surfaces-rows` suite.

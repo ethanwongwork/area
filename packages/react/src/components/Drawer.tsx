@@ -26,7 +26,7 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
   actions?: Manifest["actions"];
   /**
    * Modal (default): a scrim, focus trapped, the page inert. `false`: a side panel over the page, which stays usable;
-   * Escape and the close control still close it.
+   * Escape, the close control and the trigger, pressed again, close it.
    */
   modal?: boolean;
   /** Shows the corner close control. On by default. */
@@ -35,7 +35,7 @@ export interface DrawerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
   onDismiss?: () => void;
   /** The close control's accessible name. */
   dismissLabel?: string;
-  /** Opens it when clicked. */
+  /** Opens it when clicked; while a non-modal drawer is open, closes it. */
   trigger?: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }>;
   /** Whether the drawer is open, controlled. */
   open?: boolean;
@@ -171,9 +171,10 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
     {trigger ? cloneElement(trigger, {
       "aria-haspopup": "dialog",
       "aria-controls": modalId,
-      // Only a non-modal drawer leaves its trigger in reach while open: it says so, and a press then asks for nothing (C5B-28).
+      // Only a non-modal drawer leaves its trigger in reach while open: it says so, and a press then
+      // closes it, a disclosure's toggle (owner, 2026-12-28, C5B-28).
       ...(isModal ? {} : { "aria-expanded": open }),
-      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented && !open) setOpen(true, event); },
+      onClick: (event: MouseEvent<HTMLElement>) => { trigger.props.onClick?.(event); if (!event.defaultPrevented && !(isModal && open)) setOpen(!open, event); },
     } as Record<string, unknown>) : null}
     <dialog ref={modal} id={modalId} className="area-drawer__modal" {...labelled} {...(isModal ? {} : { popover: "manual" })}
       onClose={event => { if (open && ownEvent(event)) setOpen(false, event); }}
