@@ -59,12 +59,14 @@ export interface QueueProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   labels?: Partial<QueueLabels>;
 }
 
-/** The control after `root` in the page, else the one before it: where focus goes when the last message takes the Queue away. */
+/** Where focus goes when the last message takes the Queue away: the message field of the composer or form that
+ *  follows (a composer's Add button can stand before it), else the control after `root` in the page, else the one before it. */
 const besides = (root: Element | null | undefined): HTMLElement | null => {
   if (!root) return null;
   const all = [...root.ownerDocument.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [contenteditable='true'], [tabindex]")]
     .filter(el => !root.contains(el) && el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") && el.getClientRects().length > 0);
-  return all.find(el => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? all.at(-1) ?? null;
+  const next = all.find(el => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING), composer = next?.closest(".area-composer, form");
+  return (composer && !composer.contains(root) && all.find(el => composer.contains(el) && el.matches("textarea, [contenteditable='true']"))) || next || all.at(-1) || null;
 };
 
 /** Messages waiting their turn above the composer; each can be sent now (stopping the run) or removed. With none it draws nothing. */
@@ -78,7 +80,7 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
   const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
   // A message that could not be sent is said with its words, as Message and Attachment say theirs (components audit O6).
   // Remove, Send now and Retry take their own row's controls away: focus goes to the next message's, else the head (SF-48).
-  // The last message takes the Queue with it: then to the control after it, the composer's (C5C-28).
+  // The last message takes the Queue with it: then to the message field after it (C5C-28, RV2-09).
   const settle = (event: MouseEvent<HTMLButtonElement>, act: (() => void)) => {
     const row = event.currentTarget.closest("li"), root = row?.closest(".area-queue"), next = besides(root);
     focusAfterRemoval(event.currentTarget, { row, fallback: () => root?.isConnected ? root.querySelector<HTMLElement>(".area-queue__head") : next });

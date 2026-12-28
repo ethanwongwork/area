@@ -1,7 +1,7 @@
 // Rows whose own control takes them away (system review 2026-12-22, SF-48), each list held by the page as an app holds it.
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Attachment, Chip, Composer, EditSummary, EditSummaryFile, FileUploadItem, PromptSuggestions, Queue, VideoPlayer } from "@area/react";
+import { Attachment, Button, Chip, Composer, EditSummary, EditSummaryFile, FileUploadItem, PromptSuggestions, Queue, VideoPlayer } from "@area/react";
 import "@area/styles/area.css";
 
 const wait = new URLSearchParams(location.search).get("wait");
@@ -11,6 +11,12 @@ function useRows(names) {
   return [rows, name => later(() => setRows(list => list.filter(row => row !== name)))];
 }
 const NAMES = ["One", "Two", "Three"];
+
+// ?composer: a Queue over a Composer whose Add button stands before its field.
+function Chat() {
+  const [queue, unqueue] = useRows(["One"]);
+  return <div data-list="queue" style={{ inlineSize: 480 }}><Queue items={queue.map(text => ({ id: text, text }))} onDismiss={unqueue} /><Composer aria-label="Message" leadingActions={<Button iconOnly aria-label="Add" icon={<svg />} />} /></div>;
+}
 
 function App() {
   const [queue, unqueue] = useRows(NAMES);
@@ -30,5 +36,5 @@ function App() {
   </div>;
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(new URLSearchParams(location.search).has("composer") ? <Chat /> : <App />);
 requestAnimationFrame(() => requestAnimationFrame(() => { window.__ready = true; }));

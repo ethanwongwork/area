@@ -36,6 +36,11 @@ behaviour("rows", ({ it }) => {
     assert.equal(await name(page), "Send now “Two”");
   });
 
+  it("queue: the last message gives focus to the composer's field, past its Add button (C5C-28, RV2-09)", async page => {
+    await press(page, "queue", "Remove “One”");
+    assert.deepEqual(await page.eval(() => [document.querySelectorAll(".area-queue").length, document.activeElement.tagName]), [0, "TEXTAREA"]);
+  }, { query: "?composer" });
+
   it("Video player: the first play keeps focus: Play / Pause after a key, the player after a pointer (CD-4)", async page => {
     const start = ".area-video-player [aria-label='Play']";
     await page.eval(() => { document.querySelector("video").play = function () { this.dispatchEvent(new Event("play")); return Promise.resolve(); }; });
