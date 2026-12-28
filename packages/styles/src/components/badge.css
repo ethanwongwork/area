@@ -257,7 +257,7 @@
   @media (hover: hover) { :is(a, button).area-badge:hover { background: var(--_bg-hover); border-color: var(--_border-hover); transition-duration: var(--area-hover-in); } }
   /* Pressed: each paint's own pressed step (2026-12-23, system review C-09; it laid the hover wash over the hover fill).
      The dismiss button presses on its own. */
-  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { background: var(--_bg-pressed); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
+  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { color: var(--_fg-pressed, var(--_fg)); background: var(--_bg-pressed); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
   :is(a, button).area-badge:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* A solid badge never takes the ring flush on its fill (plan A6.1), as a solid Button. */
   :is(a, button).area-badge--solid:focus-visible { outline-color: color-mix(in srgb, var(--area-focus-color), var(--_on-solid) calc(var(--area-focus-solid-inside) * 100%)); outline-offset: var(--area-focus-solid-offset); }
@@ -270,6 +270,9 @@
   .area-badge--md { --_height: var(--area-mark-label-md); /* spec */ --_text: var(--area-text-sm-size); /* spec */ --_leading: var(--area-text-sm-leading); /* spec */ }
   .area-badge--lg { --_height: var(--area-mark-label-lg); }
   .area-badge--color { --_border: var(--_line); --_border-hover: var(--_line-hover); --_dot-color: var(--_solid); --_fg: light-dark(var(--_tone-fg), var(--_vivid, var(--_tone-fg))); /* spec: soft's words, 2026-12-22 */ }
+  /* A neutral link's muted words fell to 4.22:1 on its pressed gray in light, so while it is held they take the text ink
+     (owner, 2026-12-28, P3-12). Dark keeps them: 5.32:1. */
+  .area-badge--color:where(.area-badge--neutral) { --_fg-pressed: light-dark(var(--area-fg-default), var(--_fg)); /* spec */ }
   .area-badge--modern { --_bg: var(--area-bg-surface); --_bg-hover: var(--area-bg-component-hover); --_bg-pressed: var(--area-bg-component-pressed); --_fg: var(--area-fg-default); --_border: var(--area-edge-selected); --_border-hover: var(--area-edge-control-hover); --_dot-color: var(--_solid); box-shadow: var(--area-shadow-control-framed); } /* it draws its own edge, so its shadow has no dark rim (SF-13); the edge is the raised plate's, as the Segmented thumb's (consistency pass 2026-10-12; was the #f3 seam; Untitled's modern ring is #d5) */
   /*
    * On a coloured ground (a colour card, a solid fill): one colour, the ground's own ink, for the text and a line of

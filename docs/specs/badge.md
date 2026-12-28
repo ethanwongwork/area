@@ -863,3 +863,9 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - The focus ring of an `onColor` link and of its remove is the ground's own ink (6.39:1 on #0b57d0; the page's ring was 2.31:1).
 - Its line steps from 20% to 80% of the ink under increased contrast (32% to 92% hovered).
+
+## A gray link's words darken while pressed, 2026-12-28 (P3-12)
+
+- A neutral `color` Badge that is a link or a button read 4.22:1 while pressed in light, under the 4.5 floor (5.27 at rest, 4.73
+  hovered). While it is held its words take `fg-default`: 10.34:1. In dark they stay, at 5.32:1. The plate is unchanged, so the
+  press still reads. This is the one place a Badge's words change with its state; hover never moves them.
