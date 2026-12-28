@@ -457,7 +457,6 @@ function derivedOnPage(): Record<string, string> {
     [`${PREFIX}select-success-halo-color`]: `var(${PREFIX}input-success-halo-color)`,
     [`${PREFIX}select-warning-color`]: `var(${PREFIX}input-warning-color)`,
     [`${PREFIX}select-warning-halo-color`]: `var(${PREFIX}input-warning-halo-color)`,
-    [`${PREFIX}select-inline-size`]: `var(${PREFIX}input-inline-size)`,
     [`${PREFIX}field-error-color`]: `var(${PREFIX}fg-danger-vivid)`,
     // Syntax roles (audit G-5 B): code colours alias today's vivid rungs under their own names, so
     // a keyword stops borrowing danger and a string the accent, and syntax can be tuned alone.

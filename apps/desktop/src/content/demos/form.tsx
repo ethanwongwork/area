@@ -219,7 +219,7 @@ export const SelectSoft = () => (
 );
 
 export const SelectSizes = () => (
-  <div style={{ display: "flex", flexDirection: "column", gap: "var(--area-space-24)", inlineSize: "var(--area-select-inline-size)" }}>
+  <div style={{ display: "flex", flexDirection: "column", gap: "var(--area-space-24)", inlineSize: "var(--area-input-inline-size)" }}>
     <Select size="sm" aria-label="Label" defaultValue="sm"><option value="sm">Small</option></Select>
     <Select size="md" aria-label="Label" defaultValue="md"><option value="md">Medium</option></Select>
     <Select size="lg" aria-label="Label" defaultValue="lg"><option value="lg">Large</option></Select>
