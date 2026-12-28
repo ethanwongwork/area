@@ -559,7 +559,7 @@ export default {
       option: "One choice as a plate in a soft field's paint, on the question's text edge: its number, then its label; a step darker on hover and focus, the selected fill when chosen; 4 apart.",
       key: "The choice's number as a keycap square 6 in, its corner the plate's less 6, the label's first line centred on it.",
       tile: "A pictured choice: a plate holding its picture 4 in and its button under it; the picture sits beside the button, never inside it.",
-      visual: "Optional: the choice drawn, on a recessed frame with the cards' edge; over the key and label in a grid, before them in a list. Inert and hidden from assistive tech.",
+      visual: "Optional: the choice drawn, on a recessed frame with the cards' edge; over the key and label in a grid, before them in a list. Its label takes two lines, then an ellipsis. Inert and hidden from assistive tech.",
       lines: "The label with its description under it, when the choice has one.",
       label: "The choice's words; it is the button's whole name.",
       "option-description": "What the choice comes to, in the small muted type under the label; it describes the button.",

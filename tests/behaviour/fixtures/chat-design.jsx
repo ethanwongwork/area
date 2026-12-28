@@ -35,6 +35,7 @@ function App() {
     <Composer id="composer" layout="stacked" label="Message" leadingActions={<Button iconOnly variant="ghost" icon={icon} aria-label="Add" />} />
     <div style={{ inlineSize: 600 }}><Composer id="wide" fullWidth /></div>
     <Approval id="approval" title="Title" items={[{ value: "a", label: "Option one" }]} onChoose={noop} />
+    <div id="pictured" style={{ inlineSize: 360 }}><Approval title="Title" layout="grid" style={{ "--area-approval-columns": 2 }} items={["Short", "Option two with words", "Option three with a good many more words than two lines hold", "Supercalifragilisticexpialidocious"].map(label => ({ value: label, label, visual: <span>Picture</span> }))} onChoose={noop} /></div>
     <i id="blocks" style={{ color: "var(--area-edge-blocks)" }} />
     {["success", "info"].map(tone => <div key={tone}>
       <DesignCard look="frame" ground="surface" caption="head" name="Button" detail="Value" actions={<Badge size="sm" tone={tone} data-status={`head ${tone}`}>Ready</Badge>}

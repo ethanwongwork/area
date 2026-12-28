@@ -94,6 +94,7 @@ area-approval                 the Composer's edge, corner and field fill; the ag
 | corner hook | `--area-approval-corner` (none by default: the Composer's corner) | a visual question's unit sets it to the cards' corner, so the question and its frame read as one family (2026-11-04 detail pass: 22 beside 16) | Asset card's `--area-asset-card-corner` |
 | grid | `layout="grid"`, for pictured answers (words are a list, 2026-11-04): columns `repeat(auto-fill, minmax(max(min(100%, cell), (100% − gaps) / columns), 1fr))`, so never more than `--area-approval-columns` (2 for words, 4 with pictures) and never under the cell (120 words, 96 pictures: two across the 268 Panel, four across a 456 split); 4 between plates; no hairlines; the field the whole last row | pick (docs/research/visual-questions-2026-11-03) | a narrow chat drops columns, a wide one stops at the count |
 | visual | a frame `--area-approval-ratio` (4 / 3) on bg-subtle with the cards' edge (Asset card's: `border-width`, `edge-cards`) as an inset outline; its corner the row's less the 4 mat (concentric); in a grid over the key and label (the key and label keep the row inset), in a list a `--area-approval-thumb` (64) thumbnail before them | peers: Radio `preview` (subtle ground, concentric picture), Asset card (edge) | the plate frames the picture as a mat on hover; a white screen on the white card keeps its bounds |
+| visual label | two lines, then an ellipsis; breaks between words, inside one only when it is longer than the tile | P3-08, owner 2026-12-28 | a label cut at its first line made answers read alike |
 | actions, footer | a row tall; last plate (row − control-sm) / 2 from the card's end, never under 4 (the row inset given back); 4 between controls | the agent chat's card head rule (Cleanup pass) | a trailing plate lines up with Code block's and Plan's |
 
 ## Behavior and accessibility
@@ -398,3 +399,7 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
   rule Fields and Options have (D-70, `controlStrength`): 1.12:1 in light and 1.16:1 in dark on the page, rising to the same 1.27 and
   1.64:1 at 4. From 4 up nothing moves. `composer-edge` reads `edge-blocks-control` in light, so Code block, Plan, Queue and Table,
   which read `edge-blocks`, still lose theirs at 0.
+
+### 2026-12-28 · A pictured answer's label takes two lines (P3-08, SS-15)
+
+- Owner took the recommendation, over the one-line rule of 2026-11-04. In a 360 grid a label that needs 134 had 67, and its end was cut. It wraps to a second line, then ends in an ellipsis; the number stays on the first line. Held by `tests/behaviour/suites/chat-design.test.mjs`.

@@ -216,6 +216,7 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* beside a two-line answer a tile is taller than its words: pictures keep one height */
     gap: var(--area-space-4);
     min-inline-size: 0;
     padding: var(--area-space-4);
@@ -242,11 +243,17 @@
     position: static;
     min-block-size: calc(var(--area-control-xs) + 2 * (var(--_approval-row) - var(--area-space-4)));
     padding: calc(var(--_approval-row) - var(--area-space-4));
+    align-items: flex-start;
   }
   .area-approval__tile > .area-approval__option::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  /* A picture's name is one line, cut short with an ellipsis, never broken inside a word (2026-11-04: "Workspac e" in
-     four 96 cells): the picture names the choice, the label confirms it. */
-  .area-approval__tile > .area-approval__option > .area-approval__label { overflow: hidden; overflow-wrap: normal; text-overflow: ellipsis; white-space: nowrap; }
+  /* A picture's name takes a second line, then an ellipsis (P3-08, owner 2026-12-28: one line cut "Option two with words" to
+     67 of its 134 in a 360 card, so two answers could read alike). It breaks between words; a word longer than the tile is
+     broken, so its end shows. The number stays on the first line. Its
+     foot is not trimmed (inset.css): a trimmed one cuts its descenders and shows the top of the line it hides. */
+  .area-approval__tile > .area-approval__option > .area-approval__label { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-box: normal; padding-block: calc((var(--area-control-xs) - var(--area-text-base-leading)) / 2) 0; }
+  @supports (text-box: trim-both cap alphabetic) {
+    .area-approval__tile > .area-approval__option > .area-approval__label { text-box: trim-start cap alphabetic; padding-block-start: calc((var(--area-control-xs) - 1cap) / 2); } /* its capitals centred on the number */
+  }
   /* In a list the picture leads the row, a thumbnail `--area-approval-thumb` wide (64 by default), the row centred on it. */
   .area-approval--list .area-approval__tile { grid-template-columns: var(--area-approval-thumb, var(--area-space-64)) minmax(0, 1fr); align-items: center; gap: var(--area-ui-cluster); } /* public hook */
 

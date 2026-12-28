@@ -27,6 +27,12 @@ behaviour("chat-design", ({ it }) => {
     assert.equal(await page.eval(() => document.querySelectorAll("#words button").length), 0);
   });
 
+  it("a pictured answer's label takes two lines, then an ellipsis, its number on the first (P3-08)", async page => {
+    const read = await page.eval(() => [...document.querySelectorAll("#pictured .area-approval__label")].map(label => { const s = getComputedStyle(label), line = parseFloat(s.lineHeight), b = label.getBoundingClientRect(), words = document.createRange(), k = label.parentElement.querySelector(".area-approval__key").getBoundingClientRect(); words.selectNodeContents(label); const first = words.getClientRects()[0]; return { under: b.bottom - first.top - first.height / 2 - 1.5 * line, lines: Math.round((b.bottom - first.top) / line), cut: label.scrollHeight - label.clientHeight > line / 2, wide: label.scrollWidth - label.clientWidth, off: Math.abs(k.top + k.height / 2 - first.top - first.height / 2) }; }));
+    assert.deepEqual(read.map(r => [r.lines, r.cut]).slice(0, 3), [[1, false], [2, false], [2, true]]);
+    for (const r of read) { assert.ok(r.under <= 0.5, `the label is ${r.under} taller than two lines`); assert.ok(r.wide <= 1, `${r.wide} past its width`); assert.ok(r.off <= 1, `the number is ${r.off} off the first line`); }
+  });
+
   it("an attachment holds two lines and its badge, 8 in, at every type, and shows none of the line it cuts", async page => {
     const read = await page.eval(() => [...document.querySelectorAll("[data-tiles]")].flatMap(at => [...at.querySelectorAll(".area-attachment")].map(tile => {
       const words = tile.querySelector(".area-attachment__name, .area-attachment__text"), t = tile.getBoundingClientRect(), b = tile.querySelector(".area-badge").getBoundingClientRect(), w = words.getBoundingClientRect(), s = getComputedStyle(words);
