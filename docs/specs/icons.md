@@ -5829,7 +5829,7 @@ Turns recorded as data-rotations: border-right, border-bottom, border-left; hug-
 |---|---|
 | tabs | app-window's 11 × 11 frame (r 1.5) with its header row at 5.5 broken under the active tab: the header line runs 6.5–13.5 and dividers at 6.5 and 10 part two inactive tabs, so the active tab (2.5–6.5) opens into the body. Filled: body and active tab fill (data-filled fill), the inactive tabs stay lines (second pass 2026-11-29; was a body with two studs, read as toy-brick). |
 | popover | tooltip's bubble turned (flipy): an 11 × 6 panel (7.5–13.5, r 1.5) with the centred 45° caret (1.5 legs) pointing up at the ⌀2 anchor dot at 8, 3 (tight 1.44), holding one content line (5.5–10.5 at 10.5, 3 from every side). One anchor for the pair: tooltip points down at its dot, popover opens below its dot (second pass; the 4-long trigger bar read as a lid). |
-| dialog | A 7 × 7 box (r 1) with a header at 7.5 (counter 1.93), centred in a 12 × 12 page 2.5 in from it (tight 1.38). The page reaches the keyline: a smaller page leaves no gap on the scale (candidates). |
+| dialog | A 6 × 6 box (r 0.5, each half 3 tall) with a header at 8 (counters 1.93), centred in an 11 × 11 page r 1, 2.5 in from it (tight 1.38). Filled: the lower half fills. The page reaches the keyline: a smaller page leaves no gap on the scale (candidates). |
 | toast | A 6 × 3 card (r 1, the bar radius) 2.5 above the frame's foot, centred (tight 1.38 each side). |
 | tooltip | An 11 × 6 box (r 1.5) with a centred 45° pointer (1.5 legs) and the ⌀2 target dot under it (tight 1.44). |
 | context-menu | Menu card 8.5 × 8 (r 1) behind the pointer (pointer.svg × 0.5 from 2, 2; the card cut round it with the overlap cut), two item lines at 8.5 and 11. Filled (second pass): the card is data-filled solid (its open path closes on the cut's chord) with the lines knocked out; the pointer stays solid, parted by the cut. |
@@ -6057,15 +6057,15 @@ carried that construction; with the bite now cut by the generator they stay as s
 | camper | Horizontal: truck and bus wheels (r 1.5 at 4.5 and 11.5, y 11.5, ground 13), body 2–14 × 3–11.5 r 1 with a 45° front (10, 3 → 14, 7) and bus's wheel cuts, one 3 × 2.5 window r 0.5 at 6–9 × 5.5–8 (between the wheels). |
 | trailer | Square: caravan body 2–11.5 × 2.5–11.5, rear-top corner r 3, others r 1, truck's wheel r 1.5 at 5.5, 11.5 with the bus cut, 2.5 × 2.5 window r 0.5, hitch bar at 10 to 14 turning down (r 1) as the jack to the ground line 13. |
 | tractor | Square: rear wheel r 3 at 5, 10 and truck's front wheel r 1.5 at 12, 11.5 (both on ground 13), cab 2.5–7.5 from 2.5 (r 1) with walls ending on the rear wheel, hood 7.5–13.5 × 5–7.5 r 0.5, exhaust at 10.5 from 5 to 2.5. |
-| desk | Horizontal: top 2–14 at 3.5, drawer pedestal 3–8 to 12.5 (r 1 feet) with a drawer line at 6.5, leg at 13; filled: the pedestal fills, the drawer line is knocked out. |
+| desk | Horizontal: one L outline 2–14 × 3.5–12.5, all corners r 1: the top 3 deep and the drawer pedestal 2–7.5 under it, a drawer line at 6.5, a handle 4–5.5 at 9, leg at 14; filled: top and pedestal fill, parted at the drawer line, the handle knocked out. |
 | picnic-table | Horizontal, free angles: top 3.5–12.5 at 3.5, bench 2–14 at 8.5, A legs from 6 and 10 on the top to 4 and 12 at 12.5 (2 : 9) crossing the bench; line-only filled. |
 | mailbox | Square: box 2–14 × 5.5–13 r 1 whose front is a half-round door (one r 3.5 circle about 5.5, 9: outer quarter and door quarter, the door's edge down at 9), raised flag: pole at 12 from 5.5 to 2.5 and arm to 10. |
-| microwave | Horizontal: 13 × 9 body 1.5–14.5 × 3.5–12.5 r 1, window 4–9.5 × 6–10 r 1, two r 0.75 knobs at 12, 6.5 and 12, 9.5; filled: window and knobs cut. |
-| refrigerator | Vertical: 9 × 12 body 3.5–12.5 × 2–14 r 1, freezer line at 6.5, one handle at 6 from 9 to 11.5 in the lower door; filled: line and handle knocked out. |
-| washing-machine | Square: 11 × 12 body 2.5–13.5 × 2–14 r 1, door ring r 2.5 at 8, 9, one r 0.75 control dot at 5, 4.5; filled: ring and dot cut. |
-| gas-can | Vertical: body 3.5–12.5 × 4.5–14 r 1 with a 45° shoulder (9.5, 4.5 → 12.5, 7.5), handle 3 × 2.5 r 0.5 on the top left, spout from the shoulder's middle to 13, 4 on the lattice, 3 × 3 × at 8, 10 (knocked out filled). |
-| gas-pump | Square: pump 2.5–10.5 × 2–14 r 1, display 5–8 × 4.5–7 r 0.5 (cut filled), hose from the side at 5 out to 13.5 with an r 1.5 bend, down to 11. |
-| propane-tank | Vertical: cylinder 4–12 × 5–14 r 2.5 (round form), two bands at 7.5 and 11.5 (knocked out filled), collar 6–10 × 2.5–5 r 0.5. |
+| microwave | Horizontal: 13 × 9 body 1.5–14.5 × 3.5–12.5 r 1, window 4–9.5 × 5.5–10.5 r 1 with a 1 long glint at 7.5, two r 0.75 knobs at 12, 6.25 and 12, 8.75; filled: window and knobs cut. |
+| refrigerator | Vertical: 9 × 12 body 3.5–12.5 × 2–14 r 1, freezer line at 7.5, handles at 6 from 4.25 to 5.25 and 9.75 to 11.75; filled: line and handles knocked out. |
+| washing-machine | Square: 11 × 11 body 2.5–13.5 r 1, door ring r 2.5 at 8, 9 with a wave of water, one r 0.75 control dot at 5, 5 and a display line 10.5–11.5 at 5; filled: ring, wave, dot and line cut. |
+| gas-can | Vertical, free angles: body 3.5–12.5 × 4.5–13.5 r 1, a handle curving r 2 from 6.5, 4.5 to 3.5, 2.5, a spout 9–11.5 at 1.5 whose straight side meets the body where its corner starts, 4 × 4 × at 8, 9 (knocked out filled). |
+| gas-pump | Square, free angles: pump 3–11 × 2.5–14, r 1 top corners, open at the foot on its base line 2–12 (so the line is drawn once), display 5–9 × 4.5–7.5 r 0.5 (cut filled), hose from the side at 10.5 round an r 1.25 bend up to 7.5 and 12.75, 6. |
+| propane-tank | Vertical: cylinder 3.5–12.5 × 5.5–13.5 r 1, one band at 9.5 (knocked out filled), a collar of two posts at 5.5 and 10.5 under a 4.5–11.5 ring at 2, a valve stub at 8. |
 | service-bell | Horizontal: dome r 5 on 3–13 at 10.5 (top 5.5), rim 2–14 at 10.5, base 2–14 at 13, button bar 6.5–9.5 at 3 on a stem to the dome; filled: the dome fills. |
 
 ## Batch 87: Interface and tools, 2026-12-07
@@ -6074,14 +6074,14 @@ carried that construction; with the bite now cut by the generator they stay as s
 |---|---|
 | auto-fit | two 10-long limit bars at y 1.5 and 14.5 (x 3 to 13); a double arrow on x 8 from 4 to 12 with small heads (h 2), tips 2.5 clear of the bars; vertical keyline 10 x 13 |
 | attach-text | attach's clip stood upright with three of its four wires at the 2.5 floor (wires x 2.5 / 5 / 7.5, outer loop r 2.5 at the foot, top loop r 1.25; inner wire ends at 9.5, outer at 4.5) beside stack3 text lines from 10 to 14 at 3.5 / 7.5 / 11.5 |
-| layout-sparkle | grid-sparkle with its top two tiles joined: a full-width tile 11 x 3.5 r 1 at 2.5, 2.5, grid-sparkle's lower-left tile (3.5 wide, here 4.5 tall from 9) and the badge sparkle (arm 3) at 11.5, 11.5; every gap 2.5 or 3 centre to centre |
-| meeting-display | wide frame 12 x 10 r 1 at 2, 3 with a speaker band below a rule at y 10.5 and the camera as a detail dot r 0.75 at 8, 5.5 (2.5 from the top edge); filled: body solid, rule cut, dot a hole |
-| video-bar | a 12 x 5 r 1 bar at 2, 4.5 with the lens as a detail dot r 0.75 at its centre (8, 7) and a 4-long mount line at y 12 (6 to 10); filled: bar solid, lens a hole |
+| layout-sparkle | A brush (drop tip 1.5–4.5 × 1.5–6, handle to 14.5) beside a ring r 4 about 7.5 open towards it and a 6 × 6 square r 1 at 8.5, 7 crossing the ring whole; filled: tip and handle fill, the shapes stay lines. |
+| meeting-display | Square: 11 × 11 frame r 1 at 2.5, 2.5 with a speaker band below a rule at y 10.5 and the camera as a detail dot r 0.75 at 8, 5.5; filled: body solid, rule cut, dot a hole |
+| video-bar | a 13 x 7 r 1 bar at 1.5, 3.5 with an r 1.5 lens ring at its centre (8, 7), a detail dot r 0.75 at 4, 7 and a 5-long mount line at y 12.5 (5.5 to 10.5); filled: bar solid, ring knocked out, dot a hole |
 | compare | a centre divider x 8 from 2 to 14 between two 3.5 x 4 r 1 items at 2, 6 and 10.5, 6, each 2.5 clear of the divider (centre to edge); filled: items solid |
 | math | + − × = in a 2 x 2 grid on centres 4.5 and 11.5, at the corner-mark sizes: + arms 4, − 4, × 3 x 3, = two 4-long lines 2.5 apart at 10 and 12.5 |
-| midi | 12 x 11 r 1 frame at 2, 2.5; control strip above a rule at y 7.5 holding a detail dot r 0.75 at 4.5, 5 and a display line 7 to 11.5 on y 5 (all 2.5 from the frame); white-key lines at x 5, 8, 11 from the rule to the foot; filled: body solid, rule, key lines, line and dot knocked out |
-| projector-screen | presentation's roller bar (2 to 14 at 2.5) and screen (2.5 to 13.5, foot at 10, r 1 lower corners) exactly, with a pull cord from 10 to 12.5 ending in a mark dot r 1 at 8, 13; filled: screen solid |
-| rename | text-cursor's I-beam at full size (12 tall, r 2.5 serifs) on x 10.5 across a 12 x 6 r 1 field (y 5 to 11), the field cut open round the stem from 8 to 13 and its right end kept as a short bracket |
+| midi | 13 x 10 r 1 frame at 1.5, 3; control strip above a rule at y 8 holding two detail dots r 0.75 at 4 and 6.5 and a display line 10.5 to 12.5 on y 5.5; four white-key lines at x 3.5, 6.5, 9.5, 12.5 from the rule to 10.5; filled: the control strip fills, dots and line knocked out, keys stay lines |
+| projector-screen | roller bar (1.5 to 14.5 at 3) and screen (2.5 to 13.5, foot at 11.5, r 1 lower corners) on a stand 8 from 11.5 to a 5-long foot at 13.5; filled: screen solid |
+| rename | an I-beam 2.5 to 13.5 on x 8 (3-wide serifs) in front of an 11 x 7 r 1 field (2.5 to 13.5, y 4.5 to 11.5) cut open 2 each side of the stem; filled: the field's two halves fill |
 | autocorrect | New source (skipped in round 6). Fluent x 0.8: the A's long left leg, an r 1 rounded apex, the right leg running into the bar at y 7.5 and the r 2.5 ring hanging from the bar's start; filled by weight as Fluent. |
 | panel-left-text | New source (skipped in round 6). The frame is 12 x 10 with the divider at x 8 (Fluent 11 x 9, divider 7.5), so Fluent's 1-long text dashes at 4.5 to 5.5 keep 2.5 from the frame and the divider; filled: the left panel solid with the dashes in white, the right panel open, as Fluent. |
 
@@ -6142,3 +6142,26 @@ draws one star). Earlier sections keep the names of their day.
 - `document` and `document-dismiss` keep their names (`file-dismiss` is already the latter's alias), and `pushpin` keeps its own beside
   `pin-off`: neither was in the owner's question.
 - `check-inset`, the ring's check as a component glyph, is gone: every boxed check is Checkbox's mark (D-34).
+
+## Frame corners, 2026-12-28
+
+P3-10 of `docs/research/system-review-2026-12-22/README.md`: the owner took the recommendation ("Take the recommendations"), redraw the
+frames and the dialog and keep the dots. A corner is 1 on every frame, 0.5 where a closed part's short side is under 3.5 (am. 1). No edge
+moved: each frame keeps its box and only its corners changed. In review; all fourteen stay in the package's main entry (`redraws`). The
+rows above are corrected to the drawings, which had moved on since their batches.
+
+| Icon | Corner was | Now |
+|---|---|---|
+| gas-can, midi, layout-sparkle | 1.5 | 1 |
+| gas-pump, meeting-display, propane-tank, refrigerator, video-bar, washing-machine | 2 | 1 |
+| microwave | body 2, window 0.5 | both 1 (the window is 5.5 × 5) |
+| dialog | inner box 1 | 0.5 (each half is 3 tall) |
+| *Same frame, same rule:* desk, rename | 1.5 | 1 |
+| *Same frame, same rule:* projector-screen | 2 | 1 |
+
+desk is an L, projector-screen has three sides and rename is cut by its I-beam, so the audit's `radii/container` does not see them as frames.
+gas-pump's body is open at its foot: the base line had been drawn over the body's own edge, twice the ink at 1×.
+Left round because the roundness is the object: sofa, trailer, mailbox, paintbrush, the figures' shoulders.
+
+**Dots over a line, kept (owner, P3-10).** cake's flames, clip-content's crop marks, midi's keys and mosque's towers have a dot near the end of a
+line without being an i, ! or ?. The dot means something in each, so ⌀1.75 at 2.375 does not apply (`exceptions.json`, `parts.dots-rings`).

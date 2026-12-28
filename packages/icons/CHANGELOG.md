@@ -21,6 +21,9 @@ versioning, review round by review round, is in `docs/specs/icons.md`.
 - `deprecated` names are in no category's `icons` list.
 - **Redrawn:** file-diff, file-audio, folder-person, calendar-sync, folder-sync, cloud-sync, calendar-clock, chat-pen, form,
   desktop-settings, equal, townhouse and package-check, small defects only (`docs/specs/icons.md`, "Review of 2026-12-22").
+- **Redrawn, frame corners only:** gas-can, gas-pump, layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar,
+  washing-machine, desk, projector-screen and rename have corners of 1, and dialog's inner box 0.5 (`docs/specs/icons.md`, "Frame corners,
+  2026-12-28").
 
 ## 0.1.0
 
