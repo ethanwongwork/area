@@ -268,11 +268,13 @@
     min-block-size: var(--area-control-lg);
     text-align: center;
   }
-  /* A card preview is the reference's soft card: a fill, no edge at rest (a soft preview keeps soft's own fill). */
+  /* A card preview is the reference's soft card: a fill, no edge at rest (a soft preview keeps soft's own fill). In dark
+     the subtle ground is the page's own, so the fill is the control fill, as the soft card's (C5A-05, owner 2026-12-28:
+     an unchosen card was 1.00:1 on the page). */
   .area-checkbox--surface.area-checkbox--preview,
   .area-radio--surface.area-radio--preview {
     --_card-edge: transparent; /* spec */
-    background-color: var(--area-bg-subtle);
+    background-color: light-dark(var(--area-bg-subtle), var(--area-bg-component));
   }
   .area-checkbox--preview > .area-checkbox__visual,
   .area-radio--preview > .area-radio__visual {

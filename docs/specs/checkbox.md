@@ -488,6 +488,10 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 - In forced colors a chosen `preview` card's edge takes the selected width; it differed from the others by hue alone.
 - Needs the owner: an unchosen `surface` preview card has no fill or edge of its own in dark (C5A-05).
 
+### 2026-12-28 · A surface preview card shows in dark (C5A-05; owner took the recommendation)
+
+- An unchosen `surface` card in the `preview` layout takes `bg-component` in dark, as `soft`: 1.000:1 → 1.147:1 against the page. Light is unchanged (`bg-subtle`, 1.071:1).
+
 ### 2026-12-28 · No press beyond hover while unchecked: kept (C5A-25, D-72)
 
 - An unchecked Checkbox hovers and then shows no further step while it is held. Kept as is (owner took the recommendation): the mark that follows the press at once is the answer, as D-72 kept checked boxes. A card or row around it still answers the press.
