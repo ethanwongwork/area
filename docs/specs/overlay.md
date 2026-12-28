@@ -128,7 +128,7 @@ Safari, touch, screen readers, RTL alignment on screen, nested popovers.
 
 - The browser shows or hides a surface before the page is asked (`popovertarget`, Escape, a press outside). When a page holding `open` refused the change, the surface stayed as the browser left it while the trigger's `aria-expanded` said otherwise. `useNativePopover` now applies `open` after each change it tells, so a refused opening closes, and a refused closing shows again with the focus it held. Popover, Menu, Split button, Zoom control, Model picker, Date picker, Date range picker and Time field, Toggletip's pin, and Context menu (its own spec).
 - A hover surface whose page refused is asked again at the next hover or Escape; it was asked once.
-- Not the modals: a modal whose owner keeps `open` closes and gives the page back (docs/specs/dialog.md).
+- Not the modals: a modal Dialog, Drawer or Confirm dialog closes on Escape or its own close even when the page keeps `open`, and gives the page back (docs/specs/dialog.md). Kept, owner, 2026-12-28.
 
 ### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
 

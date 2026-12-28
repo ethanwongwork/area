@@ -404,3 +404,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-27 · A long word breaks in the body (C5B-10)
 
 - The body breaks a word wider than itself (`overflow-wrap: break-word`, so a table's columns still hold their words); it was cut at the edge.
+
+### 2026-12-28 · A modal closes even when the page refuses: kept
+
+- A modal Dialog, Drawer or Confirm dialog closes on Escape or its own close even when the page holding `open` refuses to change it, and gives the page back. Kept (owner took the recommendation): a modal makes the rest of the page unreachable, so nobody may be held in one. Surfaces that are not modal stay open when the page refuses (docs/specs/overlay.md).

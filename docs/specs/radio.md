@@ -430,3 +430,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - `media` and `media-row` with no `meta` have no column for it. Its gap stood between the words and the inset, so the end side was 12 wider than the start.
 - In forced colors a chosen `preview` card's edge takes the selected width; it differed from the others by hue alone.
 - Needs the owner: an unchosen `surface` preview card has no fill or edge of its own in dark (C5A-05).
+
+### 2026-12-28 · No press beyond hover while unchecked: kept (C5A-25, D-72)
+
+- An unchecked Radio hovers and then shows no further step while it is held. Kept as is (owner took the recommendation): the mark that follows the press at once is the answer, as D-72 kept checked boxes. A card or row around it still answers the press.

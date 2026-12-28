@@ -213,3 +213,7 @@ No change in the Color field rules of `color.css`.
 ### 2026-12-23 · Claims a key only with a draft (SF-47)
 
 - Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.
+
+### 2026-12-28 · The opacity seam stays the page color (C5A-20)
+
+- The 1px gap before the opacity field keeps `bg-surface`, not the field's edge as Input group's seam has. Kept (owner took the recommendation): it reads as a gap between two fields, as in Decisions, divider.

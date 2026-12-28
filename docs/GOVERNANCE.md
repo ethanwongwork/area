@@ -173,6 +173,10 @@ Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifier
 - on/off is `checked` or `selected`;
 - an overlay is `open` / `defaultOpen` / `onOpenChange(open, event)`, and so is any list or menu a field or button opens (Combobox,
   Custom select, Tag picker, the Date pickers, Time field, Split button, Zoom control, Context menu; Nav group's fold);
+- a change callback for open, a fold or a value, chosen or ticked included, passes the event as its second argument. The others
+  report a state the component also moves on its own (by scroll, time or typing) and pass the value alone: `onVisibleChange`,
+  `onQueryChange`, `onInputChange`, `onMonthChange`, `onActiveChange`, `onEditingChange`, `onModelChange` and Color picker's
+  `onViewChange` (Chart's `onViewChange` passes its press; owner, 2026-12-28, RV-08);
 - a close is `onDismiss` / `dismissLabel`;
 - read-only is `readOnly`, painted `data-read-only` (never `readonly`);
 - can't act now is `inactive`, its reason `inactiveText`, painted `data-inactive` with `aria-disabled` (Button, Menu item,

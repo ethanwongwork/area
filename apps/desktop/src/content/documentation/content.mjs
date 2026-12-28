@@ -38,6 +38,7 @@ export default {
       ["Do", "Use spread for a row with a title at one end and its action at the other."],
       ["Do", "Use wrap for rows of chips or badges that may run past the width."],
       ["Do", "Give a Stack a role such as list when its children form one."],
+      ["Do", "Set the size of bare text on the page or with a component that sets type; Stack sets no type, so headings and reading text keep theirs."],
       ["Don't", "Add margins to a Stack's children; the gap is the spacing."],
       ["Don't", "Use a section gap inside a small Surface; it stops at the Surface's inset."],
     ],

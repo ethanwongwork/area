@@ -301,3 +301,7 @@ The hued inks read the hue role table (`--area-hue-<hue>-<role>`, packages/token
 ### 2026-12-27 · A word longer than its line (C5A-08)
 
 - A link breaks inside a word that is longer than its line, such as an address; it ran 131 past a 200 column.
+
+### 2026-12-28 · No press beyond hover: kept (C5A-25, D-72)
+
+- A held Link looks as it does hovered. Kept as is (owner took the recommendation): it is words in a sentence, and following it is the answer to the press.
