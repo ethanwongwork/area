@@ -16,7 +16,7 @@
  *
  * Components paint only inside an element with `data-area-material` (packages/styles/src/material.css), so with no
  * attribute nothing changes, byte for byte. Every lever paints over the part's Layers fill (a material never replaces
- * a tone), never changes size, type or ink, and adds no outer lift except the contact shadow under raised controls
+ * a tone; under light a coloured solid with white words is darkened so they still read, P3-11), never changes size, type or ink, and adds no outer lift except the contact shadow under raised controls
  * (Elevation owns lift). Part groups (29-scope): primary controls carry it at full strength; secondary controls, solid
  * badges, wells and selected rows echo it at half; cards, overlays and chrome take glass; content takes none.
  *
@@ -185,6 +185,36 @@ const lit = (a: string, light: number, dark: number) =>
   `light-dark(color-mix(in srgb, ${v("lit")} calc(${a} * ${light}%), transparent), color-mix(in srgb, ${v("lit")} calc(${a} * ${dark}%), transparent))`;
 
 /**
+ * The black a coloured fill takes under a material's light so its white words keep 4.5:1 (owner, 2026-12-28, P3-11; system
+ * review SS-10): 0 with no light, more as the light over the words grows. A white label has 4.6 to 4.75:1 on its solid with
+ * no material, so any light took it under (2.86 to 4.42 in four bundles). Two numbers per theme: `primary-over-<theme>`, how
+ * strong the light is at the label's lit edge (28% down a Button), an accent-coloured light counting for about half a white
+ * one; and `primary-shade-<theme>`, the share of black that needs, fitted to the solved need over the lever steps. The fill
+ * takes it by `UNDER_LIGHT` (material.css); material.test.ts measures the words in every bundle.
+ */
+function underLabel(k: (name: string) => string, theme: "light" | "dark"): Record<string, string> {
+  const at = theme === "light" ? { linear: 0.198, radial: 0.359, soft: 0.384, band: 0.55 } : { linear: 0.1056, radial: 0.183, soft: 0.1206, band: 0.2 };
+  const gradient = `${k("gradient")} * ((1 - ${v("gradient-radial")}) * ${at.linear} + ${v("gradient-radial")} * ${at.radial})`;
+  const tinted = `${gradient} * (1 - ${v("gradient-accent")} * (0.58 - 0.35 * ${gradient}))`;
+  const sheen = `${k("sheen")} * ((1 - ${v("sheen-band")}) * ${at.soft} + ${v("sheen-band")} * ${at.band})`;
+  const over = v(`primary-over-${theme}`);
+  return {
+    [`${P}primary-over-${theme}`]: `calc(1 - (1 - ${tinted}) * (1 - ${sheen}))`,
+    [`${P}primary-shade-${theme}`]: `calc(min(1, ${over} * (0.66 + ${over} * (1.2 + 2.5 * ${over}))))`,
+  };
+}
+
+/**
+ * How a shade darkens a fill, over its luminance Y (material.css writes the same): its linear light × the shade's share
+ * kept, `(1 - shade)³`, eased for a darker fill so hover and press still step down, and never under Y 0.022, where white
+ * words hold under every bundle, so the near-black neutral solid keeps its colour. A fill with Y over 0.1795 carries a
+ * black label, which light only helps: it keeps its colour too.
+ */
+export const UNDER_LIGHT = { white: 0.1795, ease: -0.4, least: 0.022 } as const;
+export const underLight = (Y: number, shade: number): number =>
+  Y > UNDER_LIGHT.white ? 1 : Math.min(1, Math.max((1 - shade) ** 3 * (Y / UNDER_LIGHT.white) ** UNDER_LIGHT.ease, UNDER_LIGHT.least / Y));
+
+/**
  * The cross-lever derivations, re-emitted wherever an axis or a material is set (emit/css.ts), since each reads the
  * levers, the gates and the accent where it is declared. Per part group: a strength per lever, one image list (linear
  * and radial gradient, soft and band sheen), one gradient-stroke image and one shadow list (ring, lit edge, double
@@ -232,6 +262,7 @@ export function materialDerived(): Record<string, string> {
         `linear-gradient(calc(${v("angle")} + 180deg), ${ink("255 255 255", `${k("sheen")} * (1 - ${v("sheen-band")})`, 0.7, 0.22)}, transparent 62%)`,
         `linear-gradient(calc(${v("angle")} + 180deg), ${ink("255 255 255", `${k("sheen")} * ${v("sheen-band")}`, 0.55, 0.2)} 0 49%, transparent 50%)`,
       ].join(", "),
+      ...(r === "primary" ? { ...underLabel(k, "light"), ...underLabel(k, "dark") } : {}),
       [`${P}${r}-stroke-image`]: `linear-gradient(calc(${v("angle")} + 180deg), ${ink("255 255 255", `${k("stroke")} * ${v("stroke-gradient")}`, 1.8, 0.5)}, transparent 55%, ${ink("0 0 0", `${k("stroke")} * ${v("stroke-gradient")}`, 0.5, 1.2)})`,
       [`${P}${r}-shadow`]: [
         // Ring, neutral: black. (The tone ring reads the part's own fill, so each receiver draws it: material.css.)

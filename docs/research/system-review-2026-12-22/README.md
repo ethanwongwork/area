@@ -104,7 +104,6 @@ Each is on a list the checks read. The defaults list 22 words in marks, from 13:
 
 | Entry | Where | Why it stays |
 |---|---|---|
-| Eight white labels under 4.5:1 on materials | `packages/tokens/src/axes/material.test.ts` | Glass 3.69 and 4.35 (light, dark), Jelly 3.45 and 4.12, Aero 2.86 and 3.85, Glow 4.25 and 4.42. Older than this work and recorded by it (SF-68). P3-11 |
 | Words in marks up to half a pixel off center | `scripts/rendered/known-failures.json` and `known-failures/` | Marks put their words on a whole pixel. The entries at each settings corner were recorded once each was matched to that sum. P3-19 |
 | Dialog's dark edge at type 16, Comfortable, pill | `scripts/rendered/known-failures/large-comfy-pill.json` | Listed as failing, and the new check passes it, so that corner fails until the entry goes. P3-20 |
 | `ladder-type12-compact` | `packages/tokens/src/sweeps/known-failures.ts` | At type 12, Compact, small equals medium (20 / 24 / 24 / 32 / 40). Older; a decision, not a fault |
@@ -252,7 +251,7 @@ In order; SF-65 to SF-69 were added by the sweeps and sit where they belong. "Ob
 | SF-14 | Outline button takes its host's ground | S4 | `button.css:465` | needs owner, D-25 | Fixed (`f977763b`, `95f03486`) |
 | SF-66 | Accent fills keep a readable end on their track | SS-11 | fill rules of Progress, Meter, Slider, Switch | needs owner, D-69 | Not built: the owner keeps the bright solids (D-69), recorded in `2a84d9be` |
 | SF-67 | A floor for control edges at Edge contrast 0 | SS-16 | `axes/stroke-groups.ts` | needs owner, D-70 | Fixed (`b8d3ba94`) |
-| SF-68 | Material bundles join the contrast tests; `aero`'s gloss under text | SS-10 | `axes/material.ts`, `contrast/` | objective | Fixed in part (`2e26067f`). Left: eight contrast entries, P3-11 (the tests and the gloss are done) |
+| SF-68 | Material bundles join the contrast tests; `aero`'s gloss under text | SS-10 | `axes/material.ts`, `contrast/` | objective | Fixed (`2e26067f`; the eight contrast entries with P3-11, 2026-12-28) |
 | SF-15 | Base type: `strong, b`; delete "Geist Fallback" | T-02, T-12 | `base.css`, `fonts.css` | objective; the weight needs owner, D-17 | Fixed (`7adae8d9`) |
 | SF-16 | Undefined references fail a check, in the app and in private slots | T-01, K-01 (+DA-01) | `check-token-refs.mjs`, `gallery.css`, `abstract-board.css`, `board.css` | objective | Fixed (`c1c8df77`) |
 | | **Shared CSS rules** | | | | |
@@ -1192,7 +1191,7 @@ Two independent reviews, the system pass, the coverage pass and its review, each
 | PR-06 | P2 | Icon-only Buttons and bare Checkboxes sit 0.61 low in a row | Fixed (`77b5199c`) |
 | PR-07 | P2 | Warning and caution press in opposite directions | Waiting on the owner (P3-13): every color darkens, or leave |
 | PR-08 | P2 | A disabled File upload keeps an enabled edge | Fixed (`c98e04dd`): it now has the disabled fill, `border-faint` and the disabled ink |
-| PR-09 | P2 | Eight white labels under 4.5:1 on materials | Waiting on the owner (P3-11): darken the colors, or accept |
+| PR-09 | P2 | Eight white labels under 4.5:1 on materials | Fixed 2026-12-28 (P3-11): the fill darkens under the light; 4.62 to 4.74 |
 | PR-10 | P2 | A segmented Meter's rest reads as a segment in forced colors | Fixed (`9498e4f2`) |
 | PR-11 | P2 | A Menu item's corner is 8 inside 12 at Stroke width 2; a Card footer label is 0.6 off its icon | Fixed in part (`19947258`): the footer label is 0.01 off its icon. Left: the Menu item's corner at Stroke width 2 |
 | PR-12 | P3 | A large Button reaches a table row's rules | Not a fault: docs/specs/table.md says to use small or medium in a row |

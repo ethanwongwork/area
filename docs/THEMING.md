@@ -265,10 +265,13 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   - switches and stroke styles.
 
   Materials paint only inside an element that has the attribute. They paint over a part's
-  Layers fill, never change size, type or ink, and add no outer lift beyond a contact shadow.
+  Layers fill, never change size, type or ink (a coloured fill darkens under their light, below), and add no outer lift beyond a contact shadow.
   Each bundle is measured under a primary control's label (`material.test.ts`, 2026-12-22): a neutral solid keeps 4.5:1 in
-  all seven, Aero's sheen at 4 (was 6, 3.47:1). A white label on a coloured solid has 4.6 to 4.75 with no material, so
-  Glass, Jelly, Aero and Glow take it under (2.85 to 4.42): recorded there as known failures.
+  all seven, Aero's sheen at 4 (was 6, 3.47:1). A white label on a coloured solid has 4.6 to 4.75 with no material, so any
+  light over it would take it under: the fill darkens by what the light needs (`--area-material-primary-shade-light` /
+  `-dark`, derived from the gradient and sheen levers; owner, 2026-12-28, P3-11), and every bundle keeps 4.6:1, at rest and
+  hovered, on every accent and Shade. A near-black fill and one with a black label keep their colour. A lever pushed by
+  hand past the bundles (a band sheen at 7 or 8, gradient and sheen both at 8) can still take the words under.
   The bundles are named presets; the owner's "no named looks" rule makes their future an
   open question.
 - `data-area-ground="raised" | "recessed" | "well" | "page"`: marks a product's own region, so the

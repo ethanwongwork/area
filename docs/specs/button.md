@@ -523,3 +523,18 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   as in light. Dark warning #fe9c51 → #fa994f → #f6964d (10.1, 9.7, 9.4:1).
 - **Why:** owner, on the decisions page: one press should look like one press. This supersedes the lightening above.
 - **Dark warning's step is small** because its label is near its floor in dark (Lc 63.6 at rest, 60 needed); the floor holds.
+
+## Coloured solids darken under a material's light, 2026-12-28 (P3-11, SS-10)
+
+| Material | White label, light | dark | Black in the fill, light | dark |
+|---|---|---|---|---|
+| Glass | 3.69 → 4.67 | 4.35 → 4.64 | 13% | 3% |
+| Jelly | 3.45 → 4.70 | 4.12 → 4.63 | 18% | 6% |
+| Aero | 2.86 → 4.74 | 3.85 → 4.68 | 41% | 11% |
+| Glow | 4.25 → 4.64 | 4.42 → 4.62 | 5% | 2% |
+
+- **What changed:** the fill of a solid Button with a white label, and of a ticked Checkbox or Radio, under those four
+  materials. The words, the material's light, the neutral solid and the black-labelled tones (warning, caution) are unchanged,
+  and so is every Button with no material. Hover and press still step down from the darker fill.
+- **Why:** owner, on the decisions page: darken the colours under the words. Aero's light band is the strongest, so its light
+  fills are the deepest. The rule is `axes/material.ts` (`UNDER_LIGHT`), measured in `material.test.ts`.

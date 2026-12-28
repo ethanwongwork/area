@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AXES } from "./registry.ts";
-import { WCAG, wcagContrastHex } from "../color/contrast.ts";
-import { mixOklab } from "../color/generate.ts";
-import { resolveTheme } from "../semantic/resolve.ts";
+import { WCAG, relativeLuminance, wcagContrastHex } from "../color/contrast.ts";
+import { SRGB, parseHex, rgbToOklab } from "../color/oklab.ts";
+import { ACCENT_HUES, SOLID_STEPS, mixOklab } from "../color/generate.ts";
+import { type ThemeSelection, resolveTheme } from "../semantic/resolve.ts";
 import { PREFIX } from "./schema.ts";
-import { MATERIAL_BUNDLES, MATERIAL_LEVERS, materialDefaults, materialDerived, materialRules } from "./material.ts";
+import { MATERIAL_BUNDLES, MATERIAL_LEVERS, materialDefaults, materialDerived, materialRules, underLight } from "./material.ts";
 
 describe("material (docs/research/astra/materials/27-levers)", () => {
   const rules = materialRules();
@@ -104,23 +105,29 @@ describe("material: a label on a primary part", () => {
     return { a, c: a ? from.paint.c.map((x, i) => (x * from.paint.a * (1 - t) + to.paint.c[i]! * to.paint.a * t) / a) as C : [0, 0, 0] };
   };
   const inputs = (id: string) => ({ ...materialDefaults(), ...materialRules().find(([selector]) => selector === `[data-area-material="${id}"]`)![1], ...materialDerived() });
-  /** The gradients a primary part paints under a bundle, the bottom one first, every `var()` filled in. */
-  const images = (id: string, tokens: Readonly<Record<string, string>>) => {
+  /** One emitted value under a bundle, every `var()` filled in. */
+  const emitted = (id: string, name: string, tokens: Readonly<Record<string, string>>) => {
     const set: Record<string, string> = inputs(id);
     const fill = (css: string): string => css.replace(/var\((--[\w-]+)\)/g, (_, name: string) => {
       const value = set[name] ?? tokens[name.replace(PREFIX, "")];
       if (value === undefined) throw new Error(`${name} is set nowhere`);
       return fill(value);
     });
-    return split(fill(set["--area-material-primary-image"]!)).reverse();
+    return fill(set[name]!);
   };
-  const worst = (id: string, theme: "light" | "dark", tone: string) => {
-    const t = resolveTheme({ theme, neutral: "neutral", accent: "blue" }).tokens as Record<string, string>, light = theme === "light";
-    const layers = images(id, t);
+  /** The gradients a primary part paints under a bundle, the bottom one first. */
+  const images = (id: string, tokens: Readonly<Record<string, string>>) => split(emitted(id, "--area-material-primary-image", tokens)).reverse();
+  /** The fill under a bundle's light, as material.css darkens it (`underLight`, by the emitted shade). */
+  const lin = (x: number) => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4, enc = (x: number) => x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+  const shaded = (fill: string, shade: number) => { const keep = underLight(relativeLuminance(parseHex(fill)), shade); return hex(rgb(fill).map(x => enc(lin(x / 255) * keep) * 255) as C); };
+  const shadeOf = (id: string, theme: "light" | "dark", t: Readonly<Record<string, string>>) => number(emitted(id, `--area-material-primary-shade-${theme}`, t));
+  const worst = (id: string, theme: "light" | "dark", tone: string, selection: Partial<ThemeSelection> = {}) => {
+    const t = resolveTheme({ theme, neutral: "neutral", accent: "blue", ...selection }).tokens as Record<string, string>, light = theme === "light";
+    const layers = images(id, t), shade = shadeOf(id, theme, t);
     let low = Infinity;
     for (let y = 0.28; y <= 0.74; y += 0.01) {
       const paints = layers.map(layer => paintAt(layer, y, light));
-      for (const state of ["", "-hover"]) low = Math.min(low, wcagContrastHex(t[`fg-on-${tone}`]!, hex(paints.reduce(over, rgb(t[`${tone}-solid${state}`]!)))));
+      for (const state of ["", "-hover"]) low = Math.min(low, wcagContrastHex(t[`fg-on-${tone}`]!, hex(paints.reduce(over, rgb(shaded(t[`${tone}-solid${state}`]!, shade))))));
     }
     return low;
   };
@@ -143,20 +150,25 @@ describe("material: a label on a primary part", () => {
     for (const id of Object.keys(MATERIAL_BUNDLES)) for (const theme of ["light", "dark"] as const) for (const tone of ["warning", "caution"])
       expect(worst(id, theme, tone), `${id} ${theme} ${tone}`).toBeGreaterThanOrEqual(WCAG.TEXT);
   });
-  /**
-   * KNOWN FAILURES, not a floor: a white label on a coloured solid has 4.61 to 4.75:1 with no material, so any light over
-   * it goes under 4.5. The worst of the four white-labelled tones per bundle, as recorded 2026-12-22; a lower one fails,
-   * and so does one that has come right (delete its entry). The fix is the owner's: a deeper fill under a material, or
-   * light that stops short of the label.
-   */
-  const KNOWN: Readonly<Record<string, number>> = {
-    "glass light": 3.68, "glass dark": 4.34, "jelly light": 3.44, "jelly dark": 4.11, "aero light": 2.85, "aero dark": 3.84, "glow light": 4.24, "glow dark": 4.41,
-  };
-  it("a coloured solid's white label fails only where recorded, and no further", () => {
-    for (const id of Object.keys(MATERIAL_BUNDLES)) for (const theme of ["light", "dark"] as const) {
-      const low = Math.min(...["accent", "danger", "success", "discovery"].map(tone => worst(id, theme, tone))), known = KNOWN[`${id} ${theme}`];
-      if (known === undefined) expect(low, `${id} ${theme}`).toBeGreaterThanOrEqual(WCAG.TEXT);
-      else { expect(low, `${id} ${theme} got worse`).toBeGreaterThanOrEqual(known); expect(low, `${id} ${theme} is fixed: delete its entry`).toBeLessThan(WCAG.TEXT); }
+  it("a coloured solid's white label keeps 4.5:1 in every bundle (owner, 2026-12-28, P3-11)", () => {
+    for (const id of Object.keys(MATERIAL_BUNDLES)) for (const theme of ["light", "dark"] as const) for (const tone of ["accent", "danger", "success", "info", "discovery"])
+      expect(worst(id, theme, tone), `${id} ${theme} ${tone}`).toBeGreaterThanOrEqual(WCAG.TEXT);
+  });
+  it("so does every accent's label, at Auto and every Shade", () => {
+    for (const id of ["glass", "jelly", "aero", "glow"]) for (const theme of ["light", "dark"] as const) for (const accent of ACCENT_HUES) for (const step of ["auto", ...SOLID_STEPS] as const)
+      expect(worst(id, theme, "accent", { accent: String(accent), solid: { light: step, dark: step } }), `${id} ${theme} ${accent} ${step}`).toBeGreaterThanOrEqual(WCAG.TEXT);
+  }, 120_000);
+  it("a fill keeps its colour with no light, when it is near black and when it carries a black label; hover and press still step down", () => {
+    const L = (c: string) => rgbToOklab(parseHex(c), SRGB).L;
+    for (const theme of ["light", "dark"] as const) {
+      const t = resolveTheme({ theme, neutral: "neutral", accent: "blue" }).tokens as Record<string, string>;
+      expect(shadeOf("none", theme, t)).toBe(0);
+      for (const id of ["glass", "jelly", "aero", "glow"]) {
+        const shade = shadeOf(id, theme, t), at = (tone: string, state = "") => shaded(t[`${tone}-solid${state}`]!, shade);
+        expect(shade, id).toBeGreaterThan(0);
+        for (const tone of ["neutral", "warning", "caution"]) expect(at(tone), `${id} ${tone}`).toBe(t[`${tone}-solid`]);
+        for (const tone of ["accent", "danger", "success", "discovery"]) { expect(L(at(tone, "-hover")), `${id} ${tone}`).toBeLessThan(L(at(tone)) - 0.005); expect(L(at(tone, "-pressed")), `${id} ${tone}`).toBeLessThan(L(at(tone, "-hover")) - 0.005); }
+      }
     }
   });
 });

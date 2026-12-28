@@ -109,13 +109,13 @@
   }
 
   /* Each part's own fill, which the tone ring darkens, and its own shadow, kept after the material's. */
-  :where([data-area-material]) .area-button { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
+  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-button--solid { --_m-own: var(--area-material-glow-shadow); }
   /* Outline and soft buttons keep their Field shadow (axes/depth.ts) beside the material, as fields do below. */
   :where([data-area-material]) .area-button:is(.area-button--outline, .area-button--soft) { --_m-own: var(--_shadow); }
   :where([data-area-material]) .area-segmented__item[data-selected] { --_m-fill: var(--_thumb-bg); --_m-rest: var(--_thumb-shadow); --_m-own: var(--_m-rest); } /* the track's thumb (segmented.css, "One track") */
   :where([data-area-material]) .area-switch__thumb { --_m-fill: var(--area-bg-surface); --_m-rest: var(--area-shadow-control), inset 0 0 0 var(--area-stroke-width) var(--_thumb-ring); --_m-own: var(--_m-rest); }
-  :where([data-area-material]) :is(.area-checkbox__control, .area-radio__control) { --_m-fill: var(--_fill); --_m-own: 0 0 0 0 transparent; }
+  :where([data-area-material]) :is(.area-checkbox__control, .area-radio__control) { --_m-raw: var(--_fill); --_m-fill: var(--_m-raw); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-badge--solid { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) :is(.area-input, .area-select, .area-custom-select__trigger, .area-textarea) { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-switch__track { --_m-fill: var(--_off); --_m-own: 0 0 0 0 transparent; }
@@ -123,6 +123,23 @@
   :where([data-area-material]) .area-switch__track[data-checked] { --_m-fill: var(--_on); --_m-own: var(--area-material-glow-shadow); }
   :where([data-area-material]) :is(.area-segmented, .area-toggle-group--soft, .area-progress, .area-meter__track) { --_m-fill: var(--area-bg-component); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) :is(.area-menu__item[data-selected], .area-nav__item[aria-current]:not([aria-current="false"])) { --_m-fill: var(--area-bg-component-active); --_m-own: 0 0 0 0 transparent; }
+
+  /* Under a material's light a coloured fill darkens until its white words keep 4.5:1 (owner, 2026-12-28, P3-11; the
+     shade and this curve are axes/material.ts, `UNDER_LIGHT`): by its luminance, so a fill bright enough for a black label,
+     and the near-black neutral solid, keep their colour. A ticked box follows, for its mark. Disabled parts keep their own. */
+  @media not (forced-colors: active) {
+    [data-area-material] :is(.area-button.area-button--solid, .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]), .area-radio__control:checked):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])) {
+      /* Read inside color(from …), where r, g and b are the fill's linear channels: its luminance, and the share of it kept. */
+      --_m-lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+      --_m-bright: clamp(0, (var(--_m-lum) - 0.1795) * 100000, 1);
+      --_m-keep-light: min(1, max(pow(1 - var(--area-material-primary-shade-light), 3) * pow(var(--_m-lum) / 0.1795, -0.4), 0.022 / var(--_m-lum)) + var(--_m-bright));
+      --_m-keep-dark: min(1, max(pow(1 - var(--area-material-primary-shade-dark), 3) * pow(var(--_m-lum) / 0.1795, -0.4), 0.022 / var(--_m-lum)) + var(--_m-bright));
+      --_m-fill: light-dark(
+        color(from var(--_m-raw) srgb-linear calc(r * var(--_m-keep-light)) calc(g * var(--_m-keep-light)) calc(b * var(--_m-keep-light))),
+        color(from var(--_m-raw) srgb-linear calc(r * var(--_m-keep-dark)) calc(g * var(--_m-keep-dark)) calc(b * var(--_m-keep-dark))));
+      background-color: var(--_m-fill);
+    }
+  }
 
   /* ---- Painters. ---- */
   /* The tone ring: the part's own fill 30% darker (28-recipes), where the stroke draws a ring or a double rim. */
@@ -149,12 +166,12 @@
   }
   @media (hover: hover) {
     [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):hover:not(:disabled, [data-disabled], [data-loading]) {
-      --_m-fill: var(--_bg-hover);
+      --_m-raw: var(--_bg-hover);
       background-image: var(--_m-image), var(--_wash-hover);
     }
   }
   [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading]) { /* open is pressed, every popup kind (plan B7.1) */
-    --_m-fill: var(--_bg-active);
+    --_m-raw: var(--_bg-active);
     background-image: var(--_wash-active);
     --_m-layers: var(--_m-ring), var(--_m-pressed);
   }
