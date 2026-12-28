@@ -24,7 +24,7 @@
     --_tone-success-halo: var(--area-select-success-halo-color);
     --_tone-warning: var(--area-select-warning-color);
     --_tone-warning-halo: var(--area-select-warning-halo-color);
-    --_trigger-width: var(--area-select-inline-size);
+    --_trigger-width: var(--area-select-inline-size, var(--area-input-inline-size));
   }
   /* Notion's property value: no chrome until hovered, as wide as its text (Custom select ghost). */
   .area-date-picker--ghost {

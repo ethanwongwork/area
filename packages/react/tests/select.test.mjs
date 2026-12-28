@@ -84,3 +84,14 @@ test("CustomSelect filterable: a panel with the filter field, Select all, the li
   const single = renderToString(h(CustomSelect, { "aria-label": "Label", items: many, filterable: true }));
   assert.doesNotMatch(single, /select-all/, "Select all is for a set");
 });
+
+// P3-04 (owner 2026-12-28): on its own a Custom select is as wide as its longest option, so every label is in the markup.
+// Select reads its own options in the browser: held by the behaviour `field-widths` suite.
+test("CustomSelect carries its options' labels for the width, and none where it follows its value or fills", () => {
+  const items = [{ value: "a", label: "One" }, { value: "b", label: "A longer option" }];
+  const sizer = props => renderToString(h(CustomSelect, { "aria-label": "Label", items, ...props })).match(/data-labels="([^"]*)"/)?.[1];
+  assert.equal(sizer({ defaultValue: "a" }), "One\nA longer option");
+  assert.match(sizer({ placeholder: "Choose" }), /Choose/, "an empty one also has room for its placeholder");
+  assert.equal(sizer({ defaultValue: "a", fullWidth: true }), undefined);
+  assert.equal(sizer({ defaultValue: "a", variant: "ghost" }), undefined);
+});

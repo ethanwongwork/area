@@ -118,6 +118,8 @@ root      div.area-custom-select[data-open]        owns: variant/size locals, la
   trigger button.__trigger[role=combobox]          owns: height, edge, radius, fill, lift, focus, sides (inset.css)
     icon     span.__icon      square --_icon (single selection, when the chosen option has one); a Color swatch
                               there takes the icon keyline, the box less 4 (color-swatch.md, 2026-10-19)
+    sizer    span.__sizer     [data-labels] every label, in an unseen box of no height, so the width is the longest one's
+                              (P3-04; not on ghost or fullWidth); holds the value
     value    span.__value     truncation; [data-placeholder] ink; with `multiple`, the chosen labels joined by ", "
     chevron  span.__chevron   square --_icon, input-chevron ink
   input[type=hidden] × 1, or one per value with `multiple`   form value
@@ -538,3 +540,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - The letters typed are forgotten as the list closes: `b b Escape d` within a second opened nothing and now opens on the d.
 - With a filter, a press on an empty part of the page gives focus back to the trigger (it was the page's).
+
+### 2026-12-28 · On its own, as wide as its longest option (P3-04; owner took the recommendation)
+
+- As Select, and the same widths: 62.2 for 10 / 25 / 100 at md, 203.1 for a 24-letter option (both were 256). In a Field, 256; `fullWidth` fills; ghost follows its value as before.
+- A trigger that starts empty also has room for its placeholder. A list with icons keeps room for one. With `multiple`, two joined labels end in an ellipsis and do not widen it.
+- Date picker and Date range picker share the trigger and keep the field's 256: their value has no list to measure.

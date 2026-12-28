@@ -378,3 +378,10 @@ ladder being CSS. `icon-weight.test.mjs` checks each step against the type axis'
 ### 2026-12-23 · Glyph's check and chevron (PK-1, D-35)
 
 - The check, the chevron and the native fallback's chevron are the glyphs' own paths at the glyphs' own line, at all five types. The check was an older, narrower drawing (10.5 x 7, now 12 x 8), and all three were heavier than the icons beside them.
+
+### 2026-12-28 · On its own, as wide as its longest option (P3-04; owner took the recommendation)
+
+- Was 256 whatever it held. At md, outline: 10 / 25 / 100 is 62.2 (60.2 at sm, 69.2 at lg), a 24-letter option 203.1. The width does not move as the choice does.
+- In a Field it keeps the field's 256, `fullWidth` fills, a width set by hand holds, and an Input group sizes it as before. In a Toolbar it is its longest option too (it followed the chosen one: 53.5 → 62.2).
+- `--area-select-inline-size` is unset by default and sets a width by hand.
+- How: `fit-content`, not `auto`, which a column of controls stretches. The browser's styled select measures only the chosen option, so React reads the labels off its options into `data-sizer`, before the first paint, and an unseen box of no height holds them. Markup a server sent is as wide as the chosen option until React takes it up. Plain HTML without `data-sizer` is as wide as the chosen option there, and the native picker as its longest.

@@ -10,7 +10,7 @@
  * up to 2400%, zoomed to 6400% with a pixel grid from 800%, in Light, Dark or both, ← and → stepping through the wall.
  * Its place is #system/<system>/icons/<category, or all>/<icon>.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Button, Code, CopyButton as AreaCopyButton, Count, EmptyState, PanelSection, Segmented, Select, Table, TableCell, TableLink } from "@area/react";
 import { batches as ICON_BATCHES, categories as ICON_CATEGORIES, icons as ICON_META } from "@area/icons/meta";
 import * as APPROVED from "@area/icons";
@@ -251,8 +251,7 @@ export function IconsPage() {
               rule 14: display settings in the Canvas's header, after the filters and the sort). */}
           <Segmented size="sm" iconOnly aria-label="Style" value={style} onValueChange={value => setStyle(value as Mode)}
             items={[{ value: "outline", label: "Outline", icon: <StarIcon /> }, { value: "filled", label: "Filled", icon: <StarFilledIcon /> }]} />
-          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}
-            style={{ "--area-select-inline-size": "calc(var(--area-space-64) + var(--area-space-8))" } as CSSProperties /* pick: 72, "32 px" and the chevron */}>
+          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}>
             {SIZES.map(value => <option key={value} value={value}>{value} px</option>)}
           </Select>
           <ViewSwitch cards value={mode} onChange={setMode} />

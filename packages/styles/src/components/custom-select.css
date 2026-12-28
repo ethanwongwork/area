@@ -24,8 +24,27 @@
     --_tone-success-halo: var(--area-select-success-halo-color);
     --_tone-warning: var(--area-select-warning-color);
     --_tone-warning-halo: var(--area-select-warning-halo-color);
-    --_trigger-width: var(--area-select-inline-size);
+    --_trigger-width: var(--area-select-inline-size, fit-content); /* on its own, as wide as its longest option (P3-04; the sizer below) */
   }
+  .area-field > .area-custom-select:not(.area-custom-select--ghost) { --_trigger-width: var(--area-select-inline-size, var(--area-input-inline-size)); } /* a Field's control keeps the field's width */
+  /*
+   * The sizer (P3-04, owner 2026-12-28): one cell that holds the value and, in a box of no height behind it, every label the
+   * trigger can show, one to a line, so the trigger is as wide as the longest whichever is chosen, as Select's is. It draws
+   * nothing and is not read. A list whose options have icons keeps room for one while none shows. Several chosen values
+   * (`multiple`) don't widen the trigger: they end in an ellipsis.
+   */
+  .area-custom-select__sizer { display: grid; grid-template-columns: minmax(0, auto); align-items: center; flex: 1 1 auto; min-inline-size: 0; }
+  .area-custom-select__sizer > .area-custom-select__value { grid-area: 1 / 1; }
+  .area-custom-select__sizer::after {
+    content: attr(data-labels);
+    grid-area: 1 / 1;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+  .area-custom-select__sizer[data-icon]::after { padding-inline-end: calc(var(--_icon) + var(--_gap)); }
+  .area-custom-select__sizer[data-multiple] > .area-custom-select__value { inline-size: 0; min-inline-size: 100%; }
   /*
    * spec: Notion's inline select (Share popover access levels, captures/custom-select/
    * notion--*-trigger--rest--light): no fill or edge at rest, radius 6 at 28, text 8 in, a 16

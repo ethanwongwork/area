@@ -307,3 +307,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
 
 - `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-28 · The trigger keeps the field's width (P3-04)
+
+- Select's width on its own is now its longest option. A date has no options to measure, so the trigger reads `--area-input-inline-size` (256, unchanged).

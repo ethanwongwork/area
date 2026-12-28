@@ -278,6 +278,7 @@ export default {
     practices: [
       ["Do", "Use it for a short list of plain-text options in a form: it keeps the native keyboard, typeahead and form reset."],
       ["Do", "Give a long fixed list headings with optgroup."],
+      ["Do", "Let it size itself: on its own it is as wide as its longest option, in a Field as wide as the field, and fullWidth fills the space."],
       ["Do", "Make an empty-value option the placeholder: chosen, it shows in placeholder ink."],
       ["Do", "Use soft wherever the neighbouring fields are soft, such as in a Panel."],
       ["Do", "Read the chosen value from onValueChange(value, event), which runs after native onChange, as Input's."],
@@ -318,6 +319,7 @@ export default {
       ["Do", "Use it when options need an icon, a description line or groups; the chosen option's icon shows in the trigger too."],
       ["Do", "Name it with aria-label or a Field label; a string aria-label names the list as well."],
       ["Do", "Use ghost for an inline value with no chrome until hovered, as a property in a row."],
+      ["Do", "Let it size itself: on its own it is as wide as its longest option, in a Field as wide as the field, and fullWidth fills the space."],
       ["Do", "Set name to submit the chosen value through a hidden input; the label is never submitted."],
       ["Do", "Use onHighlightChange to preview an option while the pointer or arrows are on it; it never chooses."],
       ["Do", "Use layout grid when each choice is best seen as a picture (a setting's look, a color); give options a preview, or an icon for a swatch grid."],
@@ -334,6 +336,7 @@ export default {
       root: "The wrapper: owns the variant and size, and data-open while the list shows.",
       trigger: "The button with role combobox: Select's height, edge, corner, fill and focus. Focus stays here while the list is open.",
       icon: "The chosen option's icon, in a square at the start; only when that option has one.",
+      sizer: "Holds the value and, unseen, every option's label, so the trigger is as wide as the longest whichever is chosen.",
       value: "The chosen label, truncated; with multiple, one or two labels, then a count (\"3 selected\"); the placeholder shows in placeholder ink.",
       chevron: "The trailing chevron in the field chevron ink; it doesn't turn.",
       listbox: "Menu's surface in the top layer, placed below the trigger and at least as wide; it scrolls when the room runs out.",

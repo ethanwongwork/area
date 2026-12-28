@@ -43,7 +43,7 @@ export interface CustomSelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonE
   variant?: Manifest["variant"];
   /** The trigger's height and type: `md` (default), `sm` or `lg`. */
   size?: Manifest["size"];
-  /** The trigger fills its container's width. */
+  /** The trigger fills its container's width. On its own it is as wide as its longest option; in a Field, a contained 16rem. */
   fullWidth?: boolean;
   /**
    * How the open list lays its options out. `list` (default): Menu's rows. `grid`: cells in equal columns, each its
@@ -170,6 +170,12 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   // A set reads as its labels in the list's order ("Item one, Item two") while one or two are chosen, then as a count
   // ("3 selected"; WRITING.md, "A choice of several").
   const chosenOptions = multiple ? options.filter(isChosen) : [];
+  // On its own the trigger is as wide as its longest option (P3-04): the labels it can show, for the CSS to measure
+  // (custom-select.css, "The sizer"). A ghost is as wide as its value, and a full-width one as its container.
+  // The placeholder counts only where it can show: a choice made at first is never taken back by the list.
+  const [startsEmpty] = useState(selected == null);
+  const sizer = variant === "ghost" || fullWidth ? undefined
+    : [(multiple || startsEmpty) && typeof placeholder === "string" ? placeholder : "", ...options.map(option => option.label), multiple ? selectedLabel(options.length) : ""].filter(Boolean).join("\n");
   const chosenLabel = multiple ? chosenOptions.length > 2 ? selectedLabel(chosenOptions.length) : chosenOptions.map(option => option.label).join(", ") : selectedOption?.label;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
@@ -475,6 +481,8 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     }
   };
 
+  const shownValue = <span className="area-custom-select__value" data-placeholder={chosenLabel ? undefined : ""}>{chosenLabel || placeholder}</span>;
+
   return <div ref={rootRef} className={customSelectVariants({ variant, size, fullWidth, layout }, className)} style={style}
     data-open={open ? "" : undefined}>
     <button ref={mergedRef}
@@ -486,7 +494,9 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
       onKeyDown={handleKeyDown}
       onBlur={event => { onBlur?.(event); leave(event); }}>
       {selectedOption?.icon ? <span className="area-custom-select__icon" aria-hidden="true">{selectedOption.icon}</span> : null}
-      <span className="area-custom-select__value" data-placeholder={chosenLabel ? undefined : ""}>{chosenLabel || placeholder}</span>
+      {sizer === undefined ? shownValue
+        : <span className="area-custom-select__sizer" data-labels={sizer} data-multiple={multiple ? "" : undefined}
+          data-icon={!selectedOption?.icon && options.some(option => option.icon) ? "" : undefined}>{shownValue}</span>}
       <span className="area-custom-select__chevron" aria-hidden="true"><Glyph name="chevron-down" /></span>
     </button>
     {/* The form gets the option's value, never its label. */}

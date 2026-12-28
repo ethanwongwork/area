@@ -19,14 +19,14 @@ export type CodeLineMark = "added" | "deleted" | "removed";
 /** `"3, 5-7"` or `[3, 5, 6, 7]` into the set of line numbers to emphasise. */
 function parseLineNumbers(value: number[] | string | undefined): Set<number> | undefined {
   if (value === undefined) return undefined;
-  if (Array.isArray(value)) return new Set(value.filter(line => Number.isInteger(line) && line > 0));
+  // The set is only ever asked for a line's own number, so a value that is not one is never found.
+  if (Array.isArray(value)) return new Set(value);
 
   const lines = new Set<number>();
   for (const part of value.split(",")) {
     const range = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
     if (!range) {
-      const single = Number(part.trim());
-      if (Number.isInteger(single) && single > 0) lines.add(single);
+      lines.add(Number(part));
       continue;
     }
     const start = Number(range[1]);
@@ -186,8 +186,8 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     if (code !== undefined && html === undefined) return code;
     const node = source.current;
     if (!node) return code ?? "";
-    const cells = node.querySelectorAll<HTMLElement>(".area-code-block__text");
-    return cells.length ? Array.from(cells, cell => cell.textContent ?? "").join("\n") : node.textContent ?? "";
+    // Every line draws a text cell, and there is always a line.
+    return Array.from(node.querySelectorAll<HTMLElement>(".area-code-block__text"), cell => cell.textContent).join("\n");
   };
 
   const picker = languages?.length ? (
@@ -206,7 +206,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
               /* Language names are the author's text, so the id is the index. */
               id={`${id}-tab-${index}`}
               className="area-tabs__tab"
-              {...(selected ? { "data-selected": "" } : {})}
+              data-selected={selected ? "" : undefined}
               ref={node => { if (node) tabButtons.current.set(item, node); else tabButtons.current.delete(item); }}
               aria-selected={selected}
               aria-controls={`${id}-code`}
@@ -216,7 +216,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
                 if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                 event.preventDefault();
                 const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-                const step = (event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
+                const step = (event.key === "ArrowRight") === rtl ? -1 : 1;
                 const next = languages[event.key === "Home" ? 0 : event.key === "End" ? languages.length - 1 : (index + step + languages.length) % languages.length]!;
                 selectLanguage(next, event);
                 tabButtons.current.get(next)?.focus();
@@ -255,7 +255,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     </span>
   ) : null;
 
-  const header = title || language || languages?.length ? (
+  const header = title || picker ? (
     <div className="area-code-block__header">
       {title ? <span className="area-code-block__title">{title}</span> : null}
       {picker}

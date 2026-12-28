@@ -202,6 +202,7 @@
   .area-color-picker__values:has(> [data-model="oklch"]) { --_fields-min: 10.4em; } /* spec: 135 at type 13; beside its longer name the default row has 139 */
   /* As wide as the format chosen: the system's own select in forced colors measured every option, 101 against 61. */
   .area-color-picker__model.area-select { inline-size: auto; max-inline-size: 100%; flex: none; field-sizing: content; }
+  .area-color-picker__model.area-select[data-sizer]::after { content: none; } /* so Select's own sizer stands aside (select.css) */
   .area-color-picker__fields.area-input-group { flex: 1 1 var(--_fields-min); inline-size: auto; min-inline-size: 0; }
   /* Figma divides the value fields with a 1px gap of the surface, not a darker rule. */
   .area-color-picker__fields.area-input-group > :not(:first-child) { border-inline-start-color: var(--area-bg-float); }

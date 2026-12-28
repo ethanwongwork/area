@@ -28,7 +28,9 @@
     appearance: none;
     display: inline-flex;
     align-items: center;
-    inline-size: var(--area-select-inline-size);
+    /* On its own, as wide as its longest option, whichever is chosen (P3-04, owner 2026-12-28; it was the field's 256): the
+       native picker's own width, and the sizer's below under base-select. `--area-select-inline-size` sets one by hand. */
+    inline-size: var(--area-select-inline-size, fit-content); /* not `auto`, which a column of controls stretches */
     max-inline-size: 100%;
     /* One line: a long option ends in an ellipsis instead of wrapping inside the control. */
     white-space: nowrap;
@@ -49,7 +51,9 @@
     background-size: var(--_icon);
   }
 
-  .area-select--full-width { inline-size: 100%; }
+  /* A Field's control keeps the field's width, in line with the Inputs beside it. */
+  .area-field > .area-select { inline-size: var(--area-select-inline-size, var(--area-input-inline-size)); }
+  .area-select--full-width, .area-field > .area-select--full-width { inline-size: 100%; }
 
   /* Icon weight (docs/specs/select.md; DESIGN_SYSTEM.md, "Drawn marks follow the icon weight"): a mask can't take a
      variable stroke, so each drawing is restated at the other type steps, its line its type-13 line times Glyph's: the
@@ -98,6 +102,16 @@
        custom-select.md Q5, owner 2026-10-08), as Combobox and Custom select draw it; the #888
        data URI above stays only for the native picker (audit B-3 B, owner 2026-09-30). */
     .area-select { position: relative; background-image: none; }
+    /* The sizer (P3-04): base-select measures the chosen option, so every label the field can show (React writes
+       `data-sizer`, one to a line) stands under the value in a box of no height. It draws nothing and is not read. */
+    .area-select[data-sizer] { flex-direction: column; }
+    .area-select[data-sizer]::after {
+      content: attr(data-sizer);
+      block-size: 0;
+      overflow: hidden;
+      visibility: hidden;
+      white-space: pre;
+    }
     .area-select::picker-icon {
       content: "";
       position: absolute;

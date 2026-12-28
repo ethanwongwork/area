@@ -863,7 +863,7 @@ export const customSelect = {
   stateAttributes: { disabled: "disabled", invalid: "aria-invalid" },
   // panel, header, filter, select-all, footer: the list with its filter field, Select all and footer (components audit V7,
   // 2026-11-07).
-  elements: ["trigger", "icon", "value", "chevron", "listbox", "option", "group", "separator", "grid", "preview", "caption", "panel", "header", "filter", "select-all", "footer"],
+  elements: ["trigger", "icon", "sizer", "value", "chevron", "listbox", "option", "group", "separator", "grid", "preview", "caption", "panel", "header", "filter", "select-all", "footer"],
   defaults: { variant: "outline", size: "md", layout: "list" },
 } as const satisfies ComponentManifest;
 
