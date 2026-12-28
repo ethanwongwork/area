@@ -280,3 +280,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · A step that moves nothing (C5A-24)
 
 - At a bound, or when a tenth of a step rounds back to the same value (Alt+Up at 12 with step 2), `onValueChange` and `onValueCommit` are not called. A mixed field still takes the value. Documentation states the rounding.
+
+### 2026-12-28 · The unit menu's corner, and two fields in a narrow panel (P3-02, P3-01; owner took the recommendations)
+
+- A Custom select in the trailing slot takes the stepper's corner, the field's less its 4 inset: 6 → 4 at md, 8 → 6 at lg, 4 at sm as before. One property (`--_step-corner`) sets both.
+- Two Number fields side by side in a Panel row stack when a value would be cut (panel.md).
+- P3-03 settled the unit's spacing on this field's: closed up to the number. Color field's opacity now follows it.

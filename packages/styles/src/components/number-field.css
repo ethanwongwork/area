@@ -5,6 +5,9 @@
     /* spec: a stepper is Input's nested action square (icon + 8: 24 at md), 4 in from the edge. */
     /* Each stepper is the field less a 4px ring, 20 / 24 / 32, concentric (audit B-7 B). */
     --_step: calc(var(--_height) - var(--area-space-8));
+    /* A nested square's corner, a stepper's and the trailing picker's: concentric with the field, floored at radius-floor, 4
+       (radius audit 2026-10-03; all even 2026-10-03). */
+    --_step-corner: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_step) * var(--area-radius-factor)), 2px))), calc(var(--_field-shape) - var(--area-space-4)));
     display: inline-flex;
     align-items: center;
     gap: var(--_gap);
@@ -92,8 +95,7 @@
     block-size: var(--_step);
     padding: 0;
     border: 0;
-    /* Concentric with the field, floored at radius-floor, 4 (radius audit 2026-10-03; all even 2026-10-03). */
-    border-radius: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_step) * var(--area-radius-factor)), 2px))), calc(var(--_field-shape) - var(--area-space-4)));
+    border-radius: var(--_step-corner);
     background: transparent;
     color: var(--area-input-icon);
     cursor: pointer;
@@ -129,4 +131,7 @@
    */
   .area-number-field__trailing { display: inline-flex; align-items: center; flex-shrink: 0; block-size: var(--_step); }
   .area-number-field__trailing > .area-custom-select { --_height: var(--_step); }
+  /* Its plate is 4 in from the field's corner, so it takes a stepper's (P3-02, owner 2026-12-28: a control's own corner at
+     that height was 6 inside a field of 8). */
+  .area-number-field__trailing > .area-custom-select > .area-custom-select__trigger { border-radius: var(--_step-corner); }
 }
