@@ -171,6 +171,23 @@ behaviour("fit-rows", ({ it }) => {
     try { await media(page, [{ name: "forced-colors", value: "active" }]); assert.deepEqual(await page.eval(() => { const s = getComputedStyle(document.querySelector(".area-titlebar")); return [s.outlineStyle, s.outlineWidth]; }), ["solid", "1px"]); }
     finally { await media(page, []); }
   });
+  for (const theme of ["light", "dark"]) live(`a held Badge link on a colored ground keeps the ground's ink at 4.5:1 (P3-12, RV2-02, ${theme})`, "pressed", async page => {
+    await page.eval(theme => { document.documentElement.dataset.areaTheme = theme; }, theme); await page.settle();
+    for (let i = 0; i < await page.eval(() => document.querySelectorAll("a.area-badge").length); i++) {
+      const at = await page.eval(i => { const b = document.querySelectorAll("a.area-badge")[i].getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, i);
+      await page.move(...at); await page.down(); await page.settle();
+      const seen = await page.eval(i => {
+        const el = document.querySelectorAll("a.area-badge")[i], g = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const over = (...paints) => { g.clearRect(0, 0, 1, 1); for (const paint of paints) { g.fillStyle = paint; g.fillRect(0, 0, 1, 1); } return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+        const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const ground = getComputedStyle(el.parentElement), held = getComputedStyle(el), plate = over(ground.backgroundColor, held.backgroundColor), [x, y] = [lum(over(held.color)), lum(plate)].sort((a, b) => b - a);
+        return { name: `${el.className} on ${ground.backgroundColor}`, active: el.matches(":active"), ink: String(over(held.color)) === String(over(ground.color)), plate: String(plate) !== String(over(ground.backgroundColor)), ratio: (x + 0.05) / (y + 0.05) };
+      }, i);
+      await page.up();
+      assert.deepEqual([seen.active, seen.ink, seen.plate], [true, true, true], seen.name);
+      assert.ok(seen.ratio >= 4.5, `${seen.name}: ${seen.ratio.toFixed(2)}:1`);
+    }
+  });
   live("a Badge's line on a colored ground firms up under increased contrast (C5B-31)", "oncolor", async page => {
     const alpha = () => page.eval(() => Number(getComputedStyle(document.querySelector("span.area-badge")).borderTopColor.match(/\/ ([\d.]+)/)?.[1]));
     try { assert.equal(await alpha(), 0.2); await media(page, [{ name: "prefers-contrast", value: "more" }]); await page.settle(); assert.equal(await alpha(), 0.8); }

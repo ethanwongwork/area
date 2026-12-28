@@ -64,6 +64,7 @@ const LIVE = {
   tabs: TabsLive, pagination: PaginationLive, drawer: DrawerLive,
   palette: () => <CommandPalette defaultOpen aria-label="Palette" items={[{ id: "a", label: "More", items: [{ id: "b", label: "Inner" }] }]} />,
   floating: () => <Titlebar variant="floating">Title</Titlebar>,
+  pressed: () => <div>{[["#0b57d0", "#fff"], ["#757575", "#fff"], ["#ff9500", "#000"], ["#767676", "#000"]].map(([background, color]) => <div key={background} style={{ background, color, padding: 24, display: "flex", gap: 16 }}>{["color", "soft", "outline", "solid", "modern", "plain"].map(variant => <Badge key={variant} as="a" variant={variant} overColor href="#x">Link</Badge>)}</div>)}</div>,
   oncolor: () => <div style={{ background: "#0b57d0", color: "#fff", padding: 24, display: "flex", gap: 16 }}><Badge as="a" onColor href="#x">Link</Badge><Badge onColor onDismiss={() => {}} dismissLabel="Remove">Badge</Badge></div>,
   reasoning: () => <Reasoning>Body</Reasoning>,
 };

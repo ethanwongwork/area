@@ -878,3 +878,9 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 - A neutral `color` Badge that is a link or a button read 4.22:1 while pressed in light, under the 4.5 floor (5.27 at rest, 4.73
   hovered). While it is held its words take `fg-default`: 10.34:1. In dark they stay, at 5.32:1. The plate is unchanged, so the
   press still reads. This is the one place a Badge's words change with its state; hover never moves them.
+
+### 2026-12-28 · A held link on a colored ground (RV2-02)
+
+- The darker held words of P3-12 are for the gray tint alone. With `overColor` they turned near black on the color in light (white at rest, `fg-default` held, on #0b57d0); they keep the ground's ink now.
+- The held plate over a color is 12% of the ink's opposite, as a key's on a colored solid; it was 12% of the ink, which takes white on a ground at 4.61:1 to under 4.5. The words now gain contrast while held, on any ground. Hover (the line alone) and rest are unchanged.
+- Held by the behaviour `fit-rows` suite, six variants on four grounds, light and dark.

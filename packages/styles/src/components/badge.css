@@ -284,9 +284,12 @@
    */
   .area-badge--on-color {
     --_fg: currentcolor;
+    --_fg-pressed: currentcolor; /* the darker pressed words are for the gray tint alone (P3-12; RV2-02) */
     --_bg: transparent;
     --_bg-hover: transparent;
-    --_bg-pressed: var(--_on-color-hover);
+    /* Held: 12% of the ink's opposite, as a key on a colored solid (DESIGN_SYSTEM.md, Keycaps), so the words gain contrast on any
+       ground. 12% of the ink took white on a ground at 4.61:1 under 4.5 (RV2-02). */
+    --_bg-pressed: oklch(from currentcolor clamp(0, (0.6 - l) * 100, 1) 0 0 / 0.12);
     /* Firmer under increased contrast, as every edge (C5B-31): 80% of an ink that keeps 4.61:1 keeps 3:1. */
     --_border: color-mix(in oklab, currentcolor calc(20% + 60% * var(--area-contrast-more)), transparent);
     --_border-hover: color-mix(in oklab, currentcolor calc(32% + 60% * var(--area-contrast-more)), transparent);
