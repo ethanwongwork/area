@@ -90,7 +90,7 @@ behaviour("data-cards", ({ it }) => {
     assert.deepEqual(await page.eval(() => ["inside", "open", "caption"].map(id => { const box = s => document.querySelector(`#frame-${id} ${s}`).getBoundingClientRect(); return box(".area-design-card__name").top >= box(".area-design-card__ground").bottom ? "below" : "inside"; })), ["below", "inside", "inside"]);
   }, { fresh: false });
 
-  for (const theme of ["light", "dark"]) it(`a scrim is drawn only where the picture runs under the name, which reads either way; a filled picture has its room (C5C-13, ${theme})`, async page => {
+  for (const theme of ["light", "dark"]) it(`a scrim is drawn only where the picture runs under the name, which reads where there is none; a filled picture has its room (C5C-13, ${theme})`, async page => {
     await page.eval(theme => { document.documentElement.dataset.areaTheme = theme; }, theme); await page.settle();
     const [plain, reveal, tall] = await page.eval(() => {
       const at = document.createElement("canvas").getContext("2d"), rgb = c => { at.clearRect(0, 0, 1, 1); at.fillStyle = c; at.fillRect(0, 0, 1, 1); return [...at.getImageData(0, 0, 1, 1).data].slice(0, 3); };
@@ -102,6 +102,26 @@ behaviour("data-cards", ({ it }) => {
     assert.ok(plain.ratio >= 4.5, `the name reads ${plain.ratio.toFixed(2)}:1`);
     assert.ok(tall > 100, `the picture is ${tall} tall`);
   });
+
+  it("a revealed overlay has its scrim only where the placed design reaches under its words (C5C-13, RV2-04)", async page => {
+    const seen = await page.eval(() => ["under", "clear"].map(id => {
+      const at = document.querySelector(`#frame-${id}`), words = at.querySelector(".area-design-card__overlay"), style = getComputedStyle(words);
+      return { scrim: style.backgroundImage.includes("gradient"), ink: style.color, runs: at.querySelector(".area-design-card__design").getBoundingClientRect().bottom > words.firstElementChild.getBoundingClientRect().top, page: getComputedStyle(at.querySelector(".area-design-card__ground")).color };
+    }));
+    assert.deepEqual(seen.map(card => [card.runs, card.scrim]), [[true, true], [false, false]]);
+    assert.equal(seen[1].ink, seen[1].page, "without a scrim, the text ink");
+  }, { fresh: false });
+
+  it("in forced colors an interactive frame and a bare card show hover and press in the system's highlight (C5C-19, RV2-05)", page => forced(page, async () => {
+    const edge = name => page.eval(name => { const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`), probe = at.appendChild(document.createElement("i")); probe.style.cssText = "forced-color-adjust:none;color:Highlight"; const out = [getComputedStyle(at).borderTopColor, getComputedStyle(probe).color]; probe.remove(); return out; }, name);
+    for (const name of ["well", "surface", "head", "stack", "plain", "color", "bare", "bare-fill", "still"]) await page.step(name, async () => {
+      await page.move(0, 0); await page.settle(); const [rest, highlight] = await edge(name); assert.notEqual(rest, highlight);
+      const [x, y] = await page.eval(name => { const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`); at.scrollIntoView({ block: "center" }); const b = at.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, name);
+      const want = name === "still" ? rest : highlight;
+      await page.move(x, y); await page.settle(); assert.equal((await edge(name))[0], want, "hover");
+      await page.down(); await page.settle(); assert.equal((await edge(name))[0], want, "press"); await page.up();
+    });
+  }), { query: "?frames", timeout: 60000 });
 
   it("a boxed frame's room and header tools count its edge and its mat, a pill stays a pill and Corner 0 is square (P3-06, P3-22)", async page => {
     const read = () => page.eval(() => ["head .area-design-card__room", "head .area-design-card__tools .area-button", "stack .area-design-card__room"].map(at => { const [name, part] = [at.split(" ")[0], at.slice(at.indexOf(" ") + 1)]; return parseFloat(getComputedStyle(document.querySelector(`[data-frame="${name}"] ${part}`)).borderTopLeftRadius); }));

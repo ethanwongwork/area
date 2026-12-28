@@ -196,7 +196,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   // the room's corner. head: the name, its fact and its status along the top with the controls at its end, the room
   // under them; stack: the room first, the controls over its top end, the name, fact and status each on a line under it.
   const boxed = look === "frame" && (at === "head" || at === "stack");
-  const [placed, setPlaced] = useState<(DesignPlacement & { width: number; height: number; rtl: boolean }) | null>(null);
+  const [placed, setPlaced] = useState<(DesignPlacement & { width: number; height: number; rtl: boolean; under?: boolean }) | null>(null);
   // A design that stretches to its container (a skeleton line, a full-width field) has no width of its own: it is laid
   // out at Area's contained field width instead, as a form would hold it.
   const [fluid, setFluid] = useState(false);
@@ -254,9 +254,14 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
     // (the Library's boxed frames, 2026-12-05) sets it so the design is not inset twice.
     const hostMargin = parseFloat(getComputedStyle(g).getPropertyValue("--area-design-card-margin"));
     const placed0 = placeDesign(rule, { width, height }, space, focus, Number.isFinite(hostMargin) ? hostMargin : undefined);
-    const next = { ...placed0, y: placed0.y + top, width, height, rtl: getComputedStyle(g).direction === "rtl" };
-    setPlaced(was => was && was.scale === next.scale && was.x === next.x && was.y === next.y && was.width === next.width && was.height === next.height && was.rtl === next.rtl ? was : next);
-  }, [layout, focus, designWidth, fluid, bare, look, fill, reveal, inside, room, boxed]);
+    // Whether the design reaches under a revealed overlay's words, which then take the scrim (C5C-13). The words stand on the
+    // overlay's foot; its top is not read, since the scrim itself raises it.
+    const words = scrim && reveal ? tail.current : null, edges = words && getComputedStyle(words);
+    const wordsTop = words && edges ? g.clientHeight - words.offsetHeight + parseFloat(edges.paddingBlockStart) : Infinity;
+    const under = layout !== "color" && placed0.y + height * placed0.scale > wordsTop;
+    const next = { ...placed0, y: placed0.y + top, width, height, rtl: getComputedStyle(g).direction === "rtl", under };
+    setPlaced(was => was && was.scale === next.scale && was.x === next.x && was.y === next.y && was.width === next.width && was.height === next.height && was.rtl === next.rtl && was.under === under ? was : next);
+  }, [layout, focus, designWidth, fluid, bare, look, fill, reveal, scrim, inside, room, boxed]);
   // Placed from one ResizeObserver shared by every card (watchPlace): it reports after the browser's own layout, so the
   // reads cost nothing, and every card that moved is placed in one commit before the frame paints. A read in a layout
   // effect forced a style and layout pass for each card as it mounted (performance pass, 2026-12-04).
@@ -312,7 +317,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   }
   return (
     <div ref={ref} className={designCardVariants({ kind: layout, aspect: shape, look, size, caption: at, ground: paint, interactive, bare, fill, reveal, scrim, room }, className)} data-selected={selected ? "" : undefined}
-      data-placed={placed ? "" : undefined} data-cropped={placed?.cropped ? "" : undefined}
+      data-placed={placed ? "" : undefined} data-cropped={placed?.cropped ? "" : undefined} data-under={placed?.under ? "" : undefined}
       style={color !== undefined ? { ...style, "--_design-color": color } as CSSProperties : style} {...rest}>
       <div ref={ground} className={join(designCardVariants.element("ground"), groundClass)} style={groundStyle}
         data-area-ground={look !== "frame" ? undefined : paint === "surface" ? "raised" : paint === "well" ? "well" : undefined} {...groundRest}>

@@ -53,6 +53,9 @@ function App() {
     {["inside", "scrim", "reveal"].map(name => <div key={name} id={`frame-${name}`} style={{ inlineSize: 300 }}>
       <DesignCard look="frame" name="Name" fill={name !== "inside"} scrim={name !== "inside"} reveal={name === "reveal"} overlay={name === "inside" ? <span>Title</span> : undefined}><div style={{ blockSize: "100%" }} /></DesignCard>
     </div>)}
+    {[["under", 1280, 720, "screen"], ["clear", 120, 40, "part"]].map(([name, inlineSize, blockSize, kind]) => <div key={name} id={`frame-${name}`} style={{ inlineSize: 300 }}>
+      <DesignCard look="frame" kind={kind} name="Name" scrim reveal overlay={<span>Title</span>}><div style={{ inlineSize, blockSize }} /></DesignCard>
+    </div>)}
     <div id="frame-caption" style={{ inlineSize: 300 }}><DesignCard look="frame" caption="inside" name="Name" overlay={<span>Title</span>}><span>Text</span></DesignCard></div>
     <div id="frame-open" style={{ inlineSize: 300 }}><DesignCard look="frame" name="Name"><span>Text</span></DesignCard></div>
     <Frames />

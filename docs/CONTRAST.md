@@ -269,6 +269,7 @@ states, invalid indications and focus; Select restores its native arrow. Its rul
   and key, a chart's series, a count on an Indicator.
 - **A frame or a line drawn as a fill or a shadow comes back at one width**: Board's cards and columns, Approval's answers,
   a folder, and every divider painted as a background.
+- **A Design card frame's hover and press are a Highlight edge** (2026-12-28, RV2-05): a fill does not show there.
 - **Disabled is GrayText at full strength**, never dimmed a second time by an opacity. **Invalid is a dashed CanvasText
   edge**, on a group's boxes too; Mark is a yellow that does not show on white.
 

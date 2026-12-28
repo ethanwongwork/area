@@ -70,7 +70,7 @@ is, in a gallery card that never enlarges it and never shrinks a part past legib
 - room (boxed frames): the design's box inside the mat, its own paint (`--area-design-card-room-paint`) and inner corner: the
   frame's less its edge and mat, 7 (16 − 1 − 8; 12 − 1 − 4 in a stack). The header's tools, set in as far, take 7 too
   (`inset.css`, "A corner control"); a stack's keep a plate's own 6.
-- scrim: under the words only where the design can run under them (`reveal`, a color, or a design cropped by the frame).
+- scrim: under the words only where the design runs under them: `fill` with `reveal`, a color, a design cropped by the frame, or, under a revealed overlay, a placed design that reaches its words (`data-under`, set by React).
 
 ## Decisions
 
@@ -334,3 +334,9 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 - C5C-13: the scrim is drawn only where the design can run under the words. Over a `fill` that ends above the name, the name is in the text ink.
 - C5C-19: an interactive frame, and a bare card, answer hover and press (States, above). They painted the same at rest, hovered and held.
 - Held by `tests/behaviour/suites/data-cards.test.mjs`.
+
+### 2026-12-28 · After the review of the owner's answers (RV2-03, RV2-04, RV2-05)
+
+- The overlay's scrim followed `reveal` alone, so a small design in a revealing frame had white words on a darkened empty well, 2.41:1 in light. It is drawn now only where the placed design reaches under the words; elsewhere they are in the text ink.
+- In forced colors a frame's and a bare card's hover and press show as a Highlight edge; they looked the same as at rest, and a color frame's edge went to a gray of its own.
+- Open for the owner (RV2-03): where the scrim is right, over a white design it is still too light for white words, 2.05 to 3.03:1 in light and dark (a phone, a filled picture, a screen). The words need about 54% black behind them for 4.5:1; the scrim ends at 45 to 50% at the foot. A deeper scrim is a new look, so it was not built.

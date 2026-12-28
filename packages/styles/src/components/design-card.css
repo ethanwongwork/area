@@ -169,10 +169,11 @@
     min-inline-size: 0;
     padding: var(--_row);
   }
-  /* The scrim is drawn only where the design can run under the words (owner, 2026-12-28, C5C-13): under revealed rows, a
-     color, or a design cropped at the frame (a phone). A picture that ends above its rows left it on the pale well, white
-     words on it at 2:1; there the words are in the text ink. */
-  .area-design-card--scrim:is(.area-design-card--reveal, .area-design-card--color, [data-cropped]) > :where(.area-design-card__ground) > .area-design-card__overlay {
+  /* The scrim is drawn only where the design runs under the words (owner, 2026-12-28, C5C-13): a picture that fills a
+     revealing frame, a color, a design cropped at the frame (a phone), or a placed one that reaches under the overlay
+     (`data-under`, DesignCard.tsx). A design that ends above its rows left it on the pale well, white words on it at 2:1;
+     there the words are in the text ink. */
+  .area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color, [data-cropped], [data-under]) > :where(.area-design-card__ground) > .area-design-card__overlay {
     padding-block-start: calc(var(--_row) * 4);
     background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.5)); /* spec: a media scrim, half black at the foot */
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
@@ -332,6 +333,9 @@
     .area-design-card--color:not(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { border-color: CanvasText; outline: none; box-shadow: none; }
     .area-design-card--color:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground > .area-design-card__room { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-design-card--color.area-design-card--interactive:focus-visible > .area-design-card__ground { outline: var(--area-focus-width) solid Highlight; }
+    /* Hover and press as the edge in the system's highlight: a fill does not show here (C5C-19, RV2-05). A chosen card keeps its own. */
+    @media (hover: hover) { .area-design-card.area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { border-color: Highlight; } }
+    .area-design-card.area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { border-color: Highlight; }
     .area-design-card--color > .area-design-card__ground > *:not(.area-design-card__room), .area-design-card--color > .area-design-card__ground > .area-design-card__room > * { forced-color-adjust: auto; }
   }
 
