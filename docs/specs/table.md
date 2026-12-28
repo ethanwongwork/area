@@ -479,3 +479,12 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 - Held by `tests/behaviour/suites/data-cards.test.mjs` and `data-display.test.mjs`.
 - A flush table in a page's own scroller with no padding no longer scrolls it by the overhang (10). Measured to fit (`data-fits` on the wrapper, set by Table), the wrapper is no scroller and the overhang is a shadow, which is paint; while it scrolls, its box ends where the content does. With a sticky option it stays a scroller and keeps its room, so such a scroller still needs the overhang as padding.
 - The room for what sticks follows a header or a first cell drawn in the place of others (it kept the one before: 0 for a column of 189).
+
+### 2026-12-28 · Code keeps the row's height (P3-16)
+
+- A code chip's line, in its smaller mono type, stood off the row's and made it 1 taller at types 14 and 15 (44 beside 43 at md). Its own line no longer counts towards the cell's, and its plate is still as tall as the cell's line. Rows are equal at every size, type and density; plates are where they were, but for the row's 1.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-28 · A flush table with a sticky part needs 10 of room
+
+- Documentation only. Rows' plates reach 10 past a flush table's text. With `stickyHeader` or `stickyFirstColumn` the wrapper is a scroller and that reach is part of its box, so a page's own scroller around it needs 10 of padding at its sides, or it scrolls sideways by the reach. No size or part was added.

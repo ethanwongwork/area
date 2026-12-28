@@ -246,8 +246,9 @@
   :where(.area-code, .area-mention--soft) {
     --_chip-border: 0px;
     --_chip-content: 1.3em; /* spec: Geist and Geist Mono hhea ascent + descent */
-    --_chip-pad-block: max(0px, calc((1lh - var(--_chip-content)) / 2 - var(--_chip-border)));
-    --_chip-pad-inline: max(0px, round(nearest, calc((1lh - var(--area-space-6)) / 2 - var(--_chip-border)), 1px));
+    --_chip-line: 1lh; /* the line it sits in: a table's cell names its own (table.css, P3-16) */
+    --_chip-pad-block: max(0px, calc((var(--_chip-line) - var(--_chip-content)) / 2 - var(--_chip-border)));
+    --_chip-pad-inline: max(0px, round(nearest, calc((var(--_chip-line) - var(--area-space-6)) / 2 - var(--_chip-border)), 1px));
   }
 
   .area-button:has(> .area-button__icon:first-child),

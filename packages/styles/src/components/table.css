@@ -200,6 +200,10 @@
   /* Code that starts a cell starts on the cell's edge, as the heading above it does (owner, 2026-11-02: the token badges
      "look off"): its side margin keeps it off the words beside it in running text, and a cell's first word has none. */
   .area-table :is(th, td) > .area-code:first-child { margin-inline-start: 0; }
+  /* Code never makes its row taller (owner, 2026-12-28, P3-16): its smaller mono face sat on a line of its own beside the
+     words', half a pixel off it, so at types 14 and 15 the two made a line 1 taller. In a cell it takes no line of its own,
+     and its plate is drawn on the cell's (`--_chip-line`), as tall as before. A swatched one is a box with a height of its own. */
+  .area-table :is(th, td) .area-code:not(.area-code--swatch, :has(> .area-code__swatch)) { --_chip-line: var(--_cell-line); line-height: 1; }
 
   /* Tabular figures so columns of numbers align on the decimal. */
   .area-table .area-table__cell--numeric {

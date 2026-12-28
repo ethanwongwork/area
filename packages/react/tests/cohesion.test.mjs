@@ -1608,7 +1608,7 @@ test('the mark ladder is 14 / 18 / 22 at type 13 at every density, whole and dis
 test('an inline chip never exceeds its line (plan B5.1, VC24)', () => {
   const norm = text => text.replace(/\s+/g, ' ');
   const chip = norm(ruleFor(':where(.area-code, .area-mention--soft)')?.body ?? '');
-  assert.ok(chip.includes('--_chip-pad-block: max(0px, calc((1lh - var(--_chip-content)) / 2 - var(--_chip-border)))'), 'the chip pads only what its line leaves round the font');
+  assert.ok(chip.includes('--_chip-pad-block: max(0px, calc((var(--_chip-line) - var(--_chip-content)) / 2 - var(--_chip-border)))') && chip.includes('--_chip-line: 1lh;'), 'the chip pads only what its line leaves round the font');
   assert.match(rules.filter(rule => rule.selector === '.area-code').map(rule => norm(rule.body)).join(';'), /padding: var\(--_chip-pad-block\) var\(--_chip-pad-inline\)/, 'inline Code takes the chip padding');
   assert.match(norm(ruleFor('.area-mention--soft')?.body ?? ''), /--_mention-pad-block: var\(--_chip-pad-block\)/, 'a soft Mention takes the chip padding');
 });

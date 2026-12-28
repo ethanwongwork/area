@@ -251,6 +251,10 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - `--token` broke after its dashes at a line's end. A code of up to 12 characters with no space doesn't wrap (`data-short`), except in a table's cell, where the column's width rules.
 
+### 2026-12-28 · In a table's cell (P3-16)
+
+- The chip takes the cell's line for its plate and no line of its own, so it doesn't make the row taller (table.md, the same date).
+
 ### 2026-12-28 · The swatch's edge is stronger (P3-18)
 
 - `token-swatch-ring` is 20% of the ink in light and 24% in dark; it was 5% (docs/specs/color-swatch.md).
