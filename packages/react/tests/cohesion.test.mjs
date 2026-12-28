@@ -1559,9 +1559,8 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   assert.ok(recipe, 'the shared mark recipe is in inset.css');
   const expect = {
     '--_mark-side': 'calc((var(--_mark-height) - var(--area-space-6)) / 2 - var(--_mark-border))',
-    '--_mark-baseline': 'calc(var(--area-stroke-width) + round(nearest, calc((var(--_mark-height) - 2 * var(--area-stroke-width) + 1cap) / 2), 1px))',
-    '--_mark-cap-above': 'calc(var(--_mark-baseline) - 1cap - var(--_mark-border))',
-    '--_mark-cap-below': 'calc(var(--_mark-height) - var(--_mark-baseline) - var(--_mark-border))',
+    // The cap is centred exactly, not on a whole-pixel baseline (owner, 2026-12-28, P3-19).
+    '--_mark-cap-pad': 'calc((var(--_mark-height) - 1cap) / 2 - var(--_mark-border))',
     // A pill is one value, radius-full (plan B5.1 hand-over, 2026-11-14: Citation computed 10003px, full plus the corner).
     '--_mark-corner': 'calc((1 - var(--_mark-chip)) * max(var(--area-radius-min), round(down, calc(var(--_mark-height) * var(--area-radius-factor)), 2px), var(--_mark-pill) * var(--area-radius-full)) + var(--_mark-chip) * min(var(--area-radius-small), calc(var(--_mark-height) / 2)))',
     '--_mark-text': 'calc(var(--area-control-xs-text) + (var(--area-control-md-text) - var(--area-control-xs-text)) * var(--_mark-lg))',
@@ -1571,7 +1570,7 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   // The recipe reads no density, so a mark's text and height follow its size prop only (plan B5.2).
   assert.doesNotMatch(recipe, /ui-dense|ui-level|density|ui-leading/, 'the recipe never reads density');
   const parts = norm(rules.find(rule => rule.selector.startsWith('.area-badge > .area-badge__label, .area-tag > .area-tag__label') && /padding-block/.test(rule.body))?.body ?? '');
-  assert.ok(parts.includes('padding-block: var(--_mark-cap-above) var(--_mark-cap-below)') && parts.includes('text-box: trim-both cap alphabetic'), 'every mark\'s text part is trimmed and placed by the recipe');
+  assert.ok(parts.includes('padding-block: var(--_mark-cap-pad)') && parts.includes('text-box: trim-both cap alphabetic'), 'every mark\'s text part is trimmed and placed by the recipe');
   for (const [family, { selector, height, chip, corner, text }] of Object.entries(MARK_FAMILIES)) {
     const own = rules.filter(rule => rule.selector === selector).map(rule => norm(rule.body)).join(';');
     assert.match(own, height, `${family} sets the recipe's height`);
@@ -1583,7 +1582,7 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   for (const { selector, body } of rules) {
     if (selector === MARK_RECIPE) continue;
     if (!/area-(badge|count|tag|kbd|citation|indicator)\b/.test(selector)) continue;
-    assert.doesNotMatch(body, /\+ 1cap\) \/ 2/, `${selector} writes its own cap baseline: read --_mark-baseline`);
+    assert.doesNotMatch(body, /--_mark-height\)[^;]*1cap\) \/ 2/, `${selector} places its own cap: read --_mark-cap-pad`);
     assert.doesNotMatch(body, /optical-lift/, `${selector} lifts its label off the marks' cap centre`);
   }
 });
@@ -1775,7 +1774,7 @@ test('a row\'s icon-to-label gap is ui-cluster in every list, and lists share on
 });
 
 test('a padding or inline inset that reads 1cap rounds to a whole pixel (plan A11.1)', () => {
-  // A vertical cap placement (Badge's, Tag's and Count's padding-block on a whole-pixel baseline) is exempt: the cap
+  // A vertical cap placement (the marks' `--_mark-cap-pad`) is exempt: the cap
   // centres on its row there, within the 0.1 px rendered rule.
   const strip = value => {
     let out = value;
@@ -1785,7 +1784,7 @@ test('a padding or inline inset that reads 1cap rounds to a whole pixel (plan A1
   const insets = spacingDeclarations('padding|padding-inline|padding-inline-start|padding-inline-end|padding-left|padding-right|inset|inset-inline|inset-inline-start|inset-inline-end|--_[\\w-]*(?:inset|pad)[\\w-]*');
   assert.ok(insets.length > 300, `expected the component insets, found ${insets.length}`);
   for (const { selector, prop, value } of insets) {
-    if (!/1cap/.test(value)) continue;
+    if (!/1cap/.test(value) || prop === '--_mark-cap-pad') continue;
     assert.doesNotMatch(strip(value), /1cap/, `${selector} ${prop} reads 1cap outside round(): ${value}`);
   }
 });

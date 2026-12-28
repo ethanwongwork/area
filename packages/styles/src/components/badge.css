@@ -50,8 +50,8 @@
    * The label carries the badge's baseline, whatever slot comes first. An inline-flex box takes its baseline from its
    * first item, and a leading dot, icon or avatar has none, so the browser used that slot's bottom edge and the badge sat
    * low in text and table rows. As the only baseline participant the label is placed at the top of the content box; the
-   * mark recipe (inset.css, "One mark") trims it and pads it to the full content height, so the cap sits on the mark's
-   * whole-pixel baseline, and moves a dot or an icon onto the label's cap (owner, 2026-11-01, 2026-10-18).
+   * mark recipe (inset.css, "One mark") trims it and pads it to the full content height, so the cap sits on the plate's
+   * centre, where a dot or an icon is (owner, 2026-11-01, 2026-10-18; exact since 2026-12-28, P3-19).
    */
   @supports (text-box: trim-both cap alphabetic) {
     .area-badge > .area-badge__label { align-self: baseline; }

@@ -202,45 +202,38 @@
    *   --_mark-chip    1 for the chip role (an object: Tag, Kbd), which takes the small corner instead
    * and reads the outputs:
    *   --_mark-side         its text side: (H − 6) / 2 from the outer edge, the edge counted once (4 / 6 / 8)
-   *   --_mark-baseline     the cap's whole-pixel baseline from the plate's top, edge + round((H − 2 · edge + 1cap) / 2),
-   *                        so marks of one height draw their words on one pixel row at every type and density
-   *   --_mark-cap-above/-below  the trimmed text part's block padding that places that baseline (the part fills the box)
-   *   --_mark-slot-shift   how far a dot or icon moves to centre on the label's cap, never on the plate (at most 0.5)
+   *   --_mark-cap-pad      the trimmed text part's block padding, (H − 1cap) / 2 inside the border: the cap is centred on the
+   *                        plate exactly (the part fills the box), as a dot or an icon beside it is, and marks of one
+   *                        height and text still share one baseline. It was rounded to a whole pixel until 2026-12-28
+   *                        (owner, P3-19), up to 0.48 off centre
    *   --_mark-corner       pill role: the Corner setting's corner for H, or full while the Pills flag is set (one value,
    *                        a pill is radius-full, never full plus a term); chip role: the
    *                        small corner (radius-small), at most H / 2. At Corner 0 chips are square and pills stay
    *                        pills while the Pills set lists them (Indicator's count and Citation are always round)
    *   --_mark-text/-leading  the mark text: text-xs on sm and md, the UI text above md, never moved by density (B5.2)
    *   --_mark-gap          its internal gap: 2 at sm, 4 above
-   * Every value is whole at type 12 to 16 and every density: the ladder is the small line (14, 16, 18 or 20) plus 0, 4 or
-   * 8, so H, (H − 6) / 2 and the rounded baseline are whole pixels. 1cap resolves on the part that reads it.
+   * H and (H − 6) / 2 are whole pixels at type 12 to 16 and every density: the ladder is the small line (14, 16, 18 or 20)
+   * plus 0, 4 or 8. The cap's place is not: centring outranks the grid there. 1cap resolves on the part that reads it.
    */
   :where(.area-badge, .area-count, .area-tag, .area-kbd, .area-citation:not(.area-citation--footnote), .area-indicator--count, .area-stepper-step__marker) {
     --_mark-border: 0px;
     --_mark-pill: 1;
     --_mark-chip: 0;
     --_mark-side: calc((var(--_mark-height) - var(--area-space-6)) / 2 - var(--_mark-border));
-    --_mark-baseline: calc(var(--area-stroke-width) + round(nearest, calc((var(--_mark-height) - 2 * var(--area-stroke-width) + 1cap) / 2), 1px));
-    --_mark-cap-above: calc(var(--_mark-baseline) - 1cap - var(--_mark-border));
-    --_mark-cap-below: calc(var(--_mark-height) - var(--_mark-baseline) - var(--_mark-border));
-    --_mark-slot-shift: calc(var(--_mark-baseline) - 1cap / 2 - var(--_mark-height) / 2);
+    --_mark-cap-pad: calc((var(--_mark-height) - 1cap) / 2 - var(--_mark-border));
     --_mark-corner: calc((1 - var(--_mark-chip)) * max(var(--area-radius-min), round(down, calc(var(--_mark-height) * var(--area-radius-factor)), 2px), var(--_mark-pill) * var(--area-radius-full)) + var(--_mark-chip) * min(var(--area-radius-small), calc(var(--_mark-height) / 2)));
     --_mark-lg: max(0, sign(var(--_mark-height) - var(--area-mark-label-md)));
     --_mark-text: calc(var(--area-control-xs-text) + (var(--area-control-md-text) - var(--area-control-xs-text)) * var(--_mark-lg));
     --_mark-leading: calc(var(--area-control-xs-leading) + (var(--area-control-md-leading) - var(--area-control-xs-leading)) * var(--_mark-lg));
     --_mark-gap: calc(var(--area-space-2) * (1 + max(0, sign(var(--_mark-height) - var(--area-mark-label-sm)))));
   }
-  /* The text part of each mark, trimmed to cap and baseline and padded to fill the plate, so the baseline lands where
-     the recipe puts it (Count and Indicator's count are their own text). */
+  /* The text part of each mark, trimmed to cap and baseline and padded to fill the plate, so its capitals are centred on
+     it (Count and Indicator's count are their own text). A dot or an icon is centred on the plate too, so on them. */
   @supports (text-box: trim-both cap alphabetic) {
     .area-badge > .area-badge__label, .area-tag > .area-tag__label, .area-kbd > .area-kbd__key,
     .area-citation:not(.area-citation--footnote) > :is(.area-citation__label, .area-citation__count), .area-count, .area-indicator.area-indicator--count {
       text-box: trim-both cap alphabetic;
-      padding-block: var(--_mark-cap-above) var(--_mark-cap-below);
-    }
-    .area-badge:not(.area-badge--icon-only, .area-badge--dot-only) > :is(.area-badge__leading-icon, .area-badge__trailing-icon, .area-badge__dot),
-    .area-tag > .area-tag__icon, .area-citation:not(.area-citation--footnote) > .area-citation__icon {
-      translate: 0 var(--_mark-slot-shift);
+      padding-block: var(--_mark-cap-pad);
     }
   }
   /*
@@ -477,7 +470,7 @@
    * Public text"). A mark's label is often lowercase (a tag, a tone name, a cited site), and a cap-centred lowercase
    * body sits up to the half-gap between cap height and x-height below a centred dot, icon or x: about 1px in a 14
    * plate. Tag and Citation centred their label midway, a quarter of that gap above the cap centre, until every mark
-   * took Badge's whole-pixel cap centre: Badge on 2026-11-01, Tag on 2026-11-07 and Citation on 2026-11-13 (plan B5.1,
+   * took one cap centre: Badge on 2026-11-01, Tag on 2026-11-07 and Citation on 2026-11-13 (plan B5.1,
    * VS25: it sat 0.6 high beside a Badge). The marks are one recipe (above, "One mark"). */
   .area-chip__label, .area-segmented__label, .area-tabs__label, .area-token__label, .area-code__label {
     overflow: hidden;

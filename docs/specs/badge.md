@@ -868,3 +868,13 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: sm 0.10, md 0.28 and lg 0.39 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
 - The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.
+
+### 2026-12-28 · A small badge's avatar has no letter (RV-09)
+
+- At sm the letter was 7 tall, under any size that reads. The avatar keeps its plate or its picture and the badge its width; md and lg keep the letter (9.8 and 11 at type 13). The avatar was already hidden from assistive tech, so the badge is named by its label as before. The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+## A gray link's words darken while pressed, 2026-12-28 (P3-12)
+
+- A neutral `color` Badge that is a link or a button read 4.22:1 while pressed in light, under the 4.5 floor (5.27 at rest, 4.73
+  hovered). While it is held its words take `fg-default`: 10.34:1. In dark they stay, at 5.32:1. The plate is unchanged, so the
+  press still reads. This is the one place a Badge's words change with its state; hover never moves them.
