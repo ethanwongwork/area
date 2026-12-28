@@ -89,9 +89,8 @@
   .area-tag__icon { display: inline-grid; place-items: center; flex: none; inline-size: var(--_icon); block-size: var(--_icon); margin-inline-end: calc(var(--area-gap-xs) - var(--area-space-2)); }
   .area-tag__icon > svg { inline-size: 100%; block-size: 100%; }
   .area-tag__label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-  /* The label's cap sits on the marks' whole-pixel baseline and the icon centres on it (inset.css, "One mark"; owner,
-     2026-11-07: "the vertical alignment the same/consistent?"), so a Tag, a Badge and a Count of one height draw their
-     text on one pixel row. */
+  /* The label's cap and the icon are centred on the plate (inset.css, "One mark"; owner, 2026-12-28, P3-19), so a Tag and a
+     Count of one height share one baseline. */
 
   /*
    * The remove control. At rest it is just the ×, in the tag's ink. Under the pointer it gets a

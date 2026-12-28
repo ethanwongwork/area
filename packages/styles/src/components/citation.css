@@ -17,7 +17,7 @@
   .area-citation {
     /* The mark recipe's inputs (inset.css, "One mark"; plan B5.1): the ladder's md rung (18 at type 13, at every density),
        always a pill (a status mark, on no Pills flag). The recipe gives its text side, (h - 6) / 2 (6 at 18; it was
-       (h - 4) / 2, 7), its whole-pixel cap baseline (it sat 0.6 high on an optical lift), corner, text and gap. */
+       (h - 4) / 2, 7), its centred cap (it sat 0.6 high on an optical lift), corner, text and gap. */
     --_height: var(--area-mark-label-md);
     --_mark-height: var(--_height);
     /* The favicon box: 12, at most the plate less 4 (10 in a 14 plate, where an Area icon draws its 10px cut;

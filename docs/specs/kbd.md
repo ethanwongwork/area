@@ -72,7 +72,7 @@ width, height from its 16px line (`kbd.css:89-102`).
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** Kbd is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Each key's legend is text-xs on a 14 line (11/14 at type 13; was a 10 line), trimmed and placed on the baseline. Side 6 at md and 4 at sm, from the outer edge with the 1px transparent border counted once (were 4 and 3). Corner: the chip role, radius-small, at most H / 2: 6 at md and at sm at the default Corner 10 (sm was 4), square at Corner 0. Approval's option keys are Kbd md (18 square) in their 22 slot (were a 22 key at the plate's concentric 2).
+**Current (2026-11-13, one mark).** Kbd is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Each key's legend is text-xs on a 14 line (11/14 at type 13; was a 10 line), trimmed and placed on the baseline. Side 6 at md and 4 at sm, from the outer edge with the 1px transparent border counted once (were 4 and 3). Corner: the chip role, radius-small, at most H / 2: 6 at md and at sm at the default Corner 10 (sm was 4), square at Corner 0. Approval's option keys are Kbd md (18 square) in their 22 slot (were a 22 key at the plate's concentric 2).
 
 `node scripts/capture-compare.mjs --slots shell kbd/*.json` (trimmed):
 
@@ -336,3 +336,8 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ### 2026-12-22 · Right to left (SF-25)
 
 - Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: 0.11 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

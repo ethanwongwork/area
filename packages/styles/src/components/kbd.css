@@ -13,7 +13,7 @@
        at type 13, at every density), the chip role (an object: the small corner, 6 at the default Corner 10, at most half
        the key; square at Corner 0), and its 1px transparent border, counted once. The recipe gives its sides, (h - 6) / 2
        from the outer edge (6 at md, 4 at sm; it was 4 and 3), its text, text-xs on a 14 line (it was a 10 line), and the
-       whole-pixel baseline each key's legend sits on, as a Badge's word. The corner was its own height times the factor
+       centred cap each key's legend takes, as a Badge's word. The corner was its own height times the factor
        (owner, round 75), 4 on a 14 key; the one chip corner replaces it (plan B5.1, VS13: 2, 4 or 6 by where it sat). */
     --_height: var(--_min);
     --_mark-height: var(--_height);

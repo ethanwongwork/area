@@ -189,7 +189,7 @@ baseline 7.03 from the bottom in 24px. Untitled's line box puts the cap 0.81px l
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** Badge is on the one mark recipe (inset.css, "One mark"; DESIGN_SYSTEM.md, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Text text-xs on sm and md (11 at type 13), the UI text on lg (13), 500 on every variant (Plain too, since 2026-11-13). Corner: the pill role, a pill while the Pills set lists Badge, else the Corner setting's corner for H (square at Corner 0). Internal gaps: label 2 at sm and 4 above, icon to label 2, dot, avatar and flag 4, dismiss 2. The Content tiles (avatar, flag, dismissible) are on the default variant.
+**Current (2026-11-13, one mark).** Badge is on the one mark recipe (inset.css, "One mark"; DESIGN_SYSTEM.md, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Text text-xs on sm and md (11 at type 13), the UI text on lg (13), 500 on every variant (Plain too, since 2026-11-13). Corner: the pill role, a pill while the Pills set lists Badge, else the Corner setting's corner for H (square at Corner 0). Internal gaps: label 2 at sm and 4 above, icon to label 2, dot, avatar and flag 4, dismiss 2. The Content tiles (avatar, flag, dismissible) are on the default variant.
 
 Pass-1 audit (Area columns are the pass-1 build, now in `before/`). Generated with
 `node scripts/capture-compare.mjs` from `docs/research/captures/badge/`. Pasted as generated.
@@ -864,8 +864,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 - The focus ring of an `onColor` link and of its remove is the ground's own ink (6.39:1 on #0b57d0; the page's ring was 2.31:1).
 - Its line steps from 20% to 80% of the ink under increased contrast (32% to 92% hovered).
 
-## A gray link's words darken while pressed, 2026-12-28 (P3-12)
+### 2026-12-28 · Words centred exactly (P3-19)
 
-- A neutral `color` Badge that is a link or a button read 4.22:1 while pressed in light, under the 4.5 floor (5.27 at rest, 4.73
-  hovered). While it is held its words take `fg-default`: 10.34:1. In dark they stay, at 5.32:1. The plate is unchanged, so the
-  press still reads. This is the one place a Badge's words change with its state; hover never moves them.
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: sm 0.10, md 0.28 and lg 0.39 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

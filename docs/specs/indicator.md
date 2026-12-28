@@ -115,7 +115,7 @@ shell `t 30 r 0 b 0 l 30` at 40px). Area currently centers the indicator on the 
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** The count is Count on a tone's solid (plan B5.3), on the one mark recipe (inset.css, "One mark"): the ladder's md rung, 18 at type 13 at every density (was a fixed 16), side (H − 6) / 2 (6), text text-xs at 400 (was 500), tabular, the whole-pixel cap baseline; a one-character count is a circle (data-single). The anchors read the count's height: a circular owner's inset less half of it, a tab reserves it plus 2.
+**Current (2026-11-13, one mark).** The count is Count on a tone's solid (plan B5.3), on the one mark recipe (inset.css, "One mark"): the ladder's md rung, 18 at type 13 at every density (was a fixed 16), side (H − 6) / 2 (6), text text-xs at 400 (was 500), tabular, the cap centred in the plate (2026-12-28); a one-character count is a circle (data-single). The anchors read the count's height: a circular owner's inset less half of it, a tab reserves it plus 2.
 
 Untitled UI avatar status (indicator slot; shell = avatar):
 
@@ -589,3 +589,8 @@ recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner ex
 ### 2026-12-27 · The dot is a token (K-15)
 
 - Its 6 is `space-6`, as Badge's and Timeline's dots: the same length at every setting, written once.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: the count's 0.10 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.
