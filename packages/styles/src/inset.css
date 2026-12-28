@@ -600,6 +600,7 @@
     .area-alert > .area-alert__dismiss > .area-button, .area-alert > .area-alert__actions:last-child > .area-button:last-child,
     .area-alert--multiline > .area-alert__actions > .area-button:last-child,
     .area-calendar__nav > .area-button, .area-queue__item .area-button, .area-edit-summary__head .area-button,
+    .area-design-card__header .area-button,
     .area-edit-summary__file .area-button, .area-panel__bar > .area-button:last-child,
     .area-color-picker__header > .area-button:last-child,
     .area-code-block__header > .area-code-block__actions:last-child > .area-button:last-child,

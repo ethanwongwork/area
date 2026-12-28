@@ -101,7 +101,7 @@ const CC_CONTROLS = ['.area-dialog__dismiss', '.area-drawer__dismiss', '.area-po
   '.area-code-block__header > .area-code-block__actions:last-child > .area-button:last-child',
   '.area-code-block > .area-code-block__actions > .area-button:last-child', '.area-nav__actions > .area-button',
   '.area-tree-view__actions > .area-button', '.area-board-card__actions > .area-button', '.area-board-column__actions > .area-button:last-child',
-  '.area-prompt-suggestions__dismiss .area-button', '.area-card__media > .area-card__overlay--reveal > .area-button'];
+  '.area-prompt-suggestions__dismiss .area-button', '.area-design-card__header .area-button', '.area-card__media > .area-card__overlay--reveal > .area-button'];
 const SHAPE = 'max(min(var(--_height) / 2, var(--_cc-round, var(--_cc-own))), var(--_button-pill) * var(--area-radius-full))'; // a pill is radius-full, one value
 const ROUND = 'max(min(var(--area-radius-floor), var(--_cc-own)), calc(var(--_cc-corner) - var(--_cc-near, var(--_cc-distance)) * var(--area-radius-concentric)), calc(var(--_cc-own) - (0.5 - var(--area-radius-factor)) * 1000px))';
 

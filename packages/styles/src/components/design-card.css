@@ -240,8 +240,9 @@
   }
   .area-design-card--frame.area-design-card--plain.area-design-card--interactive:focus-visible > .area-design-card__ground { border-color: var(--area-border-faint); }
   /* A filled design between a frame's rows (a picture, a collage) keeps the mat from the rows (DesignCard.tsx) and takes
-     the corner concentric with the frame's at that mat. */
-  .area-design-card--frame { --_dc-inner: max(0px, calc(var(--_corner) - var(--_row) * var(--area-radius-concentric, 1))); }
+     the corner concentric with the frame's at that mat and its edge, 16 − 1 − 8 = 7 (P3-22, owner 2026-12-28; it left the
+     edge out, 8). Asset card counts its frame the same way. */
+  .area-design-card--frame { --_dc-inner: max(0px, calc(var(--_corner) - (var(--_edge) + var(--_row)) * var(--area-radius-concentric, 1))); }
   .area-design-card--frame.area-design-card--fill:not(.area-design-card--reveal) > .area-design-card__ground > .area-design-card__design,
   .area-design-card--frame.area-design-card--room > .area-design-card__ground > .area-design-card__design {
     overflow: clip;
@@ -423,6 +424,9 @@
     --_surface: light-dark(var(--area-green-150), var(--area-success-surface)); /* spec #b4ffbe, Area's green 150 #b5fac0 */
     --_tone-fg: var(--area-fg-success); /* the references' #259b35 on this tint is 2.99:1; 4.6:1 (D-01, owner 2026-12-22) */
   }
+  /* The head's controls are set into the frame's corner, the mat and its edge from both sides, so they are concentric with it:
+     16 − 9 = 7 (P3-06, owner 2026-12-28; it was the plate's own 6). The rule is inset.css's, "A corner control". */
+  .area-design-card__header .area-button { --_cc-corner: var(--_corner); --_cc-at: calc(var(--_edge) + var(--_row)); }
   :is(.area-design-card__title, .area-design-card--stack > :where(.area-design-card__ground) > .area-design-card__caption) .area-badge--info.area-badge--soft {
     --_surface: light-dark(var(--area-blue-150), var(--area-info-surface)); /* pick: the same step of blue */
     --_tone-fg: light-dark(var(--area-blue-600), var(--area-fg-info));

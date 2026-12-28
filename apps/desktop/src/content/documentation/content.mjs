@@ -382,7 +382,7 @@ export default {
       detail: "The true size by default, muted, in tabular figures; or a colour's value or a status.",
       actions: "Controls at the caption's end, ending on the ground's edge.",
       controls: "A frame's top row: dropdowns at the start, icon buttons (Copy, More) at the end, at the mat from the edge. Its foot is a row of the same height, the title inset as a button's label.",
-      room: "With room: the box between a frame's rows at the frame's aspect; the design is placed or fills it at the concentric corner.",
+      room: "With room: the box between a frame's rows at the frame's aspect; the design is placed or fills it at the concentric corner (7 at the default).",
     },
     // Spec: States; source: DesignCardProps.selected.
     states: {
