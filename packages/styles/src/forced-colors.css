@@ -228,7 +228,7 @@
     .area-board-card:focus-visible { outline: var(--area-focus-width) solid Highlight; }
     .area-approval__option:not([data-selected]) { outline: var(--area-stroke-width) solid ButtonBorder; outline-offset: calc(-1 * var(--area-stroke-width)); }
     /* Lines drawn as fills, one rule (SS-18). */
-    .area-turn-notice::after, .area-attachment__quote::before, .area-dialog__header::after, :is(.area-dialog__footer, .area-drawer__footer)::before,
+    .area-turn-notice::after, .area-attachment__quote::before, :is(.area-dialog__header, .area-drawer__header)::after, :is(.area-dialog__footer, .area-drawer__footer)::before,
     .area-file-upload-item__separator, .area-description-list--divided > .area-description-list__item:not(:last-child)::after,
     .area-inline-list--rule > .area-inline-list__item:not(:last-child)::after, .area-timeline-item:not(:last-child)::before,
     .area-stepper-step:not(:last-child)::after, .area-plan--rail > .area-plan__items > .area-plan__item:not(:last-child)::before,

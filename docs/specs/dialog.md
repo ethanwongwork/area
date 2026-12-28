@@ -35,7 +35,7 @@ safe action, built on this modal; confirm-dialog.md).
 | behaviour | modal with `trigger`, or controlled `open` / `defaultOpen` | Opens itself as a native modal; without a trigger, `open` opens it (a menu item asking for confirmation) | shadcn `DialogTrigger`; ChatGPT, Primer |
 | size | sm 384, **md 480** (default), lg 720, xl 880 | sm and md are Drawer's two widths, one name one width across the modal family; lg for a table or two columns, xl for a settings dialog with its own sidebar (V1) | Claude `{sm:400, md:520, lg:720, xl:880}`; Cursor sm 320 … xxl 640; Primer 296 / 320 / 480 / 640; tiles `size-sm` … `size-xl` |
 | boolean | `fullHeight` | The tallest the screen allows (less 64), whatever the content, so a dialog whose content changes doesn't jump; the body takes the room | Claude Dialog `fullHeight`; Primer `height`; tile `full-height` |
-| state | scrolled (`data-scrolled`) | A rule under the header once the body leaves its top: content passing under a fixed header needs an edge | Claude `scroll-timeline:--cds-dialog-scroll`; Cursor `scrollable{border-top:1px}`; tile `state-scrolled` |
+| state | scrolled (`data-scrolled`; Drawer's too, one mechanism, 2026-12-28) | A rule under the header once the body leaves its top: content passing under a fixed header needs an edge | Claude `scroll-timeline:--cds-dialog-scroll`; Cursor `scrollable{border-top:1px}`; tile `state-scrolled` |
 
 Excluded: a divided or tinted footer (shadcn's new base footer is a muted strip with a top
 border; Primer divides the header). The prior decision keeps the footer undivided, and

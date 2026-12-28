@@ -239,8 +239,9 @@ test("Dialog takes Drawer's sizes, a full height, and draws a rule under the hea
   assert.equal(width("md"), drawer("md"), "md is Drawer's md");
   assert.equal(width("lg"), "720px");
   assert.equal(width("xl"), "880px");
-  assert.match(css, /\.area-dialog\[data-scrolled\] > \.area-dialog__header::after\s*\{\s*opacity:\s*1;?\s*\}/);
-  assert.match(css, /\.area-dialog__header::after\s*\{[^}]*background-color:\s*var\(--area-edge-dividers\)/, "the rule is the separator's line");
+  // One rule for Dialog and Drawer (C5B-22, 2026-12-28).
+  assert.match(css, /:is\(\.area-dialog, \.area-drawer\)\[data-scrolled\] > :is\(\.area-dialog__header, \.area-drawer__header\)::after\s*\{\s*opacity:\s*1;?\s*\}/);
+  assert.match(css, /:is\(\.area-dialog__header, \.area-drawer__header\)::after\s*\{[^}]*background-color:\s*var\(--area-edge-dividers\)/, "the rule is the separator's line");
 });
 
 // System review 2026-12-22, SF-02: React hands a nested dialog's `close` and `cancel` to every ancestor's handler. The

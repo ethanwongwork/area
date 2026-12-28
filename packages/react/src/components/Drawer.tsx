@@ -4,7 +4,7 @@ import type { HTMLAttributes, MouseEvent, PointerEvent, ReactElement, ReactNode 
 import { drawerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
+import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss, useScrolledHeader } from "./modal.ts";
 import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { DRAG_THRESHOLD, SWIPE } from "./timing.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
@@ -60,6 +60,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
   const modal = useRef<HTMLDialogElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const { scrolled, onScroll } = useScrolledHeader();
   useEffect(() => {
     const node = modal.current;
     if (!node || typeof node.showModal !== "function") return;
@@ -152,7 +153,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
     "aria-labelledby": ariaLabelledBy ?? (title ? `${id}-title` : undefined),
     "aria-describedby": ariaDescribedBy ?? (description ? `${id}-description` : undefined),
   };
-  const surface = <div ref={mergedRef} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...surfaceRest} {...chained}>
+  const surface = <div ref={mergedRef} {...(inline ? { role: "dialog", ...labelled } : {})} className={drawerVariants({ side, size, actions }, className)} {...scrolled} {...surfaceRest} {...chained}>
     {title || description || showCloseButton ? <div className="area-drawer__header">
       <div className="area-drawer__heading">
         {title ? <h2 className="area-drawer__title" id={`${id}-title`}>{title}</h2> : null}
@@ -161,7 +162,7 @@ export const Drawer = /* @__PURE__ */ forwardRef<HTMLDivElement, DrawerProps>(fu
       {showCloseButton ? <Button variant="ghost" tone="neutral" size="md" iconOnly className="area-drawer__dismiss" aria-label={dismissLabel}
         icon={<Glyph name="dismiss" />} onClick={event => { onDismiss?.(); setOpen(false, event); }} /> : null}
     </div> : null}
-    {children ? <ScrollArea className="area-drawer__body" viewportProps={{ tabIndex: undefined }}>{children}</ScrollArea> : null}
+    {children ? <ScrollArea className="area-drawer__body" viewportProps={{ tabIndex: undefined, onScroll }}>{children}</ScrollArea> : null}
     {footer ? <div className="area-drawer__footer">{footer}</div> : null}
   </div>;
   if (inline) return surface;

@@ -919,8 +919,9 @@ export const drawer = {
   description: "Slides a panel in from an edge of the screen for a task beside the page.",
   variants: { side: ["end", "start", "bottom"], size: ["sm", "md"], actions: ["row", "stacked"] },
   elements: ["modal", "header", "heading", "title", "description", "dismiss", "body", "footer"],
+  // scrolled: the body has scrolled, so a rule shows under the header, as Dialog's (2026-12-28, C5B-22).
   // open: the modal dialog's [open], or :popover-open when it is not modal (drawer.css:36, 113).
-  states: ["open"],
+  states: ["scrolled", "open"],
   stateAttributes: { open: "open" },
   defaults: { side: "end", size: "sm", actions: "row" },
 } as const satisfies ComponentManifest;

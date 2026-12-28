@@ -162,7 +162,7 @@ test('B6.2: a surface\'s block gap is the md inset, never more than its own inse
     assert.doesNotMatch(root, /(?:^|[;\s])gap:/, `${name}.css sets its own block gap`);
   }
   // The scrolled rule sits in the middle of that gap.
-  assert.match(bodyOf('.area-dialog__header::after'), /var\(--_block-gap\) \/ 2/);
+  assert.match(bodyOf(':is(.area-dialog__header, .area-drawer__header)::after'), /var\(--_block-gap\) \/ 2/);
 });
 
 test('B6.3: the modal family and the palette expose their widths', () => {

@@ -176,17 +176,17 @@
   :is(.area-dialog__heading, .area-drawer__heading) > :is(.area-dialog__description, .area-drawer__description):last-child { text-box: trim-end cap alphabetic; }
 
   /*
-   * A rule under the header once the body has scrolled (`data-scrolled`, set by Dialog from the body's scroll position;
-   * components audit V1, 2026-11-07): content passing under a fixed header needs an edge to pass under, and a dialog
+   * A rule under the header once the body has scrolled (`data-scrolled`, set by Dialog and Drawer from the body's scroll
+   * position; components audit V1, 2026-11-07; Drawer 2026-12-28, C5B-22): content passing under a fixed header needs an edge, and a dialog
    * whose body hasn't moved keeps the undivided look its decisions chose (dialog.md, "Excluded: a divided footer"). The
    * separator's line (`edge-dividers`, Separator's and Menu's), edge to edge inside the border, in the middle of the gap
    * between header and body, rounded to a whole pixel. It fades on the fade clock, which reduced motion keeps short.
    */
-  .area-dialog__header { position: relative; }
-  .area-dialog__header::after {
+  :is(.area-dialog__header, .area-drawer__header) { position: relative; }
+  :is(.area-dialog__header, .area-drawer__header)::after {
     content: "";
     position: absolute;
-    inset-inline: calc(-1 * var(--_dialog-inset));
+    inset-inline: calc(-1 * var(--_block-rule-reach, 0px));
     inset-block-end: calc(-1 * round(down, calc(var(--_block-gap) / 2), 1px) - var(--area-border-width) / 2);
     block-size: var(--area-border-width);
     background-color: var(--area-edge-dividers);
@@ -194,7 +194,7 @@
     pointer-events: none;
     transition: opacity var(--area-fade-fast) var(--area-ease-effects);
   }
-  .area-dialog[data-scrolled] > .area-dialog__header::after { opacity: 1; }
+  :is(.area-dialog, .area-drawer)[data-scrolled] > :is(.area-dialog__header, .area-drawer__header)::after { opacity: 1; }
   /*
    * And the mirror at the foot (plan B6.6, VN15; reopens dialog.md's "Excluded: a divided footer" for this one case): the
    * same line over the footer while the body can scroll further (`data-scroll-more`, set by the body's Scroll area), so

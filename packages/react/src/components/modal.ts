@@ -4,8 +4,8 @@
  * leaves to the page: where focus starts, a backdrop press that began on the backdrop, a page that neither scrolls nor
  * shifts behind the modal, nested modals that close one at a time, and a modal that holds while its action runs.
  */
-import { useEffect, useRef } from "react";
-import type { MouseEvent, PointerEvent, RefObject, SyntheticEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent, PointerEvent, RefObject, SyntheticEvent, UIEvent } from "react";
 
 const CONTROL = "button:not(:disabled), [href], input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']), [contenteditable='true']";
 const visible = (node: HTMLElement) => node.getClientRects().length > 0 && !node.closest("[inert], [hidden]");
@@ -52,6 +52,15 @@ export function useBackdropDismiss(close: (event: MouseEvent<HTMLDialogElement>)
  */
 export function ownEvent(event: Pick<SyntheticEvent, "target" | "currentTarget">): boolean {
   return event.target === event.currentTarget;
+}
+
+/**
+ * A rule under a surface's fixed header once its body has scrolled (`data-scrolled`, components audit V1): Dialog's and
+ * Drawer's one mechanism. Spread `scrolled` on the surface and `onScroll` on the body's viewport; dialog.css draws it.
+ */
+export function useScrolledHeader() {
+  const [is, setIs] = useState(false); // React skips the render when it doesn't change
+  return { scrolled: is ? { "data-scrolled": "" } : {}, onScroll: (event: UIEvent<HTMLElement>) => setIs(event.currentTarget.scrollTop > 0) };
 }
 
 /**

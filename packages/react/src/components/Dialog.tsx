@@ -5,8 +5,8 @@ import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { useOpenState, type OpenChangeEvent } from "./overlay.ts";
-import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
-import { cloneElement, forwardRef, useEffect, useId, useRef, useState } from "react";
+import { focusInitial, lockPageScroll, ownEvent, useBackdropDismiss, useScrolledHeader } from "./modal.ts";
+import { cloneElement, forwardRef, useEffect, useId, useRef } from "react";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
@@ -74,9 +74,8 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
 ) {
   const id = useId();
   const modal = useRef<HTMLDialogElement | null>(null);
-  // A rule under the header once the body has scrolled (`data-scrolled`, V1): the header then reads as fixed above
-  // content passing under it. Set from the body's scroll position; React skips the render when it doesn't change.
-  const [scrolled, setScrolled] = useState(false);
+  // A rule under the header once the body has scrolled: the header then reads as fixed above content passing under it.
+  const { scrolled, onScroll } = useScrolledHeader();
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
   const isModal = trigger !== undefined || openProp !== undefined || defaultOpen !== undefined;
   // One modal rule (plan C5.3, modal.ts): focus starts on [autofocus] or the body's first control, never the close;
@@ -108,7 +107,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
       ref={ref}
       {...(isModal ? {} : { role: role ?? "dialog", "aria-label": ariaLabel, "aria-labelledby": labelled["aria-labelledby"], "aria-describedby": labelled["aria-describedby"] })}
       className={dialogVariants({ size, fullHeight }, className)}
-      {...(scrolled ? { "data-scrolled": "" } : {})}
+      {...scrolled}
       {...surfaceRest}
     >
       {title || description || showCloseButton ? (
@@ -125,7 +124,7 @@ export const Dialog = /* @__PURE__ */ forwardRef<HTMLDivElement, DialogProps>(fu
       ) : null}
       {/* The body is a Scroll area (one scroller, plan B6.6): its bar matches every other, and it marks `data-scroll-more`
           while it can scroll further, which draws the rule over the footer. */}
-      {children ? <ScrollArea className="area-dialog__body" viewportProps={{ tabIndex: undefined, onScroll: event => setScrolled(event.currentTarget.scrollTop > 0) }}>{children}</ScrollArea> : null}
+      {children ? <ScrollArea className="area-dialog__body" viewportProps={{ tabIndex: undefined, onScroll }}>{children}</ScrollArea> : null}
       {footer ? <div className="area-dialog__footer">{footer}</div> : null}
     </div>
   );
