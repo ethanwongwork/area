@@ -1,19 +1,22 @@
 # Handoff
 
-## Current state (2026-12-27)
-- **System review: four phases and a coverage pass done** on branch `claude/area-design-system-refinement-593ea9` (local; nothing
+## Current state (2026-12-28)
+- **System review: done, and the owner's answers are built** on branch `claude/area-design-system-refinement-593ea9` (local; nothing
   pushed, no pull request). It holds main `8c76300f`. The one record is `docs/research/system-review-2026-12-22/README.md`: every
-  finding with its status and commit, the checks and sizes, and what was not verified.
-- **This round (`bd54a77c` on, about 90 commits):** closed most findings the review had left open, then audited 441 of the 542
-  unchecked cells and fixed what came up: long words and narrow places, forced colors, focus, sticky tables, charts, menus in small
-  windows, pictures that fail. 109 new findings: 89 fixed, 3 in part, 1 not a fault, 16 with the owner. 101 cells are still unchecked.
-- **Waiting on the owner** (section 7 there): the second page's 26 questions (P3-01 to P3-26) and the older list; the history
-  rewrite, prepared from main `8c76300f`, which changes every commit id, so decide it before or right after this branch merges; and
-  "Questions from the coverage pass". Two Design card looks this round had changed without asking are back as they were
-  (`7cf9f70e`; now questions C5C-12, C5C-13). Two Immersive Card looks were kept and need a yes (C5C-08, C5C-21).
-- **Checks at `d916e93e`:** all pass, except one settings corner that fails as before and waits on P3-20 (corners last run at
-  `fcf547e8`).
-- **Not seen in the Electron app.** Everything this round was measured in a headless browser. No component was marked complete.
+  finding with its status and commit, the owner's answers, the checks and sizes, and what was not verified.
+- **This round (`37ab67ab` on):** the owner took the recommendation on P3-01 to P3-26 and the coverage pass's questions; what was to be
+  built is built, then an independent review found 16 things (RV2-01 to RV2-16): 9 fixed, 2 left open, 5 with the owner.
+- **Changed defaults to know:** a Select on its own is as wide as its longest option (in a Field, a Setting row or a Panel row it keeps
+  the row's width) and `--area-select-inline-size` is unset; every color darkens when pressed; toasts show their tone's icon; words in
+  small marks are centered.
+- **Waiting on the owner** (section 7 there): where the private archive lives (P3-24, approved and held, nothing removed); white words on a
+  scrim over a white design (RV2-03); 14 icon redraws in review, three beyond his list; six smaller questions of this round; the older
+  list; and the history rewrite, prepared from main `8c76300f`, which changes every commit id, so decide it before or right after this
+  branch merges.
+- **Before or at the pull request:** the rendered baselines for Linux are stale (`scripts/rendered/platforms/linux/`), so expect those jobs
+  to fail until they are recorded from a run there.
+- **Checks:** all 21 pass at `447f141c`, the last commit that changes code, the eight settings corners included.
+- **Not seen in the Electron app.** Everything was measured in a headless browser. No component was marked complete.
 
 ## Current state (2026-12-17)
 - **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
