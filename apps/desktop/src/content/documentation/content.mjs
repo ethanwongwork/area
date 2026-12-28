@@ -366,6 +366,8 @@ export default {
       ["Do", "Use look frame for a gallery of things to work with: dropdowns for the variant and stage at the top start, Copy and More at the top end, the title along the foot; add a fact only when the thing needs it, such as a colour's value."],
       ["Do", "Pick the frame's ground by the page: surface where frames sit on a plain page, plain where the grid itself is the structure (the edge shows on hover), well for a quiet gallery."],
       ["Do", "Set room when the shape belongs to the picture (a 1:1 or 16:9 picture, or the content's own shape in a waterfall): the frame then hugs the picture and its rows."],
+      ["Do", "Give a frame an overlay for a picture's facts: its name then goes below the frame. Set caption only to put it elsewhere."],
+      ["Do", "Set scrim for words over a picture that fills the frame (fill with reveal) or a color. Where the picture ends above the words no fade is drawn and they keep the text ink."],
       ["Do", "Use caption stack for a file explorer's small containers: the title under a square room, the controls on hover."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
       ["Don't", "Rely on the card's hover lift or selected edge when it is bare: there is no ground to show them, so the host shows hover and selection on its own slot (the Library's Plain view tints the slot)."],

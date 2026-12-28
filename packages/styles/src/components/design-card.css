@@ -169,7 +169,10 @@
     min-inline-size: 0;
     padding: var(--_row);
   }
-  .area-design-card--scrim > :where(.area-design-card__ground) > .area-design-card__overlay {
+  /* The scrim is drawn only where the design can run under the words (owner, 2026-12-28, C5C-13): under revealed rows, a
+     color, or a design cropped at the frame (a phone). A picture that ends above its rows left it on the pale well, white
+     words on it at 2:1; there the words are in the text ink. */
+  .area-design-card--scrim:is(.area-design-card--reveal, .area-design-card--color, [data-cropped]) > :where(.area-design-card__ground) > .area-design-card__overlay {
     padding-block-start: calc(var(--_row) * 4);
     background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.5)); /* spec: a media scrim, half black at the foot */
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
@@ -214,7 +217,7 @@
   .area-design-card--sm.area-design-card--frame { --_foot: auto; --_foot-in: var(--area-space-2); }
   /* A name over a picture: the caption spans the frame's foot over the scrim, its words white. Over a colour: in the
      colour's own ink, which the host sets on the caption. */
-  .area-design-card--frame.area-design-card--inside.area-design-card--scrim > :where(.area-design-card__ground) > .area-design-card__caption {
+  .area-design-card--frame.area-design-card--inside.area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color, [data-cropped]) > :where(.area-design-card__ground) > .area-design-card__caption {
     inset-block-end: 0;
     inset-inline: 0;
     block-size: auto;
@@ -224,8 +227,8 @@
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
   }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
-  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim, .area-design-card--color) > :where(.area-design-card__ground) > :where(.area-design-card__caption) > .area-design-card__detail { opacity: 0.8; } /* spec: a pick, the fact a step under the name in the same ink; no ink role exists over a picture or a colour */
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color, [data-cropped]), .area-design-card--color) :is(.area-design-card__name, .area-design-card__detail) { color: inherit; }
+  .area-design-card--frame.area-design-card--inside:is(.area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color, [data-cropped]), .area-design-card--color) > :where(.area-design-card__ground) > :where(.area-design-card__caption) > .area-design-card__detail { opacity: 0.8; } /* spec: a pick, the fact a step under the name in the same ink; no ink role exists over a picture or a colour */
 
   /* A frame's ground (owner's container references, 2026-12-04): well, the flat well (above); surface, the raised
      surface with the faint edge, a container that reads on any page; plain, no paint and no edge, the design and its rows

@@ -136,7 +136,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   reveal?: boolean;
   /** A frame's bottom row inside it, over the design: a picture's facts and a control or two. */
   overlay?: ReactNode;
-  /** A dark fade under the overlay, so its words read over a picture. */
+  /** A dark fade under the words along a frame's bottom, so they read over a picture. Drawn where the design can run under
+   *  them: with `reveal`, a color, or a design the frame crops; elsewhere the words are in the text ink. */
   scrim?: boolean;
   /** What the card holds. part (the default): a control, a component, a pattern or a type line. screen: a window, whole,
    *  in a 16:9 card. phone: a phone, standing from the top and running off the bottom. icon: an icon at whole multiples.
