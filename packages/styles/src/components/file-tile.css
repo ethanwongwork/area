@@ -113,9 +113,12 @@
   /* A chosen tile draws the selected edge (selection.css, plan B7.6): a grid of pictures, as Asset and Design card. The
      List box grid's selected plate (a 2.7% step on the page in light) read too faint under a picture. Hover and press
      keep the grid's plates. Focus rings outside the cell (at the control offset), so a focused tile and a chosen one
-     read apart by placement at every Selection colour: the edge inside, the ring outside. */
+     read apart by placement at every Selection colour: the edge inside, the ring outside. The edge stands alone whether
+     or not the list has focus (P3-09, owner 2026-12-28: List box's unfocused plate, V15, put a grey fill under it until
+     the list was used); the block's class is named so these outrank that rule. */
   .area-file-grid.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled]) { box-shadow: var(--_selected-edge); }
-  .area-file-grid.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled], :active) { background: transparent; }
+  .area-file-grid.area-list-box.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled], :active) { background: transparent; }
+  .area-file-grid.area-list-box.area-list-box--grid .area-file-grid__item[aria-selected="true"]:active:not([data-disabled]) { background: var(--area-bg-component-pressed); }
   .area-file-grid .area-file-grid__item.area-list-box__item:focus-visible { outline-offset: var(--area-focus-offset); }
   /* A drag over a folder's tile opens its Folder (folder.css draws the open state). Hover changes only the plate
      (PRODUCT_UI rule 2): nothing in the figure moves. */

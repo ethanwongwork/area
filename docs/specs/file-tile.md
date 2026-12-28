@@ -51,7 +51,7 @@ Excluded for now: the framed "card" layout (Figma, ChatGPT: edge, radius 13–16
 | column | figure + 24 each side at types 12 and 13, the room growing with the type (26 / 28 / 30 at 14 / 15 / 16); a tile outside a grid is at most one column wide, so its name wraps as in the grid (round 83) | pick |
 | bare glyph | 50% of the square, `fg-muted`, line `stroke-width` (non-scaling) | owner ("way too thick"); coherence pass 2026-10-19 (one weight with Folder and File page) |
 | image | contained, `radius-small`, the swatch ring, on `bg-well` | Asset row's preview; coherence pass (kept: it stands on the bare surface) |
-| paint | ListBox's grid plates; hover changes the plate only | PRODUCT_UI rules 2 and 11 |
+| paint | ListBox's grid plates; hover changes the plate only; a chosen tile has the selected edge and no plate, focused or not (P3-09), its press aside | PRODUCT_UI rules 2 and 11 |
 | row alignment | tiles start at the top of their row | owner: "arent correctly positioned" |
 
 - The figure and the grid's sizes read Folder's figure scale (`--_figure-sm` / `-md` / `-lg`, folder.css); `--area-file-tile-figure` still replaces it. Fixed at every type and density.
@@ -177,3 +177,7 @@ The tile's and the grid's 48 / 64 / 96 literals now read Folder's shared figure 
 ### 2026-12-27 · A picture that can't load (RV-04)
 
 - It showed the browser's broken image; now the image icon stands in the square, named by `figureAlt`. `fallback-image.tsx`, shared with Asset card and Attachment.
+
+### 2026-12-28 · A chosen file is the edge alone (P3-09; owner took the recommendation)
+
+- Before the grid was used, a chosen tile carried List box's unfocused plate under its edge (0.964 light, 0.24 dark), and lost it on the first click. Now it has no fill at rest, hovered or focused. A press still draws the shared press plate.
