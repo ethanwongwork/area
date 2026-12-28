@@ -116,7 +116,7 @@ Each is on a list the checks read. The defaults list 22 words in marks, from 13:
 **Now.** Pressing, focus, forms, right to left, forced colors, narrow widths and the largest type follow one set of rules, and each has a
 check. Seven of the eight worst findings are fixed. The eighth, the location data in the public history, is prepared and waits
 for the owner to push. The packages have a license, notices, working install steps and a private flag until release. Text contrast
-fails in two known places: white words under four materials, and a gray badge link while pressed (P3-11, P3-12). What is left is small or a matter of taste.
+holds everywhere it is tested since 2026-12-28 (P3-11, P3-12). What is left is small or a matter of taste.
 
 **At the start.** At rest and at the defaults the system was already cohesive: one control ladder, one field shell, one floating frame
 and one shadow ramp, in light and dark. The faults were in what a still picture does not show. Many came from a few shared rules,
@@ -818,7 +818,7 @@ IDs are the auditors'. Two files reused `F-`, so those read `fields/F-..` and `f
 | X-S2 | known gap | Settings screen | Custom 672 column with page margins: no reading column | Known gap | Candidate | shared | Known gap: a candidate, section 10 |
 | X-S3 | known gap | Table screen | Custom page margin on `main` | Known gap | Candidate | shared | Known gap: a candidate, section 10 |
 | X-S4 | P3 | Table screen, page-size Select | Custom 72 width: fields default to 256 and have no width prop | New | Decide with X-17 | shared | Waiting on the owner (P3-04): the width of a Select on its own |
-| X-S5 | P3 | Table screen, "Rows" | Bare text renders 15 beside 13: no text part; Stack sets no type | New | See X-06 | shared → SF-30 | Waiting on the owner (X-S5): a rule that gave Stack the UI size was built (`a02f08e3`) and taken back (`93865175`), because it also shrank headings, figures and reading text inside a Stack |
+| X-S5 | P3 | Table screen, "Rows" | Settled 2026-12-28: Stack sets no type |
 | X-S6 | known gap | Chat screen | Custom 768 column and 16 padding, twice: no thread part | Known gap, still true | Candidate | shared | Known gap: a candidate, section 10 |
 | X-S7 | known gap | Chat screen | Turns 12 apart instead of 16: Stack offers 8, 12 and 24 | Known gap, still true | Candidate | shared | Known gap: a candidate, section 10 |
 | X-S8 | pass | Inspector screen | No custom rule needed inside the panels | Checked | None | local | Pass |
@@ -1189,7 +1189,7 @@ Two independent reviews, the system pass, the coverage pass and its review, each
 | PR-04 | P1 | Plain and described options start at different heights | Fixed (`6b14c156`, `35d07cb1`) |
 | PR-05 | P2 | Composer's dark edge fell from 2.63 to 1.27:1 | Fixed (`a8902747`, `98cf0e18`): the owner restored the stronger edge |
 | PR-06 | P2 | Icon-only Buttons and bare Checkboxes sit 0.61 low in a row | Fixed (`77b5199c`) |
-| PR-07 | P2 | Warning and caution press in opposite directions | Waiting on the owner (P3-13): every color darkens, or leave |
+| PR-07 | P2 | Warning and caution press in opposite directions | Fixed 2026-12-28 (P3-13): every color darkens |
 | PR-08 | P2 | A disabled File upload keeps an enabled edge | Fixed (`c98e04dd`): it now has the disabled fill, `border-faint` and the disabled ink |
 | PR-09 | P2 | Eight white labels under 4.5:1 on materials | Fixed 2026-12-28 (P3-11): the fill darkens under the light; 4.62 to 4.74 |
 | PR-10 | P2 | A segmented Meter's rest reads as a segment in forced colors | Fixed (`9498e4f2`) |
@@ -1199,7 +1199,7 @@ Two independent reviews, the system pass, the coverage pass and its review, each
 | PR-14 | P3 | Duplicate form values collide | Fixed (`9ee3d858`) |
 | PR-15 | P3 | `useFormReset` subscribes again on each render | Fixed (`655d680e`) |
 | PR-16 | P3 | The material test repeats the gradient formula | Fixed (`9103adb1`) |
-| PR-17 | P3 | Composer has no border at Edge contrast 0 | Waiting on the owner (PR-17): `composer-edge` has no floor; D-70 gave one to Fields and Options only |
+| PR-17 | P3 | Composer has no border at Edge contrast 0 | Fixed 2026-12-28: half the edge stays at 0 |
 | PR-18 | P2 | An editable Date input has the read-only ground | Fixed (`c115c91d`) |
 
 #### Review of Phase 3
@@ -1272,12 +1272,12 @@ Actions, fields and pickers:
 | C5A-17 | P2 | Forced colors: a chosen preview card differs by hue alone | Fixed (`cb5138f1`) |
 | C5A-18 | P3 | Forced colors: Slider's inside grip has no edge | Fixed (`f395aaf8`) |
 | C5A-19 | P2 | Color picker: the value row runs past the panel | Fixed (`1a01d914`) |
-| C5A-20 | P2 | Color field: the opacity seam ignores the edge settings | Waiting on the owner (section 7) |
+| C5A-20 | P2 | Color field: the opacity seam ignores the edge settings | Kept 2026-12-28: the page color |
 | C5A-21 | P3 | Radio and Checkbox soft media: the text runs into the inset | Fixed (`cb5138f1`) |
 | C5A-22 | P3 | Custom select keeps typed letters after closing; Combobox reports the same choice again | Fixed (`fb4235d6`) |
 | C5A-23 | P3 | Box field lg: a number is cut in 200 | Fixed (`5e3cf559`): its least width is documented |
 | C5A-24 | P3 | Number field calls back for an unchanged value | Fixed (`6ec2f9bc`, `5e3cf559`) |
-| C5A-25 | P3 | An unchecked Checkbox or Radio, and Link, show no press beyond hover | Waiting on the owner (section 7) |
+| C5A-25 | P3 | An unchecked Checkbox or Radio, and Link, show no press beyond hover | Kept 2026-12-28 (D-72) |
 | C5A-26 | P3 | Field: a label with an action stays on one line | Not a fault: a written rule in `field.css`, now in docs/specs/field.md |
 | C5A-27 | P3 | Focus after a press outside differs between surfaces | Fixed (`fb4235d6`, `a5772029`) |
 | C5A-28 | P3 | Time field: the list button's name is read twice | Fixed (`fb4235d6`) |
@@ -1381,7 +1381,7 @@ An independent review of `bd54a77c..7369bcd1`.
 | RV-05 | P2 | No test mounts a part hidden and then shows it | Fixed (`4b1d1426`, `1b40d2e4`) |
 | RV-06 | P3 | Half of one assertion could not fail | Fixed (`1b40d2e4`) |
 | RV-07 | P3 | Chart's spec gives two label gaps | Fixed (`4b1d1426`): 8 |
-| RV-08 | P3 | Other change callbacks pass no event | Waiting on the owner (section 7) |
+| RV-08 | P3 | Other change callbacks pass no event | Fixed 2026-12-28: the rule is in docs/GOVERNANCE.md |
 | RV-09 | P3 | A small Badge avatar's letter is 7 px | Waiting on the owner (section 7) |
 
 ### Conflicts between auditors
