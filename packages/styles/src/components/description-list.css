@@ -82,13 +82,20 @@
      stood a letter a line). A side's longest word is its floor, so a word is never broken into letters while the row can
      hold it; where the two floors do not fit side by side the value goes under its term. A word longer than the row has
      40% of it for a floor, and breaks. An engine without calc-size() keeps the even halves. */
-  .area-description-list--justified > .area-description-list__item { flex-wrap: wrap; justify-content: space-between; gap: var(--area-space-4) var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  .area-description-list--justified > .area-description-list__item { align-items: first baseline; flex-wrap: wrap; justify-content: space-between; gap: var(--area-space-4) var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
   .area-description-list--justified > .area-description-list__item > * {
     flex: 1 1 0;
     max-inline-size: max-content;
     min-inline-size: calc-size(min-content, max(min(size, 40%), min(size, (100% - size) * 1000)));
     overflow-wrap: break-word; /* so min-content is a word, not a letter */
   }
+  /* Term and value stand on one first line, by baseline, as in columns (owner, 2026-12-28, C5B-13): a value beside a term of
+     three lines sat in its middle, 18 low, while the term's icon was on the first. A value with no words of its own takes
+     its foot for a baseline, so it goes as far under the line's as centres it on the capitals (table.css, the same rule). */
+  .area-description-list--justified .area-description-list__value > .area-switch:not(:has(> .area-switch__text)) { vertical-align: calc((1cap - var(--_h)) / 2); }
+  .area-description-list--justified .area-description-list__value > .area-button--icon-only { vertical-align: calc((1cap - var(--_icon)) / 2); }
+  .area-description-list--justified .area-description-list__value > .area-avatar { contain: layout; /* its foot for a baseline, whether it holds a letter or a picture */ vertical-align: calc((1cap - var(--_size)) / 2); }
+  .area-description-list--justified .area-description-list__value > :is(.area-checkbox, .area-radio):has(> input:only-child) { min-block-size: 0; vertical-align: calc((1cap - var(--_size)) / 2); }
   /* The term at its start, its value at the end. Layout moves a label, not its role (plan A9.13): the term keeps the
      muted 400 of every layout and the value leads in the default ink (it was 500 in the default ink, ChatGPT's 14/20). */
   .area-description-list--justified .area-description-list__term { inline-size: auto; padding-inline: 0; }

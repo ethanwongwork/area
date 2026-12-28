@@ -22,7 +22,7 @@ file's details). It is a native `<dl>`. Not a PropertyList (Figma's fill and eff
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | columns (default) | Terms in a fixed column, values after them | Notion page properties |
-| layout | justified | Term at the start, value at the end; where both cannot fit they share the row, no word broken that it can hold; where two words cannot stand side by side the value goes under its term | ChatGPT Settings › Account |
+| layout | justified | Term at the start, value at the end, on one first line; where both cannot fit they share the row, no word broken that it can hold; where two words cannot stand side by side the value goes under its term | ChatGPT Settings › Account |
 | divided | boolean | A rule between rows | ChatGPT's settings card |
 | variant | `plain` (default) · `surface` | `surface`: the list stands alone in Table's frame (the one frame prop, plan B1.1; `framed` stays as a deprecated alias) | ChatGPT's settings card |
 | content | icon on the term; any value (text, Badge, person, Link) | Notion's property icons; rich values | Notion |
@@ -284,3 +284,9 @@ The four density holdouts took roles equal at the default and the family left th
 - A term's icon is centred on its first line, in both layouts; it was centred on the wrapped term.
 - A folded list draws no rule under the last row it shows. Held by the behaviour `fit-rows` suite.
 - A side's longest word is its floor, so no word its row can hold breaks into letters at any setting: "Owner" at type 16 Comfortable in 240 had an even half of 76 and needs 77. Where the two floors do not fit side by side the value goes under its term, 4 below, at the row's end. A word longer than the row has 40% of it for a floor. Rows that fit are unchanged. Without `calc-size()` the even halves stay.
+
+### 2026-12-28 · A justified value on its term's first line (C5B-13)
+
+- Beside a term of three lines the value sat in the row's middle, 18 under the first line, while the term's icon was on it. The row aligns by first baseline, as columns do, so a value of several lines starts on its term too. Row heights are unchanged (42, 78, 50 at type 13).
+- A value with no words (a Switch, an icon Button, an Avatar, a lone Checkbox or Radio) is centred on the term's capitals: a Switch was 2.49 high of them, now 0.01.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
