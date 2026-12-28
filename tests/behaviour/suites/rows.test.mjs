@@ -13,7 +13,7 @@ async function press(page, list, label) {
 }
 
 const LISTS = {
-  queue: { of: row => `Remove “${row}”`, last: async page => assert.match(await name(page), /0 queued/) },
+  queue: { of: row => `Remove “${row}”`, last: async page => assert.deepEqual(await page.eval(() => [document.querySelectorAll(".area-queue").length, document.activeElement.closest("[data-list]")?.dataset.list]), [0, "prompts"]) },
   prompts: { of: row => `Dismiss “${row}”`, last: async page => assert.equal((await page.active()).tag, "ul") },
   attachments: { of: row => `Remove ${row}`, last: async page => assert.equal((await page.active()).tag, "textarea") },
   uploads: { of: row => `Remove ${row}`, last: async page => assert.equal((await page.active()).tag, "ul") },

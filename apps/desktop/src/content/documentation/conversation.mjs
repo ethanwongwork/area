@@ -202,7 +202,7 @@ export default {
     ],
     // Spec: Job and boundaries, Decisions; source: ComposerParts.tsx; app wiring in chat.tsx.
     practices: [
-      ["Do", "Show it above the composer only while messages wait, fed by the Composer's onQueue, and send them in order when the run finishes."],
+      ["Do", "Keep it above the composer, fed by the Composer's onQueue, and send the messages in order when the run finishes. With no items it draws nothing."],
       ["Do", "Pass onSendNow to stop the run and send that message at once, and onDismiss so a message can be dropped (onRemove still works for one release)."],
       ["Do", "Mark a message sending while it goes, and error with onRetry when it could not be sent."],
       ["Do", "Set title to say the queue is paused (\"2 queued, paused\") after the person stops a run, until the next send."],

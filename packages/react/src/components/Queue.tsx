@@ -36,7 +36,7 @@ const LABELS: QueueLabels = {
 };
 
 export interface QueueProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
-  /** The waiting messages, in the order they will be sent. */
+  /** The waiting messages, in the order they will be sent. With none, the Queue draws nothing. */
   items: QueueItem[];
   /** "2 queued" by default. */
   title?: ReactNode;
@@ -59,7 +59,15 @@ export interface QueueProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   labels?: Partial<QueueLabels>;
 }
 
-/** Messages waiting their turn above the composer; each can be sent now (stopping the run) or removed. */
+/** The control after `root` in the page, else the one before it: where focus goes when the last message takes the Queue away. */
+const besides = (root: Element | null | undefined): HTMLElement | null => {
+  if (!root) return null;
+  const all = [...root.ownerDocument.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [contenteditable='true'], [tabindex]")]
+    .filter(el => !root.contains(el) && el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") && el.getClientRects().length > 0);
+  return all.find(el => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? all.at(-1) ?? null;
+};
+
+/** Messages waiting their turn above the composer; each can be sent now (stopping the run) or removed. With none it draws nothing. */
 export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(function Queue(
   { items, title, onSendNow, onDismiss: onDismissProp, onRemove, onRetry, open: openProp, defaultOpen = true, onOpenChange, labels, className, ...rest }, ref,
 ) {
@@ -70,13 +78,15 @@ export const Queue = /* @__PURE__ */ forwardRef<HTMLElement, QueueProps>(functio
   const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
   // A message that could not be sent is said with its words, as Message and Attachment say theirs (components audit O6).
   // Remove, Send now and Retry take their own row's controls away: focus goes to the next message's, else the head (SF-48).
+  // The last message takes the Queue with it: then to the control after it, the composer's (C5C-28).
   const settle = (event: MouseEvent<HTMLButtonElement>, act: (() => void)) => {
-    const row = event.currentTarget.closest("li");
-    focusAfterRemoval(event.currentTarget, { row, fallback: () => row?.ownerDocument.getElementById(listId)?.parentElement?.querySelector<HTMLElement>(".area-queue__head") });
+    const row = event.currentTarget.closest("li"), root = row?.closest(".area-queue"), next = besides(root);
+    focusAfterRemoval(event.currentTarget, { row, fallback: () => root?.isConnected ? root.querySelector<HTMLElement>(".area-queue__head") : next });
     act();
   };
   const unsent = items.filter(item => item.status === "error" || item.status === "failed").map(item => `“${item.text}”`);
   useAnnouncement(unsent.length ? `${unsent.join(", ")}: ${words.notSent}` : null);
+  if (!items.length) return null;
   return (
     <section ref={ref} className={queueVariants({}, className)} data-open={open ? "" : undefined} aria-labelledby={titleId} {...rest}>
       <button type="button" className="area-queue__head" aria-expanded={open} aria-controls={listId}

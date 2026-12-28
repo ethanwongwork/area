@@ -30,6 +30,7 @@ order.
 | chevron | closed points along the reading direction (−90°, +90° in RTL), down when open, turns on `fast`; Accordion's hover plate | Plan (peer) |
 | head | the one collapsible head (inset.css, plan B4.4): "N queued" strong in the default ink, the chevron 4 after it; folds | Cursor "N Queued" (its muted tone and end chevron set aside for the chat cards' one head, VS7) |
 | actions | Send now (ghost sm) and Remove (icon), over the row's end on hover or focus; always on a failed row (Retry in place of Send now) and on touch. The last one ends as far from the row's end as from its top, never under 4, and the buttons' corner is the row's less that same inset | Cursor hover actions; Codex Steer + Delete; Edit summary's row buttons |
+| empty | with no `items` it draws nothing, and the last row's Remove or Send now gives focus to the control after the Queue (the composer's) | owner, C5C-28 |
 | paused | not a prop or state of Queue: the app passes `title` ("N queued, paused") after the person stops a run, until the next send (`apps/desktop/src/chat/chat.tsx`, `session.queuePaused`) | Codex "Queue paused because you interrupted" |
 
 - A sending row dims its text by `opacity-pending` (0.72), the role Message shares.
@@ -187,3 +188,8 @@ summary's row buttons (the row's corner less their inset).
 - `labels` translates the Queue's own words (the count, Sending, Not sent, Retry, Send now and its tooltip, and the row buttons' names). `onOpenChange` passes the click as a second argument.
 - Retry's muted ink that turns to the default ink on hover is the written rule for a row action (DESIGN_SYSTEM.md, Shared state paint; SF-31), so CD-18 is not a fault.
 - `QueueLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-28 · An empty Queue draws nothing (C5C-28)
+
+- Owner took the recommendation. With no items it drew a card that said "0 queued"; it draws nothing now, a `title` given or not.
+- The last message to go took the head with it, which held focus. Focus goes to the next control in the page, the composer's, else the one before. Held by `tests/behaviour/suites/rows.test.mjs`.
