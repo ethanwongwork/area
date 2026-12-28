@@ -516,3 +516,9 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 
 - In a small panel at Compact the inset (8) and a row's own pad were equal, so a Nav's or a tree's plates touched the panel's edge. The list hangs out by its row's pad, or by the inset less `space-2` where that is less: plates 0 from the outer edge at types 12 and 13, density 28, now 2, and their words 6, now 8. Every other setting is unchanged.
 - The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-28 · Two Number fields stack when they don't fit (P3-01; owner took the recommendation)
+
+- At type 16, Comfortable, a 240 panel gave W's number 10.6 of the 28.8 it needs, so "320" read "3…". A pair of Number fields now wraps when either value would be cut: each takes the whole row (68 → 154 wide), a row's gap apart. The values decide, not a width: at the default settings 240 and 272 panels are unchanged, side by side.
+- With two captions, each caption stays over its own field (`row-cell`), and the row's action stands beside the last field.
+- Still cut: a value longer than the whole row (a 180 panel at type 16, Comfortable), and Color field's hex at type 16, Comfortable in a 240 panel; its opacity is whole. A Color field is one shell and does not stack.

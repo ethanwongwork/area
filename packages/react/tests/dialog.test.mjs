@@ -55,7 +55,7 @@ test("PanelRow names its group by its captions and reserves an action column", a
   const ids = [...html.matchAll(/id="([^"]+-label-\d)"/g)].map(m => m[1]);
   assert.equal(ids.length, 2);
   assert.match(html, new RegExp(`role="group" aria-labelledby="${ids.join(" ")}" class="area-panel__row"`));
-  assert.match(html, /class="area-panel__row-controls"><span>a<\/span><span>b<\/span><\/div><div class="area-panel__row-action">/);
+  assert.match(html, /<span>a<\/span><\/div><div class="area-panel__row-cell"><span[^>]*>Corner radius<\/span><span>b<\/span><\/div><\/div><div class="area-panel__row-action">/);
   const section = renderToString(h(PanelSection, { heading: "Fill", actions: h("button", null, "+") }));
   assert.match(section, /<div class="area-panel__heading"><h3 class="area-panel__heading-text">Fill<\/h3><span class="area-panel__actions">/);
 });

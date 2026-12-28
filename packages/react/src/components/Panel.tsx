@@ -3,7 +3,7 @@ import { useMergedRefs } from "./merge-refs.ts";
 import { MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
-import { forwardRef, useId, useRef, useState } from "react";
+import { Children, forwardRef, useId, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from "react";
@@ -238,7 +238,7 @@ export interface PanelRowProps extends Omit<Div, "children"> {
   label?: ReactNode | [ReactNode, ReactNode];
   /** One icon button in the row's trailing square column, shared by every row. */
   action?: ReactNode;
-  /** One control spans both columns; two share them equally. */
+  /** One control spans both columns; two share them equally. Two Number fields stack when a value would be cut. */
   children?: ReactNode;
 }
 
@@ -252,11 +252,17 @@ export const PanelRow = /* @__PURE__ */ forwardRef<HTMLDivElement, PanelRowProps
 ) {
   const id = useId();
   const labels = Array.isArray(label) ? label : label != null && label !== false ? [label] : [];
+  // Two captions over two controls: each caption stays with its control, so the pair can stack (P3-01).
+  const controls = Children.toArray(children);
+  const pair = labels.length === 2 && controls.length === 2 ? controls : null;
+  const caption = (text: ReactNode, index: number) => <span key={index} id={`${id}-label-${index}`} className="area-panel__row-label">{text}</span>;
   return (
     <div ref={ref} role="group" aria-labelledby={labels.length ? labels.map((_, index) => `${id}-label-${index}`).join(" ") : undefined}
       className={cx("area-panel__row", className)} {...rest}>
-      {labels.map((text, index) => <span key={index} id={`${id}-label-${index}`} className="area-panel__row-label">{text}</span>)}
-      <div className="area-panel__row-controls">{children}</div>
+      {pair ? null : labels.map(caption)}
+      <div className="area-panel__row-controls">
+        {pair ? pair.map((control, index) => <div key={index} className="area-panel__row-cell">{caption(labels[index], index)}{control}</div>) : children}
+      </div>
       {action ? <div className="area-panel__row-action">{action}</div> : null}
     </div>
   );

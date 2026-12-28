@@ -32,7 +32,8 @@ test("Panel composes a named region with sections, rows, stacks and footer", () 
   const labels = [...html.matchAll(/<span id="([^"]+)" class="area-panel__row-label">/g)].map(m => m[1]);
   assert.equal(labels.length, 2);
   assert.ok(row.includes(`aria-labelledby="${labels.join(" ")}"`));
-  assert.match(html, /area-panel__row-controls"><input aria-label="Width"\/><input aria-label="Height"\/><\/div><div class="area-panel__row-action"><button/);
+  // Two captions over two controls: each caption stays with its control, so the pair can stack (P3-01).
+  assert.match(html, /area-panel__row-controls"><div class="area-panel__row-cell"><span[^>]*>Width<\/span><input aria-label="Width"\/><\/div><div class="area-panel__row-cell"><span[^>]*>Height<\/span><input aria-label="Height"\/><\/div><\/div><div class="area-panel__row-action"><button/);
   assert.match(html, /class="area-panel__stack custom-stack" id="stack">Details/);
   assert.match(html, /<footer class="area-panel__footer">Footer<\/footer>/);
 });

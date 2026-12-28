@@ -750,7 +750,7 @@ export const panel = {
   variants: { size: ["sm", "md"] },
   booleans: ["flush", "bare-bar", "bare-footer", "action-column", "window-bar"],
   states: ["collapsed", "resizable", "resizing"],
-  elements: ["resize", "bar", "title", "body", "section", "heading", "heading-text", "count", "actions", "toggle", "toggle-text", "chevron", "summary", "rows", "row", "row-label", "row-controls", "row-action", "stack", "footer"],
+  elements: ["resize", "bar", "title", "body", "section", "heading", "heading-text", "count", "actions", "toggle", "toggle-text", "chevron", "summary", "rows", "row", "row-label", "row-controls", "row-cell", "row-action", "stack", "footer"],
   // reveal: the heading's actions show on hover or focus (owner 2026-10-30, docs/research/inspector-panel-2026-10-30).
   elementModifiers: { section: ["reveal"] },
   defaults: { size: "md" },
