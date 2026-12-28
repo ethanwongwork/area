@@ -71,7 +71,10 @@ export const GalleryDesignCardFrameStack = () => <DesignCard style={{ inlineSize
 export const GalleryDesignCardFrameRoom = () => <DesignCard style={card} look="frame" room aspect="wide" name="Button" controlsEnd={more}>{part}</DesignCard>;
 /* Fill: the design takes the whole room instead of being placed at its true size. */
 export const GalleryDesignCardFill = () => <DesignCard style={card} look="frame" fill name="Picture" controlsEnd={more}>{picture}</DesignCard>;
-/* Scrim: a dark fade under the overlay's words; with fill the picture is whole only when the rows wait for hover (reveal). */
-export const GalleryDesignCardScrim = () => <DesignCard style={card} look="frame" fill scrim reveal name="Picture" caption="below" overlay={<span>Title</span>}>{picture}</DesignCard>;
+/* Scrim: a dark fade under the overlay's words; with fill the picture is whole only when the rows wait for hover (reveal).
+   The tile holds the overlay shown, as if pointed at, or it is a plain picture (P3-23, owner 2026-12-28); leave the ref
+   out in use. */
+const showOverlay = (root: HTMLElement | null) => root?.querySelector<HTMLElement>(".area-design-card__overlay")?.style.setProperty("opacity", "1");
+export const GalleryDesignCardScrim = () => <DesignCard ref={showOverlay} style={card} look="frame" fill scrim reveal name="Picture" overlay={<span>Title</span>}>{picture}</DesignCard>;
 /* Reveal: the controls wait for hover or keyboard focus. */
 export const GalleryDesignCardReveal = () => <DesignCard style={card} look="frame" reveal name="Button" caption="below" controlsEnd={more}>{part}</DesignCard>;
