@@ -62,8 +62,8 @@
       forced-color-adjust: none;
     }
     /* A chosen card keeps a chosen edge, not CanvasText like every other card (audit C-28). */
-    .area-checkbox--surface:has(> .area-checkbox__control:checked),
-    .area-radio--surface:has(> .area-radio__control:checked) { border-color: Highlight; }
+    :is(.area-checkbox--surface, .area-checkbox--soft):has(> .area-checkbox__control:checked),
+    :is(.area-radio--surface, .area-radio--soft):has(> .area-radio__control:checked) { border-color: Highlight; } /* soft's chosen edge is a shadow too (C7A-08) */
     .area-checkbox__control, .area-radio__control {
       forced-color-adjust: none;
       border-color: CanvasText;

@@ -503,3 +503,7 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-30 · A media row's words start at its inset (C7A-02)
 
 - `media-row` kept the grid's 12 gap between the three rows that center its words, so words taller than the picture stood 12 further from the card's edges: with a three-line description in 240, 110 → 86 tall at md and 112 → 88 at lg. A row whose picture is the taller is unchanged (73).
+
+### 2026-12-30 · A chosen soft card in forced colors (C7A-08)
+
+- Its edge is the system highlight, as `surface`: the chosen edge is a shadow, which forced colors drop, so only the box told it apart.
