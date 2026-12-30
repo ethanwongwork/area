@@ -430,7 +430,7 @@ export default {
       ["Alt+Up", "Picks the highlighted option and closes, or just closes when none is highlighted."],
       ["Enter", "While open, picks the highlighted option or the Create row; with nothing highlighted, settles the typed text."],
       ["Tab", "Picks the highlighted option and moves on."],
-      ["Escape", "Closes the list; on a closed field, clears the text and the value. While an input method composes, its keys are the composition's."],
+      ["Escape", "Closes the list; on a closed field, clears the text and the value, unless it is read-only. While an input method composes, its keys are the composition's."],
     ],
     aria: [
       ["role=\"combobox\", aria-autocomplete", "On the input, with aria-autocomplete=list."],
@@ -661,7 +661,7 @@ export default {
       ["Do", "Set autoComplete=\"new-password\" where a password is chosen; the default, current-password, lets managers fill a sign-in."],
       ["Do", "Name the field with a Field label or aria-label; the reveal action names itself."],
       ["Do", "Change showLabel and hideLabel to fit the secret, such as Show key for an API key."],
-      ["Do", "Let a form submit hide it again: onVisibleChange(false) runs on submit."],
+      ["Do", "Let a form submit hide it again: onVisibleChange(false) runs on submit, and when the field is disabled."],
       ["Don't", "Build a strength meter or caps-lock warning into it; compose Meter beside it if you need one."],
       ["Don't", "Use it for one-time codes; OTP field shows the code's length."],
     ],
