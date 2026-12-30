@@ -303,7 +303,7 @@ In order; SF-65 to SF-69 were added by the sweeps and sit where they belong. "Ob
 | SF-59 | Unread public tokens | K-09 (+C-15), C-14 | `packages/tokens` | needs owner, D-57 | Waiting on the owner (D-57: which public tokens go) |
 | SF-60 | One name and one signature per job | K-02 (+R-19), K-10 (+R-20, CD-17), K-11, floating/F-23 | `vocabulary.mjs`, React types | needs owner, D-50, D-51, D-52 and D-54 | Fixed (`3996224a`, `b835e5e2`, `97359827`, `fb1ecf30`, `63af3c54`, `29c63155`) |
 | SF-61 | Docs and comments match the code | C-16, C-18, C-19, T-15, space/P3-8, K-16, A16, A18, PK-23, R-21, floating/F-20, floating/F-21, floating/F-24, ST-20, ST-21, ST-23, ST-28, DA-31 | the named docs, in place | objective | Fixed (`70c3e752`, `d5e1c49a`, `817de506`, `b2f59e95`, `070ad542`) |
-| SF-62 | Gallery tiles: missing, narrow or empty | CD-16, K-13, fields/F-28, PK-24, PK-25, R-22, R-26, A17, DA-14, SS-20 | demos, `canvas.css:282-295`, `scripts/rendered` | objective; removing the ghost Split button tile is D-42 | Fixed (`e3d391b3`, `4781b39c`, `118f6a91`, `070ad542`, `2da90d41`, `d157c889`, `817de506`) |
+| SF-62 | Gallery tiles: missing, narrow or empty | CD-16, K-13, fields/F-28, PK-24, PK-25, R-22, R-26, A17, DA-14, SS-20 | demos, `canvas.css:282-295`, `scripts/rendered` | objective; removing the ghost Split button tile is D-42 | Fixed (`e3d391b3`, `4781b39c`, `118f6a91`, `070ad542`, `2da90d41`, `d157c889`, `817de506`, `bb793250`) |
 | SF-63 | Package readiness that needs no choice | O-06, O-07, O-08, O-10, O-11 | READMEs, manifests, notices | objective; `private: true` until release | Fixed (`9ea58b6a`, `98e6250f`, `eda00b8a`) |
 | SF-64 | License, history, credits, images | O-01, O-02, O-03, O-04, O-05, O-09, O-12, O-13, O-14 | repository | needs owner, D-63 to D-67 | Fixed in part (`94936dd0`, `9ea58b6a`, `eda00b8a`, `4838b5f4`). Left: O-01, O-05, O-13, the length of the handoff (O-12), the credits in O-04 and part of O-14 |
 
@@ -933,7 +933,7 @@ IDs are the auditors'. Two files reused `F-`, so those read `fields/F-..` and `f
 | fields/F-25 | P3 | Number field | A long number is cut against its unit | "123,456,78px" at 144 wide | Fade or keep a gap | local → SF-26 | Fixed (`9bda81a6`) |
 | fields/F-26 | P3 | Slider range, OTP, file row, Input group | Overflow in very narrow containers | Range overflows 144 by 44; six slots need 220 | Note the minimums in the specs | local | Fixed (`420b5aa1`, `ead09373`): each has a written minimum width |
 | fields/F-27 | P3 | Editable text | Named "undefined: Title" with only `aria-label` | `label` is required in its types | Prefer the native attribute | local | Fixed (`413f2324`) |
-| fields/F-28 | P3 | Gallery | Missing tiles | Soft at sm and lg, Slider track and bar sizes, Slider range sizes and disabled, Textarea resize, Field auto and inline, large choice cards, `activation="focus"` | Add them | local → SF-62 | Fixed (`e3d391b3`) |
+| fields/F-28 | P3 | Gallery | Missing tiles | Soft at sm and lg, Slider track and bar sizes, Slider range sizes and disabled, Textarea resize, Field auto and inline, large choice cards, `activation="focus"` | Add them | local → SF-62 | Fixed (`e3d391b3`; Field auto and inline, Textarea resize horizontal and the large choice cards were still missing, added 2026-12-30 in `bb793250`, C7A-12) |
 
 ### Pickers
 
