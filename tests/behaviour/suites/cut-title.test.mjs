@@ -18,7 +18,7 @@ behaviour("cut-title", ({ it }) => {
     }
   });
   it("it goes once the name fits, and a title the page gave stands", async page => {
-    await shown(page, "long", "asset"); await page.move(2, 2);
+    assert.ok(await shown(page, "long", "asset"), "cut, it has one"); await page.move(2, 2);
     await page.eval(() => { document.getElementById("long").style.inlineSize = "600px"; });
     assert.equal(await shown(page, "long", "asset"), null);
     assert.equal(await shown(page, "own", "asset"), "The page's own");

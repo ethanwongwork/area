@@ -283,4 +283,4 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 
 - A bottom Drawer's height rounds up to a whole pixel, so its top and its text rest on one: top 647.59 → 647 at the defaults in
   an 800 window. Without `calc-size()` its height stays `auto`, as before.
-- On Glow its edge is the one every overlay has (dark 1.57 → 2.38).
+- On Glow its edge is the one every overlay has (dark 1.57 → 2.38; light 1.19 as before, over its shadow).

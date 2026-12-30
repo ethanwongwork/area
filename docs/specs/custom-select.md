@@ -550,5 +550,5 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 ### 2026-12-30 · The list's edge on Glow (C7B-05)
 
-- On Glow the list, and Date picker's panel, take the edge every overlay has (dark 1.64 → 2.38). They read the field's edge,
+- On Glow the list, and Date picker's panel, take the edge every overlay has (dark 1.64 → 2.37; light 1.28 → 1.15, as the Menu's). They read the field's edge,
   which they inherit by sitting inside it.

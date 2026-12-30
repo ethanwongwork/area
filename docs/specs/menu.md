@@ -499,4 +499,5 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 
 - On dark Glass a hovered row takes half the sheen's white (at most 4%), so the first row's hover shows: 1.05 → 1.17:1, with the
   press as far past it (1.17). The sheen had lightened the ground at the top almost to the plate. Every overlay's hover takes
-  it. Light, and every material with no sheen on its overlays, are unchanged.
+  it. Light, and every material with no sheen on its overlays, are unchanged. A hovered row is now almost a
+  selected row's plate there (1.13 → 1.01:1; the check still tells them apart): the owner's to weigh (RV3-02).
