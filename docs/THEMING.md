@@ -272,6 +272,9 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   `-dark`, derived from the gradient and sheen levers; owner, 2026-12-28, P3-11), and every bundle keeps 4.6:1, at rest and
   hovered, on every accent and Shade. A near-black fill and one with a black label keep their colour. A lever pushed by
   hand past the bundles (a band sheen at 7 or 8, gradient and sheen both at 8) can still take the words under.
+  A state never takes a fill away (C7B-01, 2026-12-30): hover, press and open change a Button's slots (`--_m-raw`, `--_m-frame`,
+  `--_m-wash`), and the painters alone write its background; a disabled, inactive or loading Button drops the material and
+  keeps its own fill and edge. The behaviour suite `materials` reads every filled part in every state from rendered pixels.
   The bundles are named presets; the owner's "no named looks" rule makes their future an
   open question.
 - `data-area-ground="raised" | "recessed" | "well" | "page"`: marks a product's own region, so the

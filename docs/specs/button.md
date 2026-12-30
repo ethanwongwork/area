@@ -538,3 +538,13 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   and so is every Button with no material. Hover and press still step down from the darker fill.
 - **Why:** owner, on the decisions page: darken the colours under the words. Aero's light band is the strongest, so its light
   fills are the deepest. The rule is `axes/material.ts` (`UNDER_LIGHT`), measured in `material.test.ts`.
+
+## Its fill in every state on Glow, 2026-12-30 (C7B-01)
+
+- **What changed:** On the Glow material a hovered, pressed, open, loading, inactive or disabled Button keeps its fill and edge.
+  They went, and the label stood on the page in its own ink.
+- **Label contrast, before → after, light:** neutral solid hovered 1.00 → at least 4.5, loading 1.04 → 14.1, inactive 1.04 → 2.9
+  (exempt; its reading with no material). Dark: caution loading 1.01 → 12.1, neutral loading 1.11 → 16.9.
+- **Why:** Glow draws the fill and edge as image layers, and each state wrote an image of its own over them. A state now sets
+  slots and one painter writes the background. An inactive Button takes no press under any material.
+- Nothing moves with no material, nor on Glow at rest. Held by the behaviour suite `materials` and `materials.test.mjs`.

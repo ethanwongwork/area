@@ -84,7 +84,7 @@
     --_m-alpha-dark: var(--area-material-surfaces-alpha-dark);
     --_m-frost: var(--area-material-surfaces-frost);
     --_m-fill: var(--area-bg-surface);
-    --_m-frame: var(--_card-edge);
+    --_m-frame: var(--area-border-float);
   }
   :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
     --_m-image: var(--area-material-overlays-image);
@@ -109,7 +109,10 @@
   }
 
   /* Each part's own fill, which the tone ring darkens, and its own shadow, kept after the material's. */
-  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
+  /* A Button's state sets `--_m-raw` (its fill), `--_m-frame` (its edge) and `--_m-wash` (what lies over the fill beside the
+     material), never a background image of its own: the gradient stroke draws the fill and edge as image layers, and a state
+     that replaced the image left the label on the page (C7B-01). Its alphas are its own, not a see-through Card's around it. */
+  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-frame: var(--_border); --_m-wash: none; --_m-alpha-light: 1; --_m-alpha-dark: 1; --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-button--solid { --_m-own: var(--area-material-glow-shadow); }
   /* Outline and soft buttons keep their Field shadow (axes/depth.ts) beside the material, as fields do below. */
   :where([data-area-material]) .area-button:is(.area-button--outline, .area-button--soft) { --_m-own: var(--_shadow); }
@@ -158,21 +161,23 @@
      `--_m-layers`, which is a Button's box-shadow, except where a component lists the slot beside a lift of its own:
      the floating Scroll to latest (scroll-to-latest.css; the button painter replaced its float lift, audit 2026-10-18). */
   [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft) {
-    background-image: var(--_m-image);
+    background-image: var(--_m-image), var(--_m-wash);
     --_m-layers: var(--_m-ring), var(--_m-shadow), var(--_m-own);
   }
   [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-scroll-to-latest > *)) {
     box-shadow: var(--_m-layers);
   }
   @media (hover: hover) {
-    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):hover:not(:disabled, [data-disabled], [data-loading]) {
+    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):hover:not(:disabled, [data-disabled], [data-loading], [data-inactive]) {
       --_m-raw: var(--_bg-hover);
-      background-image: var(--_m-image), var(--_wash-hover);
+      --_m-frame: var(--_border-hover);
+      --_m-wash: var(--_wash-hover);
     }
   }
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading]) { /* open is pressed, every popup kind (plan B7.1) */
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading], [data-inactive]) { /* open is pressed, every popup kind (plan B7.1) */
     --_m-raw: var(--_bg-active);
-    background-image: var(--_wash-active);
+    --_m-image: none, none, none, none; /* the material's four paints, off */
+    --_m-wash: var(--_wash-active);
     --_m-layers: var(--_m-ring), var(--_m-pressed);
   }
 
@@ -251,19 +256,17 @@
   /* The gradient stroke: the frame turns clear and two layers in the border area paint it, the frame's colour under the
      light-to-shade gradient, so a see-through part stays clear inside (border-area; border-box elsewhere). */
   @container style(--area-material-stroke-gradient: 1) {
-    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
-      --_m-frame: var(--_border, var(--area-border-float));
+    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
       --_m-under: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-light, 1) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-dark, 1) * 100%), transparent));
       border-color: transparent;
       background-color: transparent;
-      background-image: var(--_m-image), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
+      background-image: var(--_m-image), var(--_m-wash, none), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
       background-origin: border-box;
-      background-clip: padding-box, padding-box, border-box, border-box;
+      background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box; /* the material's four paints, the wash, the fill, the stroke; the edge. The stroke's light-to-shade has always been clipped under the fill, so only the edge's one colour shows; drawing it changes every Glow edge, the owner's call (C7B-05) */
     }
-    [data-area-material] .area-card { --_m-frame: var(--_card-edge); }
     @supports (background-clip: border-area) {
-      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
-        background-clip: padding-box, padding-box, border-area, border-area;
+      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+        background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area;
       }
     }
   }
