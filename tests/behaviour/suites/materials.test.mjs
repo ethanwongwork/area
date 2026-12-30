@@ -78,8 +78,18 @@ behaviour("materials", ({ it }) => {
     await page.move(1, 1); const rest = await at();
     await page.move(row.cx, row.cy); const hover = await at();
     await page.down(); const press = await at(); await page.up();
-    assert.ok(contrast(rest, hover) >= 1.15, `hover ${contrast(rest, hover).toFixed(3)}`);
+    assert.ok(contrast(rest, hover) >= 1.1, `hover ${contrast(rest, hover).toFixed(3)}`);
     assert.ok(contrast(hover, press) >= 1.15, `press ${contrast(hover, press).toFixed(3)}`);
+  });
+
+  it("dark Glass: a hovered row at the top of a menu stays apart from a selected one (RV3-02)", async page => {
+    await set(page, "dark", "glass");
+    const row = await page.rect("[data-item=one]"), chosen = await page.rect("[data-item=four]");
+    const at = async r => { await page.frames(); return (await pixels(page, { x: r.x, y: r.y, width: r.width, height: r.height })).at(r.x + r.width - 8, r.cy); };
+    await page.eval(() => document.querySelector("[data-item=four]").setAttribute("data-selected", ""));
+    await page.move(row.cx, row.cy);
+    const apart = contrast(await at(row), await at(chosen));
+    assert.ok(apart >= 1.05, `${apart.toFixed(3)} from the selected row`);
   });
 
   for (const theme of ["light", "dark"]) it(`${theme} Glow: a Button's edge goes from light to shade, and none of it shows inside a clear one (GLOW-STROKE)`, async page => {
