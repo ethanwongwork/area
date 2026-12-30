@@ -442,3 +442,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-30 · One ring on a card (C7A-01)
 
 - A `soft` card in `list`, `media` and `media-row` drew its own ring and the box's inside it. Every card, whatever its variant and layout, draws one: on the card, or on a thumbnail's picture. The rule named `surface` only; in forced colors a second rule put the box's ring back on every card. Held by the behaviour suite `choice-cards`.
+
+### 2026-12-30 · A media row's words start at its inset (C7A-02)
+
+- `media-row` kept the grid's 12 gap between the three rows that center its words, so words taller than the picture stood 12 further from the card's edges: with a three-line description in 240, 110 → 86 tall at md and 112 → 88 at lg. A row whose picture is the taller is unchanged (73).

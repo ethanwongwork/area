@@ -442,6 +442,7 @@
   .area-checkbox--media-row, .area-radio--media-row {
     grid-template-columns: var(--area-choice-media, 32%) auto minmax(0, 1fr) auto; /* public hook */
     grid-template-rows: 1fr auto 1fr;
+    row-gap: 0; /* the outer rows only center the words; a gap round them stood over words taller than the picture (C7A-02) */
     grid-template-areas: "visual . . ." "visual control label meta" "visual . . .";
   }
   /* With no meta there is no column for it: its gap stood between the words and the card's inset, 12 short on that side
