@@ -70,10 +70,10 @@ the first match; the toggle opens on every option. Closed, ↓ opens on the sele
 without highlighting) and ↑ on the last. Open, ↓/↑ move the highlight (skipping disabled options,
 wrapping), Enter picks (with nothing highlighted it settles the text as on blur), Alt+↑ picks the
 highlighted option and closes, Tab picks the highlighted option and moves on, Escape closes, and
-Escape on a closed field clears the text and the selection. Enter during IME composition is left
+Escape on a closed field clears the text and the selection (nothing changes in a read-only one). Enter during IME composition is left
 to the composition. Focus stays in the field (`aria-activedescendant`). Leaving the field: an exact
 label match is picked; empty text clears the selection; otherwise the text reverts to the
-selection (or is kept with `allowsCustomValue`, which clears the selection). A created option is
+selection (or is kept with `allowsCustomValue`, which clears the selection). A value the page holds wins: a choice it does not take leaves its own text in the field. A created option is
 selected once the host adds it. `name` submits the option's value through a hidden input (the typed
 text only with `allowsCustomValue`). The toggle is an InputAction (`tabindex=-1`, named by
 `toggleLabel`, "Show suggestions"); its tooltip hides while the list is open (`combobox.css:49`). Ref and Input props
@@ -268,3 +268,9 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · The same option again (C5A-22)
 
 - The chosen option chosen again puts its label back and does not call `onValueChange`, as Custom select.
+
+### 2026-12-30 · The page's value wins (C7C-01, C7C-05)
+
+- A choice or a clear the page refuses gives the page's text back and is told once. The text stayed on the refused option and every blur told it again. Text of one's own the page takes (`allowsCustomValue`, `null` told) now stays; it was emptied.
+- Read-only: Escape and leaving the field change nothing. Escape told `null` and emptied it.
+- The value is held with `useControllableValue`, the text with `useValueView`. Held by the behaviour suite `own-value`.

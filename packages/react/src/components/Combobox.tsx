@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -98,10 +100,11 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
-  const [ownValue, setOwnValue] = useState<string | null>(defaultValue);
-  const selected = value !== undefined ? value : ownValue;
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange, true);
   const selectedOption = options.find(option => option.value === selected) ?? null;
-  const [ownText, setOwnText] = useState(defaultInputValue ?? selectedOption?.label ?? "");
+  // The text follows a value the page holds: one chosen from outside shows its label, and one the page refused goes (C7C-01).
+  // Only a value draws it, never typing or a label that changes.
+  const [ownText, setOwnText, ask] = useValueView(value, (value === undefined ? defaultInputValue : undefined) ?? selectedOption?.label ?? "", next => options.find(option => option.value === next)?.label ?? "");
   const text = inputValue ?? ownText;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
@@ -119,25 +122,19 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef({ value: defaultValue, text: defaultInputValue ?? selectedOption?.label ?? "" });
 
-  const setText = (next: string) => {
-    if (inputValue === undefined) setOwnText(next);
-    onInputChange?.(next);
-  };
+  const setText = (next: string) => { setOwnText(next); onInputChange?.(next); };
   const choose = (next: ComboboxOption | null, event?: SyntheticEvent) => {
-    if (value === undefined) setOwnValue(next?.value ?? null);
-    onValueChange?.(next?.value ?? null, event);
-    setText(next?.label ?? "");
+    const label = next?.label ?? "";
+    ask(next?.value ?? null, label);
+    setSelected(next?.value ?? null, event);
+    onInputChange?.(label);
   };
   // A form reset returns an uncontrolled combobox to its first value and text (audit B-12).
   useFormReset(inputRef, () => {
-    if (value === undefined) setOwnValue(initial.current.value);
-    if (inputValue === undefined) setOwnText(initial.current.text);
+    putSelected(initial.current.value);
+    setOwnText(value === undefined ? initial.current.text : selectedOption?.label ?? "");
     setOpen(false); setActive(-1); setShowAll(false);
   });
-  // A selection made from outside (controlled value) shows its label in the field.
-  useEffect(() => {
-    if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new value replaces the text, never typing or a label change
 
   // The field showing the selection is not a search: list everything until the text changes.
   const typed = !showAll && text.trim() !== "" && text !== selectedOption?.label;
@@ -208,9 +205,10 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   // Leaving the field: keep custom text if allowed, otherwise show the selection again.
   const settle = (event?: SyntheticEvent) => {
     close(event);
+    if (readOnly) return;
     const exact = options.find(option => option.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase());
     if (exact) { if (exact.value !== selected) choose(exact, event); else setText(exact.label); return; }
-    if (allowsCustomValue) { if (selected !== null && text.trim() !== selectedOption?.label) { if (value === undefined) setOwnValue(null); onValueChange?.(null, event); } return; }
+    if (allowsCustomValue) { if (selected !== null && text.trim() !== selectedOption?.label) { ask(null, text); setSelected(null, event); } return; }
     if (!text.trim()) { if (selected !== null) choose(null, event); return; }
     setText(selectedOption?.label ?? "");
   };
@@ -238,7 +236,7 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
         break;
       case "Escape":
         if (open) { event.preventDefault(); close(event); }
-        else if (text) { event.preventDefault(); setText(""); if (selected !== null) choose(null, event); }
+        else if (text && !readOnly) { event.preventDefault(); if (selected !== null) choose(null, event); else setText(""); }
         break;
       case "Tab":
         if (open && active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event);
