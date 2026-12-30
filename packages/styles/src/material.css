@@ -116,8 +116,15 @@
   /* A Button's state sets `--_m-raw` (its fill), `--_m-frame` (its edge) and `--_m-wash` (what lies over the fill beside the
      material), never a background image of its own: the gradient stroke draws the fill and edge as image layers, and a state
      that replaced the image left the label on the page (C7B-01). Its alphas are its own, not a see-through Card's around it. */
-  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-frame: var(--_border); --_m-wash: none; --_m-alpha-light: 1; --_m-alpha-dark: 1; --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
-  :where([data-area-material]) .area-button--solid { --_m-own: var(--area-material-glow-shadow); }
+  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-frame: var(--_border); --_m-frame-ground: transparent; --_m-wash: none; --_m-alpha-light: 1; --_m-alpha-dark: 1; --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
+  /* A colored fill's own hover step hardly shows under Aero's band on its darkened fill (3 to 6 levels of 255, against 7 to 18
+     with no material), so the material darkens it further, and the press by as much, which keeps it the darker of the two
+     (`material-hover`, 0 on every other; owner, 2026-12-30, C7B-07). */
+  :where([data-area-material]) .area-button--solid {
+    --_m-own: var(--area-material-glow-shadow);
+    --_wash-hover: linear-gradient(rgb(0 0 0 / calc(var(--area-material-hover) * var(--_toned))) 0 0);
+    --_wash-active: var(--_wash-hover);
+  }
   /* Outline and soft buttons keep their Field shadow (axes/depth.ts) beside the material, as fields do below. */
   :where([data-area-material]) .area-button:is(.area-button--outline, .area-button--soft) { --_m-own: var(--_shadow); }
   /* A Button over a color has no fill or edge, so it takes no material, whichever variant it names: a solid's light and glow lay

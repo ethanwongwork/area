@@ -101,6 +101,9 @@ interface Bundle {
   switches?: Partial<Record<MaterialSwitch, string>>;
   stroke?: ReadonlyArray<(typeof MATERIAL_STROKE_STYLES)[number]["id"]>;
   targets?: Partial<Record<MaterialLever, readonly Role[]>>;
+  /** Extra black on a colored solid Button's hover and press, 0 to 1, where the bundle's light hides the fill's own step
+   *  (Aero; owner, 2026-12-30, C7B-07). */
+  hover?: number;
   /** Layers settings the bundle is drawn for; the app applies them with it (Soft needs a gray, flat page). */
   layers?: Readonly<Record<string, string>>;
 }
@@ -132,7 +135,7 @@ export const MATERIAL_BUNDLES: Readonly<Record<string, Bundle>> = {
     // Sheen 4, not 6 (2026-12-22, system review SS-10): the band crosses the label's upper half, and at 6 a neutral solid's
     // words read 3.47:1 in light; at 4 they read 5:1 (material.test.ts).
     levers: { gradient: 5, sheen: 4, stroke: 5, catch: 6, contact: 2 }, stroke: ["double"],
-    switches: { "sheen-shape": "band", "gradient-color": "accent" }, targets: { catch: ["primary"] },
+    switches: { "sheen-shape": "band", "gradient-color": "accent" }, targets: { catch: ["primary"] }, hover: 0.05,
   },
   glow: {
     label: "Glow", description: "Accent light: a radial accent gradient, a gradient stroke, glowing actions and page.",
@@ -155,6 +158,7 @@ function bundleInputs(bundle: Bundle): Record<string, string> {
     out[`${P}${id}`] = id === "angle" ? `${value}deg` : String(value);
   }
   out[`${P}grain-image`] = grainImage(bundle.levers?.grain ?? 0);
+  out[`${P}hover`] = String(bundle.hover ?? 0);
   const on = new Set<string>();
   for (const s of MATERIAL_SWITCHES) {
     const pick = bundle.switches?.[s.id];

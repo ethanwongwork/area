@@ -29,6 +29,11 @@ describe("material (docs/research/astra/materials/27-levers)", () => {
     for (const { id } of MATERIAL_LEVERS) expect(rules.some(([selector]) => selector === `[data-area-material-${id}="8"]` || selector === `[data-area-material-${id}="345"]`)).toBe(true);
   });
 
+  it("deepens a colored Button's hover on Aero alone (C7B-07)", () => {
+    for (const id of Object.keys(MATERIAL_BUNDLES)) expect(bundle(id)["--area-material-hover"], id).toBe(id === "aero" ? "0.05" : "0");
+    expect(materialDefaults()["--area-material-hover"]).toBe("0");
+  });
+
   it("never paints `none` inside a list, and stays out of every axis's namespace", () => {
     for (const [name, value] of Object.entries(materialDerived())) expect(value, name).not.toMatch(/(?<![-\w])none\b/);
     for (const axis of AXES) for (const ns of axis.namespaces) expect(ns.startsWith("--area-material-")).toBe(false);

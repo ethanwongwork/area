@@ -566,3 +566,12 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   6.76; danger 4.61, 4.22, 3.88 → 4.61, 5.72, 6.62. The same in light and dark.
 - It takes no material: it has no fill or edge, and a solid's light lay on the ground around its words (4.66 → 3.83:1 on light Glass).
 - **Why:** owner, on the decisions page: a plate should not fade the words on it. Badge's held plate already follows this rule.
+
+## Aero's hover, 2026-12-30 (C7B-07)
+
+- **What changed:** on Aero a colored solid darkens 5% more when hovered, and as much more when pressed, so the press stays the darker.
+  Info in light #003279 → #002e70 hovered is now #002c6a (pressed #002862); in dark #005dd3 → #0156c3 is now #0152b9 (#014bac).
+- **Mean change on hover, of 255:** 2.7 to 5.3 → 4.0 to 8.7 in light, 4.3 to 9.0 → 6.7 to 15.3 in dark; 7.3 to 17.7 with no material.
+  White labels keep 4.68:1 or more. The neutral solid and the other materials are unchanged.
+- **Why:** owner, on the decisions page: a hover should be seen on every material. The strength is `hover` on the bundle
+  (`axes/material.ts`, `--area-material-hover`).
