@@ -207,6 +207,8 @@ docs-only composition (audit C-12 A, owner).
   the chosen handle (its mousedown is prevented). Overlapping handles hide the end thumb unless
   it has keyboard focus (`data-overlap`).
 - Disabled: the rail at the disabled opacity, the fields disabled.
+- Number field width: the longest number the range can show, three digits at least (`--_range-digits`), and the field's own insets at its size.
+- Hover: the fill takes `selection-solid-hover`, as Slider's, and a bar's two ends with it.
 - Gap between fields and rail 8 (slider.css:98).
 
 ## Peers and consistency
@@ -615,9 +617,13 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - An invalid Slider wears the fields' error edge (`fg-danger-vivid`) on its rail and its knob, Slider range on its rail and both knobs. It said so only through `aria-invalid`. The fill keeps the selection's color and covers the edge up to the value; a label-inside bar draws the edge over its grey fill, all the way round. Disabled drops it; in forced colors the edge is dashed.
 - In a Setting row's control slot, which is sized by its content, a Slider or Slider range takes the group's control column (`--area-setting-row-control`) or a field's width, and fills the slot where the row stacks. It fell to its thumb.
-- Minimum width: Slider range with its number fields needs about 190 (two fields, two gaps and an 80 rail); below that use `inputs={false}`.
+- Minimum width: Slider range with its number fields needs about 190 (two fields, two gaps and an 80 rail; longer numbers take about 8 more a digit in each field); below that use `inputs={false}`.
 
 ### 2026-12-27 · A long label, and the grip in forced colors (C5A-04, C5A-18)
 
+
+### 2026-12-30 · The number fields hold their numbers (C7A-04)
+
+- Slider range's fields had room for three digits at md's insets, whatever the size and the range: at lg "100" was cut (18 of room for 23), and 1250, -100 and 0.25 were cut in most sizes. A field is as wide as the longest number its range can show (its ends, the steps next to them, the pair it holds; three digits at least) at its own size's insets. Room for three digits: md 26 as before, sm 30 → 26, lg 18 → 26. Held at type 12, 13, 14 and 16 by the behaviour suite `field-room`.
 - Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
 - With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.

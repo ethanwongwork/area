@@ -672,8 +672,9 @@
   .area-slider-range.area-slider-range--bar[data-pressed="start"] .area-slider-range__start .area-slider__thumb::before,
   .area-slider-range.area-slider-range--bar[data-pressed="end"] .area-slider-range__end .area-slider__thumb::before { scale: var(--_lift); transition-duration: var(--area-press-in); }
   .area-slider-range .area-slider-range__input {
-    /* Three digits and the Input's own side insets (inset.css: (height - cap) / 2, whole pixels). */
-    inline-size: calc(3ch + round(nearest, calc((var(--area-control-md) - 1cap) / 2 - var(--area-stroke-width)), 1px) * 2 + var(--area-stroke-width) * 2);
+    /* The longest number the range holds (`--_range-digits`, SliderRange.tsx; three at least) and the Input's own sides at
+       its size (inset.css). At the md insets every size had, lg cut "100" (C7A-04). */
+    inline-size: calc(max(3, var(--_range-digits, 3)) * 1ch + max(var(--_inset-start), var(--_corner-clear)) + max(var(--_inset-end), var(--_corner-clear)) + var(--_box-border) * 2);
     min-inline-size: 0;
   }
   .area-slider-range .area-input__control { text-align: start; font-variant-numeric: tabular-nums; }

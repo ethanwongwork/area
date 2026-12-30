@@ -462,7 +462,7 @@ export default {
       ["Do", "Pass origin for a range with a neutral middle, such as cool to warm, so the fill grows from it either way and is empty there."],
       ["Do", "Where an exact value matters, put a NumberField after a field bar on one value, with a Label over both and readout off, so people can drag or type it."],
       ["Do", "Apply a costly change, such as a setting that restyles a page, in onValueCommit (on release and on each key step) or once the drag rests, and keep onValueChange for the readout, so the bar follows the pointer."],
-      ["Do", "Use SliderRange for a start and an end, with optional number fields either side, and name it with aria-label or a Field."],
+      ["Do", "Use SliderRange for a start and an end, with optional number fields either side, as wide as the range's longest number, and name it with aria-label or a Field."],
       ["Don't", "Use a Slider for named options that have no order; use Segmented or Chip."],
       ["Don't", "Build a range from two Sliders; SliderRange keeps both handles on one rail and the start never above the end."],
       ["Don't", "Mix rail, track and bar in one group of sliders; pick one treatment per panel."],

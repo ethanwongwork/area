@@ -49,6 +49,11 @@ export interface SliderRangeProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 
 type Handle = "start" | "end";
 
+/** How long the longest number a range shows is: its ends, the steps next to them (where the decimals are) and the pair,
+ * which a host may set off the grid. The number fields are this wide (`--_range-digits`, slider.css). */
+const digitsOf = (min: number, max: number, step: number, pair: SliderRangeValue) =>
+  Math.max(...[min, max, snapToStep(min + step, min, max, step), snapToStep(max - step, min, max, step), ...pair].map(number => String(number).length));
+
 interface EndFieldProps extends Pick<AriaAttributes, "aria-invalid" | "aria-errormessage"> {
   label: string; value: number; min: number; max: number; step: number; size: SliderRangeProps["size"]; disabled?: boolean;
   onCommit: (value: number, event: SyntheticEvent) => void;
@@ -179,6 +184,7 @@ export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     if (!onThumb) move(event, handle);
   };
 
+  const digits = digitsOf(min, max, step, range);
   const ratio = (n: number) => ratioOf(n, max, min);
   const invalid = { "aria-invalid": ariaInvalid, "aria-errormessage": errorMessage };
   const field = (label: string, handle: Handle) => inputs
@@ -196,7 +202,8 @@ export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     data-overlap={range[0] === range[1] ? "" : undefined} data-disabled={disabled ? "" : undefined}
     data-pressed={pressed ?? undefined} data-dragging={dragging ? "" : undefined}
     // The two ends as ratios, registered in slider.css so the fill eases between them as the thumbs do.
-    style={{ ...style, "--_slider-range-start": ratio(range[0]), "--_slider-range-end": ratio(range[1]) } as CSSProperties}>
+    style={{ ...style, "--_slider-range-start": ratio(range[0]), "--_slider-range-end": ratio(range[1]),
+      ...(inputs && digits > 3 && { "--_range-digits": digits }) } as CSSProperties}>
     {field(minLabel, "start")}
     <div ref={track} className="area-slider-range__track"
       onPointerDown={begin}
