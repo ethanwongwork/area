@@ -163,6 +163,9 @@ Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifier
 
 - a value is `value` / `defaultValue` / `onValueChange(value, event)`: every field and choice group, Input, Textarea,
   Select and Password field beside native `onChange` (which runs first), and Checkbox group as an array (2026-11-07);
+- a held value (`value`) wins: a change the page does not take is not shown, submitted or told again. A family holds its
+  value with `useControllableValue`, and what it draws beside it (typed text, a time's parts, a hue) with `useValueView`
+  (`controllable-value.ts`, `value-view.ts`; K-03, 2026-12-30);
 - several chosen from a list is `multiple`, its set `values` / `defaultValues` / `onValuesChange(values, event)` in the
   list's order (Custom select, List box, and File grid and Asset grid through it; components audit V7, 2026-11-07), so
   `value` never changes type with a mode. Checkbox group and Toggle group, whose every choice is a control of its own,
@@ -176,7 +179,8 @@ Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifier
 - a change callback for open, a fold or a value, chosen or ticked included, passes the event as its second argument. The others
   report a state the component also moves on its own (by scroll, time or typing) and pass the value alone: `onVisibleChange`,
   `onQueryChange`, `onInputChange`, `onMonthChange`, `onActiveChange`, `onEditingChange`, `onModelChange` and Color picker's
-  `onViewChange` (Chart's `onViewChange` passes its press; owner, 2026-12-28, RV-08);
+  `onViewChange` (Chart's `onViewChange` passes its press; owner, 2026-12-28, RV-08). A value change with no React event
+  behind it passes none: a held stepper's repeats, the eyedropper, a Number field scrub put back with Escape;
 - a close is `onDismiss` / `dismissLabel`;
 - read-only is `readOnly`, painted `data-read-only` (never `readonly`);
 - can't act now is `inactive`, its reason `inactiveText`, painted `data-inactive` with `aria-disabled` (Button, Menu item,
