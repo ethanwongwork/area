@@ -2468,6 +2468,7 @@ test('every frame as tall as its content is a whole number of pixels (SF-36)', (
   const whole = /block-size:\s*calc-size\(auto, round\(up, size, 1px\)\)/;
   assert.match(bodiesFor(':where(.area-card, .area-surface, .area-popover, .area-dialog)'), whole);
   assert.match(bodiesFor(':is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft)'), whole);
+  assert.match(bodiesFor('.area-drawer--bottom'), whole); // C7B-08
 });
 
 test('the chat cards draw one edge (SF-35, D-27)', () => {

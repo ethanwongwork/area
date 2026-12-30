@@ -97,6 +97,7 @@
     inset: auto 0 0 0;
     inline-size: 100%;
     max-block-size: calc(100% - var(--area-space-48));
+    block-size: calc-size(auto, round(up, size, 1px)); /* whole, so its top and its text rest on a pixel, as Dialog's (C7B-08); without calc-size() it stays auto */
     padding: var(--_drawer-outer);
     padding-block-start: var(--_drawer-inset);
     border-inline-start-width: 0;
