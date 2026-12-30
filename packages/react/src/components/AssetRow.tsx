@@ -1,5 +1,6 @@
 // AssetRow: one exportable asset of a layer, as Figma Dev Mode's Assets list it: a preview, the asset's name, a
 // detail line and an optional trailing action. Spec: docs/specs/asset-row.md.
+import { CutName } from "./CutName.tsx";
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { assetRowVariants } from "../variants.ts";
@@ -27,7 +28,7 @@ export const AssetRow = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetRowProps
         {typeof preview === "string" ? <FallbackImage src={preview} alt={previewAlt} fallback={<ImageGlyph label={previewAlt} />} /> : preview}
       </span>
       <span className="area-asset-row__text">
-        <span className="area-asset-row__name">{name}</span>
+        <CutName className="area-asset-row__name">{name}</CutName>
         {meta !== undefined ? <span className="area-asset-row__meta">{meta}</span> : null}
       </span>
       {actions ? <span className="area-asset-row__actions">{actions}</span> : null}

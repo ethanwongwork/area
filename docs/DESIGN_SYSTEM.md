@@ -1290,6 +1290,9 @@ One rule each, in `inset.css` unless named, held by `tests/behaviour/suites/envi
 - **A row's cut name fades over its last 24; one that fits never does** (owner, D-47): vertical Nav, its headings and Tree
   view. The fade is driven by the name's own scroll, so it exists only when there is something cut; without scroll timelines
   the name ends in an ellipsis.
+- **A cut name in a row is read in full under the pointer** (T-11): the browser's own tooltip, only while the name is cut,
+  and never over a `title` the page gave (`cutTitle`, `cut-title.ts`: Nav and its headings, Tree view, Asset row, File
+  upload, Edit summary, Table's groups). It does not reach the keyboard; assistive technology reads the whole name anyway.
 - **A native Select's long value ends at a word.** The browser draws its value where no ellipsis reaches, so the field shows
   the value's first line, clear of the chevron.
 

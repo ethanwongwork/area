@@ -1,3 +1,4 @@
+import { cutTitle } from "./cut-title.ts";
 import { forwardRef, memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
@@ -273,7 +274,7 @@ const TreeRow = /* @__PURE__ */ memo(function TreeRow({ node, depth, position, c
     {node.icon && <span className="area-tree-view__icon" aria-hidden="true">{node.icon}</span>}
     {node.field
       ? <span className="area-tree-view__label" id={part("label")} data-field="" onClick={event => event.stopPropagation()} onDoubleClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>{node.field}</span>
-      : <span className="area-tree-view__label" id={part("label")}>{node.label}</span>}
+      : <span className="area-tree-view__label" id={part("label")} {...cutTitle}>{node.label}</span>}
     {node.trailing && <span className="area-tree-view__trailing" id={part("trailing")}>{node.trailing}</span>}
     {node.unseen && <span className="area-tree-view__unseen"><span className="area-sr-only" id={part("unseen")}>Unseen</span></span>}
     {node.status && (() => { const status = changeStatus(node.status); return <span className="area-tree-view__status" data-status={status}><span aria-hidden="true">{CHANGE_MARK[status].letter}</span><span className="area-sr-only" id={part("status")}>{CHANGE_MARK[status].word}</span></span>; })()}

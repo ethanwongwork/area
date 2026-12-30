@@ -439,3 +439,7 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
 
 - A press on a disabled row focused it, and Enter then activated it (Space checked it). A disabled row takes no focus and a press on it leaves focus where it was; Left skips a disabled parent; the arrows step from a row's own place in the list.
 - The name gives way before the trailing text, which keeps its words up to half the row, then ends in an ellipsis: at 180 wide a "12" had a box of 2.6 and ended 5 past the row. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A row's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

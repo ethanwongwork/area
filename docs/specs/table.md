@@ -488,3 +488,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 ### 2026-12-28 · A flush table with a sticky part needs 10 of room
 
 - Documentation only. Rows' plates reach 10 past a flush table's text. With `stickyHeader` or `stickyFirstColumn` the wrapper is a scroller and that reach is part of its box, so a page's own scroller around it needs 10 of padding at its sides, or it scrolls sideways by the reach. No size or part was added.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A row group's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

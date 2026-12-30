@@ -421,3 +421,7 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ### 2026-12-27 · `onCodeOpenChange` passes its event (K-10)
 
 - `onCodeOpenChange(open, event)`: the second argument is the fold's click. A handler that takes one argument is unchanged.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A file's name or folder cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

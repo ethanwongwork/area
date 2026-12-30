@@ -1,5 +1,6 @@
 // FileUpload: a drop zone that takes files by click or drag and drop; FileUploadList and FileUploadItem show
 // each file's upload. Spec: docs/specs/file-upload.md.
+import { cutTitle } from "./cut-title.ts";
 import { forwardRef, useId, useRef, useState } from "react";
 import type { DragEvent, HTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { fileUploadItemVariants, fileUploadListVariants, fileUploadVariants, linkVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -195,7 +196,7 @@ export const FileUploadItem = /* @__PURE__ */ forwardRef<HTMLLIElement, FileUplo
       <div className={fileUploadItemVariants.element("body")}>
         <div className={fileUploadItemVariants.element("header")}>
           <div className={fileUploadItemVariants.element("text")}>
-            <p className={fileUploadItemVariants.element("name")}>{name}</p>
+            <p className={fileUploadItemVariants.element("name")} {...cutTitle}>{name}</p>
             <p className={fileUploadItemVariants.element("meta")}>
               {size != null ? <span>{formatFileSize(size)}</span> : null}
               <span className={fileUploadItemVariants.element("status")}>

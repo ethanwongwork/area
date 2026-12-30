@@ -1,6 +1,7 @@
 // EditSummary, EditSummaryChange, EditSummaryFile and Diff: what an agent changed, and how. Spec: docs/specs/edit-summary.md.
 import { forwardRef, useId, useRef, useState } from "react";
 import { useControllableValue } from "./controllable-value.ts";
+import { cutTitle } from "./cut-title.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { diffVariants, editSummaryVariants, MANIFESTS, type VariantProps } from "../variants.ts";
@@ -80,8 +81,8 @@ export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSu
   };
   const label = <>
     {icon ? <span className="area-edit-summary__icon" aria-hidden="true">{icon}</span> : null}
-    <span className="area-edit-summary__base">{base}</span>
-    {folder ? <span className="area-edit-summary__folder"><bdi>{folder}</bdi></span> : null}
+    <span className="area-edit-summary__base" {...cutTitle}>{base}</span>
+    {folder ? <span className="area-edit-summary__folder" {...cutTitle}><bdi>{folder}</bdi></span> : null}
     <Counts added={added} deleted={deleted ?? removed ?? 0} />
     {diff ? <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span> : null}
   </>;
@@ -200,7 +201,7 @@ export const EditSummary = /* @__PURE__ */ forwardRef<HTMLElement, EditSummaryPr
         {code ? <>
           <button type="button" className="area-edit-summary__code-toggle" aria-expanded={showCode} aria-controls={codeId}
             data-open={showCode ? "" : undefined} onClick={toggleCode}>
-            <span className="area-edit-summary__base">{codeLabel}</span>
+            <span className="area-edit-summary__base" {...cutTitle}>{codeLabel}</span>
             {counted ? <Counts added={added ?? 0} deleted={deleted ?? 0} /> : null}
             <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
           </button>

@@ -1,3 +1,4 @@
+import { cutTitle } from "./cut-title.ts";
 import { LinkAnchor } from "./link-component.tsx";
 import { createContext, forwardRef, useContext, useId, useRef } from "react";
 import { useControllableValue } from "./controllable-value.ts";
@@ -137,11 +138,11 @@ export const NavGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, NavGroupProps
       {label ? (
         <div className={cx("area-nav__label", sticky && "area-nav__label--sticky")} id={folds ? undefined : labelId}>
           {folds ? (
-            <button type="button" className="area-nav__toggle" id={labelId} aria-expanded={shown} aria-controls={itemsId} onClick={toggle}>
+            <button type="button" className="area-nav__toggle" id={labelId} aria-expanded={shown} aria-controls={itemsId} onClick={toggle} {...cutTitle}>
               <span>{label}</span>
               <span className="area-nav__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
             </button>
-          ) : <span>{label}</span>}
+          ) : <span {...cutTitle}>{label}</span>}
           {actions ? <div className="area-nav__actions">{actions}</div> : null}
         </div>
       ) : null}
@@ -190,6 +191,8 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
   // Disabled wins; an inactive item is unavailable as disabled is, but stays a Tab stop.
   const inactive = Boolean(inactiveProp) && !disabled;
   const unavailable = disabled || inactive;
+  // The reason shows on hover and focus and describes the item, as an Area Tooltip does; a cut name leaves the hover to it.
+  const reason = inactive && inactiveText != null && inactiveText !== false;
   const anchor = (
     <LinkAnchor
       ref={ref}
@@ -217,12 +220,11 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
           {icon}
         </span>
       ) : null}
-      {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text">{children}</span>}
+      {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text" {...(reason ? {} : cutTitle)}>{children}</span>}
       {trailing ? <span className="area-nav__trailing">{trailing}</span> : null}
     </LinkAnchor>
   );
-  // The reason shows on hover and focus and describes the item, as an Area Tooltip does.
-  const link = inactive && inactiveText != null && inactiveText !== false
+  const link = reason
     ? <AnchoredTooltip trigger={anchor} side="right" surface={props => <div role="tooltip" className={tooltipVariants({})} {...(props as HTMLAttributes<HTMLDivElement> & { ref: Ref<HTMLDivElement> })}>{inactiveText}</div>} />
     : anchor;
   return actions ? <div className={cx("area-nav__row", revealActions && "area-nav__row--reveal")}>{link}<div className="area-nav__actions">{actions}</div></div> : link;

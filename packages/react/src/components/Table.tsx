@@ -1,3 +1,4 @@
+import { cutTitle } from "./cut-title.ts";
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
@@ -153,7 +154,7 @@ export const TableGroup = /* @__PURE__ */ forwardRef<HTMLTableSectionElement, Ta
           <button type="button" className="area-table__group-toggle" aria-expanded={expanded}
             onClick={event => setExpanded(!expanded, event)}>
             <span className="area-table__group-chevron" aria-hidden="true"><Glyph name="chevron-down" rotate={expanded ? undefined : 270} /></span>
-            <span className="area-table__group-name">{heading}</span>
+            <span className="area-table__group-name" {...cutTitle}>{heading}</span>
             {count !== undefined ? <span className="area-table__group-count">{count}</span> : null}
           </button>
           {summary !== undefined && summary !== null ? <span className="area-table__group-summary">{summary}</span> : null}

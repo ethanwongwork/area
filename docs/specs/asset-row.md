@@ -139,3 +139,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-27 · A picture that can't load (RV-04)
 
 - It showed the browser's broken image; now the image icon stands in the well, named by `previewAlt`. `fallback-image.tsx`, shared with Asset card and Attachment.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- The asset's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

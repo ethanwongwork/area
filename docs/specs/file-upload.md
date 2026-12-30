@@ -342,3 +342,7 @@ the row appears, so "Complete" says which file and a list of rows is not several
 ### 2026-12-27 · The size's line goes with its status (C5A-15)
 
 - The line between the size and the status belongs to the status, so when the status wraps under the size the line goes too. An error showed "1.2 MB" with a line and nothing after it. Side by side, nothing moves.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A file's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

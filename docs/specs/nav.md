@@ -571,3 +571,7 @@ close; Tabs switches views of one page.
 - `NavSeparator` in a horizontal nav is `aria-orientation="vertical"`; it was read as horizontal.
 - `NavGroup`'s `onOpenChange(open, event)` passes the press.
 - Gallery: a trough tile; the sidebar recipe no longer shares the default tile's name.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- An item's or a group heading's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.
