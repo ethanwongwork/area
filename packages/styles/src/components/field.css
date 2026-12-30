@@ -192,6 +192,10 @@
   }
   .area-field--horizontal > .area-field__count,
   .area-field--inline > .area-field__count { grid-column: 2; justify-self: end; }
+  /* The count holds the end of the description's last line, as in the other layouts (C7A-07): one grid row under the
+     control, the description leaving the count its room. */
+  :is(.area-field--horizontal, .area-field--inline) > :nth-child(3 of :not(.area-sr-only)):is(.area-field__description):has(+ .area-field__count) { grid-row: 2; padding-inline-end: calc(9ch + var(--area-space-8)); }
+  :is(.area-field--horizontal, .area-field--inline) > :nth-child(3 of :not(.area-sr-only)):is(.area-field__description) + .area-field__count { grid-row: 2; align-self: end; }
 
   /* An inspector switch is the right edge of a row, like a trailing control in a settings panel. */
   .area-panel .area-field--horizontal > .area-switch,

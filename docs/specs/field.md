@@ -244,3 +244,7 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
 - In `auto` the label was centered on the whole Textarea, 18 low of its first line at three rows. Horizontal and inline set it by md's inset, so it was 2 low beside a `sm` Textarea and 3 to 5 high with a `labelAction`. The two now share a baseline (0 off in all three, at every size and setting); under `auto` a label on a line of its own stays at the top.
 - In `auto`, beside a vertical Stack of options, the label starts on the first option's line, as horizontal does.
 - A label that carries a mark keeps the md inset: its baseline is the mark's foot. Not checked in Firefox.
+
+### 2026-12-30 · The count under a control beside its label (C7A-07)
+
+- In horizontal and inline the count stood on a line of its own under the description. It ends the description's last line, as in the other layouts, and the description leaves it its room.
