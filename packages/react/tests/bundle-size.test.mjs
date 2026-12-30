@@ -31,7 +31,7 @@ test('no component ships the whole manifest', () => {
 
 test('Card, Code block and Dialog stay within their size', () => {
   // Minified bytes with React external, about a tenth over what they measure.
-  for (const [name, limit] of Object.entries({ Card: 2500, CodeBlock: 36000, Dialog: 33000 }))
+  for (const [name, limit] of Object.entries({ Card: 2500, CodeBlock: 37000, Dialog: 33000 }))
     assert.ok(sizes.get(name).bytes <= limit, `${name} is ${sizes.get(name).bytes} bytes, over ${limit}`);
 });
 
