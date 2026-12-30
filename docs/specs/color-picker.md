@@ -186,7 +186,9 @@ foreground/background popover (the background is a prop).
   Enter/blur, bounds, arithmetic); hex and CSS fields keep a draft while typing and commit on
   Enter/blur, Escape restores. CSS accepts hex, `rgb()`/`rgba()` and `hsl()`/`hsla()`.
 - State is HSV, so hue survives gray and black. Values are canonical `#RRGGBB` or
-  `#RRGGBBAA`; `name` submits one hidden value; form reset restores the default.
+  `#RRGGBBAA`; `name` submits one hidden value; form reset restores the default. A color the page
+  holds wins: one it does not take gives way to its own, and the next change counts from there. Every change passes its
+  event except the eyedropper's and a held stepper's repeats.
 - Forced colors: thumbs draw Canvas/CanvasText rings.
 
 ## Peers and consistency
@@ -455,3 +457,9 @@ The "%" side took `ui-cluster` (off the density waiting list); the lift and the 
 
 - The value row's opacity is Color field's: the number ends at the "%", which ends at the inset. The part is 6 narrower (59.2 → 53.2 at sm, type 13; 79.7 → 69.7 at type 16, Comfortable), and the hex or channels take the room.
 - The format select is still as wide as the format chosen: Select's own rule on its own is its longest option (P3-04), set aside here for the value fields' room.
+
+### 2026-12-30 · The page's color wins, and typed values pass their event (C7C-03, C7C-12)
+
+- A refused color stayed in the area, the swatch and the hex, and the next change built on it. They return to the page's color. A gray the page takes keeps its hue.
+- A typed hex, CSS color, channel or opacity, and a channel slider, pass their event to `onValueChange` (`onOklchChange` with `gamut`); they passed none.
+- The color is held with `useControllableValue`, its hue and the gamut note with `useValueView`. Held by the behaviour suite `own-value`.

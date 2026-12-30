@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { composing } from "./composing.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { FormValue, useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, SyntheticEvent } from "react";
@@ -74,6 +76,7 @@ const wordsOf = (labels: ColorPickerLabels = {}) => ({ ...WORDS, ...labels, view
 /** OKLCH chroma is shown as a percentage of 0.4, the reference CSS Color 4 uses for `C%`. */
 const CHROMA_PERCENT = 0.004;
 type Hsva = [number, number, number, number];
+const editOf = (hex: string) => ({ hsva: hexToHsv(hex) as Hsva, mapped: false });
 
 /** CSS text in hex, rgb()/rgba(), hsl()/hsla() or oklch(). */
 function parseCss(text: string, hue: number): Hsva | null {
@@ -102,18 +105,18 @@ function formatCss([h, s, v, a]: Hsva, alpha: boolean) {
 }
 
 /** A text entry that shows a draft while typing and commits on Enter or blur; Escape restores. */
-function DraftInput({ value, valid, onCommit, ...rest }: { value: string; valid: (text: string) => boolean; onCommit: (text: string) => void } & Omit<Parameters<typeof Input>[0], "value" | "onChange">) {
+function DraftInput({ value, valid, onCommit, ...rest }: { value: string; valid: (text: string) => boolean; onCommit: (text: string, event: SyntheticEvent) => void } & Omit<Parameters<typeof Input>[0], "value" | "onChange">) {
   // The draft exists only while editing; otherwise the field shows the committed value.
   const [draft, setDraft] = useState<string | null>(null);
   const shown = draft ?? value;
-  const commit = () => { if (draft !== null && draft !== value && valid(draft)) onCommit(draft); setDraft(null); };
+  const commit = (event: SyntheticEvent) => { if (draft !== null && draft !== value && valid(draft)) onCommit(draft, event); setDraft(null); };
   return <Input {...rest} value={shown} spellCheck={false} autoCapitalize="off" invalid={!valid(shown)}
     onChange={event => setDraft(event.target.value)} onBlur={commit}
     onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
       // Enter and Escape are the field's only while a draft waits: otherwise Enter submits the form and Escape closes
       // the popover the picker stands in, as from any other control (SF-47).
       if (composing(event) || draft === null || draft === value) return;
-      if (event.key === "Enter") { commit(); event.preventDefault(); }
+      if (event.key === "Enter") { commit(event); event.preventDefault(); }
       if (event.key === "Escape") { setDraft(null); event.preventDefault(); }
     }} />;
 }
@@ -122,7 +125,7 @@ interface EyeDropperResult { sRGBHex: string }
 type EyeDropperConstructor = new () => { open: () => Promise<EyeDropperResult> };
 
 /** One editable channel of a color model, for both the value fields and the sliders. */
-interface Channel { id: string; name: ColorChannelName; short: string; max: number; value: number; set: (n: number) => void }
+interface Channel { id: string; name: ColorChannelName; short: string; max: number; value: number; set: (n: number, event?: SyntheticEvent) => void }
 
 export interface ColorPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** `surface` (default): a floating plate. `plain`: no plate, for a picker inside a Popover or Panel. */
@@ -135,7 +138,7 @@ export interface ColorPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   value?: string;
   /** The color at first as hex, uncontrolled. */
   defaultValue?: string;
-  /** Called with the new hex, and the event behind it when there is one (none for the eyedropper or a typed commit). */
+  /** Called with the new hex, and the event behind it when there is one (none for the eyedropper or a held stepper's repeats). */
   onValueChange?: (value: string, event?: SyntheticEvent) => void;
   /** Submits the hex with a form under this name. */
   name?: string;
@@ -222,38 +225,31 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
   const partName = (part: string) => words.part(groupName, part);
   const id = useId();
   const initial = normalizeHexColor(defaultValue) ?? "#8D4DF3";
-  const [local, setLocal] = useState(initial);
-  const color = value === undefined ? local : normalizeHexColor(value) ?? initial;
+  const given = value === undefined ? undefined : normalizeHexColor(value) ?? initial;
+  const [color, setColor, putColor] = useControllableValue(given, initial, onValueChange);
   const [original] = useState(color);
-  const [hsva, setHsva] = useState<Hsva>(() => hexToHsv(color));
+  // The color as it is edited: a gray keeps its hue, and a color the page refused gives way to the one it holds (C7C-03).
+  // `mapped`: the last edit was outside sRGB.
+  const [{ hsva, mapped: gamutMapped }, setEdited, ask] = useValueView<string, { hsva: Hsva; mapped: boolean }>(given, () => editOf(color), editOf);
   const [localModel, setLocalModel] = useState<ColorModel>(defaultModel);
   const model = modelProp ?? localModel;
   const [localView, setLocalView] = useState<ColorView>(defaultView ?? views[0] ?? "spectrum");
   const view = viewProp ?? (views.includes(localView) ? localView : views[0] ?? "spectrum");
   const [canSample, setCanSample] = useState(false);
   const [sampling, setSampling] = useState(false);
-  const [gamutMapped, setGamutMapped] = useState(false);
-  const lastEmitted = useRef(color);
   const root = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
   const [h, s, v, a] = hsva;
 
   useEffect(() => { setCanSample(typeof window !== "undefined" && "EyeDropper" in window); }, []);
-  useEffect(() => {
-    if (color !== lastEmitted.current) setHsva(hexToHsv(color));
-    lastEmitted.current = color;
-  }, [color]);
-  useFormReset(root, () => { if (value === undefined) { setLocal(initial); setHsva(hexToHsv(initial)); lastEmitted.current = initial; } }, { form });
+  useFormReset(root, () => { putColor(initial); if (given === undefined) setEdited(editOf(initial)); }, { form });
 
   function emit(next: Hsva, mapped = false, event?: SyntheticEvent) {
     if (disabled) return;
     const channels: Hsva = [((next[0] % 360) + 360) % 360, clamp(next[1], 0, 100), clamp(next[2], 0, 100), alpha ? clamp(next[3], 0, 100) : 100];
     const hex = hsvToHex(...channels);
-    setHsva(channels);
-    setGamutMapped(mapped);
-    if (value === undefined) setLocal(hex);
-    lastEmitted.current = hex;
-    if (hex !== color) onValueChange?.(hex, event);
+    ask(hex, { hsva: channels, mapped });
+    if (hex !== color) setColor(hex, event);
   }
   const set = (index: 0 | 1 | 2 | 3, n: number, event?: SyntheticEvent) => { const next = [...hsva] as Hsva; next[index] = n; emit(next, false, event); };
 
@@ -297,13 +293,13 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
 
   // Channels of the current model. Hex and CSS edit through RGB in the slider view.
   const channels: Channel[] = (() => {
-    const setRgb = (i: number) => (n: number) => { const next = [...rgb] as Rgb; next[i] = n; emit([...rgbToHsv(next, h), a]); };
-    const setHsl = (i: number) => (n: number) => { const next = [...hsl] as [number, number, number]; next[i] = n; emit([...hslToHsv(...next), a]); };
-    const setOk = (i: number) => (n: number) => {
+    const setRgb = (i: number) => (n: number, event?: SyntheticEvent) => { const next = [...rgb] as Rgb; next[i] = n; emit([...rgbToHsv(next, h), a], false, event); };
+    const setHsl = (i: number) => (n: number, event?: SyntheticEvent) => { const next = [...hsl] as [number, number, number]; next[i] = n; emit([...hslToHsv(...next), a], false, event); };
+    const setOk = (i: number) => (n: number, event?: SyntheticEvent) => {
       const next: [number, number, number] = [oklch[0] * 100, oklch[1] / CHROMA_PERCENT, oklch[2]];
       next[i] = n;
       const result = oklchToRgb([next[0] / 100, next[1] * CHROMA_PERCENT, next[2]]);
-      emit([...rgbToHsv(result.rgb, h), a], result.mapped);
+      emit([...rgbToHsv(result.rgb, h), a], result.mapped, event);
     };
     if (model === "hsl") return [
       { id: "hsl-h", name: "hue", short: "H", max: 360, value: hsl[0], set: setHsl(0) },
@@ -311,9 +307,9 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
       { id: "hsl-l", name: "lightness", short: "L", max: 100, value: hsl[2], set: setHsl(2) },
     ];
     if (model === "hsb") return [
-      { id: "hsb-h", name: "hue", short: "H", max: 360, value: h, set: (n: number) => set(0, n) },
-      { id: "hsb-s", name: "saturation", short: "S", max: 100, value: s, set: (n: number) => set(1, n) },
-      { id: "hsb-b", name: "brightness", short: "B", max: 100, value: v, set: (n: number) => set(2, n) },
+      { id: "hsb-h", name: "hue", short: "H", max: 360, value: h, set: (n, event) => set(0, n, event) },
+      { id: "hsb-s", name: "saturation", short: "S", max: 100, value: s, set: (n, event) => set(1, n, event) },
+      { id: "hsb-b", name: "brightness", short: "B", max: 100, value: v, set: (n, event) => set(2, n, event) },
     ];
     if (model === "oklch") return [
       { id: "ok-l", name: "lightness", short: "L", max: 100, value: oklch[0] * 100, set: setOk(0) },
@@ -354,13 +350,13 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
   const field = (channel: Channel) => (
     <NumberField key={channel.id} size="sm" variant="soft" aria-label={partName(words.channels[channel.name])}
       min={0} max={channel.max} step={1} fractionDigits={0} value={Math.round(channel.value)} disabled={disabled}
-      onValueCommit={n => { if (n !== null) channel.set(n); }} />
+      onValueChange={(n, event) => { if (n !== null) channel.set(n, event); }} />
   );
   const valueFields = (): ReactNode => {
     if (model === "css") return <DraftInput className="area-color-picker__text-field" size="sm" variant="soft" aria-label={partName(words.css)} disabled={disabled}
-      value={formatCss(hsva, alpha)} valid={text => parseCss(text, h) !== null} onCommit={text => { const next = parseCss(text, h)!; emit(alpha ? next : [next[0], next[1], next[2], 100]); }} />;
+      value={formatCss(hsva, alpha)} valid={text => parseCss(text, h) !== null} onCommit={(text, event) => { const next = parseCss(text, h)!; emit(alpha ? next : [next[0], next[1], next[2], 100], false, event); }} />;
     if (model === "hex") return <DraftInput className="area-color-picker__text-field" size="sm" variant="soft" aria-label={partName(words.hex)} disabled={disabled} maxLength={7}
-      value={opaque.slice(1)} valid={text => normalizeHexColor(text)?.length === 7} onCommit={text => emit([...hexToHsv(normalizeHexColor(text)!).slice(0, 3), a] as Hsva)} />;
+      value={opaque.slice(1)} valid={text => normalizeHexColor(text)?.length === 7} onCommit={(text, event) => emit([...hexToHsv(normalizeHexColor(text)!).slice(0, 3), a] as Hsva, false, event)} />;
     return channels.map(field);
   };
 
@@ -379,7 +375,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
       ? <>
         {channels.map(channel => sliderRow(channel.short, <input className="area-color-picker__slider" data-channel={channel.id} type="range"
           aria-label={partName(words.channels[channel.name])} min={0} max={channel.max} step={channel.max > 100 ? 1 : 0.5} value={+channel.value.toFixed(1)} disabled={disabled}
-          onChange={event => channel.set(+event.target.value)} />))}
+          onChange={event => channel.set(+event.target.value, event)} />))}
         {alphaTrack && sliderRow("A", alphaTrack)}
       </>
       : alphaTrack;
@@ -446,7 +442,7 @@ const SpectrumPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerPro
           {valueFields()}
           {alpha && model !== "css" && <NumberField className="area-color-picker__opacity" size="sm" variant="soft" aria-label={partName(words.opacityPercent)}
             min={0} max={100} step={1} fractionDigits={0} unit="%" value={Math.round(a)} disabled={disabled}
-            onValueCommit={n => { if (n !== null) set(3, n); }} />}
+            onValueChange={(n, event) => { if (n !== null) set(3, n, event); }} />}
         </InputGroup>
       </div>
       {gamutMapped && <p className="area-color-picker__note">{words.gamutNote}</p>}
@@ -495,19 +491,18 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
     const l = clamp(next.l, low, high), h = ((next.h % 360) + 360) % 360;
     return tidy({ l, h, c: clamp(next.c, 0, Math.min(gamut.chroma, Math.floor(reach(l, h) * 1e4) / 1e4)) });
   };
-  const [local, setLocal] = useState<OklchValue>(() => hold(defaultOklch ?? { l: high, c: 0, h: 0 }));
-  const color = oklch ? hold(oklch) : local;
+  const first = () => hold(defaultOklch ?? { l: high, c: 0, h: 0 });
+  const [color, setColor, putColor] = useControllableValue(oklch && hold(oklch), first, onOklchChange);
   const root = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  useFormReset(root, () => { if (!oklch) setLocal(hold(defaultOklch ?? { l: high, c: 0, h: 0 })); }, { form });
+  useFormReset(root, () => putColor(first()), { form });
   const canvas = useRef<HTMLCanvasElement | null>(null);
 
   function emit(next: OklchValue, event?: SyntheticEvent) {
     if (disabled) return;
     const held = hold(next);
-    if (!oklch) setLocal(held);
     if (held.l === color.l && held.c === color.c && held.h === color.h) return;
-    onOklchChange?.(held, event);
+    setColor(held, event);
     onValueChange?.(hexOf(held), event);
   }
 
@@ -553,7 +548,7 @@ const GamutPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ColorPickerProps 
   } as CSSProperties;
   const field = (id: string, name: ColorChannelName, n: number, max: number, digits: number, unit: string | undefined, set: (n: number) => OklchValue) => (
     <NumberField key={id} size="sm" variant="soft" aria-label={partName(words.channels[name])} min={0} max={max} step={1 / 10 ** digits}
-      fractionDigits={digits} unit={unit} value={n} disabled={disabled} onValueCommit={next => { if (next !== null) emit(set(next)); }} />
+      fractionDigits={digits} unit={unit} value={n} disabled={disabled} onValueChange={(next, event) => { if (next !== null) emit(set(next), event); }} />
   );
 
   return <div {...rest} ref={mergedRef} role="group" aria-label={groupName} aria-disabled={disabled || undefined}
