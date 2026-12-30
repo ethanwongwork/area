@@ -114,6 +114,44 @@
     --_m-own: 0 0 0 0 transparent;
   }
 
+  /* Quiet words on a see-through part step toward the body ink (owner, 2026-12-30, C7B-03). The part lets the page show, and
+     over one that contrasts with the theme the quiet inks read at 2.2 to 4:1 on Glass, where the body ink holds. The step
+     grows with the square of how much shows through: none on an opaque part, whole before the reading floor. The part keeps
+     the inks it was given and what is inside reads the stepped ones, since a property can't be written from itself; a part
+     inside another steps only what the outer one has not. */
+  :where([data-area-material]) :is(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) {
+    --_m-see-light: min(1, 8.8 * (1 - var(--_m-alpha-light)) * (1 - var(--_m-alpha-light))); /* spec: 0.96 at Glass */
+    --_m-see-dark: min(1, 12.4 * (1 - var(--_m-alpha-dark)) * (1 - var(--_m-alpha-dark))); /* spec: 1 at Glass */
+    --_m-step-light: max(0, var(--_m-see-light) - var(--_m-stepped-light, 0));
+    --_m-step-dark: max(0, var(--_m-see-dark) - var(--_m-stepped-dark, 0));
+    /* An ink with a hue needs less, and keeps some of it. */
+    --_m-hue-step-light: min(1, 2.15 * (1 - var(--_m-alpha-light))); /* spec: 0.71 at Glass */
+    --_m-hue-step-dark: min(1, 5 * (1 - var(--_m-alpha-dark)) * (1 - var(--_m-alpha-dark))); /* spec: 0.41 at Glass */
+    --_m-fg-muted: var(--area-fg-muted);
+    --_m-fg-quiet: var(--area-fg-quiet);
+  }
+  :where([data-area-material]) :where(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) > :where(:not(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome])) {
+    --_m-stepped-light: var(--_m-see-light);
+    --_m-stepped-dark: var(--_m-see-dark);
+    --area-fg-muted: light-dark(color-mix(in oklab, var(--_m-fg-muted), var(--area-fg-default) calc(var(--_m-step-light) * 100%)), color-mix(in oklab, var(--_m-fg-muted), var(--area-fg-default) calc(var(--_m-step-dark) * 100%)));
+    --area-fg-quiet: light-dark(color-mix(in oklab, var(--_m-fg-quiet), var(--area-fg-default) calc(var(--_m-step-light) * 100%)), color-mix(in oklab, var(--_m-fg-quiet), var(--area-fg-default) calc(var(--_m-step-dark) * 100%)));
+  }
+  :where([data-area-material] :is(.area-menu__item[data-selected], [data-area-selected]:not([data-area-selected="false"]))) { --area-fg-quiet: var(--area-fg-default); } /* a chosen row has the body ink already (selection.css), restated after the rule above */
+  /* The words that read another role, where they lie on the part itself; a field, a Badge and a soft Button have a fill of
+     their own. With no see-through part around them the step is 0. */
+  :where([data-area-material]) :is(.area-menu__item:not(.area-menu__item--danger) > .area-menu__shortcut, .area-timestamp) { color: light-dark(color-mix(in oklab, var(--area-fg-subtle), var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-subtle), var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-command-palette__input::placeholder { color: light-dark(color-mix(in oklab, var(--area-input-placeholder), var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, var(--area-input-placeholder), var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-button--ghost:not(.area-button--neutral) { --_fg: light-dark(color-mix(in oklab, var(--_tone-fg), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--_tone-fg), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-link--action { --_ink: light-dark(color-mix(in oklab, var(--area-fg-action), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-action), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-link--blue { --_ink: light-dark(color-mix(in oklab, var(--area-hue-blue-text), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-hue-blue-text), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-field__validation:not([data-tone="neutral"]) { --_m-tone: var(--area-field-error-color); color: light-dark(color-mix(in oklab, var(--_m-tone), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--_m-tone), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-field__validation[data-tone="success"] { --_m-tone: var(--area-fg-success-vivid); }
+  :where([data-area-material]) .area-field__validation[data-tone="warning"] { --_m-tone: var(--area-fg-warning-vivid); }
+  :where([data-area-material]) .area-color-picker__contrast:not([data-pass]) > .area-color-picker__contrast-level { color: light-dark(color-mix(in oklab, var(--area-fg-danger), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-danger), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  /* A destructive row's parts mix from the row's own red, and its keys, on a plate of it, go on to the body ink. */
+  :where([data-area-material]) .area-menu__item--danger:not([data-disabled], [aria-disabled="true"]) > * { color: light-dark(color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-menu__item--danger:not([data-disabled], [aria-disabled="true"]) .area-kbd { color: light-dark(color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+
   /* Each part's own fill, which the tone ring darkens, and its own shadow, kept after the material's. */
   /* A Button's state sets `--_m-raw` (its fill), `--_m-frame` (its edge) and `--_m-wash` (what lies over the fill beside the
      material), never a background image of its own: the gradient stroke draws the fill and edge as image layers, and a state

@@ -42,6 +42,12 @@ test('the gradient stroke is drawn in the border, over the edge, never under the
   assert.deepEqual(strokes.map(rule => split(value(rule.body, 'background-clip')).slice(-3)), [['padding-box', 'border-box', 'border-box'], ['padding-box', 'border-area', 'border-area']]);
 });
 
+test('every see-through part steps its quiet words, whatever group it is in (C7B-03)', () => {
+  const see = rules.find(rule => rule.body.includes('--_m-see-light:'));
+  const listed = see.selector;
+  for (const rule of rules.filter(rule => rule.body.includes('--_m-alpha-light: var(--area-material-'))) for (const part of split(rule.selector.match(/^:where\(\[data-area-material\]\) (?::is\((.*)\)|(.*))$/).slice(1).find(Boolean))) assert.ok(listed.includes(part), part);
+});
+
 test('the surface Toolbar is a floating surface, not chrome (C7B-02)', () => {
   const group = name => rules.find(rule => rule.body.includes(`--_m-image: var(--area-material-${name}-image)`));
   assert.ok(parts(group('overlays')).includes('.area-toolbar--surface'));

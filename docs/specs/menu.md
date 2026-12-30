@@ -501,3 +501,15 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
   press as far past it (1.17). The sheen had lightened the ground at the top almost to the plate. Every overlay's hover takes
   it. Light, and every material with no sheen on its overlays, are unchanged. A hovered row is now almost a
   selected row's plate there (1.13 → 1.01:1; the check still tells them apart): the owner's to weigh (RV3-02).
+
+### 2026-12-30 · Words and hover on Glass, the edge on Glow (C7B-03, RV3-02, RV3-01)
+
+- **Quiet words on Glass** (labels, descriptions, shortcuts, a destructive row) step toward the body ink as far as the page shows through.
+  Over a page that contrasts with the theme they read at 4.5:1 or more, also over plain black and white: label 3.45 → 8.24:1
+  over #1c1c1e in light, description 2.90 → 6.93, Delete 2.98 → 5.68; in dark over #f2f2f2 3.41 → 5.76, 4.17 → 7.06, 4.08 → 5.20. The
+  glass is as clear as before. The price is that quiet and loud words sit closer there.
+- **A hovered row on dark Glass** is #242424, halfway: 1.11:1 over the ground at the top of a menu and 1.07:1 under the selected row
+  (it was #282828: 1.17 and 1.01). A press is still past it.
+- **On light Glow** the edge is the one with no material: 1.16 → 1.26:1. Dark is unchanged (2.38).
+- **Why:** owner, on the decisions page: "Take the recommendations". Every overlay takes all three. Held by the behaviour suites
+  `materials` and `materials-glass`.
