@@ -575,3 +575,12 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   White labels keep 4.68:1 or more. The neutral solid and the other materials are unchanged.
 - **Why:** owner, on the decisions page: a hover should be seen on every material. The strength is `hover` on the bundle
   (`axes/material.ts`, `--area-material-hover`).
+
+## Glow's gradient edge, 2026-12-30 (GLOW-STROKE)
+
+- **What changed:** Glow's light-to-shade is drawn in the edge of a solid, outline or soft Button, in every state that keeps the
+  material. An outline's edge in dark goes #454545 at the top to #282828 at the foot (it was #333333 all round); in light #ebebeb to
+  #cecece (#e2e2e2). A solid's foot in light is #d1d1d1 (#ffffff).
+- The shade that showed inside an outline Button in dark is gone: #101317 a few pixels in → #02050a, which is the page's own glow.
+- **Why:** owner, on the decisions page: the setting should do what it says. The layer was clipped to the fill, under it.
+- Menus, dialogs and cards take no stroke on Glow and don't change. Held by the behaviour suite `materials`.

@@ -36,6 +36,12 @@ test('every image layer of the gradient stroke has its own clip (C7B-01)', () =>
   assert.equal(split(value(rules.find(rule => /:active/.test(rule.selector) && /\.area-button/.test(rule.selector)).body, '--_m-image')).length, 4, 'a press turns all four off');
 });
 
+test('the gradient stroke is drawn in the border, over the edge, never under the fill (GLOW-STROKE)', () => {
+  const image = split(value(strokes[0].body, 'background-image'));
+  assert.deepEqual(image.slice(-2), ['var(--_m-stroke-image)', 'linear-gradient(var(--_m-frame), var(--_m-frame))']);
+  assert.deepEqual(strokes.map(rule => split(value(rule.body, 'background-clip')).slice(-3)), [['padding-box', 'border-box', 'border-box'], ['padding-box', 'border-area', 'border-area']]);
+});
+
 test('the surface Toolbar is a floating surface, not chrome (C7B-02)', () => {
   const group = name => rules.find(rule => rule.body.includes(`--_m-image: var(--area-material-${name}-image)`));
   assert.ok(parts(group('overlays')).includes('.area-toolbar--surface'));

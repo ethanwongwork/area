@@ -281,11 +281,11 @@
       background-color: var(--_m-frame-ground, transparent); /* takes the last layer's clip: under the edge alone */
       background-image: var(--_m-image), var(--_m-wash, none), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
       background-origin: border-box;
-      background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box; /* the material's four paints, the wash, the fill, the stroke; the edge. The stroke's light-to-shade has always been clipped under the fill, so only the edge's one colour shows; drawing it changes every Glow edge, the owner's call (C7B-05) */
+      background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box; /* the material's four paints, the wash, the fill; in the border the light-to-shade over the edge's color. The light-to-shade was clipped to the fill until 2026-12-30, under it, and showed only inside a clear Button (owner, GLOW-STROKE); a group the stroke does not reach has it at no strength */
     }
     @supports (background-clip: border-area) {
       [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
-        background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area;
+        background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area, border-area;
       }
     }
   }
