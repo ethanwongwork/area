@@ -1,5 +1,6 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { FormValue, useFormReset } from "./form-value.tsx";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
@@ -17,10 +18,11 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   /** The number at first, uncontrolled; empty by default. */
   defaultValue?: number | null;
   /**
-   * Called with the new value and the event behind it (a held stepper's repeats have none), also while a scrub drags.
+   * Called with the new value and the event behind it, also while a scrub drags. A held stepper's repeats and a scrub put
+   * back with Escape, whose key the page hears and not the field, have none.
    */
   onValueChange?: (value: number | null, event?: SyntheticEvent) => void;
-  /** Called with the value once it is final: a typed value on Enter or blur, a step, or the end of a scrub. */
+  /** Called with the value once it is final: a typed value on Enter or blur, a step, or the end of a scrub that moved it. */
   onValueCommit?: (value: number | null) => void;
   /** The least value; a typed or stepped value stops there. */
   min?: number;
@@ -91,9 +93,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const groupState = useContext(InputGroupContext);
   const disabled = disabledProp ?? groupState.disabled;
   const validationStatus = validationStatusProp ?? groupState.validationStatus;
-  const controlled = value !== undefined;
-  const [internal, setInternal] = useState<number | null>(defaultValue);
-  const numeric = controlled ? value : internal;
+  const [numeric, setNumeric, putNumeric] = useControllableValue(value, defaultValue, onValueChange, true);
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [hasScrubbed, setHasScrubbed] = useState(false);
@@ -104,7 +104,7 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
   const inputId = id ?? `area-number-${generatedId}`;
-  useFormReset(inputRef, () => { if (!controlled) { setInternal(defaultValue); setDraft(null); setError(false); } });
+  useFormReset(inputRef, () => { putNumeric(defaultValue); setDraft(null); setError(false); });
   const validStep = Number.isFinite(step) && step > 0 ? step : 1;
   const digits = Math.min(10, Math.max(0, fractionDigits ?? Math.max((String(validStep).split(".")[1] ?? "").length, (String(numeric ?? 0).split(".")[1] ?? "").length)));
   const symbols = new Intl.NumberFormat(locale, { numberingSystem: "latn" }).formatToParts(12345.6);
@@ -115,11 +115,11 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const disabledState = disabled || readOnly;
   const invalidState = error || invalid || validationStatus === "error" || fieldValidationStatus === "error" || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const resolvedValidation = invalidState ? "error" : validationStatus ?? fieldValidationStatus;
+  // A value that moves nothing (typed past the bound it stands at, a step there, or one smaller than the value's own
+  // digits) is no change, so nobody is told (C5A-24, C7C-08).
   const commitValue = (next: number | null, event?: SyntheticEvent) => {
     const bounded = next == null ? null : clampNumber(next, min, max);
-    if (!controlled) setInternal(bounded);
-    onValueChange?.(bounded, event);
-    onValueCommit?.(bounded);
+    if (mixed || bounded !== numeric) { setNumeric(bounded, event); onValueCommit?.(bounded); }
     setDraft(null);
     setError(false);
   };
@@ -130,14 +130,10 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     if (parsed === null) { setError(true); return; }
     commitValue(parsed, event);
   };
-  // A step that moves nothing (at a bound, or smaller than the value's own digits) is no change, so nobody is told (C5A-24).
-  const commitStep = (next: number, event?: SyntheticEvent) => {
-    if (!mixed && next === numeric) { setDraft(null); setError(false); } else commitValue(next, event);
-  };
   const stepBy = (delta: number, event?: SyntheticEvent) => {
     if (disabledState) return;
     const next = steppedNumber(mixed ? clampNumber(0, min, max) : numeric ?? clampNumber(0, min, max), delta, validStep, min, max);
-    commitStep(next, event);
+    commitValue(next, event);
   };
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     // Keys while an input method is composing belong to the composition (audit B-13).
@@ -151,9 +147,9 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
         event.preventDefault();
         stepBy((event.key === "PageUp" ? 10 : -10), event);
       } else if (event.key === "Home" && min !== undefined) {
-        event.preventDefault(); commitStep(clampNumber(min, min, max), event);
+        event.preventDefault(); commitValue(min, event);
       } else if (event.key === "End" && max !== undefined) {
-        event.preventDefault(); commitStep(clampNumber(max, min, max), event);
+        event.preventDefault(); commitValue(max, event);
       } else if (event.key === "Enter" && draft !== null) {
         // Enter commits an edit; with nothing to commit it submits the form, as Input (audit B-30).
         event.preventDefault(); commitDraft(event);
@@ -190,25 +186,27 @@ export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
     const next = steppedNumber(origin.from, ticks * multiplier, validStep, min, max);
     if (next !== origin.emitted) {
       origin.emitted = next;
-      if (!controlled) setInternal(next);
-      onValueChange?.(next, event);
+      setNumeric(next, event);
     }
   };
   const endScrub = () => {
-    if (scrubOrigin.current) onValueCommit?.(scrubOrigin.current.emitted);
+    const origin = scrubOrigin.current;
+    // A press that moved nothing commits nothing (C7C-09).
+    if (origin && origin.emitted !== origin.value) onValueCommit?.(origin.emitted);
     scrubOrigin.current = null;
     setHasScrubbed(false);
     removeEscape.current?.(); removeEscape.current = null;
   };
-  const cancelScrub = () => {
+  const cancelScrub = (event?: SyntheticEvent) => {
     const origin = scrubOrigin.current;
-    if (origin && !controlled) setInternal(origin.value);
-    if (origin && origin.emitted !== origin.value) onValueChange?.(origin.value);
+    if (origin && origin.emitted !== origin.value) setNumeric(origin.value, event);
     scrubOrigin.current = null;
     setHasScrubbed(false);
     removeEscape.current?.(); removeEscape.current = null;
   };
   useEffect(() => () => removeEscape.current?.(), []);
+  // A field that goes out of use mid-drag ends the drag at what it had reached (C7C-07).
+  useEffect(() => { if (disabledState) endScrub(); }, [disabledState]); // eslint-disable-line react-hooks/exhaustive-deps -- ends as the field goes out of use; endScrub is read as it is then
   useEffect(() => { if (mixed) setDraft(null); }, [mixed]);
   // Press and hold repeats, as native spinners and React Aria do: one step now, then every
   // 60ms after 400ms. The latest stepBy is read through a ref so repeats see the new value.

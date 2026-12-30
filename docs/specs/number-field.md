@@ -123,7 +123,8 @@ Decisions:
 
 Unchanged: `role="spinbutton"` text input with `aria-valuenow/min/max` and a value text that
 includes the unit; ArrowUp/Down step (Shift ×10, Alt ×0.1), Home/End, Enter commits, Escape
-cancels; arithmetic entry; scrub by 8px per step with pointer capture, cancel restores. The
+cancels; arithmetic entry; scrub by 8px per step with pointer capture, cancel restores, and a scrub ends where it is
+when the field goes disabled or read-only. A value that is no change is not told. The
 scrub handle is `aria-hidden`; the letter is not the accessible name, so each inspector
 field needs `aria-label` (the demos give "X position", "Width" and so on). `invalid` paints the
 error state and sets `aria-invalid`, as Input, Select and Textarea; `className` and `style`
@@ -286,3 +287,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - A Custom select in the trailing slot takes the stepper's corner, the field's less its 4 inset: 6 → 4 at md, 8 → 6 at lg, 4 at sm as before. One property (`--_step-corner`) sets both.
 - Two Number fields side by side in a Panel row stack when a value would be cut (panel.md).
 - P3-03 settled the unit's spacing on this field's: closed up to the number. Color field's opacity now follows it.
+
+### 2026-12-30 · Changes that are none, and a scrub that outlived its field (C7C-07, C7C-08, C7C-09, C7C-12)
+
+- Disabled or read-only mid-scrub, the drag ends and what it had reached is committed; it went on telling values.
+- Typing past the bound the value stands at, and a press on the handle that does not move, call neither `onValueChange` nor `onValueCommit`.
+- A scrub the browser cancels passes its event. One put back with Escape passes none: the page hears that key, not the field, so there is no React event to pass.
+- The value is held with `useControllableValue`; a form reset also drops a draft typed over a value the page holds. Held by the behaviour suite `own-value`.
