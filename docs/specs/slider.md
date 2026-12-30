@@ -625,5 +625,11 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-30 · The number fields hold their numbers (C7A-04)
 
 - Slider range's fields had room for three digits at md's insets, whatever the size and the range: at lg "100" was cut (18 of room for 23), and 1250, -100 and 0.25 were cut in most sizes. A field is as wide as the longest number its range can show (its ends, the steps next to them, the pair it holds; three digits at least) at its own size's insets. Room for three digits: md 26 as before, sm 30 → 26, lg 18 → 26. Held at type 12, 13, 14 and 16 by the behaviour suite `field-room`.
-- Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
-- With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.
+
+### 2026-12-30 · No column for a readout that isn't there (C7A-03)
+
+- With `startLabel` or `endLabel`, or its label above or inside, and no readout, a slider kept the gap before one: the track and the end label stopped 6 short of its end (234 of 240). They reach it.
+
+### 2026-12-30 · Slider range answers the pointer (C7A-09)
+
+- Its fill takes `selection-solid-hover` under the pointer, as Slider's; a bar's two ends go with it, a knob keeps its paint. Disabled, nothing changes.

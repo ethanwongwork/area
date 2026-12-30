@@ -355,6 +355,10 @@
   .area-slider--top > .area-slider__ends { grid-area: 3 / 1 / 4 / 3; }
   .area-slider--top:has(> .area-slider__ends) { grid-template-rows: auto var(--_height) auto; }
   .area-slider--vertical > .area-slider__ends { display: none; }
+  /* With no readout there is no column for it: its gap held the track, its end label or the words above it short of the
+     slider's end (C7A-03). */
+  .area-slider:is(.area-slider--top, .area-slider--inside, :has(> .area-slider__ends):not(:has(> .area-slider__label))):not(:has(> .area-slider__value)) { column-gap: 0; }
+  .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical, :has(> .area-slider__value)) { grid-template-columns: minmax(0, max-content) minmax(var(--_track-min, 0px), 1fr); }
 
   .area-slider[data-disabled] {
     cursor: not-allowed;
