@@ -345,3 +345,9 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
 
 - Labels in a bar with no room shorten to an ellipsis, down to a letter. The answer is `ToolbarOverflow`, not a least
   width, which would push commands out of the bar. The documentation says so.
+
+### 2026-12-30 · The surface under a material (C7B-02)
+
+- The surface bar keeps its Floating edge and its lift under every material, and takes the glass over the floating ground as
+  every overlay does. It was grouped with chrome, which replaced its shadow and painted the page's fill: edge contrast at the
+  top 1.25 → 1.00 in light and 1.57 → 1.00 in dark, now 1.25 and 1.57. With no material nothing moves.

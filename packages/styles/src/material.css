@@ -12,9 +12,9 @@
  *   selection  the selected Menu row, the current Nav row (concave)                               half
  *   surfaces   Cards                                                                              glass
  *   overlays   every floating surface (popup.css): Menus, Popovers, Hover cards, Toasts, Dialogs,   glass
- *              Drawers, Command palette, the surface Calendar and Color picker, Select's picker, the
- *              Video player's floating controller and round play
- *   chrome     Titlebar, the surface Toolbar, and a product's own regions marked data-area-chrome  glass
+ *              Drawers, Command palette, the surface Calendar and Color picker, the surface Toolbar,
+ *              Select's picker, the Video player's floating controller and round play
+ *   chrome     Titlebar, and a product's own regions marked data-area-chrome                      glass
  *
  * A searchable Menu is one overlay: its surface (`.area-menu__search-surface`) takes the glass and the Menu inside it
  * none (`:not(:where(...))` keeps each list's weight). The Toggletip's button is a ghost mark, and its note is a Tooltip,
@@ -86,7 +86,7 @@
     --_m-fill: var(--area-bg-surface);
     --_m-frame: var(--area-border-float);
   }
-  :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+  :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface) {
     --_m-image: var(--area-material-overlays-image);
     --_m-shadow: var(--area-material-overlays-shadow);
     --_m-stroke: var(--area-material-overlays-stroke);
@@ -97,7 +97,7 @@
     --_m-fill: var(--area-bg-float); /* the floating ground the surface paints without a material (plan A7.2, B6.1) */
     --_m-frame: var(--area-border-float);
   }
-  :where([data-area-material]) :is(.area-titlebar:not(.area-titlebar--floating), .area-toolbar--surface, [data-area-chrome]) {
+  :where([data-area-material]) :is(.area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) {
     --_m-image: var(--area-material-chrome-image);
     --_m-shadow: var(--area-material-chrome-shadow);
     --_m-stroke: var(--area-material-chrome-stroke);
@@ -212,12 +212,12 @@
     background-image: var(--_m-image);
   }
   /* Surfaces and overlays list the material's layers first in their own box-shadow (`--_m-layers`: surface.css,
-     drawer.css, command-palette.css, video-player.css; the search surface too), so every state keeps its own role, ring or lift beside them:
+     drawer.css, command-palette.css, video-player.css, toolbar.css; the search surface too), so every state keeps its own role, ring or lift beside them:
      the modal lift of a Drawer or Command palette, a selected Card's ring, a linked Card's hover lift, the Video player's
      12% ring (Elevation and Stroke audit, 2026-10-18; this rule used to replace the whole box-shadow). */
   :where([data-area-material]) :is(
     .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer,
-    .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))
+    .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface
   ) {
     --_m-layers: var(--_m-ring), var(--_m-shadow);
   }
@@ -233,7 +233,7 @@
     }
   }
   /* Chrome draws no shadow of its own: the material's layers are its box-shadow. */
-  [data-area-material] :is(.area-titlebar:not(.area-titlebar--floating), .area-toolbar--surface) {
+  [data-area-material] .area-titlebar:not(.area-titlebar--floating) {
     box-shadow: var(--_m-ring), var(--_m-shadow);
   }
   [data-area-material] [data-area-chrome] {

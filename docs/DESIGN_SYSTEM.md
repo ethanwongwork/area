@@ -1106,7 +1106,8 @@ fails one that does.
   everything built on it (Hover card, the Date picker and Filter bar popovers), Toast, Dialog, Drawer, Command palette,
   the surface Calendar and Color picker, Select's native picker, and Scroll to latest (a floating Button: the stack
   alone). The floating bars (Toolbar's surface, the floating Selection bar and Titlebar) take the same stack and ground
-  with the same edge drawn inside (`--_float-frame`, an inset ring, so a bar's inset counts no border). `material.css` lists every one in its overlays group, the glass over `bg-float`. **Tooltip is the written
+  with the same edge drawn inside (`--_float-frame`, an inset ring, so a bar's inset counts no border). `material.css` lists every surface above
+  and the Toolbar's in its overlays group, the glass over `bg-float`; the floating Selection bar and Titlebar take none. **Tooltip is the written
   exception**: an inverse annotation on its own role (`shadow-tooltip`), its edge an inset line, no material.
 - **Overlay corners: one equation.** A surface that holds rows is its rows' corner plus the padding they sit in:
   `corner = row + (pad − max(0, 4 − row)) × radius-concentric` (below a 4 corner it adds the rows' own corner, so it
