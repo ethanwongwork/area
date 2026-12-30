@@ -3,7 +3,7 @@ import { MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { toneGlyphs } from "./glyph-tone.ts";
-import { forwardRef } from "react";
+import { Children, forwardRef } from "react";
 import type { ReactNode } from "react";
 import { toastVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
@@ -50,6 +50,7 @@ export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(func
   ref,
 ) {
   const actions = actionsProp ?? action;
+  const body = Children.toArray(children).some(child => child !== ""); // no message, no line for it (C7A-13)
   const icon = iconProp === undefined ? TONE_ICON[tone] && <ToneGlyph name={TONE_ICON[tone]} /> : iconProp;
   return (
     <div ref={ref} className={toastVariants({ tone }, className)} {...rest}
@@ -66,7 +67,7 @@ export const Toast = /* @__PURE__ */ forwardRef<HTMLDivElement, ToastProps>(func
           {icon}
         </span>
       ) : null}
-      <div className="area-toast__content" role={live ? (tone === "danger" ? "alert" : "status") : undefined} aria-atomic={live || undefined}>{title ? <div className="area-toast__title">{title}</div> : null}<div className={title ? "area-toast__description" : undefined}>{children}</div></div>
+      <div className="area-toast__content" role={live ? (tone === "danger" ? "alert" : "status") : undefined} aria-atomic={live || undefined}>{title ? <div className="area-toast__title">{title}</div> : null}{body ? <div className={title ? "area-toast__description" : undefined}>{children}</div> : null}</div>
       {actions ? <div className="area-toast__actions">{actions}</div> : null}
       {onDismiss ? <span className="area-toast__dismiss"><Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<Glyph name="dismiss" />} aria-label={dismissLabel} onClick={onDismiss} /></span> : null}
     </div>

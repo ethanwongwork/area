@@ -81,7 +81,7 @@ Notion's shadow is the 20/24 + 5/8 lift Area uses for Popover, Menu and Dialog, 
 | surface · inset | **`inset-surface-sm`** at the sides (12, compact 8; border included); above and below so the 16 icon sits as far from the top as from the side (10 + 2, compact 8) (surface.css:1554-1563) | Popover (the compact floating surface); compact pass 2026-10-01 | Was 10 (icon 11 from both). Notion 16, shadcn 16: Area keeps its compact-surface inset |
 | surface · width | 360, `--area-toast-inline-size` overrides; at most 100% | Not captured (shadcn 384) | — |
 | surface · height | **40** for one line, with or without controls (compact 32) | Notion 43; Popover's numbers (20 line + 2 × 10) | Was 38. Controls no longer change the height |
-| surface · radius | one line: `radius-control-lg`, capped (40 → 10, compact 32 → 8); titled: `radius-container` 12 (surface.css:1565, 1578) | Radius audit D2 (owner, 2026-10-03): a one-line toast is a bar, as Alert; concentric with the controls | Was 12 / 8. Notion 8, shadcn 18 |
+| surface · radius | one line: `radius-control-lg`, capped (40 → 10, compact 32 → 8); a title over a message: `radius-container` 12 (surface.css:1565, 1578); a title alone is one line | Radius audit D2 (owner, 2026-10-03): a one-line toast is a bar, as Alert; concentric with the controls | Was 12 / 8. Notion 8, shadcn 18 |
 | surface · edge | `border-width` `border-float` | Floating surfaces | — |
 | surface · shadow | **`--area-shadow-float`**, the Elevation axis's float role, after the Surface axis's `shadow-edge` (and a material's layers) (surface.css:1570) | Notion (same lift); Popover, Menu, Dialog; Surface axis (owner, 2026-10-14) | Was a 2/4 shadow. A role since audit S10 |
 | icon · gap | `ui-cluster` (8, compact 6) | Notion 8 | — |
@@ -277,3 +277,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 - A toast took an icon only when the caller passed one, and only the icon is coloured, so a danger toast looked like a neutral one. Each tone brings its own (Decisions, "icon, by tone"); `icon` replaces it and `icon={null}` removes it. Neutral, which has no outcome to show, still has none. Height is unchanged (36 at type 13). A Toaster's toasts get it too.
 - `error`, `warning` and `sparkle` are the icon set's own drawings, in a module only Toast loads (`glyph-tone.ts`), so no other component grows.
 - The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-30 · A title alone is one line (C7A-13)
+
+- A Toast with a `title` and no message drew an empty line under it, 49 tall. It is one line, 36, with the one-line bar's corner.

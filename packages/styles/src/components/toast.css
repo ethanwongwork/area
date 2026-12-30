@@ -110,7 +110,8 @@
     line-height: var(--area-ui-leading);
   }
 
-  .area-toast:has(.area-toast__title) { border-radius: var(--area-radius-container); --_cc-corner: var(--area-radius-container); }
+  /* A title over a message; a title alone is one line, so it stays a bar (C7A-13). */
+  .area-toast:has(.area-toast__title + *) { border-radius: var(--area-radius-container); --_cc-corner: var(--area-radius-container); }
   .area-toast__icon {
     /* Neutral is the default tone, so the bare class paints as it does (muted icon). */
     color: var(--area-fg-muted);
