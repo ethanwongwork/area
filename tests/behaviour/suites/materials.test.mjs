@@ -92,6 +92,18 @@ behaviour("materials", ({ it }) => {
     assert.ok(apart >= 1.05, `${apart.toFixed(3)} from the selected row`);
   });
 
+  it("light Glow: an overlay's edge is as strong as with no material, over any page (RV3-01)", async page => {
+    for (const ground of ["", "#808080"]) {
+      await page.eval(ground => { document.body.style.background = ground; }, ground);
+      const at = async name => { const r = await page.rect(`[data-edge=${name}] > *`), image = await pixels(page, { x: Math.round(r.x), y: Math.round(r.y), width: 80, height: 4 }); return image.at(Math.round(r.x) + 60, Math.round(r.y)); };
+      for (const name of ["menu", "popover", "palette"]) {
+        await set(page, "light", null); const plain = await at(name);
+        await set(page, "light", "glow"); const read = await at(name);
+        assert.ok(contrast(plain, read) < 1.02, `${name} on ${ground || "the page"}: ${read}, ${plain} with no material`);
+      }
+    }
+  });
+
   for (const theme of ["light", "dark"]) it(`${theme} Glow: a Button's edge goes from light to shade, and none of it shows inside a clear one (GLOW-STROKE)`, async page => {
     await set(page, theme, "glow");
     for (const variant of ["solid", "outline", "soft"]) {

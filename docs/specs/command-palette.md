@@ -386,6 +386,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - On Glow the palette and the Drawer take the edge every other overlay has: dark 1.57 → 2.38; in light it is fainter, as the Menu's is there
   (Drawer 1.19 either way, over its shadow; an inline palette, which has no shadow, 1.27 → 1.09). They were missing from the list.
+- Later that day light Glow took the edge it has with no material: the palette 1.17 → 1.27 (owner, RV3-01; menu.md).
 
 ### 2026-12-30 · A window of an odd width (RV3-03)
 

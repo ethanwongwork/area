@@ -85,6 +85,7 @@
     --_m-frost: var(--area-material-surfaces-frost);
     --_m-fill: var(--area-bg-surface);
     --_m-frame: var(--area-border-float);
+    --_m-frame-ground: transparent;
   }
   :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface) {
     --_m-image: var(--area-material-overlays-image);
@@ -95,7 +96,8 @@
     --_m-alpha-dark: var(--area-material-overlays-alpha-dark);
     --_m-frost: var(--area-material-overlays-frost);
     --_m-fill: var(--area-bg-float); /* the floating ground the surface paints without a material (plan A7.2, B6.1) */
-    --_m-frame: var(--area-border-float);
+    --_m-frame: light-dark(var(--area-edge-floating), var(--area-border-float)); /* in light the edge it has with no material, over the part's own fill as there (owner, 2026-12-30, RV3-01) */
+    --_m-frame-ground: light-dark(var(--_m-under), transparent);
     /* In dark the sheen lightens the top of the ground toward the hover plate (1.05:1 under it, 1.19 with no material), so
        the plate takes a quarter of the sheen's light, 2% at most: it shows at the top (1.11:1, C7B-06) and stays under the
        selected row's plate (1.07:1; owner, 2026-12-30, RV3-02; half the light left them 1.01:1 apart). */
@@ -276,7 +278,7 @@
     [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
       --_m-under: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-light, 1) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-dark, 1) * 100%), transparent));
       border-color: transparent;
-      background-color: transparent;
+      background-color: var(--_m-frame-ground, transparent); /* takes the last layer's clip: under the edge alone */
       background-image: var(--_m-image), var(--_m-wash, none), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
       background-origin: border-box;
       background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box; /* the material's four paints, the wash, the fill, the stroke; the edge. The stroke's light-to-shade has always been clipped under the fill, so only the edge's one colour shows; drawing it changes every Glow edge, the owner's call (C7B-05) */

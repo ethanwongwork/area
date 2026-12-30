@@ -58,7 +58,7 @@ test('every floating surface is listed in material.css, Select\'s picker too; To
   // Each painter that lists the overlays lists the two pickers as well.
   assert.ok((material.match(/\.area-calendar:not\(:where\(\.area-calendar--plain\)\)/g) ?? []).length >= 7, 'every overlay painter lists Calendar');
   assert.match(material, /\[data-area-material\] \.area-select::picker\(select\) \{[^}]*--_m-layers:\s*var\(--area-material-overlays-shadow\)/);
-  assert.match(material, /--_m-fill:\s*var\(--area-bg-float\);[^}]*--_m-frame:\s*var\(--area-border-float\)/, 'the glass lies over the floating ground');
+  assert.match(material, /--_m-fill:\s*var\(--area-bg-float\);[^}]*--_m-frame:\s*light-dark\(var\(--area-edge-floating\), var\(--area-border-float\)\)/, 'the glass lies over the floating ground');
   assert.doesNotMatch(material, /\.area-tooltip/);
 });
 
