@@ -217,3 +217,7 @@ No change in the Color field rules of `color.css`.
 ### 2026-12-28 · The opacity seam stays the page color (C5A-20)
 
 - The 1px gap before the opacity field keeps `bg-surface`, not the field's edge as Input group's seam has. Kept (owner took the recommendation): it reads as a gap between two fields, as in Decisions, divider.
+
+### 2026-12-30 · The shared own value (K-03)
+
+- The color is held with `useControllableValue`. A form reset also drops a draft typed over a color the page holds. Nothing else changes.
