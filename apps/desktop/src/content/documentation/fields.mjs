@@ -248,7 +248,7 @@ export default {
     ],
     // Spec: Job and boundaries, Anatomy.
     parts: {
-      root: "The native textarea, which carries its own edge, corner, fill and focus; rows set its height and resize its handle.",
+      root: "The native textarea, which carries its own edge, corner, fill and focus; rows set its height and resize its handle; sideways it stops at 80 wide.",
     },
     // Spec: States.
     states: {

@@ -54,6 +54,9 @@
   .area-textarea--vertical { resize: vertical; }
   .area-textarea--horizontal { resize: horizontal; }
   .area-textarea--both { resize: both; }
+  /* Dragged narrower it keeps the least a Slider's track does, or the room there is: height had a floor and width none, so
+     it shrank to its two insets (C7A-10). */
+  :is(.area-textarea--horizontal, .area-textarea--both) { min-inline-size: min(100%, var(--area-space-80)); }
   .area-textarea--none { resize: none; }
 
   .area-textarea::placeholder {
