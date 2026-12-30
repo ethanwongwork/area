@@ -507,3 +507,7 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-30 · A chosen soft card in forced colors (C7A-08)
 
 - Its edge is the system highlight, as `surface`: the chosen edge is a shadow, which forced colors drop, so only the box told it apart.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: card and soft (list) at lg.

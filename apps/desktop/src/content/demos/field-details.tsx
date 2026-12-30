@@ -1,6 +1,6 @@
 /** Sizes and states of the fields and pickers that their own demo files left out: one variant per tile. */
 import { useEffect, useState } from "react";
-import { Combobox, ColorPicker, ColorSwatchPicker, DateRangePicker, EditableText, ListBox, ListBoxItem, OTPField, Slider, SliderRange, Switch, TagPicker, Textarea, TimeField, type ComboboxOption, type TagOption } from "@area/react";
+import { Checkbox, CheckboxGroup, Combobox, ColorPicker, ColorSwatchPicker, DateRangePicker, EditableText, Field, Input, ListBox, ListBoxItem, OTPField, Radio, RadioGroup, Slider, SliderRange, Switch, TagPicker, Textarea, TimeField, type ComboboxOption, type TagOption } from "@area/react";
 import { CalendarIcon, ClockIcon, StarIcon } from "@area/icons";
 
 const frame = { inlineSize: "calc(var(--area-space-80) * 3)", maxInlineSize: "100%" };
@@ -15,8 +15,43 @@ export const GallerySliderRangeSm = () => <SliderRange size="sm" defaultValue={[
 export const GallerySliderRangeLg = () => <SliderRange size="lg" defaultValue={[42, 75]} minLabel="Label start" maxLabel="Label end" style={frame} />;
 export const GallerySliderRangeDisabled = () => <SliderRange disabled defaultValue={[42, 75]} minLabel="Label start" maxLabel="Label end" style={frame} />;
 
+/* Choice cards at lg: the box and the row for touch. */
+export const GalleryCheckboxCardLg = () => (
+  <CheckboxGroup label="Label" style={{ inlineSize: "320px" }}>
+    <Checkbox size="lg" variant="surface" label="Item one" caption="Description" defaultChecked />
+    <Checkbox size="lg" variant="surface" label="Item two" caption="Description" />
+  </CheckboxGroup>
+);
+export const GalleryCheckboxSoftLg = () => (
+  <CheckboxGroup label="Label" style={{ inlineSize: "360px" }}>
+    <Checkbox size="lg" variant="soft" layout="list" label="Item one" meta="Value" defaultChecked />
+    <Checkbox size="lg" variant="soft" layout="list" label="Item two" meta="Value" />
+  </CheckboxGroup>
+);
+export const GalleryRadioCardLg = () => (
+  <RadioGroup label="Label" name="gallery-radio-card-lg" defaultValue="one" style={{ inlineSize: "320px" }}>
+    <Radio size="lg" variant="surface" value="one" label="Option one" caption="Description" />
+    <Radio size="lg" variant="surface" value="two" label="Option two" caption="Description" />
+  </RadioGroup>
+);
+export const GalleryRadioSoftLg = () => (
+  <RadioGroup label="Label" name="gallery-radio-soft-lg" defaultValue="one" style={{ inlineSize: "360px" }}>
+    <Radio size="lg" variant="soft" layout="list" value="one" label="Option one" meta="Value" />
+    <Radio size="lg" variant="soft" layout="list" value="two" label="Option two" meta="Value" />
+  </RadioGroup>
+);
+
+/* One Field, two widths: beside its label where the control fits, under it where it doesn't. */
+const AutoField = ({ width }: { width: number }) => (
+  <div style={{ inlineSize: width, maxInlineSize: "100%" }}><Field orientation="auto" label="Label" description="Description"><Input placeholder="Placeholder" /></Field></div>
+);
+export const GalleryFieldAuto = () => <AutoField width={320} />;
+export const GalleryFieldAutoNarrow = () => <AutoField width={160} />;
+export const GalleryFieldInline = () => <Field inline label="Label" description="Description"><Input placeholder="Placeholder" /></Field>;
+
 export const SwitchInvalid = () => <Switch label="Label" aria-invalid />;
 export const GalleryTextareaResizeBoth = () => <Textarea aria-label="Label" placeholder="Placeholder" rows={3} resize="both" />;
+export const GalleryTextareaResizeHorizontal = () => <Textarea aria-label="Label" placeholder="Placeholder" rows={3} resize="horizontal" />;
 /* The caret goes in on focus: Tab or a click opens the field. */
 export const GalleryEditableTextFocus = () => <EditableText label="Label" activation="focus" defaultValue="Title" />;
 

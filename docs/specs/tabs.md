@@ -408,3 +408,7 @@ status. Tile: Change words and unseen.
 ### 2026-12-27 · A strip shown later (RV-05)
 
 - A strip mounted in a hidden place stood at its start once shown, its selected tab out of view (C5B-07 brings it there, and a strip that is not displayed cannot scroll). It is brought into view each time it is shown.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: vertical at sm and lg.

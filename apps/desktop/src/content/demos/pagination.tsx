@@ -4,6 +4,8 @@ import { Pagination } from "@area/react";
 /* Ten pages, the fifth current: both ellipses show. */
 export const GalleryPagination = () => <Pagination pageCount={10} defaultPage={5} />;
 export const GalleryPaginationCompact = () => <Pagination layout="compact" pageCount={10} defaultPage={2} />;
+export const GalleryPaginationCompactSm = () => <Pagination layout="compact" size="sm" pageCount={10} defaultPage={2} />;
+export const GalleryPaginationCompactLg = () => <Pagination layout="compact" size="lg" pageCount={10} defaultPage={2} />;
 export const GalleryPaginationIconSteps = () => <Pagination pageCount={10} defaultPage={5} stepLabels={false} />;
 export const GalleryPaginationSm = () => <Pagination size="sm" pageCount={10} defaultPage={5} stepLabels={false} />;
 export const GalleryPaginationMd = () => <Pagination size="md" pageCount={10} defaultPage={5} stepLabels={false} />;

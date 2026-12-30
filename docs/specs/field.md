@@ -248,3 +248,7 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
 ### 2026-12-30 · The count under a control beside its label (C7A-07)
 
 - In horizontal and inline the count stood on a line of its own under the description. It ends the description's last line, as in the other layouts, and the description leaves it its room.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: inline, auto beside its label and auto under it.

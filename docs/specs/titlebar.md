@@ -129,3 +129,7 @@ Figma's panel tabs measure 8 and 8. (app-shell.css)
 ### 2026-12-28 · A long title is the page's to cut (C5B-33)
 
 - Documentation only; no title part was added. The bar's start is whatever the page puts there (tabs, a field, words), so it cuts nothing: a long title pushes `end` along. Give the title its own element with `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis` and `white-space: nowrap`.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: plain and floating at sm.

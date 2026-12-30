@@ -13,6 +13,8 @@ export const GalleryTabsPlate = () => <Tabs aria-label="Tabs, plate" selection="
 export const GalleryTabsPlateSmall = () => <Tabs aria-label="Tabs, plate, small" selection="plate" size="sm" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 export const GalleryTabsPlateLarge = () => <Tabs aria-label="Tabs, plate, large" selection="plate" size="lg" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 export const GalleryTabsPlateVertical = () => <Tabs aria-label="Tabs, plate, vertical" selection="plate" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsVerticalSmall = () => <Tabs aria-label="Tabs, vertical, small" size="sm" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsVerticalLarge = () => <Tabs aria-label="Tabs, vertical, large" size="lg" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 
 export const GalleryToastNeutral = () => <Toast icon={<InfoIcon />}>Body text</Toast>;
 
@@ -76,6 +78,12 @@ export const GallerySeparatorSpacing = () => (
     <p style={{ margin: 0 }}>Body text</p>
     <Separator spacing="normal" />
     <p style={{ margin: 0 }}>Body text</p>
+  </div>
+);
+
+export const GallerySeparatorVerticalSpacing = () => (
+  <div style={{ display: "flex", alignItems: "center", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)" }}>
+    <span>Item one</span><Separator orientation="vertical" spacing="normal" /><span>Item two</span>
   </div>
 );
 

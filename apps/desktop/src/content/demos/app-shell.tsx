@@ -53,6 +53,19 @@ export const GalleryTitlebarFloating = () => (
     </Titlebar>
   </div>
 );
+/* Both at sm: the small controls with less room round them. */
+export const GalleryTitlebarPlainSm = () => (
+  <Titlebar variant="plain" size="sm" style={bar} end={icon("Show inspector", PanelRightIcon)}>
+    {icon("Show sidebar", PanelLeftIcon)}
+  </Titlebar>
+);
+export const GalleryTitlebarFloatingSm = () => (
+  <div data-area-ground="recessed" style={{ ...bar, background: "var(--area-bg-subtle)", paddingBlockEnd: "var(--area-space-24)" }}>
+    <Titlebar variant="floating" size="sm" end={icon("Show inspector", PanelRightIcon)}>
+      {icon("Show sidebar", PanelLeftIcon)}
+    </Titlebar>
+  </div>
+);
 /* In a frameless macOS window: the start clears the traffic lights (drawn by the system; here the room is empty). */
 export const GalleryTitlebarMacos = () => (
   <Titlebar windowControls="macos" style={bar} end={icon("Dark mode", MoonIcon)}>

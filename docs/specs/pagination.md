@@ -293,3 +293,7 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ### 2026-12-28 · The room compact needs (C5B-30)
 
 - Documentation only; the owner chose no smaller form. Compact is the narrowest. Page 1234567 of 7654321 takes 224 at sm, 232 at md and 248 at lg (type 13, default density), 240 to 264 at type 14 and 275 to 299 at type 16, so a seven-digit count needs about 240 at md. In less it runs past its container.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: compact at sm and lg.
