@@ -624,6 +624,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
 - With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.
 
+### 2026-12-30 · One input mode (C7C-06)
+
+- A slider that holds its own value switched its input to controlled for a glided drag and back, two React errors a drag. The input is now always given its value. The value is held with `useControllableValue`. Held by the behaviour suite `own-value`.
+
 ### 2026-12-30 · The number fields hold their numbers (C7A-04)
 
 - Slider range's fields had room for three digits at md's insets, whatever the size and the range: at lg "100" was cut (18 of room for 23), and 1250, -100 and 0.25 were cut in most sizes. A field is as wide as the longest number its range can show (its ends, the steps next to them, the pair it holds; three digits at least) at its own size's insets. Room for three digits: md 26 as before, sm 30 → 26, lg 18 → 26. Held at type 12, 13, 14 and 16 by the behaviour suite `field-room`.
