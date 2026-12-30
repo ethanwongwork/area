@@ -88,7 +88,7 @@ the app's density; it is evidence that a target product ships no reveal, not a s
 | reveal · name and state | the name says what it does: "Show password" / "Hide password" (`showLabel` / `hideLabel`), also the tooltip; `aria-controls` the input | Carbon, GOV.UK (APG: one model, a swapped name or a pressed state, not both) | Mantine and Fluent v8 keep one name with `aria-pressed`; PRODUCT_UI rule 6 (pressed toggles) covers chrome toggles, while this is a named action |
 | reveal · Tab order | in the Tab order | Carbon, Ant, Untitled, Fluent, GOV.UK | Mantine and Chakra take it out; nothing else reaches it from the keyboard, unlike Search field's clear (Escape) |
 | reveal · pointer | a press keeps focus and the caret in the field; the selection survives the type change | Mantine, Ant, Chakra (mousedown prevented); Ant keeps the caret | — |
-| disabled | no reveal action | Mantine hides it | Others disable it; a disabled value isn't read |
+| disabled | no reveal action, and a shown password hides (`onVisibleChange(false)`) | Mantine hides it | Others disable it; a disabled value isn't read |
 | read-only | the reveal still works | none handles it | A read-only key or token is still something to look at |
 | autocomplete | `current-password` | GOV.UK; MDN, WCAG 3.3.8 | Mantine defaults to `off`, against that guidance |
 | after submit | the form's submit hides it again | GOV.UK (resets on submit) | — |
@@ -162,3 +162,7 @@ Password field instead of its own recipe (it drew the Fluent eye).
 ### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
 
 - A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-30 · Disabled hides it (C7C-10)
+
+- A shown password stayed readable once the field was disabled, with no action to hide it. It hides, tells `onVisibleChange(false)`, and stays hidden when the field is usable again. One the page keeps `visible` is hidden while disabled too. Held with `useControllableValue`; behaviour suite `own-value`.
