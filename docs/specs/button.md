@@ -524,6 +524,15 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 - **Why:** owner, on the decisions page: one press should look like one press. This supersedes the lightening above.
 - **Dark warning's step is small** because its label is near its floor in dark (Lc 63.6 at rest, 60 needed); the floor holds.
 
+### 2026-12-30 · The last fills that lightened (P3-13, C7C-13)
+
+- **What changed:** in dark, nine accent fills (hues 25, 50 to 70 and 225 to 255, at some Shades) rest up to .018 of
+  lightness lighter, then darken on hover and press: hue 50 goes #fe9c61 → #f49c67 → #ea9c6d (it was #fe985b → #fdb186 →
+  #fac9ad). With Label tint on, their label is deeper in dark. No named accent changes.
+- A very dark primary goes to the first rung that is really darker: #1a237e → #182265 → #171f4d (it was #1e2b79 → #233274).
+- **Why:** owner, on the decisions page: "Take the recommendations". Their black label had no room to darken.
+- **Not covered:** a system's own bright primary under a black label can still lighten in dark; its resting colour is never moved.
+
 ## Coloured solids darken under a material's light, 2026-12-28 (P3-11, SS-10)
 
 | Material | White label, light | dark | Black in the fill, light | dark |
