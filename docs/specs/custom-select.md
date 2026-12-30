@@ -547,3 +547,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - A trigger that starts empty also has room for its placeholder. A list with icons keeps room for one. With `multiple`, two joined labels end in an ellipsis and do not widen it.
 - Date picker and Date range picker share the trigger and keep the field's 256: their value has no list to measure.
 - Held by the behaviour `field-widths` and `field-details` suites.
+
+### 2026-12-30 · The list's edge on Glow (C7B-05)
+
+- On Glow the list, and Date picker's panel, take the edge every overlay has (dark 1.64 → 2.38). They read the field's edge,
+  which they inherit by sitting inside it.

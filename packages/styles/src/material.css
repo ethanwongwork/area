@@ -254,9 +254,11 @@
   }
 
   /* The gradient stroke: the frame turns clear and two layers in the border area paint it, the frame's colour under the
-     light-to-shade gradient, so a see-through part stays clear inside (border-area; border-box elsewhere). */
+     light-to-shade gradient, so a see-through part stays clear inside (border-area; border-box elsewhere). Every overlay with a
+     border is listed, as in the painter above; the surface Toolbar and the Video player's surface draw theirs as an inset ring.
+     The frame is the group's, never `--_border`: a list opened from a field inherited the field's (C7B-05). */
   @container style(--area-material-stroke-gradient: 1) {
-    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
       --_m-under: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-light, 1) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-dark, 1) * 100%), transparent));
       border-color: transparent;
       background-color: transparent;
@@ -265,7 +267,7 @@
       background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box; /* the material's four paints, the wash, the fill, the stroke; the edge. The stroke's light-to-shade has always been clipped under the fill, so only the edge's one colour shows; drawing it changes every Glow edge, the owner's call (C7B-05) */
     }
     @supports (background-clip: border-area) {
-      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
         background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area;
       }
     }

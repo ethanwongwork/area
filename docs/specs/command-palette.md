@@ -381,3 +381,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - Closed by the scrim, the hotkey or the page, the palette kept its search and opened on old results; only a chosen row cleared it. Every close clears it and `onQueryChange("")` says so once, also when it began with `defaultQuery`. A page that passes `query` keeps it.
 - Inline, Escape did nothing to a search. It clears it, and that Escape goes no further; with an empty search the key is the page's, as before.
 - The owner took both recommendations on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-30 · The Glow edge (C7B-05)
+
+- On Glow the palette and the Drawer take the edge every other overlay has (dark 1.57 → 2.38). They were missing from the list.
