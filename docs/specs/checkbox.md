@@ -114,7 +114,7 @@ Area keeps `radius-small`, shared with every small control ([cohesion audit](../
 |---|---|---|
 | hover, unchecked | edge → `border-hover` #b4b4b4 (choice.css:190-193) | not captured |
 | hover, checked | fill → `selection-solid-hover` (neutral #1d1d1d) (choice.css:178-183); mark fixed | not captured |
-| focus-visible | 2px `focus-color` outline, 2px offset (choice.css:200-204) | not captured |
+| focus-visible | 2px `focus-color` outline, 2px offset (choice.css:200-204); a card, surface or soft, draws it instead of the box, a thumbnail on its picture | not captured |
 | checked / indeterminate | fill and edge `selection-solid` at once; mark `scale` 0.6 → 1 + `opacity`, `fast` ease-out (Motion, 2026-10-07) | `area--selected`, `area--partial` |
 | invalid | edge and label `fg-danger-vivid`; checked becomes one danger fill | `area--invalid`, `area--invalid-selected` |
 | read-only | `readOnly` on the Checkbox or its group: the click is cancelled (a native checkbox ignores `readonly`), `aria-readonly` on the box, `data-read-only` on the row; every state keeps its paint, a chosen card its selected edge and tint; no hover, press or give (plan B7.10) | |
@@ -495,3 +495,7 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-28 · No press beyond hover while unchecked: kept (C5A-25, D-72)
 
 - An unchecked Checkbox hovers and then shows no further step while it is held. Kept as is (owner took the recommendation): the mark that follows the press at once is the answer, as D-72 kept checked boxes. A card or row around it still answers the press.
+
+### 2026-12-30 · One ring on a card (C7A-01)
+
+- A `soft` card in `list`, `media` and `media-row` drew its own ring and the box's inside it. Every card, whatever its variant and layout, draws one: on the card, or on a thumbnail's picture. The rule named `surface` only; in forced colors a second rule put the box's ring back on every card. Held by the behaviour suite `choice-cards`.

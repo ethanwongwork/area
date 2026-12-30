@@ -106,7 +106,7 @@ Captures: `area--size-small`, `-medium`, `-large`, `area--selected`, `area--tone
 | hover, unchecked | edge → `edge-control-strong` #b4b4b4 (choice.css:273-274) | not captured |
 | hover, checked | fill → `selection-solid-hover` (choice.css:261-262) | not captured |
 | hover, card | card edge → `edge-control-hover` (choice.css:124-125) | not captured |
-| focus-visible | 2px focus outline, 2px offset (choice.css:284-287); on a card the ring moves to the card (choice.css:130-135, 289-290) | not captured |
+| focus-visible | 2px focus outline, 2px offset (choice.css:284-287); on a card, surface or soft, the ring moves to the card, on a thumbnail to its picture (choice.css:130-135, 289-290) | not captured |
 | checked | fill `selection-solid` at once; dot `scale` 0.6 → 1 + `opacity`, `fast` ease-out (Motion, 2026-10-07) | `area--selected` |
 | group invalid | unchecked edges `fg-danger-vivid`; the checked option `danger-solid` with `fg-on-danger` dot; message in danger ink | `area--invalid` |
 | group success / warning | `validation` with `validationStatus`: the message in `fg-success-vivid` / `fg-warning-vivid`; the options unchanged (2026-11-07, as Checkbox group) | Checkbox group |
@@ -438,3 +438,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-28 · No press beyond hover while unchecked: kept (C5A-25, D-72)
 
 - An unchecked Radio hovers and then shows no further step while it is held. Kept as is (owner took the recommendation): the mark that follows the press at once is the answer, as D-72 kept checked boxes. A card or row around it still answers the press.
+
+### 2026-12-30 · One ring on a card (C7A-01)
+
+- A `soft` card in `list`, `media` and `media-row` drew its own ring and the box's inside it. Every card, whatever its variant and layout, draws one: on the card, or on a thumbnail's picture. The rule named `surface` only; in forced colors a second rule put the box's ring back on every card. Held by the behaviour suite `choice-cards`.

@@ -50,6 +50,9 @@
       outline: var(--area-focus-width) solid Highlight;
       outline-offset: var(--area-focus-offset);
     }
+    /* A choice card draws its own ring; its control does not add a second (C7A-01). */
+    :is(.area-checkbox--surface, .area-checkbox--soft) > .area-checkbox__control:focus-visible,
+    :is(.area-radio--surface, .area-radio--soft) > .area-radio__control:focus-visible { outline: none; }
     /* The group draws the one ring; its children do not add a second. */
     .area-input-group > :is(.area-input, .area-number-field, .area-select):is(:focus, :focus-within) { outline: none; }
     .area-segmented__item[data-selected], .area-chip[data-selected], .area-button[data-selected] {

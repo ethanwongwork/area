@@ -633,8 +633,9 @@
      the ring stands off by the gap at every Focus ring option (plan A6.1). */
   .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]):focus-visible,
   .area-radio__control:checked:focus-visible { outline-offset: var(--area-focus-gap); }
-  .area-checkbox--surface > .area-checkbox__control:focus-visible,
-  .area-radio--surface > .area-radio__control:focus-visible { outline: none; }
+  /* In a card, surface or soft, in every layout, the card (or a thumbnail's picture) draws the one ring (C7A-01). */
+  :is(.area-checkbox--surface, .area-checkbox--soft) > .area-checkbox__control:focus-visible,
+  :is(.area-radio--surface, .area-radio--soft) > .area-radio__control:focus-visible { outline: none; }
 
   /* --- Radio group -------------------------------------------------------- */
 
