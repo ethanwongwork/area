@@ -16,6 +16,16 @@ for (const [name, Part] of Object.entries({ Badge, Button, Code, Token })) test(
   assert.ok(on({ overColor: true }) && on({ onColor: true }));
   assert.ok(!on({ onColor: true, overColor: false }) && !on({}));
 });
+test("an on-color Button's plates darken under a light ink and keep a dark one's (C7B-04)", () => {
+  const css = readFileSync(new URL('../../styles/dist/area.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.area-button\.area-button--on-color \{([^}]*)\}/)?.[1] ?? '';
+  for (const [slot, alpha] of [['hover', '0.12'], ['active', '0.2']]) {
+    const plate = rule.match(new RegExp(`--_bg-${slot}: oklch\\(from currentcolor (.*) h / ([\\d.]+)\\);`));
+    assert.equal(plate?.[2], alpha);
+    // Lightness and chroma times 0 for an ink lighter than 0.6, so white gets black; times 1 for a darker one.
+    assert.equal(plate[1], ['l', 'c'].map(channel => `calc(${channel} * clamp(0, (0.6 - l) * 100, 1))`).join(' '));
+  }
+});
 test('the on-color paint is one colour: the ink, and a line of it with no plate', () => {
   const css = readFileSync(new URL('../../styles/dist/area.css', import.meta.url), 'utf8');
   const rule = css.match(/\.area-badge--on-color \{([^}]*)\}/)?.[1] ?? '';

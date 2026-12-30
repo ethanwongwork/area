@@ -34,7 +34,7 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   align?: VariantProps<typeof MANIFESTS.button>["align"];
   /**
    * On a painted colour (a colour card, a swatch): the colour's own ink and no fill, its hover and press plates that ink
-   * at 12% and 20%, as Badge's `overColor`. Overrides the variant's and tone's paint.
+   * at 12% and 20% (black ones under a light ink, so the words gain contrast), as Badge's `overColor`. Overrides the variant's and tone's paint.
    */
   overColor?: boolean;
   /** @deprecated Use `overColor`. */

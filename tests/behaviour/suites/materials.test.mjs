@@ -1,74 +1,14 @@
-// Every material, light and dark, measured in rendered pixels (audit C7B-01, -02, -05, -06). Fixture: fixtures/materials.jsx.
+// Every material, light and dark, measured in rendered pixels (audit C7B-01, -02, -05, -06; owner, 2026-12-30, C7B-04, C7B-07,
+// RV3-01, RV3-02, GLOW-STROKE). Fixture: fixtures/materials.jsx.
 // material.test.ts models the paint of a label on a solid; this reads what the browser drew, so a state rule that takes
 // a fill, an edge or a lift away fails here, whichever property did it.
 import assert from "node:assert/strict";
 import { behaviour } from "../suite.mjs";
+import { contrast, edge, force, labels, pixels, set } from "../pixels.mjs";
 
 const MATERIALS = ["none", "glass", "tactile", "jelly", "soft", "aero", "glow"];
 const STATES = { rest: [], hover: ["hover"], press: ["hover", "active"], focus: ["focus", "focus-visible"] };
 const TOOLBAR = "[data-edge=toolbar] > *";
-
-const luminance = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-
-async function set(page, theme, material) {
-  await page.eval((theme, material) => { const h = document.documentElement; h.dataset.areaTheme = theme; if (material) h.dataset.areaMaterial = material; else delete h.dataset.areaMaterial; }, theme, material);
-  await page.frames();
-}
-/** A part of the page (all of it unless named) as pixels: { at(x, y) } in the page's CSS px. Decoded in the page, which has the PNG decoder. */
-async function pixels(page, box = { x: 0, y: 0, width: 1200, height: 800 }) {
-  const { data } = await page.send("Page.captureScreenshot", { format: "png", clip: { ...box, scale: 1 } });
-  const { w, s, bytes } = await page.eval(async (data, width) => {
-    const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))])), cv = new OffscreenCanvas(bitmap.width, bitmap.height), c = cv.getContext("2d");
-    c.drawImage(bitmap, 0, 0);
-    const d = c.getImageData(0, 0, bitmap.width, bitmap.height).data; let bytes = "";
-    for (let i = 0; i < d.length; i += 32768) bytes += String.fromCharCode(...d.subarray(i, i + 32768));
-    return { w: bitmap.width, s: bitmap.width / width, bytes: btoa(bytes) };
-  }, data, box.width);
-  const d = Buffer.from(bytes, "base64");
-  return { at: (x, y) => { const i = (Math.floor((y - box.y) * s) * w + Math.floor((x - box.x) * s)) * 4; return [d[i], d[i + 1], d[i + 2]]; } };
-}
-/** Every label's lowest contrast against what is painted behind its letters: Map of name → { ratio, off }. */
-async function labels(page) {
-  const list = await page.eval(() => {
-    const cv = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true }), out = [];
-    for (const host of document.querySelectorAll("[data-text]")) {
-      const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
-      for (let n; (n = walk.nextNode());) {
-        const el = n.parentElement, range = document.createRange(); range.selectNodeContents(n);
-        const r = range.getBoundingClientRect(); if (r.width < 4) continue;
-        let opacity = 1; for (let a = el; a; a = a.parentElement) opacity *= +getComputedStyle(a).opacity;
-        cv.clearRect(0, 0, 1, 1); cv.fillStyle = getComputedStyle(el).color; cv.fillRect(0, 0, 1, 1);
-        const [red, green, blue, alpha] = cv.getImageData(0, 0, 1, 1).data;
-        out.push({ name: `${host.dataset.text}${host.dataset.text === "segmented" ? " " + n.data : ""}`, off: "off" in host.dataset, ink: [red, green, blue], alpha: alpha / 255 * opacity, x: r.x, y: r.y + r.height * 0.22, w: r.width, h: r.height * 0.56 });
-      }
-    }
-    const style = document.createElement("style"); style.id = "no-ink"; style.textContent = "* { -webkit-text-fill-color: transparent !important; }"; document.head.append(style);
-    return out;
-  });
-  await page.frames();
-  const image = await pixels(page);
-  await page.eval(() => document.getElementById("no-ink").remove());
-  return new Map(list.map(({ name, off, ink, alpha, x, y, w, h }) => {
-    let ratio = Infinity;
-    for (let py = y; py < y + h; py += 1) for (let px = x; px < x + w; px += 2) { const under = image.at(px, py); ratio = Math.min(ratio, contrast(ink.map((v, i) => v * alpha + under[i] * (1 - alpha)), under)); }
-    return [name, { ratio, off }];
-  }));
-}
-/** Holds a pseudo-class state on every Button and Chip at once, without a pointer. */
-async function force(page, states) {
-  await page.send("DOM.enable"); await page.send("CSS.enable");
-  const { root } = await page.send("DOM.getDocument", { depth: 0 });
-  const { nodeIds } = await page.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector: "[data-force]" });
-  for (const nodeId of nodeIds) await page.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: states });
-  await page.frames();
-}
-/** The strongest step across an element's edge at one side, from 4 outside to 4 inside. */
-async function edge(page, selector, side = "top") {
-  const r = await page.rect(selector), image = await pixels(page, { x: Math.round(r.x) - 8, y: Math.round(r.y) - 8, width: Math.ceil(r.width) + 16, height: Math.ceil(r.height) + 16 });
-  const at = side === "top" ? i => image.at(r.x + r.width * 0.4, Math.round(r.y) - 4 + i) : i => image.at(Math.round(r.x) - 4 + i, r.y + r.height * 0.6);
-  return Math.max(...Array.from({ length: 9 }, (_, i) => contrast(at(0), at(i))));
-}
 
 behaviour("materials", ({ it }) => {
   for (const theme of ["light", "dark"]) for (const [state, pseudo] of Object.entries(STATES)) it(`${theme}, ${state}: every filled part keeps its fill and its label on every material (C7B-01)`, async page => {
@@ -140,5 +80,41 @@ behaviour("materials", ({ it }) => {
     await page.down(); const press = await at(); await page.up();
     assert.ok(contrast(rest, hover) >= 1.15, `hover ${contrast(rest, hover).toFixed(3)}`);
     assert.ok(contrast(hover, press) >= 1.15, `press ${contrast(hover, press).toFixed(3)}`);
+  });
+
+  for (const theme of ["light", "dark"]) it(`${theme} Glow: a Button's edge goes from light to shade, and none of it shows inside a clear one (GLOW-STROKE)`, async page => {
+    await set(page, theme, "glow");
+    for (const variant of ["solid", "outline", "soft"]) {
+      const r = await page.rect(`[data-text="${variant} neutral"]`), image = await pixels(page, { x: Math.round(r.x), y: Math.round(r.y), width: Math.ceil(r.width), height: Math.ceil(r.height) }), x = r.x + 12;
+      const top = image.at(x, r.y), foot = image.at(x, r.y + r.height - 1), light = c => c[0] + c[1] + c[2];
+      assert.ok(light(top) - light(foot) >= 30, `${variant}: ${top} to ${foot}`);
+      if (variant === "outline") { const inside = [2, 5, r.height - 5, r.height - 3].map(y => image.at(x, r.y + y)); assert.ok(Math.max(...inside.map(light)) - Math.min(...inside.map(light)) <= 6, `inside ${inside.join(" / ")}`); }
+    }
+  });
+
+  for (const theme of ["light", "dark"]) it(`${theme} Aero: a colored Button's hover shows, and its press is darker (C7B-07)`, async page => {
+    await page.move(1, 1); await set(page, theme, "aero");
+    // Read under the label, where the band ends: the mean of its channels, at rest, hovered and pressed.
+    const read = async states => {
+      await force(page, states);
+      const out = new Map();
+      for (const tone of ["info", "success", "danger", "discovery"]) { const r = await page.rect(`[data-text="solid ${tone}"]`), c = (await pixels(page, { x: Math.floor(r.x), y: Math.floor(r.y), width: 12, height: Math.ceil(r.height) + 1 })).at(r.x + 6, r.y + r.height * 0.6); out.set(tone, (c[0] + c[1] + c[2]) / 3); }
+      return out;
+    };
+    const rest = await read([]), hover = await read(["hover"]), press = await read(["hover", "active"]);
+    await force(page, []);
+    for (const [tone, value] of rest) {
+      assert.ok((value - hover.get(tone)) / value >= 0.09, `${tone}: ${value.toFixed(1)} to ${hover.get(tone).toFixed(1)} hovered`);
+      assert.ok(press.get(tone) < hover.get(tone), `${tone}: ${hover.get(tone).toFixed(1)} hovered, ${press.get(tone).toFixed(1)} pressed`);
+    }
+  });
+
+  it("a Button over a color gains contrast when hovered and again when pressed, in white and in black (C7B-04)", async page => {
+    const read = async states => { await force(page, states); const all = await labels(page); return ["white", "black"].map(ink => all.get(`over ${ink}`).ratio); };
+    const [white, black] = await read([]), [whiteHover, blackHover] = await read(["hover"]), [whitePress, blackPress] = await read(["hover", "active"]);
+    await force(page, []);
+    assert.ok(white >= 4.5 && whiteHover > white + 0.8 && whitePress > whiteHover + 0.6, `white ${[white, whiteHover, whitePress].map(v => v.toFixed(2))}`);
+    // A black label's plate is its own ink, as before: it dims the ground, and passes.
+    assert.ok(blackHover < black && blackPress < blackHover && blackPress >= 4.5, `black ${[black, blackHover, blackPress].map(v => v.toFixed(2))}`);
   });
 });

@@ -1,4 +1,4 @@
-// Materials fixture (C7B-01, -02, -05, -06): every filled Button in every state, the other parts with a solid fill, and
+// Materials fixture (C7B-01, -02, -04 to -07, RV3-01, RV3-02, GLOW-STROKE): every filled Button in every state, the other parts with a solid fill, and
 // the overlays, on the page ground. The suite sets the material and the theme on <html>.
 import { createRoot } from "react-dom/client";
 import { Badge, Button, Checkbox, Chip, CommandPalette, CustomSelect, DatePicker, Dialog, Drawer, Menu, MenuItem, Popover, PopoverBody, Progress, Radio, Segmented, Slider, Switch, Tag, Toolbar, ToolbarItem } from "@area/react";
@@ -18,6 +18,7 @@ createRoot(document.getElementById("root")).render(<>
       <Button key={v + state + t} size="sm" data-text={`${v} ${t} ${state}`} data-off={state === "inactive" || state === "disabled" ? "" : undefined} data-force="" variant={v} tone={t} {...props}>Button</Button>)))}
     {TONES.map(t => <span key={t} data-text={`badge ${t}`}><Badge variant="solid" tone={t}>Badge</Badge></span>)}
     <span data-text="tag"><Tag>Tag</Tag></span>
+    {[["white", "accent"], ["black", "caution"]].map(([ink, tone]) => <span key={ink} style={{ background: `var(--area-${tone}-solid)`, color: ink, padding: 4 }}><Button size="sm" overColor data-text={`over ${ink}`} data-force="">Button</Button></span>)}
     <Chip data-text="chip selected" data-force="" selected>Chip</Chip>
     <span data-text="segmented"><Segmented aria-label="Segmented" defaultValue="a" items={list} /></span>
   </div>

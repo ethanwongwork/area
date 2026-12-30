@@ -557,3 +557,12 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 - **Why:** Glow draws the fill and edge as image layers, and each state wrote an image of its own over them. A state now sets
   slots and one painter writes the background. An inactive Button takes no press under any material.
 - Nothing moves with no material, nor on Glow at rest. Held by the behaviour suite `materials` and `materials.test.mjs`.
+
+## Over a color, the plates darken, 2026-12-30 (C7B-04)
+
+- **What changed:** under a white (or any light) ink an `overColor` Button's plates are black, 12% hovered and 20% pressed. They were
+  the ink's own. A black label keeps its plate. The rest state and the solids are unchanged.
+- **White label at rest, hovered, pressed:** on accent 4.66, 3.87, 3.43 → 4.66, 5.73, 6.64:1; success 4.75, 3.88, 3.42 → 4.75, 5.84,
+  6.76; danger 4.61, 4.22, 3.88 → 4.61, 5.72, 6.62. The same in light and dark.
+- It takes no material: it has no fill or edge, and a solid's light lay on the ground around its words (4.66 → 3.83:1 on light Glass).
+- **Why:** owner, on the decisions page: a plate should not fade the words on it. Badge's held plate already follows this rule.

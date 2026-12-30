@@ -514,14 +514,16 @@
 
   /*
    * On a colour (owner, 2026-10-24, the Color tab's cards: "copy added to color?"): the button sits on a painted ground
-   * and takes the ink its parent sets for it, as Badge's `overColor` does; no fill or edge at rest, the ink at 12% under
-   * the pointer and 20% held, so each step is a plate in the colour's own ink on every step of every scale. Overrides
-   * the variant's and tone's paint (two classes, after them).
+   * and takes the ink its parent sets for it, as Badge's `overColor` does; no fill or edge at rest, a dark plate at 12%
+   * under the pointer and 20% held. Under a dark ink the plate is that ink. Under a light one it is black, as Badge's
+   * held plate is, so the words gain contrast on any ground: a plate of the white ink itself took them from 4.6:1 to 3.9
+   * hovered and 3.4 pressed (owner, 2026-12-30, C7B-04). Overrides the variant's and tone's paint (two classes, after
+   * them).
    */
   .area-button.area-button--on-color {
     --_bg: transparent;
-    --_bg-hover: var(--_on-color-hover);
-    --_bg-active: var(--_on-color-pressed);
+    --_bg-hover: oklch(from currentcolor calc(l * clamp(0, (0.6 - l) * 100, 1)) calc(c * clamp(0, (0.6 - l) * 100, 1)) h / 0.12); /* spec */
+    --_bg-active: oklch(from currentcolor calc(l * clamp(0, (0.6 - l) * 100, 1)) calc(c * clamp(0, (0.6 - l) * 100, 1)) h / 0.2); /* spec */
     --_border: transparent;
     --_border-hover: transparent;
     --_toned: 0; /* its ink is its parent's: disabled dims it */
