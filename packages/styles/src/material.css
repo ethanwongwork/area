@@ -96,6 +96,9 @@
     --_m-frost: var(--area-material-overlays-frost);
     --_m-fill: var(--area-bg-float); /* the floating ground the surface paints without a material (plan A7.2, B6.1) */
     --_m-frame: var(--area-border-float);
+    /* In dark the sheen lightens the top of the ground toward the hover plate (1.05:1 under it, 1.19 with no material), so
+       the plate takes half the sheen's light; 4% at most, which keeps it as far under the pressed plate (C7B-06). */
+    --area-bg-component-hover: light-dark(var(--area-bg-component-float-hover), color-mix(in srgb, var(--area-bg-component-float-hover), white min(4%, var(--area-material-overlays-sheen) * 11%))); /* spec: half the sheen's white */
   }
   :where([data-area-material]) :is(.area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) {
     --_m-image: var(--area-material-chrome-image);
@@ -228,6 +231,7 @@
     [data-area-material] .area-select::picker(select) {
       --_m-fill: var(--area-bg-float);
       --_m-layers: var(--area-material-overlays-shadow);
+      --area-bg-component-hover: light-dark(var(--area-bg-component-float-hover), color-mix(in srgb, var(--area-bg-component-float-hover), white min(4%, var(--area-material-overlays-sheen) * 11%))); /* spec: half the sheen's white, as the overlays' above */
       background-color: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--area-material-overlays-alpha-light) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--area-material-overlays-alpha-dark) * 100%), transparent));
       background-image: var(--area-material-overlays-image);
     }

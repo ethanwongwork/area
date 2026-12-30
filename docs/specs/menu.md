@@ -494,3 +494,9 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
 - A submenu with room on neither side opens below or above its row; the safe area follows it there.
 - Trailing text keeps its words up to half the row, then ends in an ellipsis; a note breaks inside a long word.
 - Tab from a submenu's row closes every level, as from the menu's own. A submenu opens on its first row, an inactive one too, as the menu does. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-30 · Hover on dark Glass (C7B-06)
+
+- On dark Glass a hovered row takes half the sheen's white (at most 4%), so the first row's hover shows: 1.05 → 1.17:1, with the
+  press as far past it (1.17). The sheen had lightened the ground at the top almost to the plate. Every overlay's hover takes
+  it. Light, and every material with no sheen on its overlays, are unchanged.
