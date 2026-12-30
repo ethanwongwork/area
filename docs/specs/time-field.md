@@ -111,6 +111,7 @@ Area md (captures): field 88 × 32 at "9:30 AM", segments 20 tall, 2 padding eit
   "<label> Hour" (React Aria does this because VoiceOver on iOS doesn't announce groups). Each segment is its own Tab
   stop, as in React Aria.
 - A Field's `aria-invalid` and validation status paint it.
+- A value the page holds wins: a whole time it does not take gives way to its own. A part being typed stays empty until it is whole. The form gets the value, never the parts.
 - Not verified: typing on touch keyboards (segments are not contenteditable, so a phone keyboard won't open; React Aria
   switches segments to `textbox` with contenteditable on iOS), right-to-left order, screen-reader announcements.
 
@@ -246,3 +247,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-27 · The list's button (C5A-28)
 
 - Its tooltip shows its name and no longer describes it with the same words. Menu's `tooltip` does so wherever it equals the trigger's `aria-label`.
+
+### 2026-12-30 · A refused time is not submitted (C7C-02)
+
+- A time the page refuses is no longer shown, submitted or built on (09:30 refused went to 10:30, then 11:30). An emptied part still waits to be typed, whether the page took the `null` or not; meanwhile the form gets the page's value.
+- The value is held with `useControllableValue`, the parts with `useValueView`. Held by the behaviour suite `own-value`.

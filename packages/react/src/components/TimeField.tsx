@@ -2,6 +2,8 @@
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
 import { dayPeriodPlace, dayPeriods, pad, timeOf12, useLocale } from "./dates.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -115,24 +117,23 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const periods = useMemo(() => dayPeriods(locale), [locale]);
   const { leads, gap } = useMemo(() => dayPeriodPlace(locale), [locale]);
   const seconds = granularity === "second";
-  const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);
+  const [time, setTime, putTime] = useControllableValue(value, defaultValue, onValueChange, true);
+  // A value the page holds draws the parts, one it refused included (C7C-02); an incomplete edit keeps its segments until
+  // it completes or another value comes.
+  const [parts, setParts, ask] = useValueView(value, () => parse(value ?? defaultValue) ?? EMPTY, next => parse(next) ?? EMPTY);
+  // What the form sends is the value, never a part typed or a time refused.
+  const sent = toValue(parse(time) ?? EMPTY, seconds) ?? "";
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
   // A form reset puts back the first time (uncontrolled) and clears an edit in progress (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
   const initial = useRef(defaultValue);
   useFormReset(rootRef, () => {
+    putTime(initial.current);
     setParts(parse(value === undefined ? initial.current : value) ?? EMPTY);
     typed.current = { kind: null, text: "" };
     setMissing(false);
   }, { form });
-  // A controlled value replaces the parts; an incomplete edit keeps its segments until it completes or is cleared.
-  const lastValue = useRef(value);
-  useEffect(() => {
-    if (value === undefined || value === lastValue.current) return;
-    lastValue.current = value;
-    setParts(parse(value) ?? EMPTY);
-  }, [value]);
   const autoId = useId();
   const id = idProp ?? autoId;
   const segmentRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -142,13 +143,10 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const commit = (next: Parts, event: SyntheticEvent) => {
-    setParts(next);
-    const before = toValue(parts, seconds);
     const after = toValue(next, seconds);
-    if (before !== after) {
-      lastValue.current = after;
-      onValueChange?.(after, event);
-    }
+    if (after === toValue(parts, seconds)) { setParts(next); return; }
+    ask(after, next, after !== null);
+    setTime(after, event);
   };
 
   // In the locale's order: AM / PM leads in Korean, Chinese and Japanese, and the arrows and typing follow what is drawn.
@@ -331,7 +329,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
           );
         })}
       </span>
-      <FormValue name={name} form={form} disabled={disabled} value={toValue(parts, seconds) ?? ""} />
+      <FormValue name={name} form={form} disabled={disabled} value={sent} />
       {/* Segments can't be required, so a hidden required value is (plan C3). */}
       <RequiredValue required={required} form={form} value={toValue(parts, seconds) ?? ""} disabled={disabled || readOnly}
         control={() => segmentRefs.current[kinds.indexOf("hour")]} onInvalid={() => setMissing(true)} />
