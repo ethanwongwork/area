@@ -188,6 +188,8 @@
       outline: var(--area-selected-width) solid Highlight;
       outline-offset: calc(-1 * var(--area-selected-width));
     }
+    /* Focused, its outline is the ring, so its border says it is chosen (C7B-13). */
+    .area-design-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]):focus-visible > .area-design-card__ground { border-color: Highlight; }
     /* Disabled is GrayText (plan B7.8): an opacity or a mixed ink reads as full text once forced colours repaint it.
        A field's value, parts and edge; a Button's label and edge; a Menu row, a choice and a calendar day. Read-only
        keeps the system text colour, so it stays readable. */
