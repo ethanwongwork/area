@@ -408,3 +408,7 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-28 · A modal closes even when the page refuses: kept
 
 - A modal Dialog, Drawer or Confirm dialog closes on Escape or its own close even when the page holding `open` refuses to change it, and gives the page back. Kept (owner took the recommendation): a modal makes the rest of the page unreachable, so nobody may be held in one. Surfaces that are not modal stay open when the page refuses (docs/specs/overlay.md).
+
+### 2026-12-30 · Odd window widths (C7B-11)
+
+- At its cap (the window less 32) the width rounds down to an even one, so a 375 window centres it at 16, not 15.5.
