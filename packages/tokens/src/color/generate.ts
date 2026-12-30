@@ -148,7 +148,8 @@ export function mixOklab(a: string, b: string, share: number): string {
  * A solid fill pressed (`<tone>-solid-pressed`; system review C-04, 2026-12-22): its hover's step carried on in the
  * direction it went, so rest, hover and press are one move. It went 10% toward black whatever the hover did, so a bright
  * fill that lightened on hover then (orange, and yellow and lime in dark) pressed back past its rest, under its black label's
- * contrast. Every fill darkens on hover since 2026-12-28 (scale.ts `solidHoverAt`), so every press darkens. The press goes as far again as the hover did at the default Pressed fill 4, a quarter of
+ * contrast. Every fill darkens on hover since 2026-12-28, the last nine accent fills since 2026-12-30 (scale.ts `solidHoverAt`),
+ * so every press darkens. The press goes as far again as the hover did at the default Pressed fill 4, a quarter of
  * that a step.
  */
 export const SOLID_PRESS = 0.25;

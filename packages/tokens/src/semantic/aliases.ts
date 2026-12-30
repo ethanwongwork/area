@@ -230,7 +230,7 @@ export type SemanticTokenName = keyof typeof SEMANTIC_ALIASES;
 export interface ScaleView {
   /** Level -> colour, for every level of the ramp, plus "white". */
   byLevel: Record<Position, string>;
-  solid: { level: { light: Level; dark: Level }; hoverHex: { light: string; dark: string } };
+  solid: { level: { light: Level; dark: Level }; restHex: { light: string; dark: string }; hoverHex: { light: string; dark: string } };
   stroke: { rest: { light: Level; dark: Level }; hover: { light: Level; dark: Level } };
   vivid: { light: Level; dark: Level };
   tonal: {
@@ -264,7 +264,7 @@ export function resolveAlias(aliasValue: Alias, scales: ScaleLookup, theme: Them
     case "slot":
       return scales[aliasValue.role].byLevel[INVERSION[aliasValue.slot][theme]]!;
     case "solid":
-      return scales[aliasValue.role].byLevel[scales[aliasValue.role].solid.level[theme]]!;
+      return scales[aliasValue.role].solid.restHex[theme];
     case "solidHover":
       return scales[aliasValue.role].solid.hoverHex[theme];
     case "tonalSurface":

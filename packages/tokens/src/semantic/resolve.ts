@@ -5,7 +5,7 @@
  * with light or dark. The contrast gate asserts against these resolved objects rather
  * than against source data, because what ships is what has to be readable.
  */
-import { type BuiltScale, type Theme, WHITE, buildScale, solidHoverHex } from "../color/scale.ts";
+import { type BuiltScale, type Theme, WHITE, buildScale, solidHoverHex, solidRestHex } from "../color/scale.ts";
 import { ALL_SCALES, CHROMATIC_SCALES, NEUTRAL_SCALES, PRESSED_SOLIDS, ROLE_SCALES, STATUS_TONES } from "../color/presets.ts";
 import { type Role, type ScaleLookup, type ScaleView, resolveAliases } from "./aliases.ts";
 import { DEFAULT_LAYER_SELECTION, DEFAULT_TONE_FLOOR, FLOOR_ROLES, type LayerSelection, type ToneFloor, castOf, layerTokens, toneFloorId } from "../color/layers.ts";
@@ -128,11 +128,12 @@ export function resolveWithRoles(selection: ThemeSelection, given: Partial<Recor
  * *colour* it wants and cannot silently follow an index if the ladder ever gains or loses a rung.
  */
 export function viewOf(scale: BuiltScale): ScaleView {
-  const { level, hover, hoverGray } = scale.solid;
-  const hoverHex = (theme: Theme) => solidHoverHex(scale.steps, { level: level[theme], hover: hover[theme], hoverGray: hoverGray[theme] });
+  const { level, hover, hoverGray, lift } = scale.solid;
+  const hoverHex = (theme: Theme) => solidHoverHex(scale.steps, { level: level[theme], hover: hover[theme], hoverGray: hoverGray[theme], lift: lift[theme] });
+  const restHex = (theme: Theme) => solidRestHex(scale.steps, { level: level[theme], lift: lift[theme] });
   return {
     byLevel: { ...Object.fromEntries(scale.steps.map((s) => [s.level, s.hex])), white: WHITE },
-    solid: { level: scale.solid.level, hoverHex: { light: hoverHex("light"), dark: hoverHex("dark") } },
+    solid: { level: scale.solid.level, restHex: { light: restHex("light"), dark: restHex("dark") }, hoverHex: { light: hoverHex("light"), dark: hoverHex("dark") } },
     stroke: scale.stroke,
     vivid: scale.vivid,
     tonal: scale.tonal,
@@ -160,7 +161,7 @@ function accentPaint(scale: BuiltScale, theme: Theme, tokens: Record<string, str
   const hexAt = (level: number) => scale.steps.find(s => s.level === level)!.hex;
   const out: Record<string, string> = {};
   if (pick !== "auto") {
-    out["accent-solid"] = hexAt(scale.solidSteps[pick].level);
+    out["accent-solid"] = solidRestHex(scale.steps, scale.solidSteps[pick]);
     out["accent-solid-hover"] = solidHoverHex(scale.steps, scale.solidSteps[pick]);
   }
   for (const [name, alias] of Object.entries(SEMANTIC_ALIASES)) {

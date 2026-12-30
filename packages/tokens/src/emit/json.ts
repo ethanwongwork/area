@@ -174,6 +174,7 @@ function serialiseScale(id: string) {
       level: light.solid.level,
       hover: light.solid.hover,
       hoverGray: light.solid.hoverGray,
+      // `lift` (a resting fill moved to make room, scale.ts `solidHoverAt`) is 0 for every scale here: only accent hues take it.
       foreground: light.solid.foreground,
       wcag: light.solid.wcag,
       apca: light.solid.apca,

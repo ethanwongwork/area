@@ -61,6 +61,11 @@ export interface ScaleSpec {
   family?: Readonly<Record<string, PaletteRung>>;
   /** A rung kept exactly as the family gives it, past every trim, lift and cap: the brand colour itself. */
   exact?: Level;
+  /**
+   * The resting fill stays the family's own step, so a dark one with no room under a black label still answers lighter
+   * (`solidHoverAt`): a brand's families, whose button is the colour the brand gave.
+   */
+  keepRest?: boolean;
 }
 
 export interface StepContrast {
@@ -94,6 +99,8 @@ export interface SolidChoice {
   hover: { light: Level; dark: Level };
   /** Where the label would not hold on the press past that rung: the share of gray (`HOVER_GRAY`) the hover mixes into the fill instead; else 0. */
   hoverGray: { light: number; dark: number };
+  /** How far the resting fill moves toward its next lighter rung, so its hover and press can darken under a black label; else 0. */
+  lift: { light: number; dark: number };
   foreground: "#ffffff" | "#000000";
   wcag: number;
   apca: number;
@@ -158,7 +165,7 @@ export interface BuiltScale {
    * neutral's steps are its own solid.
    */
   /** Each Solid step: its fill and hover, the label it carries (black or white, `fg`) and Label tint's end on it. */
-  solidSteps: Record<SolidStep, { level: Level; hover: Level; hoverGray: number; label: Level | null; fg: "#ffffff" | "#000000" }>;
+  solidSteps: Record<SolidStep, { level: Level; hover: Level; hoverGray: number; lift: number; label: Level | null; fg: "#ffffff" | "#000000" }>;
   /** Label tint's end (axes/accent.ts) on this theme's own solid: see `tintedLabel`. */
   labelTint: Level | null;
   vivid: VividChoice;
@@ -248,14 +255,14 @@ export function buildScale(spec: ScaleSpec, theme: Theme): BuiltScale {
     ? neutralSolid(steps)
     // Chroma refinement must not silently recategorize a palette family's established
     // solid-wall rung. Start the contrast walk from the export's own peak instead.
-    : chooseSolid(steps, familyPeakLevel, spec.solidForeground ?? "light");
-  const solidHex = steps.find((x) => x.level === solid.level[theme])!.hex;
+    : chooseSolid(steps, familyPeakLevel, spec.solidForeground ?? "light", !spec.keepRest);
+  const solidHex = solidRestHex(steps, { level: solid.level[theme], lift: solid.lift[theme] });
   const solidSteps = Object.fromEntries(SOLID_STEPS.map(step => {
-    if (spec.kind === "neutral") return [step, { level: solid.level[theme], hover: solid.hover[theme], hoverGray: 0, label: null, fg: solid.foreground }];
-    const at = solidAt(steps, step, solid.foreground, theme);
-    return [step, { ...at, label: tintedLabel(steps, at.level, solidHoverHex(steps, at), at.fg, theme) }];
+    if (spec.kind === "neutral") return [step, { level: solid.level[theme], hover: solid.hover[theme], hoverGray: 0, lift: 0, label: null, fg: solid.foreground }];
+    const at = solidAt(steps, step, solid.foreground, theme, !spec.keepRest);
+    return [step, { ...at, label: tintedLabel(steps, solidRestHex(steps, at), solidHoverHex(steps, at), at.fg, theme) }];
   })) as BuiltScale["solidSteps"];
-  const labelTint = spec.kind === "neutral" ? null : tintedLabel(steps, solid.level[theme], solidHoverHex(steps, { level: solid.level[theme], hover: solid.hover[theme], hoverGray: solid.hoverGray[theme] }), solid.foreground, theme);
+  const labelTint = spec.kind === "neutral" ? null : tintedLabel(steps, solidHex, solidHoverHex(steps, { level: solid.level[theme], hover: solid.hover[theme], hoverGray: solid.hoverGray[theme], lift: solid.lift[theme] }), solid.foreground, theme);
   const stroke: StrokeChoice = {
     // The bars are the gate's own ambient and hover stroke tiers; see contrast/assertions.ts.
     rest: {
@@ -490,6 +497,7 @@ function neutralSolid(steps: readonly ScaleStep[]): SolidChoice {
       dark: steps.find((x) => x.level === INVERSION.inverseFillHover.dark)!.level,
     },
     hoverGray: { light: 0, dark: 0 },
+    lift: { light: 0, dark: 0 },
     foreground: fg,
     wcag: Number(wcagContrastHex(fg, steps[dark]!.hex).toFixed(2)),
     apca: Number(apcaMagnitude(fg, steps[dark]!.hex).toFixed(1)),
@@ -508,34 +516,52 @@ const PRESS_MIN = 0.02;
  *  label under Lc 60 sooner for the same visible step, at the quiet Accent strengths (59.9 at 30, orange in dark). */
 const HOVER_GRAY = "#909090";
 
-/** A solid's hover colour: its hover rung, or the fill with `hoverGray` of a mid gray in it (OKLab). */
-export const solidHoverHex = (steps: readonly { level: Level; hex: string }[], at: { level: Level; hover: Level; hoverGray: number }): string => {
+/** A solid's resting colour: its rung, moved `lift` of the way to the next lighter one (OKLab). */
+export const solidRestHex = (steps: readonly { level: Level; hex: string }[], at: { level: Level; lift: number }): string => {
+  const i = steps.findIndex(s => s.level === at.level);
+  return at.lift === 0 ? steps[i]!.hex : mixOklab(steps[i]!.hex, steps[i - 1]!.hex, at.lift);
+};
+/** A solid's hover colour: its hover rung, or the resting fill with `hoverGray` of a mid gray in it (OKLab). */
+export const solidHoverHex = (steps: readonly { level: Level; hex: string }[], at: { level: Level; hover: Level; hoverGray: number; lift: number }): string => {
   const hex = (level: Level) => steps.find(s => s.level === level)!.hex;
-  return at.hoverGray === 0 ? hex(at.hover) : mixOklab(hex(at.level), HOVER_GRAY, at.hoverGray);
+  return at.hoverGray === 0 ? hex(at.hover) : mixOklab(solidRestHex(steps, at), HOVER_GRAY, at.hoverGray);
 };
 
 /**
  * A solid's hover: one rung darker, in both themes and whatever its label (owner, 2026-12-28, P3-13; system review PR-07:
- * a bright fill lightened as it was pressed and read as turning off). The press carries the same step on (generate.ts
- * `solidPressed`), so the label must hold there: 4.5:1, and Lc 60 in dark, the gate's own floors. A black label loses
- * contrast as its fill darkens, so where a whole rung is too far it takes as much gray as holds instead, at every Accent strength
- * (orange in dark: 0.010 of lightness hovered, 0.021 pressed). A fill already at its label's floor cannot darken by a visible step (`PRESS_MIN`): it alone steps lighter.
+ * a bright fill lightened as it was pressed and read as turning off). The rung is the first later one that is darker than
+ * the fill and whose press is darker again, not merely the next: a family built on a very dark brand colour can hold a
+ * lighter one after it (#1a237e at 750, its 800 above it), or one so near that its press turns back (C7C-13, owner
+ * 2026-12-30). The press carries the same step on (generate.ts `solidPressed`), so
+ * the label must hold there: 4.5:1, and Lc 60 in dark, the gate's own floors. A black label loses contrast as its fill
+ * darkens, so where a whole rung is too far it takes as much gray as holds instead, at every Accent strength (orange in
+ * dark: 0.010 of lightness hovered, 0.021 pressed). A fill already at its label's floor has no room for a visible press
+ * (`PRESS_MIN`): it rests a little lighter first, by the least share of the way to its next lighter rung that makes the
+ * room (P3-13, owner 2026-12-30: nine accent fills in dark, .018 of lightness at most), and then darkens. A brand's fill
+ * keeps the colour it was given (`mayLift` false), so there it still answers one rung lighter.
  */
-function solidHoverAt(steps: readonly ScaleStep[], index: number, fg: "#ffffff" | "#000000", theme: Theme, strengths: readonly number[]): { hover: Level; hoverGray: number } {
-  const at = (i: number) => steps[Math.min(steps.length - 1, Math.max(0, i))]!;
-  const rest = steps[index]!, darker = at(index + 1);
-  const reads = (hex: string) => labelHoldsPressed(fg, hex, theme);
-  const holds = (hover: string) => strengths.every(strength => {
-    const over = withStrength(hover, strength);
-    return reads(over) && reads(solidPressed(withStrength(rest.hex, strength), over));
-  });
-  if (darker !== rest && holds(darker.hex)) return { hover: darker.level, hoverGray: 0 };
-  let gray = 0;
-  for (let k = 1; k <= 200; k++) if (holds(mixOklab(rest.hex, HOVER_GRAY, k / 1000))) gray = k / 1000;
+function solidHoverAt(steps: readonly ScaleStep[], index: number, fg: "#ffffff" | "#000000", theme: Theme, strengths: readonly number[], mayLift: boolean): { hover: Level; hoverGray: number; lift: number } {
   const lightness = (hex: string) => rgbToOklab(parseHex(hex), SRGB).L;
-  const pressed = solidPressed(rest.hex, mixOklab(rest.hex, HOVER_GRAY, gray));
-  if (lightness(rest.hex) - lightness(pressed) >= PRESS_MIN) return { hover: darker.level, hoverGray: gray };
-  return { hover: at(index - 1).level, hoverGray: 0 };
+  const rest = steps[index]!, lighter = steps[Math.max(0, index - 1)]!;
+  const darkens = (step: ScaleStep) => strengths.every(strength => {
+    const from = withStrength(rest.hex, strength), over = withStrength(step.hex, strength);
+    return lightness(over) < lightness(from) && lightness(solidPressed(from, over)) < lightness(over);
+  });
+  const darker = steps.slice(index + 1).find(darkens);
+  const reads = (hex: string) => labelHoldsPressed(fg, hex, theme);
+  const holds = (from: string, hover: string) => strengths.every(strength => {
+    const over = withStrength(hover, strength);
+    return reads(over) && reads(solidPressed(withStrength(from, strength), over));
+  });
+  if (darker && holds(rest.hex, darker.hex)) return { hover: darker.level, hoverGray: 0, lift: 0 };
+  for (let share = 0; share <= (mayLift ? 100 : 0); share++) {
+    const from = mixOklab(rest.hex, lighter.hex, share / 100);
+    let gray = 0;
+    for (let k = 1; k <= 200; k++) if (holds(from, mixOklab(from, HOVER_GRAY, k / 1000))) gray = k / 1000;
+    const pressed = solidPressed(from, mixOklab(from, HOVER_GRAY, gray));
+    if (lightness(from) - lightness(pressed) >= PRESS_MIN) return { hover: (darker ?? rest).level, hoverGray: gray, lift: share / 100 };
+  }
+  return { hover: lighter.level, hoverGray: 0, lift: 0 };
 }
 
 /**
@@ -556,6 +582,7 @@ function chooseSolid(
   steps: readonly ScaleStep[],
   peakLevel: Level,
   foreground: "light" | "dark",
+  mayLift: boolean,
 ): SolidChoice {
   const fg = foreground === "light" ? "#ffffff" : "#000000";
   const passes = (hex: string) =>
@@ -571,12 +598,13 @@ function chooseSolid(
   if (index < 0 || index >= steps.length) index = start;
 
   const chosen = steps[index]!;
-  const light = solidHoverAt(steps, index, fg, "light", ACCENT_STRENGTHS), dark = solidHoverAt(steps, index, fg, "dark", ACCENT_STRENGTHS);
+  const light = solidHoverAt(steps, index, fg, "light", ACCENT_STRENGTHS, mayLift), dark = solidHoverAt(steps, index, fg, "dark", ACCENT_STRENGTHS, mayLift);
 
   return {
     level: { light: chosen.level, dark: chosen.level },
     hover: { light: light.hover, dark: dark.hover },
     hoverGray: { light: light.hoverGray, dark: dark.hoverGray },
+    lift: { light: light.lift, dark: dark.lift },
     foreground: fg,
     wcag: Number(wcagContrastHex(fg, chosen.hex).toFixed(2)),
     apca: Number(apcaMagnitude(fg, chosen.hex).toFixed(1)),
@@ -592,7 +620,7 @@ function chooseSolid(
  * a white label slid to 550 and every orange to its one shade. Its hover follows `solidHoverAt`,
  * as every solid's: darker.
  */
-function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | "#000000", theme: Theme): { level: Level; hover: Level; hoverGray: number; fg: "#ffffff" | "#000000" } {
+function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | "#000000", theme: Theme, mayLift: boolean): { level: Level; hover: Level; hoverGray: number; lift: number; fg: "#ffffff" | "#000000" } {
   const passes = (hex: string, fg: string) => ACCENT_STRENGTHS.every(strength => {
     const paint = withStrength(hex, strength);
     return wcagContrastHex(fg, paint) >= SOLID_CONTRAST_TARGET && apcaMagnitude(fg, paint) >= SOLID_APCA_TARGET;
@@ -606,7 +634,7 @@ function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | 
     while (index >= 0 && index < steps.length && !passes(steps[index]!.hex, own)) index += direction;
     if (index < 0 || index >= steps.length) index = start;
   }
-  return { level: steps[index]!.level, ...solidHoverAt(steps, index, fg, theme, ACCENT_STRENGTHS), fg };
+  return { level: steps[index]!.level, ...solidHoverAt(steps, index, fg, theme, ACCENT_STRENGTHS, mayLift), fg };
 }
 
 /**
@@ -617,14 +645,13 @@ function solidAt(steps: readonly ScaleStep[], step: SolidStep, own: "#ffffff" | 
  * joined 2026-10-23: a lime label at 4 in dark measured 4.21:1 pressed). Null where no rung does (a bright fill white only just clears, as
  * blue's 500 at 4.66:1): the label stays as it is. Label tint mixes the label toward this rung in quarters.
  */
-function tintedLabel(steps: readonly ScaleStep[], fill: Level, hover: string, fg: "#ffffff" | "#000000", theme: Theme): Level | null {
-  const byLevel = new Map(steps.map(step => [step.level, step.hex]));
+function tintedLabel(steps: readonly ScaleStep[], fill: string, hover: string, fg: "#ffffff" | "#000000", theme: Theme): Level | null {
   const order = fg === "#ffffff" ? steps : [...steps].reverse();
   const strict = (ink: string, ground: string) => wcagContrastHex(ink, ground) >= SOLID_CONTRAST_TARGET && apcaMagnitude(ink, ground) >= SOLID_APCA_TARGET;
   const walk = (clears: (ink: string, rest: string, over: string) => boolean): Level | null => {
     let found: Level | null = null;
     for (const step of order) {
-      if (!ACCENT_STRENGTHS.every(strength => clears(withStrength(step.hex, strength), withStrength(byLevel.get(fill)!, strength), withStrength(hover, strength)))) break;
+      if (!ACCENT_STRENGTHS.every(strength => clears(withStrength(step.hex, strength), withStrength(fill, strength), withStrength(hover, strength)))) break;
       found = step.level;
     }
     return found;
