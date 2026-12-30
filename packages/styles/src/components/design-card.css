@@ -333,9 +333,9 @@
     .area-design-card--color:not(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground { border-color: CanvasText; outline: none; box-shadow: none; }
     .area-design-card--color:is(.area-design-card--head, .area-design-card--stack) > .area-design-card__ground > .area-design-card__room { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-design-card--color.area-design-card--interactive:focus-visible > .area-design-card__ground { outline: var(--area-focus-width) solid Highlight; }
-    /* Hover and press as the edge in the system's highlight: a fill does not show here (C5C-19, RV2-05). A chosen card keeps its own. */
-    @media (hover: hover) { .area-design-card.area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { border-color: Highlight; } }
-    .area-design-card.area-design-card--interactive:is(.area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { border-color: Highlight; }
+    /* Hover and press as the edge in the system's highlight: a fill does not show here (C5C-19, RV2-05), on every look (C7B-14). A chosen card keeps its own. */
+    @media (hover: hover) { .area-design-card.area-design-card--interactive:is(.area-design-card--card, .area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover > .area-design-card__ground { border-color: Highlight; } }
+    .area-design-card.area-design-card--interactive:is(.area-design-card--card, .area-design-card--frame, .area-design-card--bare):not([data-selected], [aria-pressed="true"], [aria-selected="true"]):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):active)) > .area-design-card__ground { border-color: Highlight; }
     .area-design-card--color > .area-design-card__ground > *:not(.area-design-card__room), .area-design-card--color > .area-design-card__ground > .area-design-card__room > * { forced-color-adjust: auto; }
   }
 

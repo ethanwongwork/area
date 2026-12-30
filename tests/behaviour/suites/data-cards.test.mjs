@@ -112,9 +112,9 @@ behaviour("data-cards", ({ it }) => {
     assert.equal(seen[1].ink, seen[1].page, "without a scrim, the text ink");
   }, { fresh: false });
 
-  it("in forced colors an interactive frame and a bare card show hover and press in the system's highlight (C5C-19, RV2-05)", page => forced(page, async () => {
+  it("in forced colors an interactive frame, a bare card and the card look show hover and press in the system's highlight (C5C-19, RV2-05, C7B-14)", page => forced(page, async () => {
     const edge = name => page.eval(name => { const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`), probe = at.appendChild(document.createElement("i")); probe.style.cssText = "forced-color-adjust:none;color:Highlight"; const out = [getComputedStyle(at).borderTopColor, getComputedStyle(probe).color]; probe.remove(); return out; }, name);
-    for (const name of ["well", "surface", "head", "stack", "plain", "color", "bare", "bare-fill", "still"]) await page.step(name, async () => {
+    for (const name of ["well", "surface", "head", "stack", "plain", "color", "bare", "bare-fill", "card", "still"]) await page.step(name, async () => {
       await page.move(0, 0); await page.settle(); const [rest, highlight] = await edge(name); assert.notEqual(rest, highlight);
       const [x, y] = await page.eval(name => { const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`); at.scrollIntoView({ block: "center" }); const b = at.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, name);
       const want = name === "still" ? rest : highlight;
@@ -122,6 +122,21 @@ behaviour("data-cards", ({ it }) => {
       await page.down(); await page.settle(); assert.equal((await edge(name))[0], want, "press"); await page.up();
     });
   }), { query: "?frames", timeout: 60000 });
+
+  it("in forced colors a focused card that is chosen looks chosen, inside the same ring (C7B-13)", page => forced(page, async () => {
+    const read = async name => {
+      await page.eval(name => document.querySelector(`[data-frame="${name}"] .area-design-card`).focus({ focusVisible: true }), name); await page.settle();
+      return page.eval(name => {
+        const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`);
+        const probe = at.appendChild(document.createElement("i")); probe.style.cssText = "forced-color-adjust:none;color:Highlight"; const highlight = getComputedStyle(probe).color; probe.remove();
+        const s = getComputedStyle(at); return { border: s.borderTopColor, ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} ${s.outlineOffset}`, highlight };
+      }, name);
+    };
+    await page.press("Tab"); // the keyboard, so focus is visible
+    const chosen = await read("chosen"), other = await read("well");
+    assert.match(chosen.ring, /^solid/); assert.equal(chosen.ring, other.ring, "one ring");
+    assert.equal(chosen.border, chosen.highlight); assert.notEqual(other.border, other.highlight);
+  }), { query: "?frames" });
 
   it("a boxed frame's room and header tools count its edge and its mat, a pill stays a pill and Corner 0 is square (P3-06, P3-22)", async page => {
     const read = () => page.eval(() => ["head .area-design-card__room", "head .area-design-card__tools .area-button", "stack .area-design-card__room"].map(at => { const [name, part] = [at.split(" ")[0], at.slice(at.indexOf(" ") + 1)]; return parseFloat(getComputedStyle(document.querySelector(`[data-frame="${name}"] ${part}`)).borderTopLeftRadius); }));

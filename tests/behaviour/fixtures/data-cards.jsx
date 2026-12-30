@@ -26,8 +26,8 @@ function Rows({ rows = 12, columns = 6, ...props }) {
   </Table>;
 }
 
-/** Every kind of interactive frame, and a bare card (C5C-19). */
-const Frames = () => [["well", {}], ["surface", { ground: "surface" }], ["below", { caption: "below" }], ["head", { ground: "surface", caption: "head" }], ["stack", { ground: "surface", caption: "stack" }], ["plain", { ground: "plain" }], ["color", { kind: "color", color: "rgb(226, 34, 68)" }], ["bare", { bare: true, look: "card" }], ["bare-fill", { bare: true, fill: true, look: "card" }], ["still", { interactive: false }]].map(([name, props]) =>
+/** Every kind of interactive frame, a bare card (C5C-19), the card look and a chosen frame (C7B-13, C7B-14). */
+const Frames = () => [["card", { look: "card" }], ["chosen", { selected: true }], ["well", {}], ["surface", { ground: "surface" }], ["below", { caption: "below" }], ["head", { ground: "surface", caption: "head" }], ["stack", { ground: "surface", caption: "stack" }], ["plain", { ground: "plain" }], ["color", { kind: "color", color: "rgb(226, 34, 68)" }], ["bare", { bare: true, look: "card" }], ["bare-fill", { bare: true, fill: true, look: "card" }], ["still", { interactive: false }]].map(([name, props]) =>
   <div key={name} data-frame={name} style={{ inlineSize: 240 }}><DesignCard look="frame" interactive tabIndex={0} name="Name" detail="Value" controlsEnd={props.look ? undefined : <Button size="sm" iconOnly icon={<svg />} aria-label="More" />} {...props}><span>Text</span></DesignCard></div>);
 
 function App() {
