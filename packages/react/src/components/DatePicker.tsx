@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
 import { fromIso, parseDate, toIso, useLocale } from "./dates.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -91,8 +93,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const locale = useLocale(localeProp);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
-  const [own, setOwn] = useState<string | null>(defaultValue);
-  const selected = value !== undefined ? value : own;
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange, true);
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
@@ -101,12 +102,13 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const [missing, setMissing] = useState(false);
   if (missing && selected) setMissing(false);
   const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
-  const [text, setText] = useState("");
   const [month, setMonth] = useState<string | undefined>(undefined);
   const [textInvalid, setTextInvalid] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
+  // The typed field's text: a date the page refused gives way to the one it holds (C7C-04).
+  const [text, setText, ask] = useValueView(value, "", format);
   const label = rest["aria-label"];
   // A name given from outside replaces the button's text, so it is joined with the text: "Start date, October 4, 2026"
   // (SF-50). An aria-label is read off the button itself.
@@ -129,9 +131,8 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const told = useRef(selected);
   told.current = selected;
   const commit = (next: string | null, event?: SyntheticEvent) => {
-    if (value === undefined) setOwn(next);
     // Enter commits and then closes, and the field's blur would commit again before React has rendered: told once.
-    if (next !== told.current) { told.current = next; onValueChange?.(next, event); }
+    if (next !== told.current) { told.current = next; ask(next, format(next)); setSelected(next, event); }
   };
   const finish = (event?: SyntheticEvent) => { setOpen(false, event); document.getElementById(triggerId)?.focus(); };
   const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max) && !isDateUnavailable?.(iso);
@@ -143,7 +144,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
     if (next === undefined || (next && !allowed(next))) { setTextInvalid(true); return false; }
     setTextInvalid(false);
     commit(next, event);
-    if (next) { setMonth(next.slice(0, 7)); setText(format(next)); }
+    if (next) setMonth(next.slice(0, 7));
     return true;
   };
   const handleTextKey = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -151,7 +152,7 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   };
 
   // A form reset returns an uncontrolled picker to its first date.
-  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
+  useFormReset(rootRef, () => { putSelected(initial.current); setMissing(false); }, { form });
 
   const shown = format(selected);
   const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}

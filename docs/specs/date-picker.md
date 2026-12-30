@@ -106,7 +106,8 @@ own keys: arrows by day and week, Page Up/Down by month, Home/End within the wee
 typed date commits and closes; a day click or Enter commits and closes; Escape or a press outside
 closes; focus returns to the field. Clear (when `clearable`) empties the date and closes; it is
 disabled while there is none. min/max/unavailable dates are refused when typed (the field
-shows invalid). `name` submits YYYY-MM-DD; form reset restores `defaultValue`.
+shows invalid). `name` submits YYYY-MM-DD; form reset restores `defaultValue`. A date the page
+holds wins: a typed one it does not take gives way to its own.
 
 ## Verification
 
@@ -311,3 +312,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-28 · The trigger keeps the field's width (P3-04)
 
 - Select's width on its own is now its longest option. A date has no options to measure, so the trigger reads `--area-input-inline-size` (256, unchanged).
+
+### 2026-12-30 · A refused typed date goes (C7C-04)
+
+- A date typed and left with Tab, when the page refuses it, gives the page's date back; it stayed and the next blur told it again. The value is held with `useControllableValue`, the typed text with `useValueView`. Held by the behaviour suite `own-value`.
