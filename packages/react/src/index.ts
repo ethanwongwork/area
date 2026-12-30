@@ -62,7 +62,7 @@ export { PageHeader, type PageHeaderProps } from "./components/PageHeader.tsx";
 export { SelectionBar, selectionCountLabel, type SelectionBarProps } from "./components/SelectionBar.tsx";
 export { Mention, withMentions, type MentionKind, type MentionProps, type MentionToken } from "./components/Mention.tsx";
 export { Splitter, type SplitterEvent, type SplitterProps } from "./components/Splitter.tsx";
-export { Chart, ChartNumber, chartTicks, type ChartDatum, type ChartKind, type ChartNumberProps, type ChartProps, type ChartSeries, type ChartView } from "./components/Chart.tsx";
+export { Chart, ChartNumber, type ChartDatum, type ChartKind, type ChartNumberProps, type ChartProps, type ChartSeries, type ChartView } from "./components/Chart.tsx";
 export { SettingRow, SettingsGroup, type SettingRowProps, type SettingsGroupProps } from "./components/SettingRow.tsx";
 export { FilterBar, FilterBarItem, FilterBarAdd, type FilterBarProps, type FilterBarItemProps, type FilterBarAddProps } from "./components/FilterBar.tsx";
 export { AssetRow, type AssetRowProps } from "./components/AssetRow.tsx";

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToString as render } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { Chart, ChartNumber, chartTicks, MANIFESTS } from "../dist/modules/index.js";
+import * as area from "../dist/modules/index.js";
+import { chartTicks } from "../dist/modules/components/Chart.js";
+
+const { Chart, ChartNumber, MANIFESTS } = area;
 
 // Chart (components audit N7, 2026-11-07; docs/specs/chart.md).
 const css = readFileSync(new URL("../../styles/dist/area.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -40,6 +43,8 @@ test("the axes: a baseline at zero, gridlines at round ticks with their labels, 
   assert.deepEqual(chartTicks(-4, 9, 4), [-5, 0, 5, 10]);
   assert.deepEqual(chartTicks(0, 0), [0, 0.25, 0.5, 0.75, 1], "nothing but zeros still has a scale");
 });
+
+test("the scale's ticks are Chart's own, not the package's (O-11)", () => assert.ok(!("chartTicks" in area)));
 
 test("stacked bars: one column per row, its parts 2 apart, only the outermost rounded", () => {
   const html = chart({ stacked: true });
