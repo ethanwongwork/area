@@ -30,6 +30,18 @@ async function openBy(page, fam, how = "click") {
 }
 
 behaviour("modal", ({ it }) => {
+  it("a centred modal rests on whole pixels in a window of an odd width, at its cap and under it (C7B-11, RV3-03)", async page => {
+    for (const width of [375, 513, 641, 1201]) for (const fam of ["dialog", "confirm", "palette"]) await page.step(`${fam} at ${width}`, async () => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }); await page.frames();
+      await openBy(page, fam);
+      const r = await page.rect("dialog:modal > :is(.area-dialog, .area-command-palette)");
+      assert.deepEqual([r.x % 1, r.width % 1], [0, 0], `${r.x}, ${r.width} wide`);
+      assert.ok(r.x >= 16 && width - r.x - r.width >= 16, `${r.x} before it, ${width - r.x - r.width} after`);
+      await page.press("Escape"); await page.settle();
+    });
+    await page.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+  }, { timeout: 90000 });
+
   for (const [fam, { first }] of Object.entries(FAMILIES)) {
     it(`${fam}: a keyboard open puts focus on ${first.role} "${first.name}", never the close button (I15)`, async page => {
       await openBy(page, fam, "keys");

@@ -384,4 +384,10 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 ### 2026-12-30 · The Glow edge (C7B-05)
 
-- On Glow the palette and the Drawer take the edge every other overlay has (dark 1.57 → 2.38). They were missing from the list.
+- On Glow the palette and the Drawer take the edge every other overlay has: dark 1.57 → 2.38; in light it is fainter, as the Menu's is there
+  (Drawer 1.19 either way, over its shadow; an inline palette, which has no shadow, 1.27 → 1.09). They were missing from the list.
+
+### 2026-12-30 · A window of an odd width (RV3-03)
+
+- The palette centred on half a pixel in every window of an odd width (x 20.5 at 641 wide, 300.5 at 1201). The room and the
+  width at its cap are even now, as Dialog's: 20 and 300; at a 375 window it is 342 wide, not 343. Behaviour suite `modal`.

@@ -411,4 +411,4 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 
 ### 2026-12-30 · Odd window widths (C7B-11)
 
-- At its cap (the window less 32) the width rounds down to an even one, so a 375 window centres it at 16, not 15.5.
+- At its cap (the window less 32) the width rounds down to an even one, so a 375 window centres it at 16, not 15.5. Held by the behaviour suite `modal`.

@@ -16,10 +16,10 @@
     /* spec: Notion opens its palette 77 from the top, not centred, so results grow downward. */
     margin: var(--_palette-top) auto auto; /* spec: a measured placement, at every density */
     left: 0;
-    right: calc(100% - 100vw); /* Dialog's: the exit stays put as a classic scrollbar comes back (M-15) */
+    right: calc(100% - round(down, 100vw, 2px)); /* Dialog's: the exit stays put as a classic scrollbar comes back (M-15), and an odd window's room is even, so it centres on a whole pixel (RV3-03) */
     padding: 0;
     border: 0;
-    max-inline-size: calc(100vw - var(--area-space-32));
+    max-inline-size: round(down, calc(100vw - var(--area-space-32)), 2px);
     max-block-size: calc(100dvh - var(--_palette-top) - var(--area-space-16)); /* spec */
     background: transparent;
     overflow: visible;
@@ -48,7 +48,7 @@
     display: flex;
     flex-direction: column;
     /* spec: Notion's list column is 600 wide; the public `--area-command-palette-inline-size` replaces it (plan B6.3). */
-    inline-size: min(calc(100vw - var(--area-space-32)), var(--area-command-palette-inline-size, 600px)); /* spec: Notion 600, at every type */
+    inline-size: min(round(down, calc(100vw - var(--area-space-32)), 2px), var(--area-command-palette-inline-size, 600px)); /* spec: Notion 600, at every type */
     max-block-size: min(700px, calc(100dvh - var(--_palette-top) - var(--area-space-16))); /* spec: Notion 700, at every type */
     overflow: hidden;
     border-radius: var(--_palette-radius);
