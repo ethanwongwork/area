@@ -621,6 +621,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 ### 2026-12-27 · A long label, and the grip in forced colors (C5A-04, C5A-18)
 
+- Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
+- With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.
 
 ### 2026-12-30 · The number fields hold their numbers (C7A-04)
 
