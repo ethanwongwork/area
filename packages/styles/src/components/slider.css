@@ -665,6 +665,12 @@
     margin-block: auto;
     border-radius: var(--_range-fill-radius);
     background: var(--_range-fill);
+    transition: background-color var(--_fade, var(--area-duration-fast)) var(--area-ease-effects);
+  }
+  /* Slider's hover: the fill, and a bar's two ends with it (C7A-09). */
+  @media (hover: hover) {
+    .area-slider-range:not([data-disabled]) .area-slider-range__track:hover { --_range-fill: var(--area-selection-solid-hover); --_fade: var(--area-hover-in); }
+    .area-slider-range:not([data-disabled]) .area-slider-range__track:hover .area-slider { --_fill: var(--_fill-hover); }
   }
   .area-slider-range .area-slider { position: absolute; z-index: 2; inset: 0; }
   .area-slider-range .area-slider__track { position: absolute; inset: 0; block-size: 100%; }
