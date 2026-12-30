@@ -168,13 +168,16 @@
     font-weight: var(--area-weight-regular);
     color: var(--area-fg-muted);
   }
-  /* Beside a multiline control the label sits on its first text line, not the middle of the box
-     (audit B-23): top-aligned and dropped by the Textarea's block inset at md (12 less 4). */
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) { align-items: start; }
+  /* Beside a multiline control the label sits on its first text line, not the middle of the box (audit B-23): the two share
+     a baseline, at every size of the Textarea, with a label action or without. Under `auto` a label on a line of its own has
+     nothing to share it with and stays at the top (C7A-06). */
+  :is(.area-field--horizontal, .area-field--inline, .area-field--auto):has(> .area-textarea) { align-items: baseline; }
   /* Beside a list of options (a vertical Stack of checkboxes, as an inspector's inventory rows) the label sits on the
      list's first line: both start at the row's top and share one line height (2026-11-08, system inventory). */
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-stack--vertical) { align-items: start; }
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) > .area-field__label {
+  :is(.area-field--horizontal, .area-field--inline, .area-field--auto):has(> .area-stack--vertical) { align-items: start; }
+  /* A label that carries a mark has the mark's foot for a baseline, so its words take the Textarea's md inset (12 less 4). */
+  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) > .area-field__label:has(> :not(.area-field__required)) {
+    align-self: start;
     padding-block-start: max(var(--area-space-2), round(nearest, calc((var(--area-control-md) - 1cap) / 2 - var(--area-space-4)), 1px));
   }
 

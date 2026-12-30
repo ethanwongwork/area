@@ -89,6 +89,7 @@ rgb(0, 119, 52) (success), rgb(164, 79, 0) (warning) (`area--description-error`,
 | validation · ink | `fg-danger-vivid` / `fg-success-vivid` / `fg-warning-vivid` | Semantic tone roles | UUI turns only the hint red |
 | required mark | `field-error-color`, aria-hidden; inline, 4 after the label's last word | UUI mark (brand, red when invalid) | Neutral-by-default does not apply: required is a warning cue, not selection |
 | horizontal · columns | label up to max-content, shrinking and wrapping when the row is narrower, + control up to `input-inline-size`, gap 8; in a Panel 1fr / 1.5fr | Contained width rule; Figma inspector rows | — |
+| beside a Textarea · label | on its first line's baseline (horizontal, inline, auto); beside a vertical Stack, at its top | Audit B-23, C7A-06 | — |
 | horizontal · label ink | `fg-muted` | Figma inspector: labels secondary to values (50% unit ink, `figma--color-row` node 15) | — |
 | label in a Panel | `fg-muted`, stacked or horizontal (`panel.css:147`) | Second pass: the Panel heading (default ink, 14/20) outranks muted labels, as Figma's section title does | Figma's heading is 550; Area keeps 400 (type rule) |
 | disabled · label | `fg-muted`; description and messages unchanged | "Keep instructions readable" (`field.css:54-57`) | UUI dims all to 50% |
@@ -237,3 +238,9 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
 - In `auto` the count stands at the end of the description's last line. A long description ran under it.
 - A label with `labelAction` still keeps one line, so the action stays right after its words (2026-10-27).
 - Held by the behaviour suite `fit`.
+
+### 2026-12-30 · A label on its Textarea's first line (C7A-06)
+
+- In `auto` the label was centered on the whole Textarea, 18 low of its first line at three rows. Horizontal and inline set it by md's inset, so it was 2 low beside a `sm` Textarea and 3 to 5 high with a `labelAction`. The two now share a baseline (0 off in all three, at every size and setting); under `auto` a label on a line of its own stays at the top.
+- In `auto`, beside a vertical Stack of options, the label starts on the first option's line, as horizontal does.
+- A label that carries a mark keeps the md inset: its baseline is the mark's foot. Not checked in Firefox.
