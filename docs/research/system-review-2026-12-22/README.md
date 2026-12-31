@@ -7,14 +7,14 @@ work proceeds: change a finding's Status, a decision's answer or a coverage cell
 
 - **Date:** begun 2026-12-22, closed 2026-12-23, coverage pass 2026-12-27, the owner's answers built and reviewed 2026-12-28,
   the last unchecked cells, the materials and the remainders audited, fixed and reviewed 2026-12-30, and the owner's answers
-  of that day built and reviewed the same day.
+  of that day built and reviewed the same day; his answer to RV4-01 built 2026-12-31.
   **Branch:** `claude/area-design-system-refinement-593ea9`, local only: nothing is pushed and no pull request is open. It holds main as
   of `8c76300f`, which includes PR #260 (card containers and badge work).
-- **Checks:** all 21 pass at `9f5a9aa0`, the last commit that changes code (section 2).
+- **Checks:** all 21 pass at `2343ce7d`, the last commit that changes code (section 2).
 - **Everything the owner has answered is built or kept as he said** (section 7). What remains is under "Waiting on the owner" there, or
   listed as left open (section 8). No component was marked complete: that is the owner's to do.
 - **Findings of the audit:** 350 of 371 fixed, 15 not a fault or kept on purpose, 6 waiting on the owner. None is open or half done otherwise.
-- **Found later:** 228. 205 fixed, 19 not a fault or kept, 4 waiting on the owner.
+- **Found later:** 228. 206 fixed, 19 not a fault or kept, 3 waiting on the owner.
 - **Statuses corrected 2026-12-30:** 16 older findings were read or measured again (`phase7/remainders.md`). Six are fixed (T-11 now; space/P3-6,
   space/P3-7, PK-21, K-05 and K-14 by earlier commits, and what was listed as left is not a fault), C-17 and R3-17 are not faults, and eight waited
   on the owner (O-04, O-09, O-11, O-12, O-14, SS-13, PR-11, and P3-13's last fills, a question and not a counted finding); he answered them that day.
@@ -40,7 +40,7 @@ Evidence is local and untracked, in `.cache/system-review/`: `findings/` (the au
 ## 2. Checks and sizes
 
 Before is clean main on 2026-12-22, before any edit. The middle column is this branch at `140c8a36`, 2026-12-23. Now is the same
-branch at `9f5a9aa0`, 2026-12-30, after the owner's answers of that day and the fixes of their review: every check on the one commit, one at a time.
+branch at `2343ce7d`, 2026-12-31, after the owner's answers and the fixes of their review: every check on the one commit, one at a time.
 Only this record and the handoff changed after it. Node v26, macOS.
 
 | Check | Before | 2026-12-23 | Now | Seconds now |
@@ -120,7 +120,7 @@ Dialog's dark edge with P3-20 (`d719d053`). The lists for Linux were not measure
 check. Seven of the eight worst findings are fixed. The eighth, the location data in the public history, is prepared and waits
 for the owner to push. The packages have a license, notices, working install steps and a private flag until release. Text contrast
 holds everywhere it is tested since 2026-12-28 (P3-11, P3-12); white words over a white picture hold since 2026-12-30
-(RV2-03). Two cases do not: Glass at Transparency 7 and 8, set by hand (RV4-07), and a Button over a color on four materials (RV4-01).
+(RV2-03), and on a Button over a color on every material since 2026-12-31 (RV4-01). One case does not: Glass at Transparency 7 and 8, set by hand (RV4-07).
 
 **At the start.** At rest and at the defaults the system was already cohesive: one control ladder, one field shell, one floating frame
 and one shadow ramp, in light and dark. The faults were in what a still picture does not show. Many came from a few shared rules,
@@ -204,8 +204,8 @@ Found later, by round:
 | Motion, materials, live overlays (C7B) | 1 | 3 | 7 | 3 | 14 | 14 | 0 | 0 | 0 | 0 |
 | What remained, own values (C7C) | 0 | 4 | 4 | 5 | 13 | 13 | 0 | 0 | 0 | 0 |
 | Review of those three | 0 | 0 | 3 | 1 | 4 | 4 | 0 | 0 | 0 | 0 |
-| Review of the owner's answers of 2026-12-30 | 0 | 0 | 4 | 5 | 9 | 5 | 0 | 1 | 0 | 3 |
-| **Total** | **4** | **47** | **109** | **68** | **228** | **205** | **0** | **19** | **0** | **4** |
+| Review of the owner's answers of 2026-12-30 | 0 | 0 | 4 | 5 | 9 | 6 | 0 | 1 | 0 | 2 |
+| **Total** | **4** | **47** | **109** | **68** | **228** | **206** | **0** | **19** | **0** | **3** |
 
 Not counted: five known composition gaps and one pass from the four test screens (X-S1 to X-S3, X-S6 to X-S8).
 
@@ -447,6 +447,11 @@ The owner took the recommendation on all 38 questions of the third page (`.cache
 
 On O-04 the page said 45 icons remain; counting `quote` and `call` it is 46, and `call` follows Phosphor since its redraw.
 
+### Owner's answer (2026-12-31)
+
+- **RV4-01: no material.** A Button over a color takes none, in any variant or state. Built in `2343ce7d`: a white label on accent reads 4.66:1 at
+  rest on all six, light and dark (it was 2.90 to 4.47 on Glass, Jelly, Aero and Glow), 5.75 hovered and 6.64 pressed.
+
 ### Waiting on the owner
 
 Agreed, and his to do or to allow:
@@ -463,9 +468,6 @@ Agreed, and his to do or to allow:
 
 New questions, from the review of this round:
 
-- **RV4-01. Does a Button over a color take a material?** Today it does, as before: the light lies on the ground around its words, and a white
-  label on accent reads 3.83 (Glass), 3.62 (Jelly), 2.90 (Aero) and 4.29:1 (Glow) in light, 3.82 to 4.47 in dark. Built without being asked, then put back.
-  Recommended: take none, which holds 4.66:1 and drops the light, ring and shadow at rest.
 - **RV4-07. Glass at Transparency 7 and 8,** set by hand: words fall to 3.91 and 3.40:1 over a white page in dark (11 and 40 of 94), and to 4.44 and
   3.78 over a black page in light (2 and 16). Recommended: leave them, as a lever pushed past the bundles.
 - **RV4-08. A system's own bright primary in dark** still lightens when hovered under a black label (39 of 511 sampled), and so do its harmonized warning
@@ -1486,7 +1488,7 @@ Twelve families' motion, seven materials, and 17 overlays opened live at eight s
 | C7B-01 | P0 | A Button with a fill loses it on Glow when hovered, pressed, loading or inactive (label 1.00 to 1.11:1) | Fixed (`fa70cce3`): 5.75:1 or more hovered; an inactive Button no longer takes a press |
 | C7B-02 | P1 | A surface Toolbar loses its edge, lift and fill under any material | Fixed (`3ab3f832`): edge 1.25 light, 1.57 dark |
 | C7B-03 | P1 | Quiet text on Glass falls under 4.5:1 over a contrasting backdrop | Fixed (`ae7d6b0e`): every word 4.5:1 or more at Transparency 0 to 6. Past it: RV4-07 |
-| C7B-04 | P1 | White `overColor` labels fall under 4.5:1 on hover and press | Fixed (`83e5e74f`): white on accent 4.66 at rest, 5.75 hovered, 6.64 pressed. On materials: RV4-01 |
+| C7B-04 | P1 | White `overColor` labels fall under 4.5:1 on hover and press | Fixed (`83e5e74f`): white on accent 4.66 at rest, 5.75 hovered, 6.64 pressed. On materials too: RV4-01 |
 | C7B-05 | P2 | Glow's edge is missing on Command palette, Drawer, Custom select and Date picker | Fixed (`d3b6afe9`): dark 1.57 to 1.64 → 2.38. Light is fainter: RV3-01 |
 | C7B-06 | P2 | A hovered row near the top of a dark Glass menu hardly shows | Fixed (`4bb28593`): 1.05 → 1.17:1. Beside a selected row: RV3-02 |
 | C7B-07 | P2 | Hover on Aero's colored solid Buttons is very faint | Fixed (`5aca58ea`): 9% or more darker |
@@ -1535,7 +1537,7 @@ An independent review of `30160452..b282d008`, 18 commits. One floor went down, 
 
 | ID | Sev | What is wrong | Status |
 |---|---|---|---|
-| RV4-01 | P2 | A Button over a color lost the light, ring and shadow of every material at rest, which nobody asked for | Put back (`9e109d0e`). Its words are under 4.5:1 on four materials, as before; a suite holds them where they are. Waiting on the owner (section 7) |
+| RV4-01 | P2 | A Button over a color lost the light, ring and shadow of every material at rest, which nobody asked for | Put back (`9e109d0e`), then built with the owner's yes (`2343ce7d`, 2026-12-31): 4.66:1 on every material |
 | RV4-02 | P2 | A soft Button over a color had its own wash over the plate: in dark a press was no darker than the hover (5.02 → 4.80:1) | Fixed (`9e109d0e`): 4.66, 5.75, 6.64 |
 | RV4-03 | P3 | Two floors for a row on dark Glass were looser than the approved gray needs | Fixed (`9e109d0e`): 1.13 and 1.06 |
 | RV4-04 | P3 | Nothing tested a change the page refuses, before a form reset or after one | Fixed (`585ba8df`): 14 tests; all pass on the code as built |
@@ -1567,7 +1569,7 @@ Resolved by the independent check (`findings/verify.md`):
 
 **All 129 families, every foundation and every icon set were checked.** The tables below are the audit's, built from the auditors'
 own notes; "pass" means nothing found by the checks that ran, not proof of absence. Finding IDs in them are as found: section 8
-says how each ended, and in (d) the last column, "Now", names what is left. No family has anything left of its own; the three questions left are shared (RV4-01, RV4-07, RV4-08, section 7).
+says how each ended, and in (d) the last column, "Now", names what is left. No family has anything left of its own; the two questions left are shared (RV4-07, RV4-08, section 7).
 
 What ran on the finished work:
 
