@@ -45,19 +45,19 @@ Only this record and the handoff changed after it. Node v26, macOS.
 
 | Check | Before | 2026-12-23 | Now | Seconds now |
 |---|---|---|---|---|
-| Build | pass, 383 s | pass | pass | 282 |
-| Desktop build | pass, 2 s | pass | pass | 1 |
-| Typecheck | pass, 45 s | pass | pass | 28 |
-| Lint | pass, 0 errors, 66 warnings | pass, 0 errors, 0 warnings | pass, 0 errors, 0 warnings | 2 |
+| Build | pass, 383 s | pass | pass | 293 |
+| Desktop build | pass, 2 s | pass | pass | 2 |
+| Typecheck | pass, 45 s | pass | pass | 29 |
+| Lint | pass, 0 errors, 66 warnings | pass, 0 errors, 0 warnings | pass, 0 errors, 0 warnings | 3 |
 | Tests | pass, 43,761 | pass, 44,668 | pass, 44,680 | 271 |
 | Contracts | pass, 23 | pass, 23 | pass, 23 | 1 |
 | React | pass, 952 | pass, 1,046 | pass, 1,058 | 10 |
-| React 18 | pass, 5 and 12 | pass, 5 and 12 | pass, 5 and 12 | 19 |
+| React 18 | pass, 5 and 12 | pass, 5 and 12 | pass, 5 and 12 | 20 |
 | Desktop tests | **first run failed: 155 pass, 2 fail, 1 skipped**; rerun passed 163 | pass, 163 | pass, 163 | 22 |
-| Behavior | pass, 562, with 4 known gaps open | pass, 882 | pass, 1,568 | 959 |
+| Behavior | pass, 562, with 4 known gaps open | pass, 882 | pass, 1,570 | 986 |
 | Icon tests | pass, 122 | pass, 122 | pass, 122 | 7 |
-| Icon lint | pass, 1,064 icons | pass, 1,077 icons (13 old names kept) | pass, 1,077 icons | 243 |
-| Output tests | pass, 18 | pass, 19 | pass, 19 | 14 |
+| Icon lint | pass, 1,064 icons | pass, 1,077 icons (13 old names kept) | pass, 1,077 icons | 231 |
+| Output tests | pass, 18 | pass, 19 | pass, 19 | 15 |
 | Output fidelity | identical | identical | identical | 5 |
 | Consumer project | pass | pass | pass | 7 |
 | Playgrounds | 99 tiles match, 0 mismatches | 99 tiles match, 0 mismatches | 99 tiles match, 0 mismatches | under 1 |
@@ -65,7 +65,7 @@ Only this record and the handoff changed after it. Node v26, macOS.
 | App CSS | 13 known, 0 new | 13 known, 0 new | 13 known, 0 new | under 1 |
 | Contrast | 824 pairs, 66 themes, 0 failing | 840 pairs, 66 themes, 0 failing | 840 pairs, 66 themes, 0 failing | 1 |
 | Rendered, defaults | pass: 125 families, 1,377 tiles; 13 known, 0 new | pass: 125 families, 1,426 tiles; 22 known, 0 new | pass: 125 families, 1,454 tiles; 0 known, 0 new | 155 |
-| Rendered, settings corners | not in the baseline | **7 of 8 pass**, 0 new failures | **8 of 8 pass**, 0 known, 0 new | 1225 |
+| Rendered, settings corners | not in the baseline | **7 of 8 pass**, 0 new failures | **8 of 8 pass**, 0 known, 0 new | 1228 |
 
 The lint's 66 warnings were each fixed or given a written reason, and the rule is now an error (`1dd1762b`).
 
@@ -80,10 +80,10 @@ Bytes, gzip at level 6. Packages are the sum of their files, each compressed alo
 
 | Built | Before | Peak | `30160452` | Now | Since `30160452` | Against before |
 |---|---|---|---|---|---|---|
-| `packages/styles/dist/area.css` | 4,002,058 | 4,247,969 | 3,796,134 | 3,810,554 | +14,420 (+0.4%) | −191,504 (−4.8%) |
-| `packages/styles/dist/area.css`, gzip | 583,427 | 608,683 | 591,418 | 594,476 | +3,058 (+0.5%) | +11,049 (+1.9%) |
-| `packages/styles/dist/area.min.css` | 3,002,823 | 3,200,338 | 2,736,119 | 2,745,683 | +9,564 (+0.3%) | −257,140 (−8.6%) |
-| `packages/styles/dist/area.min.css`, gzip | 302,610 | 311,683 | 282,971 | 284,229 | +1,258 (+0.4%) | −18,381 (−6.1%) |
+| `packages/styles/dist/area.css` | 4,002,058 | 4,247,969 | 3,796,134 | 3,811,065 | +14,931 (+0.4%) | −190,993 (−4.8%) |
+| `packages/styles/dist/area.css`, gzip | 583,427 | 608,683 | 591,418 | 594,597 | +3,179 (+0.5%) | +11,170 (+1.9%) |
+| `packages/styles/dist/area.min.css` | 3,002,823 | 3,200,338 | 2,736,119 | 2,745,922 | +9,803 (+0.4%) | −256,901 (−8.6%) |
+| `packages/styles/dist/area.min.css`, gzip | 302,610 | 311,683 | 282,971 | 284,241 | +1,270 (+0.4%) | −18,369 (−6.1%) |
 | `packages/react/dist` | 1,370,073 | – | 1,475,414 | 1,479,522 | +4,108 (+0.3%) | +109,449 (+8.0%) |
 | `packages/react/dist`, gzip | 422,300 | – | 455,053 | 456,424 | +1,371 (+0.3%) | +34,124 (+8.1%) |
 | `packages/icons/dist` | 14,102,637 | – | 14,263,003 | 14,262,471 | −532 (0.0%) | +159,834 (+1.1%) |
