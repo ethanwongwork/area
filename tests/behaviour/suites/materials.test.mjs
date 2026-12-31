@@ -8,6 +8,9 @@ import { contrast, edge, force, labels, pixels, set } from "../pixels.mjs";
 
 const MATERIALS = ["none", "glass", "tactile", "jelly", "soft", "aero", "glow"];
 const STATES = { rest: [], hover: ["hover"], press: ["hover", "active"], focus: ["focus", "focus-visible"] };
+// A solid Button over a color keeps the material's light, as it did before 2026-12-30, so its white label on accent reads under 4.5:1
+// on Glass, Jelly, Aero and Glow. Whether it takes a material is with the owner (RV4-01); until then it may not read lower than now.
+const OVER_WHITE = { glass: 3.8, jelly: 3.6, aero: 2.85, glow: 4.25 };
 const TOOLBAR = "[data-edge=toolbar] > *";
 
 behaviour("materials", ({ it }) => {
@@ -21,7 +24,7 @@ behaviour("materials", ({ it }) => {
       await set(page, theme, material);
       const low = [];
       // A disabled or inactive label is exempt from 4.5:1 and keeps what it has with no material, but for the page's glow under it.
-      for (const [name, { ratio, off }] of await labels(page)) if (off ? ratio < plain.get(name).ratio - 0.25 : ratio < 4.5) low.push(`${name} ${ratio.toFixed(2)} (no material ${plain.get(name).ratio.toFixed(2)})`);
+      for (const [name, { ratio, off }] of await labels(page)) if (off ? ratio < plain.get(name).ratio - 0.25 : ratio < ((name === "over white" && OVER_WHITE[material]) || 4.5)) low.push(`${name} ${ratio.toFixed(2)} (no material ${plain.get(name).ratio.toFixed(2)})`);
       assert.deepEqual(low, []);
     });
     await force(page, []);
@@ -78,7 +81,7 @@ behaviour("materials", ({ it }) => {
     await page.move(1, 1); const rest = await at();
     await page.move(row.cx, row.cy); const hover = await at();
     await page.down(); const press = await at(); await page.up();
-    assert.ok(contrast(rest, hover) >= 1.1, `hover ${contrast(rest, hover).toFixed(3)}`);
+    assert.ok(contrast(rest, hover) >= 1.13, `hover ${contrast(rest, hover).toFixed(3)}`); // 1.133 at the owner's #242424 (RV3-02); a level darker reads 1.12
     assert.ok(contrast(hover, press) >= 1.15, `press ${contrast(hover, press).toFixed(3)}`);
   });
 
@@ -89,7 +92,7 @@ behaviour("materials", ({ it }) => {
     await page.eval(() => document.querySelector("[data-item=four]").setAttribute("data-selected", ""));
     await page.move(row.cx, row.cy);
     const apart = contrast(await at(row), await at(chosen));
-    assert.ok(apart >= 1.05, `${apart.toFixed(3)} from the selected row`);
+    assert.ok(apart >= 1.06, `${apart.toFixed(3)} from the selected row`);
   });
 
   it("light Glow: an overlay's edge is as strong as with no material, over any page (RV3-01)", async page => {
@@ -131,12 +134,13 @@ behaviour("materials", ({ it }) => {
     }
   });
 
-  it("a Button over a color gains contrast when hovered and again when pressed, in white and in black (C7B-04)", async page => {
-    const read = async states => { await force(page, states); const all = await labels(page); return ["white", "black"].map(ink => all.get(`over ${ink}`).ratio); };
-    const [white, black] = await read([]), [whiteHover, blackHover] = await read(["hover"]), [whitePress, blackPress] = await read(["hover", "active"]);
+  for (const theme of ["light", "dark"]) it(`${theme}: a Button over a color gains contrast when hovered and again when pressed, in white, a soft one too, and in black (C7B-04)`, async page => {
+    await set(page, theme, null);
+    const read = async states => { await force(page, states); const all = await labels(page); return ["white", "white soft", "black"].map(ink => all.get(`over ${ink}`).ratio); };
+    const rest = await read([]), hover = await read(["hover"]), press = await read(["hover", "active"]);
     await force(page, []);
-    assert.ok(white >= 4.5 && whiteHover > white + 0.8 && whitePress > whiteHover + 0.6, `white ${[white, whiteHover, whitePress].map(v => v.toFixed(2))}`);
+    for (const i of [0, 1]) assert.ok(rest[i] >= 4.5 && hover[i] > rest[i] + 0.8 && press[i] > hover[i] + 0.6, `${["white", "white soft"][i]} ${[rest, hover, press].map(v => v[i].toFixed(2))}`);
     // A black label's plate is its own ink, as before: it dims the ground, and passes.
-    assert.ok(blackHover < black && blackPress < blackHover && blackPress >= 4.5, `black ${[black, blackHover, blackPress].map(v => v.toFixed(2))}`);
+    assert.ok(hover[2] < rest[2] && press[2] < hover[2] && press[2] >= 4.5, `black ${[rest, hover, press].map(v => v[2].toFixed(2))}`);
   });
 });

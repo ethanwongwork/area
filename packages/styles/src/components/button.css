@@ -526,6 +526,8 @@
     --_bg-active: oklch(from currentcolor calc(l * clamp(0, (0.6 - l) * 100, 1)) calc(c * clamp(0, (0.6 - l) * 100, 1)) h / 0.2); /* spec */
     --_border: transparent;
     --_border-hover: transparent;
+    --_wash-hover: none; /* a soft Button's own wash lay over the plate, in dark a light one */
+    --_wash-active: none;
     --_toned: 0; /* its ink is its parent's: disabled dims it */
     color: inherit; /* the ink the colour carries, set by its parent; the plates mix from it */
   }

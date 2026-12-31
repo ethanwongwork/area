@@ -18,7 +18,7 @@ createRoot(document.getElementById("root")).render(<>
       <Button key={v + state + t} size="sm" data-text={`${v} ${t} ${state}`} data-off={state === "inactive" || state === "disabled" ? "" : undefined} data-force="" variant={v} tone={t} {...props}>Button</Button>)))}
     {TONES.map(t => <span key={t} data-text={`badge ${t}`}><Badge variant="solid" tone={t}>Badge</Badge></span>)}
     <span data-text="tag"><Tag>Tag</Tag></span>
-    {[["white", "accent"], ["black", "caution"]].map(([ink, tone]) => <span key={ink} style={{ background: `var(--area-${tone}-solid)`, color: ink, padding: 4 }}><Button size="sm" overColor data-text={`over ${ink}`} data-force="">Button</Button></span>)}
+    {[["white", "accent"], ["black", "caution"], ["white", "accent", "soft"]].map(([ink, tone, variant]) => <span key={ink + variant} style={{ background: `var(--area-${tone}-solid)`, color: ink, padding: 4 }}><Button size="sm" overColor variant={variant} data-text={`over ${ink}${variant ? ` ${variant}` : ""}`} data-force="">Button</Button></span>)}
     <Chip data-text="chip selected" data-force="" selected>Chip</Chip>
     <span data-text="segmented"><Segmented aria-label="Segmented" defaultValue="a" items={list} /></span>
   </div>

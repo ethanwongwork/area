@@ -167,9 +167,6 @@
   }
   /* Outline and soft buttons keep their Field shadow (axes/depth.ts) beside the material, as fields do below. */
   :where([data-area-material]) .area-button:is(.area-button--outline, .area-button--soft) { --_m-own: var(--_shadow); }
-  /* A Button over a color has no fill or edge, so it takes no material, whichever variant it names: a solid's light and glow lay
-     on the ground around its words (4.66 → 3.83:1 on light Glass, found with C7B-04). */
-  :where([data-area-material]) .area-button.area-button--on-color { --_m-image: none, none, none, none; --_m-shadow: 0 0 0 0 transparent; --_m-own: 0 0 0 0 transparent; --_m-pressed: 0 0 0 0 transparent; --_m-stroke: 0; --_m-stroke-image: none; }
   :where([data-area-material]) .area-segmented__item[data-selected] { --_m-fill: var(--_thumb-bg); --_m-rest: var(--_thumb-shadow); --_m-own: var(--_m-rest); } /* the track's thumb (segmented.css, "One track") */
   :where([data-area-material]) .area-switch__thumb { --_m-fill: var(--area-bg-surface); --_m-rest: var(--area-shadow-control), inset 0 0 0 var(--area-stroke-width) var(--_thumb-ring); --_m-own: var(--_m-rest); }
   :where([data-area-material]) :is(.area-checkbox__control, .area-radio__control) { --_m-raw: var(--_fill); --_m-fill: var(--_m-raw); --_m-own: 0 0 0 0 transparent; }

@@ -564,7 +564,9 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   the ink's own. A black label keeps its plate. The rest state and the solids are unchanged.
 - **White label at rest, hovered, pressed:** on accent 4.66, 3.87, 3.43 → 4.66, 5.73, 6.64:1; success 4.75, 3.88, 3.42 → 4.75, 5.84,
   6.76; danger 4.61, 4.22, 3.88 → 4.61, 5.72, 6.62. The same in light and dark.
-- It takes no material: it has no fill or edge, and a solid's light lay on the ground around its words (4.66 → 3.83:1 on light Glass).
+- A soft one had its own wash over the plate, a light one in dark (4.66, 5.02, 4.80:1); it is off, so every variant has the same plate.
+- On a material a solid one (the default) still takes the material's light, on the ground around its words, and they read under
+  4.5:1 on accent at rest: Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29 in light; 4.39, 4.20, 3.82, 4.47 in dark. With the owner (RV4-01).
 - **Why:** owner, on the decisions page: a plate should not fade the words on it. Badge's held plate already follows this rule.
 
 ## Aero's hover, 2026-12-30 (C7B-07)
