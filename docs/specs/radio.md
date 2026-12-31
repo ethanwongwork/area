@@ -454,3 +454,8 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
 
 - Added: card and soft (list) at lg.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the group's `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.
+- A value the page holds was lost too: the browser's reset put its own mark back to the first render's, under a page that still held another. It stays.

@@ -639,3 +639,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 ### 2026-12-30 · Slider range answers the pointer (C7A-09)
 
 - Its fill takes `selection-solid-hover` under the pointer, as Slider's; a bar's two ends go with it, a knob keeps its paint. Disabled, nothing changes.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the Slider range's `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

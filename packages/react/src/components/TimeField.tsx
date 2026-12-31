@@ -124,13 +124,12 @@ export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   // What the form sends is the value, never a part typed or a time refused.
   const sent = toValue(parse(time) ?? EMPTY, seconds) ?? "";
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
-  // A form reset puts back the first time (uncontrolled) and clears an edit in progress (plan C3).
+  // A form reset puts back the default time (uncontrolled) and clears an edit in progress (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
-  const initial = useRef(defaultValue);
   useFormReset(rootRef, () => {
-    putTime(initial.current);
-    setParts(parse(value === undefined ? initial.current : value) ?? EMPTY);
+    putTime(defaultValue);
+    setParts(parse(value === undefined ? defaultValue : value) ?? EMPTY);
     typed.current = { kind: null, text: "" };
     setMissing(false);
   }, { form });

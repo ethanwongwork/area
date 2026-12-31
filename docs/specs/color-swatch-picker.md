@@ -302,3 +302,7 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
 
 - A palette's height rounds up to a whole pixel (27.5 → 28 in 220); its cells are a share of its width.
 - In forced colors the chosen palette cell has a Highlight ring at the selected width, on a Canvas line that parts it from its color; it had a dark line close to its neighbours'. The focused cell's ring is Highlight at the focus width, and a cell both chosen and focused has a second line inside.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- An uncontrolled picker already returned to the latest `defaultValue`. A value the page holds was lost: the browser's reset put its radio back to the first render's, under a page that still held another. It stays. Held by the behaviour `later-default` and `react18-later-default` suites.

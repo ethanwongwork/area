@@ -336,3 +336,8 @@ at 15, 16 at 16, every tier alike (sm and lg tracks are 4 either side of the tog
 ### 2026-12-27 · Whole height with a description (C5A-16)
 
 - A Switch with a description rounds its height up to a whole pixel: 29.61, 31.61 and 33.61 → 30, 32 and 34 at sm, md and lg. The words and the track do not move.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultChecked` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.
+- A value the page holds was lost too: the browser's reset put its own mark back to the first render's, under a page that still held another. It stays.

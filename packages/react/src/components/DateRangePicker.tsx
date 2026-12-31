@@ -119,9 +119,8 @@ export const DateRangePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forw
   // (SF-50). An aria-label is read off the button itself.
   const valueId = `${triggerId}-value`;
   const named = rest["aria-labelledby"] ?? (label ? triggerId : undefined);
-  // A form reset returns an uncontrolled picker to its first range (plan C3).
-  const initial = useRef(defaultValue);
-  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); }, { form });
+  // A form reset returns an uncontrolled picker to its default (plan C3).
+  useFormReset(rootRef, () => { if (value === undefined) setOwn(defaultValue); setMissing(false); }, { form });
 
   const format = (range: CalendarRange | null) => {
     const start = fromIso(range?.start), end = fromIso(range?.end);

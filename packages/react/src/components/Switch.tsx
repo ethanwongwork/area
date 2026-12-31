@@ -1,5 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
-import { useFormReset } from "./form-value.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { forwardRef, useId, useImperativeHandle, useRef } from "react";
 import { useControllableValue } from "./controllable-value.ts";
@@ -69,11 +69,11 @@ export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   const id = useId();
-  const initial = useRef(defaultChecked);
   const [value, setValue, putValue] = useControllableValue(checked, defaultChecked, onCheckedChange);
   const blocked = !!(disabled || readOnly || loading);
 
-  useFormReset(input, () => putValue(initial.current));
+  useFormReset(input, () => putValue(defaultChecked));
+  useHeldCheck(input, value);
 
   return (
     <label

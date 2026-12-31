@@ -79,7 +79,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   // can't submit half of one (F-24). An empty field keeps the browser's own "Fill out this field".
   const partial = Boolean(rest.required) && !disabled && !readOnly && code.length > 0 && code.length < length;
   useEffect(() => { inputRef.current?.setCustomValidity(partial ? incompleteMessage : ""); }, [partial, incompleteMessage]);
-  // A form reset puts back the first code (plan C3).
+  // A form reset puts back the default code (plan C3).
   useFormReset(inputRef, () => { putCode(clean(defaultValue)); setComposed(null); });
   const setRefs = useMergedRefs(inputRef, ref);
   const [focused, setFocused] = useState(false);

@@ -63,7 +63,15 @@ export const Select = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HT
   const refs = useMergedRefs(select, ref);
   useLayoutEffect(() => {
     const node = select.current;
-    if (node) node.dataset.sizer = Array.from(node.options, option => option.label).join("\n");
+    if (!node) return;
+    const options = Array.from(node.options);
+    node.dataset.sizer = options.map(option => option.label).join("\n");
+    // A form reset sets the browser's select to its options' own `selected`, which React leaves at the first default. They
+    // follow the value held, else the latest default (C7C-11); what is chosen now stays.
+    const back = rest.value ?? rest.defaultValue, chosen = node.selectedIndex;
+    if (back === undefined || options.every(option => option.defaultSelected === (option.value === String(back)))) return;
+    for (const option of options) option.defaultSelected = option.value === String(back);
+    node.selectedIndex = chosen;
   });
 
   return (

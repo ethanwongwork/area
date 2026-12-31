@@ -120,7 +120,6 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = useRef({ value: defaultValue, text: defaultInputValue ?? selectedOption?.label ?? "" });
 
   const setText = (next: string) => { setOwnText(next); onInputChange?.(next); };
   const choose = (next: ComboboxOption | null, event?: SyntheticEvent) => {
@@ -129,10 +128,10 @@ export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
     setSelected(next?.value ?? null, event);
     onInputChange?.(label);
   };
-  // A form reset returns an uncontrolled combobox to its first value and text (audit B-12).
+  // A form reset returns an uncontrolled combobox to its default value and text (audit B-12).
   useFormReset(inputRef, () => {
-    putSelected(initial.current.value);
-    setOwnText(value === undefined ? initial.current.text : selectedOption?.label ?? "");
+    putSelected(defaultValue);
+    setOwnText((value === undefined ? defaultInputValue ?? options.find(option => option.value === defaultValue)?.label : selectedOption?.label) ?? "");
     setOpen(false); setActive(-1); setShowAll(false);
   });
 

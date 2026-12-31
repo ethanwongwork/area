@@ -52,7 +52,7 @@ export const SearchField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const [query, update, put] = useControllableValue(value, defaultValue, onValueChange);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRefs = useMergedRefs(inputRef, ref);
-  // A form reset puts back the first query (plan C3); the clear action and shortcut hint follow it.
+  // A form reset puts back the default query (plan C3); the clear action and shortcut hint follow it.
   useFormReset(inputRef, () => put(defaultValue));
 
   const clear = (event: SyntheticEvent) => {

@@ -1,6 +1,6 @@
 import { forwardRef, useId, useRef } from "react";
 import { useControllableValue } from "./controllable-value.ts";
-import { useFormReset } from "./form-value.tsx";
+import { useFormReset, useHeldRadios } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import { ColorSwatch } from "./ColorSwatch.tsx";
@@ -66,6 +66,7 @@ export const ColorSwatchPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Colo
   const columnCount = Math.max(1, Math.floor(Number.isFinite(columns) ? columns : 6));
 
   useFormReset(root, () => put(defaultValue));
+  useHeldRadios(inputs, selected);
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);

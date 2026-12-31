@@ -98,13 +98,12 @@ export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps
   const labelId = useId();
   const [values, setValues, putValues] = useControllableValue(value, defaultValue, onValueChange);
   const [split, setSplit, putSplit] = useControllableValue(independent, defaultIndependent, onIndependentChange);
-  // A form reset puts back the first values and linking (plan C3).
+  // A form reset puts back the default values and linking (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
-  const initial = useRef({ values: defaultValue, independent: defaultIndependent });
   useFormReset(rootRef, () => {
-    putValues(initial.current.values);
-    putSplit(initial.current.independent);
+    putValues(defaultValue);
+    putSplit(defaultIndependent);
   }, { form });
   const noun = label.toLowerCase();
 

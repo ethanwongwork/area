@@ -64,11 +64,10 @@ export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   // Its own size, else a toolbar's, else the system's.
   const size = sizeProp ?? toolbarSize ?? systemSize;
   const first = defaultValue ?? options.find(option => !option.disabled)?.value;
-  const initial = useRef(first);
   const [value, setValue, putValue] = useControllableValue(controlledValue, first, onValueChange);
   const track = useRef<HTMLDivElement | null>(null);
-  // A form reset returns an uncontrolled control to its first value, named or not, as the pickers do (audit C-9).
-  useFormReset(track, () => putValue(initial.current), { form });
+  // A form reset returns an uncontrolled control to its default, named or not, as the pickers do (audit C-9).
+  useFormReset(track, () => putValue(first), { form });
   const entry = options.find(option => option.value === value && !option.disabled) ?? options.find(option => !option.disabled);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   // In a toolbar every option is a roving item: the toolbar's arrows move focus across the

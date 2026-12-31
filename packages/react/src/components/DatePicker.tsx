@@ -105,7 +105,6 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
   const [month, setMonth] = useState<string | undefined>(undefined);
   const [textInvalid, setTextInvalid] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
   // The typed field's text: a date the page refused gives way to the one it holds (C7C-04).
   const [text, setText, ask] = useValueView(value, "", format);
@@ -151,8 +150,8 @@ export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRe
     if (event.key === "Enter" && !composing(event)) { event.preventDefault(); if (commitText(event)) finish(event); }
   };
 
-  // A form reset returns an uncontrolled picker to its first date.
-  useFormReset(rootRef, () => { putSelected(initial.current); setMissing(false); }, { form });
+  // A form reset returns an uncontrolled picker to its default.
+  useFormReset(rootRef, () => { putSelected(defaultValue); setMissing(false); }, { form });
 
   const shown = format(selected);
   const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}

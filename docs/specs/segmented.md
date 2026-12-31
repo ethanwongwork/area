@@ -129,7 +129,7 @@ alias) and are `button role="radio"` with `aria-checked` and a roving tab stop (
 and select, skipping disabled options. Inside a Toolbar the options leave the Tab order and join
 the toolbar's arrows; Space or Enter chooses. `onValueChange(value, event)` reports the click or key
 event (`onSelect` is a deprecated alias). `name` / `form` submit the value through a hidden
-input; a form reset restores the initial value when uncontrolled. Group `disabled` disables every
+input; a form reset restores the latest default when uncontrolled. Group `disabled` disables every
 option and sets `aria-disabled` on the radiogroup. No `required`: a Segmented always has a value. Icon-only labels stay in `area-sr-only`, and each icon-only option shows its label in an
 Area Tooltip below it (`describes={false}`; PRODUCT_UI.md rule 4). Forced
 colours paint the selected item Highlight (`forced-colors.css:49-54`). Figma's view toggle
@@ -305,3 +305,7 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 ### 2026-12-27 · Resets without a name
 
 - An uncontrolled Segmented with no `name` ignored its form's reset. It goes back to its first value, as every other control does. A canceled reset leaves it.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` (or, with none, the first item) the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

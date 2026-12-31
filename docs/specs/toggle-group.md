@@ -242,3 +242,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - Anatomy, Measurements, sizes and peers describe soft as Segmented's track at 26 / 30 / 38; they still showed a joined
   group at 28 / 32 / 40. No change to the component.
 - The Full width tile is wider, so its labels are whole at type 16, Comfortable: the tile's own width had cut them.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

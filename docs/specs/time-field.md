@@ -252,3 +252,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - A time the page refuses is no longer shown, submitted or built on (09:30 refused went to 10:30, then 11:30). An emptied part still waits to be typed, whether the page took the `null` or not; meanwhile the form gets the page's value.
 - The value is held with `useControllableValue`, the parts with `useValueView`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

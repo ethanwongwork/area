@@ -316,3 +316,7 @@ server the field has no placeholder until the browser fills it. `packages/react/
 ### 2026-12-30 · A refused typed date goes (C7C-04)
 
 - A date typed and left with Tab, when the page refuses it, gives the page's date back; it stayed and the next blur told it again. The value is held with `useControllableValue`, the typed text with `useValueView`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

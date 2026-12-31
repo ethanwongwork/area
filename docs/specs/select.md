@@ -386,3 +386,8 @@ ladder being CSS. `icon-weight.test.mjs` checks each step against the type axis'
 - `--area-select-inline-size` is unset by default and sets a width by hand.
 - How: `fit-content`, not `auto`, which a column of controls stretches. The browser's styled select measures only the chosen option, so React reads the labels off its options into `data-sizer`, before the first paint, and an unseen box of no height holds them. Markup a server sent is as wide as the chosen option until React takes it up. Plain HTML without `data-sizer` is as wide as the chosen option there, and the native picker as its longest.
 - Held by the behaviour `field-widths` and `field-details` suites.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.
+- A value the page holds was lost too: the browser's reset put its own mark back to the first render's, under a page that still held another. It stays.

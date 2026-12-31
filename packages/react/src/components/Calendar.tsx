@@ -134,9 +134,9 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
   useEffect(() => { if (!todayProp) setClientToday(toIso(new Date())); }, [todayProp]);
   const today = todayProp ?? clientToday;
 
-  const [local, setLocal] = useState<unknown>(defaultValue ?? (selectionMode === "multiple" ? [] : null));
+  const start = defaultValue ?? (selectionMode === "multiple" ? [] : null);
+  const [local, setLocal] = useState<unknown>(start);
   const selected = value === undefined ? local : value;
-  const initial = useRef(defaultValue ?? (selectionMode === "multiple" ? [] : null));
   const single = selectionMode === "single" ? selected as string | null : null;
   const range = selectionMode === "range" ? selected as CalendarRange | null : null;
   const many = selectionMode === "multiple" ? new Set(selected as readonly string[] ?? []) : null;
@@ -157,8 +157,8 @@ export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps
   const mergedRef = useMergedRefs(grid, ref);
   const moveFocus = useRef(false);
 
-  // A form reset returns an uncontrolled calendar to its first value, as the other pickers do (audit F-13).
-  useFormReset(grid, () => { if (value === undefined) setLocal(initial.current); setPendingStart(null); }, { form });
+  // A form reset returns an uncontrolled calendar to its default, as the other pickers do (audit F-13).
+  useFormReset(grid, () => { if (value === undefined) setLocal(start); setPendingStart(null); }, { form });
 
   const minDate = min ? fromIso(min) : null, maxDate = max ? fromIso(max) : null;
   const unavailable = (d: Date) => !!disabled || (minDate !== null && d < minDate && toIso(d) !== min) || (maxDate !== null && d > maxDate && toIso(d) !== max) || !!isDateUnavailable?.(toIso(d));

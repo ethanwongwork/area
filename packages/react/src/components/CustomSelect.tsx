@@ -192,8 +192,6 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const search = useTypeahead(open);
-  const initial = useRef(defaultValue);
-  const initialValues = useRef(defaultValues ?? NO_ITEMS);
   const filterRef = useRef<HTMLInputElement | null>(null);
   const [filterText, setFilterText] = useState("");
   // The panel: the list with its filter field above or its footer below, focus inside it while it is open (V7). A list
@@ -279,10 +277,10 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     if (option.value !== selected) onValueChange?.(option.value, event);
   };
 
-  // A form reset returns an uncontrolled select to its first value.
+  // A form reset returns an uncontrolled select to its default.
   useFormReset(triggerRef, () => {
-    if (value === undefined) setOwnValue(initial.current);
-    if (values === undefined) setOwnValues(initialValues.current);
+    if (value === undefined) setOwnValue(defaultValue);
+    if (values === undefined) setOwnValues(defaultValues ?? NO_ITEMS);
     setMissing(false);
     close();
   });

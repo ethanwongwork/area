@@ -1,5 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
-import { useFormReset } from "./form-value.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
@@ -72,7 +72,6 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
   const [selectedValue, setSelectedValue, putSelectedValue] = useControllableValue(value, defaultValue, onValueChange);
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  const initial = useRef(defaultValue);
   const descriptionId = useId();
   const errorId = useId();
   const generatedName = useId();
@@ -89,9 +88,9 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
     name: groupName, value: selectedValue, disabled, readOnly, required, onChange: event => choose.current!(event), form,
   }), [groupName, selectedValue, disabled, readOnly, required, form]);
 
-  // A form reset returns an uncontrolled group to its first value, as Switch and Slider do
+  // A form reset returns an uncontrolled group to its default, as Switch and Slider do
   // (audit C-9); the radios are controlled by the group, so the native reset alone can't.
-  useFormReset(root, () => putSelectedValue(initial.current));
+  useFormReset(root, () => putSelectedValue(defaultValue));
 
   return (
     <fieldset
@@ -136,6 +135,9 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
   const resolvedDisabled = disabled ?? group?.disabled;
   const resolvedName = name ?? group?.name;
   const resolvedChecked = checked ?? (group?.value !== undefined && value !== undefined ? group.value === value : undefined);
+  const control = useRef<HTMLInputElement | null>(null);
+  const setControl = useMergedRefs(control, ref);
+  useHeldCheck(control, resolvedChecked, defaultChecked);
   const resolvedCaption = caption ?? description;
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
   // Named by its title (and its meta), not by the whole label: the description was in the name and read again as the
@@ -150,7 +152,7 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
     <label className={radioVariants({ variant: variant === "card" ? "surface" : variant, layout: variant ? layout : undefined, size }, className)} {...(resolvedDisabled ? { "data-disabled": "" } : {})}
       {...(group?.readOnly ? { "data-read-only": "" } : {})}>
       <input
-        ref={ref}
+        ref={setControl}
         type="radio"
         className="area-radio__control"
         disabled={resolvedDisabled}

@@ -1,5 +1,5 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
-import { useFormReset } from "./form-value.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
@@ -78,6 +78,7 @@ export const Checkbox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<
   const titled = label && resolvedCaption && !rest["aria-label"] ? [`${descriptionId}-title`, meta != null ? `${descriptionId}-meta` : null].filter(Boolean).join(" ") : undefined;
   const control = useRef<HTMLInputElement | null>(null);
   const setControl = useMergedRefs(control, ref);
+  useHeldCheck(control, checked, defaultChecked);
 
   // `indeterminate` is a DOM property only. Set after every render, before paint, so a click (which clears it in the
   // browser) can't leave the box out of step with the prop, whatever kind of ref the caller passed.
@@ -165,7 +166,7 @@ export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFiel
    * own state.
    */
   value?: readonly string[];
-  /** The values checked at first (uncontrolled); a form reset returns to them. */
+  /** The values checked at first (uncontrolled); a form reset returns to the latest ones. */
   defaultValue?: readonly string[];
   /** Shared native name, so every option submits under it; an individual Checkbox name takes precedence. */
   name?: string;
@@ -185,7 +186,6 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
   const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange);
-  const initial = useRef(defaultValue);
   const validationMessage = error ?? validation;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const status = error ? "error" : validationStatus;
@@ -196,8 +196,8 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
     setSelected(next, event);
   };
 
-  // A form reset returns an uncontrolled group to its first values, as Radio group's does.
-  useFormReset(root, () => { if (initial.current !== undefined) putSelected(initial.current); });
+  // A form reset returns an uncontrolled group to its defaults, as Radio group's does.
+  useFormReset(root, () => { if (selected !== undefined || defaultValue !== undefined) putSelected(defaultValue ?? []); });
 
   return (
     <fieldset

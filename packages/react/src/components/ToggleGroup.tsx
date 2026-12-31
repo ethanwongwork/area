@@ -66,11 +66,10 @@ export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGrou
   const latest = useRef(value);
   latest.current = value;
   const lastFocused = useRef<HTMLElement | null>(null);
-  // A form reset puts back the toggles pressed at first (plan C3).
+  // A form reset puts back the toggles pressed by default (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRoot = useMergedRefs(rootRef, ref);
-  const initial = useRef(defaultValue ?? []);
-  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; putValue(initial.current); } }, { form });
+  useFormReset(rootRef, () => { if (valueProp === undefined) putValue(latest.current = defaultValue ?? []); }, { form });
   // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.
   const formParts = <>
     <FormValue name={name} form={form} disabled={disabled} value={value} />

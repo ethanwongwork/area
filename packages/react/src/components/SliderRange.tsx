@@ -99,9 +99,8 @@ export const SliderRange = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardR
   const first: SliderRangeValue = defaultValue ?? [min, max];
   const [range, setRange, putRange] = useControllableValue(value, first, onValueChange);
   const track = useRef<HTMLDivElement>(null);
-  // A form reset puts back the first pair (plan C3).
-  const initial = useRef(first);
-  useFormReset(track, () => putRange(initial.current));
+  // A form reset puts back the default pair (plan C3).
+  useFormReset(track, () => putRange(first));
   const startInput = useRef<HTMLInputElement>(null);
   const endInput = useRef<HTMLInputElement>(null);
   const active = useRef<Handle | null>(null);

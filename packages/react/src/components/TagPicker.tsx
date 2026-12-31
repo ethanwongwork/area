@@ -121,7 +121,6 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
   const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = useRef(defaultValue ?? NO_ITEMS);
   const byValue = (target: string) => options.find(option => option.value === target);
 
   const rows = useMemo<Row[]>(() => {
@@ -162,9 +161,9 @@ export const TagPicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef
     if (text) { setText(""); setActive(options.findIndex(option => option.value === row.option.value)); }
   };
 
-  // A form reset returns an uncontrolled picker to its first tags.
+  // A form reset returns an uncontrolled picker to its default tags.
   useFormReset(inputRef, () => {
-    put(initial.current);
+    put(defaultValue ?? NO_ITEMS);
     setText(""); setOpen(false); setActive(-1); setMissing(false);
   });
 

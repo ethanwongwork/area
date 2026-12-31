@@ -1,6 +1,6 @@
 import { forwardRef, useId, useRef } from "react";
 import { useControllableValue } from "./controllable-value.ts";
-import { useFormReset } from "./form-value.tsx";
+import { useFormReset, useHeldRadios } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent } from "react";
 import { alignmentPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -50,6 +50,7 @@ export const AlignmentPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, Alignm
   const [selected, select, put] = useControllableValue(value, defaultValue, onValueChange);
 
   useFormReset(root, () => put(defaultValue));
+  useHeldRadios(inputs, selected);
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
