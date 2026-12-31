@@ -1,21 +1,6 @@
 {
   "$comment": "Icon review batches and owner status (approved | revising | review). The gallery's Icons page lays tiles out by batch. Rotations and mirrors follow their base icon. Record: docs/specs/icons.md. `redraws`: icons the owner had approved that are back in review only because their drawing changed; each stays in @area/icons' main entry (not /review) while its redraw is reviewed, and leaves this list when the owner approves it again.",
-  "redraws": [
-    "desk",
-    "dialog",
-    "gas-can",
-    "gas-pump",
-    "layout-sparkle",
-    "meeting-display",
-    "microwave",
-    "midi",
-    "projector-screen",
-    "propane-tank",
-    "refrigerator",
-    "rename",
-    "video-bar",
-    "washing-machine"
-  ],
+  "redraws": [],
   "batches": [
     {
       "id": "batch-1",
@@ -1358,7 +1343,7 @@
       "icons": {
         "tabs": "approved",
         "popover": "approved",
-        "dialog": "review",
+        "dialog": "approved",
         "toast": "approved",
         "tooltip": "approved",
         "context-menu": "approved",
@@ -1524,15 +1509,15 @@
         "camper": "approved",
         "trailer": "approved",
         "tractor": "approved",
-        "desk": "review",
+        "desk": "approved",
         "picnic-table": "approved",
         "mailbox": "approved",
-        "microwave": "review",
-        "refrigerator": "review",
-        "washing-machine": "review",
-        "gas-can": "review",
-        "gas-pump": "review",
-        "propane-tank": "review",
+        "microwave": "approved",
+        "refrigerator": "approved",
+        "washing-machine": "approved",
+        "gas-can": "approved",
+        "gas-pump": "approved",
+        "propane-tank": "approved",
         "service-bell": "approved"
       }
     },
@@ -1543,14 +1528,14 @@
       "icons": {
         "auto-fit": "approved",
         "attach-text": "approved",
-        "layout-sparkle": "review",
-        "meeting-display": "review",
-        "video-bar": "review",
+        "layout-sparkle": "approved",
+        "meeting-display": "approved",
+        "video-bar": "approved",
         "compare": "approved",
         "math": "approved",
-        "midi": "review",
-        "projector-screen": "review",
-        "rename": "review",
+        "midi": "approved",
+        "projector-screen": "approved",
+        "rename": "approved",
         "autocorrect": "approved",
         "panel-left-text": "approved"
       }

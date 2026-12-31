@@ -4,7 +4,7 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
-**Status (2026-12-23):** 976 sources (1,077 icons with turns, mirrors and thirteen deprecated names), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, last sections), shipped as
+**Status (2026-12-23):** 976 sources (1,077 icons with turns, mirrors and thirteen deprecated names), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, fourteen more on 2026-12-28 and 2026-12-30, last sections), shipped as
 `@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
 2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
 draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
@@ -6147,7 +6147,7 @@ draws one star). Earlier sections keep the names of their day.
 
 P3-10 of `docs/research/system-review-2026-12-22/README.md`: the owner took the recommendation ("Take the recommendations"), redraw the
 frames and the dialog and keep the dots. A corner is 1 on every frame, 0.5 where a closed part's short side is under 3.5 (am. 1). No edge
-moved: each frame keeps its box and only its corners changed. In review; all fourteen stay in the package's main entry (`redraws`). The
+moved: each frame keeps its box and only its corners changed. The fourteen went back to review and stayed in the package's main entry; the owner approved all of them on 2026-12-30. The
 rows above are corrected to the drawings, which had moved on since their batches.
 
 | Icon | Corner was | Now |
