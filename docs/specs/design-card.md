@@ -339,7 +339,7 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 
 - The overlay's scrim followed `reveal` alone, so a small design in a revealing frame had white words on a darkened empty well, 2.41:1 in light. It is drawn now only where the placed design reaches under the words; elsewhere they are in the text ink.
 - In forced colors a frame's and a bare card's hover and press show as a Highlight edge; they looked the same as at rest, and a color frame's edge went to a gray of its own.
-- Open for the owner (RV2-03): where the scrim is right, over a white design it is still too light for white words, 2.05 to 3.03:1 in light and dark (a phone, a filled picture, a screen). The words need about 54% black behind them for 4.5:1; the scrim ends at 45 to 50% at the foot. A deeper scrim is a new look, so it was not built.
+- Then open for the owner, answered 2026-12-30 (RV2-03; the entry of that day below): where the scrim is right, over a white design it is still too light for white words, 2.05 to 3.03:1 in light and dark (a phone, a filled picture, a screen). The words need about 54% black behind them for 4.5:1; the scrim ends at 45 to 50% at the foot. A deeper scrim is a new look, so it was not built.
 
 ### 2026-12-30 · Forced colors: a chosen card in focus, the card look's hover (C7B-13, C7B-14)
 

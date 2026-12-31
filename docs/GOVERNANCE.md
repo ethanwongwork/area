@@ -182,6 +182,7 @@ Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifier
   `onViewChange` (Chart's `onViewChange` passes its press; owner, 2026-12-28, RV-08). A value change with no React event
   behind it passes none: a held stepper's repeats, the eyedropper, a Number field scrub put back with Escape;
 - a close is `onDismiss` / `dismissLabel`;
+- a default is `defaultValue` or `defaultChecked`, and a form reset returns to the latest one ([Design system](DESIGN_SYSTEM.md));
 - read-only is `readOnly`, painted `data-read-only` (never `readonly`);
 - can't act now is `inactive`, its reason `inactiveText`, painted `data-inactive` with `aria-disabled` (Button, Menu item,
   Nav item; components audit V2, 2026-11-07). `disabled` is for a control that truly can't act; the choice is

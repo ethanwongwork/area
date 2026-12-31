@@ -265,7 +265,8 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   - switches and stroke styles.
 
   Materials paint only inside an element that has the attribute. They paint over a part's
-  Layers fill, never change size, type or ink (a coloured fill darkens under their light, below), and add no outer lift beyond a contact shadow.
+  Layers fill, never change size or type (a coloured fill darkens under their light, and quiet words step on a see-through part, both
+  below), and add no outer lift beyond a contact shadow.
   Each bundle is measured under a primary control's label (`material.test.ts`, 2026-12-22): a neutral solid keeps 4.5:1 in
   all seven, Aero's sheen at 4 (was 6, 3.47:1). A white label on a coloured solid has 4.6 to 4.75 with no material, so any
   light over it would take it under: the fill darkens by what the light needs (`--area-material-primary-shade-light` /
@@ -275,6 +276,19 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   A state never takes a fill away (C7B-01, 2026-12-30): hover, press and open change a Button's slots (`--_m-raw`, `--_m-frame`,
   `--_m-wash`), and the painters alone write its background; a disabled, inactive or loading Button drops the material and
   keeps its own fill and edge. The behaviour suite `materials` reads every filled part in every state from rendered pixels.
+  **Quiet words on a see-through part** step toward the body ink (owner, 2026-12-30, C7B-03): over a page that contrasts with the
+  theme they read at 2.2 to 4:1 on Glass. The step grows with how much shows through: none on an opaque part, whole at Glass in
+  dark and 0.96 in light. An ink with a hue takes less (0.71 in light, 0.41 in dark) and keeps some of it. Every word keeps 4.5:1 at
+  Transparency 0 to 6 over any page, plain black and white too. At 7 and 8, set by hand, some fall under: keycaps first, at 8 the
+  body ink too. A part names its step once, in the list with its group (`--_m-see-light` / `-dark`), and what is inside reads the
+  stepped `fg-muted` and `fg-quiet`; a word that reads another role (a shortcut, a time, a tone, a blue link, an error) steps in its
+  own rule there. A field, a Badge and a soft Button have a fill of their own, so their hues stay.
+  **Glow's edge** (owner, 2026-12-30): its light-to-shade is drawn in the border of a solid, outline or soft Button. Its overlays'
+  edge is the Floating edge in light, as with no material, and `border-float` in dark.
+  **Aero's hover** darkens a coloured solid 5% more, and its press as much more (`hover` on the bundle, `--area-material-hover`, 0
+  elsewhere; C7B-07), so the press stays the darker.
+  **On dark Glass** a hovered row takes a quarter of the sheen's white, 2% at most: #242424, between the ground and the selected
+  row (RV3-02). The behaviour suites `materials` and `materials-glass` hold these in rendered pixels.
   The bundles are named presets; the owner's "no named looks" rule makes their future an
   open question.
 - `data-area-ground="raised" | "recessed" | "well" | "page"`: marks a product's own region, so the

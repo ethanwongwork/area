@@ -371,10 +371,18 @@ own step.
 - **Solid fills darken, on hover and again on press**, in light and dark, whatever their label (owner, 2026-12-28, P3-13:
   a warning button that faded as you pressed it read as turning off). The press carries on from the hover, as far again at
   Pressed fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). The hover is
-  one palette rung darker (`solidHoverAt`, `color/scale.ts`). A black label loses contrast as its fill darkens, so where a
-  rung would take it under its floor on the press the fill darkens only as far as the label holds: warning in dark goes
-  #fe9c51 → #f49c5a → #ea9c62 (Lc 60.3, floor 60), a smaller step than its light one. Only a fill already at that
-  floor still lightens: in dark, 25 of 1,080 accent settings, at hues 25, 50 to 70 and 225 to 255. The dark neutral solid steps down from #f3 (#e2, #d1).
+  the first later palette rung that is really darker, with a press darker again (`solidHoverAt`, `color/scale.ts`): usually the
+  next one, but a family built on a very dark brand color can hold a lighter rung after it (owner, 2026-12-30, C7C-13:
+  #1a237e → #182265 → #171f4d). A black label loses contrast as its fill darkens, so where a rung would take it under its floor on
+  the press the fill darkens only as far as the label holds: warning in dark goes #fe9c51 → #f49c5a → #ea9c62 (Lc 60.3, floor 60),
+  a smaller step than its light one. A fill already at that floor rests a little lighter first, by the least that makes room,
+  then darkens (owner, 2026-12-30, P3-13): nine accent fills in dark, at hues 25, 50 to 70 and 225 to 255, by .018 of lightness
+  at most; no named accent is one. Every accent, at every Shade and Accent strength, darkens. A system's own colors never move at
+  rest, so a bright primary under a black label can still lighten in dark, and so can its harmonized warning and caution. The
+  dark neutral solid steps down from #f3 (#e2, #d1).
+- **Words over a picture stand on one scrim** (Design card's `--_scrim`; owner, 2026-12-30, RV2-03): clear to 61% black
+  where the words' row starts, 70% at the foot. White words keep 4.5:1 over a white picture, and so does a detail at 80% of
+  the ink.
 - **Hover changes one thing:** the plate, the edge or the underline. Ink and opacity stay
   fixed. Pointer hover sits under `@media (hover: hover)` so a tap leaves no stuck plate.
 - **Hover-revealed content hides only where there is hover** (plan B7.11, 2026-11-14): row actions, a Card's
@@ -470,6 +478,8 @@ own step.
     pointer (owner, D-10, 2026-12-22: the control edge was fainter than the rest edge, so it faded).
   - Outline fields rest on the Field shadow setting, which is 0 by default.
   - A group's seams are the field edge (`input-edge`), never a lighter line than the group's own.
+  - A Color field's opacity goes under its code where six characters have no room beside it, as two Number fields do in a
+    Panel row (P3-01; owner, 2026-12-30, SS-13). The room decides, never the code held, so a list takes one arrangement.
   - A label above its control sits `ui-stack` over it (Field, Slider's top label); a Panel caption sits the panel's
     `ui-stack − 2`.
   - Every field action that clears draws `dismiss`; `dismiss-circle` is a status mark. No part of a field is drawn by the
@@ -620,7 +630,7 @@ owner's picks:
 | Cards | 4 (10%) | The frame round cards, asset cards, file tiles, attachments, board cards and surfaces | `approval.css`, `asset-card.css`, `attachment.css`, `card.css`, `design-card.css`, `preview-frame.css`, `surface.css` |
 | Blocks | 5 (12.5%) | The frame round code blocks, tables and preview frames in a page | `code-block.css`, `description-list.css`, `edit-summary.css`, `setting-row.css`, `surface.css`, `table.css` |
 | Callouts | 4 (10%) | The frame round an alert or notice in the flow | `alert.css` |
-| Floating | 5 (12.5%) | The rim of menus, popovers, hover cards, toasts, dialogs, drawers and pickers | `popover.css`, `popup.css` |
+| Floating | 5 (12.5%) | The rim of menus, popovers, hover cards, toasts, dialogs, drawers and pickers | `material.css`, `popover.css`, `popup.css` |
 | Regions | 3 (7.5%) | The seams between panels and the app's regions | `panel.css`, `splitter.css`, `titlebar.css` |
 | Dividers | 4 (10%) | The rules between rows and sections: separators, table, list and accordion rows | `accordion.css`, `attachment.css`, `chart.css`, `code-block.css`, `command-palette.css`, `description-list.css`, `dialog.css`, `file-upload.css`, `inline-list.css`, `link-groups.css`, `menu.css`, `message.css`, `nav.css`, `overlay.css`, `plan.css`, `separator.css`, `setting-row.css`, `shortcut-list.css`, `step.css`, `table.css`, `tabs.css`, `timeline.css`, `toolbar.css`, `tree-view.css`, `turn-notice.css` |
 | Fields | 5 (12.5%) | The edge of soft fields: inputs, selects, number fields, text areas, pickers | `approval.css`, `input.css` |
@@ -683,9 +693,11 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   Media hairline (`edge-media`, 5%). Code's on-colour edge is
   `currentColor` at 20%. On a ground Area knows, lines are opaque.
 - **Translucent fills follow the same rule.** They are `bg-hover`, `bg-active` and
-  `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour, in the ink
-  inherited there: 12% hovered and 20% pressed (a dismiss on a pill or an Alert, an on-colour Button), 14% for a keycap
-  in a Button. They are written once, in `base.css` (`--_on-color-*`). Everything else is an opaque rung.
+  `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour: in the ink
+  inherited there, 12% hovered and 20% pressed (a dismiss on a pill or an Alert), 14% for a keycap in a Button, written
+  once in `base.css` (`--_on-color-*`). An `overColor` Button carries words, so under a light ink its plates are black at the
+  same strengths and the words gain contrast (owner, 2026-12-30, C7B-04); under a dark ink they are the ink's. Badge's
+  held plate darkens under a light ink for the same reason. Everything else is an opaque rung.
 
 ## Size and shape
 
@@ -875,7 +887,7 @@ and `emit/base.ts`; never copy a table into a component
   axis keeps the part's own size or splits the gap. Splitter's handle is the written exception: 4 at rest, 12 once the
   pointer rests on it, 20 under a coarse pointer, since a wider one covers the panes' own edges; its keys do everything a
   drag does (docs/specs/splitter.md; owner, D-46, 2026-12-22). Four more keep one axis, because a neighbour fills it
-  (system pass 2026-12-23): Alignment picker's cells in its smallest box (27 by 16, nine that touch), a Property list's
+  (system pass 2026-12-23; all four confirmed by the owner, 2026-12-30): Alignment picker's cells in its smallest box (27 by 16, nine that touch), a Property list's
   handle (as wide as the side inset, as tall as its row; the arrow keys move the row), a Time field's segments (their
   words' width, 24 tall) and a Code block's linked line numbers (24 across, as tall as their line, which the next line
   follows at once; docs/specs/code-block.md, 2026-12-27). A Design card's tools, 20 plates 4 apart, own 24 each, and Color picker's tracks are 24 on their
@@ -988,8 +1000,10 @@ draws 8 at Corner 10; that corner, the real medium control's at the current type
   the page's own control fill (#f9f9f9 light, #161616 dark at Layers 0; the recessed tone from Layers 50 in light).
   They had painted `bg-subtle` or the 1.03:1 `bg-stripe` and vanished at the default
   (docs/research/color-system-2026-11-01). The `well` ground re-points the control fills, the press and the edges like
-  every other ground. A soft Surface, a preview choice card and Plan's steps are soft regions and stay recessed: Flat
-  keeps them flat (owner, 2026-10-29; confirmed 2026-11-01).
+  every other ground. A soft Surface, a chosen preview choice card and Plan's steps are soft regions and stay
+  recessed: Flat keeps them flat (owner, 2026-10-29; confirmed 2026-11-01). A preview choice card that is not chosen is a
+  control fill, a step from the ground under it as a soft choice card is (owner, 2026-12-30, C7A-05), so it shows at Flat
+  too.
 - **A component that paints a ground declares it.** When a component's own CSS paints
   `bg-surface` or `bg-code` (raised), `bg-subtle` (recessed), `bg-well` (well) or `bg-page` under anything
   with a control fill (a hover or selected plate, a soft field, a ghost button), it is
@@ -1372,6 +1386,18 @@ How the files fit together is in [Architecture](ARCHITECTURE.md). The rules:
     dismissal and form contract before it claims that behaviour.
   - A controlled value is owned by the parent. Uncontrolled state stays in step with the
     native input and form reset. What is visible, submitted and announced must agree.
+  - **A form reset returns a field to its latest default** (owner, 2026-12-30, C7C-11), the `defaultValue` or
+    `defaultChecked` the page passes now, as the browser's own fields do; never the one it mounted with. With none left it
+    is empty. A held value still wins, a canceled reset leaves the field, and a change the page refuses still doesn't stick.
+    `useFormReset` (form-value.tsx) calls the latest render's callback, so pass the default itself, never a `ref` to the
+    first. A held checkbox or radio also takes `useHeldCheck` or `useHeldRadios`, which keep the browser's own reset from
+    putting back an older mark. Held by the behaviour suites `later-default` and `react18-later-default`: a new field
+    joins their fixture.
+  - **Outside presses close one thing at a time** (owner, 2026-12-30, C7B-09), the order Escape keeps. With a popup open
+    in a Dialog, Drawer or Command palette (a Popover, Menu, date panel, a field's list, a pinned Toggletip, the browser's
+    select), a press on the scrim closes the popup and the next one the modal. A Tooltip and a Hover card, which no press
+    opens, are not counted. Focus is where Escape leaves it. `useBackdropDismiss` (modal.ts) holds the rule for every
+    modal, so a new popup is a `popover="auto"`, or a manual one that carries `area-menu`. Held by `modal-popups`.
 - **One API vocabulary.**
   - A value is `value` / `defaultValue` / `onValueChange(value, event)`. The event comes
     second, optional where a change can arrive without one.
