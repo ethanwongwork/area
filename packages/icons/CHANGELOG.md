@@ -24,6 +24,7 @@ versioning, review round by review round, is in `docs/specs/icons.md`.
 - **Redrawn, frame corners only:** gas-can, gas-pump, layout-sparkle, meeting-display, microwave, midi, propane-tank, refrigerator, video-bar,
   washing-machine, desk, projector-screen and rename have corners of 1, and dialog's inner box 0.5 (`docs/specs/icons.md`, "Frame corners,
   2026-12-28").
+- **Credits:** `THIRD_PARTY_NOTICES.md` names the 46 icons that follow another set's shapes; it gave only their count.
 
 ## 0.1.0
 

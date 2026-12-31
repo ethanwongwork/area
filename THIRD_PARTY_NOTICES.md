@@ -26,9 +26,10 @@ All are under the SIL Open Font License 1.1, whose full text sits beside each fo
 
 ## Icons
 
-`packages/icons` has icons that reproduce or follow Fluent System Icons (MIT, Copyright (c) 2020 Microsoft Corporation):
+`packages/icons` has icons that reproduce or follow Fluent System Icons (MIT, Copyright (c) 2020 Microsoft Corporation), and one that
+follows Phosphor (MIT, Copyright (c) 2023 Phosphor Icons):
 [its notices](packages/icons/THIRD_PARTY_NOTICES.md) say which and carry the license. `apps/docs/src/icons.tsx`, in the
-archived site, takes its icons unchanged from the same library.
+archived site, takes its icons unchanged from Fluent.
 
 ## Skills
 

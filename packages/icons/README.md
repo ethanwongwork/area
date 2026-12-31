@@ -126,10 +126,10 @@ The package follows semantic versioning; `CHANGELOG.md` lists every release.
   In the sources that is the old name's file with `data-alias-of` and `data-deprecated="<version>"`. Thirteen names moved in
   0.2.0 (`CHANGELOG.md`).
 - **Credits:** globe and globe-off reproduce the ink of Fluent System Icons and carry `source` in the metadata. The
-  drawing records also say that 43 more icons, mostly folders, were redrawn on Fluent's center lines (24 close, 21 in
-  part), and that `quote` and `call` take part of their shape from it. Those do not carry `source` yet: the records
-  give the count, not every name. The rest are Area's drawings.
-- **Licence:** Area's drawings are MIT (`LICENSE`); what comes from Fluent keeps Fluent's MIT notice, in
+  drawing records name 46 more that follow another set's shapes without its ink: 24 follow Fluent closely and 21 in part, and
+  `call` takes its handset from Phosphor. `THIRD_PARTY_NOTICES.md` lists them; they carry no `source`. The rest are Area's
+  drawings.
+- **Licence:** Area's drawings are MIT (`LICENSE`); what comes from Fluent or Phosphor keeps its MIT notice, in
   `THIRD_PARTY_NOTICES.md`.
 
 ## Working on the icons
