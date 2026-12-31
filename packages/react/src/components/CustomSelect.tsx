@@ -254,7 +254,7 @@ export const CustomSelect = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forward
     // The list's own scroller taking focus (a press on its padding) is leaving too, as it was before the panel.
     if (next && rootRef.current?.contains(next) && !next.matches('[role="listbox"], [popover]')) return;
     close(event);
-    if (!next && listRef.current?.contains(event.target)) giveBack();
+    if (listRef.current?.contains(event.target)) giveBack();
   };
   // Opened from outside (`open` or `defaultOpen`), the list highlights the choice, as a press on the trigger does.
   useEffect(() => {

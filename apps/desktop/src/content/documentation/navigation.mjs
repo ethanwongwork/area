@@ -683,7 +683,7 @@ export default {
       dismiss: "The corner close: a ghost icon Button named by dismissLabel (\"Close dialog\"), its glyph on the inset and its corner the dialog's less its distance from the edge. It calls onDismiss, then closes the dialog.",
       body: "Your content, in a Scroll area: it scrolls when the dialog runs out of room and leaves space for focus rings at its edges.",
       footer: "The actions, end-aligned, each text button at least 2.25 times its height; full width on a narrow screen. A rule shows over it only while the body can scroll further.",
-      modal: "The native dialog element around the surface, with the scrim behind it; a press that starts and ends on the scrim closes it, unless dismissOnBackdrop is false. The page behind neither scrolls nor shifts.",
+      modal: "The native dialog element around the surface, over a still page. A press that starts and ends on its scrim closes a popup open in it, else the dialog, unless dismissOnBackdrop is false.",
     },
     states: {
       scrolled: "The body has scrolled from its top: a rule in the separator's line shows under the header.",
@@ -758,7 +758,7 @@ export default {
     // Spec: Decisions; Dialog's anatomy.
     parts: {
       root: "The panel against the screen's edge, with a border on its inner edge; rounded only at the top when it comes from the bottom.",
-      modal: "The native dialog it opens in, with the scrim behind it. Non-modal, it is a popover with no scrim.",
+      modal: "The native dialog it opens in, with the scrim behind it; a press on the scrim closes a popup open in it first, then, pressed again, the drawer. Non-modal, it is a popover with no scrim.",
       header: "Dialog's header: the heading and the close.",
       heading: "Groups the title and the description.",
       title: "The h2 that names the drawer.",

@@ -75,7 +75,7 @@ Area's lift is the Elevation axis's modal role, as Dialog (`--area-shadow-modal`
 Modal (default): a native modal `<dialog>` (focus trapped, Escape closes, focus returns to the
 trigger, page behind inert and unscrollable), named by the title and described by the description
 (or `aria-label` / `aria-labelledby` / `aria-describedby`); a press that starts and ends on the scrim
-closes it. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover; the page stays usable,
+closes it, or a popup open in it alone, the next press the drawer, as Escape does. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover; the page stays usable,
 focus moves to its first focusable control on open, Escape, the close control and its trigger pressed again close it, and
 focus returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`, and
 `aria-expanded` when not modal;
@@ -284,3 +284,9 @@ takes horizontal pans): unverified on a device, and no family puts one there tod
 - A bottom Drawer's height rounds up to a whole pixel, so its top and its text rest on one: top 647.59 → 647 at the defaults in
   an 800 window. Without `calc-size()` its height stays `auto`, as before.
 - On Glow its edge is the one every overlay has (dark 1.57 → 2.38; light 1.19 as before, over its shadow).
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup open in it (a Popover, Menu, date panel, field's list, pinned Toggletip or the browser's select), one press on the scrim closed the popup and the drawer. It closes the popup alone; the next press closes the drawer, the order Escape keeps. Focus is where Escape leaves it: on the popup's trigger, or in the field whose list it was.
+- A Tooltip and a Hover card, which no press opens, are not counted.
+- `useBackdropDismiss` (modal.ts), shared by Dialog, Drawer and Command palette. Held by the behaviour `modal-popups` suite.

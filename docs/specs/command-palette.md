@@ -392,3 +392,7 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - The palette centred on half a pixel in every window of an odd width (x 20.5 at 641 wide, 300.5 at 1201). The room and the
   width at its cap are even now, as Dialog's: 20 and 300; at a 375 window it is 342 wide, not 343. Behaviour suite `modal`.
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup of the page's open in the palette, a press on the scrim closes that alone and the next the palette, as Dialog's and Drawer's (docs/specs/dialog.md).

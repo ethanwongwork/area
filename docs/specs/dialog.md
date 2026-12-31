@@ -144,7 +144,8 @@ calls `showModal()`. `open` / `defaultOpen` control the modal through the shared
 `useOpenState`; without a trigger, `open` alone opens the native modal (a menu item asking for
 confirmation). Escape, the close control and the backdrop report `false` through
 `onOpenChange`. The platform supplies the focus trap, Escape and focus return; a press that starts and ends
-on the scrim closes it unless `dismissOnBackdrop` is false (Confirm dialog). One modal rule for Dialog, Drawer and
+on the scrim closes it unless `dismissOnBackdrop` is false (Confirm dialog), and with a popup open in it closes the
+popup alone, the next press the dialog, as Escape does. One modal rule for Dialog, Drawer and
 Command palette (plan C5.3, `modal.ts`): focus starts on an `[autofocus]` element, else the body's first control, else
 the footer's first action, else the surface, never the close control; the page neither scrolls nor shifts by its
 scrollbar's width while the modal is open (`scrollbar-gutter: stable` where a classic bar shows). The close button calls `onDismiss`, then closes the enclosing native
@@ -412,3 +413,9 @@ consumer's own modal `<dialog>` around the surface says it is modal itself. A co
 ### 2026-12-30 · Odd window widths (C7B-11)
 
 - At its cap (the window less 32) the width rounds down to an even one, so a 375 window centres it at 16, not 15.5. Held by the behaviour suite `modal`.
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup open in it (a Popover, Menu, date panel, field's list, pinned Toggletip or the browser's select), one press on the scrim closed the popup and the dialog. It closes the popup alone; the next press closes the dialog, the order Escape keeps. Focus is where Escape leaves it: on the popup's trigger, or in the field whose list it was.
+- A Tooltip and a Hover card, which no press opens, are not counted. A Confirm dialog's scrim still closes nothing but the popup.
+- `useBackdropDismiss` (modal.ts), shared by Dialog, Drawer and Command palette. Held by the behaviour `modal-popups` suite.

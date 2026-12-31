@@ -233,11 +233,12 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
 /**
  * A surface that took focus gives it back to what opened it when it closes with focus still inside or on nothing: Escape,
  * a choice, or a press on an empty part of the page. A press on another control keeps that control's focus. The one rule of
- * every trigger (C5A-27); a field whose focus never left it (Combobox, Tag picker) is simply left by such a press.
+ * every trigger (C5A-27); a field whose focus never left it (Combobox, Tag picker) is simply left by such a press. In a
+ * modal such a press focuses the `<dialog>` itself, which is nothing too.
  */
 export function giveFocusBack(surface: HTMLElement | null, trigger: HTMLElement | null | undefined) {
   const active = document.activeElement;
-  if (!active || active === document.body || surface?.contains(active)) trigger?.focus({ preventScroll: true });
+  if (!active || active === document.body || surface?.contains(active) || (active.localName === "dialog" && active === trigger?.closest("dialog"))) trigger?.focus({ preventScroll: true });
 }
 
 /**

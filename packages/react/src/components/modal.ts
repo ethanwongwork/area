@@ -5,6 +5,7 @@
  * shifts behind the modal, nested modals that close one at a time, and a modal that holds while its action runs.
  */
 import { useEffect, useRef, useState } from "react";
+import { giveFocusBack } from "./overlay.ts";
 import type { MouseEvent, PointerEvent, RefObject, SyntheticEvent, UIEvent } from "react";
 
 const CONTROL = "button:not(:disabled), [href], input:not(:disabled):not([type='hidden']), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1']), [contenteditable='true']";
@@ -29,18 +30,46 @@ export function focusInitial(surface: HTMLElement | null | undefined, parts: { b
   surface.focus({ preventScroll });
 }
 
+/*
+ * What a press outside closes: a Popover, Menu or date panel (and the page's own), a field's list, a Toggletip's note and
+ * the browser's styled select. A Tooltip and a Hover card only follow the pointer. Read as a press begins, on the window
+ * before any other listener, since each then closes in its own way, some before the dialog hears of the press.
+ */
+const POPUP = ':is([popover="auto"]:popover-open, .area-menu:popover-open, .area-toggletip__surface:popover-open, select:open)';
+let popups: Element[] = [];
+let focused: Element | null = null;
+if (typeof window !== "undefined") addEventListener("pointerdown", () => {
+  popups = document.querySelector("dialog[open]") ? Array.from(document.querySelectorAll(POPUP)) : [];
+  focused = document.activeElement;
+}, { capture: true, passive: true });
+
 /**
  * A backdrop press closes only when it also began on the backdrop: a selection dragged out of a field, or a press
- * that starts inside the surface and ends on the scrim, never closes it (audit E-20, ref-behaviour 2.16). Spread the
- * handlers on the `<dialog>`; a click whose target is the dialog itself landed on the backdrop.
+ * that starts inside the surface and ends on the scrim, never closes it (audit E-20, ref-behaviour 2.16). With a popup
+ * open in the modal the press closes that alone and the next one the modal, one at a time as Escape does (owner,
+ * 2026-12-30, C7B-09), and focus is where Escape leaves it: on the popup's trigger, or in the field whose list it was.
+ * Spread the handlers on the `<dialog>`; a click whose target is the dialog itself landed on the backdrop.
  */
 export function useBackdropDismiss(close: (event: MouseEvent<HTMLDialogElement>) => void, enabled = true) {
   const began = useRef(false);
+  const popup = useRef<{ node: Element; from: Element | null } | null>(null);
   return {
-    onPointerDown: (event: PointerEvent<HTMLDialogElement>) => { began.current = event.target === event.currentTarget; },
+    onPointerDown: (event: PointerEvent<HTMLDialogElement>) => {
+      began.current = event.target === event.currentTarget;
+      const node = popups.find(open => event.currentTarget.contains(open));
+      popup.current = node ? { node, from: focused } : null;
+    },
     onClick: (event: MouseEvent<HTMLDialogElement>) => {
-      if (enabled && began.current && event.target === event.currentTarget) close(event);
+      const landed = began.current && event.target === event.currentTarget, closed = popup.current;
       began.current = false;
+      popup.current = null;
+      if (!landed) return;
+      // One the press did not close (a list the page opened, with focus elsewhere) is not in the way: Escape passes it too.
+      if (!closed || closed.node.matches(POPUP)) { if (enabled) close(event); return; }
+      // Focus that was in the popup goes to its trigger by its own rule (`giveFocusBack`); any other goes back where it was.
+      // The browser's select has none, so it takes its own back.
+      const from = closed.node.localName === "select" ? closed.node : closed.from;
+      if (from instanceof HTMLElement && (from === closed.node || !closed.node.contains(from))) giveFocusBack(null, from);
     },
   };
 }

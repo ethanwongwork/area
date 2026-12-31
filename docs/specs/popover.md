@@ -304,3 +304,8 @@ Open questions: none new.
 ### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
 
 - Beside its trigger with no room at either side, it falls below or above; short of three lines for its body, it scrolls whole, the footer inside the frame. docs/specs/overlay.md.
+
+### 2026-12-30 · Alone in a modal (C7B-09; owner took the recommendation)
+
+- Open in a Dialog or Drawer, a press on the scrim closes the popover and leaves the modal; the next closes the modal, as Escape does.
+- A press on an empty part of a modal focuses the modal itself, so the popover did not give focus back to its trigger there, as it does on a page. It does: a press on the `<dialog>` counts as a press on nothing (`giveFocusBack`). The same holds for Menu, Context menu, Split button, the date panels and Custom select's filter.
