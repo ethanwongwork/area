@@ -83,9 +83,9 @@ behaviour("surfaces-rows", ({ it }) => {
     assert.equal((await rule()).opacity, "0");
   });
 
-  it("Toast: every tone but neutral shows its icon; `icon` replaces it and null removes it (P3-05)", async page => {
+  it("Toast: every tone but neutral shows its icon; `icon` replaces it and null removes it (P3-05), caution its own (RV2-16)", async page => {
     const glyph = await page.eval(() => Object.fromEntries([...document.querySelectorAll("[data-tone]")].map(el => [el.dataset.tone, el.querySelector(".area-toast__icon svg")?.dataset.areaGlyph ?? null])));
-    assert.deepEqual(glyph, { neutral: null, info: "info", success: "check", warning: "warning", caution: "warning", danger: "error", discovery: "sparkle" });
+    assert.deepEqual(glyph, { neutral: null, info: "info", success: "check", warning: "warning", caution: "octagon-alert", danger: "error", discovery: "sparkle" });
     const colors = await page.eval(() => [...document.querySelectorAll("[data-tone] .area-toast__icon")].map(el => getComputedStyle(el).color));
     assert.equal(new Set(colors).size, colors.length, "each in its own tone's color");
     assert.equal(await page.eval(() => document.querySelector("#no-icon .area-toast__icon")), null);

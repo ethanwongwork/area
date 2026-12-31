@@ -88,7 +88,7 @@ Notion's shadow is the 20/24 + 5/8 lift Area uses for Popover, Menu and Dialog, 
 | controls | 28px box (compact 24), negative block margins; the last sits **6 from the top and side** (compact 4), concentric with the corner (surface.css:1593-1602) | Popover close rule | Was 5 top / 11 side; the dismiss was a bespoke-toned ghost button, now neutral with the dismiss glyph |
 | title | UI type (14/20), strong; 5 above the description (surface.css:1589-1590) | Typography: compact surface title; shadcn 500; Popover's title rule (audit E-13) | Was regular |
 | body under a title | **muted** (`area-toast__description`) | Sonner (muted description); every surface description | Was default |
-| icon, by tone | success a check, info an i, warning and caution the triangle, danger a crossed circle, discovery the sparkle; neutral none. `icon` replaces it, `null` removes it | Owner, 2026-12-28 (P3-05); Sonner gives each type an icon | Only the icon is coloured, so a toast without one hid its tone. Danger's × stands in a circle on the start side, so it does not read as the bare × that dismisses |
+| icon, by tone | success a check, info an i, warning the triangle, caution the octagon (2026-12-30), danger a crossed circle, discovery the sparkle; neutral none. `icon` replaces it, `null` removes it | Owner, 2026-12-28 (P3-05); Sonner gives each type an icon | Only the icon is coloured, so a toast without one hid its tone. Danger's × stands in a circle on the start side, so it does not read as the bare × that dismisses |
 
 Inset equations: text top = 1 + 9 = 10; icon = 10 + (20 − 16)/2 = 12; last control top = 10 +
 (20 − 28)/2 = 6, side = 12 + (16 − 28)/2 = 6.
@@ -281,3 +281,8 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 ### 2026-12-30 · A title alone is one line (C7A-13)
 
 - A Toast with a `title` and no message drew an empty line under it, 49 tall. It is one line, 36, with the one-line bar's corner.
+
+### 2026-12-30 · Caution has its own icon (RV2-16; owner took the recommendation)
+
+- Warning and caution drew one triangle, told apart by orange and yellow alone. Caution takes `octagon-alert` from Area's set; warning keeps the triangle. Toast only. Sizes are unchanged.
+- The drawing is in `glyph-tone.ts`, which only Toast loads. Held by `toast.test.mjs`: each tone's icon is its own shape.

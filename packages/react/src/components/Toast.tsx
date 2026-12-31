@@ -29,8 +29,8 @@ export interface ToastProps extends Omit<Div, "title"> {
   live?: boolean;
 }
 
-/** Each tone's icon (owner, 2026-12-28, P3-05): only it is colored, so a toast without one hid its tone. Neutral has none to show. */
-const TONE_ICON = { neutral: null, info: "info", success: "check", warning: "warning", caution: "warning", danger: "error", discovery: "sparkle" } as const;
+/** Each tone's icon (owner, 2026-12-28, P3-05): only it is colored, so a toast without one hid its tone. Warning and caution, two close colors, have a shape each (RV2-16). Neutral has none to show. */
+const TONE_ICON = { neutral: null, info: "info", success: "check", warning: "warning", caution: "octagon-alert", danger: "error", discovery: "sparkle" } as const;
 
 /** A tone's icon: a shared glyph, or one no other component draws (glyph-tone.ts), drawn as Glyph draws a line glyph. */
 function ToneGlyph({ name }: { name: NonNullable<(typeof TONE_ICON)[keyof typeof TONE_ICON]> }) {

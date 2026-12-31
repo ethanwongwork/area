@@ -270,7 +270,7 @@ export default {
     // Spec: Behavior and accessibility; manifest elements.
     parts: {
       root: "The floating surface: owns the inset, the corner, the lift and the frame.",
-      icon: "The tone's icon, or yours, on the first line in the tone's color. Decorative: say the outcome in the words.",
+      icon: "The tone's icon, or yours, on the first line in the tone's color. Each tone has its own shape: warning a triangle, caution an octagon. Decorative: say the outcome in the words.",
       content: "Holds the title and description, and is the live region of a standalone Toast.",
       title: "A strong first line.",
       description: "The message, in muted ink under a title.",
