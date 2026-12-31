@@ -1,19 +1,18 @@
 # Handoff
 
 ## Current state (2026-12-30)
-- **System review: done but for the owner's answers**, on branch `claude/area-design-system-refinement-593ea9` (local; nothing pushed, no
-  pull request). It holds main `8c76300f`. The one record is `docs/research/system-review-2026-12-22/README.md`: every finding with its
-  status and commit, the owner's questions, the checks and sizes, and what was not verified.
-- **This round (`6784ae87` on):** the last 101 unchecked cells, motion, the materials, live overlays and every family that keeps its own
-  value were audited (C7A, C7B, C7C: 40 findings), 31 fixed and 9 with the owner; then an independent review (RV3, four: 3 fixed, 1 with the owner).
-  With the default settings only the named defects look different.
-- **Waiting on the owner** (section 7 there, newest first): 16 questions from this round, each with its numbers and mostly a recommendation (Glass's
-  quiet text, `overColor` labels, preview cards on the well, brand colors that lighten, the rule for P3-13, form reset); where the
-  private archive lives (P3-24); the scrim (RV2-03); icon redraws in review; and the history rewrite, prepared from main `8c76300f`, which
-  changes every commit id, so decide it before or right after this branch merges.
-- **Before or at the pull request:** the rendered baselines for Linux are stale (`scripts/rendered/platforms/linux/`), so expect those jobs
-  to fail until they are recorded from a run there. Code block has about 8 bytes left under its size limit.
-- **Checks:** all 21 pass at `bfae32a2`, the last commit that changes code, the eight settings corners included.
+- **System review: done**, on branch `claude/area-design-system-refinement-593ea9` (local; nothing pushed, no pull request). It holds main
+  `8c76300f`. The one record is `docs/research/system-review-2026-12-22/README.md`: every finding with its status and commit, the owner's
+  answers, the checks and sizes, and what was not verified.
+- **This round (`30160452` on):** the owner took the recommendation on all 38 questions of the third page; what could be built is built (section 7),
+  then reviewed (RV4, nine: 5 fixed, 1 kept, 3 with the owner). The fourteen redrawn icons are approved.
+- **Waiting on the owner:** pushing the rewritten history before anything is merged (O-01; prepared from main `8c76300f`, and it changes every
+  commit id), then the merged branches (O-14), private vulnerability reporting on GitHub (O-09), a private repository for the archive (P3-24, O-12)
+  and an npm name (D-67). Three new questions: whether a Button over a color takes a material (RV4-01), Glass at Transparency 7 and 8 (RV4-07), and
+  a system's bright colors that lighten in dark (RV4-08).
+- **At the pull request:** the rendered baselines for Linux are stale (`scripts/rendered/platforms/linux/`, RV2-11), so expect those jobs to fail
+  until they are recorded from a run there.
+- **Checks:** all 21 pass at `9f5a9aa0`, the last commit that changes code, the eight settings corners included.
 - **Not seen in the Electron app.** Everything was measured in a headless browser. No component was marked complete.
 
 ## Current state (2026-12-17)
