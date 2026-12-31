@@ -46,7 +46,7 @@
    * Too narrow for the code beside the opacity (a panel row at type 16), the opacity goes under it, as two Number fields do
    * in a Panel row (P3-01): the shell wraps, the code asking for room for six characters, so the width left decides at any type
    * or density (SS-13, owner 2026-12-30: "8D4DF3" had 49 of its 61 in a 240 panel). Each line is the field's height less its
-   * edge, and stacked the opacity takes the whole line, its "%" where it stood. It keeps both seams, one stroke past the
+   * edge, and stacked the opacity takes the whole line, its "%" where it stood. It has both seams, one stroke past the
    * line's start and top, where the shell clips the one that isn't between the two parts.
    */
   @supports (field-sizing: content) {
@@ -58,9 +58,14 @@
     .area-input-group.area-color-field--alpha > .area-input > .area-input__control { inline-size: 6.4ch; margin-inline-end: calc(-1 * var(--area-space-4)); }
     .area-input-group.area-color-field--alpha > .area-color-field__opacity {
       flex: 1 0 auto;
-      box-sizing: content-box;
-      margin-block-start: calc(-1 * var(--area-stroke-width));
+      position: relative;
       margin-inline-start: calc(-1 * var(--area-stroke-width));
+    }
+    /* The seam over it, on the code's last pixel; in one line it lies past the shell's edge. */
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity::before {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--area-stroke-width)) 0 auto;
       border-block-start: var(--area-stroke-width) solid var(--area-bg-surface);
     }
     .area-input-group.area-color-field--alpha > .area-color-field__opacity > .area-number-field__control { flex: 1 0 auto; }

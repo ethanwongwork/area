@@ -28,7 +28,7 @@ behaviour("color-stack", ({ it }) => {
         const line = c.code.height, inside = c.group.height - 2 * c.edge;
         near(inside, stacked ? 2 * line : line, `${c.name}: its height`);
         // The seam is over the opacity's own edge: at its start in a line, over it in two; the other is clipped.
-        near(c.opacity.top, stacked ? c.code.bottom - c.edge : c.code.top - c.edge, `${c.name}: the opacity's line`);
+        near(c.opacity.top, stacked ? c.code.bottom : c.code.top, `${c.name}: the opacity's line`);
         const [start, end] = c.rtl ? [c.group.right - c.opacity.right, c.opacity.left - c.group.left] : [c.opacity.left - c.group.left, c.group.right - c.opacity.right];
         near(end, c.edge, `${c.name}: the opacity ends with the field`); if (stacked) near(start, 0, `${c.name}: it takes the line`);
       }
