@@ -696,8 +696,8 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour: in the ink
   inherited there, 12% hovered and 20% pressed (a dismiss on a pill or an Alert), 14% for a keycap in a Button, written
   once in `base.css` (`--_on-color-*`). An `overColor` Button carries words, so under a light ink its plates are black at the
-  same strengths and the words gain contrast (owner, 2026-12-30, C7B-04); under a dark ink they are the ink's. Badge's
-  held plate darkens under a light ink for the same reason. Everything else is an opaque rung.
+  same strengths and the words gain contrast (owner, 2026-12-30, C7B-04); under a dark ink they are the ink's.
+  It takes no material (owner, 2026-12-31). Badge's held plate darkens under a light ink for the same reason. Everything else is an opaque rung.
 
 ## Size and shape
 

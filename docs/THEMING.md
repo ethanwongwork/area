@@ -283,6 +283,8 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   body ink too. A part names its step once, in the list with its group (`--_m-see-light` / `-dark`), and what is inside reads the
   stepped `fg-muted` and `fg-quiet`; a word that reads another role (a shortcut, a time, a tone, a blue link, an error) steps in its
   own rule there. A field, a Badge and a soft Button have a fill of their own, so their hues stay.
+  **A Button over a color** (`overColor`) takes no material (owner, 2026-12-31, RV4-01): it has no fill or edge, and a light lay on the
+  ground around its words.
   **Glow's edge** (owner, 2026-12-30): its light-to-shade is drawn in the border of a solid, outline or soft Button. Its overlays'
   edge is the Floating edge in light, as with no material, and `border-float` in dark.
   **Aero's hover** darkens a coloured solid 5% more, and its press as much more (`hover` on the bundle, `--area-material-hover`, 0

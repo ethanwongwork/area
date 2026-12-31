@@ -566,7 +566,7 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
   6.76; danger 4.61, 4.22, 3.88 → 4.61, 5.72, 6.62. The same in light and dark.
 - A soft one had its own wash over the plate, a light one in dark (4.66, 5.02, 4.80:1); it is off, so every variant has the same plate.
 - On a material a solid one (the default) still takes the material's light, on the ground around its words, and they read under
-  4.5:1 on accent at rest: Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29 in light; 4.39, 4.20, 3.82, 4.47 in dark. With the owner (RV4-01).
+  4.5:1 on accent at rest: Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29 in light; 4.39, 4.20, 3.82, 4.47 in dark. Settled the next day: none (RV4-01, below).
 - **Why:** owner, on the decisions page: a plate should not fade the words on it. Badge's held plate already follows this rule.
 
 ## Aero's hover, 2026-12-30 (C7B-07)
@@ -586,3 +586,11 @@ Solid presses one step past hover in the same direction (`--_solid-active`, `<to
 - The shade that showed inside an outline Button in dark is gone: #101317 a few pixels in → #02050a, which is the page's own glow.
 - **Why:** owner, on the decisions page: the setting should do what it says. The layer was clipped to the fill, under it.
 - Menus, dialogs and cards take no stroke on Glow and don't change. Held by the behaviour suite `materials`.
+
+## Over a color, no material, 2026-12-31 (RV4-01)
+
+- **What changed:** an `overColor` Button takes no material: no light, ring, shadow or gradient edge, in every variant and state, on all
+  six. No material rule names it, so it draws as it does with none. A solid's light had lain on the ground around its words.
+- **White label on accent at rest, before → after:** light Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29, Tactile and Soft 4.66 → 4.66:1 on
+  all six; dark Glass 4.39, Jelly 4.20, Aero 3.82, Glow 4.47, Tactile and Soft 4.66 → 4.66:1 on all six. Hovered 5.75, pressed 6.64.
+- **Why:** owner: "No material". It has no fill for a material to light. Nothing else moves. Held by the behaviour suite `materials`: the paint is the same to the letter.

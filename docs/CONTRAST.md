@@ -78,8 +78,8 @@ conformance on arbitrary backgrounds. Historical paint
 measurements are in Git history (`archive/docs/batches/V01/`, removed after commit `2f90f2d`).
 
 **Words on a plate over a color, on glass or over a picture** (owner, 2026-12-30). A state never takes contrast from the words on
-it: over a color, a plate under a light ink is black (`overColor`: 4.6:1 at rest, 5.7 hovered, 6.6 pressed, with no material).
-On a see-through part the quiet inks step toward the body ink until they keep 4.5:1 over any page, to Transparency 6
+it: over a color, a plate under a light ink is black (`overColor`: 4.6:1 at rest, 5.7 hovered, 6.6 pressed, on every
+material, since it takes none). On a see-through part the quiet inks step toward the body ink until they keep 4.5:1 over any page, to Transparency 6
 ([Theming](THEMING.md), `data-area-material`). Design card's name and detail over a white picture read 6.19:1 and 4.67:1 at
 least, from the screen (behaviour suite `data-cards`).
 

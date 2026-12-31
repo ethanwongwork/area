@@ -8,9 +8,6 @@ import { contrast, edge, force, labels, pixels, set } from "../pixels.mjs";
 
 const MATERIALS = ["none", "glass", "tactile", "jelly", "soft", "aero", "glow"];
 const STATES = { rest: [], hover: ["hover"], press: ["hover", "active"], focus: ["focus", "focus-visible"] };
-// A solid Button over a color keeps the material's light, as it did before 2026-12-30, so its white label on accent reads under 4.5:1
-// on Glass, Jelly, Aero and Glow. Whether it takes a material is with the owner (RV4-01); until then it may not read lower than now.
-const OVER_WHITE = { glass: 3.8, jelly: 3.6, aero: 2.85, glow: 4.25 };
 const TOOLBAR = "[data-edge=toolbar] > *";
 
 behaviour("materials", ({ it }) => {
@@ -24,7 +21,7 @@ behaviour("materials", ({ it }) => {
       await set(page, theme, material);
       const low = [];
       // A disabled or inactive label is exempt from 4.5:1 and keeps what it has with no material, but for the page's glow under it.
-      for (const [name, { ratio, off }] of await labels(page)) if (off ? ratio < plain.get(name).ratio - 0.25 : ratio < ((name === "over white" && OVER_WHITE[material]) || 4.5)) low.push(`${name} ${ratio.toFixed(2)} (no material ${plain.get(name).ratio.toFixed(2)})`);
+      for (const [name, { ratio, off }] of await labels(page)) if (off ? ratio < plain.get(name).ratio - 0.25 : ratio < 4.5) low.push(`${name} ${ratio.toFixed(2)} (no material ${plain.get(name).ratio.toFixed(2)})`);
       assert.deepEqual(low, []);
     });
     await force(page, []);
@@ -133,6 +130,28 @@ behaviour("materials", ({ it }) => {
       assert.ok(press.get(tone) < hover.get(tone), `${tone}: ${hover.get(tone).toFixed(1)} hovered, ${press.get(tone).toFixed(1)} pressed`);
     }
   });
+
+  for (const theme of ["light", "dark"]) it(`${theme}: a Button over a color takes no material, in any variant or state (RV4-01)`, async page => {
+    await page.move(1, 1);
+    // The ground around each one is its own color, so what is drawn there is the Button's. Its paint is
+    // the same to the letter, and so are the pixels, but for a few on an edge (under 1%; a material's
+    // light moved a third): the page under the parts differs, and a ghost Button, which no material ever named, moves by as many.
+    const paint = () => page.eval(() => [...document.querySelectorAll("[data-over] > *")].map(at => { const c = getComputedStyle(at); return ["color", "backgroundColor", "backgroundImage", "boxShadow", "borderColor", "outlineColor", "opacity", "filter"].map(name => `${name} ${c[name]}`); }));
+    const boxes = await page.eval(() => [...document.querySelectorAll("[data-over]")].map(at => { const r = at.getBoundingClientRect(), b = at.firstElementChild; return { name: b.dataset.text, x: Math.ceil(r.x), y: Math.ceil(r.y), width: Math.floor(r.right) - Math.ceil(r.x), height: Math.floor(r.bottom) - Math.ceil(r.y) }; }));
+    assert.equal(boxes.length, 6);
+    const read = async () => { const out = []; for (const box of boxes) { const image = await pixels(page, box), all = []; for (let y = box.y; y < box.y + box.height; y++) for (let x = box.x; x < box.x + box.width; x++) all.push(image.at(x, y)); out.push(all); } return out; };
+    for (const [state, pseudo] of Object.entries(STATES)) {
+      await set(page, theme, null); await force(page, pseudo); await page.settle();
+      const plain = await read(), own = await paint();
+      for (const material of MATERIALS.slice(1)) {
+        await set(page, theme, material); await page.settle();
+        assert.deepEqual(await paint(), own, `${material}, ${state}: the paint`);
+        const now = await read();
+        boxes.forEach(({ name }, i) => { const moved = plain[i].filter((c, at) => c.some((v, k) => Math.abs(v - now[i][at][k]) > 1)).length; assert.ok(moved < plain[i].length / 100, `${name} on ${material}, ${state}: ${moved} of ${plain[i].length} pixels differ`); });
+      }
+    }
+    await force(page, []);
+  }, { timeout: 90000 });
 
   for (const theme of ["light", "dark"]) it(`${theme}: a Button over a color gains contrast when hovered and again when pressed, in white, a soft one too, and in black (C7B-04)`, async page => {
     await set(page, theme, null);

@@ -182,7 +182,7 @@
      shade and this curve are axes/material.ts, `UNDER_LIGHT`): by its luminance, so a fill bright enough for a black label,
      and the near-black neutral solid, keep their colour. A ticked box follows, for its mark. Disabled parts keep their own. */
   @media not (forced-colors: active) {
-    [data-area-material] :is(.area-button.area-button--solid, .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]), .area-radio__control:checked):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])) {
+    [data-area-material] :is(.area-button.area-button--solid, .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]), .area-radio__control:checked):not(:where(.area-button--on-color, :disabled, [data-disabled], [data-inactive], [aria-disabled="true"])) {
       /* Read inside color(from …), where r, g and b are the fill's linear channels: its luminance, and the share of it kept. */
       --_m-lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
       --_m-bright: clamp(0, (var(--_m-lum) - 0.1795) * 100000, 1);
@@ -208,24 +208,26 @@
     --_m-ring: 0 0 0 1px color-mix(in srgb, color-mix(in oklab, var(--_m-fill), black 30%) calc(min(1, var(--_m-stroke) * 2 * min(1, var(--area-material-stroke-solid) + var(--area-material-stroke-double)) * (1 - var(--area-material-stroke-neutral))) * 100%), transparent);
   }
 
+  /* A Button over a color (`overColor`) has no fill or edge and takes no material, whichever variant it names (owner, 2026-12-31,
+     RV4-01): the light lay on the ground around its words, down to 2.90:1 on Aero. No painter names it, so it draws as button.css does. */
   /* Buttons, by state. Hover keeps its wash over the material; pressed flips raised to recessed. The layers fill
      `--_m-layers`, which is a Button's box-shadow, except where a component lists the slot beside a lift of its own:
      the floating Scroll to latest (scroll-to-latest.css; the button painter replaced its float lift, audit 2026-10-18). */
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft) {
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)) {
     background-image: var(--_m-image), var(--_m-wash);
     --_m-layers: var(--_m-ring), var(--_m-shadow), var(--_m-own);
   }
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-scroll-to-latest > *)) {
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(.area-scroll-to-latest > *)) {
     box-shadow: var(--_m-layers);
   }
   @media (hover: hover) {
-    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):hover:not(:disabled, [data-disabled], [data-loading], [data-inactive]) {
+    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):hover:not(:disabled, [data-disabled], [data-loading], [data-inactive]) {
       --_m-raw: var(--_bg-hover);
       --_m-frame: var(--_border-hover);
       --_m-wash: var(--_wash-hover);
     }
   }
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading], [data-inactive]) { /* open is pressed, every popup kind (plan B7.1) */
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading], [data-inactive]) { /* open is pressed, every popup kind (plan B7.1) */
     --_m-raw: var(--_bg-active);
     --_m-image: none, none, none, none; /* the material's four paints, off */
     --_m-wash: var(--_wash-active);
@@ -310,7 +312,7 @@
      border is listed, as in the painter above; the surface Toolbar and the Video player's surface draw theirs as an inset ring.
      The frame is the group's, never `--_border`: a list opened from a field inherited the field's (C7B-05). */
   @container style(--area-material-stroke-gradient: 1) {
-    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
       --_m-under: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-light, 1) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-dark, 1) * 100%), transparent));
       border-color: transparent;
       background-color: var(--_m-frame-ground, transparent); /* takes the last layer's clip: under the edge alone */
@@ -319,7 +321,7 @@
       background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box; /* the material's four paints, the wash, the fill; in the border the light-to-shade over the edge's color. The light-to-shade was clipped to the fill until 2026-12-30, under it, and showed only inside a clear Button (owner, GLOW-STROKE); a group the stroke does not reach has it at no strength */
     }
     @supports (background-clip: border-area) {
-      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
         background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area, border-area;
       }
     }
