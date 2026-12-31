@@ -112,6 +112,34 @@ behaviour("data-cards", ({ it }) => {
     assert.equal(seen[1].ink, seen[1].page, "without a scrim, the text ink");
   }, { fresh: false });
 
+  // The scrim's own promise, read from the screen: white words, and the detail's fainter ones, over a white picture.
+  for (const query of ["", "?big"]) for (const theme of ["light", "dark"]) it(`words on a scrim over a white picture read 4.5:1 (RV2-03, ${theme}${query})`, async page => {
+    await page.eval(theme => { document.documentElement.dataset.areaTheme = theme; }, theme); await page.settle();
+    for (const [name, want] of [["phone", 2], ["fill", 2], ["small", 2], ["overlay", 1]]) await page.step(name, async () => {
+      await page.eval(name => document.querySelector(`[data-white="${name}"]`).scrollIntoView({ block: "center" }), name);
+      await page.hover(`[data-white="${name}"] .area-design-card__ground`); await page.settle();
+      const words = await page.eval(name => [...document.querySelectorAll(`[data-white="${name}"] :is(.area-design-card__overlay > span, .area-design-card__ground > .area-design-card__caption > :is(.area-design-card__name, .area-design-card__detail))`)].map(el => {
+        const line = el.getBoundingClientRect(), style = getComputedStyle(el), middle = line.top + line.height / 2, at = document.createElement("canvas").getContext("2d");
+        at.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`; const cap = at.measureText("N").actualBoundingBoxAscent;
+        el.style.visibility = "hidden";
+        return { alpha: Number(style.opacity), white: style.color, x: line.left + 2, y: Math.floor(middle - cap / 2) };
+      }), name);
+      assert.equal(words.length, want);
+      await page.frames();
+      const { data } = await page.send("Page.captureScreenshot", { format: "png" });
+      for (const word of words) {
+        assert.match(word.white, /^(oklch\(1 0 0\)|rgb\(255, 255, 255\))$/);
+        const ratio = await page.eval(async (data, { alpha, x, y }) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()), at = new OffscreenCanvas(image.width, image.height).getContext("2d"), k = image.width / innerWidth;
+          at.drawImage(image, 0, 0); const behind = [...at.getImageData(x * k, y * k, 1, 1).data].slice(0, 3);
+          const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          return (lum(behind.map(v => 255 * alpha + v * (1 - alpha))) + 0.05) / (lum(behind) + 0.05);
+        }, data, word);
+        assert.ok(ratio >= 4.5, `${JSON.stringify(word)} reads ${ratio.toFixed(2)}:1 at its cap`);
+      }
+    });
+  }, { query, timeout: 60000 });
+
   it("in forced colors an interactive frame, a bare card and the card look show hover and press in the system's highlight (C5C-19, RV2-05, C7B-14)", page => forced(page, async () => {
     const edge = name => page.eval(name => { const at = document.querySelector(`[data-frame="${name}"] .area-design-card__ground`), probe = at.appendChild(document.createElement("i")); probe.style.cssText = "forced-color-adjust:none;color:Highlight"; const out = [getComputedStyle(at).borderTopColor, getComputedStyle(probe).color]; probe.remove(); return out; }, name);
     for (const name of ["well", "surface", "head", "stack", "plain", "color", "bare", "bare-fill", "card", "still"]) await page.step(name, async () => {

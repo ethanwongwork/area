@@ -345,3 +345,11 @@ The boxed frames (2026-12-05) failed six system rules; each is fixed with no cha
 
 - A chosen card in focus keeps a Highlight edge inside the ring; it looked the same as one that is not chosen.
 - The card look answers hover and press with a Highlight edge, as the frame and bare looks do.
+
+### 2026-12-30 · A deeper scrim (RV2-03; owner took the recommendation)
+
+- One scrim for the overlay and for a name inside: from clear to 61% black where the words' row starts, then to 70% at the foot. They ended at 50% and 45%, straight, so white words over a white picture read 1.8 to 2.1:1 and the detail 1.6 to 1.8:1.
+- The step is set by the row's padding, not by a share of the height, so the words stand on at least 61% at every type size and density.
+- Over white, at types 12 to 16, light and dark: the name 1.82 to 2.03 → 6.19 to 6.39:1, the detail 1.63 to 1.75 → 4.67 to 4.73:1, an overlay's words 2.01 to 2.14 → 6.19 to 6.48:1. The trial's 60% left the detail at 4.48:1 at type 12, Compact, so it starts at 61%.
+- The foot of every such picture is darker, a dark one too. The words, their inks and their places are unchanged.
+- Held by the behaviour `data-cards` suite, read from the screen at each word's cap.

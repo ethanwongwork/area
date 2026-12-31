@@ -367,7 +367,7 @@ export default {
       ["Do", "Pick the frame's ground by the page: surface where frames sit on a plain page, plain where the grid itself is the structure (the edge shows on hover), well for a quiet gallery."],
       ["Do", "Set room when the shape belongs to the picture (a 1:1 or 16:9 picture, or the content's own shape in a waterfall): the frame then hugs the picture and its rows."],
       ["Do", "Give a frame an overlay for a picture's facts: its name then goes below the frame. Set caption only to put it elsewhere."],
-      ["Do", "Set scrim for words over a picture that fills the frame (fill with reveal) or a color. Where the picture ends above the words no fade is drawn and they keep the text ink."],
+      ["Do", "Set scrim for words over a picture that fills the frame (fill with reveal) or a color. The words read on any picture, a white one too. Where the picture ends above the words no fade is drawn and they keep the text ink."],
       ["Do", "Use caption stack for a file explorer's small containers: the title under a square room, the controls on hover."],
       ["Don't", "Use Design card for an image or a group: Asset card frames those."],
       ["Don't", "Rely on the selected edge when the card is bare: there is no ground to show it, so the host shows selection on its own slot (the Library's Plain view tints the slot). An interactive bare card does show hover and press."],

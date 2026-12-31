@@ -158,6 +158,12 @@
      media, as Video player's glass does). */
   .area-design-card--below {}
   .area-design-card--inside {}
+  .area-design-card--scrim {
+    /* One media scrim for the caption and the overlay (owner, 2026-12-30, RV2-03): over a white picture white words read
+       2:1 on a fade to half black. It is 61% black where the words' row starts, the four rows of padding above it, and 70%
+       at the foot, so the name and the fainter detail each keep 4.5:1 over white. */
+    --_scrim: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.61) calc(var(--_row) * 4), oklch(0 0 0 / 0.7)); /* spec: a media scrim, dark in both themes; no role exists over a picture */
+  }
   .area-design-card__overlay {
     position: absolute;
     inset-block-end: 0;
@@ -175,7 +181,7 @@
      there the words are in the text ink. */
   .area-design-card--scrim:is(.area-design-card--fill.area-design-card--reveal, .area-design-card--color, [data-cropped], [data-under]) > :where(.area-design-card__ground) > .area-design-card__overlay {
     padding-block-start: calc(var(--_row) * 4);
-    background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.5)); /* spec: a media scrim, half black at the foot */
+    background: var(--_scrim);
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
@@ -223,7 +229,7 @@
     inset-inline: 0;
     block-size: auto;
     padding: calc(var(--_row) * 4) calc(var(--_row) + var(--_foot-in)) var(--_row);
-    background: linear-gradient(to bottom, transparent, oklch(0 0 0 / 0.45)); /* spec: a media scrim, under half black at the foot */
+    background: var(--_scrim);
     color: oklch(1 0 0); /* spec: words over media read white in every theme */
     border-end-start-radius: inherit;
     border-end-end-radius: inherit;
