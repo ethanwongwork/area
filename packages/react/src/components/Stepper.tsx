@@ -1,6 +1,6 @@
 // Stepper: where a person is in a flow of steps, on Timeline's geometry: numbered markers, a check once done, joined
 // by Timeline's line. Spec: docs/specs/stepper.md.
-import { Children, cloneElement, forwardRef, isValidElement, useCallback, useId, useRef } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useCallback, useId, useRef, useState } from "react";
 import type { HTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode } from "react";
 import { stepperVariants, stepperStepVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -108,6 +108,17 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
     el.addEventListener("blur", () => el.removeAttribute("tabindex"), { once: true });
     el.focus({ preventScroll: true });
   });
+  // A step that becomes a button, or stops being one, gets a new marker, which has no color to fade from. It is told the
+  // status it had for its first paint (stepper.css, @starting-style), so it fades as a kept marker does (C7B-12).
+  const pressable = Boolean(select);
+  const mark = useRef<HTMLSpanElement>(null);
+  const [was, setWas] = useState<{ placed: SharedStatus; pressable: boolean; from?: SharedStatus }>({ placed, pressable });
+  if (was.placed !== placed || was.pressable !== pressable) setWas({ placed, pressable, from: was.pressable !== pressable && was.placed !== placed ? was.placed : undefined });
+  useLayoutEffect(() => {
+    if (!was.from || !mark.current) return;
+    void getComputedStyle(mark.current).backgroundColor; // starts the fade
+    setWas({ placed: was.placed, pressable: was.pressable });
+  }, [was]);
   // The hidden status word is an absolutely positioned box, which the browser's name computation reads as a block, so a
   // name from content puts a space before its comma ("Item one , completed"). A plain-text title names the button
   // directly instead (interaction pass, 2026-12-15); its description, which the name then leaves out, describes it.
@@ -115,7 +126,7 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
   const uid = useId();
   const described = named && description ? `${uid}-description` : undefined;
   const marker = (
-    <span className="area-stepper-step__marker" aria-hidden="true">
+    <span ref={mark} className="area-stepper-step__marker" data-from={was.from} aria-hidden="true">
       {placed === "complete" ? <Glyph name="check" size={12} /> : placed === "error" ? "!" : index + 1}
     </span>
   );

@@ -100,7 +100,7 @@ Generated with `node scripts/capture-compare.mjs docs/research/captures/inspecto
 | State | Change | Evidence |
 |---|---|---|
 | hover (copyable) | the plate's ground `bg-component-hover` | shared rule; Dev Mode hover not captured (paywalled) |
-| pressed (copyable) | the plate's ground `bg-component-pressed` | interaction polish 2026-10-16 |
+| pressed (copyable) | the plate's ground `bg-component-pressed`; it does not give (a row stays still) | interaction polish 2026-10-16; owner, 2026-12-30 (C7B-12) |
 | focus-visible (copyable) | focus ring at the focus offset | shared rule |
 | copied | `data-copy-state="copied"` for 2000 ms, polite "Copied" | Copy button's `useCopy` / `CopyStatus` (copy-button.md) |
 
@@ -216,3 +216,7 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 ## The swatch's edge, 2026-12-28 (P3-18, R-18)
 
 - A pale swatch in light and a near-black one in dark now show on the plate: the edge is 20% and 24% of the ink (it was 5%).
+
+## A row that does not give, 2026-12-30 (C7B-12)
+
+- A copyable Token row shows a press by its ground alone and keeps its size: it is a wide row, and rows stay still (docs/MOTION.md, "Feedback"). The owner took the recommendation. Nothing changed on screen.

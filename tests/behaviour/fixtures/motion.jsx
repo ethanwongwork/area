@@ -4,7 +4,7 @@
 // ms) records opacity, scale and translate on every frame.
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Menu, MenuItem, Popover, PopoverBody, Tooltip, CustomSelect, Dialog, Drawer, CommandPalette, Toaster, useToaster, Progress, Tag, Pagination, AccordionItem, EditSummary, EditSummaryChange, EditSummaryFile, DescriptionList, DescriptionListItem, OTPField, IndicatorAnchor, Indicator, ScrollToLatest } from "@area/react";
+import { Button, Menu, MenuItem, Popover, PopoverBody, Tooltip, CustomSelect, Dialog, Drawer, CommandPalette, Toaster, useToaster, Progress, Tag, Toggletip, Pagination, AccordionItem, EditSummary, EditSummaryChange, EditSummaryFile, DescriptionList, DescriptionListItem, OTPField, IndicatorAnchor, Indicator, ScrollToLatest } from "@area/react";
 import "@area/styles/area.css";
 
 window.__log = [];
@@ -80,6 +80,7 @@ function App() {
       <Button id="press-ghost" variant="ghost">Cancel</Button>
       <Tag id="press-tag" onDismiss={() => {}} dismissLabel="Remove Design">Design</Tag>
       <Pagination id="press-pages" pageCount={5} page={2} />
+      <Toggletip id="press-tip" content="A note" />
     </div>
     <div style={{ inlineSize: 240 }}><Progress id="progress" label="Upload" value={value} /></div>
     <Button id="progress-step" onClick={() => setValue(v => (v >= 100 ? 20 : v + 40))}>Step</Button>

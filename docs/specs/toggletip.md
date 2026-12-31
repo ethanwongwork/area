@@ -150,6 +150,7 @@ Tooltip's 5% white inset edge.
 | rest | mark in `stroke-control` ink, no plate | `area--default--rest--light` |
 | hover | `bg-component-hover` plate; ink unchanged; the note after 300 | `area--default--hover--light` |
 | focus-visible | focus ring; the note at once | keyboard check (Verification) |
+| pressed (pointer) | the plate at `bg-component-pressed`, given to 0.96 (`feedback-scale-sm`); the mark keeps its size | Button's small give (docs/MOTION.md, "Feedback"); owner, 2026-12-30 |
 | pinned (`aria-expanded="true"`) | `bg-component-active` plate; the note stays | `area--default--open--light`, `area--note--open--light` |
 | disabled | native `disabled` (the button takes no events) | test |
 
@@ -251,3 +252,8 @@ takes no Material under any bundle, as Tooltip.
 
 - `onOpenChange(open, event)` passes the press, key, focus or pointer event that did it.
 - Only changes are told: a blur or a press elsewhere while it is closed says nothing, and pinning a preview that is already open doesn't say `true` again. Held by the behaviour `open-change` suite.
+
+### 2026-12-30 · The button gives under a press (C7B-12; owner took the recommendation)
+
+- It is a small plate button, so it takes Button's small give on the same clocks: 18 → 17.28 wide while a pointer holds it, back on `fast`. The mark keeps its size and the note its place. A key press, Feedback Off and reduced motion do not give.
+- Its plate leaves on `quick`, as before. Held by the behaviour `motion` suite.

@@ -115,6 +115,15 @@
     font-weight: var(--area-weight-strong); /* spec: Kbd's 500, a label on a fill */
     line-height: 1;
     font-variant-numeric: tabular-nums;
+    transition: background-color var(--area-duration-quick) var(--area-ease-effects), color var(--area-duration-quick) var(--area-ease-effects); /* a step's status fades, as every colour (owner, 2026-12-30, C7B-12) */
+  }
+  /* A step that becomes a button or stops being one has a new marker: `data-from` (Stepper.tsx, its first paint only) names
+     the status it had, so it fades from there. */
+  @starting-style {
+    .area-stepper-step__marker[data-from="pending"] { --_disc: var(--area-bg-mark); --_number: var(--area-fg-muted); }
+    .area-stepper-step__marker[data-from="current"] { --_disc: var(--area-selection-solid); --_number: var(--area-fg-on-selection); }
+    .area-stepper-step__marker[data-from="complete"] { --_disc: var(--area-selection-surface); --_number: var(--area-fg-selection); }
+    .area-stepper-step__marker[data-from="error"] { --_disc: var(--area-danger-surface); --_number: var(--area-fg-danger); }
   }
   /* The check matches the digits (owner, round 68: "better sizing of the icons compared to the numbers"): the 12 check's
      ink was 5.5 tall beside a 12 / 500 digit's 8.6 cap, so it read small and light. In the 20 plate it is the 16

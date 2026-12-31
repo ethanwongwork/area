@@ -492,6 +492,7 @@ that every label fills the content box (1px top and bottom insets).
 |---|---|---|
 | rest | as above | all captures |
 | hover (link only) | fill → `_bg-hover`; border → `_border-hover`; ink unchanged | No product badge is interactive; Figma's "AI" label is inside a link but has no hover paint of its own. Not captured |
+| pressed (link or button) | fill → the paint's own pressed step; it does not give (a word in a line of text stays still); its dismiss gives | owner, 2026-12-30 (C7B-12) |
 | focus-visible (link, dismiss) | focus ring, offset | Area convention; not captured |
 | truncate | ellipsis on the label, full text in `title` | Notion status truncates the same way |
 
@@ -884,3 +885,7 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 - The darker held words of P3-12 are for the gray tint alone. With `overColor` they turned near black on the color in light (white at rest, `fg-default` held, on #0b57d0); they keep the ground's ink now.
 - The held plate over a color is 12% of the ink's opposite, as a key's on a colored solid; it was 12% of the ink, which takes white on a ground at 4.61:1 to under 4.5. The words now gain contrast while held, on any ground. Hover (the line alone) and rest are unchanged.
 - Held by the behaviour `fit-rows` suite, six variants on four grounds, light and dark.
+
+### 2026-12-30 · A Badge that is a link does not give (C7B-12)
+
+- A Badge that is a link or a button shows a press by its fill alone and keeps its size: it stands in lines of text, where a word would move. Its remove is a small plate button and still gives. The owner took the recommendation. Nothing changed on screen.

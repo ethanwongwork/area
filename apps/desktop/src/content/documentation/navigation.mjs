@@ -232,7 +232,7 @@ export default {
     ],
     // Manifest: no elements; spec: Anatomy.
     parts: {
-      root: "The ordered list of steps: each a numbered marker (a check once done), a title and an optional description, joined by Timeline's line.",
+      root: "The ordered list of steps: each a numbered marker (a check once done), a title and an optional description, joined by Timeline's line. A marker's color fades when its step's status changes.",
     },
     // Spec: Behavior and accessibility; source: Stepper.tsx (steps are native buttons).
     keyboard: [
@@ -632,7 +632,7 @@ export default {
     ],
     // Spec: Anatomy, States; source: Toggletip.tsx.
     parts: {
-      root: "The small info or help button: the mark, a hover plate and, pressed or pinned, the pressed plate.",
+      root: "The small info or help button: the mark, a hover plate and, pressed or pinned, the pressed plate. The plate gives a little under a pointer press; the mark keeps its size.",
       surface: "The note: a Tooltip surface that can sit inside a paragraph or a label, holding text and an optional link.",
     },
     states: {

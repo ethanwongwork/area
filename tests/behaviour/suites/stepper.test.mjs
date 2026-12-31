@@ -31,6 +31,22 @@ behaviour("stepper", ({ it }) => {
     assert.equal(await page.eval(() => document.querySelectorAll("#static button").length), 0);
   });
 
+  it("a marker fades to its new status, a step that becomes a button or stops being one too (C7B-12)", async page => {
+    // The marker's fill on each frame after a step is taken: it passes through colors that are neither end.
+    const fades = (list, act) => page.eval(async (list, act) => {
+      const fills = () => [...document.querySelectorAll(`#${list} .area-stepper-step__marker`)].map(mark => getComputedStyle(mark).backgroundColor);
+      const from = fills(), frames = []; document.querySelector(act).click();
+      for (const end = performance.now() + 400; performance.now() < end;) { await new Promise(requestAnimationFrame); frames.push(fills()); }
+      const to = frames.at(-1);
+      return from.map((was, i) => was === to[i] ? "same" : frames.some(f => f[i] !== was && f[i] !== to[i]) ? "fades" : "switches");
+    }, list, act);
+    // l2 current, then complete and a button; l3 to come, then current, words both times.
+    assert.deepEqual(await fades("linear", "#next"), ["same", "same", "fades", "fades"]);
+    // Back to the first: l0 a button, then current; l2 a button, then to come; l3 current, then to come.
+    assert.deepEqual(await fades("linear", "#l0 button"), ["fades", "fades", "fades", "fades"]);
+    assert.equal(await page.eval(() => document.querySelectorAll("[data-from]").length), 0, "the hook is for the first paint only");
+  });
+
   it("the list is named, the current step is aria-current=\"step\", and each step's status is read after its title", async page => {
     const tree = await page.axTree();
     assert.match(tree, /list "Label"/);

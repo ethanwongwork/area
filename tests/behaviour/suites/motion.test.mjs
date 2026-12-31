@@ -134,6 +134,24 @@ behaviour("motion", ({ it }) => {
     assert.equal((await page.rect(plate)).width, rest.width, "the plate did not come back to rest");
   });
 
+  it("Toggletip's button gives as a small Button does; its mark keeps its size, its note its place, and a key does not give (C7B-12)", async page => {
+    const read = () => page.eval(() => { const b = document.querySelector("#press-tip"), box = el => el.getBoundingClientRect(); return { scale: getComputedStyle(b).scale, box: box(b).width, mark: box(b.firstElementChild).width, note: box(document.getElementById(b.getAttribute("aria-controls"))).toJSON() }; });
+    await page.hover("#press-tip"); await page.clock.tick(400); await page.settle();
+    const rest = await read();
+    await clear(page); await page.down(); await page.settle();
+    const held = await read();
+    assert.equal(held.scale, "0.96");
+    assert.ok(Math.abs(held.box - rest.box * 0.96) < 0.05 && Math.abs(held.mark - rest.mark) < 0.05, JSON.stringify({ rest, held }));
+    await page.up(); await page.settle();
+    assert.deepEqual(await read(), rest);
+    const release = await ran(page, "#press-tip", "scale");
+    assert.ok(release?.duration > 0 && release.easing === OUT, `the release: ${JSON.stringify(release)}`);
+    await reduced(page); await page.down(); await page.settle(); assert.equal((await read()).box, rest.box, "reduced motion"); await page.up(); await unreduced(page);
+    await page.move(0, 0); await page.eval(() => document.querySelector("#press-tip").focus({ focusVisible: true }));
+    const space = type => page.send("Input.dispatchKeyEvent", { type, key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+    await space("keyDown"); await page.settle(); assert.equal((await read()).box, rest.box, "a key press"); await space("keyUp");
+  });
+
   it("a plate with words gives and the words keep their size; the current page stays still (Pagination)", async page => {
     const plate = '#press-pages .area-pagination__page[aria-label="Page 4"]', words = `${plate} > .area-pagination__label`;
     const watch = (b, l) => new Promise(r => { const out = []; const t0 = performance.now(); const f = () => { out.push({ plate: document.querySelector(b).getBoundingClientRect().width, words: document.querySelector(l).getBoundingClientRect().width }); performance.now() - t0 < 300 ? requestAnimationFrame(f) : r(out); }; f(); });
