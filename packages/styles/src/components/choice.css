@@ -276,6 +276,14 @@
     --_card-edge: transparent; /* spec */
     background-color: light-dark(var(--area-bg-subtle), var(--area-bg-component));
   }
+  /* Not chosen, its fill is the soft card's: one step from the ground under the card, whatever that is (owner, 2026-12-30,
+     C7A-05: on the gallery's well it had the well's own gray and no edge, 1.00:1). layers.css points the control fill of a
+     preview card at the recessed ground, for a chosen card's; here the ground's own fill comes back. */
+  .area-checkbox--surface.area-checkbox--preview:not(:has(> .area-checkbox__control:checked)),
+  .area-radio--surface.area-radio--preview:not(:has(> .area-radio__control:checked)) {
+    --area-bg-component: inherit;
+    background-color: var(--area-bg-component);
+  }
   .area-checkbox--preview > .area-checkbox__visual,
   .area-radio--preview > .area-radio__visual {
     display: grid;

@@ -29,7 +29,7 @@ token (Chip). CheckboxGroup owns the legend, group description and group validat
 |---|---|---|---|
 | size | md (default), lg (sm removed 2026-09-28) | Label type follows the control tier; lg is the 20px glyph | Untitled sm 16 / md 20; Notion and Figma one size, 16 |
 | variant | surface (was `card`, still accepted; the one frame prop, plan B1.1) | A contained option: visual, text, control at the end; the chosen card's edge takes `stroke-selected` at `selected-width` (Selected stroke, 2), drawn inside | Owner references (2026-09-28); shadcn Choice Card (`shadcn--choice-card-radio-*`) |
-| layout (card) | row (default), tile, preview, thumbnail, media, media-row | Row: one line; tile: a 20px visual above the label, control in the corner, cards in a grid; preview: the visual centred as the option's picture, the label centred, no box drawn (2026-10-21), the picture in an 8px mat with concentric corners (2026-10-26); thumbnail: the picture is the card, the name under it outside, at the start (2026-11-07); media: the picture in the 8px mat, the list row under it; media-row: the picture at the row's start (2026-10-26) | Owner reference 1 (tile grid); references 2, 3 and shadcn (rows); the owner's Appearance picker, Radix CheckboxCards (preview) |
+| layout (card) | row (default), tile, preview, thumbnail, media, media-row | Row: one line; tile: a 20px visual above the label, control in the corner, cards in a grid; preview: the visual centred as the option's picture, the label centred, no box drawn (2026-10-21), not chosen filled one step from its ground as `soft` is (2026-12-30), the picture in an 8px mat with concentric corners (2026-10-26); thumbnail: the picture is the card, the name under it outside, at the start (2026-11-07); media: the picture in the 8px mat, the list row under it; media-row: the picture at the row's start (2026-10-26) | Owner reference 1 (tile grid); references 2, 3 and shadcn (rows); the owner's Appearance picker, Radix CheckboxCards (preview) |
 | variant | `soft` (2026-10-25): the card's shape and inset painted as a control fill (`bg-component`) with no edge, the hover fill under the pointer, the chosen one the control fill a step darker (`bg-component-active`) under the card's Selected tint layer; options in a group stretch and sit 4 apart (the selection surface was tried first: a heavy navy band in dark at Accent) | Owner: "build the filled option rows (control first, trailing value, selected fill)"; Notion Calendar's settings options (rows 4 apart, the chosen one darker), a proposal card's options | gallery `soft` |
 | layout | `list` (2026-10-25): the control first, then the text, then meta; read with either variant | Notion Calendar (radio first) | gallery `soft` |
 | composition | `meta` (2026-10-25): a short value at the option's end, muted and tabular, trimmed to its cap and centred on the label's first line with the control (inset.css) | Notion Calendar ("11:24 AM"), the proposal card's counts | gallery `soft` |
@@ -511,6 +511,12 @@ at each step (`icon-weight.test.mjs` lists it with that reason). The grids (16 /
 ### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
 
 - Added: card and soft (list) at lg.
+
+### 2026-12-30 · A preview card that is not chosen steps from its ground (C7A-05; owner took the recommendation)
+
+- An unchosen `surface` card in the `preview` layout is filled as the soft card is, with the control fill of the ground under it, and still has no edge. On the gallery's well it had the well's own gray, 1.00:1.
+- On a gray ground: 0.976 → 0.952 in light, 0.20 → 0.24 in dark. On the page it keeps the fill it had (0.976, 0.20). A chosen card is unchanged.
+- Held by the behaviour `choice-cards` suite, five grounds, light and dark.
 
 ### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
 

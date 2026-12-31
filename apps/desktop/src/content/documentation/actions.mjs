@@ -350,7 +350,7 @@ export default {
       ["Do", "Put every Radio in a RadioGroup: it renders the legend and shares the name, value and disabled state."],
       ["Do", "Give the group a visible label; it becomes the fieldset's legend."],
       ["Do", "Use vertical for settings stacks and horizontal for a short inline choice."],
-      ["Do", "Use variant=\"surface\" layout=\"preview\" when each option is best shown as itself (a theme, a layout, a typeface): pass its picture as leadingVisual; the label stays the name."],
+      ["Do", "Use variant=\"surface\" layout=\"preview\" when each option is best shown as itself (a theme, a layout, a typeface): pass its picture as leadingVisual; the label stays the name. One not chosen is filled a step from its ground."],
       ["Do", "Use layout=\"thumbnail\" for a settings row of pictures (light, dark, a layout): the picture is the card, drawing the edge and the selected stroke, and the name sits under it outside, at the start."],
       ["Do", "Use layout=\"media\" when a picture choice also needs its row (the radio, the name, meta), as a chosen picture shown as an answer: the picture in an 8px mat, the row under it."],
       ["Do", "Use layout=\"media-row\" for the same card in a full-width list: the picture at the row's start (--area-choice-media sets its share, 32%), the row centred beside it."],

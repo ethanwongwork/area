@@ -1,6 +1,7 @@
 // Choice cards (docs/specs/checkbox.md and radio.md, 2026-12-30). Fixture: fixtures/choice-cards.jsx. Held: a focused card
 // draws one ring, whatever its variant and layout, in forced colors too (C7A-01); a media row's words fill it from the
-// card's inset (C7A-02); a chosen card has a chosen edge in forced colors (C7A-08).
+// card's inset (C7A-02); a chosen card has a chosen edge in forced colors (C7A-08);
+// a preview card that is not chosen steps from the ground under it as the soft card does (C7A-05).
 import assert from "node:assert/strict";
 import { behaviour } from "../suite.mjs";
 
@@ -46,4 +47,18 @@ behaviour("choice-cards", ({ it }) => {
     });
     for (const [card, chosen] of seen) assert.equal(chosen, !card.includes("not chosen"), card);
   });
+
+  for (const theme of ["light", "dark"]) it(`a preview card that is not chosen is the soft card's step from its ground, with no edge of its own: ${theme}`, async page => {
+    await page.send("Emulation.setEmulatedMedia", { features: [] }); await page.settle();
+    const seen = await page.eval(() => [...document.querySelectorAll("[data-area-ground]")].map(ground => {
+      const of = part => getComputedStyle(part).backgroundColor, card = name => ground.querySelector(`[data-on="${name}"]`).firstElementChild;
+      return { ground: ground.dataset.areaGround, fill: of(ground), cards: ["checkbox", "radio"].map(family => ({ off: of(card(`${family} surface not chosen`)), on: of(card(`${family} surface chosen`)), soft: of(card(`${family} soft not chosen`)), edge: getComputedStyle(card(`${family} surface not chosen`)).borderTopColor })) };
+    }));
+    assert.equal(seen.length, 5);
+    for (const { ground, fill, cards } of seen) for (const { off, soft, edge } of cards) {
+      assert.notEqual(off, fill, `on ${ground} it has the ground's own fill`);
+      assert.equal(off, soft, ground);
+      assert.equal(edge, "rgba(0, 0, 0, 0)", ground);
+    }
+  }, { query: `?theme=${theme}` });
 });
