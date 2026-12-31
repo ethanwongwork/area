@@ -42,6 +42,29 @@
     text-align: right; /* the number runs left to right in both directions, the unit at its right */
   }
   .area-input-group.area-color-field > .area-color-field__opacity > .area-number-field__unit { margin-inline-end: 0; }
+  /*
+   * Too narrow for the code beside the opacity (a panel row at type 16), the opacity goes under it, as two Number fields do
+   * in a Panel row (P3-01): the shell wraps, the code asking for room for six characters, so the width left decides at any type
+   * or density (SS-13, owner 2026-12-30: "8D4DF3" had 49 of its 61 in a 240 panel). Each line is the field's height less its
+   * edge, and stacked the opacity takes the whole line, its "%" where it stood. It keeps both seams, one stroke past the
+   * line's start and top, where the shell clips the one that isn't between the two parts.
+   */
+  @supports (field-sizing: content) {
+    .area-input-group.area-color-field--alpha { flex-wrap: wrap; block-size: auto; }
+    .area-input-group.area-color-field--alpha > :is(.area-input, .area-number-field) { block-size: calc(var(--_height) - 2 * var(--area-stroke-width)); }
+    .area-input-group.area-color-field--alpha > .area-input { flex: 9999 1 auto; margin-inline-end: var(--area-stroke-width); }
+    /* It asks for the widest six ("DDDDDD", 4% over six digits), whatever it holds, so a list of codes takes one arrangement
+       and typing never changes it. The code may run 4 into its end inset, which the narrowest line needs. */
+    .area-input-group.area-color-field--alpha > .area-input > .area-input__control { inline-size: 6.4ch; margin-inline-end: calc(-1 * var(--area-space-4)); }
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity {
+      flex: 1 0 auto;
+      box-sizing: content-box;
+      margin-block-start: calc(-1 * var(--area-stroke-width));
+      margin-inline-start: calc(-1 * var(--area-stroke-width));
+      border-block-start: var(--area-stroke-width) solid var(--area-bg-surface);
+    }
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity > .area-number-field__control { flex: 1 0 auto; }
+  }
   .area-input-group.area-color-field--full-width { inline-size: 100%; }
   .area-input.area-color-field--full-width { inline-size: 100%; }
 }

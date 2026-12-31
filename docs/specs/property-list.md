@@ -148,3 +148,7 @@ Kept 0.4 distinct from `opacity-pending`; its line names the reason for `opacity
 ### 2026-12-27 · A long word breaks (C5B-10)
 
 - A value written as text breaks inside a long word rather than run under the actions.
+
+### 2026-12-30 · A color row's code is whole (SS-13)
+
+- Where a 240 panel has no room for a six-digit hex beside its opacity, the opacity goes under it and the row is two lines tall (docs/specs/color-field.md). It was cut.

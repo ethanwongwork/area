@@ -825,7 +825,7 @@ export default {
     // Spec: Anatomy.
     parts: {
       root: "Input's shell with the color swatch in the leading slot and the hex in tabular numerals; with alpha, an Input group shell around hex and opacity.",
-      opacity: "With alpha, a Number field for 0 to 100% beside the hex, ruled apart and named by opacityLabel.",
+      opacity: "With alpha, a Number field for 0 to 100% beside the hex, or under it where six characters would not fit, ruled apart and named by opacityLabel.",
     },
     // Source: ColorField.tsx handleKeyDown; NumberField.
     keyboard: [
