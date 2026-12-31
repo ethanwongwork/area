@@ -72,5 +72,20 @@ export function laterDefault(it, modes) {
         await page.settle(); const chosen = await state(page, family);
         for (const reset of [press, call]) { await reset(page, family); assert.equal(await state(page, family), chosen); }
       }, { query: `?${strict}` });
+
+    // The browser's own reset puts a mark back by itself, so these keep it at the value held: a change the page refuses must
+    // stick neither at once nor by a reset, and a value it accepts after that must.
+    for (const [family, pick] of Object.entries({ checkbox: "input", checkboxes: "input[value=b]", radios: "input[value=b]", switch: "input", swatches: "input[value='#3e63dd']", alignment: "input[value=top-left]", select: "select" }))
+      it(`${family}: a change the page refuses doesn't stick, before a reset or after one${name}`, async page => {
+        const before = await state(page, family);
+        const change = () => page.eval(s => { const node = document.querySelector(s); if (node.localName === "select") { node.value = "c"; node.dispatchEvent(new Event("change", { bubbles: true })); } else node.click(); }, `#${family} ${pick}`);
+        for (const reset of [press, call]) {
+          await change(); await page.settle(); must((await page.eval(() => window.__log.splice(0))).includes(family), "the page was told");
+          assert.equal(await state(page, family), before, "refused"); await reset(page, family); assert.equal(await state(page, family), before, "after a reset");
+        }
+        await set(page, family, LATER[family]); const taken = await state(page, family); assert.notEqual(taken, before);
+        for (const reset of [press, call]) { await reset(page, family); assert.equal(await state(page, family), taken); }
+        await quiet(page);
+      }, { query: `?held&${strict}` });
   }
 }
