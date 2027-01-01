@@ -3,7 +3,7 @@
 //
 // The cap box comes from the loaded face (measure-page.js): the text's first line box is the font's content area, so
 // its baseline is the line's top plus the face's ascent and its cap top is the baseline less the face's cap height
-// (canvas measureText on the text's own computed font: fontBoundingBoxAscent, and the ink ascent of "H"). The offset is
+// (canvas measureText on the text's own computed font: fontBoundingBoxAscent, and the ink ascent of "H", read large). The offset is
 // the cap box's centre less the box's centre (border box), in CSS px: negative is high. A box is checked when all of
 // its text sits on one line; a text inside a nested box of this table is judged against that box instead.
 // Light only: the offsets are layout, the same in dark.
