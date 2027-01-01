@@ -2136,3 +2136,14 @@ Main's own work since the audit began (PR #260) is in the second column too.
 - **Done:** `tokens` no longer packs its test page (2.49 MB; `98e6250f`).
 - **For the owner:** an archive for the pictures; removing about 239 merged remote branches (part of the history rewrite's steps).
 - `apps/docs` stays for now: the app still uses its example images and the capture script.
+
+## 14. CI on Linux (2027-01-01)
+
+The behaviour suites passed on a Mac and failed on GitHub's Linux runners. No component looked different there; three things did.
+
+- **A slow rule in Toolbar.** `:where(*):has(> .area-toolbar--floating)` was asked of `html`, so each node added anywhere worked out the root and its every token again. A page of charts spent 5.7 s on styles, now 0.8 s. It leaves out `html`, `head` and `body` (toolbar.md).
+- **The wrong face.** The harness set fixtures in the system's font: SF on a Mac, DejaVu Sans on Linux. They are in Geist now, the default face, with gray text edges.
+- **Tests that read too soon**, or in the wrong place: a button still moved by a Plan unfolding above it, a popover closing a frame later, a pixel on a checkbox's own tick.
+- **Time.** The suites grew past one runner's 20 minutes, so CI runs them in four parts with one result.
+
+In Geist a pictured answer's label is 0.89 taller than its two lines, because the browser rounds a clamped box up to a whole pixel; nothing shows in it. The test now asks for exactly that height, where it allowed 0.5 over.

@@ -107,9 +107,10 @@ behaviour("surfaces-rows", ({ it }) => {
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode()) && (!n.data.trim() || n.parentElement.closest(".area-sr-only")));
         const range = document.createRange(); range.selectNodeContents(n); const s = getComputedStyle(n.parentElement);
         const font = size => { ctx.font = `${s.fontWeight} ${size}px ${s.fontFamily}`; return ctx.measureText("H"); }, size = parseFloat(s.fontSize);
-        // An H's ink at its own size is a whole number of pixels on Linux (9 for 8.5), so it is read a hundred times as large.
+        // An H's ink is a whole number of pixels on Linux (9 for 8.5 at 12), so it is read large, at 200; past 256 the
+        // browser scales it up from a small one again.
         // A keycap is in the system's face, whose letters a hinting platform draws on whole pixels: there the font says how tall, at its size.
-        let tall = font(size * 100).actualBoundingBoxAscent / 100;
+        let tall = font(200).actualBoundingBoxAscent / 200 * size;
         if (!/^"?Geist/.test(s.fontFamily)) { const probe = Object.assign(document.createElement("span"), { style: "position:absolute;block-size:1cap" }); n.parentElement.append(probe); tall = probe.getBoundingClientRect().height; probe.remove(); }
         return range.getClientRects()[0].y + font(size).fontBoundingBoxAscent - tall / 2;
       };
@@ -123,7 +124,7 @@ behaviour("surfaces-rows", ({ it }) => {
         room: [box(row).x - box(panel).x, box(panel).right - box(row).right],
       };
     });
-    for (const [name, off] of m.marks) assert.ok(Math.abs(off) <= 0.05, `${name}: ${off} off center`);
+    assert.deepEqual(m.marks.filter(([, off]) => !(Math.abs(off) <= 0.05)), [], "marks off center");
     for (const heights of m.rows) assert.equal(new Set(heights).size, 1, `rows ${heights}`);
     for (const off of m.facts) assert.ok(Math.abs(off) <= 0.75, `a value ${off} from its term's first line`); // a mark's smaller words share the baseline, not the middle
     assert.ok(Math.abs(m.toggle) <= 0.1, `a Switch ${m.toggle} from its term's capitals`);
