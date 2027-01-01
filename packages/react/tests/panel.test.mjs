@@ -32,7 +32,8 @@ test("Panel composes a named region with sections, rows, stacks and footer", () 
   const labels = [...html.matchAll(/<span id="([^"]+)" class="area-panel__row-label">/g)].map(m => m[1]);
   assert.equal(labels.length, 2);
   assert.ok(row.includes(`aria-labelledby="${labels.join(" ")}"`));
-  assert.match(html, /area-panel__row-controls"><input aria-label="Width"\/><input aria-label="Height"\/><\/div><div class="area-panel__row-action"><button/);
+  // Two captions over two controls: each caption stays with its control, so the pair can stack (P3-01).
+  assert.match(html, /area-panel__row-controls"><div class="area-panel__row-cell"><span[^>]*>Width<\/span><input aria-label="Width"\/><\/div><div class="area-panel__row-cell"><span[^>]*>Height<\/span><input aria-label="Height"\/><\/div><\/div><div class="area-panel__row-action"><button/);
   assert.match(html, /class="area-panel__stack custom-stack" id="stack">Details/);
   assert.match(html, /<footer class="area-panel__footer">Footer<\/footer>/);
 });
@@ -72,7 +73,7 @@ test("PanelSection renders both controlled and initial disclosure states", () =>
 // Inspector panel study (owner 2026-10-30): a section's count is part of its heading; revealActions marks the section.
 test("PanelSection count sits in the heading, and revealActions needs actions", () => {
   const plain = renderToString(h(PanelSection, { heading: "Snapshots", count: 3 }, "rows"));
-  assert.match(plain, /<h3 class="area-panel__heading">Snapshots<span class="area-panel__count">3<\/span><\/h3>/);
+  assert.match(plain, /<h3 class="area-panel__heading"><span class="area-panel__heading-text">Snapshots<span class="area-panel__count">3<\/span><\/span><\/h3>/);
   const revealed = renderToString(h(PanelSection, { heading: "Tile", revealActions: true, actions: h("button", { "aria-label": "Pin" }) }, "rows"));
   assert.match(revealed, /class="area-panel__section area-panel__section--reveal"/);
   const bare = renderToString(h(PanelSection, { heading: "Tile", revealActions: true }, "rows"));

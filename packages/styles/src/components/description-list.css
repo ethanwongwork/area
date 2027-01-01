@@ -56,7 +56,10 @@
   }
   /* spec: Notion's 16 property icon in the term's muted ink. */
   .area-description-list__icon { display: inline-grid; place-items: center; flex: none; inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
-  .area-description-list__icon > svg { inline-size: 100%; block-size: 100%; }
+  .area-description-list__icon > svg { inline-size: 100%; block-size: var(--area-icon-md); }
+  /* A term's icon is its first line's (DESIGN_SYSTEM.md, "Multiline content aligns to the first line"): a box one line tall
+     at the term's top, the glyph centred in it, however many lines the term takes (C5B-13). */
+  .area-description-list__term > .area-description-list__icon { align-self: flex-start; block-size: var(--area-ui-leading); }
   .area-description-list__value {
     flex: 1 1 auto;
     min-inline-size: 0;
@@ -75,11 +78,28 @@
     --_pad-block: var(--area-gap-row);
     --_inset: calc(var(--area-ui-cluster) * 2); /* spec: ChatGPT's 16 at the default (Compact 12, Comfortable 20) */
   }
-  .area-description-list--justified > .area-description-list__item { justify-content: space-between; gap: var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  /* Each as wide as its text, and an even half where both cannot be, so a long value never crushes a short term (C5B-04: it
+     stood a letter a line). A side's longest word is its floor, so a word is never broken into letters while the row can
+     hold it; where the two floors do not fit side by side the value goes under its term. A word longer than the row has
+     40% of it for a floor, and breaks. An engine without calc-size() keeps the even halves. */
+  .area-description-list--justified > .area-description-list__item { align-items: first baseline; flex-wrap: wrap; justify-content: space-between; gap: var(--area-space-4) var(--area-gap-section); /* spec: 24 at the default */ padding-inline: var(--_inset); }
+  .area-description-list--justified > .area-description-list__item > * {
+    flex: 1 1 0;
+    max-inline-size: max-content;
+    min-inline-size: calc-size(min-content, max(min(size, 40%), min(size, (100% - size) * 1000)));
+    overflow-wrap: break-word; /* so min-content is a word, not a letter */
+  }
+  /* Term and value stand on one first line, by baseline, as in columns (owner, 2026-12-28, C5B-13): a value beside a term of
+     three lines sat in its middle, 18 low, while the term's icon was on the first. A value with no words of its own takes
+     its foot for a baseline, so it goes as far under the line's as centres it on the capitals (table.css, the same rule). */
+  .area-description-list--justified .area-description-list__value > .area-switch:not(:has(> .area-switch__text)) { vertical-align: calc((1cap - var(--_h)) / 2); }
+  .area-description-list--justified .area-description-list__value > .area-button--icon-only { vertical-align: calc((1cap - var(--_icon)) / 2); }
+  .area-description-list--justified .area-description-list__value > .area-avatar { contain: layout; /* its foot for a baseline, whether it holds a letter or a picture */ vertical-align: calc((1cap - var(--_size)) / 2); }
+  .area-description-list--justified .area-description-list__value > :is(.area-checkbox, .area-radio):has(> input:only-child) { min-block-size: 0; vertical-align: calc((1cap - var(--_size)) / 2); }
   /* The term at its start, its value at the end. Layout moves a label, not its role (plan A9.13): the term keeps the
      muted 400 of every layout and the value leads in the default ink (it was 500 in the default ink, ChatGPT's 14/20). */
-  .area-description-list--justified .area-description-list__term { inline-size: auto; flex: 0 1 auto; padding-inline: 0; }
-  .area-description-list--justified .area-description-list__value { flex: 0 1 auto; margin: 0; padding-inline: 0; text-align: end; }
+  .area-description-list--justified .area-description-list__term { inline-size: auto; padding-inline: 0; }
+  .area-description-list--justified .area-description-list__value { margin: 0; margin-inline-start: auto; padding-inline: 0; text-align: end; }
   /* --- columns: the facts list -------------------------------------------- */
   /* One grid for every row (rows are subgrids), so all values line up: the term column fits the longest term, up to
      --area-description-list-term (40% by default), the value the gap row (12, compact 8) after it; rows 8 apart (ui
@@ -125,7 +145,7 @@
   /* --- divided, and the surface frame --------------------------------------------------- */
   /* spec: ChatGPT's 1px rule under each row but the last, inset by the row's side padding (Table's divider role). */
   .area-description-list--divided { --_divider: var(--area-edge-dividers); }
-  .area-description-list--divided > .area-description-list__item:not(:last-child)::after {
+  .area-description-list--divided > .area-description-list__item:not(:last-child, :has(+ [hidden]))::after { /* nor under the last row shown while the rest are folded (C5B-14) */
     content: "";
     position: absolute;
     inset-inline: var(--_inset);
@@ -176,6 +196,9 @@
   }
   .area-description-list--columns + .area-description-list__more { --_term-inset: 0px; min-block-size: var(--area-ui-leading); margin-block-start: var(--area-ui-cluster); } /* a row of the list's rhythm */
   .area-description-list--justified + .area-description-list__more { --_term-inset: calc(var(--area-ui-cluster) * 2); margin-block-start: 0; min-block-size: calc(var(--area-ui-leading) + var(--area-space-24)); }
+  /* Under a framed list the button has no edge of its own: it starts where the terms do, 12 from the frame's outer edge
+     (2026-12-23, R-15; the plain list's 16 stood it 4 further in). */
+  .area-description-list--surface + .area-description-list__more { --_term-inset: calc(var(--area-space-4) + var(--area-ui-row-inset)); }
   .area-description-list__more > .area-description-list__icon > svg { transition: rotate var(--area-duration-fast) var(--area-ease-out); }
   .area-description-list__more[aria-expanded="true"] > .area-description-list__icon > svg { rotate: 180deg; }
   @media (hover: hover) {
@@ -187,4 +210,13 @@
   }
   .area-description-list__more:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
   .area-description-list__item[hidden] { display: none; }
+  /* Show more and Show less on the accordion recipe (docs/MOTION.md; D-59, owner 2026-12-22; the rows landed at once):
+     the list's height opens on slow and closes on moderate (DescriptionList.tsx sizes it from one count to the other,
+     since a dl holds no wrapper), the rows past the count fading on the matching fade clocks and held until it closes. */
+  .area-description-list:has(+ .area-description-list__more) { transition: block-size var(--area-duration-slow) var(--area-ease-in-out); }
+  .area-description-list:has(> .area-description-list__item[hidden]) { transition-duration: var(--area-duration-moderate); }
+  .area-description-list[data-toggled] > .area-description-list__item { transition: opacity var(--area-fade-slow) var(--area-ease-in-out), display var(--area-fade-slow) allow-discrete; }
+  .area-description-list[data-toggled] > .area-description-list__item[hidden] { opacity: 0; transition-duration: var(--area-fade-moderate); }
+  /* Only after a press: a list that starts expanded draws its rows at once. */
+  @starting-style { .area-description-list[data-toggled] > .area-description-list__item:not([hidden]) { opacity: 0; } }
 }

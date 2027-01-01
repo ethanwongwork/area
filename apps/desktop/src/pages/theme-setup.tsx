@@ -114,8 +114,7 @@ export function ThemeSetup({ mode, setMode, onBrowse }: ThemeSetupProps) {
   const at = question ? asked.indexOf(question) : reviewing ? asked.length : -1;
   // How far the thread reaches: every question up to the furthest one asked stays in it, answered.
   const [reach, setReach] = useState(at);
-  useEffect(() => { if (at > reach) setReach(at); }, [at]);
-  const shownUpTo = Math.max(reach, at);
+  useEffect(() => { if (at > reach) setReach(at); }, [at]); // eslint-disable-line react-hooks/exhaustive-deps -- reach only grows, and only when the question moves
   const chapter = question ? CHAPTERS.find(entry => entry.id === question.chapter)! : null;
 
   const go = (target: number) => {
@@ -131,7 +130,7 @@ export function ThemeSetup({ mode, setMode, onBrowse }: ThemeSetupProps) {
 
   // A question asked in one mode turns the visuals to it (light/dark pairs are set one mode at a time).
   const stepMode = question?.mode;
-  useEffect(() => { if (stepMode && stepMode !== mode) setMode(stepMode); }, [question?.id]);
+  useEffect(() => { if (stepMode && stepMode !== mode) setMode(stepMode); }, [question?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- turns the mode once as a question is asked; the person can then turn it back
   const stageMode = stepMode ?? mode;
 
   const set = (changes: Changes) => { for (const [axis, value] of Object.entries(changes)) setCanvas(axis as Axis, value!); };
@@ -204,7 +203,7 @@ export function ThemeSetup({ mode, setMode, onBrowse }: ThemeSetupProps) {
     const current = at >= 0 && at < reach ? host.querySelector<HTMLElement>("[data-current]") : null;
     if (current) current.scrollIntoView({ block: "nearest", behavior });
     else host.scrollTo({ top: host.scrollHeight, behavior });
-  }, [item, path, opening, reach]);
+  }, [item, path, opening, reach]); // eslint-disable-line react-hooks/exhaustive-deps -- at follows item and path; scrolling again on each answer would move the thread under the person
   // Back to where the conversation had reached, as an edited message returns to the end of the thread.
   const settle = () => { setPreview(null); if (at >= 0 && at < reach) go(reach); else go(at + 1); };
   const resetQuestion = question && !atDefault(question, values, studioColours) ? () => {
@@ -595,7 +594,7 @@ function Looping() {
 function Curve() {
   const ref = useRef<SVGSVGElement>(null);
   const [path, setPath] = useState("");
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- reads the ease the settings give after every draw; the same path string sets nothing
     const element = ref.current;
     if (!element) return;
     const ease = easeOf(getComputedStyle(element).getPropertyValue("--area-ease-in-out"));

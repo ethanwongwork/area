@@ -19,6 +19,12 @@ export const GalleryTitlebar = () => (
     </Nav>
   </Titlebar>
 );
+/* sm: a bar of small controls with less room round them. */
+export const GalleryTitlebarSm = () => (
+  <Titlebar size="sm" style={bar} end={icon("Show inspector", PanelRightIcon)}>
+    {icon("Show sidebar", PanelLeftIcon)}
+  </Titlebar>
+);
 /* plain: no rule under the bar (ChatGPT's and Notion's top bars); the bar loses the rule's 1, so the controls stay centred. */
 export const GalleryTitlebarPlain = () => (
   <Titlebar variant="plain" style={bar} end={<>
@@ -44,6 +50,19 @@ export const GalleryTitlebarFloating = () => (
         <NavItem href="#gallery-titlebar-floating" current>Item one</NavItem>
         <NavItem href="#gallery-titlebar-floating">Item two</NavItem>
       </Nav>
+    </Titlebar>
+  </div>
+);
+/* Both at sm: the small controls with less room round them. */
+export const GalleryTitlebarPlainSm = () => (
+  <Titlebar variant="plain" size="sm" style={bar} end={icon("Show inspector", PanelRightIcon)}>
+    {icon("Show sidebar", PanelLeftIcon)}
+  </Titlebar>
+);
+export const GalleryTitlebarFloatingSm = () => (
+  <div data-area-ground="recessed" style={{ ...bar, background: "var(--area-bg-subtle)", paddingBlockEnd: "var(--area-space-24)" }}>
+    <Titlebar variant="floating" size="sm" end={icon("Show inspector", PanelRightIcon)}>
+      {icon("Show sidebar", PanelLeftIcon)}
     </Titlebar>
   </div>
 );

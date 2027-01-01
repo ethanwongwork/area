@@ -73,8 +73,8 @@ Every button is an Area Button (ghost, neutral, md, icon-only) inside an Area To
 | start | `control-lg` round, the glass, play / pause at `icon-md`; hover adds a white 12% tint | round 44; settings collisions fix |
 | idle | hide after 2000 ms while playing; never while paused or with focus inside; cursor hides too; minimal fades its round play | Plyr, Video.js, Vidstack, Media Chrome |
 | motion | controls and scrim in on `fast` ease-out, out on `moderate`, opacity only; the volume range opens on `fast` | Media Chrome in faster than out; MOTION.md |
-| narrow | floating under 400: one row, play · track · −remaining · full screen, inset all round, the same corner; bar under 400: no volume range, no captions or picture in picture; under 280: no duration | round 40; round 47 (not a pill); Video.js, Vidstack small |
-| `controls` | `auto` (hide when idle) or `always` | Kibo's always-visible bar |
+| narrow | floating under 400: one row, play · track · −remaining · full screen, inset all round, the same corner; bar under 400: no volume range, no captions or picture in picture; under 280: no duration, and no time in the floating pill; 240 and under: the bar keeps play, the track and full screen, the floating pill play and full screen | round 40; round 47 (not a pill); Video.js, Vidstack small |
+| `controls` | `auto` (hide when idle) or `always` (minimal keeps its round button too) | Kibo's always-visible bar |
 
 - The glass's paint is one recipe, `:where(.area-video-player, .area-attachment)` in `video-player.css`: `--_media-glass-fill` 72%, `-blur` 16px, `-saturate` 150%, `-edge` and `-hover` white 12%, `-selected` 16%, `-press` 20%, and `--_media-ground` black behind letterboxing. It is no theme role: it sits over media in every theme. Attachment reads it.
 
@@ -394,3 +394,35 @@ The scrim (the bar's fade) is removed with its part. `floating` (QuickTime's pan
 ## System status step C, 2026-11-18 (shared sources)
 
 Media glass became one shared recipe, so the white tints and #000 are written once; `state-paint.test.mjs` no longer lists this sheet as pending. Nothing moved.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The bar leaves on the fade clock (SF-40, D-62)
+
+- In on `fade-fast`, out on `fade-moderate`: the one exit slower than its enter, recorded in docs/MOTION.md.
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · The first play keeps focus (SF-48)
+
+- The round play button leaves on the first play: after a key focus goes to Play / Pause, after a pointer to the player, where its keys work and the controls may still hide.
+
+### 2026-12-23 · A failed video says so, and the player's words translate (system review, CD-22, CD-23, SW-11)
+
+- A video with no source that loads shows "Couldn't load the video" on the glass in place of its controls, which could do nothing, and says it through the shared announcer. Focus in the controls goes to the player. A new source clears it.
+- Additive `labels`: every button and slider name, the spoken times and level, and the notice.
+- A focused thumb shows `focus-gap` of the black ground between its fill and the ring, which keeps the controls' offset: both are near white, and read as one larger thumb.
+- Held by `packages/react/tests/video-player.test.mjs` and `tests/behaviour/suites/data-display.test.mjs`.
+- The bar's pills keep `radius-control-md`, 8: the player's corner less their 8 from its foot (16 − 8), measured at the default.
+
+### 2026-12-27 · Forced colors, the narrowest player, and the host's handlers (system review, C5C-07b, 13b, 14b, 19b)
+
+- In forced colors the seek and volume tracks went, since they are gradients. They are CanvasText, Highlight and GrayText.
+- At 200 the time lay under full screen, and the floating pill's full screen stood 39 outside the player. See the narrow row above.
+- `controls="always"` keeps minimal's button; it faded after 2.7 s.
+- The host's `onClick` and `onDoubleClick` on the video, and the handlers and `tabIndex` in `rootProps`, were replaced by the player's own. The host's runs first, and `preventDefault` stops the player's.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.

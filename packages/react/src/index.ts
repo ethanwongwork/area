@@ -48,7 +48,7 @@ export { FileUpload, FileUploadList, FileUploadItem, fileMatchesAccept, formatFi
 export { Meter, METER_SEGMENT_LIMIT, type MeterProps, type MeterSegment } from "./components/Meter.tsx";
 export { SearchField, type SearchFieldProps } from "./components/SearchField.tsx";
 export { Board, BoardColumn, BoardCard, type BoardColumnProps, type BoardCardProps, type BoardProps } from "./components/Board.tsx";
-export { ZoomControl, type ZoomControlProps } from "./components/ZoomControl.tsx";
+export { ZoomControl, type ZoomControlLabels, type ZoomControlProps } from "./components/ZoomControl.tsx";
 export { Citation, citationVariants, type CitationProps } from "./components/Citation.tsx";
 export { DateRangePicker, type DateRangePickerProps, type DateRangePreset } from "./components/DateRangePicker.tsx";
 export { ShortcutList, ShortcutListItem, type ShortcutListProps, type ShortcutListItemProps } from "./components/ShortcutList.tsx";
@@ -62,7 +62,7 @@ export { PageHeader, type PageHeaderProps } from "./components/PageHeader.tsx";
 export { SelectionBar, selectionCountLabel, type SelectionBarProps } from "./components/SelectionBar.tsx";
 export { Mention, withMentions, type MentionKind, type MentionProps, type MentionToken } from "./components/Mention.tsx";
 export { Splitter, type SplitterEvent, type SplitterProps } from "./components/Splitter.tsx";
-export { Chart, ChartNumber, chartTicks, type ChartDatum, type ChartKind, type ChartNumberProps, type ChartProps, type ChartSeries, type ChartView } from "./components/Chart.tsx";
+export { Chart, ChartNumber, type ChartDatum, type ChartKind, type ChartNumberProps, type ChartProps, type ChartSeries, type ChartView } from "./components/Chart.tsx";
 export { SettingRow, SettingsGroup, type SettingRowProps, type SettingsGroupProps } from "./components/SettingRow.tsx";
 export { FilterBar, FilterBarItem, FilterBarAdd, type FilterBarProps, type FilterBarItemProps, type FilterBarAddProps } from "./components/FilterBar.tsx";
 export { AssetRow, type AssetRowProps } from "./components/AssetRow.tsx";
@@ -125,7 +125,7 @@ export * from "./components/Code.tsx";
 export * from "./components/CodeBlock.tsx";
 export * from "./components/Kbd.tsx";
 export { computePosition } from "./components/overlay.ts";
-export type { OverlayAlign, OverlaySide, Position, PositionOptions } from "./components/overlay.ts";
+export type { OpenChangeEvent, OverlayAlign, OverlaySide, Position, PositionOptions } from "./components/overlay.ts";
 export * from "./components/Select.tsx";
 export * from "./components/Textarea.tsx";
 export * from "./components/Checkbox.tsx";
@@ -145,14 +145,14 @@ export { EditSummary, EditSummaryChange, EditSummaryFile, Diff, type EditSummary
 export { Approval, type ApprovalProps, type ApprovalOption } from "./components/Approval.tsx";
 export { Plan, type PlanProps, type PlanItem } from "./components/Plan.tsx";
 export { TurnNotice, type TurnNoticeProps, type TurnNoticeStatus } from "./components/TurnNotice.tsx";
-export { Attachment, type AttachmentProps, type AttachmentStatus } from "./components/Attachment.tsx";
+export { Attachment, type AttachmentLabels, type AttachmentProps, type AttachmentStatus } from "./components/Attachment.tsx";
 export { ComposerMenu, type ComposerMenuProps, type ComposerMenuItem, type ComposerMenuGroup } from "./components/ComposerMenu.tsx";
-export { Queue, type QueueProps, type QueueItem } from "./components/Queue.tsx";
+export { Queue, type QueueLabels, type QueueProps, type QueueItem } from "./components/Queue.tsx";
 export { Timestamp, formatTimestamp, TIMESTAMP_GAP, type TimestampProps } from "./components/Timestamp.tsx";
 
-export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";
+export { ColorPicker, hexToHsv, hsvToHex, type ColorPickerProps, type ColorPickerLabels, type ColorChannelName, type ColorModel, type ColorView, type ColorGamut, type OklchValue } from "./components/ColorPicker.tsx";
 export { AREA_COLOR_GRID } from "./components/color-grid.ts";
-export { Calendar, type CalendarProps, type CalendarRange } from "./components/Calendar.tsx";
+export { Calendar, type CalendarLabels, type CalendarProps, type CalendarRange } from "./components/Calendar.tsx";
 
 export { Presence, type PresenceProps } from "./components/Presence.tsx";
 export { ReferenceList, ReferenceListItem, referenceListVariants, type ReferenceListProps, type ReferenceListItemProps } from "./components/ReferenceList.tsx";
@@ -162,4 +162,4 @@ export { InlineList, inlineListVariants, type InlineListProps } from "./componen
 export { Abbreviation, abbreviationVariants, type AbbreviationProps } from "./components/Abbreviation.tsx";
 export { Hatnote, hatnoteVariants, type HatnoteProps } from "./components/Hatnote.tsx";
 export { LinkGroups, LinkGroup, linkGroupsVariants, type LinkGroupsProps, type LinkGroupProps } from "./components/LinkGroups.tsx";
-export { VideoPlayer, videoPlayerVariants, type VideoPlayerProps } from "./components/VideoPlayer.tsx";
+export { VideoPlayer, videoPlayerVariants, type VideoPlayerLabels, type VideoPlayerProps } from "./components/VideoPlayer.tsx";

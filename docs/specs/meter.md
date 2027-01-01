@@ -230,3 +230,27 @@ the value now ends the label's row.
 - The label-to-value gap is `gap-row` (8 / 12 / 16). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+- 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
+  track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
+  exceptions"); SF-66 is not built.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · The empty rest under forced colours (review of Phase 2, PR-10)
+
+- What is left of a segmented Meter's range is Canvas with a CanvasText edge, as Progress's empty bar. It read as one more segment.
+
+### 2026-12-23 · A small part says so (ST-27)
+
+- A segment under half a percent reads "<1%", not "0%", and a name cut short in the legend has its full text as `title`.
+
+### 2026-12-27 · A long label or value (C5B-11)
+
+- The label and the value are two tracks that fit their content and share the row evenly when both cannot, each wrapping; the value never gave way and lay on the label.

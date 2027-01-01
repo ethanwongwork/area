@@ -100,7 +100,7 @@ Generated with `node scripts/capture-compare.mjs docs/research/captures/inspecto
 | State | Change | Evidence |
 |---|---|---|
 | hover (copyable) | the plate's ground `bg-component-hover` | shared rule; Dev Mode hover not captured (paywalled) |
-| pressed (copyable) | the plate's ground `bg-component-pressed` | interaction polish 2026-10-16 |
+| pressed (copyable) | the plate's ground `bg-component-pressed`; it does not give (a row stays still) | interaction polish 2026-10-16; owner, 2026-12-30 (C7B-12) |
 | focus-visible (copyable) | focus ring at the focus offset | shared rule |
 | copied | `data-copy-state="copied"` for 2000 ms, polite "Copied" | Copy button's `useCopy` / `CopyStatus` (copy-button.md) |
 
@@ -195,3 +195,28 @@ The copy result is said through the shared announcer (`announce` / `useAnnouncem
 - The value's start is `ui-cluster` (6 / 8 / 10). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+## The outline edge keeps its rung, 2026-12-22 (system review, SF-10)
+
+- C-12 listed the outline edge to move to a stroke group unless a spec gives a reason. It does: the edge is all that draws
+  the row, so a group set to 0 would erase it. It stays `border-divider`; nothing changed.
+
+### 2026-12-22 · Marks on the baseline (SF-33)
+
+- A Count or Tag in the row's words sits on their baseline.
+
+### 2026-12-23 · A refused copy shows (D-39)
+
+- When the clipboard refuses, "Copy failed" (`failedLabel`) is announced and shown in a Tooltip under the row, as Copy button's; nothing happened before.
+
+### 2026-12-23 · The value on the name's baseline (review of Phase 3, R3-05)
+
+- The value is a cap slot, as the name is (`inset.css`, "One centring model"). It was centred as an untrimmed line, so at type 12 it stood 0.55 above the name; at the other types it moves by less than 0.1. Test: `data-display.test.mjs`, types 12 to 16.
+
+## The swatch's edge, 2026-12-28 (P3-18, R-18)
+
+- A pale swatch in light and a near-black one in dark now show on the plate: the edge is 20% and 24% of the ink (it was 5%).
+
+## A row that does not give, 2026-12-30 (C7B-12)
+
+- A copyable Token row shows a press by its ground alone and keeps its size: it is a wide row, and rows stay still (docs/MOTION.md, "Feedback"). The owner took the recommendation. Nothing changed on screen.

@@ -12,9 +12,9 @@
  *   selection  the selected Menu row, the current Nav row (concave)                               half
  *   surfaces   Cards                                                                              glass
  *   overlays   every floating surface (popup.css): Menus, Popovers, Hover cards, Toasts, Dialogs,   glass
- *              Drawers, Command palette, the surface Calendar and Color picker, Select's picker, the
- *              Video player's floating controller and round play
- *   chrome     Titlebar, the surface Toolbar, and a product's own regions marked data-area-chrome  glass
+ *              Drawers, Command palette, the surface Calendar and Color picker, the surface Toolbar,
+ *              Select's picker, the Video player's floating controller and round play
+ *   chrome     Titlebar, and a product's own regions marked data-area-chrome                      glass
  *
  * A searchable Menu is one overlay: its surface (`.area-menu__search-surface`) takes the glass and the Menu inside it
  * none (`:not(:where(...))` keeps each list's weight). The Toggletip's button is a ghost mark, and its note is a Tooltip,
@@ -31,6 +31,11 @@
   /* The page levers (grain, page glow) on the element that sets the material; a product that paints its own page
      lays --area-material-page over its ground. */
   [data-area-material] { background-image: var(--area-material-page); }
+  /* On the document's root the page is the window: one glow, the grain tiled, both held as the page scrolls, over the page's
+     ground, which the body leaves to the root. The root's image repeated every document height, and the ground stopped
+     where a short page ended (system pass 2026-12-23, S4-08). */
+  :root[data-area-material] { background-color: var(--area-bg-page); background-repeat: no-repeat, repeat; background-attachment: fixed; }
+  :root[data-area-material] > body { background-color: transparent; }
 }
 
 @layer area.components {
@@ -79,9 +84,10 @@
     --_m-alpha-dark: var(--area-material-surfaces-alpha-dark);
     --_m-frost: var(--area-material-surfaces-frost);
     --_m-fill: var(--area-bg-surface);
-    --_m-frame: var(--_card-edge);
+    --_m-frame: var(--area-border-float);
+    --_m-frame-ground: transparent;
   }
-  :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+  :where([data-area-material]) :is(.area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface) {
     --_m-image: var(--area-material-overlays-image);
     --_m-shadow: var(--area-material-overlays-shadow);
     --_m-stroke: var(--area-material-overlays-stroke);
@@ -90,9 +96,14 @@
     --_m-alpha-dark: var(--area-material-overlays-alpha-dark);
     --_m-frost: var(--area-material-overlays-frost);
     --_m-fill: var(--area-bg-float); /* the floating ground the surface paints without a material (plan A7.2, B6.1) */
-    --_m-frame: var(--area-border-float);
+    --_m-frame: light-dark(var(--area-edge-floating), var(--area-border-float)); /* in light the edge it has with no material, over the part's own fill as there (owner, 2026-12-30, RV3-01) */
+    --_m-frame-ground: light-dark(var(--_m-under), transparent);
+    /* In dark the sheen lightens the top of the ground toward the hover plate (1.05:1 under it, 1.19 with no material), so
+       the plate takes a quarter of the sheen's light, 2% at most: it shows at the top (1.11:1, C7B-06) and stays under the
+       selected row's plate (1.07:1; owner, 2026-12-30, RV3-02; half the light left them 1.01:1 apart). */
+    --area-bg-component-hover: light-dark(var(--area-bg-component-float-hover), color-mix(in srgb, var(--area-bg-component-float-hover), white min(2%, var(--area-material-overlays-sheen) * 5.5%))); /* spec: a quarter of the sheen's white */
   }
-  :where([data-area-material]) :is(.area-titlebar:not(.area-titlebar--floating), .area-toolbar--surface, [data-area-chrome]) {
+  :where([data-area-material]) :is(.area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) {
     --_m-image: var(--area-material-chrome-image);
     --_m-shadow: var(--area-material-chrome-shadow);
     --_m-stroke: var(--area-material-chrome-stroke);
@@ -103,14 +114,62 @@
     --_m-own: 0 0 0 0 transparent;
   }
 
+  /* Quiet words on a see-through part step toward the body ink (owner, 2026-12-30, C7B-03). The part lets the page show, and
+     over one that contrasts with the theme the quiet inks read at 2.2 to 4:1 on Glass, where the body ink holds. The step
+     grows with the square of how much shows through: none on an opaque part, whole before the reading floor. The part keeps
+     the inks it was given and what is inside reads the stepped ones, since a property can't be written from itself; a part
+     inside another steps only what the outer one has not. */
+  :where([data-area-material]) :is(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) {
+    --_m-see-light: min(1, 8.8 * (1 - var(--_m-alpha-light)) * (1 - var(--_m-alpha-light))); /* spec: 0.96 at Glass */
+    --_m-see-dark: min(1, 12.4 * (1 - var(--_m-alpha-dark)) * (1 - var(--_m-alpha-dark))); /* spec: 1 at Glass */
+    --_m-step-light: max(0, var(--_m-see-light) - var(--_m-stepped-light, 0));
+    --_m-step-dark: max(0, var(--_m-see-dark) - var(--_m-stepped-dark, 0));
+    /* An ink with a hue needs less, and keeps some of it. */
+    --_m-hue-step-light: min(1, 2.15 * (1 - var(--_m-alpha-light))); /* spec: 0.71 at Glass */
+    --_m-hue-step-dark: min(1, 5 * (1 - var(--_m-alpha-dark)) * (1 - var(--_m-alpha-dark))); /* spec: 0.41 at Glass */
+    --_m-fg-muted: var(--area-fg-muted);
+    --_m-fg-quiet: var(--area-fg-quiet);
+  }
+  :where([data-area-material]) :where(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome]) > :where(:not(.area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface, .area-titlebar:not(.area-titlebar--floating), [data-area-chrome])) {
+    --_m-stepped-light: var(--_m-see-light);
+    --_m-stepped-dark: var(--_m-see-dark);
+    --area-fg-muted: light-dark(color-mix(in oklab, var(--_m-fg-muted), var(--area-fg-default) calc(var(--_m-step-light) * 100%)), color-mix(in oklab, var(--_m-fg-muted), var(--area-fg-default) calc(var(--_m-step-dark) * 100%)));
+    --area-fg-quiet: light-dark(color-mix(in oklab, var(--_m-fg-quiet), var(--area-fg-default) calc(var(--_m-step-light) * 100%)), color-mix(in oklab, var(--_m-fg-quiet), var(--area-fg-default) calc(var(--_m-step-dark) * 100%)));
+  }
+  :where([data-area-material] :is(.area-menu__item[data-selected], [data-area-selected]:not([data-area-selected="false"]))) { --area-fg-quiet: var(--area-fg-default); } /* a chosen row has the body ink already (selection.css), restated after the rule above */
+  /* The words that read another role, where they lie on the part itself; a field, a Badge and a soft Button have a fill of
+     their own. With no see-through part around them the step is 0. */
+  :where([data-area-material]) :is(.area-menu__item:not(.area-menu__item--danger) > .area-menu__shortcut, .area-timestamp) { color: light-dark(color-mix(in oklab, var(--area-fg-subtle), var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-subtle), var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-command-palette__input::placeholder { color: light-dark(color-mix(in oklab, var(--area-input-placeholder), var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, var(--area-input-placeholder), var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-button--ghost:not(.area-button--neutral) { --_fg: light-dark(color-mix(in oklab, var(--_tone-fg), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--_tone-fg), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-link--action { --_ink: light-dark(color-mix(in oklab, var(--area-fg-action), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-action), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-link--blue { --_ink: light-dark(color-mix(in oklab, var(--area-hue-blue-text), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-hue-blue-text), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-field__validation:not([data-tone="neutral"]) { --_m-tone: var(--area-field-error-color); color: light-dark(color-mix(in oklab, var(--_m-tone), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--_m-tone), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-field__validation[data-tone="success"] { --_m-tone: var(--area-fg-success-vivid); }
+  :where([data-area-material]) .area-field__validation[data-tone="warning"] { --_m-tone: var(--area-fg-warning-vivid); }
+  :where([data-area-material]) .area-color-picker__contrast:not([data-pass]) > .area-color-picker__contrast-level { color: light-dark(color-mix(in oklab, var(--area-fg-danger), var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, var(--area-fg-danger), var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  /* A destructive row's parts mix from the row's own red, and its keys, on a plate of it, go on to the body ink. */
+  :where([data-area-material]) .area-menu__item--danger:not([data-disabled], [aria-disabled="true"]) > * { color: light-dark(color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-hue-step-light, 0) * 100%)), color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-hue-step-dark, 0) * 100%))); }
+  :where([data-area-material]) .area-menu__item--danger:not([data-disabled], [aria-disabled="true"]) .area-kbd { color: light-dark(color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-see-light, 0) * 100%)), color-mix(in oklab, currentcolor, var(--area-fg-default) calc(var(--_m-see-dark, 0) * 100%))); }
+
   /* Each part's own fill, which the tone ring darkens, and its own shadow, kept after the material's. */
-  :where([data-area-material]) .area-button { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
-  :where([data-area-material]) .area-button--solid { --_m-own: var(--area-material-glow-shadow); }
+  /* A Button's state sets `--_m-raw` (its fill), `--_m-frame` (its edge) and `--_m-wash` (what lies over the fill beside the
+     material), never a background image of its own: the gradient stroke draws the fill and edge as image layers, and a state
+     that replaced the image left the label on the page (C7B-01). Its alphas are its own, not a see-through Card's around it. */
+  :where([data-area-material]) .area-button { --_m-raw: var(--_bg); --_m-fill: var(--_m-raw); --_m-frame: var(--_border); --_m-frame-ground: transparent; --_m-wash: none; --_m-alpha-light: 1; --_m-alpha-dark: 1; --_m-own: 0 0 0 0 transparent; --_m-layers: 0 0 0 0 transparent; }
+  /* A colored fill's own hover step hardly shows under Aero's band on its darkened fill (3 to 6 levels of 255, against 7 to 18
+     with no material), so the material darkens it further, and the press by as much, which keeps it the darker of the two
+     (`material-hover`, 0 on every other; owner, 2026-12-30, C7B-07). */
+  :where([data-area-material]) .area-button--solid {
+    --_m-own: var(--area-material-glow-shadow);
+    --_wash-hover: linear-gradient(rgb(0 0 0 / calc(var(--area-material-hover) * var(--_toned))) 0 0);
+    --_wash-active: var(--_wash-hover);
+  }
   /* Outline and soft buttons keep their Field shadow (axes/depth.ts) beside the material, as fields do below. */
   :where([data-area-material]) .area-button:is(.area-button--outline, .area-button--soft) { --_m-own: var(--_shadow); }
   :where([data-area-material]) .area-segmented__item[data-selected] { --_m-fill: var(--_thumb-bg); --_m-rest: var(--_thumb-shadow); --_m-own: var(--_m-rest); } /* the track's thumb (segmented.css, "One track") */
   :where([data-area-material]) .area-switch__thumb { --_m-fill: var(--area-bg-surface); --_m-rest: var(--area-shadow-control), inset 0 0 0 var(--area-stroke-width) var(--_thumb-ring); --_m-own: var(--_m-rest); }
-  :where([data-area-material]) :is(.area-checkbox__control, .area-radio__control) { --_m-fill: var(--_fill); --_m-own: 0 0 0 0 transparent; }
+  :where([data-area-material]) :is(.area-checkbox__control, .area-radio__control) { --_m-raw: var(--_fill); --_m-fill: var(--_m-raw); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-badge--solid { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) :is(.area-input, .area-select, .area-custom-select__trigger, .area-textarea) { --_m-fill: var(--_bg); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) .area-switch__track { --_m-fill: var(--_off); --_m-own: 0 0 0 0 transparent; }
@@ -118,6 +177,23 @@
   :where([data-area-material]) .area-switch__track[data-checked] { --_m-fill: var(--_on); --_m-own: var(--area-material-glow-shadow); }
   :where([data-area-material]) :is(.area-segmented, .area-toggle-group--soft, .area-progress, .area-meter__track) { --_m-fill: var(--area-bg-component); --_m-own: 0 0 0 0 transparent; }
   :where([data-area-material]) :is(.area-menu__item[data-selected], .area-nav__item[aria-current]:not([aria-current="false"])) { --_m-fill: var(--area-bg-component-active); --_m-own: 0 0 0 0 transparent; }
+
+  /* Under a material's light a coloured fill darkens until its white words keep 4.5:1 (owner, 2026-12-28, P3-11; the
+     shade and this curve are axes/material.ts, `UNDER_LIGHT`): by its luminance, so a fill bright enough for a black label,
+     and the near-black neutral solid, keep their colour. A ticked box follows, for its mark. Disabled parts keep their own. */
+  @media not (forced-colors: active) {
+    [data-area-material] :is(.area-button.area-button--solid, .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]), .area-radio__control:checked):not(:where(.area-button--on-color, :disabled, [data-disabled], [data-inactive], [aria-disabled="true"])) {
+      /* Read inside color(from …), where r, g and b are the fill's linear channels: its luminance, and the share of it kept. */
+      --_m-lum: (0.2126 * r + 0.7152 * g + 0.0722 * b);
+      --_m-bright: clamp(0, (var(--_m-lum) - 0.1795) * 100000, 1);
+      --_m-keep-light: min(1, max(pow(1 - var(--area-material-primary-shade-light), 3) * pow(var(--_m-lum) / 0.1795, -0.4), 0.022 / var(--_m-lum)) + var(--_m-bright));
+      --_m-keep-dark: min(1, max(pow(1 - var(--area-material-primary-shade-dark), 3) * pow(var(--_m-lum) / 0.1795, -0.4), 0.022 / var(--_m-lum)) + var(--_m-bright));
+      --_m-fill: light-dark(
+        color(from var(--_m-raw) srgb-linear calc(r * var(--_m-keep-light)) calc(g * var(--_m-keep-light)) calc(b * var(--_m-keep-light))),
+        color(from var(--_m-raw) srgb-linear calc(r * var(--_m-keep-dark)) calc(g * var(--_m-keep-dark)) calc(b * var(--_m-keep-dark))));
+      background-color: var(--_m-fill);
+    }
+  }
 
   /* ---- Painters. ---- */
   /* The tone ring: the part's own fill 30% darker (28-recipes), where the stroke draws a ring or a double rim. */
@@ -132,25 +208,29 @@
     --_m-ring: 0 0 0 1px color-mix(in srgb, color-mix(in oklab, var(--_m-fill), black 30%) calc(min(1, var(--_m-stroke) * 2 * min(1, var(--area-material-stroke-solid) + var(--area-material-stroke-double)) * (1 - var(--area-material-stroke-neutral))) * 100%), transparent);
   }
 
+  /* A Button over a color (`overColor`) has no fill or edge and takes no material, whichever variant it names (owner, 2026-12-31,
+     RV4-01): the light lay on the ground around its words, down to 2.90:1 on Aero. No painter names it, so it draws as button.css does. */
   /* Buttons, by state. Hover keeps its wash over the material; pressed flips raised to recessed. The layers fill
      `--_m-layers`, which is a Button's box-shadow, except where a component lists the slot beside a lift of its own:
      the floating Scroll to latest (scroll-to-latest.css; the button painter replaced its float lift, audit 2026-10-18). */
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft) {
-    background-image: var(--_m-image);
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)) {
+    background-image: var(--_m-image), var(--_m-wash);
     --_m-layers: var(--_m-ring), var(--_m-shadow), var(--_m-own);
   }
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-scroll-to-latest > *)) {
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(.area-scroll-to-latest > *)) {
     box-shadow: var(--_m-layers);
   }
   @media (hover: hover) {
-    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):hover:not(:disabled, [data-disabled], [data-loading]) {
-      --_m-fill: var(--_bg-hover);
-      background-image: var(--_m-image), var(--_wash-hover);
+    [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):hover:not(:disabled, [data-disabled], [data-loading], [data-inactive]) {
+      --_m-raw: var(--_bg-hover);
+      --_m-frame: var(--_border-hover);
+      --_m-wash: var(--_wash-hover);
     }
   }
-  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading]) { /* open is pressed, every popup kind (plan B7.1) */
-    --_m-fill: var(--_bg-active);
-    background-image: var(--_wash-active);
+  [data-area-material] .area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):is(:active, [aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]))):not(:disabled, [data-disabled], [data-loading], [data-inactive]) { /* open is pressed, every popup kind (plan B7.1) */
+    --_m-raw: var(--_bg-active);
+    --_m-image: none, none, none, none; /* the material's four paints, off */
+    --_m-wash: var(--_wash-active);
     --_m-layers: var(--_m-ring), var(--_m-pressed);
   }
 
@@ -172,7 +252,7 @@
      paint, never in place of it: an image alone left the track blank (found in the Materials lab, 2026-10-18), so the
      well's image sits on the rail's top layer, over the fill. The bar's thumb is the fill's own end with its grip, not
      a raised part, so it takes no material. */
-  [data-area-material] .area-slider:not(.area-slider--bar) .area-slider__thumb { background-image: var(--area-material-primary-image); box-shadow: var(--area-material-primary-shadow), var(--area-shadow-control); }
+  [data-area-material] .area-slider:not(.area-slider--bar) .area-slider__thumb { background-image: var(--area-material-primary-image); box-shadow: var(--area-material-primary-shadow), var(--area-shadow-control-framed); }
   [data-area-material] .area-slider__rail { box-shadow: var(--area-material-wells-shadow); }
   [data-area-material] .area-slider__rail::after { content: ""; position: absolute; z-index: 3; inset: 0; background-image: var(--area-material-wells-image); }
 
@@ -185,12 +265,12 @@
     background-image: var(--_m-image);
   }
   /* Surfaces and overlays list the material's layers first in their own box-shadow (`--_m-layers`: surface.css,
-     drawer.css, command-palette.css, video-player.css; the search surface too), so every state keeps its own role, ring or lift beside them:
+     drawer.css, command-palette.css, video-player.css, toolbar.css; the search surface too), so every state keeps its own role, ring or lift beside them:
      the modal lift of a Drawer or Command palette, a selected Card's ring, a linked Card's hover lift, the Video player's
      12% ring (Elevation and Stroke audit, 2026-10-18; this rule used to replace the whole box-shadow). */
   :where([data-area-material]) :is(
     .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer,
-    .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))
+    .area-command-palette, .area-video-player__surface, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain)), .area-toolbar--surface
   ) {
     --_m-layers: var(--_m-ring), var(--_m-shadow);
   }
@@ -201,12 +281,13 @@
     [data-area-material] .area-select::picker(select) {
       --_m-fill: var(--area-bg-float);
       --_m-layers: var(--area-material-overlays-shadow);
+      --area-bg-component-hover: light-dark(var(--area-bg-component-float-hover), color-mix(in srgb, var(--area-bg-component-float-hover), white min(2%, var(--area-material-overlays-sheen) * 5.5%))); /* spec: a quarter of the sheen's white, as the overlays' above */
       background-color: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--area-material-overlays-alpha-light) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--area-material-overlays-alpha-dark) * 100%), transparent));
       background-image: var(--area-material-overlays-image);
     }
   }
   /* Chrome draws no shadow of its own: the material's layers are its box-shadow. */
-  [data-area-material] :is(.area-titlebar:not(.area-titlebar--floating), .area-toolbar--surface) {
+  [data-area-material] .area-titlebar:not(.area-titlebar--floating) {
     box-shadow: var(--_m-ring), var(--_m-shadow);
   }
   [data-area-material] [data-area-chrome] {
@@ -227,21 +308,21 @@
   }
 
   /* The gradient stroke: the frame turns clear and two layers in the border area paint it, the frame's colour under the
-     light-to-shade gradient, so a see-through part stays clear inside (border-area; border-box elsewhere). */
+     light-to-shade gradient, so a see-through part stays clear inside (border-area; border-box elsewhere). Every overlay with a
+     border is listed, as in the painter above; the surface Toolbar and the Video player's surface draw theirs as an inset ring.
+     The frame is the group's, never `--_border`: a list opened from a field inherited the field's (C7B-05). */
   @container style(--area-material-stroke-gradient: 1) {
-    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
-      --_m-frame: var(--_border, var(--area-border-float));
+    [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
       --_m-under: light-dark(color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-light, 1) * 100%), transparent), color-mix(in srgb, var(--_m-fill) calc(var(--_m-alpha-dark, 1) * 100%), transparent));
       border-color: transparent;
-      background-color: transparent;
-      background-image: var(--_m-image), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
+      background-color: var(--_m-frame-ground, transparent); /* takes the last layer's clip: under the edge alone */
+      background-image: var(--_m-image), var(--_m-wash, none), linear-gradient(var(--_m-under), var(--_m-under)), var(--_m-stroke-image), linear-gradient(var(--_m-frame), var(--_m-frame));
       background-origin: border-box;
-      background-clip: padding-box, padding-box, border-box, border-box;
+      background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-box, border-box; /* the material's four paints, the wash, the fill; in the border the light-to-shade over the edge's color. The light-to-shade was clipped to the fill until 2026-12-30, under it, and showed only inside a clear Button (owner, GLOW-STROKE); a group the stroke does not reach has it at no strength */
     }
-    [data-area-material] .area-card { --_m-frame: var(--_card-edge); }
     @supports (background-clip: border-area) {
-      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
-        background-clip: padding-box, padding-box, border-area, border-area;
+      [data-area-material] :is(.area-button:is(.area-button--solid, .area-button--outline, .area-button--soft):not(:where(.area-button--on-color)):not(:where(:disabled, [data-disabled], [data-inactive], [aria-disabled="true"])), .area-card, .area-menu:not(:where(.area-menu__search-surface > *)), .area-menu__search-surface, .area-popover, .area-hover-card, .area-toast, .area-dialog, .area-drawer, .area-command-palette, .area-calendar:not(:where(.area-calendar--plain)), .area-color-picker:not(:where(.area-color-picker--plain))) {
+        background-clip: padding-box, padding-box, padding-box, padding-box, padding-box, padding-box, border-area, border-area;
       }
     }
   }

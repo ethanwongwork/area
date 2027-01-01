@@ -20,14 +20,15 @@
     line-height: var(--area-ui-leading);
   }
   /* The label and the value share the row: the value at its end (Spectrum, React Aria; Figma's card leads with it). */
-  .area-meter__header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--area-gap-row); }
+  /* Two tracks that fit their content and share what is left evenly when both cannot; each then wraps (C5B-11). */
+  .area-meter__header { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: baseline; gap: var(--area-gap-row); overflow-wrap: anywhere; }
   /* The bar's name, the UI line at 400 in the default ink, Progress's and Field's label (plan A9.13, 2026-11-11: one label
      for a bar; it was 500, ChatGPT's usage label, from consistency pass O4); the value muted at its end. */
   .area-meter__label { min-inline-size: 0; margin: 0; font-weight: var(--area-weight-regular); }
   /* spec: the UI type in the muted ink with tabular numbers, as File upload's percentage takes the UI type. */
-  .area-meter__value { flex: none; margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
+  .area-meter__value { grid-column: 2; text-align: end; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
   /* spec: Field's description, 12/16 muted, under the bar (Figma's caption sits under its bar too). */
-  .area-meter__description { margin: 0; color: var(--area-fg-muted); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); }
+  .area-meter__description { overflow-wrap: anywhere; margin: 0; color: var(--area-fg-muted); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); }
 
   /* Tones: the fill takes the status's solid when the value means something (Spectrum Meter's notice / negative). */
   /* The track's height is Progress's tier (`area-progress--sm|md|lg` on the track); these name it for the manifest and the
@@ -67,7 +68,7 @@
   .area-meter--segmented > .area-meter__track { display: flex; gap: var(--area-space-2); /* spec: dataviz 2px surface gap */ background-color: transparent; outline: none; /* parts, not a trough: no Tracks edge */ }
   .area-meter__segment,
   .area-meter__rest { flex: 0 1 0; min-inline-size: var(--area-space-2); block-size: 100%; }
-  .area-meter__rest { background-color: var(--_progress-track, var(--area-fill-track)); }
+  .area-meter__rest { background-color: var(--area-fill-track); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="1"] { background-color: var(--_meter-1); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="2"] { background-color: var(--_meter-2); }
   :is(.area-meter__segment, .area-meter__swatch)[data-slot="3"] { background-color: var(--_meter-3); }
@@ -94,8 +95,4 @@
   .area-meter__item-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .area-meter__item-value,
   .area-meter__item-share { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; text-align: end; }
-  /* Forced colours flatten every part to one ink; the gaps still show where parts meet and the legend names them. */
-  @media (forced-colors: active) {
-    .area-meter__segment, .area-meter__swatch { background-color: CanvasText; }
-  }
 }

@@ -1759,13 +1759,13 @@
     "material": "bar_chart"
    },
    "keywords": [
-    "analytics",
     "chart column",
     "chart bar",
     "data bar vertical",
     "diagram",
     "visualization",
     "data",
+    "analytics",
     "analysis",
     "statistics",
     "reporting",
@@ -1992,6 +1992,15 @@
     "lucide": "bell-add"
    },
    "keywords": [
+    "reminder",
+    "notification",
+    "alert",
+    "alarm",
+    "notify",
+    "subscribe",
+    "follow",
+    "turn on notifications",
+    "create",
     "add reminder",
     "bell plus"
    ]
@@ -3779,6 +3788,24 @@
     "talk"
    ]
   },
+  "call-missed": {
+   "names": {
+    "lucide": "phone-missed",
+    "phosphor": "phone-x",
+    "fluent": "call_missed",
+    "material": "call_missed"
+   },
+   "keywords": [
+    "missed call",
+    "phone missed",
+    "phone x",
+    "calls",
+    "errors",
+    "telephone",
+    "landline",
+    "talk"
+   ]
+  },
   "call-off": {
    "names": {
     "lucide": "phone-off",
@@ -4412,6 +4439,37 @@
     "insights"
    ]
   },
+  "chart-bar": {
+   "names": {
+    "lucide": "chart-column",
+    "phosphor": "chart-bar",
+    "fluent": "data_bar_vertical"
+   },
+   "keywords": [
+    "analytics",
+    "bar chart",
+    "chart column",
+    "data bar vertical",
+    "diagram",
+    "visualization",
+    "data",
+    "analysis",
+    "statistics",
+    "reporting",
+    "data visualisation",
+    "visualisation",
+    "analyze",
+    "kpi",
+    "metrics",
+    "insights",
+    "categorical",
+    "comparison",
+    "graphs",
+    "graphing",
+    "charts",
+    "histogram"
+   ]
+  },
   "chart-bar-horizontal": {
    "names": {
     "lucide": "chart-bar",
@@ -4477,6 +4535,34 @@
     "productivity",
     "work",
     "agile"
+   ]
+  },
+  "chart-pie": {
+   "names": {
+    "lucide": "chart-pie",
+    "phosphor": "chart-pie",
+    "fluent": "data_pie"
+   },
+   "keywords": [
+    "breakdown",
+    "pie chart",
+    "data pie",
+    "diagram",
+    "visualization",
+    "data",
+    "analytics",
+    "analysis",
+    "statistics",
+    "reporting",
+    "data visualisation",
+    "visualisation",
+    "analyze",
+    "kpi",
+    "metrics",
+    "insights",
+    "graphs",
+    "graphing",
+    "charts"
    ]
   },
   "chart-scatter": {
@@ -7380,6 +7466,44 @@
     "active"
    ]
   },
+  "desktop-off": {
+   "names": {
+    "lucide": "monitor-off",
+    "fluent": "desktop_off"
+   },
+   "keywords": [
+    "monitor off",
+    "desktop slash",
+    "computer",
+    "screen",
+    "display",
+    "external display",
+    "screen sharing",
+    "virtual machine",
+    "vm",
+    "disable",
+    "hide",
+    "restricted",
+    "turn off",
+    "block",
+    "/",
+    "cancel",
+    "cancelled",
+    "disabled",
+    "inactive",
+    "unavailable",
+    "deactivated",
+    "blocked",
+    "forbidden",
+    "disallowed",
+    "hidden",
+    "invisible",
+    "crossed out",
+    "diagonal line",
+    "offline",
+    "disconnected"
+   ]
+  },
   "desktop-play": {
    "names": {
     "lucide": "monitor-play",
@@ -7411,6 +7535,17 @@
     "movie",
     "boot",
     "displays"
+   ]
+  },
+  "desktop-settings": {
+   "names": {
+    "lucide": "monitor-settings"
+   },
+   "keywords": [
+    "display settings",
+    "monitor settings",
+    "desktop gear",
+    "desktop cog"
    ]
   },
   "devices": {
@@ -7747,7 +7882,6 @@
     "fluent": "document_add"
    },
    "keywords": [
-    "new document",
     "file add",
     "document plus",
     "file plus",
@@ -7770,7 +7904,6 @@
     "fluent": "document_checkmark"
    },
    "keywords": [
-    "approved",
     "file check",
     "document checkmark",
     "done",
@@ -7780,6 +7913,7 @@
     "confirmed",
     "verified",
     "validated",
+    "approved",
     "accepted",
     "correct",
     "valid",
@@ -7812,7 +7946,6 @@
     "fluent": "document_dismiss"
    },
    "keywords": [
-    "remove document",
     "file remove",
     "document minus",
     "file minus",
@@ -8413,6 +8546,29 @@
     "document 3d"
    ]
   },
+  "file-add": {
+   "names": {
+    "lucide": "file-plus",
+    "phosphor": "file-plus",
+    "fluent": "document_add"
+   },
+   "keywords": [
+    "new document",
+    "document add",
+    "file plus",
+    "new",
+    "create",
+    "+",
+    "increase",
+    "increment",
+    "extra",
+    "insert",
+    "addition",
+    "added",
+    "documents",
+    "write"
+   ]
+  },
   "file-alert": {
    "names": {
     "lucide": "file-exclamation-point",
@@ -8477,6 +8633,35 @@
     "agent",
     "config",
     "document bot"
+   ]
+  },
+  "file-check": {
+   "names": {
+    "lucide": "file-check",
+    "fluent": "document_checkmark"
+   },
+   "keywords": [
+    "approved",
+    "document check",
+    "file checkmark",
+    "document checkmark",
+    "done",
+    "completed",
+    "finished",
+    "successful",
+    "confirmed",
+    "verified",
+    "validated",
+    "accepted",
+    "correct",
+    "valid",
+    "ticked",
+    "task",
+    "todo",
+    "selected",
+    "okay",
+    "ok",
+    "enabled"
    ]
   },
   "file-clock": {
@@ -8776,6 +8961,37 @@
     "reminders"
    ]
   },
+  "file-person": {
+   "names": {
+    "lucide": "file-user",
+    "fluent": "document_person"
+   },
+   "keywords": [
+    "my file",
+    "file user",
+    "document person",
+    "identity",
+    "individual",
+    "personal",
+    "account",
+    "contact",
+    "profile",
+    "member",
+    "client",
+    "participant",
+    "guest",
+    "customer",
+    "username",
+    "personal information",
+    "listing",
+    "networking",
+    "cover letter",
+    "resume",
+    "cv",
+    "curriculum vitae",
+    "application form"
+   ]
+  },
   "file-question": {
    "names": {
     "lucide": "file-question-mark",
@@ -8816,6 +9032,27 @@
     "404",
     "not found",
     "page not found"
+   ]
+  },
+  "file-remove": {
+   "names": {
+    "lucide": "file-minus",
+    "phosphor": "file-minus",
+    "fluent": "document_dismiss"
+   },
+   "keywords": [
+    "remove document",
+    "document remove",
+    "file minus",
+    "document dismiss",
+    "cancel",
+    "erase",
+    "reduce",
+    "clear",
+    "-",
+    "discard",
+    "documents",
+    "write"
    ]
   },
   "file-search": {
@@ -8956,7 +9193,6 @@
     "fluent": "document_person"
    },
    "keywords": [
-    "my file",
     "document user",
     "document person",
     "identity",
@@ -9651,6 +9887,38 @@
     "load"
    ]
   },
+  "folder-person": {
+   "names": {
+    "lucide": "folder-user",
+    "phosphor": "folder-user",
+    "fluent": "folder_person"
+   },
+   "keywords": [
+    "user",
+    "shared",
+    "team",
+    "owner",
+    "directory",
+    "members",
+    "account",
+    "shared folder",
+    "folder user",
+    "identity",
+    "individual",
+    "personal",
+    "contact",
+    "profile",
+    "member",
+    "client",
+    "participant",
+    "guest",
+    "customer",
+    "username",
+    "home folder",
+    "access",
+    "directories"
+   ]
+  },
   "folder-remove": {
    "names": {
     "lucide": "folder-minus",
@@ -9704,6 +9972,13 @@
     "lucide": "folder-settings"
    },
    "keywords": [
+    "directory",
+    "configuration",
+    "preferences",
+    "options",
+    "manage folder",
+    "project settings",
+    "files",
     "folder gear",
     "folder cog"
    ]
@@ -9746,17 +10021,11 @@
     "phosphor": "folder-user"
    },
    "keywords": [
-    "person",
-    "shared",
-    "team",
-    "owner",
     "directory",
-    "members",
-    "account",
-    "shared folder",
     "identity",
     "individual",
     "personal",
+    "account",
     "contact",
     "profile",
     "member",
@@ -9766,7 +10035,9 @@
     "customer",
     "username",
     "home folder",
+    "shared",
     "access",
+    "owner",
     "directories"
    ]
   },
@@ -10160,6 +10431,13 @@
     "lucide": "git-branch-add"
    },
    "keywords": [
+    "create branch",
+    "version control",
+    "fork",
+    "vcs",
+    "repository",
+    "code",
+    "new exploration",
     "new branch",
     "git branch plus"
    ]
@@ -11516,6 +11794,15 @@
     "fluent": "image_add"
    },
    "keywords": [
+    "upload",
+    "new image",
+    "insert image",
+    "photo",
+    "picture",
+    "add photo",
+    "add picture",
+    "gallery",
+    "media",
     "add image",
     "image plus"
    ]
@@ -12639,6 +12926,13 @@
     "lucide": "list-remove"
    },
    "keywords": [
+    "delete",
+    "remove item",
+    "delete row",
+    "clear",
+    "subtract",
+    "playlist",
+    "bullets",
     "remove from list",
     "list minus"
    ]
@@ -13651,7 +13945,6 @@
     "lucide": "monitor-settings"
    },
    "keywords": [
-    "display settings",
     "monitor gear",
     "monitor cog"
    ]
@@ -13689,13 +13982,13 @@
     "stargazing"
    ]
   },
-  "moon-stars": {
+  "moon-star": {
    "names": {
-    "phosphor": "moon-stars",
-    "material": "moon_stars"
+    "lucide": "moon-star"
    },
    "keywords": [
     "night",
+    "stars",
     "sleep",
     "do not disturb",
     "dark mode",
@@ -13703,9 +13996,23 @@
     "evening",
     "quiet",
     "dnd",
+    "moon stars",
+    "dark"
+   ]
+  },
+  "moon-stars": {
+   "names": {
+    "phosphor": "moon-stars",
+    "material": "moon_stars"
+   },
+   "keywords": [
+    "night",
+    "evening",
     "clear",
+    "sleep",
     "snooze",
     "night mode",
+    "dark mode",
     "astronomy",
     "stargazing",
     "constellation"
@@ -15957,7 +16264,6 @@
     "material": "phone_missed"
    },
    "keywords": [
-    "missed call",
     "phone x",
     "call missed",
     "calls",
@@ -16028,7 +16334,6 @@
     "material": "pie_chart"
    },
    "keywords": [
-    "breakdown",
     "chart pie",
     "data pie",
     "diagram",
@@ -16149,6 +16454,43 @@
     "pharmacist",
     "pharmaceuticals",
     "drugs"
+   ]
+  },
+  "pin-off": {
+   "names": {
+    "lucide": "pin-off",
+    "phosphor": "push-pin-slash",
+    "fluent": "pin_off"
+   },
+   "keywords": [
+    "unpin",
+    "pin slash",
+    "push pin slash",
+    "fix",
+    "disable",
+    "hide",
+    "restricted",
+    "turn off",
+    "block",
+    "/",
+    "cancel",
+    "cancelled",
+    "disabled",
+    "inactive",
+    "unavailable",
+    "deactivated",
+    "blocked",
+    "forbidden",
+    "disallowed",
+    "hidden",
+    "invisible",
+    "crossed out",
+    "diagonal line",
+    "unfix",
+    "unsave",
+    "remove",
+    "favorites",
+    "favorited"
    ]
   },
   "pipeline": {
@@ -17998,6 +18340,14 @@
     "lucide": "server-settings"
    },
    "keywords": [
+    "configuration",
+    "host",
+    "hosting",
+    "backend",
+    "infrastructure",
+    "preferences",
+    "manage server",
+    "admin",
     "server gear",
     "server cog"
    ]
@@ -18186,6 +18536,14 @@
     "fluent": "shield_add"
    },
    "keywords": [
+    "security",
+    "add protection",
+    "protect",
+    "privacy",
+    "safety",
+    "secure",
+    "guard",
+    "permissions",
     "shield plus"
    ]
   },
@@ -18320,6 +18678,15 @@
     "fluent": "shield_dismiss"
    },
    "keywords": [
+    "security",
+    "unprotected",
+    "insecure",
+    "blocked",
+    "denied",
+    "threat",
+    "unsafe",
+    "vulnerability",
+    "not secure",
     "shield x",
     "shield close"
    ]
@@ -18502,6 +18869,74 @@
     "unlocked",
     "unencrypted",
     "encryption"
+   ]
+  },
+  "shield-person": {
+   "names": {
+    "lucide": "shield-user",
+    "fluent": "shield_person",
+    "material": "shield_person"
+   },
+   "keywords": [
+    "shield user",
+    "privacy",
+    "safeguard",
+    "security",
+    "cybersecurity",
+    "secure",
+    "safety",
+    "protection",
+    "protected",
+    "guard",
+    "guardian",
+    "defense",
+    "defence",
+    "defender",
+    "prevention",
+    "armored",
+    "armoured",
+    "block",
+    "threat",
+    "antivirus",
+    "vigilance",
+    "vigilant",
+    "detection",
+    "find",
+    "strength",
+    "strong",
+    "tough",
+    "invincible",
+    "invincibility",
+    "invulnerable",
+    "undamaged",
+    "audit",
+    "admin",
+    "verification",
+    "crest",
+    "bravery",
+    "knight",
+    "foot soldier",
+    "infantry",
+    "trooper",
+    "pawn",
+    "battle",
+    "war",
+    "military",
+    "army",
+    "cadet",
+    "scout",
+    "identity",
+    "individual",
+    "personal",
+    "account",
+    "contact",
+    "profile",
+    "member",
+    "client",
+    "participant",
+    "guest",
+    "customer",
+    "username"
    ]
   },
   "shield-question": {
@@ -21107,6 +21542,14 @@
     "fluent": "tag_add"
    },
    "keywords": [
+    "new tag",
+    "label",
+    "category",
+    "categorize",
+    "price tag",
+    "new label",
+    "keyword",
+    "create",
     "add tag",
     "tag plus"
    ]

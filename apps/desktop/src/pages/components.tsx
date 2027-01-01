@@ -121,19 +121,6 @@ function tilesOf(family: Family): Tile[] {
 
 /* What each group of a family's tiles holds: its subtitle on Overview (owner, 2026-10-22: "make the copy, titles, and
    subtitles to be more consistent and intentional"). One sentence each, in SPECIMEN_GROUPS order. */
-const GROUP_LEDES: Record<string, string> = {
-  Default: "The component as it ships.",
-  Variants: "Its visual treatments and shapes.",
-  Tones: "The same component in each semantic color.",
-  Colors: "The same component in each label color.",
-  Sizes: "Each size, smallest first.",
-  Layout: "Arrangements of its parts.",
-  Content: "What it holds: text, icons and media.",
-  States: "Interactive and runtime states.",
-  Behavior: "How it responds as it is used.",
-  Templates: "It composed into ready-made patterns.",
-  "Variant × tone": "Every treatment in every tone.",
-};
 
 /** One demo failing to render shows on its tile instead of taking the Canvas down. */
 class TileBoundary extends Component<{ children: ReactNode }, { error?: Error }> {
@@ -260,7 +247,7 @@ function useFit(ref: { current: HTMLElement | null }, key: unknown, enabled = tr
     node.removeAttribute("data-fitted");
     document.fonts.ready.then(() => { if (live) cleanup = fitTiles(node); });
     return () => { live = false; cleanup(); };
-  }, [key, enabled]);
+  }, [key, enabled]); // eslint-disable-line react-hooks/exhaustive-deps -- the ref object is stable; key says when the tiles inside it change
 }
 
 /*
@@ -415,12 +402,13 @@ function FamilyPage({ family, tab, onTab, overview, onOpenFamily }: {
   const info = familyInfo(family.slug)!;
   // The tab list is app chrome at the app's scale; the Overview panel takes the Canvas's type and density back, so
   // the Stage and tiles preview the Inspector's settings as they did before the tabs.
-  const canvas = useStudio().shown.canvas;
   // The page opens as a documentation page does: what the family is for, in plain text from its manifest, over the
   // tabs, so every tab reads under it (owner, 2026-10-22, after a component docs page and Primer's).
   const purpose = manifestOf(family)?.description;
   return (
     <>
+    {/* The page's own heading, for the outline only: no title shows over the Canvas (PRODUCT_UI.md; owner, 2026-10-14). */}
+    <h1 className="area-sr-only">{family.name}</h1>
     {purpose ? <p className="studio-lede" {...appScale()}>{purpose}</p> : null}
     <Tabs className="studio-family-tabs" size="sm" aria-label={`${family.name} views`} value={tab} onValueChange={next => onTab(next as FamilyTab)}
       items={FAMILY_TABS.map(entry => ({ id: entry.id, label: entry.label }))} {...appScale()}>
@@ -577,7 +565,7 @@ export function ComponentsPage() {
     setSelected(key);
     setExpanded(open => open.includes(slug) ? open : [...open, slug]);
     arriving.current = { key, move };
-  }, [family?.slug]);
+  }, [family?.slug]); // eslint-disable-line react-hooks/exhaustive-deps -- runs on moving between families, not when a family is read again
   // The next render draws the family's section open with the tile selected: bring it into view, then play the move.
   useLayoutEffect(() => {
     if (!arriving.current || family) return;
@@ -611,7 +599,7 @@ export function ComponentsPage() {
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
-  }, [family, selected]);
+  }, [family, selected]); // eslint-disable-line react-hooks/exhaustive-deps -- open uses only select and navigate, which the app keeps
 
   // Properties: an edit that lands on a tile's own configuration moves the Stage to that tile.
   const change = (prop: string, value: PropValue) => {

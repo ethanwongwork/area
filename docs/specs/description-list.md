@@ -22,7 +22,7 @@ file's details). It is a native `<dl>`. Not a PropertyList (Figma's fill and eff
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | columns (default) | Terms in a fixed column, values after them | Notion page properties |
-| layout | justified | Term at the start, value at the end | ChatGPT Settings › Account |
+| layout | justified | Term at the start, value at the end, on one first line; where both cannot fit they share the row, no word broken that it can hold; where two words cannot stand side by side the value goes under its term | ChatGPT Settings › Account |
 | divided | boolean | A rule between rows | ChatGPT's settings card |
 | variant | `plain` (default) · `surface` | `surface`: the list stands alone in Table's frame (the one frame prop, plan B1.1; `framed` stays as a deprecated alias) | ChatGPT's settings card |
 | content | icon on the term; any value (text, Badge, person, Link) | Notion's property icons; rich values | Notion |
@@ -265,3 +265,28 @@ Framed insets: the frame's stroke is counted once, so text and rules sit 16 from
 ## System status step C, 2026-11-18 (shared sources)
 
 The four density holdouts took roles equal at the default and the family left the density waiting list. Nothing moved at type 13 / 32.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Show more on the disclosure recipe (SF-39, D-59)
+
+- Show more and Show less ease the list's height (slow open, moderate close) while the rows past the count fade; they landed at once. The component sizes the list, since a `dl` holds no wrapper; at Motion 0 and under reduced motion the height lands at once.
+
+### 2026-12-23 · Show more starts with the terms (R-15)
+
+- Under a framed list the button started at the plain list's 16; it starts where the terms do, 12 from the frame's outer edge.
+
+### 2026-12-27 · Long values, icons and folded rows (C5B-04, C5B-13, C5B-14)
+
+- A justified row is two tracks that fit their content and share what is left, so a long value no longer crushes a short term ("Owner" stood a letter a line at 240). Rows that fit are unchanged.
+- A term's icon is centred on its first line, in both layouts; it was centred on the wrapped term.
+- A folded list draws no rule under the last row it shows. Held by the behaviour `fit-rows` suite.
+- A side's longest word is its floor, so no word its row can hold breaks into letters at any setting: "Owner" at type 16 Comfortable in 240 had an even half of 76 and needs 77. Where the two floors do not fit side by side the value goes under its term, 4 below, at the row's end. A word longer than the row has 40% of it for a floor. Rows that fit are unchanged. Without `calc-size()` the even halves stay.
+
+### 2026-12-28 · A justified value on its term's first line (C5B-13)
+
+- Beside a term of three lines the value sat in the row's middle, 18 under the first line, while the term's icon was on it. The row aligns by first baseline, as columns do, so a value of several lines starts on its term too. Row heights are unchanged (42, 78, 50 at type 13).
+- A value with no words (a Switch, an icon Button, an Avatar, a lone Checkbox or Radio) is centred on the term's capitals: a Switch was 2.49 high of them, now 0.01.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.

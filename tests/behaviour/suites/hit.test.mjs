@@ -12,7 +12,13 @@ const SIZE = 24, COARSE = 44;
 const GAPS = {};
 const FAMILIES = ["button", "input", "number-field", "chip", "nav", "split-button", "segmented", "toggle-group", "breadcrumb",
   "color-swatch-picker", "step", "tag", "badge", "toggletip", "checkbox", "switch", "radio", "tabs", "pagination", "slider",
-  "tree-view", "calendar", "toast"];
+  "tree-view", "calendar", "toast", "chart", "design-card", "color-picker", "time-field"];
+// The parts a family's probe reads, where the rest of it is another matter: a chart's legend toggles (its hidden table's
+// scroll region is a Tab stop with no box to press: system review 2026-12-22, DA-04).
+// A Color picker's tracks: its other parts are other families'.
+const ONLY = { "chart": ".area-chart__legend-item", "design-card": ".area-design-card__tools .area-button", "color-picker": ".area-color-picker__slider", "time-field": ".area-time-field__segment" };
+// The axis a part keeps: a time's segments are words side by side in a field (DESIGN_SYSTEM.md, "Targets").
+const AXES = { "time-field": "block" };
 // Under a coarse pointer a part's target grows to 44 on every axis that no neighbour target meets (A11.2): both for a
 // part on its own, block for a part with a neighbour beside it (a field's action, joined items, a chip's label and
 // remove, breadcrumb parts), inline for a part stacked with others (checkbox and radio rows). Families not listed meet
@@ -31,7 +37,7 @@ behaviour("hit", ({ it, gap }) => {
   for (const fam of FAMILIES) {
     const test = GAPS[fam] ? (n, f, o) => gap(GAPS[fam], n, f, o) : it;
     test(`${fam}: every interactive element owns a ${SIZE} px target`, async page => {
-      const found = await page.eval(`(${probeTargets})('[data-family="${fam}"]', ${SIZE})`);
+      const found = await page.eval(`(${probeTargets})('[data-family="${fam}"]', ${SIZE}, ${JSON.stringify(AXES[fam] ?? "both")}, ${JSON.stringify(ONLY[fam] ?? null)})`);
       await page.step("probe", async () => {
         must(found.length > 0, `${fam} rendered an interactive element`);
         const misses = found.filter(t => t.misses.length).map(t => `${t.name} ${t.box}: ${t.misses.join(" ")}`);

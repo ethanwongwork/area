@@ -229,3 +229,32 @@ owner's pick, so it waits for a yes.
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · A swatch chip is its line box (ST-09)
+
+- With a swatch the chip is as tall as its line, as the plain chip (18 at 13/18; it was 21 and pushed lines apart), and its words stand on the line's baseline (they stood 1.5 above it).
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.
+
+### 2026-12-27 · A short code stays whole (system review, C5C-26)
+
+- `--token` broke after its dashes at a line's end. A code of up to 12 characters with no space doesn't wrap (`data-short`), except in a table's cell, where the column's width rules.
+
+### 2026-12-28 · In a table's cell (P3-16)
+
+- The chip takes the cell's line for its plate and no line of its own, so it doesn't make the row taller (table.md, the same date).
+
+### 2026-12-28 · The swatch's edge is stronger (P3-18)
+
+- `token-swatch-ring` is 20% of the ink in light and 24% in dark; it was 5% (docs/specs/color-swatch.md).

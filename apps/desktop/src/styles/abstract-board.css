@@ -156,7 +156,7 @@
 .sc-gold__rule { left: calc(59px / var(--z)); right: calc(60px / var(--z)); top: calc(928px / var(--z)); margin: 0; border: 0; border-block-start: 1px solid var(--area-border-card); }
 .sc-gold__actions { left: calc(61px / var(--z)); right: calc(60px / var(--z)); top: calc(993px / var(--z)); display: grid; grid-template-columns: 1fr 1fr; gap: calc(33px / var(--z)); }
 .sc-gold__actions .area-button { font-family: var(--area-font-mono); }
-.sc-gold__cancel { --area-action-solid: color-mix(in oklab, var(--_gold), var(--area-brown-850) 16%); --area-action-solid-hover: color-mix(in oklab, var(--_gold), var(--area-brown-850) 22%); --area-fg-on-action: var(--area-yellow-50); }
+.sc-gold__cancel { --area-action-solid: color-mix(in oklab, var(--_gold), var(--area-brown-850) 16%); --area-action-solid-hover: color-mix(in oklab, var(--_gold), var(--area-brown-850) 22%); --area-action-solid-pressed: color-mix(in oklab, var(--_gold), var(--area-brown-850) 28%); --area-fg-on-action: var(--area-yellow-50); }
 .sc-gold__save, .sc-gold__close { --area-bg-surface: color-mix(in oklab, var(--_gold), white 30%); color: var(--area-fg-default); }
 
 /* 13 Location card */
@@ -186,13 +186,13 @@
    base.css does on every setting scope (selected text inherits its parent's highlight otherwise; cohesion.test.mjs,
    "selected text is declared…"). The glass bar's buttons restate it too, but a button's text is never selectable
    (button.css, user-select: none). */
-.sc-gold::selection { background-color: var(--area-selection-highlight); color: var(--area-selection-ink, var(--area-fg-default)); }
+.sc-gold::selection { background-color: var(--area-selection-highlight); color: var(--area-fg-default); }
 .sc-glass__on { --area-neutral-solid: #fff; --area-fg-on-neutral: #000; }
 .sc-glass--menu { display: grid; grid-template-rows: calc(220px / var(--z)) 1px repeat(4, calc(178px / var(--z))); align-content: start; padding-block-start: 0; border-radius: calc(72px / var(--z)); background: rgb(205 212 222 / 0.42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28), 0 calc(20px / var(--z)) calc(60px / var(--z)) rgb(0 0 0 / 0.3); }
 .sc-glass__icons { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; padding-inline: calc(30px / var(--z)); }
 .sc-glass__icons svg { inline-size: 20px; block-size: 20px; }
 .sc-glass__rule { margin: 0 calc(57px / var(--z)); border: 0; border-block-start: 1px solid rgb(255 255 255 / 0.35); }
-.sc-glass__item { display: flex; align-items: center; justify-content: space-between; margin-block-start: calc(26px / var(--z)); padding: 0 calc(110px / var(--z)) 0 calc(90px / var(--z)); border: 0; background: none; color: inherit; font: inherit; font-weight: var(--area-weight-medium, 500); text-align: start; }
+.sc-glass__item { display: flex; align-items: center; justify-content: space-between; margin-block-start: calc(26px / var(--z)); padding: 0 calc(110px / var(--z)) 0 calc(90px / var(--z)); border: 0; background: none; color: inherit; font: inherit; font-weight: var(--area-weight-strong); text-align: start; }
 .sc-glass__item svg { inline-size: 20px; block-size: 20px; }
 
 /* 15 Week strip and events */
@@ -232,7 +232,7 @@
 .sc-day__sheet { position: relative; border: var(--area-border-width) solid var(--area-border-card); border-radius: calc(26px / var(--z)); background: radial-gradient(circle, color-mix(in oklab, var(--area-bg-surface), var(--area-fg-default) 4%) 1.2px, transparent 1.6px) calc(8px / var(--z)) calc(8px / var(--z)) / calc(40px / var(--z)) calc(40px / var(--z)), var(--area-bg-surface); }
 .sc-day__title { position: absolute; margin: 0; left: calc(20px / var(--z)); top: calc(35px / var(--z)); translate: 0 -50%; font-size: var(--area-title-md-size); line-height: var(--area-title-md-leading); font-weight: var(--area-weight-strong); color: color-mix(in oklab, var(--area-fg-default) 82%, transparent); }
 .sc-task { position: absolute; left: calc(22px / var(--z)); translate: 0 calc(-1 * var(--area-ui-leading) / 2); display: grid; gap: 0; }
-.sc-dates { display: flex; gap: calc(17px / var(--z)); padding-inline-start: calc(44px / var(--z)); font-weight: var(--area-weight-medium, 500); }
+.sc-dates { display: flex; gap: calc(17px / var(--z)); padding-inline-start: calc(44px / var(--z)); font-weight: var(--area-weight-strong); }
 .sc-date { display: inline-flex; align-items: center; gap: calc(8px / var(--z)); }
 .sc-date svg { inline-size: 12px; block-size: 12px; }
 .sc-date--start { color: var(--area-fg-caution-vivid); } .sc-date--due { color: var(--area-fg-warning-vivid); }
@@ -265,8 +265,8 @@
 .sc-cal__ring:nth-of-type(2) { left: calc(55px / var(--z)); } .sc-cal__ring:nth-of-type(3) { left: calc(215px / var(--z)); }
 .sc-cal__page { left: 0; right: 0; top: calc(85px / var(--z)); bottom: 0; border-radius: calc(30px / var(--z)); background: linear-gradient(180deg, color-mix(in oklab, var(--area-blue-100) 85%, #fff), color-mix(in oklab, var(--area-blue-100) 40%, #fff) 60%, color-mix(in oklab, var(--area-blue-100) 70%, #fff)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.85), inset 0 calc(-10px / var(--z)) calc(24px / var(--z)) rgb(255 255 255 / 0.7), 0 calc(4px / var(--z)) calc(10px / var(--z)) rgb(0 0 0 / 0.05); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0.94; }
 .sc-cta__text { position: absolute; left: calc(690px / var(--z)); top: calc(222px / var(--z)); display: grid; gap: calc(14px / var(--z)); color: color-mix(in oklab, var(--area-fg-muted) 80%, var(--area-bg-surface)); text-shadow: 0 1px 0 #fff, 0 -1px 0 rgb(0 0 0 / 0.14); white-space: nowrap; }
-.sc-cta__small { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); font-weight: var(--area-weight-medium, 500); }
-.sc-cta__big { font-size: 32px; line-height: 40px; font-weight: var(--area-weight-medium, 500); letter-spacing: -0.01em; } /* spec: the 112 cap at this zoom */
+.sc-cta__small { font-size: var(--area-title-xs-size); line-height: var(--area-title-xs-leading); font-weight: var(--area-weight-strong); }
+.sc-cta__big { font-size: 32px; line-height: 40px; font-weight: var(--area-weight-strong); letter-spacing: -0.01em; } /* spec: the 112 cap at this zoom */
 
 /* Scenes 19–27 */
 .sc-abs { position: absolute; }
@@ -287,7 +287,7 @@
 .sc-dock { position: absolute; border-radius: calc(22px / var(--z)); background: var(--area-bg-surface); box-shadow: var(--area-shadow-float); }
 .sc-dock--clip { position: absolute; clip-path: inset(0 round calc(22px / var(--z))); }
 .sc-dock__tile { position: absolute; display: block; border-radius: calc(20px / var(--z)); background: color-mix(in oklab, var(--area-bg-surface), var(--area-fg-default) var(--_ink)); }
-.sc-dock__label { position: absolute; translate: -50% -50%; color: var(--area-fg-muted); font-weight: var(--area-weight-medium, 500); white-space: nowrap; }
+.sc-dock__label { position: absolute; translate: -50% -50%; color: var(--area-fg-muted); font-weight: var(--area-weight-strong); white-space: nowrap; }
 
 /* 21 Page style sheet */
 .sc-marble { background: radial-gradient(60% 20% at 30% 10%, rgb(255 255 255 / 0.5), transparent), linear-gradient(170deg, #dedde2, #d2d3d6 40%, #d9d9dc); } /* spec: the marble page */
@@ -300,7 +300,7 @@
 .sc-chev { inline-size: 16px; block-size: 16px; color: var(--area-fg-muted); }
 .sc-sheet__row { font-size: var(--area-title-xs-size); }
 .sc-presets { position: absolute; overflow: hidden; display: grid; align-content: center; gap: calc(6px / var(--z)); padding-inline: calc(34px / var(--z)); border: var(--area-border-width) solid var(--area-border-card); border-radius: calc(16px / var(--z)); background: color-mix(in oklab, var(--area-bg-surface), var(--area-fg-default) 3%); }
-.sc-presets b { font-size: var(--area-title-xs-size); font-weight: var(--area-weight-medium, 500); }
+.sc-presets b { font-size: var(--area-title-xs-size); font-weight: var(--area-weight-strong); }
 .sc-presets span { color: var(--area-fg-quiet); }
 .sc-presets i { position: absolute; display: block; }
 .sc-presets__water { left: calc(402px / var(--z)); top: calc(56px / var(--z)); inline-size: calc(88px / var(--z)); block-size: calc(110px / var(--z)); border-radius: calc(10px / var(--z)); rotate: -6deg; background: radial-gradient(40% 30% at 30% 30%, rgb(255 255 255 / 0.5), transparent), linear-gradient(160deg, var(--area-cyan-150), var(--area-cyan-300)); }
@@ -368,13 +368,13 @@
 .sc-side25 { position: absolute; display: grid; align-content: start; gap: calc(14px / var(--z)); }
 .sc-side25__head { padding-inline: calc(10px / var(--z)) 0; margin-block-end: calc(8px / var(--z)); }
 .sc-side25__head .sc-row { gap: var(--area-space-6); }
-.sc-recent { display: inline-flex; align-items: center; gap: var(--area-space-4); padding-inline: calc(16px / var(--z)); color: var(--area-fg-muted); font-weight: var(--area-weight-medium, 500); }
+.sc-recent { display: inline-flex; align-items: center; gap: var(--area-space-4); padding-inline: calc(16px / var(--z)); color: var(--area-fg-muted); font-weight: var(--area-weight-strong); }
 .sc-recent svg { inline-size: 12px; block-size: 12px; }
 .sc-unread { display: block; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--area-info-solid); }
 .sc-unread--read { background: var(--area-fg-quiet); opacity: 0.5; }
 .sc-sheetmain { position: absolute; display: grid; align-content: start; border: var(--area-border-width) solid var(--area-border-card); border-radius: calc(22px / var(--z)) 0 0 0; background: var(--area-bg-surface); }
 .sc-sheettabs { gap: calc(8px / var(--z)); padding: calc(10px / var(--z)) calc(14px / var(--z)); border-block-end: var(--area-border-width) solid var(--area-border-card); background: var(--area-bg-page); border-radius: inherit; }
-.sc-tab { display: inline-flex; align-items: center; gap: var(--area-space-6); block-size: calc(40px / var(--z)); padding-inline: calc(18px / var(--z)); border-radius: calc(10px / var(--z)); color: var(--area-fg-quiet); font-weight: var(--area-weight-medium, 500); }
+.sc-tab { display: inline-flex; align-items: center; gap: var(--area-space-6); block-size: calc(40px / var(--z)); padding-inline: calc(18px / var(--z)); border-radius: calc(10px / var(--z)); color: var(--area-fg-quiet); font-weight: var(--area-weight-strong); }
 .sc-tab svg { inline-size: 14px; block-size: 14px; }
 .sc-tab--on { background: color-mix(in oklab, var(--area-bg-page), var(--area-fg-default) 5%); color: var(--area-fg-default); }
 .sc-sheettools { gap: calc(4px / var(--z)); block-size: calc(84px / var(--z)); padding-inline: calc(14px / var(--z)); }

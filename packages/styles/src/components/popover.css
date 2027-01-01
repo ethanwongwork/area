@@ -43,11 +43,16 @@
   /* A popover that holds only a Calendar (a date field's picker) hugs the month grid rather than
      taking the reading width, as Notion's date picker does (owner 2026-09-28: "extends too big"). */
   .area-popover:has(> .area-calendar:only-child) { inline-size: max-content; }
-  /* Custom SVG geometry: a 32×14 shoulder that curves smoothly out of the edge. Its centre is
-   * rounded down to a whole pixel (round(), after a 50% fallback), so on an odd-width popover
+  /* Custom SVG geometry: a 32×14 shoulder that curves smoothly out of the edge. It points from the
+   * trigger's centre (`--area-overlay-anchor-x`, `-y`, overlay.ts; the surface's own centre when nothing opened it), held
+   * clear of the corners: half the arrow past the corner's curve, or the centre where there is no such room (SF-43). That
+   * centre is rounded down to a whole pixel (round(), after a 50% fallback), so on an odd-width popover
    * the arrow and its 1px edge do not land between pixels (docs/MOTION.md, Crispness 1).
    * Its open stroke omits the base; the fill overlaps the shell border by one stroke. */
   .area-popover__arrow {
+    --_arrow-clear: calc(var(--_popover-radius) + var(--area-space-16));
+    --_arrow-x: clamp(min(50%, var(--_arrow-clear)), var(--area-overlay-anchor-x, 50%), max(50%, 100% - var(--_arrow-clear)));
+    --_arrow-y: clamp(min(50%, var(--_arrow-clear)), var(--area-overlay-anchor-y, 50%), max(50%, 100% - var(--_arrow-clear)));
     position: absolute;
     z-index: 1;
     width: var(--area-space-32);
@@ -64,10 +69,10 @@
     clip-path: polygon(0 -1px, 100% -1px, 100% 1px, calc(100% + 2px) 1px, calc(100% + 2px) calc(100% + 2px), -2px calc(100% + 2px), -2px 1px, 0 1px);
   }
   .area-popover__arrow-edge { fill: none; stroke: var(--area-edge-floating); stroke-width: var(--area-border-width); vector-effect: non-scaling-stroke; }
-  :is(.area-popover--top:not([data-side]), .area-popover[data-side="top"]) > .area-popover__arrow { left: 50%; left: round(down, 50%, 1px); top: 100%; transform: translate(-50%, 0); }
-  :is(.area-popover--bottom:not([data-side]), .area-popover[data-side="bottom"]) > .area-popover__arrow { left: 50%; left: round(down, 50%, 1px); top: 0; transform: translate(-50%, 0) rotate(180deg); transform-origin: center top; }
-  :is(.area-popover--left:not([data-side]), .area-popover[data-side="left"]) > .area-popover__arrow { left: 100%; top: 50%; top: round(down, 50%, 1px); transform: translate(-50%, -50%) rotate(-90deg) translateY(50%); }
-  :is(.area-popover--right:not([data-side]), .area-popover[data-side="right"]) > .area-popover__arrow { right: 100%; top: 50%; top: round(down, 50%, 1px); transform: translate(50%, -50%) rotate(90deg) translateY(50%); }
+  :is(.area-popover--top:not([data-side]), .area-popover[data-side="top"]) > .area-popover__arrow { left: 50%; left: round(down, var(--_arrow-x), 1px); top: 100%; transform: translate(-50%, 0); }
+  :is(.area-popover--bottom:not([data-side]), .area-popover[data-side="bottom"]) > .area-popover__arrow { left: 50%; left: round(down, var(--_arrow-x), 1px); top: 0; transform: translate(-50%, 0) rotate(180deg); transform-origin: center top; }
+  :is(.area-popover--left:not([data-side]), .area-popover[data-side="left"]) > .area-popover__arrow { left: 100%; top: 50%; top: round(down, var(--_arrow-y), 1px); transform: translate(-50%, -50%) rotate(-90deg) translateY(50%); }
+  :is(.area-popover--right:not([data-side]), .area-popover[data-side="right"]) > .area-popover__arrow { right: 100%; top: 50%; top: round(down, var(--_arrow-y), 1px); transform: translate(50%, -50%) rotate(90deg) translateY(50%); }
   .area-popover--arrow { overflow: visible; }
   .area-popover__footer { display: flex; align-items: center; gap: var(--area-ui-cluster); }
   /*
@@ -116,6 +121,9 @@
      below in whole pixels, its glyph on the side column; its corner comes from the nearer distance, its top
      (`--_cc-near`, inset.css). */
   .area-popover__header:has(> .area-popover__title) > .area-button {
+    /* Never nearer than 4 to the edge it is centred towards: at large type the close steps down rather than crowd it (SF-29,
+       floating/F-13; 0 at type 16 in a popover, 2 in a dialog). */
+    --_height: min(var(--area-control-sm), round(nearest, calc(1cap + 2 * (var(--_cc-inset) - var(--area-space-4))), 2px));
     --_cc-top: round(nearest, calc((1cap - var(--_height)) / 2), 1px);
     --_cc-near: min(var(--_cc-distance), calc(var(--_cc-inset) + var(--_cc-top)));
     margin-block: var(--_cc-top);
@@ -126,7 +134,7 @@
   .area-popover__description { color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); }
   .area-popover__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-ui-cluster); }
   .area-popover__footer { justify-content: flex-end; flex-wrap: wrap; }
-  .area-popover__footer > :first-child { margin-inline-end: auto; }
+  .area-popover__footer > .area-popover__step:first-child { margin-inline-end: auto; } /* a tour's "1 of 3" only: a pair of buttons sits together at the end, as Dialog's (system review X-20) */
   /* A tour's progress, "1 of 3": UI text in the muted ink, figures of one width so the footer doesn't shift per step. */
   .area-popover__step { color: var(--area-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .area-popover__media { inline-size: 100%; aspect-ratio: 5 / 2; overflow: hidden; border-radius: max(var(--area-radius-floor), calc(var(--_popover-radius) - var(--_inset) - var(--area-border-width))); background: var(--area-bg-component); }

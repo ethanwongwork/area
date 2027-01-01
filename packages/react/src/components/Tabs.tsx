@@ -1,8 +1,11 @@
+import { observeLayout } from "./after-layout.ts";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
 import { CHANGE_MARK, changeStatus, type ChangeStatusInput } from "./change-status.ts";
 import { forwardRef, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect } from "./layout-effect.ts";
+import { useControllableValue } from "./controllable-value.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { tabsVariants } from "../variants.ts";
 import { type Div, NO_ITEMS } from "./shared.ts";
@@ -33,7 +36,7 @@ export interface TabsProps extends Omit<Div, "defaultValue"> {
   selection?: VariantProps<typeof MANIFESTS.tabs>["selection"] | "marker";
   /** A rule under the tabs that the indicator lies on. */
   track?: boolean;
-  /** The tabs, in order. */
+  /** The tabs, in order. With no `content` on any and no children, only the strip is drawn: the caller draws the views. */
   items?: TabsItem[];
   /** The selected tab's id, controlled. */
   value?: string;
@@ -61,16 +64,38 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
   const source = items ?? legacyTabs ?? NO_ITEMS;
   const tabs = useMemo(() => source.map(tab => ({ ...tab, id: (tab.value ?? tab.id)! })), [source]);
   const id = useId();
-  const [localValue, setLocalValue] = useState(defaultValue ?? tabs.find(tab => !tab.disabled)?.id);
-  const candidate = controlledValue ?? localValue;
+  const [candidate, select] = useControllableValue(controlledValue, defaultValue ?? tabs.find(tab => !tab.disabled)?.id, onValueChange);
   const value = tabs.find(tab => tab.id === candidate && !tab.disabled)?.id ?? tabs.find(tab => !tab.disabled)?.id;
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const list = useRef<HTMLDivElement>(null);
   useTabIndicator(list, buttons, value, tabs);
-  const select = (next: string, event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>) => {
-    if (controlledValue === undefined) setLocalValue(next);
-    onValueChange?.(next, event);
-  };
+  // The selected tab stands in view in a strip that scrolls, at first and whenever the page or a press changes it (the
+  // arrows' focus already does); only the strip moves, never the page (C5B-07). A strip that
+  // is not displayed can't scroll and forgets where it stood, so it is brought there again each time it is shown.
+  useLayoutEffect(() => {
+    const strip = list.current, tab = value === undefined ? undefined : buttons.current.get(value);
+    if (!strip || !tab) return;
+    let displayed = false;
+    const bring = () => {
+      if (displayed === (displayed = strip.getClientRects().length > 0) || !displayed) return;
+      const box = strip.getBoundingClientRect(), item = tab.getBoundingClientRect();
+      // Rects are in viewport pixels and the scroll in the strip's own, which differ where it is drawn scaled.
+      const zoom = strip.offsetWidth ? box.width / strip.offsetWidth : 1;
+      const room = (parseFloat(getComputedStyle(strip).scrollPaddingInlineStart) || 0) * zoom; // its focus ring's
+      const by = (start: number, end: number) => (start < 0 ? start : end > 0 ? Math.min(end, start) : 0) / zoom;
+      if (strip.scrollWidth > strip.clientWidth) strip.scrollLeft += by(item.left - room - box.left, item.right + room - box.right);
+      if (strip.scrollHeight > strip.clientHeight) strip.scrollTop += by(item.top - box.top, item.bottom - box.bottom);
+    };
+    bring();
+    return observeLayout([strip], bring);
+  }, [value]);
+  // The one Tab stop is the selected tab; with manual activation, the tab the arrows moved to while focus is in the
+  // list, so Tab goes on to the panel and not back to the selected tab (C5B-23).
+  const [focused, setFocused] = useState<string | null>(null);
+  const stop = tabs.find(tab => activationMode === "manual" && tab.id === focused && !tab.disabled)?.id ?? value;
+  // With nothing to show (a panel's or a page's views, drawn by the caller) there are no panels: empty ones held their
+  // room under the tabs and sat them off the centre of a bar.
+  const panels = tabs.some(tab => tab.content != null) || (children != null && children !== false);
   return (
     <div ref={ref} className={tabsVariants({ size, track, orientation, selection }, className)} {...rest}>
       <div ref={list} className="area-tabs__list" role="tablist" aria-label={ariaLabel ?? label ?? "Views"} aria-orientation={orientation}>
@@ -82,7 +107,7 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
             id={`${id}-tab-${tab.id}`}
             ref={node => { if (node) buttons.current.set(tab.id, node); else buttons.current.delete(tab.id); }}
             aria-selected={tab.id === value}
-            aria-controls={`${id}-panel-${tab.id}`}
+            aria-controls={panels ? `${id}-panel-${tab.id}` : undefined}
             onClick={event => select(tab.id, event)}
             onKeyDown={event => {
               const keys = orientation === "vertical" ? ["ArrowUp", "ArrowDown", "Home", "End"] : ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -95,8 +120,10 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
               const next = enabled[event.key === "Home" ? 0 : event.key === "End" ? enabled.length - 1 : (index + step + enabled.length) % enabled.length];
               if (next) { if (activationMode === "automatic") select(next.id, event); buttons.current.get(next.id)?.focus(); }
             }}
-            // Only the selected tab is in the tab order; arrow keys move between them.
-            tabIndex={tab.id === value ? 0 : -1}
+            onFocus={() => setFocused(tab.id)}
+            onBlur={event => { if (!list.current?.contains(event.relatedTarget)) setFocused(null); }}
+            // Only one tab is in the tab order; arrow keys move between them.
+            tabIndex={tab.id === stop ? 0 : -1}
             disabled={tab.disabled}
             className="area-tabs__tab"
             {...(tab.id === value ? { "data-selected": "" } : {})}
@@ -113,9 +140,9 @@ export const Tabs = /* @__PURE__ */ forwardRef<HTMLDivElement, TabsProps>(functi
           </button>
         ))}
       </div>
-      {tabs.map(tab => <div key={tab.id} className="area-tabs__panel" role="tabpanel" id={`${id}-panel-${tab.id}`} aria-labelledby={`${id}-tab-${tab.id}`} hidden={tab.id !== value} tabIndex={0}>
+      {panels ? tabs.map(tab => <div key={tab.id} className="area-tabs__panel" role="tabpanel" id={`${id}-panel-${tab.id}`} aria-labelledby={`${id}-tab-${tab.id}`} hidden={tab.id !== value} tabIndex={0}>
         {tab.content ?? (tab.id === value ? children : null)}
-      </div>)}
+      </div>) : null}
     </div>
   );
 });

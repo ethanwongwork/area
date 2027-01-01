@@ -8,7 +8,8 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   /* The trigger is the one field shell (input.css, "One field shell"): its tiers, edge, corner, fill, soft, focus and
-     status. Custom select reads Select's public seam (select-*), so the two sit side by side. */
+     status. Custom select reads Select's public seam (select-*), so the two sit side by side. Its layout, motion, icon box and value
+     are one recipe for both pickers there ("One picker trigger"; K-05). */
   .area-custom-select {
     --_bg: var(--area-select-bg);
     --_bg-hover: var(--_bg);
@@ -23,12 +24,27 @@
     --_tone-success-halo: var(--area-select-success-halo-color);
     --_tone-warning: var(--area-select-warning-color);
     --_tone-warning-halo: var(--area-select-warning-halo-color);
-    --_trigger-width: var(--area-select-inline-size);
-    display: inline-flex;
-    vertical-align: middle;
-    min-inline-size: 0;
-    max-inline-size: 100%;
+    --_trigger-width: var(--area-select-inline-size, fit-content); /* on its own, as wide as its longest option (P3-04; the sizer below) */
   }
+  :is(.area-field, .area-setting-row__control, .area-panel__row-controls, .area-panel__row-cell) > .area-custom-select:not(.area-custom-select--ghost) { --_trigger-width: var(--area-select-inline-size, var(--area-input-inline-size)); } /* in a row of fields it keeps the field's width, as Select (select.css) */
+  /*
+   * The sizer (P3-04, owner 2026-12-28): one cell that holds the value and, in a box of no height behind it, every label the
+   * trigger can show, one to a line, so the trigger is as wide as the longest whichever is chosen, as Select's is. It draws
+   * nothing and is not read. A list whose options have icons keeps room for one while none shows. Several chosen values
+   * (`multiple`) don't widen the trigger: they end in an ellipsis.
+   */
+  .area-custom-select__sizer { display: grid; grid-template-columns: minmax(0, auto); align-items: center; flex: 1 1 auto; min-inline-size: 0; }
+  .area-custom-select__sizer > .area-custom-select__value { grid-area: 1 / 1; }
+  .area-custom-select__sizer::after {
+    content: attr(data-labels);
+    grid-area: 1 / 1;
+    block-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+    white-space: pre;
+  }
+  .area-custom-select__sizer[data-icon]::after { padding-inline-end: calc(var(--_icon) + var(--_gap)); }
+  .area-custom-select__sizer[data-multiple] > .area-custom-select__value { inline-size: 0; min-inline-size: 100%; }
   /*
    * spec: Notion's inline select (Share popover access levels, captures/custom-select/
    * notion--*-trigger--rest--light): no fill or edge at rest, radius 6 at 28, text 8 in, a 16
@@ -37,6 +53,7 @@
    * and open", as an open Button), and it is as wide as its value.
    */
   .area-custom-select--ghost {
+    --_field-lift: 0 0 0 0 transparent; /* nothing to lift, as Date picker's ghost */
     --_bg: transparent;
     --_bg-hover: var(--area-bg-component-hover);
     --_bg-pressed: var(--area-bg-component-pressed);
@@ -47,36 +64,10 @@
     --_bg-read-only: var(--area-bg-component); /* one fill step deeper than none */
     --_trigger-width: auto;
   }
-  .area-custom-select--full-width { display: flex; inline-size: 100%; }
-  .area-custom-select--full-width > .area-custom-select__trigger { flex: 1; inline-size: auto; }
-
-  /* The trigger. Sides come from the inset contract (inset.css): the value's cap (or its icon)
-     at the start, the chevron's square at the end, as Select's native chevron. */
-  .area-custom-select__trigger {
-    appearance: none;
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--_gap);
-    inline-size: var(--_trigger-width);
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    margin: 0;
-    text-align: start;
-    cursor: pointer;
-    outline: none;
-    /* Motion (docs/MOTION.md): colour leaves a state on fast ease-out and enters it at once
-       (hover, press, focus, open below). The focus halo is not in the list: rings never fade. */
-    transition: var(--area-transition);
-    transition-property: background-color, border-color, color;
-    user-select: none;
-  }
   @media (hover: hover) {
     /* The shell sets the hover edge; a ghost trigger shows its plate. */
     .area-custom-select:not([data-open]) > .area-custom-select__trigger:hover:not(:disabled, [data-read-only], :active) { background-color: var(--_bg-hover); }
-    .area-custom-select__trigger:hover { transition-duration: var(--area-hover-in); }
   }
-  .area-custom-select__trigger:focus-visible { transition-duration: 0s; }
   /* Held and open: the one open paint (input.css, "Press and open"; plan B7.1): the hover edge on a field, the pressed
      plate on a ghost, and the focus ring only for the keyboard, as Select's native trigger. spec: the measured settings
      selects keep their edge open (captures/custom-select/notion--settings-theme-trigger--open--light,
@@ -84,22 +75,6 @@
   /* Read-only (O2) and disabled are the field shell's (input.css): read-only a value set elsewhere, one fill step deeper,
      keeping its focus ring and answering no pointer; disabled the field's disabled paint, the chevron and icon included. */
 
-  .area-custom-select__icon {
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    inline-size: var(--_icon);
-    block-size: var(--_icon);
-  }
-  .area-custom-select__icon > svg { inline-size: 100%; block-size: 100%; }
-  .area-custom-select__value {
-    flex: 1 1 auto;
-    min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .area-custom-select__value[data-placeholder] { color: var(--area-input-placeholder); }
   /* The field's chevron ink (`input-chevron`, a step lighter than its icons; Q5, owner 2026-10-08),
      as Select's and Combobox's chevrons. */
   .area-custom-select__chevron {
@@ -122,9 +97,8 @@
     min-inline-size: max(var(--area-overlay-anchor-width, 0px), var(--area-menu-min-inline-size, calc(var(--area-space-96) + var(--area-space-64))));
   }
   .area-custom-select__listbox:focus-visible { outline: none; }
-  /* The chosen value shows the check alone, as Select and Combobox: every product list measured
-     (Notion, ChatGPT) marks it so; the plate only means highlight (Q3, owner 2026-10-08; was the
-     active plate and the check, audit S13 C). */
+  /* The chosen value shows the active plate and the check, as every value picker (plan B7.7; DESIGN_SYSTEM.md, "Selected
+     rows"); the plate is Menu's, on data-selected. */
   /* Unchosen, the check is Menu's small mark at rest (menu.css): it fades and grows in when chosen, rather than
      popping (2026-10-26, the interaction pass; it was visibility: hidden). */
   .area-custom-select__option[aria-selected="false"] > .area-menu__check > svg { opacity: 0; scale: 0.6; /* spec: MOTION.md small mark */ }
@@ -163,11 +137,12 @@
   }
   .area-custom-select__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); /* spec: pick, three cells across a 268 field */
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-ui-size) * 5.85), 1fr)); /* spec: pick, three cells across a 268 field: 76 at type 13, and as wide for its words at every type (PK-9) */
     gap: var(--area-space-2); /* List box's grid */
   }
   /* Cells that draw an icon (a swatch) need only the label's width: five across a 268 field. */
-  .area-custom-select__grid:not(:has(.area-custom-select__preview)) { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); } /* spec: pick */
+  .area-custom-select__grid:not(:has(.area-custom-select__preview)) { grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-ui-size) * 3.7), 1fr)); } /* spec: pick, 48 at type 13 */
+  .area-custom-select__grid:not(:has(.area-custom-select__preview)) > .area-custom-select__option { padding-inline: var(--area-space-2); } /* "Orange" ended in an ellipsis for 1px (PK-9) */
   .area-custom-select--grid .area-custom-select__option {
     display: grid;
     align-content: start;

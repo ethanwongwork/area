@@ -25,6 +25,7 @@ function App() {
     <div style={{ display: "flex", gap: 16 }}>
       <Combobox id="cb" aria-label="Paint" items={COLORS} emptyText="No paints" />
       <TagPicker id="tp" aria-label="Tags" items={COLORS} hint="Select a tag" emptyText="No tags" />
+      <CustomSelect id="cs-none" aria-label="Project" items={[]} emptyText="No projects" placeholder="Choose" />
       <CustomSelect id="cs-filter" aria-label="Shade" items={SHADES} filterable onValueChange={v => window.__log.push("cs:" + v)} />
     </div>
     <div dir="rtl" style={{ display: "flex", gap: 16 }}>

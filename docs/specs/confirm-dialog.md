@@ -54,7 +54,7 @@ Toast (after the fact, with Undo when undo is possible: prefer that to a confirm
 | description ink | default, not Dialog's muted | Radix Themes, Primer, Fluent 2, Atlassian, Spectrum (5 of 8); the type rule "one step between a title and its body" | The description is the dialog's only body; muted under a 16/500 title stepped size, weight and ink at once (owner 2026-11-06: "the type balance on this dialog looks wrong") |
 | description's last line | trimmed to its baseline (`text-box: trim-end cap alphabetic`) when no content follows it | DESIGN_SYSTEM.md Q-T2: text that closes a block is read on its glyphs, as the title's cap starts it | The gap to the buttons read 18–19 on the glyphs against the 16 inset (owner 2026-11-06: "the spacing looks off"); now 14–15 |
 | buttons | Button soft neutral Cancel; soft danger action (`tone="danger"`), solid neutral otherwise | ChatGPT (grey Cancel, red-tinted action) | Pills follow the theme's Pills setting |
-| close control | none; Escape, Cancel and the scrim cancel | ChatGPT | — |
+| close control | none; Escape and Cancel cancel, a press on the scrim does nothing | ChatGPT | — |
 | initial focus | Cancel | WAI alertdialog (least destructive); Radix, Primer measured | — |
 | footer gap above | Dialog's section gap, 16 (12 compact) | shadcn, Radix Themes, Base UI, Atlassian 16 (audit 2026-10-07) | ChatGPT 12; was 20 (an extra 4 that matched no reference) |
 
@@ -254,3 +254,19 @@ starts at y 328.07. That is Dialog's, reported to the lead rather than changed h
 
 ## Behaviour engine (plan C5), 2026-11-15
 - C5.4 (owner's pick "Buttons or Escape only"): the scrim no longer cancels; Dialog's new `dismissOnBackdrop` is passed false. C5.3: the page keeps its scrollbar gutter while locked (modal.ts `lockPageScroll`). Verified by tests/behaviour modal suite.
+
+## A running action holds, 2026-12-22 (system review, SF-02)
+
+- **What changed:** while a promise from `onConfirm` is pending, Escape does nothing, as the backdrop and the disabled
+  Cancel already did; focus stays on the action, and `onOpenChange(false)` is said once, when it is done. It used to
+  report `onCancel` while the action went on. A failed action leaves it open, and Escape cancels again.
+- **Why:** floating/F-07 in `docs/research/system-review-2026-12-22`. `useModalHold` in modal.ts; held by the behaviour `modal` suite.
+
+### 2026-12-23 · Native props (SF-54, floating/F-17)
+
+- `id`, `data-*`, `style`, `aria-label` and handlers pass to Dialog; they were dropped. The role stays `alertdialog`.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens, the dialog's `close` event as it is canceled, and the action's press as it finishes, also after a wait.
+- An action that finishes after the dialog has left the page tells nothing; it used to call `onOpenChange` anyway. Held by the behaviour `open-change` suite.

@@ -19,7 +19,7 @@ export interface BadgeGroupProps extends HTMLAttributes<HTMLDivElement> {
   overflowLabel?: string;
 }
 /** Native auto-popover supplies Escape, light dismissal and focus restoration. */
-export const BadgeGroup = forwardRef<HTMLDivElement, BadgeGroupProps>(function BadgeGroup(
+export const BadgeGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, BadgeGroupProps>(function BadgeGroup(
   { overflow = "inline", visibleCount, overflowLabel = "More statuses", children, className, style, ...rest }, ref,
 ) {
   if (typeof visibleCount === "number" && (!Number.isFinite(visibleCount) || visibleCount < 0)) throw new RangeError("BadgeGroup: visibleCount must be a nonnegative finite number or auto.");
@@ -39,7 +39,7 @@ export const BadgeGroup = forwardRef<HTMLDivElement, BadgeGroupProps>(function B
     panel.addEventListener("toggle", onToggle);
     return () => panel.removeEventListener("toggle", onToggle);
   }, []);
-  useAnchoredPosition(trigger, popup, open, { side: "bottom", align: "start", offset: POPOVER_OFFSET, padding: OVERLAY_PADDING });
+  useAnchoredPosition(trigger, popup, open, { side: "bottom", align: "start", offset: POPOVER_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => { if (popup.current?.matches(":popover-open")) popup.current.hidePopover(); } });
   useImperativeHandle(ref, () => root.current!, []);
   const count = visibleCount === "auto" ? Math.min(fitted, items.length) : visibleCount === undefined ? items.length : Math.max(0, Math.min(items.length, Math.floor(visibleCount)));
   const hidden = items.length - count;

@@ -29,6 +29,8 @@ export const JOBS = [
   { job: 'title', name: 'title', when: "A component's or an item's own title, the display name included (a file's, a card's)", example: 'Card',
     off: { part: { name: 'title' } }, rule: 'a React `name` that is not a string is display text: `title`' },
   { job: 'label', name: 'label', when: "A control's visible name", example: 'Field', off: {} },
+  { job: 'heading level', name: 'headingLevel', when: "The outline level of a component's or a part's heading, a number", example: 'Section heading',
+    off: { prop: { level: 'headingLevel', 'title-level': 'headingLevel' } } },
   { job: 'second line', name: 'description', when: 'The line that explains a title or a label', example: 'Page header',
     off: { part: { lede: 'description', subtitle: 'description', subheading: 'description' }, prop: { lede: 'description', subtitle: 'description', subheading: 'description' } } },
   { job: 'tabular facts', name: 'meta', when: 'Facts in a column of their own: a size, a time, +N −N; never the second line', example: 'Asset row', off: {} },

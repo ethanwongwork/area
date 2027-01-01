@@ -136,4 +136,37 @@ behaviour("toast", ({ it }) => {
       await page.send("Emulation.setEmulatedMedia", { features: [] });
     }
   });
+
+  it("a toast enters once: a dialog opening or closing doesn't replay it (M-03)", async page => {
+    await raise(page, "One", "Two");
+    await page.eval(() => { window.__ran = []; document.addEventListener("transitionrun", e => { if (e.target.matches(".area-toast")) window.__ran.push(e.target.textContent); }, true); });
+    const ran = () => page.eval(() => window.__ran.splice(0).length);
+    await page.eval(() => window.__dialog(true));
+    await page.settle();
+    must(await page.eval(() => !!document.querySelector("dialog .area-toaster")), "the region is in the dialog");
+    await page.step("opening", async () => assert.equal(await ran(), 0));
+    await page.eval(() => window.__dialog(false));
+    await page.settle();
+    await page.step("closing", async () => assert.equal(await ran(), 0));
+    await raise(page, "Three");
+    await page.step("a new toast enters, alone", async () => assert.ok(await page.eval(() => window.__ran.length > 0 && window.__ran.every(text => text.includes("Three")))));
+  });
+
+  it("a stack taller than the window scrolls, from the newest toast (F-14)", async page => {
+    const read = () => page.eval(() => {
+      const region = document.querySelector(".area-toaster"), items = region.querySelectorAll("li"), last = items[items.length - 1].getBoundingClientRect();
+      return { top: region.getBoundingClientRect().top, first: items[0].getBoundingClientRect().top, right: innerWidth - last.right, bottom: innerHeight - last.bottom };
+    });
+    await page.move(8, 8);
+    await raise(page, "One");
+    const one = await read();
+    await raise(page, ...Array.from({ length: 29 }, (_, i) => `Toast ${i + 2}`));
+    await page.step("the newest stays in its place", async () => { const now = await read(); assert.deepEqual([now.right, now.bottom], [one.right, one.bottom]); assert.ok(now.top >= 0 && now.first < 0); });
+    await page.eval(() => { document.querySelector(".area-toaster").scrollTop = 0; });
+    await page.step("the first can be reached", async () => assert.ok((await read()).first >= 0));
+    const r = await page.rect(".area-toaster__list > li");
+    await page.move(r.cx, r.cy);
+    await raise(page, "Late");
+    await page.step("under the pointer it keeps its place", async () => assert.ok((await read()).first >= 0));
+  });
 });

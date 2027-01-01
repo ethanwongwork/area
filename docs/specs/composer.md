@@ -44,7 +44,7 @@ chatgpt  body 768 × 52, radius 26, no border; shadow 0 0 0 1px 4%, 0 2px 8px 4%
   footer grid, padding 8, column-gap 8: [36px action] [input] [actions]
   input  16px, 26px line, 13px from the top
   actions 36px round, ghost ink rgb(143); voice/send 36px round
-area     shell, padding 8 (7 + 1 border), radius 16, Card's edge (#ee), no resting shadow
+area     shell, padding 8 (7 + 1 border), radius 16, the chat edge (Blocks in light, the card edge in dark), no resting shadow
   entry  flex, gap 8: leading actions, textarea, trailing actions, 32px send Button (radius 8; `submitPill` makes it round)
   input  16/24, 4px block padding (32px row); 8 inline, none at the start after a leading action (inline layout)
 ```
@@ -54,7 +54,7 @@ area     shell, padding 8 (7 + 1 border), radius 16, Card's edge (#ee), no resti
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
 | input · type | **16/24** (`text-lg`) | ChatGPT 16px (26 line); type ramp body 16/24 | Was 14/20. The row stays 48px: (32 − 24) / 2 = 4px padding |
-| shell · edge | **1px Card's edge `light-dark(neutral-100, neutral-750)`** (rgb 238; composer.css:17-18) | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
+| shell · edge | **1px: the Blocks edge in light, the card edge (`composer-edge`) in dark** (owner, 2026-12-23; one token holds both, `composer-edge`); half of it stays at Edge contrast 0 | Audit S7a (owner 2026-09-30): a surface standing alone on the page takes Card's edge; ChatGPT's 4% ring (about rgb 245) | Was `border-decorative` rgb 243, the faintest edge in the system, and before that the field edge (226) |
 | shell · hover | edge `input-edge-hover` #d4, not while focused or disabled (composer.css:36) | Audit S7a: Input's hover step | — |
 | shell · focus | edge and outline `composer-focus-color`, the quiet neutral (`border-subtle` at default contrast), plus the field halo (composer.css:37) | Audit S1 left Composer out of the blue field focus: a surface that holds a field | Input, Textarea and Select take the blue `field-focus-color` |
 | shell · shadow | none at rest (focus keeps its halo) | owner 2026-09-26: no control has a resting shadow | ChatGPT floats on 0 2px 8px 4%; superseded |
@@ -287,3 +287,43 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q2.** Escape folds an expanded field only when no input method is composing.
 - **Q20.** A drop or a paste of files is said through the shared announcer ("2 files added").
 - New behaviour suite `composer` (keys, focus, submit, IME guards, files).
+
+- 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
+  frame is missing or fainter (Stroke width 0, Cards stroke near 0).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The Blocks edge (SF-35, D-27)
+
+- The frame is the chat cards' edge, 12.5% of the text colour, as Plan, Queue, Edit summary and Code block; it was the Cards edge. It still turns to the strong stroke under increased contrast.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · `fullWidth`; the empty room is the field's (X-17, CD-10)
+
+- `fullWidth` fills the column, as the fields' does; without it the composer stops at `--area-composer-inline-size` (480), unchanged. With `header` or `footer` the group takes it.
+- A press on the shell's padding or between the buttons of its actions row focuses the field; it did nothing.
+
+### 2026-12-23 · The stronger dark edge comes back (owner)
+
+- Owner, 2026-12-23: "restore the stronger dark edge". In dark the frame is the card edge again (`composer-edge`), 1.64:1 on the page and 2.61:1 on a gallery well, where the Blocks edge read 1.26:1 on both; light keeps the Blocks edge, 1.27:1. Composer and Approval still draw one edge. This supersedes the dark half of D-27; Plan, Queue, Edit summary and Code block keep the Blocks edge in both themes.
+
+### 2026-12-23 · The edge is one token
+
+- `composer-edge` holds both halves (the Blocks edge in light, the card edge in dark), so a host's own question card that reads it
+  matches; it held the card edge in both modes, and the app's question set stood on a lighter edge in light. Nothing moves in Area's own.
+
+### 2026-12-28 · The edge stays at Edge contrast 0 (PR-17)
+
+- The frame of Composer and Approval vanished at Edge contrast 0 (1:1 in both themes). It now keeps half of its default there, by the
+  rule Fields and Options have (D-70, `controlStrength`): 1.12:1 in light and 1.16:1 in dark on the page, rising to the same 1.27 and
+  1.64:1 at 4. From 4 up nothing moves. `composer-edge` reads `edge-blocks-control` in light, so Code block, Plan, Queue and Table,
+  which read `edge-blocks`, still lose theirs at 0.

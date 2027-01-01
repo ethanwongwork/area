@@ -20,7 +20,7 @@
   .area-button-group--full-width { display: flex; inline-size: 100%; }
   .area-button-group--full-width > * { flex: 1 1 0; min-inline-size: 0; }
   .area-button-group--soft { --_group-bg: var(--area-bg-component); --_group-edge: var(--area-edge-buttons); }
-  .area-button-group--outline { --_group-bg: var(--area-bg-surface); --_group-edge: var(--area-edge-control); }
+  .area-button-group--outline { --_group-bg: light-dark(var(--area-bg-surface), var(--_over-content, transparent)); --_group-edge: var(--area-edge-control); }
   .area-button-group--sm { --_group-height: var(--area-control-sm); --_group-icon: var(--area-icon-sm); --_group-text: var(--area-control-sm-text); --_group-leading: var(--area-control-sm-leading); --_group-radius: var(--area-radius-control-sm); }
   .area-button-group--md { --_group-height: var(--area-control-md); --_group-icon: var(--area-icon-md); --_group-text: var(--area-control-md-text); --_group-leading: var(--area-control-md-leading); --_group-radius: var(--area-radius-control-md); }
   .area-button-group--lg { --_group-height: var(--area-control-lg); --_group-icon: var(--area-icon-lg); --_group-text: var(--area-control-lg-text); --_group-leading: var(--area-control-lg-leading); --_group-radius: var(--area-radius-control-lg); }
@@ -37,6 +37,8 @@
     position: relative;
     box-shadow: none;
   }
+  /* An icon-only child keeps its square; the ones with words give way (C5A-12; DESIGN_SYSTEM.md, "Text that cannot fit"). */
+  .area-button-group:not(.area-button-group--full-width) > .area-button--icon-only { flex: none; }
   /*
    * The group paints its children, so a child keeps the group's quiet skin whatever variant
    * it names: a default (solid) Button reads as a ghost child, not a white label on the
@@ -49,12 +51,15 @@
   }
   .area-button-group > .area-button--solid.area-button--neutral:not([data-selected]) {
     --_fg: var(--area-fg-quiet);
+    --_bg-active: var(--area-bg-component-pressed); /* a neutral ghost's press, past the selected plate (2026-12-22; it was the selected plate) */
   }
   .area-button-group > .area-button--solid[data-selected] {
     --_bg: var(--_surface-active);
     --_bg-hover: var(--_surface-active);
-    --_bg-active: var(--_surface-active);
+    --_bg-active: var(--_surface-pressed); /* a selected child still presses, as every on toggle (2026-12-22) */
   }
+  /* Its quiet skin takes the ordinary ring, not a solid's stand-off one, which overlapped the next button (2026-12-22). */
+  .area-button-group > .area-button--solid:focus-visible { outline-color: var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* The group fill is the rest fill only: a pressed toggle keeps Button's selected fill,
      which a same-specificity group rule loaded later used to overwrite. */
   .area-button-group > .area-button:not([data-selected]) { --_bg: var(--_group-bg); }
@@ -82,13 +87,14 @@
   .area-button-group--outline > .area-button + .area-button::before { content: none; }
   /* A disabled button dims on its own, so the seam beside it is drawn by the enabled neighbour,
      at full strength (audit A-23 A, owner 2026-09-30): a disabled button gives up its divider
-     and the enabled button before it draws one at its end instead. */
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled) + .area-button:disabled::before { content: none; }
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled):has(+ .area-button:disabled) { z-index: 1; }
-  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled):has(+ .area-button:disabled)::after {
+     and the enabled button before it draws one at its end instead, on the pixel the two edges share. An inactive
+     button is unavailable as a disabled one is (2026-12-22). */
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]) + .area-button:is(:disabled, [data-inactive])::before { content: none; }
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]):has(+ .area-button:is(:disabled, [data-inactive])) { z-index: 1; }
+  .area-button-group:not(.area-button-group--outline) > .area-button:not(:disabled, [data-inactive]):has(+ .area-button:is(:disabled, [data-inactive]))::after {
     content: "";
     position: absolute;
-    inset-inline-end: 0;
+    inset-inline-end: calc(-1 * var(--area-stroke-width));
     inset-block: var(--_group-divider-inset);
     inline-size: var(--area-stroke-width);
     background: var(--_group-divider);
@@ -100,4 +106,7 @@
      parts overlap aren't dimmed twice (audit H-26). One disabled part still dims alone. */
   .area-button-group:has(> .area-button:disabled):not(:has(> .area-button:not(:disabled))) { opacity: var(--area-opacity-disabled); }
   .area-button-group:has(> .area-button:disabled):not(:has(> .area-button:not(:disabled))) > .area-button:disabled { opacity: 1; }
+  /* Every part unavailable and at least one inactive: the seams fade with the parts. Never the group: an inactive button
+     takes focus, and its ring stays at full strength. */
+  .area-button-group:has(> .area-button[data-inactive]):not(:has(> .area-button:not(:disabled, [data-inactive]))) { --_group-divider: color-mix(in srgb, var(--area-edge-control) calc(var(--area-opacity-disabled) * 100%), transparent); }
 }

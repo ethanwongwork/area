@@ -145,7 +145,7 @@ step of its own, so a blue Tag, a blue column and a blue link are one blue.
 | `text` | words in the hue: a Tag label, a column's count, a hued link | the tone's ink, `fg-<tone>` (neutral `fg-default`) | 4.5:1 on the page, the surfaces and each of its own tints |
 | `icon` | a glyph or dot that stands alone | the tone's mark, `fg-<tone>-mark`: the first rung from 500 that clears 3.5:1 on white, the tone's ink in dark (neutral `fg-muted`) | 3:1 on the page, the surface and its tint |
 | `border` | an outline in the hue | the tone's stroke, `<tone>-border` (gray and neutral: the control edge `border`) | the ambient stroke tier, as the tone strokes |
-| `bg`, `bg-hover`, `bg-active` | the soft tint and its steps | `<tone>-surface`, `-hover`, `-active` (neutral: rgba(42,28,0,.07), dark white 10%, with the hover and selected washes laid over it) | its words, 4.5:1 |
+| `bg`, `bg-hover`, `bg-active` | the soft tint and its steps | `<tone>-surface`, `-hover`, `-active` (neutral: the soft-mark plate, `bg-mark`, `-hover`, `-pressed`, so a neutral Tag and Badge match; owner, 2026-12-22, D-04) | its words, 4.5:1 |
 | `accent`, `on-accent` | the strong fill and the words on it | `<tone>-solid`, `fg-on-<tone>` (gray: warm 500 under white; neutral: the neutral solid) | 4.5:1 |
 | `bg-translucent` | a ground that sits on any ground: a Board column | `bg` at 50%, see-through (neutral: the default ink at 3%) | — (the words on it are the column's) |
 | `border-translucent` | a ring on a tinted ground | `text` at 10%: a Board card's ring at the default Cards stroke | — (decorative) |
@@ -164,12 +164,12 @@ was last looked at) is a state apart: a 6 dot in `accent-indicator`, never a col
 
 **Emphasis roles.** Area has one chosen colour, the accent (any hue, strength and solid step), plus neutral. Components never
 offer an accent tone. They paint one of two roles, and the `action` and `selection` settings
-decide whether each is neutral or the accent. Action defaults to neutral, Selection to the accent (2026-10-22):
+decide whether each is neutral or the accent. Both default to neutral (Selection since 2026-10-25):
 
 | Role | Tokens | Paints |
 |---|---|---|
-| Action: what you press to commit | `action-solid`, `-solid-hover`, `fg-on-action`, `fg-action` | A neutral solid Button's fill and everything built on it: Split button, Composer send, footer actions. Soft, outline and ghost Buttons stay neutral. |
-| Selection: what shows state | `selection-solid`, `-solid-hover`, `fg-on-selection`, `fg-selection`, `selection-surface`, `-band`, `-edge`, `stroke-selected`, `selection-highlight` | A selected container's edge (Card, Asset card, choice cards); Checkbox, Radio, Switch on; Slider, Progress and Spinner fills; Calendar selected days and range band; selected Chip; the Tabs indicator; the Nav marker; checks in Menu, Select, Combobox, Model picker and Tree view; Alignment picker bars; the swatch picker ring; the Avatar active ring; a linked code line; selected text (`::selection`: the accent's active surface, or the pressed wash at Neutral) |
+| Action: what you press to commit | `action-solid`, `-solid-hover`, `-solid-pressed`, `fg-on-action`, `fg-action` | A neutral solid Button's fill and everything built on it: Split button, Composer send, footer actions. Soft, outline and ghost Buttons stay neutral. |
+| Selection: what shows state | `selection-solid`, `-solid-hover`, `-solid-pressed`, `fg-on-selection`, `fg-selection`, `selection-surface`, `-band`, `-edge`, `stroke-selected`, `selection-highlight` | A selected container's edge (Card, Asset card, choice cards); Checkbox, Radio, Switch on; Slider, Progress and Spinner fills; Calendar selected days and range band; selected Chip; the Tabs indicator; the Nav marker; checks in Menu, Select, Combobox, Model picker and Tree view; Alignment picker bars; the swatch picker ring; the Avatar active ring; a linked code line; selected text (`::selection`: the accent's active surface, or the pressed wash at Neutral) |
 | Neither | — | Row plates (hover, current, selected), the Segmented thumb, surfaces, text, dividers and field chrome. On a row only the mark takes the role. |
 
 Each role is its neutral endpoint mixed toward the accent by the setting's 0/1 switch. The keyboard focus ring follows
@@ -186,7 +186,7 @@ neutral; Selection Accent puts the accent in state marks, selected edges and the
   than a description: a placeholder (`fg-placeholder` is the subtle ink), a menu's shortcut, a timestamp, an empty
   value, line numbers; never a description. All three are text and keep 4.5:1 on every ground they sit on (and the
   dark APCA content floor, Lc 60), so subtle is a narrow step: solved on the deepest ground's hover fill, it is a hair
-  off muted in light at Layer contrast 50 (#696969 against #646464), and in dark at the defaults the APCA floor leaves
+  off muted in light at Layer contrast 50 (#696969 against #636363), and in dark at the defaults the APCA floor leaves
   no room under muted, so it is muted's #b9b9b9 there (a step appears on lighter dark grounds). Dark muted steps back
   from #c5c5c5 (1.49 off the default ink) to #b9b9b9 (1.70), the darkest grey the APCA floor allows on the fills it
   sits on (plan A3.1); light keeps its 2.5. Disabled ink (`fg-disabled`) is for disabled text only, a share of the way from its ground to muted, so
@@ -206,7 +206,8 @@ neutral; Selection Accent puts the accent in state marks, selected edges and the
     (Card, Asset card, Design card, File tile, a File upload row, Asset row, Board card; owner,
     2026-11-11, "500 in the default ink for every item name"); and labels on fills, tracks and static
     marks: Buttons on every variant (owner 2026-10-08, kept 2026-11-11), Segmented options, every Badge,
-    Kbd, Citation, Indicator counts and Avatar initials; the selected Tab.
+    Kbd, Citation, Indicator counts and Avatar initials; the selected Tab; and bold words in running text, `<strong>`
+    and `<b>` (`base.css`; owner, 2026-12-22: the browser drew them at 700). In a heading they keep the heading's weight.
   - **600** (`weight-heading`) is for titles from `title-sm` up: a page's own title (Page header `md`
     and `lg`), a document's title and its larger headings. Never a row, a label or a control.
 - **A label over a run of rows** (a menu group, a nav section, a list section, a shortcut group, an
@@ -264,18 +265,25 @@ Pressed; [Theming](THEMING.md#settings), interaction states), each built on the 
 presses need their own role. On a control fill (Segmented's and soft Toggle group's options on their track, Board's add
 row) the press is `bg-pressed-track`: the pressed wash, capped where the muted label keeps 4.6:1 on that ground's
 control fill (`layers.css`, solved from the fill's lightness; 8.5% black on the page's control fill at the defaults).
-On a soft mark (Chip input) it is `bg-mark-pressed`, past `bg-mark-hover` by the Pressed fill's share. A changed line
+Those same options
+hover at `bg-hover-track`, half of that press (2026-12-22: the hover wash reached the capped press, so a press under a
+mouse showed nothing). On a soft mark (Chip input) it is `bg-mark-pressed`: past `bg-mark-hover` by the Pressed fill's share in light, the
+pressed wash over the mark in dark (hover 17%, pressed 24% white). A mark whose words are muted (Citation) presses at
+`bg-mark-hover` and hovers half way there, since its words fall under 4.5:1 past it. A changed line
 is `bg-change-added` / `bg-change-deleted` in Diff and Code block alike. A literal stays only where no theme role can
 hold (media chrome, colour gradients and the swatch palette's ring on arbitrary colours, a solid's dark press), and is
 marked `spec`.
 
 Three rules hold the table together (plan B7.1–B7.3, 2026-11-14; `cohesion.test.mjs` holds each):
 
-- **Every hover plate has a pressed plate** one step past it: `bg-component-hover` presses to `bg-component-pressed`,
+- **Every hover plate has a pressed plate** one step past it, and the press outranks the hover (2026-12-22; a mouse
+  press is always a hover too, so a hover rule made heavier by its exclusions hid it on Table's rows and plate Tabs): `bg-component-hover` presses to `bg-component-pressed`,
   `bg-hover` to `bg-pressed`, a glass or a band to its own firmer step. A control that answers the pointer with its
   ink or its edge alone (Nav's row actions, a field) has no plate to press.
 - **Press shows on every item, selected and current included**: a click on the current page, the chosen value or an
-  on toggle is still a click. The selected plate presses to the pressed plate; an on toggle in a tone steps back to
+  on toggle is still a click. The selected plate presses to the pressed plate, a chosen option on a track too (Segmented,
+  Toggle group), and a current row without a plate shows it while held (marker Nav, Table of contents; owner
+  2026-12-22); an on toggle in a tone steps back to
   its hover tint (a step past its firmest tint took the tone's words under 4.5:1); a chosen solid (a Calendar day, a solid toggle) presses a step past its hover, as every solid.
 - **Open is pressed** ("Open"): a trigger whose popup shows (`aria-expanded="true"` with any `aria-haspopup`, a
   toggle tip that is pinned, a picker's `data-open`) holds its pressed paint until the popup closes, so the press that
@@ -285,6 +293,13 @@ Three rules hold the table together (plan B7.1–B7.3, 2026-11-14; `cohesion.tes
   actions) keeps its pressed ink. Written once each: in `button.css` for every Button and in the field shell
   (`input.css`, "Press and open") for the pickers. A submenu's row is a list's highlight, not a trigger's press: it
   keeps the hover plate while its submenu shows.
+
+**One ring per control** (system review 2026-12-22, SF-65). A field shows its ring while its text control holds focus; a
+Button, an action or a stepper inside it shows its own and the field none. A ring never meets a clipped edge: a part
+that starts on one draws it inside (an Input group's Button, a Property list's handle, a List box's option, a flush Code
+block), a part that shortens clips its words and never itself (Breadcrumb's link, 2026-12-23), and a
+scroller whose first control starts on its top edge gives the ring room (Panel's body, a linked Code block). On a solid
+fill it takes the solid placement, a chosen Calendar day included.
 
 **Selection when the list isn't focused** (components audit V15, 2026-11-07; the code editor's inactive selection): a
 list with its own focus (List box, Tree view in navigation mode, a Table that holds a checkbox, link or focusable row)
@@ -345,16 +360,29 @@ own step.
   |---|---|---|
   | Control | `focus-offset` | Button, Chip, Badge links and removes, Tag's remove, Toggletip, a field and its actions and steppers, Select and its pickers' triggers, Checkbox, Radio, Switch, Slider and Color picker thumbs, Segmented and Toggle group items, Pagination pages, Calendar days, Breadcrumb links (on their plate), Panel toggle, Chart |
   | Solid fill | `focus-solid-offset` | a solid Button (Split button's, Composer's send) and a solid Badge link: off by the gap, or under Inset inside one pixel in, in the fill's ink. A checked Checkbox or Radio and an on Switch take `focus-gap` |
-  | Container or text | `focus-gap` | Card, Asset and Design cards, choice cards, Toolbar, Toaster, Table wrapper, Code block, Link, Mention, Citation, Abbreviation, Video player, Board card |
-  | Row, tab or cell | inside, by its own width | Nav, Tree view, Accordion, Step, Token row, Table rows, Plan and Queue heads, Edit summary, Approval options, Prompt suggestions, List box grid, Time field segments, Board's add row, Scroll area, Tabs (on a part) |
+  | Container or text | `focus-gap` | Card, Asset and Design cards, choice cards, Toolbar, Toaster, Table wrapper, Code block, Link (and a bare link in a Message), Mention, Citation, Abbreviation, Video player, Board card |
+  | Row, tab or cell | inside, by its own width | Nav, Tree view, Accordion, Step, Token row, Table rows, Plan and Queue heads, Edit summary, Approval options, Prompt suggestions, List box grid, Board's add row, Scroll area, Tabs (on a part), Color swatch palette cells (on the swatch, `focus-gap` of surface between the ring and the colour) |
   | Plate alone | none | Menu rows (active descendant) |
 
   One indicator per row: a ring or a plate, never both. Within a setting a ghost or plain control may draw its ring
   inside by its own edge, so it never overlaps a neighbour in a tight toolbar. A ring never sits flush on a solid fill of
   its own colour, and under Contrast More every ring is 3px and off by the gap ([Contrast](CONTRAST.md#focus)).
 
-- **Solid fills** step one way: hover is further from the page, pressed one more
-  (`--_solid-active` in `button.css`).
+- **Solid fills darken, on hover and again on press**, in light and dark, whatever their label (owner, 2026-12-28, P3-13:
+  a warning button that faded as you pressed it read as turning off). The press carries on from the hover, as far again at
+  Pressed fill 100 (`<tone>-solid-pressed`, `action-solid-pressed`, `selection-solid-pressed`; `emit/base.ts`). The hover is
+  the first later palette rung that is really darker, with a press darker again (`solidHoverAt`, `color/scale.ts`): usually the
+  next one, but a family built on a very dark brand color can hold a lighter rung after it (owner, 2026-12-30, C7C-13:
+  #1a237e → #182265 → #171f4d). A black label loses contrast as its fill darkens, so where a rung would take it under its floor on
+  the press the fill darkens only as far as the label holds: warning in dark goes #fe9c51 → #f49c5a → #ea9c62 (Lc 60.3, floor 60),
+  a smaller step than its light one. A fill already at that floor rests a little lighter first, by the least that makes room,
+  then darkens (owner, 2026-12-30, P3-13): nine accent fills in dark, at hues 25, 50 to 70 and 225 to 255, by .018 of lightness
+  at most; no named accent is one. Every accent, at every Shade and Accent strength, darkens. A system's own colors never move at
+  rest, so a bright primary under a black label can still lighten in dark, and so can its harmonized warning and caution. The
+  dark neutral solid steps down from #f3 (#e2, #d1).
+- **Words over a picture stand on one scrim** (Design card's `--_scrim`; owner, 2026-12-30, RV2-03): clear to 61% black
+  where the words' row starts, 70% at the foot. White words keep 4.5:1 over a white picture, and so does a detail at 80% of
+  the ink.
 - **Hover changes one thing:** the plate, the edge or the underline. Ink and opacity stay
   fixed. Pointer hover sits under `@media (hover: hover)` so a tap leaves no stuck plate.
 - **Hover-revealed content hides only where there is hover** (plan B7.11, 2026-11-14): row actions, a Card's
@@ -374,7 +402,7 @@ own step.
     custom-select.md Q3). `data-selected` is their hook; native Select's is `:checked`. The plate outranks the
     highlight and gives way to the press.
 - **Off states.**
-  - One off-track grey, `edge-control`, for the Switch track and the Slider and Progress
+  - One off-track grey, `fill-track`, for the Switch track and the Slider and Progress
     rails.
   - One glyph-edge grey, `edge-control-hover`, for Checkbox and Radio edges and the Slider
     thumb.
@@ -418,7 +446,7 @@ own step.
   `cursor: progress`) and ignores clicks. A loading Composer keeps its field editable and
   turns send into Stop.
 - **Pending is not disabled either** (system status 2026-11-18, step C4). An item still on its way (a Message being
-  sent, a queued prompt sending) dims its words by `opacity-pending` (0.6); its actions and its status stay at full
+  sent, a queued prompt sending) dims its words by `opacity-pending` (0.72, the least that keeps them at 4.5:1); its actions and its status stay at full
   opacity. A partial opacity is always a role (`opacity-disabled`, `opacity-pending`), a fade's own 0 and 1, or a
   keyframe's step; a different meaning keeps its own measured value with its reason on the line (Property list's dragged
   row, 0.4, the place a row leaves while it moves; Indicator's pulse ring, from 0.6 in its keyframes).
@@ -446,9 +474,12 @@ own step.
     and lift, the tier's text, the focus ring, the status paint, and the disabled and read-only paint (plan B7.8, B7.10:
     a family sets only `--_bg-disabled`, `--_border-disabled` and `--_bg-read-only` where its seam or variant differs).
     `fields.test.mjs` fails a family that restates it.
-  - Soft fields are flat: a fill, no shadow, the Fields group's edge at rest and the control edge under the pointer.
+  - Soft fields are flat: a fill, no shadow, the Fields group's edge at rest and an outline field's hover edge under the
+    pointer (owner, D-10, 2026-12-22: the control edge was fainter than the rest edge, so it faded).
   - Outline fields rest on the Field shadow setting, which is 0 by default.
   - A group's seams are the field edge (`input-edge`), never a lighter line than the group's own.
+  - A Color field's opacity goes under its code where six characters have no room beside it, as two Number fields do in a
+    Panel row (P3-01; owner, 2026-12-30, SS-13). The room decides, never the code held, so a list takes one arrangement.
   - A label above its control sits `ui-stack` over it (Field, Slider's top label); a Panel caption sits the panel's
     `ui-stack − 2`.
   - Every field action that clears draws `dismiss`; `dismiss-circle` is a status mark. No part of a field is drawn by the
@@ -457,7 +488,8 @@ own step.
 - **Keycaps** are filled, not drawn: `bg-component-active`, no visible edge, the 24px box's
   corner, muted ink at 500.
   - Inside a Button the keycap is `currentColor` at 14% with the Button's ink, so it
-    survives hover, press and selection.
+    survives hover, press and selection. On a coloured solid its plate deepens instead, 12% of the ink's opposite, so
+    the key keeps 4.5:1 (5.78 to 5.92; owner, 2026-12-22).
   - In lists a shortcut is quiet: 12/16, 400, muted, and it takes a danger row's ink.
   - Escape is written "Esc".
   - A keycap set inside a plate takes the plate's corner less its inset (Approval's number square: 4 in a 10 plate,
@@ -537,7 +569,10 @@ role ([research](research/elevation-2026-10-14.md)):
   width 0, or what a Hairline leaves), and the frame takes the rim's strength instead (the brighter of the group's
   amount and the rim's, 16% at Shadow 8). Tooltip's role draws no rim: its inset line takes the strength. So a dark
   menu's edge is one 1px line (`check:rendered`, `dark-floating-edge`, asserts one step), where it was a two-tone 2px
-  edge.
+  edge. Since 2026-12-22 (owner; system review S3) what rests in the page follows: a Card, Panel, Surface and Composer draw
+  their frame alone in dark, and a raised thumb its own edge (`shadow-control-framed`: Segmented, Toggle group, Slider, a
+  trough's tab). The rim stands in where that line is missing or fainter than it (Stroke width 0, Cards stroke near 0). A
+  Board card has no border and keeps it (`shadow-resting-rim`).
 - **In dark, floating and modal surfaces sit a step above what is under them** (plan A7.2, owner 2026-11-11): they paint
   the floating ground, `bg-float`, the lightest layer under them (the raised layer or a Card's tone, at least L 0.12)
   plus 0.036 (#0c0c0c on the near-black page at the defaults); the page never lightens. In light `bg-float` is the
@@ -575,9 +610,11 @@ line ([audit](research/consistency-audit-2026-10-12.md)).
   - standalone dividers (Separator, Nav separators, the Tabs track, Table rows, Description
     list, Accordion's divided items, Shortcut list's divided rows);
   - frames with no shadow to carry them (Table, Description list, Code block, File upload,
-    Asset card's inner frame), and Composer's frame.
+    Asset card's inner frame), and Composer's frame. Its colour is `composer-edge`, as Approval's: in light the Blocks
+    group's, one edge for every card in a thread (owner, D-27, 2026-12-22), and in dark the stronger card edge (owner,
+    2026-12-23). It keeps half of that at Edge contrast 0, as a field does (2026-12-28).
 - `border-width` follows Stroke width, and is 1px again under increased contrast. It draws:
-  - the frames of surfaces that carry a shadow (floating surfaces, Panel, Card);
+  - the frames of surfaces that carry a shadow (floating surfaces, Panel, Card, Approval);
   - the seams inside them;
   - the edges of filled shapes (Alert, inline Code, the Segmented and Toggle group tracks).
 
@@ -591,21 +628,21 @@ owner's picks:
 | Group | Amount | What it draws | Read in |
 |---|---|---|---|
 | Cards | 4 (10%) | The frame round cards, asset cards, file tiles, attachments, board cards and surfaces | `approval.css`, `asset-card.css`, `attachment.css`, `card.css`, `design-card.css`, `preview-frame.css`, `surface.css` |
-| Blocks | 5 (12.5%) | The frame round code blocks, tables and preview frames in a page | `code-block.css`, `description-list.css`, `edit-summary.css`, `plan.css`, `queue.css`, `setting-row.css`, `table.css` |
+| Blocks | 5 (12.5%) | The frame round code blocks, tables and preview frames in a page | `code-block.css`, `description-list.css`, `edit-summary.css`, `setting-row.css`, `surface.css`, `table.css` |
 | Callouts | 4 (10%) | The frame round an alert or notice in the flow | `alert.css` |
-| Floating | 5 (12.5%) | The rim of menus, popovers, hover cards, toasts, dialogs, drawers and pickers | `popover.css`, `popup.css` |
+| Floating | 5 (12.5%) | The rim of menus, popovers, hover cards, toasts, dialogs, drawers and pickers | `material.css`, `popover.css`, `popup.css` |
 | Regions | 3 (7.5%) | The seams between panels and the app's regions | `panel.css`, `splitter.css`, `titlebar.css` |
-| Dividers | 4 (10%) | The rules between rows and sections: separators, table, list and accordion rows | `accordion.css`, `attachment.css`, `chart.css`, `code-block.css`, `command-palette.css`, `description-list.css`, `dialog.css`, `file-upload.css`, `inline-list.css`, `link-groups.css`, `menu.css`, `nav.css`, `overlay.css`, `plan.css`, `separator.css`, `setting-row.css`, `shortcut-list.css`, `step.css`, `table.css`, `tabs.css`, `timeline.css`, `toolbar.css`, `tree-view.css`, `turn-notice.css` |
+| Dividers | 4 (10%) | The rules between rows and sections: separators, table, list and accordion rows | `accordion.css`, `attachment.css`, `chart.css`, `code-block.css`, `command-palette.css`, `description-list.css`, `dialog.css`, `file-upload.css`, `inline-list.css`, `link-groups.css`, `menu.css`, `message.css`, `nav.css`, `overlay.css`, `plan.css`, `separator.css`, `setting-row.css`, `shortcut-list.css`, `step.css`, `table.css`, `tabs.css`, `timeline.css`, `toolbar.css`, `tree-view.css`, `turn-notice.css` |
 | Fields | 5 (12.5%) | The edge of soft fields: inputs, selects, number fields, text areas, pickers | `approval.css`, `input.css` |
 | Buttons | 3 (7.5%) | The edge of soft buttons, button groups, toggle groups and the Segmented track | `button-group.css`, `button.css`, `nav.css`, `segmented.css`, `split-button.css` |
 | Options | 4 (10%) | The edge of soft choice rows and choice cards | `choice.css` |
 | Tracks | 3 (7.5%) | The edge of slider, switch, progress and meter troughs | `progress.css`, `slider.css`, `switch.css` |
 | Tags | 4 (10%) | The edge of soft counts, tags and keys | `count.css`, `kbd.css`, `mention.css`, `tag.css` |
-| Media | 2 (5%) | A hairline round avatars, swatches and pictures | `asset-card.css`, `avatar.css` |
+| Media | 2 (5%) | A hairline round avatars and pictures | `asset-card.css`, `asset-row.css`, `avatar.css`, `color-picker.css`, `file-image.css`, `file-tile.css`, `preview-frame.css` |
 <!-- strokes:end -->
 
 Fixed, in no group: outline Button, Badge and Chip, outline fields, solid fills, ghost and toolbar buttons, rows, unchecked
-Checkbox and Radio boxes, focus rings, selected edges, field state and disabled edges, inline Code, Composer. A soft Code
+Checkbox and Radio boxes, focus rings, selected edges, field state and disabled edges, inline Code. A soft Code
 block stays fill only. Width still follows the job (above); a group sets only colour. The rungs below remain only for
 what no group covers (read from `packages/styles/src`, 2026-11-11).
 
@@ -616,7 +653,7 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
 | `border-decorative` | #f3 | Input group's frame and seams |
 | `border-float` | #ee (dark #4b) | A Material's frame (`material.css`); floating frames read the Floating group |
 | `border-card` | #ee | Board card's ring under increased contrast |
-| `border-divider`, `edge-control` | #e2 | `border-divider`: Chart's baseline, Token row's code edge, the Tabs track (beside `edge-dividers`), a containerless Asset card's frame. `edge-control`: control and field edges, off tracks, Box model's border box |
+| `border-divider`, `edge-control` | #e2 | `border-divider`: Chart's baseline (the value zero, over the gridlines), an outline Token row's edge (all that draws it), a containerless Asset card's frame. `edge-control`: control and field edges, off tracks, Box model's border box |
 | `border-faint` | #e2 | Disabled field edges (Input, Textarea, Number field, Select, Custom select, Date picker, Tag picker, OTP field, Composer, Input group) |
 | `border-subtle` | #d4 | Box model's margin line |
 | `edge-control-hover` | #d4 | Control edges on hover. At rest: Checkbox and Radio, Tree view's check, Slider and Color picker thumbs, Calendar tiles and its today ring |
@@ -640,7 +677,7 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   - a footer sits as far under the last row as above the edge (Command palette: 12 and 12);
   - rows without rules take the plain UI row; the extra room ruled rows carry is for the rule (Shortcut list: 32, 36
     divided).
-- **A divider is the lightest line**, the Dividers group (`edge-dividers`, 3 by default: 7.5% of
+- **A divider is the lightest line**, the Dividers group (`edge-dividers`, 4 by default: 10% of
   the text colour), unless it carries data or is an opt-in that asks for weight (owner: "dividers
   that are inset to have a very light subtle stroke by default"). Increased contrast still firms every line. Was: a standalone divider
   sat a step darker than a seam. Enforced by `cohesion.test.mjs` ("dividers only where
@@ -650,12 +687,17 @@ what no group covers (read from `packages/styles/src`, 2026-11-11).
   disabled field's `border-faint`) may use the raw rungs.
 - **The raised-plate edge** (Segmented thumb, soft Toggle group selection, Badge modern) is
   `edge-selected` with `shadow-control`.
-- **Translucent lines are only for content Area cannot know.** The swatch ring is 10% black
-  or white over swatches, colour areas, tracks and image wells. Code's on-colour edge is
+- **Translucent lines are only for content Area cannot know.** The swatch ring (`token-swatch-ring`) is
+  20% of the ink in light and 24% in dark over a sample of a colour (a swatch, a colour card), so a sample near its
+  plate's colour is still outlined (owner, 2026-12-28, P3-18). Pictures, image wells, colour areas and tracks take the
+  Media hairline (`edge-media`, 5%). Code's on-colour edge is
   `currentColor` at 20%. On a ground Area knows, lines are opaque.
 - **Translucent fills follow the same rule.** They are `bg-hover`, `bg-active` and
-  `bg-pressed`; `bg-mark` and `bg-mark-hover`; `currentColor` 12% for a dismiss plate on a
-  pill; and `currentColor` 14% for a keycap in a Button. Everything else is an opaque rung.
+  `bg-pressed`; `bg-mark` and `bg-mark-hover`; and the plates on a colour: in the ink
+  inherited there, 12% hovered and 20% pressed (a dismiss on a pill or an Alert), 14% for a keycap in a Button, written
+  once in `base.css` (`--_on-color-*`). An `overColor` Button carries words, so under a light ink its plates are black at the
+  same strengths and the words gain contrast (owner, 2026-12-30, C7B-04); under a dark ink they are the ink's.
+  It takes no material (owner, 2026-12-31). Badge's held plate darkens under a light ink for the same reason. Everything else is an opaque rung.
 
 ## Size and shape
 
@@ -813,7 +855,8 @@ and `emit/base.ts`; never copy a table into a component
     component inside keeps its own type. Test: `cohesion.test.mjs` ("a host's text rules leave components alone").
 - **Shared controls use the same tier's icon, text and gap tokens.**
 - **Icon-to-label gap:**
-  - 6 at sm, md and lg; 4 at xs, and at sm and md in Compact (lg keeps 6);
+  - 6 at sm, md and lg; 4 at xs, and at sm and md in Compact (lg keeps 6); in Comfortable sm, md and lg open together,
+    8 at type 13 (10 at type 16), so a larger control never has the smaller gap (2026-12-22; lg stayed 6);
   - list rows use `ui-cluster` (6 / 8 / 10 at Compact / Default / Comfortable; owner 2026-11-11, plan B2.3), one
     value for Menu, Nav, Tree view, the palette and every picker's options;
   - hosts (Button group, Toolbar) never re-tier a child's gap, and layout spacing never
@@ -841,13 +884,22 @@ and `emit/base.ts`; never copy a table into a component
 - **Targets** (plan A11.2; WCAG 2.5.8). Every interactive part under 24 on either axis owns one shared invisible
   target (inset.css): a box centred on it of max(its size, 24) on each axis, 44 under a coarse pointer, as Badge's and
   Tag's removes first did. Nothing visible moves. A target never takes a neighbour's: toward a neighbour target the
-  axis keeps the part's own size or splits the gap. So a field's action, a chip's remove and breadcrumb parts are 24
+  axis keeps the part's own size or splits the gap. Splitter's handle is the written exception: 4 at rest, 12 once the
+  pointer rests on it, 20 under a coarse pointer, since a wider one covers the panes' own edges; its keys do everything a
+  drag does (docs/specs/splitter.md; owner, D-46, 2026-12-22). Four more keep one axis, because a neighbour fills it
+  (system pass 2026-12-23; all four confirmed by the owner, 2026-12-30): Alignment picker's cells in its smallest box (27 by 16, nine that touch), a Property list's
+  handle (as wide as the side inset, as tall as its row; the arrow keys move the row), a Time field's segments (their
+  words' width, 24 tall) and a Code block's linked line numbers (24 across, as tall as their line, which the next line
+  follows at once; docs/specs/code-block.md, 2026-12-27). A Design card's tools, 20 plates 4 apart, own 24 each, and Color picker's tracks are 24 on their
+  short axis, as Slider's. So a field's action, a chip's remove and breadcrumb parts are 24
   across and grow only in height under touch; joined items (Segmented, soft Toggle group, Split button's trigger,
   Number field's steppers) keep their width; Nav row actions 2 apart split the gap (a lone one takes 24); Steps in a
-  group split their 4; Checkbox and Radio controls are 24 tall, 44 across under touch. Two pairs sat too close to give
+  group split their 4; Checkbox and Radio controls are 24 tall, 44 across under touch. A single Slider's target is its native range input, grown on its short axis, never a box over it:
+  a covered range takes no press or drag (system review 2026-12-22). Two pairs sat too close to give
   each 24 without a visible change, and take the derived one (owner, 2026-11-13): Number field's abutting steppers sit
   with their centres the target floor apart (a gap of 24 − (H − 8): 2 at the default md, 6 Compact md, 8 Compact sm,
-  0 from a 32 field), each 24 across; Split button's trigger, which abuts its action, is never narrower than 24. Rows, grids, Button, Tabs, Calendar and Pagination keep their own size under touch; 44 there needs the touch
+  0 from a 32 field), each 24 across; Split button's trigger, which abuts its action, is never narrower than 24. A Chart's legend toggles
+  stand 24 apart when they wrap. Rows, grids, Button, Tabs, Calendar and Pagination keep their own size under touch; 44 there needs the touch
   size or more space. `tests/behaviour/suites/hit.test.mjs` probes every family at Compact, fine and coarse.
 
 **Radius is one setting**: 0 (Sharp), 2, 4, 6, 8, 10 (default since 2026-10-25; was 8), 12, 14 or pill, the corner
@@ -948,8 +1000,10 @@ draws 8 at Corner 10; that corner, the real medium control's at the current type
   the page's own control fill (#f9f9f9 light, #161616 dark at Layers 0; the recessed tone from Layers 50 in light).
   They had painted `bg-subtle` or the 1.03:1 `bg-stripe` and vanished at the default
   (docs/research/color-system-2026-11-01). The `well` ground re-points the control fills, the press and the edges like
-  every other ground. A soft Surface, a preview choice card and Plan's steps are soft regions and stay recessed: Flat
-  keeps them flat (owner, 2026-10-29; confirmed 2026-11-01).
+  every other ground. A soft Surface, a chosen preview choice card and Plan's steps are soft regions and stay
+  recessed: Flat keeps them flat (owner, 2026-10-29; confirmed 2026-11-01). A preview choice card that is not chosen is a
+  control fill, a step from the ground under it as a soft choice card is (owner, 2026-12-30, C7A-05), so it shows at Flat
+  too.
 - **A component that paints a ground declares it.** When a component's own CSS paints
   `bg-surface` or `bg-code` (raised), `bg-subtle` (recessed), `bg-well` (well) or `bg-page` under anything
   with a control fill (a hover or selected plate, a soft field, a ghost button), it is
@@ -966,8 +1020,8 @@ draws 8 at Corner 10; that corner, the real medium control's at the current type
   is farther from the card (`bg-frame`, `bg-frame-raised`; `color/layers.ts` `FRAME_SAME`,
   since 2026-10-26 when Card shade and Layer contrast took every position). It is never a third tone, and its controls step from it (the `frame` and
   `frame-raised` grounds). At Layers 0 every tone is one and the edges set it apart.
-- Dark mode is near-black by default: the page is #020202, cards #121212 and sidebars
-  #0b0b0b.
+- Dark mode is near-black by default: the page, cards and sidebars are #020202 (Layer
+  contrast is 0 in dark), parted by their edges.
 
 ### Frames
 
@@ -984,7 +1038,8 @@ edge counted once; `--_fr-mat`, where its parts sit; `--_fr-held`, the corner of
   *around*: a frame drawn around what it holds, the held corner plus the mat (concentric), capped at the container.
 - **Chat cards** (plan B1.3) are one card: the around corner over the medium control at the bar inset, 16 at the
   default (14 at Compact and type 12, 0 at Sharp); a card of rows holds them 4 from its outer edge so their words and
-  the head's title start 12 in; the head is one row (`ui-row`) and the title is the text's size, strong, default ink.
+  the head's title start 12 in; a row's plate is concentric with the card (`--_chat-row`: the card's corner less that 4, never
+  under `radius-row`, never past half the row; 12 in 16 at the default; owner, 2026-12-22, D-58); the head is one row (`ui-row`) and the title is the text's size, strong, default ink.
 - **Nested frames** take max(min(`radius-row`, outer), outer − mat), to even pixels: a Surface in a Card, a Panel or
   a Surface is a row's 8 at the default, never the floor's 4 (VC19), never rounder than the frame round it. A picture
   in a frame stays concentric to `radius-floor` (Card's picture keeps its 4).
@@ -1027,7 +1082,8 @@ Four shared parts in `packages/styles/src/inset.css` (plan B4.1–B4.4, 2026-11-
   height states where it puts the control (`--_cc-at`). A square surface (a side Drawer, a flush Panel, Alert or Code
   block) leaves the control its own corner. At the defaults: a bare Popover close 7 in, 9;
   Toast's and Alert's end control 5 in, 5 in a one-line 10 and 11 in a titled 16; Calendar's steps 10 in, 6; a Queue
-  or Edit summary row's actions 2 in, 6 in 8; Edit summary's head 3 in, 13; Panel's bar action 9 in (medium) or 11
+  or Edit summary row's actions 2 in, 10 in 12; Nav's and a Board card's 4 in, 4 in 8; Tree view's 2 in, 6 in 8; a prompt
+  suggestion's dismiss 8 in, 4 in 8; a picture's hover action 7 in, 4 in 4; a Board column's 7 in, 9 in 16; Edit summary's head 3 in, 13; Panel's bar action 9 in (medium) or 11
   (small), 7 or 5; Color picker's header control 8 in, 8; Code block's copy 5 in, 11 (floating 9 in, 7).
 - **One named exception: a corner control beside a title** (Dialog's and Drawer's close, a titled Popover's close; plan
   B6.5, 2026-11-14). The title's cap sits on the surface inset with or without the control, one text grid on every
@@ -1041,7 +1097,10 @@ Four shared parts in `packages/styles/src/inset.css` (plan B4.1–B4.4, 2026-11-
 - **Edge ghost buttons.** A ghost Button at a column's or a surface's edge shows no plate at rest, so it pulls out by
   its gutter until what is seen sits on the column: an icon-only one by (H − icon) / 2 (7 for the md 30), a labelled one
   by its text side. A soft, solid or outline Button keeps its plate on the column. `align="start" | "end"` applies it;
-  Card's header action and Message's actions use it.
+  Card's header action and Message's actions use it, and so do an inline Selection bar's clear and Pagination's steps
+  (2026-12-22, SF-31); a pager set among other controls (Approval's head) keeps its box (`--_edge-pull: 0`). A Panel
+  heading's ghost Button hangs on the row actions' column; a Segmented or an outline Button there ends on the column. A quiet row action (Nav, Board, Queue, Edit summary) is one rule in
+  `button.css`: ink only, held while a menu it opened is open.
 - **One collapsible head** for the chat cards that fold (Plan, Queue): a row tall, the title the text's size, strong,
   default ink, cut short; the chevron 4 after the title (as Step's and Reasoning's lines); a count or status at the end
   in the small muted text. Edit summary's and Approval's heads are the same row without a chevron.
@@ -1061,7 +1120,8 @@ fails one that does.
   everything built on it (Hover card, the Date picker and Filter bar popovers), Toast, Dialog, Drawer, Command palette,
   the surface Calendar and Color picker, Select's native picker, and Scroll to latest (a floating Button: the stack
   alone). The floating bars (Toolbar's surface, the floating Selection bar and Titlebar) take the same stack and ground
-  with the same edge drawn inside (`--_float-frame`, an inset ring, so a bar's inset counts no border). `material.css` lists every one in its overlays group, the glass over `bg-float`. **Tooltip is the written
+  with the same edge drawn inside (`--_float-frame`, an inset ring, so a bar's inset counts no border). `material.css` lists every surface above
+  and the Toolbar's in its overlays group, the glass over `bg-float`; the floating Selection bar and Titlebar take none. **Tooltip is the written
   exception**: an inverse annotation on its own role (`shadow-tooltip`), its edge an inset line, no material.
 - **Overlay corners: one equation.** A surface that holds rows is its rows' corner plus the padding they sit in:
   `corner = row + (pad − max(0, 4 − row)) × radius-concentric` (below a 4 corner it adds the rows' own corner, so it
@@ -1089,6 +1149,16 @@ fails one that does.
   round 2 rows, the container 2). Overlays expose their widths: `--area-popover-inline-size`, `--area-dialog-inline-size`
   (the default size; a size class still sets its own), `--area-confirm-dialog-inline-size`, `--area-drawer-inline-size`,
   `--area-command-palette-inline-size`, `--area-toast-inline-size`, `--area-menu-min-inline-size`.
+- **A surface that took focus gives it back** (`giveFocusBack`, overlay.ts; C5A-27). It closes with focus on its trigger, by
+  Escape, a choice or a press on an empty part of the page; a press on another control keeps that control's focus. A field
+  whose focus never left it (Combobox, Tag picker, Custom select without a filter) is simply left by such a press.
+- **A floating surface fits the window** (2026-12-22, SF-29; owner, D-33: the window's cap, no smaller measure). A menu and a
+  popover stay 8 from each side, a long label cut in its row. A popover taller than the room beside its trigger scrolls its
+  body between header and footer (`data-capped`), or whole when it has none. A titled close never stands nearer
+  than 4 to the top edge: at large type it steps down (28 at type 16 in a popover).
+- **A surface belongs to its trigger** (SF-43, 2026-12-23). Its arrow points from the trigger's centre, held clear of the
+  surface's corners, and it closes once the trigger has left the window or its own scroller (`useAnchoredPosition`'s
+  `onAnchorLeave`, which every caller passes). A popover with no body that must scroll whole drops its arrow.
 - **A floating list's padding is counted inside its edge** (plan B6.4, owner 2026-11-13: kept and written). Menu, Context
   menu, Command palette's list, Select's picker and the field lists pad 4 inside their 1px edge (rows 5 from the outer
   edge at the default stroke), and the corner adds the padding alone, so it stays even at every stroke width (counting
@@ -1133,14 +1203,22 @@ fails one that does.
 - **Every derived inset lands on a whole pixel** (plan A11.1, 2026-11-11): it goes through `round(nearest, …, 1px)`,
   so text starts on the pixel grid (10, not 10.38, for a cap-centred side in a 30 row). A cap-centred slot joins
   inset.css's list, or rounds as it does; a content-sized card whose trimmed text sums to a fraction rounds its height up
-  (`calc-size(auto, round(up, size, 1px))`, as Dialog and the choice cards). `cohesion.test.mjs` fails a padding that
-  reads `1cap` outside `round()`. A cap centred vertically in a row stays on its exact centre: the vertical cap rule
-  (0.1 px) outranks the grid there.
+  (`calc-size(auto, round(up, size, 1px))`: Card, Surface, Popover, Dialog and the choice cards, one rule in `surface.css`
+  and one in `choice.css`, SF-36). `cohesion.test.mjs` fails a padding that
+  reads `1cap` outside `round()`. A cap centred vertically in a row or a mark stays on its exact centre: the vertical cap
+  rule (0.1 px) outranks the grid there.
 - **Glyphs draw at native sizes** (plan A11.3): a glyph's box reads an `icon-*` token or a native size (16, 20, 24, 32;
   the 12 and 10 cuts), and a figure that scales its glyph snaps to the nearest one (File page's 32 at 96, was 30).
 - **Nested boxes own their insets.** Swatches, dots, avatars and nested controls use their
   own boxes. A parent reserves an action button's box, and that button owns its icon inset.
   Never size the action to its icon.
+- **A nested square keeps its even inset at every corner** (2026-12-22, SF-20). A field's words and its bare chevron
+  clear the field's curve; a side that ends in an action, a stepper or a trailing square does not, since that square
+  carries its own concentric corner: 4 from the top and 4 from the side, a pill included. Combobox's toggle is placed
+  by its chevron, so it ends where Select's and Custom select's do.
+- **A typed value sits on the pixel a label beside it does** (2026-12-22, SF-18). A native text control takes no cap
+  trim, so `inset.css` rounds its line the way the centred capitals round: Input, Number field, Select and a Button
+  share one baseline at every type size and tier, at one and two pixels to the point.
 - **Multiline content aligns to the first line.** An icon gets equal top and leading insets
   and room below; never centre it against the whole paragraph. A leading glyph sits in a box one first line tall,
   `align-self: flex-start`, the glyph centred in it (the box technique; plan B2.4): Menu's two-line rows, Alert, Toast,
@@ -1151,6 +1229,9 @@ fails one that does.
   of paint room), a line slot in a content-sized plate (its line given back, `(1lh − 1cap) / 2`, so the plate keeps its
   height: Tooltip, a Setting row's one line, Panel's row label) or a text box that is its own box (a page number). Trim
   does nothing on a flex or grid container, so a label that stacks parts trims an inner text part (Tabs' `__text`).
+  Words beside an icon, a mark or a Button take it too, in every family's head, row and meta line (2026-12-22, SF-17;
+  `scripts/rendered/rules/cap-centring.mjs` measures them): a bare text node beside a glyph gets a part of its own,
+  and a label that holds a mark is not trimmed itself, since its baseline is the mark's foot (Field, 2026-12-23).
   Untrimmed, a centred line box puts the cap 0.26 / 0.62 / 0.03 / 0.33 / 0.68 high at type 12 to 16. A control in a row
   keeps the row's height and centre: its target grows by an out-of-flow hit area, never by layout (Switch, a
   label-less Checkbox; plan B2.5).
@@ -1163,10 +1244,9 @@ fails one that does.
   Area's Tag). Tag and Kbd take the same mark text at every size and density (owner, 2026-11-11, plans B5.2 and A9.9:
   a mark's text follows its size prop, never density). They differ only in paint (a status carries its tone, a count stays neutral),
   weight (status 500, count 400) and the status mark. A one-character count drops its sides,
-  so it is a circle as a pill. Count, Badge and Tag centre their cap on one whole-pixel
-  baseline, `edge + round((H − 2 · edge + 1cap) / 2)` from the plate's top, so marks of one
-  height and text draw their words on the same pixel row at every type and density (owner,
-  2026-11-07; Tag dropped the optical lift that Citation keeps for lowercase site names). In a heading or a name, every mark is centred on the label's
+  so it is a circle as a pill. Every mark centres its cap in its plate exactly, `(H − 1cap) / 2` above and below it,
+  so marks of one height and text still share one baseline at every type and density (owner, 2026-12-28, P3-19: they stood
+  on a whole-pixel baseline from 2026-11-07, up to 0.48 off centre). In a heading or a name, every mark is centred on the label's
   cap and follows what precedes it by one space and 2 (the app's `.studio-count`). A count of things (rows in a tree,
   items in a section, a tab or a group) is a plain Count, a muted number with no plate and no sides; a count that asks
   for attention (unread, new, errors) keeps the soft plate (owner, 2026-11-25).
@@ -1180,7 +1260,8 @@ fails one that does.
     (Tag md is 11/14 like Badge, owner 2026-11-11);
   - side: (H − 6) / 2 from the outer edge, the edge counted once (4 / 6 / 8 at type 13); a one-character count drops its
     sides, a circle;
-  - baseline: `edge + round((H − 2 · edge + 1cap) / 2)` from the plate's top, and a dot or icon centres on that cap;
+  - cap: centred in the plate, `(H − 1cap) / 2` above and below, never rounded to a pixel (owner, 2026-12-28, P3-19); a
+    dot or icon is centred in the plate too;
   - corner: the pill role for status and counts (Badge, Count by their Pills flags; Citation and Indicator's count
     always), `radius-full` itself (one value, never full plus a corner; 2026-11-14), otherwise the Corner setting's
     corner for H; the chip role for objects (Tag, Kbd, inline Code, Stepper's marker), the small corner, at most H / 2.
@@ -1195,6 +1276,47 @@ fails one that does.
   height and concentric corner and the raised option's paint. `twins.test.mjs` fails a twin that restates a term.
 - **Framework-free markup uses the same slots as React.** Native editable controls keep
   browser editing metrics.
+
+## Direction and room
+
+One rule each, in `inset.css` unless named, held by `tests/behaviour/suites/environments.test.mjs` and `cohesion.test.mjs`
+(system review, 2026-12-22, SF-25 to SF-29).
+
+### Right to left
+
+- **The shell mirrors; a number, a code or a key does not.** Layout uses logical properties. A count ("99+"), a time, a
+  one-time code, a number and its unit, a token's name and value, source code, a shortcut and a chart's drawing read left to
+  right in every direction, isolated from the line around them. A family that shows one joins the list in "Numbers, codes
+  and keys".
+- **A mark that belongs to code stays on code's side.** Code block's floating copy, its fade and its line rail keep to the
+  code's own end and start, since the code beside them does not mirror.
+- **A physical translate takes a physical place.** What is centred by `translate: -50%`, or slid by a measured x, is placed
+  with `left`, never `inset-inline-start`.
+- **Start and end are along the line only above and below a trigger.** Beside it (a submenu) they are its top and bottom and
+  never mirror (`overlay.ts`).
+
+### Text that cannot fit
+
+- **Nothing runs past what holds it.** A text control and a mark (Button, Segmented, Chip, Badge, Tag, Combobox) stop at
+  their container's width and end in an ellipsis; the members of a joined set give way together. An icon-only control keeps
+  its square.
+- **Names in rows are one line, copy wraps.** A row's name, its group's heading and a filename are cut; a title over copy, a
+  setting's name, an empty state's and a caption wrap, inside a long word when they must, and their box grows with them.
+- **A row's cut name fades over its last 24; one that fits never does** (owner, D-47): vertical Nav, its headings and Tree
+  view. The fade is driven by the name's own scroll, so it exists only when there is something cut; without scroll timelines
+  the name ends in an ellipsis.
+- **A cut name in a row is read in full under the pointer** (T-11): the browser's own tooltip, only while the name is cut,
+  and never over a `title` the page gave (`cutTitle`, `cut-title.ts`: Nav and its headings, Tree view, Asset row, File
+  upload, Edit summary, Table's groups). It does not reach the keyboard; assistive technology reads the whole name anyway.
+- **A native Select's long value ends at a word.** The browser draws its value where no ellipsis reaches, so the field shows
+  the value's first line, clear of the chevron.
+
+### Narrow containers
+
+- **The content decides, not a width** (`room.ts`): a family that cannot wrap steps to its next form when what it shows runs
+  past its root, and back when there is room. Pagination drops its steps' words, then its numbers for the compact form; a
+  horizontal Stepper stands its steps one under another when they overflow or a title passes two lines.
+- **A Breadcrumb on one line shortens its ancestors first** (owner, D-45); the page keeps its words, or 8em of a longer name.
 
 ## Icons and technical labels
 
@@ -1264,6 +1386,18 @@ How the files fit together is in [Architecture](ARCHITECTURE.md). The rules:
     dismissal and form contract before it claims that behaviour.
   - A controlled value is owned by the parent. Uncontrolled state stays in step with the
     native input and form reset. What is visible, submitted and announced must agree.
+  - **A form reset returns a field to its latest default** (owner, 2026-12-30, C7C-11), the `defaultValue` or
+    `defaultChecked` the page passes now, as the browser's own fields do; never the one it mounted with. With none left it
+    is empty. A held value still wins, a canceled reset leaves the field, and a change the page refuses still doesn't stick.
+    `useFormReset` (form-value.tsx) calls the latest render's callback, so pass the default itself, never a `ref` to the
+    first. A held checkbox or radio also takes `useHeldCheck` or `useHeldRadios`, which keep the browser's own reset from
+    putting back an older mark. Held by the behaviour suites `later-default` and `react18-later-default`: a new field
+    joins their fixture.
+  - **Outside presses close one thing at a time** (owner, 2026-12-30, C7B-09), the order Escape keeps. With a popup open
+    in a Dialog, Drawer or Command palette (a Popover, Menu, date panel, a field's list, a pinned Toggletip, the browser's
+    select), a press on the scrim closes the popup and the next one the modal. A Tooltip and a Hover card, which no press
+    opens, are not counted. Focus is where Escape leaves it. `useBackdropDismiss` (modal.ts) holds the rule for every
+    modal, so a new popup is a `popover="auto"`, or a manual one that carries `area-menu`. Held by `modal-popups`.
 - **One API vocabulary.**
   - A value is `value` / `defaultValue` / `onValueChange(value, event)`. The event comes
     second, optional where a change can arrive without one.

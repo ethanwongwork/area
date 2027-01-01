@@ -13,7 +13,7 @@
 import { PREFIX } from "../axes/schema.ts";
 import { MOTION_AXIS, duration } from "../axes/motion.ts";
 import { SOFT_EDGE, SOFT_EDGE_FILTER } from "../axes/surface.ts";
-import { type GroundEdge, HOLD, contrastMix, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover } from "../color/layers.ts";
+import { type GroundEdge, HOLD, contrastMix, controlStrength, heldSelectedCss, holdCss, holdLightCss, layerCss, onGround, rawEdge, strokeEdge, strokeEdgeHover, toneStroke } from "../color/layers.ts";
 import { depthDerived } from "../axes/depth.ts";
 import { strokeGroupDerived } from "../axes/stroke-groups.ts";
 import { accentDerived, statusDerived } from "../axes/accent.ts";
@@ -21,7 +21,12 @@ import { toneDerived } from "../axes/tone-tint.ts";
 import { SEMANTIC_ALIASES } from "../semantic/aliases.ts";
 import { brandDefaultCss } from "../semantic/brand.ts";
 import { DATA_STATUS } from "../color/series.ts";
+import { solidPressedCss } from "../color/generate.ts";
+import { PRESSED_SOLIDS } from "../color/presets.ts";
 import { LABEL_MARK_TONES, TONE_FAMILY, hueRoleCss, markRung } from "../semantic/hues.ts";
+
+/** The words of an item still on its way (docs/THEMING.md, "System tokens outside the axes"). */
+export const OPACITY_PENDING = "0.72";
 
 /** 4px base with 2px, 6px and 10px half-steps for tight control interiors. */
 export const SPACE_RAMP = [0, 2, 4, 6, 8, 10, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96] as const;
@@ -107,7 +112,9 @@ export function baseTokens(): Record<string, string> {
   out[`${PREFIX}opacity-disabled`] = "0.5";
   // The one pending dimming (system status 2026-11-18, step C4): an item that is on its way and not yet there, a message
   // or a queued prompt being sent, dims its words to 0.6 (Codex's opacity-60). It was 0.6 written in Message and Queue.
-  out[`${PREFIX}opacity-pending`] = "0.6";
+  // The least that keeps a dimmed line of text at 4.5:1 on every ground, neutral and Layers setting, on the row's own
+  // hover plate too (system review CD-11, 2026-12-22; sweeps/colour.test.ts). It was 0.6, 4.06:1 on white in light.
+  out[`${PREFIX}opacity-pending`] = OPACITY_PENDING;
 
   // The scale an overlay enters from and leaves to (docs/MOTION.md, "Overlays"; owner 2026-11-07, system gaps C7): Dialog,
   // Command palette, Popover, Menu, Select's list, Tooltip and Hover card. Was 0.97 written in each (Radix Themes 0.97;
@@ -164,6 +171,20 @@ function darkWashCss(state: "hover" | "selected" | "pressed"): string {
   const s = `min(${num(DARK_SELECTED_MAX)}, ${h} + ${DARK_WASH.selected} * ${step("selected")})`;
   return state === "hover" ? `calc(${h})` : state === "selected" ? `calc(${s})` : `calc(${s} + ${DARK_WASH.pressed} * ${step("pressed")})`;
 }
+/** Every solid fill's press (`<tone>-solid-pressed`): its hover's step carried on, by the Pressed fill setting
+ * (color/generate.ts `solidPressed`). */
+const solidPressedDerived = (): Record<string, string> => Object.fromEntries(PRESSED_SOLIDS.map(tone =>
+  [`${PREFIX}${tone}-solid-pressed`, solidPressedCss(`var(${PREFIX}${tone}-solid)`, `var(${PREFIX}${tone}-solid-hover)`, `var(${PREFIX}fill-pressed-step)`)]));
+
+/**
+ * A dark wash laid over the 10% soft mark (`bg-mark`, which the neutral hue's tint reads): 10% + the wash × 90%. Hover stops at 22.6%
+ * and the firmer states at 25.4%, the most these plates reached before they followed the Fill settings.
+ */
+export const DARK_MARK = { rest: 0.1, maxHover: 0.226, max: 0.254 } as const;
+export const darkMarkAlpha = (wash: number, state: "hover" | "selected" | "pressed"): number =>
+  Math.min(state === "hover" ? DARK_MARK.maxHover : DARK_MARK.max, DARK_MARK.rest + (1 - DARK_MARK.rest) * wash);
+const markWashCss = (state: "hover" | "selected" | "pressed"): string =>
+  `min(${state === "hover" ? DARK_MARK.maxHover : DARK_MARK.max}, ${DARK_MARK.rest} + ${1 - DARK_MARK.rest} * ${darkWashCss(state)})`;
 
 export function derivedTokens(): Record<string, string> {
   const out = derivedOnPage();
@@ -172,6 +193,13 @@ export function derivedTokens(): Record<string, string> {
     out[`${PREFIX}${role}`] = onGround(role);
   return out;
 }
+
+/** A tone's ink where it sits on a selected row (a change letter): in light it takes the rest of the darken the deepest
+ * selected fill needs past the page's own (system review SS-14, 2026-12-22: 4.02:1 with every fill at 100). */
+const onSelectedRow = (tone: string): string => {
+  const ink = `var(${PREFIX}fg-${tone})`;
+  return `light-dark(color-mix(in oklab, ${ink}, #000 max(0%, calc(100% - 100% * (1 - var(${PREFIX}layer-light-row-darken)) / (1 - var(${PREFIX}layer-light-tonal-darken))))), ${ink})`;
+};
 
 function derivedOnPage(): Record<string, string> {
   return {
@@ -195,12 +223,12 @@ function derivedOnPage(): Record<string, string> {
     // axis: it changes emphasis while every axis keeps its own namespaces.
     // Each mixes from its edge at standard contrast (rawEdge), by the level, as every border-* does (color/layers.ts), so a
     // control edge and a seam move the same share at Medium and More (owner, 2026-10-18).
-    [`${PREFIX}edge-control-page`]: contrastMix(strokeEdge("faint"), `var(${PREFIX}stroke-control)`),
+    [`${PREFIX}edge-control-page`]: contrastMix(strokeEdge("faint", controlStrength()), `var(${PREFIX}stroke-control)`),
     // The hover edge a step past rest: border-subtle in light (#d4 after #e2). In dark border-subtle is the rest edge's own
     // value (both #333, today and in the Layers model), so a field's hover drew nothing; it takes `border` (#4b4b4b),
     // the dark step the model's edges use (hover and pressed sweep 2026-10-17: Custom select, Input, Select, Textarea).
     // The step itself is the Hover stroke setting (axes/states.ts; 2 is the step above, light subtle and dark border).
-    [`${PREFIX}edge-control-hover-page`]: contrastMix(strokeEdgeHover(), `var(${PREFIX}stroke-control-hover)`),
+    [`${PREFIX}edge-control-hover-page`]: contrastMix(strokeEdgeHover(controlStrength()), `var(${PREFIX}stroke-control-hover)`),
     [`${PREFIX}edge-selected-page`]: contrastMix(strokeEdge("faint"), `var(${PREFIX}stroke-control)`),
     [`${PREFIX}edge-accent`]: `color-mix(in srgb, var(${PREFIX}accent-border), var(${PREFIX}accent-indicator) calc(var(${PREFIX}contrast-more) * 100%))`,
     [`${PREFIX}fill-toggle-page`]: contrastMix(rawEdge("subtle"), `var(${PREFIX}stroke-control)`),
@@ -216,7 +244,7 @@ function derivedOnPage(): Record<string, string> {
     // 2026-10-19): its own setting, no longer switched on by a 0 frame.
     [`${PREFIX}shadow-edge`]: SOFT_EDGE,
     [`${PREFIX}shadow-edge-filter`]: SOFT_EDGE_FILTER,
-    [`${PREFIX}edge-control-strong-page`]: contrastMix(strokeEdge("hover"), `var(${PREFIX}stroke-control-hover)`),
+    [`${PREFIX}edge-control-strong-page`]: contrastMix(strokeEdge("hover", controlStrength()), `var(${PREFIX}stroke-control-hover)`),
     // The page, its layers, control fills on each ground, edges and inks: the Layers model (color/layers.ts), live over
     // the ground and layer-contrast settings and the Neutral cast. border-card (Card, Composer, Code block) is among
     // them: today's neutral-100 / 750, now a step from the page.
@@ -225,21 +253,23 @@ function derivedOnPage(): Record<string, string> {
     // each as its rung (axes/color.ts), held on the ground under it (color/layers.ts HOLD, plan B 2026-11-19: as fixed
     // rungs they vanished on a gray light page, a recessed ground and a lighter dark one), and it goes the same share of the
     // way to its tone's ink as the neutral edges go to theirs (owner, 2026-10-18: "the contrast control doesnt look like it
-    // equally applies to all component colors").
+    // equally applies to all component colors"). Edge contrast scales them as it does the neutral edges (`toneStroke`, D-08).
     ...Object.fromEntries(Object.entries(SEMANTIC_ALIASES).filter(([, alias]) => alias.kind === "stroke" || alias.kind === "strokeHover")
       .map(([name, alias]) => {
         const hover = alias.kind === "strokeHover";
         const held = holdCss(`var(${PREFIX}${name}-rung)`, hover ? HOLD.light.strokeHover : HOLD.light.stroke, hover ? HOLD.dark.strokeHover : HOLD.dark.stroke, hover);
-        return [`${PREFIX}${name}`, contrastMix(held, `var(${PREFIX}fg-${name.replace(/-border(-strong)?$/, "")})`)];
+        return [`${PREFIX}${name}`, contrastMix(toneStroke(held), `var(${PREFIX}fg-${name.replace(/-border(-strong)?$/, "")})`)];
       })),
     // The neutral soft-mark plate (audit S6a): Badge soft, Chip input, soft Count. Translucent, so a mark stays visible
-    // on a hovered or selected row plate; hover lays bg-hover's 5% wash over it (6% + 5% of 94% = 10.7%).
+    // on a hovered or selected row plate; hover lays the hover wash over it (light 6% + 5% of 94% = 10.7%; dark 10% + 8% of
+    // 90% = 17.2%, live from the wash since 2026-12-22: it kept the 14% wash plan A4 had replaced, 22.6%, so a press hardly
+    // moved past it). Light stays at the default wash: the muted ink is solved on it (color/layers.ts MARK_HOVER_KEEP).
     [`${PREFIX}bg-mark`]: "light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))",
-    [`${PREFIX}bg-mark-hover`]: "light-dark(rgb(0 0 0 / 0.107), rgb(255 255 255 / 0.226))",
-    // The soft mark pressed (plan B7.4): past hover by the Pressed fill's share of the mark's equal step, 15.4% black and
-    // 24% white at the default 4 (Chip input's measured press, as far as its label holds 4.5:1 at dark 24 + 8), and
-    // 11.9% / 23% at 1, so every Pressed step shows past hover.
-    [`${PREFIX}bg-mark-pressed`]: `light-dark(rgb(0 0 0 / calc(0.107 + 0.01175 * var(${PREFIX}fill-pressed-step))), rgb(255 255 255 / calc(0.226 + 0.0035 * var(${PREFIX}fill-pressed-step))))`,
+    [`${PREFIX}bg-mark-hover`]: `light-dark(rgb(0 0 0 / 0.107), rgb(255 255 255 / ${markWashCss("hover")}))`,
+    // The soft mark pressed (plan B7.4): in light past hover by the Pressed fill's share of the mark's equal step, 15.4%
+    // black at the default 4 and 11.9% at 1; in dark the pressed wash over the mark, 24.1% white (Chip input's measured
+    // press, as far as its label holds 4.5:1 at dark 24 + 8). Every Pressed step shows past hover.
+    [`${PREFIX}bg-mark-pressed`]: `light-dark(rgb(0 0 0 / calc(0.107 + 0.01175 * var(${PREFIX}fill-pressed-step))), rgb(255 255 255 / ${markWashCss("pressed")}))`,
     // The quiet ink of icon actions (audit S6b): neutral outline and ghost Buttons, their groups and Split button.
     [`${PREFIX}fg-quiet`]: `color-mix(in oklab, var(${PREFIX}fg-default), var(${PREFIX}fg-muted) 75%)`,
     // Editable fields keep their 1px edge and colour it with the focus role, plus a halo of
@@ -250,9 +280,9 @@ function derivedOnPage(): Record<string, string> {
       `color-mix(in srgb, var(${PREFIX}field-focus-color) 14%, transparent)`,
     // Composer is a surface that holds a field; it keeps the quiet neutral focus edge. Its resting frame is the card
     // edge, and the strong control stroke under increased contrast, where a field's boundary targets 3:1 (CONTRAST.md;
-    // the card edge alone read 1.16:1 light, 1.33:1 dark, 2026-10-15).
+    // the card edge alone read 1.16:1 light, 1.33:1 dark, 2026-10-15). It keeps half at Edge contrast 0 (PR-17).
     [`${PREFIX}composer-edge-page`]:
-      contrastMix(strokeEdge("card"), `var(${PREFIX}stroke-control)`),
+      contrastMix(strokeEdge("card", controlStrength()), `var(${PREFIX}stroke-control)`),
     [`${PREFIX}composer-focus-color-page`]:
       contrastMix(rawEdge("subtle"), `var(${PREFIX}focus-color)`),
     // The keyboard ring (plan A6.1, A6.3): the Focus ring setting's width and offset (axes/states.ts), and under Contrast
@@ -297,9 +327,11 @@ function derivedOnPage(): Record<string, string> {
     // Emphasis roles (axes/emphasis.ts). Each role is its neutral endpoint mixed toward the
     // accent by the role's 0/1 switch, so the default renders exactly the neutral paint and
     // a subtree that changes theme, neutral or accent re-derives the role here.
+    ...solidPressedDerived(),
     ...role("action", "action-accent", {
       "action-solid": ["neutral-solid", "accent-solid"],
       "action-solid-hover": ["neutral-solid-hover", "accent-solid-hover"],
+      "action-solid-pressed": ["neutral-solid-pressed", "accent-solid-pressed"],
       "fg-on-action": ["fg-on-neutral", "fg-on-accent"],
       "fg-action": ["fg-default", "fg-accent"],
     }),
@@ -310,6 +342,7 @@ function derivedOnPage(): Record<string, string> {
     ...role("selection", "selection-accent", {
       "selection-solid": ["neutral-solid", "accent-solid"],
       "selection-solid-hover": ["neutral-solid-hover", "accent-solid-hover"],
+      "selection-solid-pressed": ["neutral-solid-pressed", "accent-solid-pressed"],
       "fg-on-selection": ["fg-on-neutral", "fg-on-accent"],
       "fg-selection": ["fg-default", "fg-accent"],
       "selection-band": ["bg-component-hover", "accent-surface"],
@@ -375,11 +408,11 @@ function derivedOnPage(): Record<string, string> {
     // a Tab's label, Edit summary's counts. Cursor 3.27.22's git decorations (workbench.glass.main.js): added green
     // #70B489, modified amber #F1B467, removed red #FC6B83, untracked #88C0D0 and renamed cyan; Area has no cyan, so
     // untracked and renamed take info's blue, its nearest hue, and git's letter tells them apart.
-    [`${PREFIX}fg-change-added`]: `var(${PREFIX}fg-success)`,
-    [`${PREFIX}fg-change-modified`]: `var(${PREFIX}fg-warning)`,
-    [`${PREFIX}fg-change-deleted`]: `var(${PREFIX}fg-danger)`,
-    [`${PREFIX}fg-change-untracked`]: `var(${PREFIX}fg-info)`,
-    [`${PREFIX}fg-change-renamed`]: `var(${PREFIX}fg-info)`,
+    [`${PREFIX}fg-change-added`]: onSelectedRow("success"),
+    [`${PREFIX}fg-change-modified`]: onSelectedRow("warning"),
+    [`${PREFIX}fg-change-deleted`]: onSelectedRow("danger"),
+    [`${PREFIX}fg-change-untracked`]: onSelectedRow("info"),
+    [`${PREFIX}fg-change-renamed`]: onSelectedRow("info"),
     // The changed lines' plates, one pair for a Diff and a Code block (plan B7.4): the solid status colour mixed into the
     // ground, 14% / 12% in light and 24% in dark (owner, round 73: the status surfaces left added and removed alike).
     // Translucent, so they read on any code ground. Not registered: they read other roles.
@@ -424,7 +457,6 @@ function derivedOnPage(): Record<string, string> {
     [`${PREFIX}select-success-halo-color`]: `var(${PREFIX}input-success-halo-color)`,
     [`${PREFIX}select-warning-color`]: `var(${PREFIX}input-warning-color)`,
     [`${PREFIX}select-warning-halo-color`]: `var(${PREFIX}input-warning-halo-color)`,
-    [`${PREFIX}select-inline-size`]: `var(${PREFIX}input-inline-size)`,
     [`${PREFIX}field-error-color`]: `var(${PREFIX}fg-danger-vivid)`,
     // Syntax roles (audit G-5 B): code colours alias today's vivid rungs under their own names, so
     // a keyword stops borrowing danger and a string the accent, and syntax can be tuned alone.
@@ -448,13 +480,14 @@ function derivedOnPage(): Record<string, string> {
     // a role, so it still moves with the ground under it.
     [`${PREFIX}token-edge`]: `light-dark(var(${PREFIX}border-subtle), var(${PREFIX}border-faint))`,
     [`${PREFIX}token-text`]: `var(${PREFIX}fg-default)`,
-    // The swatch ring, shared by Code's swatch, ColorSwatch and Asset row's preview: a translucent line drawn over
-    // the colour, so it shows evenly all round on any colour and still outlines white on white (Figma's swatch
-    // edge, black 10%; owner 2026-10-12, reversing the solid #f7 edge of 2026-09-28, which merged with light
-    // grounds on straight edges and showed only as fringe at the corners).
-    // The swatch ring steps with every other stroke (owner, 2026-10-18), to the strong stroke at More.
-    // A swatch's hairline is the Media stroke group's (axes/stroke-groups.ts, 2026-10-30; was 10% black or white at 4).
-    [`${PREFIX}token-swatch-ring`]: `var(${PREFIX}edge-media)`,
+    // The swatch ring: the edge of a sample of a color, a translucent line over the color (Code's and Token row's swatch,
+    // Color swatch, a color card), so it shows evenly all round on any color. 20% of the ink in light and 24% in dark
+    // (owner, 2026-12-28, P3-18; system review R-18): at the Media group's 5% a near-white sample in light, and a
+    // near-black one in dark, was not seen on its plate (the edge 1.10 and 1.13:1 from the sample; now 1.48 and 2.05). A required edge, in no
+    // stroke group, so it keeps half at Edge contrast 0, and it takes Contrast as every stroke does. Pictures keep `edge-media`.
+    [`${PREFIX}token-swatch-ring`]: contrastMix(
+      `light-dark(color-mix(in srgb, var(${PREFIX}fg-default) calc(20% * ${controlStrength()}), transparent), color-mix(in srgb, var(${PREFIX}fg-default) calc(24% * ${controlStrength()}), transparent))`,
+      `var(${PREFIX}stroke-control)`),
     // Heights, rows, gaps, insets and marks from the type size and the density (axes/type-size.ts,
     // axes/density.ts): live calc, so a subtree that sets either re-derives them here.
     ...sizeDerivations(),
@@ -555,11 +588,13 @@ function sizeDerivations(): Record<string, string> {
     [`${PREFIX}mark-box`]: v("type-box"),
     [`${PREFIX}mark-toggle`]: `calc(${v("type-box")} + 4px)`,
   };
+  // Icon to label: lg keeps 6 in Compact (it never tightens) and opens with md in Comfortable, so a larger control never
+  // has the smaller gap (system review S5, 2026-12-22; it was a flat 6 beside md's 8 at type 13, 10 at type 16).
   const tiers: Record<string, { line: string; room: number; floor: number; text: string; icon: string; gap: string }> = {
     xs: { line: v("type-small-leading"), room: 4, floor: 20, text: "text-xs", icon: v("type-icon-xs"), gap: "4px" },
     sm: { line: v("type-leading"), room: 4, floor: 24, text: "text-base", icon: v("type-icon"), gap: `calc(6px - 2px * ${gapStep})` },
     md: { line: v("type-leading"), room: 6, floor: 24, text: "text-base", icon: v("type-icon"), gap: `calc(6px - 2px * ${gapStep})` },
-    lg: { line: v("type-leading"), room: 10, floor: 24, text: "text-base", icon: v("type-icon"), gap: "6px" },
+    lg: { line: v("type-leading"), room: 10, floor: 24, text: "text-base", icon: v("type-icon"), gap: `max(6px, calc(6px - 2px * ${gapStep}))` },
     xl: { line: v("type-reading-leading"), room: 12, floor: 24, text: "text-lg", icon: `max(${v("type-icon")}, calc(24px + 8px * ${down}))`, gap: `calc(8px - 2px * ${gapStep})` },
   };
   for (const [tier, spec] of Object.entries(tiers)) {

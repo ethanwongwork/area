@@ -105,7 +105,7 @@ shell    div.area-accordion-item                      variant and size set local
     trigger  button.area-accordion-item__trigger          the whole title row; aria-expanded, aria-controls
       chevron  span.area-accordion-item__chevron            line-height square; plate drawn on it (plain)
       text     span.area-accordion-item__label              title
-  content  div.area-accordion-item__content               region, hidden="until-found" while closed
+  content  div.area-accordion-item__content               region while open; hidden="until-found" while closed
 ```
 
 Inset equations (outer inset = border + shell padding + slot inset):
@@ -182,7 +182,7 @@ rgba(33,27,23,.05) }`, `.xayv9eh:active` at twice the alpha (10%); ChatGPT's che
 | divided · content | padding-block-end half the line: sm 10, md 12 (compact 8 / 10) | shadcn rendered pb 10 at sm (2026-10-06) | Was 16 (`pb-4`, pinned source) |
 | title hover | the chevron plate (`bg-hover`, pressed `bg-active`) in both variants; the title never underlines; ink fixed | Google "People also ask" (the chevron's circle darkens); Notion, Apple, Figma FAQs show no title change; DESIGN_SYSTEM shared rule | shadcn underlines (`hover:underline`, still on ui.shadcn.com 2026-10-06); it was the only one of six accordions to do so, so divided dropped it |
 | sm title | text sm 14/20 (compact 12/16) | ChatGPT 14, shadcn `text-base` | ChatGPT's 18 leading is its sidebar's; Area's 14 role is 14/20 |
-| motion | chevron rotates over `duration-fast` with `ease-out`; body opens on `slow`, closes on `moderate` (`block-size` + `opacity`, `ease-in-out`) where `interpolate-size` is supported | ChatGPT 150ms transform; MOTION.md accordion recipe | Body motion added 2026-10-07, kept by the owner 2026-10-08 (Settled 1) |
+| motion | chevron rotates over `duration-fast` with `ease-out`; body opens on `slow`, closes on `moderate` (`block-size` on the duration clocks, `opacity` on the fade clocks, `ease-in-out`) where `interpolate-size` is supported | ChatGPT 150ms transform; MOTION.md accordion recipe | Body motion added 2026-10-07, kept by the owner 2026-10-08 (Settled 1) |
 | focus | 2px `focus-color` outline, `focus-offset`, on the trigger's `radius-row` corner (a full-width row: its height's) | Button's focus ring; plan A2.2 | Was `radius-small` (6) |
 | disabled | `opacity-disabled`, `cursor: not-allowed` on the trigger | Tree view rows (audit D-5) | — |
 
@@ -201,7 +201,7 @@ rgba(33,27,23,.05) }`, `.xayv9eh:active` at twice the alpha (10%); ChatGPT's che
 
 The trigger is a native `<button type="button">` with `aria-expanded` and `aria-controls`; the
 whole title row is the button, so Enter and Space toggle it and its name is the title. The
-content is a `div` with `role="region"` named by the trigger when it sits in an Accordion
+content is a `div` with `role="region"` named by the trigger while it is open in an Accordion
 (the WAI accordion pattern) and a plain `div` otherwise. Closed content is `hidden="until-found"`:
 find-in-page reveals it and fires `beforematch`, which opens the item. `headingLevel`
 wraps the trigger in `h2`–`h6` (Accordion defaults to 3, as WAI asks of an accordion).
@@ -319,7 +319,8 @@ How the body animates with `hidden="until-found"`: after hydration closed conten
 `content-visibility: hidden` (not `display: none`), and React's first close writes `hidden=""`
 (`display: none`) before the effect turns it into `until-found`. Both are transitioned with
 `transition-behavior: allow-discrete`, so the content stays painted for the whole close and
-neither flip cuts the motion. The body clips (`overflow: clip`) only while it moves: clip lands
+neither flip cuts the motion; on open they flip at once (2026-12-22), so the content takes
+a Tab in the frame after the press. The body clips (`overflow: clip`) only while it moves: clip lands
 at once on close and is released by a 0s transition delayed one `slow` step after an open, so
 focus rings and shadows inside open content are never cut at rest. No `@starting-style`, so
 initial render and hydration do not animate. Inside `@supports (interpolate-size:
@@ -423,3 +424,16 @@ The chevron plate presses at `bg-pressed`, Notion's 10%, as the spec comment sai
 - The trigger's label-to-chevron gap is `2 × ui-cluster`: 12 / 16 / 20 (20 at type 16). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Opened content takes focus at once (system review, Phase 2)
+
+- `content-visibility` and `display` have no duration on open; they are still held for the whole close. Eased, the first frame computed `hidden`, so a Tab in the frame after Enter skipped the opened content (behaviour suite, "Enter opens the focused item…", failed on every run on a fast machine).
+
+### 2026-12-22 · One disclosure recipe (SF-39)
+
+- The body shrinks as it closes and grows as it opens: its automatic minimum height held the full height, so it snapped open and kept its room while closing. Opacity and the hold read the fade clocks, so reduced motion keeps a short fade.
+- An Edit summary's Show code joins the shared recipe (accordion.css).
+
+### 2026-12-23 · A closed item is no region (R-25); the press reaches `onOpenChange` (D-52)
+
+- An item's content is a region only while open. `onOpenChange(open, event)` passes the press; a find-in-page reveal has none.

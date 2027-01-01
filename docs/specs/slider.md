@@ -86,7 +86,8 @@ figma   div 172×16 channel track (radius-full, 8px end padding)
   thumb 16×16, 4px white border, 1px 20% black ring; focus 20×20 with a 1px blue outline
 area    label.area-slider  flex, align center, block --_height (tier), gap --_gap; transitions --_slider-ratio
   track  span, the control's place, tier height, size container (positions are shares of 100cqi)
-    control input[type=range]  inset 0, transparent, z 4: behaviour only; native thumb unpainted at the drawn size
+    control input[type=range]  over the whole track, transparent, z 4: the pointer's target, at least 24 on its short
+           axis (44 under touch); native thumb unpainted at the drawn size
     rail   span --_track 4px, centred, radius-full, --_track-fill, overflow clip
       buffer  to thumb/2 + travel × --_buffered: fill-toggle-hover on the rail, fill-track on track and bar troughs
       fill    to thumb × --_reach + travel × --_slider-ratio (reach ½: the thumb's centre; 1: its far edge)
@@ -193,12 +194,21 @@ docs-only composition (audit C-12 A, owner).
   `min`, `max`, `step`, `size`, `inputs` (number fields either side, default true), `minLabel` /
   `maxLabel` (default "Minimum" / "Maximum": the sliders take them, the fields add " value"),
   `name` / `form` (both inputs submit under `name`, start then end), `disabled`.
+- Name and Field: a `role="group"` named by `aria-label` or its Field, which also gives it the description and disabled
+  state; an error's `aria-invalid` is on the handles and number fields, since a group can't carry it.
+- Number fields: what is typed is a draft until Enter or leaving the field, then stops at the other end. Escape puts the
+  value back; the arrow keys step it at once.
+- Values lie on the native inputs' step grid (from `min`, `snapToStep` in number-math.ts), so the pair reported is the
+  pair submitted.
 - Rail: the tier height (28 / 32 / 40), 4px `edge-control` rail, fill between the handles in
   the Selection role (`selection-solid`), so a theme's accent reaches it (slider.css:92-139).
-- Pointer: the rail moves the nearer handle, reading from the right in RTL, and keeps focus on
+- Pointer: the primary button only. A press on a handle takes hold of it without moving it, and it keeps its place under
+  the pointer; a press beside one brings it there (over the rail less one thumb). The rail moves the nearer handle, reading from the right in RTL, and keeps focus on
   the chosen handle (its mousedown is prevented). Overlapping handles hide the end thumb unless
   it has keyboard focus (`data-overlap`).
 - Disabled: the rail at the disabled opacity, the fields disabled.
+- Number field width: the longest number the range can show, three digits at least (`--_range-digits`), and the field's own insets at its size.
+- Hover: the fill takes `selection-solid-hover`, as Slider's, and a bar's two ends with it.
 - Gap between fields and rail 8 (slider.css:98).
 
 ## Peers and consistency
@@ -561,3 +571,75 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - **C3.** Slider range: a form Reset puts back `defaultValue`.
 - Test: behaviour `forms`.
+
+## Pointer target, 2026-12-22 (system review, SF-01)
+
+- **What changed:** a single Slider takes presses and drags again, in every variant, size, label place and orientation. The
+  shared hit target (inset.css) drew its box on the label, over the range input, so only the keys worked. The input is
+  now the target itself: the track, at least 24 on its short axis and 44 under touch. Slider range keeps the box, since
+  its rail reads the pointer. Nothing visible moved.
+- **Why:** M-01 in `docs/research/system-review-2026-12-22`.
+- Held by `tests/behaviour/suites/slider.test.mjs` (real presses, drags and taps), the stricter `hit-probe.mjs` (a label
+  over a visible control no longer counts) and `cohesion.test.mjs`.
+
+- 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
+  track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
+  exceptions"); SF-66 is not built.
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Range has the track edge (SF-38, D-29)
+
+- Slider range's rail draws the Tracks edge Slider's does, so the setting reaches both.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One ratio, nothing at 0 (SF-52)
+
+- The share drawn comes from `ratioOf` (number-math.ts): held between 0 and 1, and 0 where there is no range, so `max={0}` is an empty bar, not a full one. A bar at 0 draws nothing: its offset rounds away from the full bar.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Slider range: its name, its number fields and its values (SF-46, fields/F-01, F-02)
+
+- Slider range is a named group and reads its Field. A number typed in one end is a draft until Enter or blur and never pushes the other end. Values follow the native step grid, a press on a handle doesn't move it, and only the primary button drags.
+
+### 2026-12-23 · The error edge, and a width in a Setting row (D-11, X-08)
+
+- An invalid Slider wears the fields' error edge (`fg-danger-vivid`) on its rail and its knob, Slider range on its rail and both knobs. It said so only through `aria-invalid`. The fill keeps the selection's color and covers the edge up to the value; a label-inside bar draws the edge over its grey fill, all the way round. Disabled drops it; in forced colors the edge is dashed.
+- In a Setting row's control slot, which is sized by its content, a Slider or Slider range takes the group's control column (`--area-setting-row-control`) or a field's width, and fills the slot where the row stacks. It fell to its thumb.
+- Minimum width: Slider range with its number fields needs about 190 (two fields, two gaps and an 80 rail; longer numbers take about 8 more a digit in each field); below that use `inputs={false}`.
+
+### 2026-12-27 · A long label, and the grip in forced colors (C5A-04, C5A-18)
+
+- Inline, a long label ends in an ellipsis and the track keeps 80, Slider range's least, or two fifths of a slider narrower than 200. Above the track it wraps, with the readout on its first line. In 240 the readout stood 120 past the end and the track 112. Short labels read as before. Held by the behaviour suite `fit`.
+- With the label inside, the grip has a CanvasText edge in forced colors; its shadow is dropped there and it was white on white.
+
+### 2026-12-30 · One input mode (C7C-06)
+
+- A slider that holds its own value switched its input to controlled for a glided drag and back, two React errors a drag. The input is now always given its value. The value is held with `useControllableValue`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · The number fields hold their numbers (C7A-04)
+
+- Slider range's fields had room for three digits at md's insets, whatever the size and the range: at lg "100" was cut (18 of room for 23), and 1250, -100 and 0.25 were cut in most sizes. A field is as wide as the longest number its range can show (its ends, the steps next to them, the pair it holds; three digits at least) at its own size's insets. Room for three digits: md 26 as before, sm 30 → 26, lg 18 → 26. Held at type 12, 13, 14 and 16 by the behaviour suite `field-room`.
+
+### 2026-12-30 · No column for a readout that isn't there (C7A-03)
+
+- With `startLabel` or `endLabel`, or its label above or inside, and no readout, a slider kept the gap before one: the track and the end label stopped 6 short of its end (234 of 240). They reach it.
+
+### 2026-12-30 · Slider range answers the pointer (C7A-09)
+
+- Its fill takes `selection-solid-hover` under the pointer, as Slider's; a bar's two ends go with it, a knob keeps its paint. Disabled, nothing changes.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the Slider range's `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

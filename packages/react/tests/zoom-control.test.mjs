@@ -20,3 +20,13 @@ test("the menu: a zoom field, in and out, fit only when given, presets with the 
   assert.match(html, /role="menuitemradio" aria-checked="true"[^>]*>(?:(?!<\/button>).)*Zoom to 100%/);
   assert.doesNotMatch(render(h(ZoomControl, { defaultValue: 1 })), /Zoom to fit/);
 });
+
+test("disabled, inactive and loading reach the stepper's buttons as well as the percentage (system review 2026-12-22, A7)", () => {
+  const parts = props => [...render(h(ZoomControl, { stepper: true, ...props })).matchAll(/<button[^>]*class="[^"]*area-zoom-control[^"]*"[^>]*>/g)].map(m => m[0]);
+  for (const [props, has] of [[{ disabled: true }, / disabled=""/], [{ inactive: true }, /aria-disabled="true"/], [{ loading: true }, /aria-disabled="true"/]]) {
+    const all = parts(props);
+    assert.equal(all.length, 3);
+    for (const tag of all) assert.match(tag, has);
+  }
+  assert.equal(parts({ loading: true }).filter(tag => /aria-busy/.test(tag)).length, 1, "the percentage alone is busy");
+});

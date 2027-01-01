@@ -102,9 +102,9 @@ Items:
 | selected row | **check only**: `radio checked` (one of several) or `checked`; no plate at rest, the plate stays the highlight. The raw `data-selected` plate (`bg-component-active`, surface.css:1055) is the value-picker hook only (Select, Combobox) | ChatGPT model picker (check, no plate) | Audit S13 C. The Selected tile and the Composer mode menu drew the plate plus a Fluent check in the shortcut slot |
 | surface · shadow | **`--area-shadow-float`**, the Elevation axis's float role: `0 0 2` + `0 8 16` at the Elevation step in % (8% key at the default 8, 3% until 2026-11-05), the ambient half, dark doubled; transparent at step 0 (axes/elevation.ts) | Notion's two layers; ChatGPT 8/16; Figma 2/5 + 10/16 | Was `shadow-2` (1–2px), a flat card edge. A Surface axis role since audit S10 |
 | surface · radius, inset, border | 12, 4, 1px decorative (unchanged) | Notion 10 and 4; ChatGPT 16 and 10 | Concentric item radius follows |
-| keyboard | Up/Down (wrap), Home/End, typeahead in one 1000ms window (`TYPEAHEAD_RESET`, Overlays.tsx:30) shared by hosted and anchored Menu and Tree view | WAI menu pattern; Radix and React Aria 1s; Notion | Was none (SplitButton had its own copy); then a window per list (audit D-11) |
+| keyboard | Up/Down (wrap), Home/End, typeahead in one 1000ms window (`useTypeahead`, list-keys.ts) shared by hosted and anchored Menu, List box, Select and Tree view: a repeated letter cycles (SF-44) | WAI menu pattern; Radix and React Aria 1s; Notion | Was none (SplitButton had its own copy); then a window per list (audit D-11) |
 | submenu row | `MenuSub`: a menuitem row with a trailing chevron (`chevron-down` rotated −90°, +90° in RTL) in `fg-muted`, its edge 8 from the row's end as a check's; an open submenu keeps its row on the hover plate (surface.css:1127-1141) | Audit D-10 A (owner); Notion submenus | — |
-| submenu placement | beside the parent menu, 4 from its edge (`MENU_OFFSET`), its first row level with the trigger row (the submenu's padding and border taken out); flips and shifts as every anchored menu | Audit D-10; verified live | — |
+| submenu placement | beside the parent menu, 4 from its edge (`MENU_OFFSET`), its first row level with the trigger row (the submenu's padding and border taken out); flips and shifts as every anchored menu; where neither side of the parent holds it, it opens below or above its own row, lined up with the menu | Audit D-10; verified live; C5B-02 | — |
 | forced colours | a `data-selected` row paints `Highlight` / `HighlightText`; focus a `Highlight` ring (`forced-colors.css`) | Audit D-14 | The plate alone vanished |
 
 ## Behavior and accessibility
@@ -362,7 +362,7 @@ computes the same fill, image, frost, stroke and box-shadow as a plain Menu.
 ### 2026-11-07 · Inactive rows, header and footer, empty and loading rows (components audit V2, V5)
 
 - **What changed:** `inactive` with `inactiveText` on MenuItem: `aria-disabled` and `data-inactive` (never native
-  `disabled`), so the arrows, typeahead (`Overlays.tsx` `enabledItems`, `primitives.tsx` `menuItemsOf`) and the pointer reach it;
+  `disabled`), so the arrows, typeahead (`Overlays.tsx` `enabledItems`) and the pointer reach it;
   choosing it does nothing and leaves the menu open (`data-keep-open`; Context menu and Split button skip it too). Its
   reason replaces `description` in the note, hidden from the row's name and read through `aria-describedby`, so it is
   said once. Its parts take `opacity-disabled` and the row doesn't, so the focus plate stays at full strength; the note
@@ -447,3 +447,69 @@ Quality audit 2026-12-11 (C1.1, Q7, Q12), held by `tests/behaviour/suites/menu.t
   the tap toggles. The submenu itself still opens on the release: a nested `popover="auto"` shown on the press is
   light-dismissed by that press's own release.
 - The five C1.1 gaps in the `menu` suite are now `it` tests; the Tab parity gap holds too (Context menu's Tab now moves on).
+
+### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
+
+- The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.
+
+### 2026-12-23 · Submenu and upload handlers composed (SF-54)
+
+- A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.
+
+### 2026-12-23 · An inactive trigger stays closed on the arrows (A7)
+
+- A trigger with `aria-disabled` (an inactive or loading Button) ignored a click but opened on ArrowDown and ArrowUp.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Long lists, narrow windows, long words (C5B-01, C5B-02, C5B-09, C5B-10, C5B-21b, C5B-25)
+
+- Rows, labels and separators never give way (`flex: none`), so a long Context menu or submenu scrolls: 40 rows were 16 tall in a 700 window, and are the UI row (30 at the default).
+- A submenu with room on neither side opens below or above its row; the safe area follows it there.
+- Trailing text keeps its words up to half the row, then ends in an ellipsis; a note breaks inside a long word.
+- Tab from a submenu's row closes every level, as from the menu's own. A submenu opens on its first row, an inactive one too, as the menu does. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-30 · Hover on dark Glass (C7B-06)
+
+- On dark Glass a hovered row takes half the sheen's white (at most 4%), so the first row's hover shows: 1.05 → 1.17:1, with the
+  press as far past it (1.17). The sheen had lightened the ground at the top almost to the plate. Every overlay's hover takes
+  it. Light, and every material with no sheen on its overlays, are unchanged. A hovered row is now almost a
+  selected row's plate there (1.13 → 1.01:1; the check still tells them apart): the owner's to weigh (RV3-02).
+
+### 2026-12-30 · Words and hover on Glass, the edge on Glow (C7B-03, RV3-02, RV3-01)
+
+- **Quiet words on Glass** (labels, descriptions, shortcuts, a destructive row) step toward the body ink as far as the page shows through.
+  Over a page that contrasts with the theme they read at 4.5:1 or more, also over plain black and white: label 3.45 → 8.24:1
+  over #1c1c1e in light, description 2.90 → 6.93, Delete 2.98 → 5.68; in dark over #f2f2f2 3.41 → 5.76, 4.17 → 7.06, 4.08 → 5.20. The
+  glass is as clear as before. The price is that quiet and loud words sit closer there.
+- **A hovered row on dark Glass** is #242424, halfway: 1.11:1 over the ground at the top of a menu and 1.07:1 under the selected row
+  (it was #282828: 1.17 and 1.01). A press is still past it.
+- **On light Glow** the edge is the one with no material: 1.16 → 1.26:1. Dark is unchanged (2.38).
+- **Why:** owner, on the decisions page: "Take the recommendations". Every overlay takes all three. Held by the behaviour suites
+  `materials` and `materials-glass`.

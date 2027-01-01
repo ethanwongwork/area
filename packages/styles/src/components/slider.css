@@ -87,19 +87,22 @@
     isolation: isolate;
     container-type: size;
     flex: 1;
-    min-inline-size: 0;
+    min-inline-size: var(--_track-min, 0px);
     block-size: var(--_height);
     --_dir: 1;
     --_travel: calc(100cqi - var(--_thumb));
   }
   .area-slider__track:dir(rtl) { --_dir: -1; }
 
+  /* The input is the pointer's target (inset.css, "One hit target"): the whole track, grown on its short axis to the
+     shared floor (24, 44 under touch) where the tier is shorter. Nothing may lie over it, or the slider only has keys. */
   .area-slider__control {
     position: absolute;
     z-index: 4;
-    inset: 0;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
     inline-size: 100%;
-    block-size: 100%;
+    block-size: max(100%, var(--_hit));
     appearance: none;
     margin: 0;
     background: transparent;
@@ -186,7 +189,7 @@
     border: var(--_thumb-edge, var(--area-stroke-width)) solid var(--_thumb-border);
     border-radius: var(--_thumb-radius, var(--area-radius-full));
     background-color: var(--_thumb-paint, var(--_knob));
-    box-shadow: var(--_thumb-shadow, var(--area-shadow-control));
+    box-shadow: var(--_thumb-shadow, var(--area-shadow-control-framed));
     translate: round(nearest, calc(var(--_dir) * var(--_travel) * var(--_slider-ratio)), 1px) 0;
     pointer-events: none;
     transition:
@@ -232,20 +235,25 @@
   /* --- Layouts ---------------------------------------------------------------------------------------------- */
 
   .area-slider--inline {} /* the default: the label and readout either side of the track, the bare block above */
+  /* A name longer than its room ends in an ellipsis before the track is too short to drag: the track keeps SliderRange's
+     least, 80, or two fifths of a slider narrower than 200 (C5A-04). */
+  .area-slider:not(.area-slider--vertical, .area-slider--top, .area-slider--inside):has(> .area-slider__label) { --_track-min: min(var(--area-space-80), 40%); }
+  .area-slider:not(.area-slider--vertical, .area-slider--top, .area-slider--inside) > .area-slider__label { flex-shrink: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
   .area-slider--horizontal {} /* the default: the bare block above */
   /* The label and readout above take the row's full width, so a top-labelled slider lines up with the sliders
      around it (owner 2026-10-21, "B"; was capped at the input width plus a readout, which left it narrower). */
   .area-slider--top {
     display: grid;
-    grid-template: auto var(--_height) / 1fr auto;
+    grid-template: auto var(--_height) / minmax(0, 1fr) auto;
     column-gap: var(--area-space-4);
     /* A label above its control sits the Field's label gap over it, ui-stack (6, compact 4); in a Panel, the panel's
        caption gap (plan B3.1: it was 2, the one field label closer than every other). */
     row-gap: var(--_panel-label-gap, var(--area-ui-stack));
     block-size: auto;
   }
-  .area-slider--top .area-slider__label { grid-area: 1 / 1; }
-  .area-slider--top .area-slider__value { grid-area: 1 / 2; }
+  /* Above the track the name has a line of its own, so it wraps, the readout on its first line (C5A-04). */
+  .area-slider--top .area-slider__label { grid-area: 1 / 1; min-inline-size: 0; }
+  .area-slider--top .area-slider__value { grid-area: 1 / 2; align-self: start; }
   .area-slider--top .area-slider__track { grid-area: 2 / 1 / 3 / 3; inline-size: 100%; }
 
   /* Vertical: the input turns (writing mode), and the drawing fills from the bottom in either reading direction. */
@@ -308,6 +316,7 @@
     line-height: var(--_leading);
     white-space: nowrap;
   }
+  .area-slider--top > .area-slider__label { white-space: normal; overflow-wrap: anywhere; }
 
   /*
    * End labels (owner 2026-10-21, the Intensity reference): the track's two ends named under it, "Low" … "High", as
@@ -338,7 +347,7 @@
   .area-slider:has(> .area-slider__ends):not(.area-slider--top, .area-slider--vertical) > .area-slider__track { grid-area: 1 / 1; }
   .area-slider:has(> .area-slider__ends):not(.area-slider--top, .area-slider--vertical) > .area-slider__value { grid-area: 1 / 2; }
   .area-slider:has(> .area-slider__ends):not(.area-slider--top, .area-slider--vertical) > .area-slider__ends { grid-area: 2 / 1; }
-  .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical) { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical) { grid-template-columns: minmax(0, max-content) minmax(var(--_track-min, 0px), 1fr) auto; }
   .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical) > .area-slider__label { grid-area: 1 / 1; }
   .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical) > .area-slider__track { grid-area: 1 / 2; }
   .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical) > .area-slider__value { grid-area: 1 / 3; }
@@ -346,10 +355,33 @@
   .area-slider--top > .area-slider__ends { grid-area: 3 / 1 / 4 / 3; }
   .area-slider--top:has(> .area-slider__ends) { grid-template-rows: auto var(--_height) auto; }
   .area-slider--vertical > .area-slider__ends { display: none; }
+  /* With no readout there is no column for it: its gap held the track, its end label or the words above it short of the
+     slider's end (C7A-03). */
+  .area-slider:is(.area-slider--top, .area-slider--inside, :has(> .area-slider__ends):not(:has(> .area-slider__label))):not(:has(> .area-slider__value)) { column-gap: 0; }
+  .area-slider:has(> .area-slider__ends):has(> .area-slider__label):not(.area-slider--top, .area-slider--vertical, :has(> .area-slider__value)) { grid-template-columns: minmax(0, max-content) minmax(var(--_track-min, 0px), 1fr); }
 
   .area-slider[data-disabled] {
     cursor: not-allowed;
     opacity: var(--area-opacity-disabled);
+  }
+
+  /* Invalid (D-11): the fields' error edge, on the trough and on the knob that sits over it. The fill keeps the
+     selection's colour and covers the edge up to the value; a label-inside bar's fill is a grey plate, so its edge is drawn
+     over it, round the whole bar as a field's is. Disabled drops it, as a field does. */
+  .area-slider:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) { --_thumb-border: var(--area-fg-danger-vivid); }
+  .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"]:not(:focus-visible) ~ .area-slider__rail,
+  .area-slider:not([data-disabled], .area-slider--bar, .area-slider--inside) .area-slider__control[aria-invalid="true"] ~ .area-slider__rail {
+    outline: var(--area-stroke-width) solid var(--area-fg-danger-vivid);
+    outline-offset: calc(-1 * var(--area-stroke-width));
+  }
+  .area-slider--inside:not([data-disabled]) .area-slider__control[aria-invalid="true"] ~ .area-slider__rail::after {
+    --_layer-edge: 3; /* over the fill, inside the rail (DESIGN_SYSTEM.md, "Local stacking") */
+    content: "";
+    position: absolute;
+    z-index: var(--_layer-edge);
+    inset: 0;
+    border: var(--area-stroke-width) solid var(--area-fg-danger-vivid);
+    border-radius: inherit;
   }
 
   /* --- Sizes -------------------------------------------------------------- */
@@ -510,6 +542,8 @@
     border-start-end-radius: calc((var(--_up) + var(--_at-origin)) * var(--_thumb-radius));
     border-end-end-radius: calc((var(--_up) + var(--_at-origin)) * var(--_thumb-radius));
   }
+  /* Forced colors: the plate stays under the words, so the grip carries the edge its shadow gave it (C5A-18). */
+  @media (forced-colors: active) { .area-slider--inside .area-slider__thumb::before { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); } }
   .area-slider--inside > .area-slider__track { position: absolute; z-index: 0; inset: 0; inline-size: 100%; block-size: 100%; }
   .area-slider--inside .area-slider__control { cursor: ew-resize; }
   .area-slider--inside[data-disabled] .area-slider__control { cursor: not-allowed; }
@@ -559,6 +593,15 @@
   /* The bar's thumb end over colours is unpainted: the fill ends rounded itself, its grip the white pill above. */
   .area-slider--bar[data-gradient] .area-slider__thumb { --_thumb-paint: transparent; }
 
+  /* In a Setting row's control slot, sized by what is in it, a slider has no width of its own and fell to its thumb (X-08):
+     it takes the group's control column, or a field's width, and fills the slot where the row stacks. */
+  .area-setting-row__control > :is(.area-slider:not(.area-slider--vertical), .area-slider-range) {
+    flex: 1 1 auto;
+    inline-size: var(--area-setting-row-control, var(--area-input-inline-size));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   /* SliderRange (audit C-12): two native range inputs on one rail. The fill is the Selection
      role, so a theme's accent reaches it; the rail's height follows the size tier. Each handle is a Slider whose own
      rail is hidden; the range draws one rail and the fill between the two thumbs' centres, easing with them. */
@@ -594,6 +637,7 @@
   .area-slider-range--sm { --_range-height: var(--area-control-sm); }
   .area-slider-range--md { --_range-height: var(--area-control-md); }
   .area-slider-range--lg { --_range-height: var(--area-control-lg); --_range-thumb: calc(var(--area-icon-lg) + var(--area-space-4)); }
+  .area-slider-range:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) .area-slider-range__track::after { outline-color: var(--area-fg-danger-vivid); } /* as Slider's (D-11) */
   .area-slider-range[data-disabled] .area-slider-range__track { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
   .area-slider-range[data-disabled] .area-slider-range__track .area-slider { opacity: 1; }
   .area-slider-range__track::after {
@@ -606,6 +650,9 @@
     margin-block: auto; /* centred by layout, not translate(-50%) (docs/MOTION.md, "Crispness" 1) */
     border-radius: var(--_range-radius);
     background: var(--_range-track-fill);
+    /* Slider's track edge (owner, D-29, 2026-12-22), so the Tracks setting reaches both. */
+    outline: var(--area-stroke-width) solid var(--area-edge-tracks);
+    outline-offset: calc(-1 * var(--area-stroke-width));
   }
   .area-slider-range__track::before {
     content: "";
@@ -618,6 +665,12 @@
     margin-block: auto;
     border-radius: var(--_range-fill-radius);
     background: var(--_range-fill);
+    transition: background-color var(--_fade, var(--area-duration-fast)) var(--area-ease-effects);
+  }
+  /* Slider's hover: the fill, and a bar's two ends with it (C7A-09). */
+  @media (hover: hover) {
+    .area-slider-range:not([data-disabled]) .area-slider-range__track:hover { --_range-fill: var(--area-selection-solid-hover); --_fade: var(--area-hover-in); }
+    .area-slider-range:not([data-disabled]) .area-slider-range__track:hover .area-slider { --_fill: var(--_fill-hover); }
   }
   .area-slider-range .area-slider { position: absolute; z-index: 2; inset: 0; }
   .area-slider-range .area-slider__track { position: absolute; inset: 0; block-size: 100%; }
@@ -629,8 +682,9 @@
   .area-slider-range.area-slider-range--bar[data-pressed="start"] .area-slider-range__start .area-slider__thumb::before,
   .area-slider-range.area-slider-range--bar[data-pressed="end"] .area-slider-range__end .area-slider__thumb::before { scale: var(--_lift); transition-duration: var(--area-press-in); }
   .area-slider-range .area-slider-range__input {
-    /* Three digits and the Input's own side insets (inset.css: (height - cap) / 2, whole pixels). */
-    inline-size: calc(3ch + round(nearest, calc((var(--area-control-md) - 1cap) / 2 - var(--area-stroke-width)), 1px) * 2 + var(--area-stroke-width) * 2);
+    /* The longest number the range holds (`--_range-digits`, SliderRange.tsx; three at least) and the Input's own sides at
+       its size (inset.css). At the md insets every size had, lg cut "100" (C7A-04). */
+    inline-size: calc(max(3, var(--_range-digits, 3)) * 1ch + max(var(--_inset-start), var(--_corner-clear)) + max(var(--_inset-end), var(--_corner-clear)) + var(--_box-border) * 2);
     min-inline-size: 0;
   }
   .area-slider-range .area-input__control { text-align: start; font-variant-numeric: tabular-nums; }
@@ -654,4 +708,14 @@
   }
   .area-slider-range--bar.area-slider-range--sm { --_range-radius: var(--area-radius-control-sm); }
   .area-slider-range--bar.area-slider-range--lg { --_range-radius: var(--area-radius-control-lg); }
+}
+
+/* Dashed is the sign where colours are forced, as a field's: on the knob and on the rail, in the layer that redraws both
+   (forced-colors.css). */
+@layer area.utilities {
+  @media (forced-colors: active) {
+    .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"] ~ .area-slider__thumb { border-style: dashed; }
+    .area-slider:not([data-disabled]) .area-slider__control[aria-invalid="true"]:not(:focus-visible) ~ .area-slider__rail,
+    .area-slider-range:not([data-disabled]):has(.area-slider__control[aria-invalid="true"]) .area-slider-range__track::after { outline-style: dashed; }
+  }
 }

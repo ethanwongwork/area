@@ -1,6 +1,6 @@
 # Area icons
 
-1,064 icons for product interfaces, each drawn as an outline and as a filled variant on a 16px grid. One line weight,
+1,077 icons for product interfaces, each drawn as an outline and as a filled variant on a 16px grid. One line weight,
 one set of corner radii and one spacing scale run through the whole set, so any two icons sit together.
 
 - **React components**, one per icon and variant, tree-shakeable, with typed props and forwarded refs.
@@ -12,9 +12,21 @@ one set of corner radii and one spacing scale run through the whole set, so any 
 
 ## Install
 
+Not on a registry yet, so it installs from packed files. In an Area checkout, with your project's folder in `APP`:
+
 ```sh
-npm install @area/icons
+npm ci && npm run build
+mkdir -p "$APP/vendor"
+npm pack -w @area/icons --pack-destination "$APP/vendor"
 ```
+
+Then in your project:
+
+```sh
+npm install ./vendor/area-icons-0.1.0.tgz react
+```
+
+React is needed for the components only.
 
 ## Use
 
@@ -72,7 +84,7 @@ on its own, name it where it is used: `<img src=".../search.svg" alt="Search">`,
 | `@area/icons/review` | New icons still in review (they move to the main entry when approved). Empty in this release: every icon is approved |
 | `@area/icons/icons/<name>` | One icon's module |
 | `@area/icons/meta` | `icons` (below), `categories` in their curated order, review `batches` |
-| `@area/icons/meta`, `@area/icons/icons.json` | Each icon's name, component names, category, keyline, fill, status, batch, `redrawn` (an approved drawing back in review because it was redrawn; it stays in the main entry), `deprecated` (`{ by, since }`; none yet), `derivedFrom` and `turn` (a turn or mirror of another icon's drawing), `aliasOf` (a second name for another icon's drawing), `rtl`, `cuts`, `source`, search `keywords` and the same icon's `names` in Lucide, Phosphor, Fluent and Material |
+| `@area/icons/meta`, `@area/icons/icons.json` | Each icon's name, component names, category, keyline, fill, status, batch, `redrawn` (an approved drawing back in review because it was redrawn; it stays in the main entry), `deprecated` (`{ by, since }`: an earlier name and the icon that replaces it), `derivedFrom` and `turn` (a turn or mirror of another icon's drawing), `aliasOf` (a second name for another icon's drawing), `rtl`, `cuts`, `source`, search `keywords` and the same icon's `names` in Lucide, Phosphor, Fluent and Material |
 | `@area/icons/svg/<12\|16\|20\|24>/<name>[-filled].svg` | Raw SVGs at 12 (the 12px cut where an icon has one) and the size curve's masters, line 1.0625px at 16. Plain files: an outline has `fill`, `stroke="currentColor"` and the shared stroke width, caps and joins on the root, numbers to 4 decimals; a filled file is one closed `<path fill="currentColor">` (nonzero, numbers to 3 decimals). No inline styles, transforms, masks, clip paths or ids |
 | `@area/icons/sprite.svg` | 16px symbols `area-<name>` and `area-<name>-filled` |
 | `@area/icons/rtl.css` | The right-to-left mirroring rule, for use without `@area/styles` |
@@ -111,12 +123,14 @@ The package follows semantic versioning; `CHANGELOG.md` lists every release.
   main entry: from then an approved icon is redrawn in place and never leaves it.
 - **Deprecation:** a renamed icon keeps its old name for at least one minor release as an alias of the new drawing,
   marked `@deprecated` in its JSDoc and `deprecated: { by, since }` in the metadata, and is removed in the next major.
-  (No icon has been renamed since versioning began; the alias machinery, `data-alias-of`, is in place.)
-- **Credits:** Area's drawings are its own, except where a drawing reproduces another library's ink: those carry
-  `source` in the metadata and their licence is in `THIRD_PARTY_NOTICES.md` (today Fluent's globe, in globe and
-  globe-off).
-- **Licence:** Area's own drawings are MIT (`LICENSE`); the reproduced ink keeps its own licence in
-  `THIRD_PARTY_NOTICES.md` (Fluent's is MIT too).
+  In the sources that is the old name's file with `data-alias-of` and `data-deprecated="<version>"`. Thirteen names moved in
+  0.2.0 (`CHANGELOG.md`).
+- **Credits:** globe and globe-off reproduce the ink of Fluent System Icons and carry `source` in the metadata. The
+  drawing records name 46 more that follow another set's shapes without its ink: 24 follow Fluent closely and 21 in part, and
+  `call` takes its handset from Phosphor. `THIRD_PARTY_NOTICES.md` lists them; they carry no `source`. The rest are Area's
+  drawings.
+- **Licence:** Area's drawings are MIT (`LICENSE`); what comes from Fluent or Phosphor keeps its MIT notice, in
+  `THIRD_PARTY_NOTICES.md`.
 
 ## Working on the icons
 

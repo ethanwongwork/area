@@ -18,7 +18,7 @@ import {
   useToaster,
 } from "@area/react";
 import {
-  ActivityIcon, AddIcon, BarChartIcon, BellIcon, CalendarIcon, ChevronDownIcon, DocumentIcon, DownloadIcon,
+  ActivityIcon, AddIcon, ChartBarIcon, BellIcon, CalendarIcon, ChevronDownIcon, DocumentIcon, DownloadIcon,
   FileExportIcon, HomeIcon, InfoIcon, LayersIcon, MoreHorizontalIcon, PeopleIcon, RepeatIcon, SettingsIcon, TargetIcon,
   TrendingDownIcon, TrendingUpIcon,
 } from "@area/icons";
@@ -174,7 +174,7 @@ export function AnalyticsDashboard() {
               </Card>
               <Card>
                 <CardContent>
-                  <CardHeader action={<BarChartIcon />}><CardTitle>Top channels</CardTitle></CardHeader>
+                  <CardHeader action={<ChartBarIcon />}><CardTitle>Top channels</CardTitle></CardHeader>
                   <div className="ex-meters">{CHANNELS.map(c => <Meter key={c.label} label={c.label} description={c.text} value={c.value} valueText={`${c.value}%`} />)}</div>
                 </CardContent>
               </Card>

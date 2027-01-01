@@ -32,7 +32,7 @@ export const GalleryDrawerStacked = () => (
 /* Notion's side peek: no scrim, the page behind stays usable; Escape or the close control closes it. */
 export const GalleryDrawerNonModal = () => {
   const [open, setOpen] = useState(false);
-  return <Drawer modal={false} open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Open side panel</Button>}
+  return <Drawer modal={false} open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Open drawer</Button>}
     title="Title" description="Description"><ProfileFields /></Drawer>;
 };
 export const GalleryDrawerModal = () => {
@@ -45,7 +45,7 @@ export const GalleryDrawerModal = () => {
 };
 export const GalleryDrawerMd = () => {
   const [open, setOpen] = useState(false);
-  return <Drawer size="md" open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Open md drawer</Button>}
+  return <Drawer size="md" open={open} onOpenChange={setOpen} trigger={<Button variant="outline">Open drawer</Button>}
     title="Title" description="Description"><ProfileFields /></Drawer>;
 };
 

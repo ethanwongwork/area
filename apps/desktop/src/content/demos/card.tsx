@@ -293,7 +293,7 @@ export const CardTemplateTask = () => (
     <BadgeGroup><Badge variant="outline">Label</Badge><Badge variant="outline">Label</Badge></BadgeGroup>
     <Separator />
     <CardFooter spread>
-      <Stack orientation="horizontal" gap="related"><Avatar size="sm" src="images/david-tee.jpg" fallback="DT" alt="" />David Tee</Stack>
+      <Stack orientation="horizontal" gap="related"><Avatar size="sm" src="images/david-tee.jpg" fallback="DT" alt="" /><span>David Tee</span></Stack>
       <CardDescription>Value</CardDescription>
     </CardFooter>
   </Card>

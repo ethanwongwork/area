@@ -2,7 +2,7 @@
   "$": "Filled-audit exceptions: { rule: { icon: reason } }. A matching warn becomes info with the reason. Every reason cites the doc line that records the decision (PROCESS.md, 'When to add an exception').",
   "family": {
     "cube-wireframe": "construction-system.md, Where negative space goes: a frame whose content is itself a line drawing (a wireframe) fills by weight",
-    "shield-user": "construction-system.md, Where negative space goes: a frame whose content is a figure keeps the frame a line and fills the subject",
+    "shield-person": "construction-system.md, Where negative space goes: a frame whose content is a figure keeps the frame a line and fills the subject",
     "star-half": "docs/specs/icons.md, Consistency audit 2026-10-05, star-half row: the star outline is an unmarked line and the left half the solid, so filled is a half star (it flooded the whole star, identical to star)"
   },
   "modifier": {

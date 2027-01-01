@@ -18,10 +18,16 @@
        0.98 ground in light and its dots read faint in dark. */
     --_alignment-edge: var(--area-edge-control-hover);
     display: grid;
-    grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    /* The side columns are a third on a whole, even pixel and the middle one takes the rest, so a cell's edges and the 2px
+       marks centred in it rest on whole pixels (docs/MOTION.md, crispness 1); three equal tracks were 26.67 and 37.33. */
+    grid-template: repeat(3, minmax(0, 1fr)) / round(nearest, calc(100% / 3), 2px) minmax(0, 1fr) round(nearest, calc(100% / 3), 2px);
     box-sizing: border-box;
     inline-size: 100%;
     block-size: 100%;
+    /* A whole height too: 88 / 56 of a width is rarely one (120 was 76.36 tall), nor is every parent's. `stretch` is the
+       parent's height when it sets one and the proportion's when it does not, so one length rounds both, down, so it never
+       passes its parent (C5A-16). An engine without calc-size() keeps the 100%. */
+    block-size: calc-size(stretch, round(down, size, 1px));
     aspect-ratio: var(--_aspect);
     min-inline-size: calc(3 * var(--_min-cell) + var(--area-space-8));
     min-block-size: calc(3 * var(--_min-cell) + var(--area-space-8));
@@ -45,8 +51,9 @@
     place-items: center;
     min-inline-size: 0;
     min-block-size: 0;
-    /* Concentric with the picker, floored at radius-floor, 4 (radius audit 2026-10-03; all even 2026-10-03). */
-    border-radius: max(var(--area-radius-floor), calc(var(--area-radius-control-sm) - var(--area-space-4)));
+    /* Concentric with the picker, floored at radius-floor (radius audit 2026-10-03), and never rounder than the picker: at
+       Corner 4 the floor's 4 stood inside a corner of 2 (DESIGN_SYSTEM.md, "Bars and corner controls"). */
+    border-radius: max(min(var(--area-radius-floor), var(--area-radius-control-sm)), calc(var(--area-radius-control-sm) - var(--area-space-4) * var(--area-radius-concentric)));
     cursor: pointer;
     /* Motion (docs/MOTION.md): the hover plate appears at once and fades on fast ease-out, as every
        other plate; was no transition. The glyph swaps at once (it is a preview, not a plate), and
@@ -103,11 +110,11 @@
   /* Owner, 2026-10-04: the soft hover plate comes back alongside the preview glyph. bg-hover, the
      translucent plate on a component's own track (as Segmented); was removed after Figma's capture
      showed no cell fill. */
-  .area-alignment-picker__cell[data-preview] { --_mark: var(--area-fg-muted); background: var(--area-bg-hover); }
+  .area-alignment-picker__cell[data-preview] { --_mark: var(--area-fg-muted); background: var(--area-bg-hover-track); }
   @media (hover: hover) {
     .area-alignment-picker__cell:hover:not(:has(input:checked, input:disabled)) {
       --_mark: var(--area-fg-muted);
-      background: var(--area-bg-hover);
+      background: var(--area-bg-hover-track);
     }
     .area-alignment-picker__cell:hover:not(:has(input:checked, input:disabled)) .area-alignment-picker__dot {
       inline-size: var(--area-icon-md);
@@ -126,6 +133,9 @@
       background: var(--_mark);
     }
   }
+  /* Pressed, the chosen cell too (DESIGN_SYSTEM.md, "Press shows on every item"; owner 2026-12-22): the press on a
+     control's own track, twice the hover. */
+  .area-alignment-picker__cell:active:not(:has(input:disabled)) { background: var(--area-bg-pressed-track); }
   /* Bar lengths on whole, even pixels so a centred bar sits exactly in the 16 box (MOTION.md,
      crispness 5): 60 / 100 / 40% of 16 measured 9.6 / 16 / 6.4 and centred on 0.2px offsets;
      now 10 / 16 / 6 (12 / 20 / 8 at a 20 icon). spec: Figma's 9.59 / 16 / 6.40. */
@@ -143,6 +153,7 @@
   .area-alignment-picker[aria-disabled="true"] { opacity: var(--area-opacity-disabled); cursor: not-allowed; }
   .area-alignment-picker[aria-disabled="true"] .area-alignment-picker__cell { cursor: not-allowed; }
   @media (forced-colors: active) {
+    .area-alignment-picker__dot > i { background: CanvasText; }
     .area-alignment-picker__cell:has(input:checked) { outline: var(--area-stroke-width) solid Highlight; }
     .area-alignment-picker__cell:has(input:checked) .area-alignment-picker__dot > i { background: Highlight; }
     .area-alignment-picker__cell:has(input:focus-visible) { outline: var(--area-focus-width) solid Highlight; }

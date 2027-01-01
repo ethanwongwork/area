@@ -35,7 +35,7 @@ test("CodeBlock language usages expose selected values and connected tabs", () =
   assert.match(html, /role="tablist" aria-label="Language"/);
   const tabs = html.match(/<button[^>]*role="tab"[^>]*>/g);
   assert.equal(tabs.length, 2);
-  const panel = html.match(/<div[^>]*role="tabpanel"[^>]*>/)[0];
+  const panel = html.match(/<pre[^>]*role="tabpanel"[^>]*>/)[0];
   const panelId = panel.match(/ id="([^"]+)"/)[1];
   tabs.forEach((tab, i) => {
     assert.ok(tab.includes(`aria-selected="${i === 1}"`));
@@ -77,9 +77,10 @@ test("CodeBlock supports trusted pre-highlighted lines and plain excerpts withou
   assert.doesNotMatch(highlighted, /area-code-block__header|area-code-block__actions/);
 });
 
-test("with language tabs and linked lines, the tab panel stays in the Tab order so a keyboard can scroll the code", () => {
+test("with language tabs and linked lines, the scrolling block is the tab panel and the one stop, so a keyboard can scroll the code", () => {
   const html = renderToString(h(CodeBlock, { code: "one", languages: ["ts", "js"], languageTabs: true, linkLines: true }));
-  assert.match(html, /role="tabpanel"[^>]*tabindex="0"/);
+  assert.match(html, /<pre[^>]*role="tabpanel"[^>]*tabindex="0"/);
+  assert.equal(html.match(/role="tabpanel"/g).length, 1);
 });
 
 // Inspector panel study (owner 2026-10-30): soft, a command's prompt kept out of the copied text, a set excerpt length.

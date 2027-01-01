@@ -74,9 +74,9 @@ area     div.area-alignment-picker[role=radiogroup][dir=ltr]  owns: grid, 1px tr
 ```
 
 Inset equation: 1px transparent border + 3px padding = 4px outer inset (`alignment-picker.css`);
-cells meet with no gap. Default frame (88 wide): 4 + 3 × 26.67 + 4 = 88 by 4 + 3 × 16 + 4 = 56
-(measured 2026-10-07); the floor is 3 × 16 + 8 = 56 each way. Cell radius = max(radius-floor 4,
-container 6 − inset 4) = 4 (container 8 until 2026-10-08). *The 80 × 80 table below predates the 2026-10-04 responsive change.*
+cells meet with no gap. Default frame (88 wide): 4 + 26 + 28 + 26 + 4 = 88 by 4 + 3 × 16 + 4 = 56
+(measured 2026-10-07); the floor is 3 × 16 + 8 = 56 each way. Cell radius = the container's less
+the 4 inset, floored at radius-floor and never more than the container's own: 8 − 4 = 4 at the default, 2 at Corner 4. *The 80 × 80 table below predates the 2026-10-04 responsive change.*
 
 ## Measurements
 
@@ -115,7 +115,7 @@ container 6 − inset 4) = 4 (container 8 until 2026-10-08). *The 80 × 80 table
 | unselected mark | 2px dot `fg-muted` rgb(102) | Owner (prior decision) | — |
 | selected mark | three 2px bars in a 16px box, aligned by column; `fg-selection` (neutral: `fg-default`; `alignment-picker.css:23`) | Owner (prior decision, 2026-09-26 tone note); Figma's alignment glyphs are black | Was `fg-accent` |
 | selected backplate | none (`alignment-picker.css:52-54`) | Owner (prior decision) | Figma fills the selected cell (rgb 245) |
-| hover | `bg-hover` light-dark(#1414140d, #fcfcfc24) plate plus the position's glyph in `fg-muted` on unselected, enabled cells (`alignment-picker.css`, hover block; static hook `data-preview`) | Audit rule: translucent hover on a component's own track (as Segmented); glyph preview from Figma | Figma draws no hover fill; owner asked for the soft plate back with the glyph (2026-10-04) |
+| hover | `bg-hover-track` plate (half of `bg-pressed-track`, 2026-12-22) plus the position's glyph in `fg-muted` on unselected, enabled cells (`alignment-picker.css`, hover block; static hook `data-preview`) | Audit rule: translucent hover on a component's own track (as Segmented); glyph preview from Figma | Figma draws no hover fill; owner asked for the soft plate back with the glyph (2026-10-04) |
 
 ## States
 
@@ -139,7 +139,7 @@ native (group `disabled` also sets `aria-disabled`); an uncontrolled picker rest
 
 | Peer | Shared role | Area value in peer | AlignmentPicker | Match / reason |
 |---|---|---|---|---|
-| Segmented | hover on its own track | `bg-hover` | `bg-hover` | match |
+| Segmented | hover on its own track | `bg-hover-track` | `bg-hover-track` | match |
 | ColorSwatchPicker | picker cell ladder | `control-xs/sm/md` 24 / 28 / 32, plate + ring (`color.css:83-85`) | (control + icon) / 2: 22 (min 20) / 24 / 28, bars (`alignment-picker.css:15-17`) | differs by design (audit F-31 A, owner 2026-09-30): two ladders kept; a swatch cell holds a chit, an alignment cell a mark |
 | Radio / Checkbox / Chip | selection paint | Selection role, the accent by default (neutral before 2026-10-22) | `fg-selection` bars | match |
 | Input (soft) | field fill | `input-bg-soft` | same | match |
@@ -205,7 +205,7 @@ Contract: `docs/MOTION.md`; research finding: "Alignment picker … hover has no
 
 | Interaction | Before | After |
 |---|---|---|
-| Cell hover plate (`bg-hover`) | none: snapped in and out | in: instant (`:hover` 0s, under `hover: hover`); out: `background-color` on fast 100, ease-out (`--area-transition`, plate only) |
+| Cell hover plate (`bg-hover-track`) | none: snapped in and out | in: instant (`:hover` 0s, under `hover: hover`); out: `background-color` on fast 100, ease-out (`--area-transition`, plate only) |
 | Hover preview glyph (dot → three bars, `fg-muted`) | swaps at once | unchanged: a preview, not a plate; the dot returns at once while the plate fades |
 | Press | none | instant (`:active` 0s) |
 | Choose (pointer or arrow keys) | glyph and plate swap at once | unchanged: the chosen cell's plate drops at once (`:has(input:checked)` 0s) |
@@ -216,8 +216,8 @@ Crispness (MOTION.md rule 5): the bars were 60 / 100 / 40% of the 16 box, 9.6 / 
 (measured on `/alignment-picker.html`), so a centred bar sat 0.2px off the pixel grid. They are now
 `round(nearest, …, 2px)` of the icon size: 10 / 16 / 6 (12 / 20 / 8 at a 20 icon), centring exactly.
 Figma's measured bars are 9.59 / 16 / 6.40 (Measurements); the 0.4px difference is the price of a
-crisp centre. Cells stay fractional (a third of the track, 26.67 wide at 88): they are laid out,
-not transformed, so their plates are pixel-snapped at paint. No resting transform or `will-change`.
+crisp centre. The side columns are a third rounded to an even pixel and the middle takes the
+rest (26 / 28 / 26 at 88; 2026-12-27), so a dot centred in one rests on whole pixels across. No resting transform or `will-change`.
 
 ## Settled questions
 
@@ -320,3 +320,33 @@ Cells are not selectable. See [interaction polish](../research/interaction-polis
 ## Selection paint (plan B7.6), 2026-11-14
 
 - Stated a glyph grid (plan B7.6): the chosen cell shows the mark in `fg-selection`, no edge.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Its cells are a written target exception (S4-10)
+
+- In the smallest box a cell is 27 by 16. The nine cells touch and fill the box, so none can own 24 without taking a neighbour's. docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · Whole columns, and no cell rounder than its picker (space/P3-4, space/P3-7)
+
+- Columns were 26.67 at 88 and 37.33 at 120; they are 26 / 28 / 26 and 38 / 36 / 38. The picker's size is unchanged. An odd width leaves the odd pixel in the middle column. Rows are whole at the default 88 by 56; at a fluid height they stay thirds, since rounding them made the middle row 2 taller than its neighbours.
+- At Corner 4 the picker is 2 and its cells were 4, the floor. They are 2. Every other Corner reads as before.
+- The height is whole too, in every parent (C5A-16): `calc-size(stretch, round(down, size, 1px))`. 120 wide was 76.36 tall and is 76; a parent 60 or 101 tall is still filled, one 60.5 tall gives 60.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- An uncontrolled picker already returned to the latest `defaultValue`. A value the page holds was lost: the browser's reset put its radio back to the first render's, under a page that still held another. It stays. Held by the behaviour `later-default` and `react18-later-default` suites.

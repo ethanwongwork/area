@@ -18,7 +18,7 @@ presets). Every duration is a third-multiple of it; `0` and `prefers-reduced-mot
 
 | Token | Of the number | 150 | 210 (default) | 240 | 300 | Use |
 |---|---|---|---|---|---|---|
-| `--area-duration-instant` | 0 | 0 | 0 | 0 | 0 | focus, keyboard-driven changes, a list's moving highlight |
+| `--area-duration-instant` | 0 | 0 | 0 | 0 | 0 | focus, a list's moving highlight, a hover-revealed action arriving |
 | `--area-duration-quick` | 1/3 | 50 | 70 | 80 | 100 | colour and shadow leaving a state (`--area-transition`; plan A5.5, 2026-11-11, was `fast`) |
 | `--area-duration-fast` | 2/3 | 100 | 140 | 160 | 200 | small marks (check, radio dot, chevron); anchored surfaces entering and leaving; dialog exit; a press's release |
 | `--area-duration-base` | 1 | 150 | 210 | 240 | 300 | dialog enter; indicators that slide (switch thumb, tabs, segmented); toast exit |
@@ -81,10 +81,11 @@ It sets how a control answers the pointer, on top of Speed and Easing: hover's a
 | Subtle (default) | 0.65 × fast (≈91ms) | 0.65 × fast (≈91ms) | 0.96 · 0.97 · 0.975 · 0.985 | bencho 0.96 / 0.985 in 90ms; Linear's site 0.97; Raycast 0.98; Emil Kowalski 0.97 |
 | Pronounced | 1.15 × fast (≈160ms) | 0.65 × fast | 0.94 · 0.95 · 0.96 · 0.975 | bencho's 160ms hover plates |
 
-Never given: inputs, a list's rows and a picker's cells, Number field's steps (flush in the field, repeating while held), Switch, Checkbox, Radio, Slider (its knob lifts instead, Recipes), Tabs, Segmented options, menu triggers (`aria-haspopup`), a key
+Never given: inputs, a list's rows and a picker's cells, Number field's steps (flush in the field, repeating while held), Switch, Checkbox, Radio, Slider (its knob lifts instead, Recipes), Tabs, Segmented options, menu triggers (`aria-haspopup`), a copyable
+Token row (a wide row), a Badge that is a link or a button (a word in a line of text; owner, 2026-12-30, C7B-12), a key
 press (`:focus-visible`), disabled and loading controls. Given: Button (by size; full width the wide amount), Chip
 (small), the small plate buttons a family draws itself (Badge's, Tag's and Chip's remove, Attachment's remove, Input's
-action, the Command palette's back; `give.css`, 2026-12-08: they looked like a small Button and did not give), the plates
+action, the Command palette's back, Toggletip's button (2026-12-30); `give.css`, 2026-12-08: they looked like a small Button and did not give), the plates
 with words (Pagination's pages, Citation's pill, the table's group toggle; Board's Add new by the wide amount; a Stepper
 step's plate by a Button's; 2026-12-09: the words sit in an element of their own, so they keep their size; the current
 page and a footnote citation draw no press plate and stay still), choice cards and linked Cards (wide). Library-wide the give stays at or under 4% (Geist, Radix Themes and
@@ -100,7 +101,7 @@ Atlassian's composite tokens). Pick the role, then take its clock and curve; nev
 | Hover | `hover-in` in, `quick` out | `ease-effects` | a standalone control's plate, edge or reveal answering the pointer; never a list's moving highlight (instant) |
 | State change | `press-in` / `hover-in` in, `quick` out (`--area-transition`) | `ease-effects` (a press's scale `ease-out`) | selected, checked, pressed, a colour or a lift |
 | Enter | `fast` (anchored, the palette), `base` (a dialog), `slow` (from an edge, a toast) | `ease-out`, the fade `ease-effects`; `ease-drawer` from an edge | a surface arriving: fade (`fade-*`) and the overlay scale, or a slide. Opened from a key: no scale, the fade only |
-| Exit | never slower than its enter: `fast` (anchored, the palette, a dialog), `base` (a toast), `moderate` (a drawer) | `ease-exit` | a surface leaving |
+| Exit | never slower than its enter: `fast` (anchored, the palette, a dialog), `base` (a toast), `moderate` (a drawer). One exception: the Video player's controls arrive on `fade-fast` and leave on `fade-moderate`, since they leave while a picture is watched (owner, 2026-12-22, D-62) | `ease-exit` | a surface leaving |
 | Move | `base` | `ease-in-out` | something visible travelling or resizing: a thumb, an indicator, a body opening, a panel's width |
 
 The opacity of any role reads the matching `fade-*` token, and its movement (scale, translate, rotate, size) the
@@ -118,7 +119,7 @@ measures them in a browser).
 | Lift (linked Card, gallery tiles) | `fast` ease-out | `base` ease-in | `box-shadow` to the lift shadow (Elevation's `lift` role, shadow8 at half the float's weight; owner, 2026-10-18: the float shadow read "too drastic") | the edge stays; a press drops the lift at once; Elevation 0 steps the edge instead (owner, 2026-10-18; Notion's linked card fades its shadow in 150 / out 200, `docs/research/card-hover-2026-10-18.md`). A selected gallery tile is one line, its own edge in the selection colour, crossfading on `fast` ease-out both ways and lifting like the rest (owner, 2026-10-18: the 2px stroke read thick and landed at once) |
 | Press | `press-in` ease-out | `fast` ease-out (a spring under Easing Spring) | colours + `scale` of the plate to the give | `:active { transition-duration: var(--area-press-in) }`; the give only for a pointer press (Feedback, above). The plate gives, the label does not (plan A5.6, owner 2026-11-11): Button and Chip scale their box (its fill, edge and shadow) and hand each part inside the inverse scale on the same clocks, so the label and icons keep their size and pixels; Split button, Button group and Toggle group take it from Button. Until 2026-11-11 the whole control, label included, scaled |
 | Focus ring | instant | instant | outline / box-shadow | rings never fade in; a ring that animates lags the keyboard |
-| Selected / checked colour | `hover-in` | `fast` | colours | same clock as hover; a check made by the keyboard lands at once |
+| Selected / checked colour | `hover-in` | `fast` | colours | same clock as hover. A check, a switch or a tab changed by a key keeps its short transition, as a pointer's (owner, 2026-12-22, D-61): one control changes where the eye already is, and the state itself is set at once. A Stepper marker's status color fades on `quick`, `ease-effects`, the hover plate's leave (owner, 2026-12-30, C7B-12); a step that becomes a button or stops being one has a new marker, which starts from the status it had (`@starting-style`) |
 | Small mark (checkbox tick, radio dot, indeterminate bar) | `fast` ease-out | `fast` | `scale` from 0.6 + `opacity` | no overshoot; marks are drawn 1:1 on the control's own pixel grid, one drawing per size, whole pixels at rest |
 | Chevron rotation | `fast` ease-out | `fast` | `rotate` | one rule for every chevron that turns (Accordion, Tree view, Nav, Split button). A select trigger's chevron stays still (native Select, ChatGPT, Notion) |
 | Switch thumb | `base` ease-in-out | same | `translate` (whole pixels) | track colour on the same clock; never animate `left` / `inset`. The 2px press-stretch may change the thumb's `inline-size` on the same clock (a `scale` would distort the pill ends) |
@@ -126,19 +127,19 @@ measures them in a browser).
 | Slider thumb and fill | `fast` ease-out | same | `--_slider-ratio` (registered), the thumb by `translate` | the thumb and fill are drawn over the native input (owner 2026-10-26), so every change that is not a drag eases: a click on the track, a key step, a controlled change, the settle onto a step. A drag follows the pointer exactly once it moves (`data-dragging`; Apple, Radix, Material 3); a stepped range glides between steps (`glide`). A host whose change is costly applies it in `onValueCommit` (release, key step) or once the pointer rests, never on every step of a drag (the Inspector's bars, 2026-10-25) |
 | Slider press | `press-in` ease-out | `fast` ease-out | `scale` to `1 + (1 − feedback-scale) × 4` (1.12 at Subtle) | the knob is picked up, so it grows rather than gives; the bar lifts its grip; pointer only, 1 at Off |
 | Popover, menu, select list, combobox list, hover card, date panel, the native Select's picker | `fast` ease-out | `fast` ease-exit | `opacity` + `scale` from 0.97 | `transform-origin` at the trigger (overlay.ts writes it); `@starting-style` for the enter; exit by `allow-discrete` on `display`/`overlay`, held on the fade. Plan A5.1, owner 2026-11-11: 140 / 140 at Speed 210 (was `base` in, 210) |
-| Opened from the keyboard (any of the above, the Command palette) | `fade-fast` | `fade-fast` ease-exit | `opacity` only | at its place and size on the first frame (plan A5.2): overlay.ts writes `data-opened-by="keyboard"` on every popover and dialog that opens while the last input was a key (one document listener; a pointer open removes it), and the overlay rules then rest `--_overlay-scale` at `none`. Never slower than the key |
+| Opened from the keyboard (any of the above, a Dialog, the Command palette) | its fade: `fade-fast` (a Dialog's `fade-base`) | `fade-fast` ease-exit | `opacity` only | a Drawer keeps its slide, which shows the edge it lives on (owner, 2026-12-22, D-60). At its place and size on the first frame (plan A5.2): overlay.ts writes `data-opened-by="keyboard"` on every popover and dialog that opens while the last input was a key (one document listener; a pointer open removes it), and the overlay rules then rest `--_overlay-scale` at `none`. Never slower than the key |
 | Context menu | `fade-fast` | `fade-fast` ease-exit | `opacity` only | the most frequent open: no scale at all since 2026-11-11 (plan A5.2); origin at the pointer |
 | Tooltip | `fast` ease-out after the open delay | instant | `opacity` + `scale` 0.97 | open delay 500–700ms; once one tooltip is open, neighbours open at once (skip window ~300ms); opened by focus, no scale |
-| Dialog, confirm dialog | `base` ease-out | `fast` ease-exit | `opacity` + `scale` 0.97 | scrim `opacity` on the same clocks; no translate. Was `moderate` / `base` until 2026-11-11 |
+| Dialog, confirm dialog | `base` ease-out | `fast` ease-exit | `opacity` + `scale` 0.97; opened from a key `opacity` only | scrim `opacity` on the same clocks; no translate. Was `moderate` / `base` until 2026-11-11 |
 | Command palette | `fast` ease-out | `fast` ease-exit | `opacity` + `scale` 0.97; by its shortcut `opacity` only | the anchored clocks (plan A5.2); its scrim on `fade-fast` |
-| Drawer / sheet | `slow` ease-drawer | `moderate` ease-exit | `translate` 100% on the edge axis | scrim as Dialog's, on the drawer's clocks |
+| Drawer / sheet | `slow` ease-drawer | `moderate` ease-exit | `translate` 100% on the edge axis | scrim as Dialog's, on the drawer's clocks, opened from a key too; under reduced motion the surface fades in its place on the same clocks |
 | Panel width (a resizable Panel's width set by the app) | `moderate` ease-drawer | `moderate` ease-drawer | `inline-size` | never while it is dragged (`data-resizing`), so the edge stays under the pointer; the desktop app's Sidebar widening for a list (2026-11-01). Off under reduced motion |
 | Region shown or hidden (the desktop app's Sidebar and Inspector, ⌘B and ⌥⌘B) | `moderate` ease-drawer | `moderate` ease-drawer | the region's `translate` from its edge; the Canvas's edge moves with it, its content never stretched | a view transition (studio.tsx `moveRegions`), as the regions mount and unmount; at Motion 0 and under reduced motion it lands at once. The smoothness pass, 2026-11-11 |
 | Resize edge (Splitter's handle, Panel's resizable edge; components audit N6) | a step after the pointer rests 300 ms | instant | the line's width (1 → 2) and ink, the hit area (4 → 12) | a wait, never an animation (`transition` 0s with a 300 ms delay, splitter.css `--_sash-delay`), so passing over an edge never flashes and reduced motion has nothing to stop; while dragging the line takes the accent at once. A drag follows the pointer exactly |
-| Hover-revealed actions (Toolbar `floating`, Panel `revealActions`, Code block `revealActions`, Nav row actions) | instant | `fade-fast` ease-out | `opacity` | the actions keep their place, so nothing reflows; hidden, they stay in the tab order and focus inside the host shows them; a touch screen always shows them |
+| Hover-revealed actions (every one: a row's, a card's, a message's or a block's actions, a drag handle, a remove, a chevron) | instant (`0s`, never `hover-in`; owner, 2026-12-22, D-58) | `fade-fast` ease-out | `opacity` | the actions keep their place, so nothing reflows; hidden, they stay in the tab order and focus inside the host shows them; a touch screen always shows them |
 | Toast | `slow` ease-out | `base` ease-exit | `opacity` + `translate` 8–16px from the toaster's edge | stack reflow on `base` ease-in-out; the exit's fade on `fade-base` |
 | Folder open (drop target, `open`) | `base` ease-in-out | `fast` ease-in-out | the pocket's `d` (it tips forward: top 88 → 152, flaring 16 past each side) and the sheet's `translate` | shape moving while visible, so ease-in-out; nothing in a File tile moves on hover (PRODUCT_UI rule 2); docs/specs/folder.md |
-| Accordion body, and every disclosure body | `slow` ease-in-out | `moderate` ease-in-out | `block-size` via `interpolate-size: allow-keywords` + `opacity`, with the body's own gap (margin, list padding) | progressive enhancement; without support it snaps. Since 2026-10-26 the same rule opens Step's body (and Step group's, Reasoning's), Plan's and Queue's items and an Edit summary file's diff (accordion.css; they hide with `hidden`, so the open eases from `@starting-style` and `display` is held through the close). Tree view and Panel sections stay instant (Figma's layers and panels, Finder's outline) |
+| Accordion body, and every disclosure body | `slow` ease-in-out | `moderate` ease-in-out | `block-size` via `interpolate-size: allow-keywords` + `opacity`, with the body's own gap (margin, list padding) | progressive enhancement; without support it snaps. Since 2026-10-26 the same rule opens Step's body (and Step group's, Reasoning's), Plan's and Queue's items, an Edit summary file's diff and its Show code (accordion.css; they hide with `hidden`, so the open eases from `@starting-style` and `display` is held through the close). A Description list's Show more runs the same clocks on the list's own height, sized by the component, since a `dl` holds no wrapper (owner, 2026-12-22, D-59). Tree view, Panel sections and Nav groups stay instant (Figma's layers and panels, Finder's outline) |
 | Spinner | 1s per turn, linear | — | `rotate` | stops at Motion 0 and under reduced motion. Its `delay` (300 or 1000 ms, components audit V6) is a wait, not motion: it holds under reduced motion and Motion 0, and the ring then appears at once, with no fade |
 | Skeleton shimmer, pulse | linear, long | — | `background-position` / `opacity` | stops under reduced motion; `delay` as Spinner's |
 | Chart (components audit N7) | instant | instant | none | no draw-in and no transition: a series the legend hides or shows, the hovered value's band, guide, points and tooltip land at once, so reduced motion and Motion 0 have nothing to stop. Its loading Skeleton keeps Skeleton's row |
@@ -148,7 +149,7 @@ measures them in a browser).
 | A preview's picture (Setup's stage) | crossfade `moderate` ease-out | — | `opacity` of a copy of the old drawing | a pick or a hover preview only; a run of changes (a drag) cuts (setup-screen.tsx, `crossfade`) |
 
 Exits are never slower than entrances, and accelerate away. Anything opened from the keyboard is no slower than
-pressing a key: it appears at its size and only fades (`data-opened-by`, above), and focus is never delayed for an
+pressing a key: it appears at its size and only fades (`data-opened-by`, above; a Drawer slides), and focus is never delayed for an
 animation. Interrupted transitions reverse from where they are (CSS transitions do; avoid
 keyframe animations for state that can flip back mid-way).
 
@@ -169,7 +170,7 @@ and components import them, never a literal (`cohesion.test.mjs`, "timings come 
 | `PRESS_REPEAT` | 400, then every 60 | Number field steppers |
 | `DRAG_THRESHOLD` | 5 px or 200 ms | press-drag-release pickers (plan C1.2) |
 | `TOAST` | 5000 | Toaster's default |
-| `LOADING` | 300 short, 1000 long, 400 minimum visible | `useLoadingDelay` (the minimum is not applied yet) |
+| `LOADING` | 300 short, 1000 long | `useLoadingDelay` |
 | `SCROLLBAR_HIDE` | 600 | Scroll area |
 | `MEDIA_IDLE` | 2000 | Video player controls |
 | `APPEAR_GUARD` | 500 | Approval ignores presses just after it appears |
@@ -216,13 +217,14 @@ stays whole.
    so the give rests at 1.
 2. **Fades stay, short.** Opacity reads `fade-*`, which resolve to 100ms (`fade-fast`) and 160ms (the rest): a menu,
    a dialog or a toast fades in place, at full size, where it would have scaled or slid. Motion 0 asked for none, so
-   its fades are 0 too. A top layer's `display` / `overlay` hold reads the fade, so an exit fade is never cut off.
+   its fades are 0 too. A top layer's `display` / `overlay` hold and a hidden part's `visibility` wait read the fade, so
+   an exit fade is never cut off.
 3. **Loops stop**, through `duration-loop` (Spinner, shimmer, pulse, the caret), and a scroll that would glide jumps.
 4. **Every state stays reachable without motion**: nothing waits for an animation to end, and no information is only
    in a transition.
 
 `emit/css.ts` writes the reduced-motion block; a component never writes its own `prefers-reduced-motion` rule except
-to undo a scale it set outside the tokens.
+to undo a scale it set outside the tokens, or to fade in its place what otherwise only slides (Drawer).
 
 ## Checking a component
 

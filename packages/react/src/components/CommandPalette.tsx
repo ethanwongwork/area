@@ -1,15 +1,17 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { commandPaletteVariants } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { scrollOptionIntoList } from "./overlay.ts";
+import { scrollOptionIntoList, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
 import { highlightMatch } from "./highlight.tsx";
 import { Kbd } from "./Kbd.tsx";
 import { composing } from "./composing.ts";
-import { anotherModalOpen, lockPageScroll, useBackdropDismiss } from "./modal.ts";
+import { anotherModalOpen, lockPageScroll, ownEvent, useBackdropDismiss } from "./modal.ts";
 
 export interface CommandItem {
   id: string;
@@ -50,15 +52,15 @@ export interface CommandPaletteProps extends Omit<HTMLAttributes<HTMLDivElement>
   open?: boolean;
   /** Whether the palette starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the palette opens or closes: the hotkey, Escape, a chosen row or the backdrop. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the palette opens or closes: the hotkey, Escape, a chosen row or the backdrop. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Draws the surface in place instead of as a modal, for a search in a sidebar or a specimen. */
   inline?: boolean;
   /** Opens the palette from anywhere: "mod+k" is ⌘K or Ctrl+K, by platform. */
   hotkey?: string;
   /** The search text, controlled. */
   query?: string;
-  /** The search text at first, uncontrolled. */
+  /** The search text at first, uncontrolled; closing the palette clears it. */
   defaultQuery?: string;
   /** Called with the search text as it is typed. */
   onQueryChange?: (query: string) => void;
@@ -96,7 +98,7 @@ const isApple = () => typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test
  * A search field over a list of actions and places. Type to narrow, ↑/↓ to move, Enter to
  * run, Escape to close; focus stays in the field (combobox + listbox).
  */
-export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
+export const CommandPalette = /* @__PURE__ */ forwardRef<HTMLDivElement, CommandPaletteProps>(function CommandPalette(
   { items, open: openProp, defaultOpen = false, onOpenChange, inline, hotkey, query: queryProp, defaultQuery = "",
     onQueryChange, placeholder = "Search or run a command…", "aria-label": ariaLabel, label: labelProp, emptyText = "No results", resultsLabel = (count: number) => `${count} ${count === 1 ? "result" : "results"}`,
     footer, filter = matches, backLabel = "Back", previewLabel = "Preview", className, ...rest }, ref,
@@ -104,10 +106,9 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
   const label = ariaLabel ?? labelProp ?? "Command palette";
   const id = useId();
   const listId = `${id}-list`;
-  const [ownOpen, setOwnOpen] = useState(defaultOpen);
-  const open = inline ? true : openProp ?? ownOpen;
-  const [ownQuery, setOwnQuery] = useState(defaultQuery);
-  const query = queryProp ?? ownQuery;
+  const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const open = inline ? true : shownOpen;
+  const [query, changeQuery] = useControllableValue(queryProp, defaultQuery, onQueryChange);
   const [active, setActive] = useState(0);
   // The steps opened so far: each a row with `items`, the last one's items listed (V4).
   const [trail, setTrail] = useState<CommandItem[]>([]);
@@ -124,22 +125,24 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
   openNow.current = open;
   const frozen = useRef<ReactNode>(null);
 
-  const setOpen = (next: boolean) => {
-    if (openProp === undefined) setOwnOpen(next);
-    onOpenChange?.(next);
-  };
   const setOpenRef = useRef(setOpen);
   setOpenRef.current = setOpen;
   // A press closes only when it began on the backdrop: a selection dragged out of the field doesn't (plan C5.3).
-  const backdrop = useBackdropDismiss(() => setOpen(false));
+  const backdrop = useBackdropDismiss(event => setOpen(false, event));
   const setQuery = (next: string) => {
-    if (queryProp === undefined) setOwnQuery(next);
-    onQueryChange?.(next);
+    changeQuery(next);
     setActive(0);
   };
-  const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); };
+  // Focus goes to the field: Back itself leaves with the step, and Escape pressed on it dropped focus (C5B-27).
+  const back = () => { setTrail(trail.slice(0, -1)); setQuery(""); inputRef.current?.focus(); };
   // A closed palette opens at its first list again.
   useEffect(() => { if (!open && trail.length) setTrail([]); }, [open, trail.length]);
+  // And with an empty search, however it closed (C5B-19): only a chosen row cleared it. A page that holds `query` keeps it.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open && queryProp === undefined && query) setQuery("");
+    wasOpen.current = open;
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- only a close clears it, never the first render's defaultQuery
 
   // Rows, grouped in the order each group first appears; the flat order is the arrow order.
   const rows = useMemo(() => {
@@ -153,13 +156,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     announce(rows.length ? resultsLabel(rows.length) : typeof emptyText === "string" ? emptyText : "");
   }, [open, query, rows.length]); // eslint-disable-line react-hooks/exhaustive-deps -- the labels are read as they are now
   const enabled = (index: number) => rows[index] !== undefined && !rows[index]?.disabled;
-  const next = (from: number, delta: 1 | -1) => {
-    for (let i = 1; i <= rows.length; i++) {
-      const next = (from + delta * i + rows.length * 2) % rows.length;
-      if (enabled(next)) return next;
-    }
-    return -1;
-  };
+  const next = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
   const current = enabled(active) ? active : next(-1, 1);
 
   useLayoutEffect(() => {
@@ -175,7 +172,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       else Promise.all(dialog.getAnimations().map(animation => animation.finished)).then(done, done);
     }
     return release;
-  }, [open, inline]);
+  }, [open, inline]); // eslint-disable-line react-hooks/exhaustive-deps -- present changes only with open, and setting it must not close or lock again
   // Whether a key event is the palette's hotkey ("mod+k": Cmd on Apple platforms, Ctrl elsewhere).
   const isHotkey = (event: { key: string; metaKey: boolean; ctrlKey: boolean }) => {
     if (!hotkey) return false;
@@ -193,7 +190,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       if (!isHotkeyRef.current(event) || event.repeat || composing(event)) return;
       if (!openNow.current && anotherModalOpen(dialogRef.current)) return;
       event.preventDefault();
-      setOpenRef.current(!openNow.current);
+      setOpenRef.current(!openNow.current, event);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -203,7 +200,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${current}"]`));
   }, [current]);
 
-  const run = (item: CommandItem | undefined) => {
+  const run = (item: CommandItem | undefined, event: SyntheticEvent) => {
     if (!item || item.disabled) return;
     if (item.items) {
       // A step: its rows replace the list, and the field starts empty (Cursor's quick input title bar with Back).
@@ -215,13 +212,13 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       return;
     }
     item.onSelect?.();
-    if (!item.keepOpen && !inline) { setOpen(false); setQuery(""); setTrail([]); }
+    if (!item.keepOpen && !inline) { setOpen(false, event); setQuery(""); setTrail([]); }
   };
   // Escape steps back one thing at a time: the typed text, then the step, then the palette.
-  const escape = () => {
+  const escape = (event: SyntheticEvent) => {
     if (query) setQuery("");
     else if (trail.length) back();
-    else if (!inline) setOpen(false);
+    else if (!inline) setOpen(false, event);
   };
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     // Ctrl+N / Ctrl+P and Ctrl+J / Ctrl+K move too, as in the desktop editors' quick open (plan C2.3).
@@ -233,10 +230,11 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     else if (up) { event.preventDefault(); setActive(next(current < 0 ? 0 : current, -1)); }
     else if (event.key === "Home" && event.ctrlKey) { event.preventDefault(); setActive(next(-1, 1)); }
     else if (event.key === "End" && event.ctrlKey) { event.preventDefault(); setActive(next(rows.length, -1)); }
-    else if (event.key === "Enter") { if (composing(event)) return; event.preventDefault(); run(rows[current]); }
+    else if (event.key === "Enter") { if (composing(event)) return; event.preventDefault(); run(rows[current], event); }
     else if (event.key === "Backspace" && !query && trail.length && !event.repeat) { event.preventDefault(); back(); }
     // An Escape that dismisses an input method's candidates neither clears the query nor steps back (Q2).
-    else if (event.key === "Escape" && (!inline || trail.length)) { if (composing(event)) return; event.preventDefault(); escape(); }
+    // Inline with neither, Escape is the page's.
+    else if (event.key === "Escape" && (!inline || trail.length || query)) { if (composing(event)) return; event.preventDefault(); escape(event); }
   };
 
   let index = -1;
@@ -247,7 +245,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
       aria-disabled={item.disabled || undefined} data-disabled={item.disabled ? "" : undefined} className="area-menu__item area-command-palette__item"
       data-highlighted={i === current ? "" : undefined}
       onPointerDown={event => event.preventDefault()} onPointerMove={() => { if (!item.disabled && i !== current) setActive(i); }}
-      onClick={() => run(item)}>
+      onClick={event => run(item, event)}>
       {item.icon ? <span className="area-menu__icon" aria-hidden="true">{item.icon}</span> : null}
       <span className="area-menu__text area-command-palette__text">{highlightMatch(item.label, query)}</span>
       {item.path ? <span className="area-command-palette__path">{highlightMatch(item.path, query)}</span> : null}
@@ -283,7 +281,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
     <div className="area-command-palette__search">
       {step
         ? <button type="button" className="area-command-palette__back" aria-label={backLabel}
-            onPointerDown={event => event.preventDefault()} onClick={() => { back(); inputRef.current?.focus(); }}>
+            onPointerDown={event => event.preventDefault()} onClick={back}>
             <Glyph name="arrow-up" rotate={270} />
           </button>
         : <span className="area-command-palette__search-icon" aria-hidden="true"><Glyph name="search" /></span>}
@@ -320,7 +318,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
 
   if (inline) return surface;
   return <dialog ref={dialogRef} className="area-command-palette__modal" aria-label={label}
-    onCancel={event => { event.preventDefault(); escape(); }}
+    onCancel={event => { if (!ownEvent(event)) return; event.preventDefault(); escape(event); }}
     {...backdrop}>
     {open ? (frozen.current = surface) : present ? frozen.current : null}
   </dialog>;

@@ -13,13 +13,11 @@
  *   text measures 8.03:1 under WCAG -- comfortably AA -- and Lc -50.9 under APCA, below
  *   the readable minimum for body text. Certifying in WCAG alone would pass that.
  *
- * The WCAG formula is six lines and has not changed since 2008, so it is implemented
- * here rather than taken as a dependency. APCA is not: its constants have changed
- * between revisions, so `apca-w3` is pinned to an exact version and locked by a
- * known-value test.
+ * Both formulas are written out here, so nothing Area ships carries a contrast library. The
+ * `apca-w3` package is a development dependency only: its constants have changed between
+ * revisions, so it is pinned to an exact version and `apca.test.ts` holds the function below
+ * to it, to the last bit, across both polarities.
  */
-// @ts-expect-error -- apca-w3 ships no type declarations.
-import { APCAcontrast, sRGBtoY } from "apca-w3";
 import { type Rgb, parseHex } from "./oklab.ts";
 
 /** WCAG 2.x relative luminance. https://www.w3.org/WAI/WCAG22/Techniques/general/G17 */
@@ -44,15 +42,29 @@ export function wcagContrastHex(a: string, b: string): number {
   return wcagContrast(parseHex(a), parseHex(b));
 }
 
+/** Luminance as APCA weighs it: a plain 2.4 power of each 8-bit channel, with near-black lifted by its soft clamp. */
+function lcLuminance(hex: string): number {
+  const [r, g, b] = hexToBytes(hex);
+  const y = 0.2126729 * (r / 255) ** 2.4 + 0.7151522 * (g / 255) ** 2.4 + 0.072175 * (b / 255) ** 2.4;
+  return y > 0.022 ? y : y + (0.022 - y) ** 1.414;
+}
+
 /**
  * APCA lightness contrast, reported as Lc.
  *
  * Polarity matters and the argument order is not symmetric: a negative Lc means light
- * text on a dark background. `apca.test.ts` locks this against the canonical anchors.
+ * text on a dark background. `apca.test.ts` locks this against the canonical anchors and
+ * against `apca-w3` itself.
  */
 export function apcaContrast(textHex: string, backgroundHex: string): number {
-  const value = APCAcontrast(sRGBtoY(hexToBytes(textHex)), sRGBtoY(hexToBytes(backgroundHex)));
-  return typeof value === "number" ? value : Number(value);
+  const text = lcLuminance(textHex), ground = lcLuminance(backgroundHex);
+  if (Math.abs(ground - text) < 0.0005) return 0;
+  if (ground > text) {
+    const lc = (ground ** 0.56 - text ** 0.57) * 1.14;
+    return lc < 0.1 ? 0 : (lc - 0.027) * 100;
+  }
+  const lc = (ground ** 0.65 - text ** 0.62) * 1.14;
+  return lc > -0.1 ? 0 : (lc + 0.027) * 100;
 }
 
 /** Absolute Lc, for threshold comparisons where polarity is not the question. */

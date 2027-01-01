@@ -20,7 +20,7 @@ export interface InputGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** One visual shell for independently named and focusable controls. */
-export const InputGroup = forwardRef<HTMLDivElement, InputGroupProps>(function InputGroup(
+export const InputGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, InputGroupProps>(function InputGroup(
   { variant, size, fullWidth, disabled, required: _required, "data-validation-status": status, className, children, ...rest }, ref,
 ) {
   variant = useSystemDefault("inputGroup", "variant", variant, inputGroupVariants.manifest.variants.variant); // the system's default (SystemDefaults) where the use gives none
@@ -39,7 +39,7 @@ export interface InputGroupTextProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Passive affix or segment caption. Include the meaning in the neighboring control's accessible name. */
-export const InputGroupText = forwardRef<HTMLSpanElement, InputGroupTextProps>(function InputGroupText(
+export const InputGroupText = /* @__PURE__ */ forwardRef<HTMLSpanElement, InputGroupTextProps>(function InputGroupText(
   { visual, className, ...rest }, ref,
 ) {
   return <span ref={ref} className={cx("area-input-group__text", className)} data-visual={visual ? "" : undefined} {...rest} />;

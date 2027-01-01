@@ -131,7 +131,7 @@ table with shared row plates ([cohesion audit](../research/cohesion-audit.md#thi
    and per-cell "open" chips (`notion--body-row--hover` nodes 4, 11). Area's opt-in
    `interactive` rows keep the shared hover plate.
 
-- Sticky stacking is named on the root: the first column 1, `--_layer-header` 2, `--_layer-corner` 3.
+- Sticky stacking is named on the root: the first column `--_layer-column` 2, `--_layer-header` 3, `--_layer-corner` 4; a row's own controls are 1, so they pass under all three (C5C-04).
 
 ## States
 
@@ -147,7 +147,7 @@ table with shared row plates ([cohesion audit](../research/cohesion-audit.md#thi
 ## Behavior and accessibility
 
 A native `table`; React forwards props and the ref to the `table` and always wraps it in
-`.area-table-wrapper` (`primitives.tsx:699-720`). Headers use `scope="col"`; a `TableHeaderCell` with `sort` holds a
+`.area-table-wrapper` (`primitives.tsx:699-720`). Headers use `scope="col"`; `scope="row"` names a row and paints as its cells do in every state; a `TableHeaderCell` with `sort` holds a
 ghost sm Button (`.area-table__sort`, named by the heading) and sets `aria-sort` only while its column is sorted (APG
 sortable table); a click asks for ascending, then descending (`onSortChange(next, event)`), and the new order is said through the shared
 announcer, politely ("Name, sorted ascending"), since the button's name does not change; the header Button overhangs the cell's block
@@ -334,7 +334,7 @@ Evidence: `docs/research/components-audit-2026-11-07/chat-apps.md` (Table: stick
 | Sticky header | `position: sticky; inset-block-start: 0; z-index: 2` on the header cells; their ground is the header fill; the row rule drawn as an inset shadow (`border-block-end-color: transparent`) | ChatGPT `._TableStickyHeader ._TableHeaderCell{position:sticky;top:0;z-index:10;background:var(--color-surface)}` | Collapsed borders don't travel with a sticky cell in every engine, so the cell draws its own rule. It sticks inside the wrapper, the table's own scroller (it already scrolls sideways): the caller gives the wrapper a height (`wrapperProps`). A header that sticks to the page would need the wrapper to stop clipping sideways, which a wide table needs |
 | Sticky first column | `position: sticky; inset-inline-start: 0`; body cells take the table's fill (`--area-table-fill`, else `bg-surface`) with the row's own paint laid over it (`--_row-paint`: stripe, selection, the quieter selection, hover, press); the corner cell above both | Claude `--cds-sticky-column-bg` | — |
 | Column seam | a `stroke-width` rule in `edge-dividers` at the column's end, its opacity scroll-linked (`animation-timeline: scroll(nearest inline)`, range 0 to 2px), so it shows only while columns are scrolled under it; always shown where scroll timelines are missing | ChatGPT `._TableScroller{animation-range:min(2px,50%) …}`; Claude `--cds-sticky-edge-active` | A rule, not ChatGPT's edge shadow: Area's frames carry no shadow (S7b) |
-| Sort heading | the existing F-24 header Button (ghost, sm, overhanging the cell's block padding), `align` end on a numeric column; the arrow glyph up (ascending) or down (descending); unsorted, the arrow holds its box at opacity 0 and shows under the pointer or focus | Primer SortHeader (arrow at rest only on the sorted column) | — |
+| Sort heading | the existing F-24 header Button (ghost, sm, overhanging the cell's block padding), `align` end on a numeric column; the arrow glyph at `icon-xs` (12; 16 at type 16), after the words, or before them on a numeric column (D-44), up (ascending) or down (descending); the words in the heading's own weight and ink (400, muted; D-21); unsorted, the arrow holds its box at opacity 0 and shows under the pointer or focus | Primer SortHeader (arrow at rest only on the sorted column) | — |
 | Row group heading | a `tbody` whose first row is a `th scope="rowgroup"` spanning the columns on the header's ground; a toggle button (control-sm, plate reaching 4 past the text edge, chevron 16 muted, name in the strong weight) with the count after the name, muted; the summary at the row's end, muted, tabular figures | Notion OKR: toggle 24, name 14/500, aggregate 14/500 `#a19e99` | The heading row takes the header's ground so a group reads as a section; Notion's rows have no ground. Only the heading row: Notion's per-column aggregation footer ("COUNT 2") is not built (no use yet) |
 | Skeleton rows | `loadingRows` (3) rows, Skeleton text lines 96 / 48 wide, `pointer-events: none`, `aria-hidden` | Primer `Table.Skeleton` `rows` 10; the gallery's former loading tile | 3: a table in a feed or panel; set `loadingRows` for a page |
 
@@ -418,3 +418,77 @@ Bare z-index 2 and 3 became named local layers. Nothing moved.
   ascending". `aria-sort` is unchanged. No change at rest.
 - Held by `tests/behaviour/suites/table.test.mjs` (new): Tab order through the sort buttons, Enter and Space, `aria-sort`
   on the sorted column alone, the rows' order and what is said.
+
+### 2026-12-22 · A row's press shows under a mouse (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. The row's hover rule outranked its press. The press now wins, and pressing a control inside the row presses that control alone.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · A row's controls share its line (SF-19)
+
+- A Button in a cell overhangs the cell's padding, its label on the words' baseline; an icon-only one, a Progress and a lone Checkbox centre on the first line. Measured at type 13 md: the Button's label baseline 23.0 against the words' 23.5 (it was 26.6), Checkbox, icon Button and Progress on 19 to 19.5 (17, 22 and 12 before). A selectable row with an action is 38 (it was 44), a plain one 39 (45).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels.sorted` on TableHeaderCell words what a sort says.
+
+### 2026-12-23 · Every control on its row's line (review of Phase 2, PR-03, PR-06)
+
+- Every control a cell holds (Button, Button group, Split button, Input, Number field, Input group, Select, Custom select, Combobox, Date picker, Checkbox, Radio, Switch) stands its words on the baseline of the row's words and never makes the row taller. SF-19 did it for Buttons only: a labelled Checkbox was 2.6 off, a Select or an Input 3.6. Now all are within 0.5, at the four type and density pairs the suite runs (`tests/behaviour/suites/table-lines.test.mjs`).
+- A control led by a glyph, an icon-only one and a lone box centre the glyph or box on the words' capitals (0.61 low before).
+- A large control overhangs the cell's padding and comes close to the row's rules; use small or medium in a row.
+
+### 2026-12-23 · The sort arrow leads a number column, and marks share the line (system review, D-44, D-21, DA-17, DA-18, DA-24)
+
+- Owner: the arrow goes before the label in a number column, "the arrow looks slightly too large". It was the 16 glyph, 11.1 by 13.1 of ink beside a 9.2 capital at type 13; at `icon-xs`, the glyph's own 12 cut, it is 7.9 by 9.9. The words end on the figures' edge (they ended 20 before it), the unsorted arrow keeps its box, and the header row keeps its height at types 12 to 16 and all three sizes.
+- A sortable heading's words take the heading's 400 and muted ink (were 500 in the quiet ink), beside a plain heading.
+- A mark in a cell (Badge, Tag, Count, Kbd, Citation) overhangs the line as a control does: a large Badge set its words 2 low at type 13 and 3 low at 16, and grew its row by 2 to 4. An extra small Avatar, a small one outside the small table, and a Spinner centre on the line (3.6 and 1.2 low); a bare Switch centres on the capitals (0.4 to 1 high) and no longer grows its row. A Meter's value stands on the row's line.
+- `scope="row"` on a `TableHeaderCell` names its row and looks like the cell it stands in.
+- Held by `packages/react/tests/table.test.mjs` and `tests/behaviour/suites/data-display.test.mjs`.
+
+### 2026-12-23 · A row's heading is a cell in every rule (review of Phase 3, R3-01, R3-02)
+
+- In a flush table a `scope="row"` cell left the hover, selected and pressed plate without its start overhang: those rules, and the fade, named `td` only. They name both now.
+- The last row of a group that isn't the table's last has its rule under the heading too; it stopped after the first column, since the rule that drops a last row's line named the heading and the one that puts it back did not.
+- The same for a last row with a Checkbox (its foot), `baseline`, and a Button, field, Progress or Meter in the heading. A heading is in `:where()`, so no rule for a cell gained weight.
+- Held by `tests/behaviour/suites/data-display.test.mjs`: the same rows with a plain first cell and with a heading compute alike.
+
+### 2026-12-27 · What sticks stays on top; a flush table scrolls (system review, C5C-04, 05, 05b, 05c, 06b, 29)
+
+- A control in a linked row sat at the sticky column's level and was drawn over its names. The three sticky levels are one higher.
+- Shift+Tab left the focused control under the header (32) or the column (80). The wrapper's `scroll-padding` is the measured header and column, so a control that takes focus stops clear of both.
+- A flush table wider than its container ran out of it (519 in 268) and ignored the sticky options. Its wrapper scrolls, padded by the plate's overhang and pulled out by the same, so nothing at rest moved.
+- The plate's overhang was a cell's shadow, which a table with collapsed borders never paints: the text touched its plate's edge. The row's end cells draw it now. The test read the computed shadow, so it passed; it reads pixels now.
+- In forced colors a selected row's heading and its sticky cell take Highlight as the other cells do (it was white on pale grey).
+- A fixed table's first column keeps its 27%: a word with no break wraps (414 before, 98.8 after, in 366).
+- Held by `tests/behaviour/suites/data-cards.test.mjs` and `data-display.test.mjs`.
+- A flush table in a page's own scroller with no padding no longer scrolls it by the overhang (10). Measured to fit (`data-fits` on the wrapper, set by Table), the wrapper is no scroller and the overhang is a shadow, which is paint; while it scrolls, its box ends where the content does. With a sticky option it stays a scroller and keeps its room, so such a scroller still needs the overhang as padding.
+- The room for what sticks follows a header or a first cell drawn in the place of others (it kept the one before: 0 for a column of 189).
+
+### 2026-12-28 · Code keeps the row's height (P3-16)
+
+- A code chip's line, in its smaller mono type, stood off the row's and made it 1 taller at types 14 and 15 (44 beside 43 at md). Its own line no longer counts towards the cell's, and its plate is still as tall as the cell's line. Rows are equal at every size, type and density; plates are where they were, but for the row's 1.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-28 · A flush table with a sticky part needs 10 of room
+
+- Documentation only. Rows' plates reach 10 past a flush table's text. With `stickyHeader` or `stickyFirstColumn` the wrapper is a scroller and that reach is part of its box, so a page's own scroller around it needs 10 of padding at its sides, or it scrolls sideways by the reach. No size or part was added.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A row group's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

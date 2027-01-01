@@ -275,7 +275,7 @@ export function SettingsRow({ label, description, wide, reset, children }: { lab
 
 /** Theme's title, with where the open system stands: Live, or its unpublished changes and Publish (src/publish.tsx). */
 function ThemeTitle() {
-  const { workingSystem, changes, place } = useStudio();
+  const { changes, place } = useStudio();
   const [publishing, setPublishing] = useState(false);
   const editable = tabKind(place) !== "project";
   return (

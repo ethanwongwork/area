@@ -76,12 +76,12 @@ code (Code). BadgeGroup lays badges out; it adds no badge paint.
 | treatment | solid | Strong fill for a state that must read at a glance | Figma plan and role badges ("Free", "Guest") on its dark menu |
 | treatment | color | Tinted fill plus tinted border | Untitled badge-color (Area keeps it pill-shaped) |
 | treatment | modern | Neutral surface, subtle shadow, colored addon | Untitled badge-modern |
-| treatment | plain | No plate or edge, text sides 0, weight 400; the mark at 3:1 (light: the palette step of most chroma that clears it; dark: the vivid ink), the words at 4.5 (light: the vivid ink; dark: the text ink) | Claude Code's sidebar status marks (a coloured merge glyph beside a muted name, owner 2026-11-01); Area Count plain (Notion's board counts) |
+| treatment | plain | No plate or edge, text sides 0, weight 500 (as every Badge since 2026-11-11); the mark at 3:1 (light: the palette step of most chroma that clears it; dark: the vivid ink), the words at 4.5 (light: the vivid ink; dark: the text ink) | Claude Code's sidebar status marks (a coloured merge glyph beside a muted name, owner 2026-11-01); Area Count plain (Notion's board counts) |
 | tone | neutral, info, success, warning, caution, danger, discovery, inverse | Semantic paint | Notion's tag palette (purple, blue, yellow, green, brown, red); Untitled's twelve colors |
 | size | sm 16, md 20 (default), lg 24 | Owner (2026-09-25) | Kbd 16/20; Indicator count 16; Notion 20; ChatGPT 16 and 22; Figma 16 and 18; Untitled 22/24/28 |
 | composition | dot, dot only | Status with a colored dot; a dot with no label | Notion status property (every status tag); Untitled with-dot; gallery "Dot only" |
 | composition | leading/trailing icon, icon-only | Glyph plus label | Untitled with-icon; none of the target products showed one |
-| composition | avatar, flag | Person or locale | Untitled with-avatar/flag; none of the target products showed one |
+| composition | avatar, flag | Person or locale; at sm an avatar shows its picture or plate, never a letter (2026-12-28) | Untitled with-avatar/flag; none of the target products showed one |
 | composition | dismiss | Removable label | Untitled with-close; none of the target products showed one on a badge |
 | composition | link | Badge that navigates | Figma "AI" label is inside a link |
 | behaviour | truncate | Long labels | Notion status truncates with an ellipsis |
@@ -189,7 +189,7 @@ baseline 7.03 from the bottom in 24px. Untitled's line box puts the cap 0.81px l
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** Badge is on the one mark recipe (inset.css, "One mark"; DESIGN_SYSTEM.md, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Text text-xs on sm and md (11 at type 13), the UI text on lg (13), 500 on every variant (Plain too, since 2026-11-13). Corner: the pill role, a pill while the Pills set lists Badge, else the Corner setting's corner for H (square at Corner 0). Internal gaps: label 2 at sm and 4 above, icon to label 2, dot, avatar and flag 4, dismiss 2. The Content tiles (avatar, flag, dismissible) are on the default variant.
+**Current (2026-11-13, one mark).** Badge is on the one mark recipe (inset.css, "One mark"; DESIGN_SYSTEM.md, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Text text-xs on sm and md (11 at type 13), the UI text on lg (13), 500 on every variant (Plain too, since 2026-11-13). Corner: the pill role, a pill while the Pills set lists Badge, else the Corner setting's corner for H (square at Corner 0). Internal gaps: label 2 at sm and 4 above, icon to label 2, dot, avatar and flag 4, dismiss 2. The Content tiles (avatar, flag, dismissible) are on the default variant.
 
 Pass-1 audit (Area columns are the pass-1 build, now in `before/`). Generated with
 `node scripts/capture-compare.mjs` from `docs/research/captures/badge/`. Pasted as generated.
@@ -492,6 +492,7 @@ that every label fills the content box (1px top and bottom insets).
 |---|---|---|
 | rest | as above | all captures |
 | hover (link only) | fill → `_bg-hover`; border → `_border-hover`; ink unchanged | No product badge is interactive; Figma's "AI" label is inside a link but has no hover paint of its own. Not captured |
+| pressed (link or button) | fill → the paint's own pressed step; it does not give (a word in a line of text stays still); its dismiss gives | owner, 2026-12-30 (C7B-12) |
 | focus-visible (link, dismiss) | focus ring, offset | Area convention; not captured |
 | truncate | ellipsis on the label, full text in `title` | Notion status truncates the same way |
 
@@ -824,3 +825,67 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 
 - owner: "i like how openai chatgpt chatkit badges look, the colors, the size of the text" → sheet of reference, Area and a proposed row sent; owner: "Apply all four" → the four changes above. Measured after in the gallery at zoom 100%, light and dark: md 18 tall, 12/16 500, sides 6; soft edge transparent; neutral soft rgb(40) / rgb(238); dark success rgb(2 222 104), danger rgb(254 153 158), warning rgb(254 159 83).
 
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Press roles, one dark edge (C-09, C-10, SF-13)
+
+- A Badge link or button presses on its paint's own pressed step (`bg-mark-pressed`, `<tone>-surface-active`, `<tone>-solid-pressed`; Modern `bg-component-pressed`); it laid the hover wash over the hover fill.
+- Modern takes `shadow-control-framed`: in dark a second line, the shadow's rim, stood outside its edge. Light is unchanged.
+- An outline link's hover and press take 50% and 75% of the tone's tint in light: on the whole tint its vivid words measured 4.39 (danger), 4.46 (info) and 4.49 (discovery) to 1. Dark keeps the whole steps.
+- The dismiss button's plates are the shared on-colour pair (`--_on-color-hover`, `--_on-color-pressed`), the same 12% and 20%.
+- Audited after the 2026-12-22 pass and left: its words stand on the row's baseline in tables and text, so a 12 word's capitals centre 0.36 under a 13 word's (D-20); a bright dot beside words may dip under 3:1 on a hovered row, since the words carry the status, and a dot alone takes the text ink (C-20).
+
+### 2026-12-23 · Tone edges follow Edge contrast (ST-15, D-08)
+
+- A toned outline Badge's edge reads `<tone>-border`, which now scales with Edge contrast as the neutral edges do: unchanged at the default 4, gone at 0,
+  twice as far from the ground at 8. It stayed at 1.4:1 at every setting while the neutral edge moved from 1.07 to 1.59.
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.
+
+### 2026-12-23 · Forced colours: the words hide no edge (S4-06)
+
+- A `plain` badge has no edge: a transparent border is drawn in the text's colour there, so it takes the page's.
+- The plate a browser puts behind forced text is a line tall and covered a small mark's top and bottom edge. The words name the system colours themselves and have no plate.
+
+### 2026-12-27 · An avatar's letter fits its disc (ST-26)
+
+- The letter is the smaller of the xs text and 0.7 of the disc, the side of the square a circle holds (1 / √2). It was the xs text at every size: 11 in a disc of 10 at sm and 14 at md, so a "W" (10.7) was wider than the sm disc. At type 13 it is 7 / 9.8 / 11 at sm / md / lg; at type 16, 11.2 / 14 / 14. lg keeps the xs text at every type but 14, where 12 becomes 11.2.
+
+### 2026-12-27 · On a colored ground: the ring and the line (C5B-17, C5B-31)
+
+- The focus ring of an `onColor` link and of its remove is the ground's own ink (6.39:1 on #0b57d0; the page's ring was 2.31:1).
+- Its line steps from 20% to 80% of the ink under increased contrast (32% to 92% hovered).
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: sm 0.10, md 0.28 and lg 0.39 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.
+
+### 2026-12-28 · A small badge's avatar has no letter (RV-09)
+
+- At sm the letter was 7 tall, under any size that reads. The avatar keeps its plate or its picture and the badge its width; md and lg keep the letter (9.8 and 11 at type 13). The avatar was already hidden from assistive tech, so the badge is named by its label as before. The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+## A gray link's words darken while pressed, 2026-12-28 (P3-12)
+
+- A neutral `color` Badge that is a link or a button read 4.22:1 while pressed in light, under the 4.5 floor (5.27 at rest, 4.73
+  hovered). While it is held its words take `fg-default`: 10.34:1. In dark they stay, at 5.32:1. The plate is unchanged, so the
+  press still reads. This is the one place a Badge's words change with its state; hover never moves them.
+
+### 2026-12-28 · A held link on a colored ground (RV2-02)
+
+- The darker held words of P3-12 are for the gray tint alone. With `overColor` they turned near black on the color in light (white at rest, `fg-default` held, on #0b57d0); they keep the ground's ink now.
+- The held plate over a color is 12% of the ink's opposite, as a key's on a colored solid; it was 12% of the ink, which takes white on a ground at 4.61:1 to under 4.5. The words now gain contrast while held, on any ground. Hover (the line alone) and rest are unchanged.
+- Held by the behaviour `fit-rows` suite, six variants on four grounds, light and dark.
+
+### 2026-12-30 · A Badge that is a link does not give (C7B-12)
+
+- A Badge that is a link or a button shows a press by its fill alone and keeps its size: it stands in lines of text, where a word would move. Its remove is a small plate button and still gives. The owner took the recommendation. Nothing changed on screen.

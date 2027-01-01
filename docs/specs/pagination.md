@@ -22,7 +22,7 @@ replace.
 | Axis | Value | Justification | Where it appears |
 |---|---|---|---|
 | layout | `pages` (default) | Numbered pages between the steps | Untitled UI "Page default" and "Button group", shadcn, Primer |
-| layout | `compact` | "Page 2 of 10" between chevron steps, for a narrow column | Untitled UI "Card minimal" ("Page 1 of 10"); ChatGPT's former 2/2 response switcher |
+| layout | `compact` | "Page 2 of 10" between chevron steps, for a narrow column; the narrowest form (a seven-digit count needs about 240) | Untitled UI "Card minimal" ("Page 1 of 10"); ChatGPT's former 2/2 response switcher |
 | size | `sm` 28, `md` 32, `lg` 40 | Area's control tiers, so a pager matches the Buttons and fields beside it | shadcn 32, Primer 32, Untitled UI 36 |
 | composition | step labels (`stepLabels`, default on) or chevrons only | shadcn and Untitled UI label the steps; a dense table footer uses chevrons | shadcn default, Untitled UI button group |
 | behavior | buttons, or links (`getHref`) | A router or a server-rendered list needs real addresses | shadcn renders anchors; Untitled UI renders buttons |
@@ -173,7 +173,7 @@ systems and Area's peers decide.
 | page pressed | plate `bg-component-pressed`, one step past selected | interaction polish 2026-10-16; pagination.css:93 |
 | current | plate `bg-component-active` (rgb 238), ink `fg-default` (rgb 40), no hover change | `area--default--rest--light` |
 | focus-visible | 2px `focus-color` outline at `focus-offset` (2), as Button | read on the harness with Tab |
-| step at an end | Button's disabled 50% via `data-disabled`, `aria-disabled`. Buttons: focus stays on the step. Links (`getHref`): no `href`, so the step is not focusable | `area--state-first--rest--light`; gallery: six Next presses end on 10 with focus on Next (buttons); Pagination.tsx:107-109 |
+| step at an end | Button's disabled 50% via `data-disabled`, `aria-disabled`. Buttons: focus stays on the step. Links (`getHref`): no `href`, so the step is not focusable, but the one in use keeps focus until it moves on | `area--state-first--rest--light`; gallery: six Next presses end on 10 with focus on Next (buttons); Pagination.tsx:107-109 |
 | forced colors | current page Highlight / HighlightText | as Calendar's selected day |
 
 ## Behavior and accessibility
@@ -182,7 +182,8 @@ systems and Area's peers decide.
 "Page n" (`labels.page`) with the number as text, or `<a href>` with `getHref`. The current page has
 `aria-current="page"`. Steps keep their label as text (or `area-sr-only` when chevrons only); with
 `getHref` they are links with `rel="prev"` / `rel="next"`, and a step at an end is an `<a>` without
-`href`, out of the tab order, while a button step at an end keeps focus. Tab order follows the row; no arrow-key
+`href` (`role="link"`, `aria-disabled`), out of the tab order once focus moves on from it, while a button step at an
+end stays in it. A modified click on a link (Cmd, Ctrl, Shift, Alt) leaves this page as it was. Tab order follows the row; no arrow-key
 roving (none of the references has it). The compact status is `aria-live="polite"`, since focus stays
 on a step while the page changes. Chevrons mirror in RTL (`:dir(rtl)`). Controlled (`page`) or
 uncontrolled (`defaultPage`); a page outside 1…`pageCount` is clamped. `paginationRange` is exported
@@ -271,3 +272,28 @@ Its density holdout took `gap-md`; off the waiting list. Nothing moved at the de
 ## Motion pass, 2026-12-09
 
 - A page gives under a pointer press as a small Button does, and its number keeps its size: the number sits in `__label`, an inline-block, since a bare text node would scale with the plate (`give.css`; docs/MOTION.md, "Feedback"). The current page, which goes nowhere, stays still. The number's place is unchanged (measured: the same box with and without the element).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The steps are edge ghost buttons (SF-31)
+
+- Previous's and Next's chevrons stand on the pager's edges (they stood 5 to 11 inside). A host with controls beside the pager (Approval's head) sets `--_edge-pull: 0`.
+
+### 2026-12-22 · Narrow containers (SF-28, D-45)
+
+- Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-27 · Links at an end, modified clicks (C5B-08, C5B-20)
+
+- Enter on a Next link that reached the last page dropped focus on the page: the link lost its `href` while focused. The step in use stays focusable (`tabindex="0"`) until focus leaves it, then leaves the Tab order as recorded. Through a router's link the new anchor is handed the focus.
+- Cmd+click on a link opened a tab and also changed this page; a modified click no longer calls `onPageChange`. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-28 · The room compact needs (C5B-30)
+
+- Documentation only; the owner chose no smaller form. Compact is the narrowest. Page 1234567 of 7654321 takes 224 at sm, 232 at md and 248 at lg (type 13, default density), 240 to 264 at type 14 and 275 to 299 at type 16, so a seven-digit count needs about 240 at md. In less it runs past its container.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: compact at sm and lg.

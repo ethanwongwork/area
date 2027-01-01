@@ -16,7 +16,7 @@
   /*
    * Two independent axes set private properties that one base rule consumes:
    *   size        shape: corner and inset (sm / md / lg);
-   *   layout      arrangement: vertical, horizontal, compact, immersive.
+   *   layout      arrangement: vertical, horizontal, thumbnail, immersive.
    * Card has one appearance, built in; appearances are deferred to a system-wide pass.
    *
    * Geometry (docs/specs/card.md, rebuilt 2026-10-30, owner: "the padding is always wrong … consistent, generic, simple,
@@ -205,6 +205,28 @@
     .area-card--horizontal > .area-card__media:not(.area-card__media--bleed):first-child { margin-block-start: calc(-1 * var(--_card-pull)); }
     .area-card--horizontal > .area-card__media:not(.area-card__media--bleed):last-child { margin-block-end: calc(-1 * var(--_card-pull)); }
   }
+  /* Slots put straight in the card stack beside the media, as they do under it (C5C-14, 2026-12-27; each was a column of
+     its own). The media spans their rows; the last row takes the room left, so a footer drops to the bottom. CardContent
+     alone beside the media is the pair above. */
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(3 of :not(.area-card__overlay))) {
+    --_card-rows: 1; /* the rows before the last */
+    display: grid;
+    grid-template-rows: repeat(var(--_card-rows), auto) 1fr;
+    & > .area-card__media { grid-row: 1 / -1; }
+    & > .area-card__media:where(:first-child) ~ :where(:not(.area-card__media, .area-card__overlay)) { grid-column: 2; }
+    & > :where(:not(.area-card__media, .area-card__overlay)):has(~ .area-card__media) { grid-column: 1; }
+    & > .area-card__media:where(:not(:first-child)) { grid-column: 2; }
+  }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(4 of :not(.area-card__overlay))) { --_card-rows: 2; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(5 of :not(.area-card__overlay))) { --_card-rows: 3; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(6 of :not(.area-card__overlay))) { --_card-rows: 4; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(7 of :not(.area-card__overlay))) { --_card-rows: 5; }
+  :is(.area-card--horizontal, .area-card--thumbnail):has(> .area-card__media):has(> :nth-child(8 of :not(.area-card__overlay))) { --_card-rows: 6; }
+  .area-card--horizontal { --_card-columns: calc((100% - var(--_card-gap)) * 0.4) minmax(0, 1fr); }
+  .area-card--horizontal:has(> :not(.area-card__media, .area-card__overlay) ~ .area-card__media) { --_card-columns: minmax(0, 1fr) calc((100% - var(--_card-gap)) * 0.4); }
+  @container (width < 480px) { /* spec: the stacking width above */
+    .area-card.area-card--horizontal:has(> .area-card__media):has(> :nth-child(3 of :not(.area-card__overlay))) > :is(.area-card__media, :not(.area-card__overlay)) { grid-column: 1 / -1; grid-row: auto; }
+  }
   /* A thumbnail beside the text; the text keeps the card's text inset from it, as it does
      from the media in a horizontal card. */
   /* An 84 picture at the media inset: its column is 84 less the pull it steps out by. */
@@ -222,11 +244,37 @@
     inset: calc(var(--_card-inset) - var(--_card-border));
     border-radius: var(--_card-media-radius);
   }
+  /* The scrim runs a pixel past the picture's sides and foot, where it is the card's own color: two layers clipped by one
+     curve left a hairline of the picture at its corners (C5C-21, 2026-12-27). */
+  .area-card--immersive::before {
+    inset: calc(var(--_card-inset) - var(--_card-border)) calc(var(--_card-inset) - var(--_card-border) - 1px) calc(var(--_card-inset) - var(--_card-border) - 1px);
+    border-radius: var(--_card-media-radius); /* a pixel out on the same corner, so it covers the picture's */
+  }
   .area-card--immersive > .area-card__media { aspect-ratio: auto; z-index: var(--_layer-media); }
   .area-card--immersive::before {
     content: "";
-    background: linear-gradient(180deg, transparent 25%, var(--area-bg-card) 70%);
+    background: linear-gradient(180deg, transparent 25%, var(--_card-scrim) 70%);
     z-index: -1;
+  }
+  /* The gradient's stops are shares of the card, so text taller than its foot, or a card that hugs its text, stood on the
+     bare picture (C5C-08). The text carries its own ground: the card's color out to the picture's edges, and a fade over it
+     that takes no room in the layout: placed at the content's own start, not from an inset, so the content stays unpositioned
+     and a CardLink still covers the whole card. */
+  .area-card--immersive { --_card-scrim: var(--area-card-fill, var(--area-bg-card)); --_card-fade: var(--area-space-32); }
+  .area-card--immersive > :is(.area-card__content, .area-card__footer) { background-color: var(--_card-scrim); box-shadow: 0 0 0 calc(var(--_card-pull) + 1px) var(--_card-scrim); }
+  /* Over a footer the text stands where the room above and under it is even. The content takes the lower half (a grow of 0.5
+     leaves the rest to its margin), so its ground runs down to the footer's with no strip of picture between them. */
+  .area-card.area-card--immersive > .area-card__content:has(~ .area-card__footer) { flex: 0.5 0 auto; }
+  .area-card--immersive > .area-card__content ~ .area-card__footer { margin-block-start: 0; }
+  .area-card--immersive > .area-card__content::before {
+    content: "";
+    position: absolute;
+    block-size: var(--_card-fade);
+    inline-size: calc(100% - 2 * (var(--_card-inset) - var(--_card-border)) + 2px);
+    margin-block-start: calc(-1 * (var(--_card-pull) + var(--_card-fade)));
+    margin-inline-start: calc(-1 * (var(--_card-pull) + 1px));
+    background: linear-gradient(to bottom, transparent, var(--_card-scrim));
+    pointer-events: none;
   }
   /* Over a picture the text sits at the space like any card's, at the bottom. */
   .area-card.area-card--immersive > .area-card__content { flex: 0 0 auto; margin-block-start: auto; }
@@ -322,6 +370,7 @@
     letter-spacing: var(--area-title-lg-tracking);
     font-weight: var(--area-weight-regular);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word; /* a figure wider than its card wraps, never cuts (Chart's number) */
   }
   /* In a widget (a figure closing the card, with at most one line after it), a card taller
      than its content keeps the header at the top and sets the figure at the bottom. */
@@ -411,6 +460,7 @@
   .area-card__media--well {
     /* What a nested card's corner is concentric with: the well's corner less its padding. */
     --_card-well-radius: calc(var(--_card-media-radius) - var(--_card-pull));
+    --_card-outer: var(--_card-corner);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
@@ -427,8 +477,10 @@
     --_card-space: var(--area-space-8); /* the well's nested card, 4 in like its picture, at every density */
     --_card-section: var(--area-space-8);
     --_card-action: var(--area-control-sm);
-    /* Concentric with the well, floored at radius-floor, 4 (radius audit D5). */
-    --_card-radius: max(min(var(--area-radius-floor), var(--area-radius-control-sm)), var(--_card-well-radius));
+    /* A frame inside a frame, as a Surface in a Surface (surface.css, `--_fr-nested`; owner, D-28, 2026-12-22): concentric
+       with the well, but never under a row's corner unless the card round it is squarer. It was floored at 4, squarer than
+       the 8 of the Button it holds. */
+    --_card-radius: max(min(var(--area-radius-row), var(--_card-outer)), var(--_card-well-radius));
   }
 
   /* Overlay: a Badge or an icon Button pinned to a corner of the media, or of the whole card.
@@ -511,10 +563,11 @@
     [data-area-shadow-hover="0"] .area-card:has(.area-card__link):hover { border-color: var(--area-edge-control-hover); }
   }
   /* A press settles the card: the lift drops at once (the press is the one instant step, product UI rule 3). */
-  .area-card:has(.area-card__link):active { --_card-lift: var(--_card-shadow); transition-duration: var(--area-press-in); }
+  /* A control in the card presses on its own, as on Board's card and a Table row (DA-30). */
+  .area-card:has(.area-card__link):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { --_card-lift: var(--_card-shadow); transition-duration: var(--area-press-in); }
   /* A pointer press gives the wide amount (Feedback); a key press does not. */
-  .area-card:has(.area-card__link):active:not(:has(:focus-visible)) { scale: var(--area-feedback-scale-wide); }
-  [data-area-shadow-hover="0"] .area-card:has(.area-card__link):active { border-color: var(--area-border-hover); }
+  .area-card:has(.area-card__link):active:not(:has(:focus-visible), :has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { scale: var(--area-feedback-scale-wide); }
+  [data-area-shadow-hover="0"] .area-card:has(.area-card__link):active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-card__link):active)) { border-color: var(--area-border-hover); }
   /*
    * Selected (product UI rule 3, docs/PRODUCT_UI.md; the app's gallery tiles, studio.css, owner 2026-10-12;
    * docs/specs/card.md 2026-10-15): selected draws the selection stroke 2 wide inside the
@@ -530,7 +583,7 @@
   }
   @media (hover: hover) { .area-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]):hover { border-color: var(--area-stroke-selected); } }
   /* A selected linked card still lifts and settles: hover and press change only the lift slot, so the ring stays. */
-  .area-card:has(.area-card__link):is([data-selected], [aria-pressed="true"], [aria-selected="true"]):active { border-color: var(--area-stroke-selected); }
+  .area-card.area-card:has(.area-card__link):is([data-selected], [aria-pressed="true"], [aria-selected="true"]):active { border-color: var(--area-stroke-selected); }
   @media (forced-colors: active) {
     .area-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]) { outline: calc(var(--area-stroke-width) * 2) solid Highlight; outline-offset: calc(var(--area-stroke-width) * -2); }
   }
@@ -561,16 +614,16 @@
   /* An overlay that appears with the pointer or keyboard focus, as Notion's and ChatGPT's
      card actions do; always shown where there is no hover. */
   .area-card__overlay--reveal {
-    /* spec: Notion's card toolbar fades in over 0.2s. */
-    /* Every reveal-on-hover fades on one timing, the fast motion token (audit F-38, H-20; was a
-       literal 200ms here and 100ms on Message actions). */
+    /* In at once, out on fade-fast: the one reveal rule (docs/MOTION.md, "Hover-revealed actions"; SF-41). */
     transition: opacity var(--area-fade-fast) var(--area-ease-effects);
   }
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows it. */
   @media (hover: hover) {
     .area-card__overlay--reveal { opacity: 0; }
-    .area-card:hover .area-card__overlay--reveal { opacity: 1; }
+    .area-card:hover .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; }
   }
+  /* A corner control in the picture (inset.css): concentric with the picture's corner. */
+  .area-card__media > .area-card__overlay--reveal > .area-button { --_cc-corner: var(--_card-media-radius); --_cc-at: var(--_card-overlay-inset); }
   .area-card:focus-within .area-card__overlay--reveal { opacity: 1; transition-duration: 0s; } /* focus lands at once (MOTION.md) */
 
   /* A row of controls at the bottom. It drops to the bottom of a taller card and sits on the

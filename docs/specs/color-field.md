@@ -89,6 +89,7 @@ From the capture nodes (the component is node 0 in each):
 | width | 144 md (`96 + 48`), 128 sm, 160 lg (`color.css:106-108`) | Figma value fields 144 wide | Figma's inspector rows stretch (156, 184) |
 | alpha width | + 48 (192 md); **opacity sized to its content**: 8 inset, three tabular digits (3ch), 4, "%", 8 inset (60 at 14px) (`color.css`) | Owner (2026-09-28: "the percentage fields … seem too large"); Figma opacity 54 with "%" in a box at the end (`input-group/figma--color-row`, live Page row) | Was a fixed 72, which left the hex 39px in a 146px Fill row, so every hex clipped |
 | opacity · unit | **"%" anchored at the end; the number starts at the inset** in a fixed three-digit box | Owner (2026-09-28): Figma anchors "%" right in colour rows; its Opacity field keeps "%" after the number | A plain NumberField keeps its unit right after the number (Opacity) |
+| alpha · narrow | the opacity under the hex, each line the field's height less its edge (2026-12-30) | Peer: Number fields in a Panel row (P3-01) | Only where six characters don't fit beside it |
 | hex · overflow | ellipsis at rest (full value while editing) | — | Digits are tabular; letter-heavy values such as DDDDDD (68px at 14) are wider than a narrow row |
 | chrome | Input / InputGroup; soft is flat | Owner: inherits Input's typography and inset; second pass: soft fields are flat (Figma) | Figma 24px, radius 5 |
 | swatch | ColorSwatch sm 16, radius 4, 8px inset | Input icon slot; Figma chit 14 at 5px | Area keeps its 16px icon slot |
@@ -193,3 +194,38 @@ No change in the Color field rules of `color.css`.
 - Inherits the shell through Input, Input group and Number field; the opacity's % is a cap slot.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · Disabled, read-only and focus are the field shell's (SF-23, SF-65)
+
+- A disabled soft group has no edge, and a group whose fields are all read-only takes the read-only fill and no hover. The group shows its ring for its text control or select; a Button in it draws its own, inside the group's edge.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Claims a key only with a draft (SF-47)
+
+- Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.
+
+### 2026-12-28 · The opacity seam stays the page color (C5A-20)
+
+- The 1px gap before the opacity field keeps `bg-surface`, not the field's edge as Input group's seam has. Kept (owner took the recommendation): it reads as a gap between two fields, as in Decisions, divider.
+
+### 2026-12-30 · The shared own value (K-03)
+
+- The color is held with `useControllableValue`. A form reset also drops a draft typed over a color the page holds. Nothing else changes.
+
+### 2026-12-30 · The opacity goes under a code it has no room beside (SS-13; owner took the recommendation)
+
+- In a 240 panel at type 16 the code had 49 of its 61 and read cut beside the opacity. The opacity goes under it, the full width of the field, only where the two don't fit, as two Number fields do in a Panel row (P3-01). The code is whole at type 12 to 16, all three densities, in a 240 panel, with one button beside the field or two.
+- What decides is room for the widest six characters ("DDDDDD"), not the code held, so a list takes one arrangement and typing never changes it. The code may run 4 into its end inset; the narrowest line (two buttons, type 16, Comfortable) needs it.
+- Each line is the field's height less its edge, and the seam lies between the two. "%" stands where it stood. Alone, at its own width, a field stacks only at `sm`, type 16, Comfortable, where it cut the code.
+- CSS alone (`flex-wrap`, `field-sizing`); a browser without `field-sizing` keeps one line. Held by the behaviour `color-stack` suite.

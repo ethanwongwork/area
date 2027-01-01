@@ -18,18 +18,6 @@ export function multiplyMatrixVector(m: Matrix3, v: Vec3): Vec3 {
   ];
 }
 
-export function multiplyMatrix(a: Matrix3, b: Matrix3): Matrix3 {
-  const out: number[][] = [];
-  for (let i = 0; i < 3; i++) {
-    const row: number[] = [];
-    for (let j = 0; j < 3; j++) {
-      row.push(a[i]![0]! * b[0]![j]! + a[i]![1]! * b[1]![j]! + a[i]![2]! * b[2]![j]!);
-    }
-    out.push(row);
-  }
-  return out as unknown as Matrix3;
-}
-
 export function determinant(m: Matrix3): number {
   return (
     m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) -

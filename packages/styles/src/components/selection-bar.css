@@ -56,6 +56,8 @@
   /* Inline, the clear sits at the row's end, where a close sits; floating, the bar hugs its content, so it follows
      the actions. */
   .area-selection-bar__clear { flex: none; margin-inline-start: auto; }
+  /* An edge ghost button (inset.css; SF-31, 2026-12-22): its glyph ends on the list's or the table's edge. */
+  .area-selection-bar > .area-selection-bar__clear.area-button { margin-inline-end: calc(-1 * var(--_pull-end)); }
 
   /*
    * Floating: the floating Toolbar's surface (toolbar.css `--surface`; DESIGN_SYSTEM.md, Elevation: shadow-float and the
@@ -63,6 +65,10 @@
    * stands 12 from the bar's edge (the inset 8 + 4), as text inside a frame does in the agent chat's cards.
    */
   .area-selection-bar--floating {
+    /* As tall as its small Buttons and the inset round them, 26 + 2 × 8 at the default (2026-12-23, S8: it kept the
+       inline row's 30, so the Buttons stood 10 from its top and 8 from its end). */
+    --_height: var(--area-control-sm);
+    --_radius: var(--area-radius-control-sm);
     --_inset: var(--area-ui-cluster); /* spec: 8, compact 6, the floating Toolbar's */
     --_count-inset: var(--area-space-4);
     --_bg: var(--area-bg-float);
@@ -74,5 +80,5 @@
     max-inline-size: 100%;
     margin-inline: auto;
   }
-  .area-selection-bar--floating .area-selection-bar__clear { margin-inline-start: 0; }
+  .area-selection-bar--floating > .area-selection-bar__clear.area-button { margin-inline: 0; }
 }

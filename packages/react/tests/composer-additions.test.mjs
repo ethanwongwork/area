@@ -61,7 +61,7 @@ test("an Attachment's kinds: a file names its type, a quote its words, a video i
 });
 
 test("a ComposerMenu is a listbox of Menu rows the field points at, grouped, with a muted path", () => {
-  const html = renderToString(h(ComposerMenu, { id: "m", "aria-label": "Files", activeId: "b", onPick: () => {}, items: [
+  const html = renderToString(h(ComposerMenu, { id: "m", "aria-label": "Files", activeId: "b", onSelect: () => {}, items: [
     { label: "Files", items: [{ id: "a", label: "a.css", path: "src/styles" }, { id: "b", label: "b.css" }] },
   ] }));
   assert.match(html, /^<div id="m" role="listbox" aria-label="Files" class="area-composer-menu area-menu">/);
@@ -69,7 +69,7 @@ test("a ComposerMenu is a listbox of Menu rows the field points at, grouped, wit
   assert.match(html, /<div id="m-a" role="option" aria-selected="false" class="area-menu__item">/);
   assert.match(html, /<div id="m-b" role="option" aria-selected="true" class="area-menu__item" data-highlighted="">/);
   assert.match(html, /<span class="area-composer-menu__path"><bdi>src\/styles<\/bdi><\/span>/);
-  assert.match(renderToString(h(ComposerMenu, { "aria-label": "Files", items: [{ items: [] }], onPick: () => {} })), /area-menu__empty[^>]*><span class="area-menu__text">No matches</);
+  assert.match(renderToString(h(ComposerMenu, { "aria-label": "Files", items: [{ items: [] }], onSelect: () => {} })), /area-menu__empty[^>]*><span class="area-menu__text">No results</);
   // The deprecated `label` and `groups` still work for a release; `aria-label` wins.
   const old = renderToString(h(ComposerMenu, { label: "Files", groups: [{ items: [{ id: "a", label: "a.css" }] }], onPick: () => {} }));
   assert.match(old, /role="listbox" aria-label="Files"/);

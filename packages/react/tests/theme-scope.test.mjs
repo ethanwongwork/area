@@ -23,23 +23,22 @@ test("R3: the theme setting takes light, dark and system", () => {
   assert.equal(mergeAxes(mergeAxes(undefined, { theme: "system" }), { accent: "teal" }).theme, "system", "a nested scope inherits system");
 });
 
-test("R3: system writes color-scheme: light dark and shares Light's colours; Light and Dark keep theirs", () => {
-  const light = blocks('[data-area-theme="light"]'), dark = blocks('[data-area-theme="dark"]'), system = blocks('[data-area-theme="system"]');
-  assert.equal(light.length, 1, "one Light block");
-  assert.ok(light[0].selectors.includes('[data-area-theme="system"]'), "System shares Light's block of paired colours");
-  assert.equal(scheme(light[0].body), "light");
-  assert.equal(dark.length, 1, "one Dark block");
-  assert.equal(scheme(dark[0].body), "dark");
-  // Light's and Dark's colours are the same pairs, so System, which reads Light's, paints Dark's under a dark preference.
-  const pairs = body => body.split(";").map(d => d.trim()).filter(d => d.startsWith("--")).sort();
-  assert.deepEqual(pairs(light[0].body), pairs(dark[0].body), "Light and Dark no longer write the same light/dark pairs");
-  const own = system.filter(block => block.selectors.length === 1);
-  assert.equal(own.length, 1, "System has one rule of its own");
-  assert.equal(scheme(own[0].body), "light dark");
-  assert.deepEqual(own[0].body.split(";").map(d => d.trim()).filter(Boolean), ["color-scheme: light dark"], "System's own rule sets only color-scheme");
-  assert.ok(css.indexOf(own[0].body) > css.indexOf(dark[0].body), "System's color-scheme comes after Dark's, so it wins over Light's in the shared block");
+test("R3: Light, Dark and System share one block of paired colours, and each adds only its color-scheme", () => {
+  const ids = ["light", "dark", "system"], schemes = { light: "light", dark: "dark", system: "light dark" };
+  const of = Object.fromEntries(ids.map(id => [id, blocks(`[data-area-theme="${id}"]`)]));
+  const shared = of.light[0];
+  assert.deepEqual(shared.selectors, ids.map(id => `[data-area-theme="${id}"]`), "the three themes share the block of pairs");
+  assert.equal(scheme(shared.body), undefined, "the shared block sets no color-scheme");
+  assert.ok(shared.body.split(";").filter(d => d.trim().startsWith("--")).length > 1000, "the shared block holds the paired colours");
+  // One block each beside the shared one, so none repeats the pairs (Dark did, 68 kB, until 2026-12-23).
+  for (const id of ids) {
+    assert.equal(of[id].length, 2, `${id}: the shared block and its own`);
+    const own = of[id][1];
+    assert.deepEqual(own.selectors, [`[data-area-theme="${id}"]`]);
+    assert.deepEqual(own.body.split(";").map(d => d.trim()).filter(Boolean), [`color-scheme: ${schemes[id]}`], `${id}'s own rule sets only color-scheme`);
+  }
   assert.doesNotMatch(css, /prefers-color-scheme/, "following the system needs no media query: color-scheme picks the side");
-  assert.match(axes, /\[data-area-theme="light"\],\s*\[data-area-theme="system"\] \{/);
+  assert.match(axes, /\[data-area-theme="light"\],\s*\[data-area-theme="dark"\],\s*\[data-area-theme="system"\] \{/);
 });
 
 test("R3: Theme writes data-area-theme=\"system\"", () => {

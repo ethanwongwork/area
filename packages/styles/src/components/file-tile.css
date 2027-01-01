@@ -34,8 +34,11 @@
     text-align: center;
     /* One grid column wide wherever it stands (figure + 24 each side, as the grid's column), so a long name wraps to
        its two lines instead of running on (round 83: a tile outside a grid ran its name on one line). */
-    max-inline-size: calc(var(--_figure) + 2 * var(--area-space-24)); /* spec: the grid's column, pick */
+    max-inline-size: calc(var(--_figure) + 2 * var(--_side)); /* spec: the grid's column, pick */
   }
+  /* The room each side of the figure: 24, growing with the type so a small tile's words keep the width they have at the
+     default (at type 16 "Description" was cut, 76 of its 84; SS-15). */
+  .area-file-tile, .area-file-grid { --_side: max(var(--area-space-24), round(nearest, calc(var(--area-ui-size) * 1.85), 1px)); /* spec: 24 / 13 */ }
   .area-file-tile--sm { --_figure: var(--_figure-sm); } /* spec: Folder sm */
   .area-file-tile--md { --_figure: var(--_figure-md); } /* spec: Finder iconSize 64 */
   .area-file-tile--lg { --_figure: var(--_figure-lg); } /* spec: Folder lg */
@@ -54,7 +57,7 @@
      stroke, the weight File page and Folder draw at. */
   .area-file-tile__figure > svg { inline-size: 50%; block-size: 50%; color: var(--area-fg-muted); --area-weight-icon: var(--area-stroke-width); --area-type-icon-line: 1; }
   .area-file-tile__figure > svg :is(path, circle, ellipse, line, polyline, polygon, rect) { vector-effect: non-scaling-stroke; }
-  /* An image is contained in the square, its own shape kept, with the swatch ring (Asset row's preview). */
+  /* An image is contained in the square, its own shape kept, with the picture hairline (Asset row's preview). */
   .area-file-tile__figure > img {
     display: block;
     max-inline-size: 100%;
@@ -65,7 +68,7 @@
     /* The image ring inside the image, as Asset row's well and Color swatch: an inset outline, which paints over the
        picture (an img takes no ::after, and an inset box-shadow paints under it) and snaps to device pixels (MOTION.md,
        Crispness 3). Was an outset ring, drawn outside the box. */
-    outline: var(--area-stroke-width) solid var(--area-token-swatch-ring);
+    outline: var(--area-stroke-width) solid var(--area-edge-media);
     outline-offset: calc(-1 * var(--area-stroke-width));
     object-fit: contain;
     background: var(--area-bg-well);
@@ -101,7 +104,7 @@
   .area-file-grid--lg { --area-file-tile-figure: var(--_figure-lg); } /* spec: Folder lg */
   .area-file-grid.area-list-box--grid:has(> .area-list-box__item),
   .area-file-grid.area-list-box--grid .area-list-box__options {
-    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-file-tile-figure) + 2 * var(--area-space-24)), 1fr)); /* spec: pick */
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--area-file-tile-figure) + 2 * var(--_side)), 1fr)); /* spec: pick */
   }
   /* Every tile starts at the top of its row, so figures line up whether a name takes one line or two (ListBox's
      grid centres its cells; this rule is as specific and comes with the block's own class to win). */
@@ -110,9 +113,12 @@
   /* A chosen tile draws the selected edge (selection.css, plan B7.6): a grid of pictures, as Asset and Design card. The
      List box grid's selected plate (a 2.7% step on the page in light) read too faint under a picture. Hover and press
      keep the grid's plates. Focus rings outside the cell (at the control offset), so a focused tile and a chosen one
-     read apart by placement at every Selection colour: the edge inside, the ring outside. */
+     read apart by placement at every Selection colour: the edge inside, the ring outside. The edge stands alone whether
+     or not the list has focus (P3-09, owner 2026-12-28: List box's unfocused plate, V15, put a grey fill under it until
+     the list was used); the block's class is named so these outrank that rule. */
   .area-file-grid.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled]) { box-shadow: var(--_selected-edge); }
-  .area-file-grid.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled], :active) { background: transparent; }
+  .area-file-grid.area-list-box.area-list-box--grid .area-file-grid__item[aria-selected="true"]:not([data-disabled], :active) { background: transparent; }
+  .area-file-grid.area-list-box.area-list-box--grid .area-file-grid__item[aria-selected="true"]:active:not([data-disabled]) { background: var(--area-bg-component-pressed); }
   .area-file-grid .area-file-grid__item.area-list-box__item:focus-visible { outline-offset: var(--area-focus-offset); }
   /* A drag over a folder's tile opens its Folder (folder.css draws the open state). Hover changes only the plate
      (PRODUCT_UI rule 2): nothing in the figure moves. */

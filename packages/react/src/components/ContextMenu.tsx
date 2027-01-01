@@ -4,7 +4,7 @@ import { useLayoutEffect } from "./layout-effect.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { contextMenuVariants } from "../variants.ts";
 import { Menu } from "./Menu.tsx";
-import { useLongPress, useToggleEvent } from "./overlay.ts";
+import { giveFocusBack, useCloseWhenOff, useLongPress, useToggleEvent, type OpenChangeEvent } from "./overlay.ts";
 
 export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "content"> {
   /**
@@ -26,13 +26,14 @@ export interface ContextMenuProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   /**
    * Opens or closes it from outside (controlled), as Menu's `open`; `defaultOpen` opens it on mount. Opened this way, with
    * no pointer to open at, it opens at the area's start as the keyboard opens it (with an `itemSelector`, at the first
-   * item). A right-click or Shift+F10 still opens it and reports through `onOpenChange`.
+   * item). A right-click or Shift+F10 then asks through `onOpenChange` and opens it at the pointer or the focused element
+   * once `open` is true; a page that keeps `open` as it was keeps the menu as it was.
    */
   open?: boolean;
   /** Opens the menu on mount, uncontrolled, at the area's start. */
   defaultOpen?: boolean;
-  /** Called when the menu opens or closes: a right-click, Shift+F10, a choice, Escape or a click outside. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu opens or closes: a right-click, Shift+F10, a choice, Escape or a click outside. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** The area keeps the browser's own menu instead. */
   disabled?: boolean;
 }
@@ -51,7 +52,7 @@ const itemsOf = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[
  * Opens a Menu where the pointer right-clicks or a touch long-presses (or at the focused element for Shift+F10 and
  * the Menu key). Choosing a row, Escape or a click elsewhere closes it and focus returns; Tab closes it and moves on.
  */
-export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
+export const ContextMenu = /* @__PURE__ */ forwardRef<HTMLDivElement, ContextMenuProps>(function ContextMenu(
   { menu, menuLabel, label: labelProp, itemSelector, children, open: openProp, defaultOpen, onOpenChange, disabled, className, onContextMenu, onKeyDown, ...rest }, ref,
 ) {
   const area = useRef<HTMLDivElement | null>(null);
@@ -70,11 +71,18 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   const [leaving, setLeaving] = useState(false);
   const opened = useRef(false);
   opened.current = point !== null;
+  // Controlled, a press only asks: where it was pressed waits here for the page to open the menu. An answer that takes
+  // a moment still opens it there; much later, `open` is the page's own and opens at the area's start.
+  const controlled = openProp !== undefined;
+  const pageOpen = useRef(openProp);
+  pageOpen.current = openProp;
+  const asked = useRef<{ at: NonNullable<typeof point>; found?: HTMLElement; time: number } | null>(null);
+  const [told, tell] = useState(0); // counts the light dismisses told to the page, so a refused one is shown again
 
   // Open at the point, then pull the menu back inside the viewport (flip across the pointer).
   useLayoutEffect(() => {
     const element = menuRef.current;
-    if (!element || !point || typeof element.showPopover !== "function") return;
+    if (!element || !point || openProp === false || typeof element.showPopover !== "function") return;
     if (!element.matches(":popover-open")) element.showPopover();
     // Layout size, not the bounding rect: the enter starts at scale 0.97, which the rect includes.
     // Under CSS zoom (a scaled preview) the pointer is in viewport pixels, the menu's lengths in its own.
@@ -97,7 +105,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     element.style.setProperty("--_context-origin-y", `${Math.min(Math.max(py - y, 0), height) / zoom}px`);
     // The pointer opens with nothing highlighted; the keyboard lands on the first row (WAI menu).
     (point.keyboard ? itemsOf(element)[0] : element)?.focus({ preventScroll: true });
-  }, [point]);
+  }, [point, told]); // eslint-disable-line react-hooks/exhaustive-deps -- a point shows it, and a refused dismiss again; `open` is read as it is now
 
   // After the exit (its transitions finished, or none under reduced motion) the rows unmount.
   useLayoutEffect(() => {
@@ -116,10 +124,17 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
   }, [item, point]);
 
   // `open` / `defaultOpen` from outside: open at the area's start (or its first item) as the keyboard does, or close.
-  const wanted = openProp ?? (defaultOpen ? true : undefined);
+  const wanted = controlled ? openProp && !disabled : defaultOpen ? true : undefined;
   useEffect(() => {
-    if (wanted === undefined || disabled) return;
+    if (wanted === undefined || (disabled && wanted)) return;
     if (wanted && !opened.current && area.current) {
+      const press = asked.current;
+      asked.current = null;
+      if (press && performance.now() - press.time < 1000) {
+        if (press.found) setItem(press.found);
+        setPoint(press.at);
+        return;
+      }
       const first = itemSelector ? area.current.querySelector<HTMLElement>(itemSelector) : null;
       if (itemSelector && !first) return;
       if (first) setItem(first);
@@ -129,24 +144,36 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
       const rtl = getComputedStyle(target).direction === "rtl";
       setPoint({ x: rtl ? rect.right : rect.left, y: first ? rect.bottom : rect.top, keyboard: true, rtl });
     } else if (!wanted && opened.current) {
+      opened.current = false; // the page closed it: the popover's `toggle`, which can come before the next render, tells nothing back
+      const inside = menuRef.current?.contains(document.activeElement);
       menuRef.current?.hidePopover?.();
+      if (inside) returnFocus.current?.focus({ preventScroll: true });
       setLeaving(true);
       setPoint(null);
     }
   }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps -- opens or closes on a change of wanted alone; the rest is read as it is now
 
-  const close = (restore: boolean) => {
+  // A controlled menu stays until the page closes it (above); closing hands focus back where it was, as the platform does.
+  const close = (restore: boolean, event?: OpenChangeEvent) => {
+    if (controlled) { onOpenChange?.(false, event); return; }
+    menuRef.current?.hidePopover?.();
+    opened.current = false;
     setLeaving(true);
     setPoint(null);
-    onOpenChange?.(false);
+    onOpenChange?.(false, event);
     if (restore) returnFocus.current?.focus({ preventScroll: true });
+  };
+  useCloseWhenOff(Boolean(disabled), point !== null && openProp !== false, () => close(false));
+  const show = (at: NonNullable<typeof point>, found: HTMLElement | undefined, event: OpenChangeEvent) => {
+    if (pageOpen.current === false) asked.current = { at, found, time: performance.now() };
+    else { if (found) setItem(found); setPoint(at); }
+    onOpenChange?.(true, event);
   };
   const open = (event: MouseEvent<HTMLDivElement>) => {
     onContextMenu?.(event);
     if (disabled || event.defaultPrevented) return;
     const found = itemAt(event.target);
     if (found === null) return;
-    if (found) setItem(found);
     event.preventDefault();
     returnFocus.current = document.activeElement as HTMLElement | null;
     // A keyboard-opened context menu reports no pointer: anchor it to the focused element.
@@ -154,25 +181,22 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     const target = event.target as HTMLElement;
     longPress.cancel();
     const at = keyboard ? anchorAt(target) : { x: event.clientX, y: event.clientY, keyboard, rtl: getComputedStyle(target).direction === "rtl" };
-    const show = () => { setPoint(at); onOpenChange?.(true); };
     // Where the menu opens on the press (macOS), it waits for the release: the menu opens with its rounded corner at
     // the pointer, so the release lands just outside it and the popover's light dismiss closed it at once (2026-11-25,
     // the Library's tree). Where it opens on the release (Windows) or from the keyboard, it opens now.
     if (!keyboard && event.nativeEvent.buttons) {
-      window.addEventListener("pointerup", () => setTimeout(show), { once: true, capture: true });
-    } else show();
+      window.addEventListener("pointerup", () => setTimeout(() => { if (area.current) show(at, found, event); }), { once: true, capture: true });
+    } else show(at, found, event);
   };
 
   // A touch long press opens it too (Q3): iOS fires no contextmenu, so without this the menu, and every action only in
   // it, is out of reach on an iPad. It opens at the press as the finger lifts; a move or a scroll cancels.
-  const { handlers: pressHandlers, cancel: cancelPress } = useLongPress(({ x, y, target }) => {
+  const { handlers: pressHandlers, cancel: cancelPress } = useLongPress(({ x, y, target, event }) => {
     if (disabled || opened.current) return;
     const found = itemAt(target);
     if (found === null) return;
-    if (found) setItem(found);
     returnFocus.current = document.activeElement as HTMLElement | null;
-    setPoint({ x, y, keyboard: false, rtl: getComputedStyle(target).direction === "rtl" });
-    onOpenChange?.(true);
+    show({ x, y, keyboard: false, rtl: getComputedStyle(target).direction === "rtl" }, found, event);
   });
   const longPress = { cancel: cancelPress };
   // The consumer's pointer handlers run first, then the long press's.
@@ -190,29 +214,31 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(function
     if ((event.target as HTMLElement).closest(".area-context-menu__menu")) return;
     const found = itemAt(event.target);
     if (found === null) return;
-    if (found) setItem(found);
     event.preventDefault();
     returnFocus.current = document.activeElement as HTMLElement | null;
-    setPoint(anchorAt(event.target as HTMLElement));
-    onOpenChange?.(true);
+    show(anchorAt(event.target as HTMLElement), found, event);
   };
 
   // A light dismiss (an outside press) closes the popover itself; the menu then lets go of its point.
-  useToggleEvent(menuRef, event => { if (event.newState === "closed" && point) close(false); });
+  // Pressed on nothing that takes focus, it gives focus back where it was (giveFocusBack; C5A-27).
+  useToggleEvent(menuRef, event => {
+    if (event.newState !== "closed" || !opened.current) return;
+    giveFocusBack(menuRef.current, returnFocus.current);
+    close(false, event); tell(count => count + 1);
+  });
 
   return <div ref={mergedRef} className={contextMenuVariants({}, className)} onContextMenu={open} onKeyDown={openFromKeyboard} {...rest} {...withPress}>
     {children}
     <Menu ref={menuRef} popover="auto" aria-label={menuLabel ?? labelProp ?? "Context menu"} tabIndex={-1} className="area-context-menu__menu"
       // Its rows exist only while it is open, so a closed menu holds no empty row.
       emptyText={point || leaving ? undefined : null}
-      onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); menuRef.current?.hidePopover(); close(true); } else if (event.key === "Tab") { menuRef.current?.hidePopover(); close(false); } }}
+      onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); close(true, event); } else if (event.key === "Tab") close(false, event); }}
       onClick={event => {
         const item = (event.target as HTMLElement).closest('[role^="menuitem"]');
         // As an anchored Menu: a checkbox row stays open, an action or a radio choice closes (audit D-11).
         // An inactive row (aria-disabled, components audit V2) does nothing and keeps the menu open.
         if (!item || item.hasAttribute("disabled") || item.getAttribute("aria-disabled") === "true" || item.getAttribute("role") === "menuitemcheckbox" || (item as HTMLElement).dataset.keepOpen !== undefined) return;
-        menuRef.current?.hidePopover();
-        close(true);
+        close(true, event);
       }}>
       {point || leaving ? (typeof menu === "function" ? (item ? menu(item) : null) : menu) : null}
     </Menu>

@@ -151,7 +151,7 @@ foreground/background popover (the background is a prop).
 | vertical rhythm | 12, compact 8 | Figma: area→tracks 12, track gap 12, tracks→values 12 | — |
 | header | min 40, 16 start / 8 end, `border-decorative` rule drawn inside the 40 (an inset shadow) | Figma 40, inset divider rgb(230) | Figma's tab text sits at 16 (8 + tab padding); a plain title uses the same column. A rule inside a container is never darker than its edge (audit F-6; was border-faint). As a border the rule took 1 of the 40 and a 28 action sat at 5.5 |
 | area · size, radius | square, full width; radius-control-sm (6) | Figma 208 square, radius 5 = its control radius | Area's control radius for the sm tier |
-| area / track · hairline | inset `token-swatch-ring` (black 10%, white 10% in dark) at `stroke-width`; also the contrast pair and the preview | Figma rgba(0,0,0,.1); consistency pass 2026-10-12 | Dark value not captured |
+| area / track · hairline | inset `edge-media` (5% of the ink) at `stroke-width`; the contrast pair and the preview, samples of a colour, take `token-swatch-ring` (20%, 24% in dark; 2026-12-28) | Figma rgba(0,0,0,.1); consistency pass 2026-10-12 | Dark value not captured |
 | thumbs | 16px, 4px #fff ring, current-color fill, an opaque 1px `edge-control-hover` outer edge (#d4, Slider's thumb edge), the swatch ring (black 10%) inside, a fixed lift the Elevation setting does not move | Figma; owner round 16 | Figma's outer edge is black 20% (translucent): it changed colour around the circle where the thumb meets the track. Lift uses −2px spread to draw Figma's 12px shadow disc on one element |
 | thumb · focus | Area focus ring (2px at 2px offset) | Peer: Slider, CONTRAST.md | Figma's 1px outline is below Area's focus width |
 | tracks | 16px pills, stops half a thumb in | Figma | — |
@@ -186,7 +186,9 @@ foreground/background popover (the background is a prop).
   Enter/blur, bounds, arithmetic); hex and CSS fields keep a draft while typing and commit on
   Enter/blur, Escape restores. CSS accepts hex, `rgb()`/`rgba()` and `hsl()`/`hsla()`.
 - State is HSV, so hue survives gray and black. Values are canonical `#RRGGBB` or
-  `#RRGGBBAA`; `name` submits one hidden value; form reset restores the default.
+  `#RRGGBBAA`; `name` submits one hidden value; form reset restores the default. A color the page
+  holds wins: one it does not take gives way to its own, and the next change counts from there. Every change passes its
+  event except the eyedropper's and a held stepper's repeats.
 - Forced colors: thumbs draw Canvas/CanvasText rings.
 
 ## Peers and consistency
@@ -403,3 +405,61 @@ hidden text beside the visible ratio, which is `aria-hidden`. No visible change.
 ## System status step C, 2026-11-18 (shared sources)
 
 The "%" side took `ui-cluster` (off the density waiting list); the lift and the colour-space literals gained reasons for `literal-paint.test.mjs`. Nothing moved at the defaults.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Disabled dims once (SF-23)
+
+- The picker's fields keep their ink under its one dimming; a field in a group had dimmed twice.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-23 · A composition is left alone (SF-45)
+
+- The value fields read `composing`: an Enter or Escape that belongs to an input method neither commits nor cancels. The gamut picker resets with its form.
+
+### 2026-12-23 · Claims a key only with a draft (SF-47)
+
+- Enter and Escape are the hex field's only while a draft differs from the value. With none, Escape reaches the popover or dialog around it and Enter submits the form, as from an Input.
+
+### 2026-12-23 · Its words, its value fields and its palette (PK-8, PK-11, PK-15, PK-22, PK-27)
+
+- Additive `labels` (ColorPickerLabels) translate every fixed word: views, channel names, the parts' names and how they join the picker's, the area, the buttons, the contrast check and the gamut note. The defaults read as before.
+- A value field with a unit keeps the opacity field's end inset; the degree sign touched the edge.
+- Channel fields share the row equally and only a longer number takes from the others, so the columns hold still between one and two digits. Three digits in all three do not fit beside the opacity field at the picker's width.
+- The view switcher's options share the row unless a word needs more ("Spectrum" was cut at type 16).
+- The palette has no seam between its cells (color-swatch-picker.md, same date).
+
+### 2026-12-23 · The tracks own 24 (S4-10)
+
+- The hue and opacity tracks own a 24 target on their short axis (they were 16, the track): the input's own box from `inset.css`, under its thumb. Nothing drawn moves. A browser that draws no `::after` on a range keeps the track as the target.
+
+### 2026-12-27 · Focus after a press, and the value row in a narrow panel (C5A-16, C5A-19, C5A-29)
+
+- A press on the area leaves the focus on its slider, so the arrows move the color at once. The press's own default took the focus to the page.
+- The panel's parts are never wider than the panel, and the value fields go under the format where the row is too narrow for both (10.75em for RGB, HSL and HSB, 10.4em for OKLCH, 8em for Hex and CSS). The widths follow the text, not the digits, so a row does not change as a value does. In a 240 panel RGB ran 10 past and OKLCH 19, cutting the "%". At the picker's own width the row is one line as before, except where it did not fit: RGB, HSL and HSB at type 14 Compact and OKLCH at types 13 and 14 Compact.
+- The format select is as wide as the format chosen in forced colors too; the system's own select measured every option.
+- The grid view rounds up to a whole pixel (463.34 → 464).
+
+### 2026-12-28 · "%" closes up to the opacity (P3-03; owner took the recommendation)
+
+- The value row's opacity is Color field's: the number ends at the "%", which ends at the inset. The part is 6 narrower (59.2 → 53.2 at sm, type 13; 79.7 → 69.7 at type 16, Comfortable), and the hex or channels take the room.
+- The format select is still as wide as the format chosen: Select's own rule on its own is its longest option (P3-04), set aside here for the value fields' room.
+
+### 2026-12-30 · The page's color wins, and typed values pass their event (C7C-03, C7C-12)
+
+- A refused color stayed in the area, the swatch and the hex, and the next change built on it. They return to the page's color. A gray the page takes keeps its hue.
+- A typed hex, CSS color, channel or opacity, and a channel slider, pass their event to `onValueChange` (`onOklchChange` with `gamut`); they passed none.
+- The color is held with `useControllableValue`, its hue and the gamut note with `useValueView`. Held by the behaviour suite `own-value`.

@@ -10,7 +10,7 @@ import type { MANIFESTS } from "../variants.ts";
  *   <SystemDefaults value={{ input: { variant: "soft" }, tabs: { selection: "plate" } }}>…</SystemDefaults>
  *
  * Read by the families with a structure choice (Tabs, Input, Select, Textarea, Input group, Number field, Field) and by
- * Button, Button group, Toggle group, Segmented, Badge, Count, Tag, Avatar, Switch, Checkbox, Radio, Card, Surface,
+ * Button, Split button, Button group, Toggle group, Toolbar, Chip, Segmented, Badge, Count, Tag, Avatar, Switch, Checkbox, Radio, Card, Surface,
  * Alert, Accordion item, Custom select and Link. Where a family inherits from a parent (an Accordion's items, a
  * toolbar's Segmented and Toggle group), the order is the use's own prop, then the parent's, then the system's.
  */

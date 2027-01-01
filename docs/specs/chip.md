@@ -127,7 +127,7 @@ rgb(238, 238, 238) (`area--avatar-initials`); disabled opacity 0.5.
 | State | Slot · property changes | Evidence |
 |---|---|---|
 | hover | fill #f3, edge #d4; ink fixed | not captured |
-| focus-visible | the 2px `focus-color` ring alone, at `focus-offset` (`chip.css:86-89`, audit C-13); nested action and remove ring at 0 (`chip.css:269-274`); forced colours Highlight | not captured |
+| focus-visible | the 2px `focus-color` ring alone, at `focus-offset` (`chip.css:86-89`, audit C-13); the nested remove rings at the same offset; the nested action rings as a rounded box round its label, 2 clear of it (D-40); forced colours Highlight | not captured |
 | selected | as Decisions; `aria-pressed` on filter chips | `area--group`, `area--tone-accent` |
 | pressed | as Decisions (`chip.css:80-83`) | not captured |
 | invalid | danger surface, border, ink; remove in `fg-danger` (`chip.css:109-116, 262`) | `area--invalid` |
@@ -335,3 +335,32 @@ Since 2026-10-17 the underline offset is Link's 0.08em, close under the text (li
 ## Motion pass, 2026-12-08
 
 - Chip's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · System defaults (SF-54)
+
+- Reads the system's defaults for its axes where a use gives none; the use's own prop wins.
+
+### 2026-12-23 · A removable chip's label (A9, A12; D-40)
+
+- **Ring (owner, D-40):** the label's focus ring is a rounded box with 2 of room, inside the pill; it was a square box
+  tight on the letters. The smallest control corner (`radius-floor`), at the Focus ring's offset when that is more.
+- **Target:** the label's button takes a press from the chip's start edge, over its whole height, up to the remove's
+  target. The first 9 pixels and the gap showed hover and did nothing. No measured box moves.
+- Unused hooks are gone from the stylesheet (`[data-hover]`, `--_remove-hover`, `--_remove-active`).
+- Held by the behaviour suite `actions`.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the picture goes with its box, and the label names the chip. `fallback-image.tsx`, shared with Asset card and Attachment.

@@ -70,7 +70,7 @@ area    div.area-board[role=group][aria-label] (flex, 12 gap, scrolls sideways)
 | header | the region bar (inset.css, plan B4.1): 38 / 40 / 44 at type 13 Compact / Default / Comfortable (40 measured), the title 18 from the column's edge (on the cards' text), the count 6 after it, actions at the end | Notion; owner round 7 | It was 40 at every density |
 | title | plain text, UI type, `weight-strong` | owner round 7 ("just regular text") | was a Tag in the column's tone |
 | count | a soft Badge sm; in a colour, that tone's soft Badge: its resting tint under its words (`<tone>-surface`, `fg-<tone>`); neutral: muted, darkened with a light page | owner round 7; 2026-11-03 | was the colour at 12% under the colour's ink |
-| add row | "Add new": full width, start-aligned, a card's size (8 10, min 36 at type 14), `radius-row`, the add glyph; neutral: muted, hover `bg-hover`, pressed `bg-pressed-track` (plan B7.4); in a colour: the tone's words, hover and pressed the tone's own hover and pressed tints | owner round 7; 2026-10-12; 2026-10-16; 2026-10-18; 2026-11-03 | hover and pressed were the ink at 6% and 12% |
+| add row | "Add new": full width, start-aligned, a card's size (8 10, min 36 at type 14), `radius-row`, the add glyph; neutral: muted, hover `bg-hover-track`, pressed `bg-pressed-track` (plan B7.4); in a colour: the tone's words, hover and pressed the tone's own hover and pressed tints | owner round 7; 2026-10-12; 2026-10-16; 2026-10-18; 2026-11-03 | hover and pressed were the ink at 6% and 12% |
 | card | `inset-surface-sm` less 2 by `inset-surface-sm` padding (6 10 / 8 10 / 12 14 at type 13 Compact / Default / Comfortable; 8 10 at the default), `bg-surface`, `radius-row` (8 at the default, 6 compact), `shadow-edge` + `shadow-resting` (Elevation's resting role) and the colour's 1px ring at 8% (Contrast takes it to the card frame, or the colour's ink) | Notion; owner 2026-10-18 (corner) | Notion's corner is 10; Area's row plate is 8 |
 | card title | UI type, `weight-strong` | Notion 15/22.5 500 | Area's ramp has no 15 |
 | icon | `icon-md` glyph in a square one UI line tall, `fg-muted` | Notion's 18 icon in a 24 button | Area's UI icon in a box one title line tall |
@@ -84,7 +84,7 @@ area    div.area-board[role=group][aria-label] (flex, 12 gap, scrolls sideways)
 | State | Change | Evidence |
 |---|---|---|
 | card hover | neutral: `bg-component-hover`; in a colour: the colour at 6% in the surface; ink fixed; actions show | owner round 8, 2026-10-12 |
-| card pressed | neutral: `bg-component-active`; in a colour: 9% (7% in dark); not while its own actions are pressed | interaction polish 2026-10-16 |
+| card pressed | neutral: `bg-component-pressed`, the row press; in a colour: 9% (7% in dark); not while its own actions are pressed | interaction polish 2026-10-16 |
 | card focus | the focus ring round the card (from the title link's `:focus-visible`); actions show | — |
 | card actions | ghost, muted ink, no plate; hover and pressed raise the ink to `fg-default`; stay shown while their menu is open | owner round 30 |
 | add hover / pressed | see Decisions › add row; focus ring on the button | interaction polish 2026-10-16 |
@@ -212,7 +212,8 @@ Cards press at `bg-component-active`, or 9% of a coloured column's colour (7% in
 
 A column reads the hue role table (`--area-hue-<hue>-<role>`, packages/tokens/src/semantic/hues.ts; DESIGN_SYSTEM.md, "Every hue has the same roles"): `--_color` is `hue-<hue>-text`, the count's tint `hue-<hue>-bg`, and the ground
 `hue-<hue>-bg-translucent` (the base rule paints `--_ground`, no longer `color-mix(--_surface-tone 50%, transparent)`).
-The values are unchanged. The tints' hover and active steps the colour rules set were never read, and went. The card
+The values are unchanged. The tints' hover and active steps are the add row's plates (they were dropped here as unread, and the add row drew no
+plate in a coloured column until 2026-12-22, SF-16). The card
 ring keeps its Cards-stroke formula; at the defaults it equals `hue-<hue>-border-translucent` (the words at 10%).
 - 2026-11-11 · system evaluation A8.2 · the add row is a row (`ui-row`: 30 at the default, 28 Compact; was 34 at every density), its text the row's room from the top.
 
@@ -261,3 +262,48 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   `region` was not used: a page with several boards would fill the landmarks list. Nothing drawn changes.
 - Held by `tests/behaviour/suites/board.test.mjs` ("the board is a group named by its aria-label") and
   `packages/react/tests/board.test.mjs`.
+
+## A neutral card's press, 2026-12-22 (system review, SF-05)
+
+- A neutral card presses at `bg-component-pressed`, as every row does. It pressed at the selected fill, one small step past
+  hover (C-09 in `docs/research/system-review-2026-12-22`). Coloured columns are unchanged.
+
+- 2026-12-22 · SF-13 (D-24) → a card has no border, so it draws the resting rim itself (`shadow-resting-rim`) in dark; its
+  look there is unchanged.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · One quiet row action (SF-31)
+
+- The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
+
+- A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · A list without markers (system review, DA-32, S7)
+
+- A column's cards say `role="list"`. The properties example's Avatar is the extra small one, as tall as the Tag beside it.
+- The card's ring was measured again at 1x on four fractional positions, light and dark: one pixel each time, so it stays a shadow.
+
+### 2026-12-27 · The card's ring stays a shadow (S7)
+
+- Sampled at 1x, 1.25x, 1.5x and 2x, Stroke width 0, 1 and 2, light and dark: at every fractional layout position tried (0, 0.25, 0.4, 0.5, 0.75) the shadow ring paints the same device pixels as at a whole one, and at 1.25x and 1.5x the same as an outline does. Under a fractional `translate` it spreads over two pixels, and so do an outline and a border, so no other way of drawing it is sharper.
+
+### 2026-12-27 · Where a card's props go (system review, C5C-23)
+
+- `className` goes to the card; `style`, the ref and every other prop go to its link. The prop comment says so.

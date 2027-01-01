@@ -27,7 +27,7 @@ SERIF=[('Georgia', lambda: TTFont(SUP+'Georgia.ttf')),
  ('Lora', lambda: var('ofl/Lora[wght].ttf',{'wght':400})),
  ('Serrif', lambda: var(F+'SerrifCollectionVF-TRIAL.ttf',{'wght':400,'wdth':100,'slnt':0})),
  ('Libre Baskerville', lambda: var('ofl/LibreBaskerville[wght].ttf',{'wght':400})),
- ('Area Serif 0.2', lambda: TTFont('/Users/ethanwong/Desktop/area/.claude/worktrees/variable-serif-typeface-df1f42/typefaces/area-serif/build/AreaSerif-Regular.ttf'))]
+ ('Area Serif 0.2', lambda: TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../typefaces/area-serif/build/AreaSerif-Regular.ttf')))]
 SANS=[('Source Sans 3', lambda: var('ofl/SourceSans3[wght].ttf',{'wght':400})),
  ('Open Sans', lambda: var('ofl/OpenSans[wdth,wght].ttf',{'wght':400,'wdth':100})),
  ('Fira Sans', lambda: TTFont('ofl/FiraSans-Regular.ttf')),

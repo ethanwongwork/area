@@ -62,7 +62,7 @@ behaviour("list", ({ it, gap }) => {
     await page.step(`g ${TYPEAHEAD_RESET + 1} ms later starts a new run`, async () => { await page.clock.tick(TYPEAHEAD_RESET + 1); await page.press("g"); assert.equal(await activeName(page), "Green"); });
   });
 
-  gap("C2.1", "List box: a repeated letter cycles through the options that start with it", async page => {
+  it("List box: a repeated letter cycles through the options that start with it", async page => {
     await page.press("Tab"); await page.press("Tab");
     await page.press("Home");
     await page.step("b, b, b cycles Black, Blue, Brown", async () => {

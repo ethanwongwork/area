@@ -1,11 +1,11 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { promptSuggestionsVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Kbd } from "./Kbd.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface PromptSuggestion {
   id: string;
@@ -32,7 +32,7 @@ export interface PromptSuggestionsProps extends Omit<HTMLAttributes<HTMLUListEle
 }
 
 /** Starter prompts under an empty composer, one row each, or as chips. */
-export const PromptSuggestions = forwardRef<HTMLUListElement, PromptSuggestionsProps>(function PromptSuggestions(
+export const PromptSuggestions = /* @__PURE__ */ forwardRef<HTMLUListElement, PromptSuggestionsProps>(function PromptSuggestions(
   { items, suggestions: legacySuggestions, onSelect, onDismiss, label = "Suggestions", layout = "list", className, ...rest }, ref,
 ) {
   const suggestions = items ?? legacySuggestions ?? NO_ITEMS;
@@ -52,7 +52,7 @@ export const PromptSuggestions = forwardRef<HTMLUListElement, PromptSuggestionsP
       </button>
       {onDismiss ? <span className="area-prompt-suggestions__dismiss">
         <Button size="sm" variant="ghost" tone="neutral" iconOnly aria-label={`Dismiss “${suggestion.label}”`}
-          icon={<Glyph name="dismiss" />} onClick={() => onDismiss(suggestion)} />
+          icon={<Glyph name="dismiss" />} onClick={event => { focusAfterRemoval(event.currentTarget, { row: event.currentTarget.closest("li") }); onDismiss(suggestion); }} />
       </span> : null}
     </li>)}
   </ul>;

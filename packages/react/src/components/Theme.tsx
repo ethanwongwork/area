@@ -5,7 +5,7 @@ import type { HTMLAttributes } from 'react';
 import { DEFAULT_AXES, mergeAxes, pillsAttribute, themeAttributes } from '@area/tokens/config';
 import type { AxisSelection, PillShape } from '@area/tokens/config';
 
-const ThemeContext = createContext<Readonly<AxisSelection>>(DEFAULT_AXES);
+const ThemeContext = /* @__PURE__ */ createContext<Readonly<AxisSelection>>(DEFAULT_AXES);
 export interface ThemeProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Omitted axes inherit from the nearest React Theme; a root Theme starts at defaults. `theme` is `"light"`, `"dark"`

@@ -219,8 +219,6 @@
     text-decoration-thickness: var(--area-stroke-width);
     text-underline-offset: var(--area-underline-offset); /* Link's offset, close under the text (link.md, 2026-10-17; a token since plan A9.10) */
   }
-  @media (hover: hover) { .area-chip--link:hover .area-chip__label { text-decoration-color: currentColor; } }
-  .area-chip--link:focus-visible .area-chip__label { text-decoration-color: currentColor; }
 
   @media (hover: hover) { .area-chip--link-icon:hover .area-chip__label { text-decoration: underline; text-decoration-thickness: var(--area-stroke-width); text-underline-offset: var(--area-underline-offset); /* Link's offset, close under the text (link.md, 2026-10-17; a token since plan A9.10) */ } }
   .area-chip--link-icon:focus-visible .area-chip__label {
@@ -247,10 +245,22 @@
 
   .area-chip__action {
     gap: var(--_gap);
+    /* The ring's corner alone, as nothing is painted here: the smallest control's, so it reads as a rounded box round
+       the words inside the pill (owner, D-40, 2026-12-23). */
+    border-radius: var(--area-radius-floor);
     cursor: pointer;
   }
 
   .area-chip__action:not(button) { cursor: default; }
+
+  /* The chip answers wherever it shows hover (A12): its action's target runs from the chip's start edge, its full height,
+     to where the remove's own begins (24 across at least, inset.css "One hit target"). Nothing visible moves. */
+  .area-chip:has(> .area-chip__dismiss) > button.area-chip__action { --_hit-block: max(var(--_height), var(--_hit)); }
+  .area-chip:has(> .area-chip__dismiss) > button.area-chip__action::after {
+    inset-inline: calc(-1 * (var(--_inset-start) + var(--area-stroke-width))) calc(-1 * (var(--_gap) - max(0px, (var(--area-space-24) - var(--_remove)) / 2)));
+    translate: 0 -50%;
+    inline-size: auto;
+  }
 
   .area-chip__dismiss {
     flex: 0 0 var(--_remove);
@@ -267,10 +277,9 @@
   .area-chip[data-invalid] .area-chip__dismiss { color: var(--area-fg-danger); }
   /* Foreground stays fixed on hover; a plate in the chip's own ink shows the target, as the
      Alert dismiss does on its tinted ground. */
-  .area-chip__dismiss[data-hover] { background: var(--_remove-hover, color-mix(in srgb, currentColor 12%, transparent)); }
-  @media (hover: hover) { .area-chip__dismiss:hover { background: var(--_remove-hover, color-mix(in srgb, currentColor 12%, transparent)); transition-duration: var(--area-hover-in); } }
+  @media (hover: hover) { .area-chip__dismiss:hover { background: var(--_on-color-hover); transition-duration: var(--area-hover-in); } }
   /* spec: pressed 20% of the ink, a step past the 12% hover (Notion's 5% → 10% press doubles it). */
-  .area-chip__dismiss:active { background: var(--_remove-active, color-mix(in srgb, currentColor 20%, transparent)); }
+  .area-chip__dismiss:active { background: var(--_on-color-pressed); }
   .area-chip__dismiss:focus-visible,
   .area-chip__action:focus-visible {
     /* Nested in the chip: the control's ring (Focus ring's offset, 0 at Hug), as Tag's remove and a field's actions
@@ -278,6 +287,8 @@
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-offset);
   }
+  /* The words get 2 of their own inside the ring, or the setting's offset when that is more. */
+  .area-chip__action:focus-visible { outline-offset: max(var(--area-focus-offset), var(--area-space-2)); }
   .area-chip__dismiss > svg { inline-size: var(--_dot); block-size: var(--_dot); }
 
   /* A chip carrying nothing but a swatch is square: there is no label to set its width. */

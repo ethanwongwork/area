@@ -1,6 +1,8 @@
 // PasswordField: an Input for a password, with a reveal action at the end that shows the value as text
 // and hides it again. Spec: docs/specs/password-field.md.
-import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import { useCloseWhenOff } from "./overlay.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { MouseEvent } from "react";
@@ -13,7 +15,7 @@ export interface PasswordFieldProps extends Omit<InputProps, "type" | "trailingA
   visible?: boolean;
   /** Whether the password starts shown as text, uncontrolled. */
   defaultVisible?: boolean;
-  /** Every reveal and hide, from the action or from a form submit hiding it again. */
+  /** Every reveal and hide: from the action, a form submit, or the field going disabled, which hide it again. */
   onVisibleChange?: (visible: boolean) => void;
   /** The action's name while the password is hidden; it names what pressing it does. */
   showLabel?: string;
@@ -27,35 +29,33 @@ export interface PasswordFieldProps extends Omit<InputProps, "type" | "trailingA
  * from the keyboard, and a pointer press keeps the caret in the field. `autoComplete` defaults to
  * "current-password" so password managers fill it; use "new-password" where one is chosen. A submit
  * of the surrounding form hides the value again, so a revealed password isn't left on screen after
- * sign-in.
+ * sign-in; a disabled field, which has no action to hide it with, never shows it.
  */
-export const PasswordField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
+export const PasswordField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
   props,
   ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { visible, defaultVisible = false, onVisibleChange, showLabel = "Show password", hideLabel = "Hide password",
     autoComplete = "current-password", disabled, className, id: idProp, ...rest } = useFieldControl(PasswordField, props);
-  const [own, setOwn] = useState(defaultVisible);
-  const shown = visible ?? own;
+  const [asked, set] = useControllableValue(visible, defaultVisible, onVisibleChange);
+  const shown = asked && !disabled;
+  useCloseWhenOff(Boolean(disabled), asked, set);
   const autoId = useId();
   const id = idProp ?? autoId;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const setRefs = useMergedRefs(inputRef, ref);
 
-  const set = useCallback((next: boolean) => {
-    if (visible === undefined) setOwn(next);
-    onVisibleChange?.(next);
-  }, [visible, onVisibleChange]);
-
   // Hidden again when its form submits.
+  const latest = useRef(set);
+  latest.current = set;
   useEffect(() => {
     const form = inputRef.current?.form;
     if (!form || !shown) return;
-    const hide = () => set(false);
+    const hide = () => latest.current(false);
     form.addEventListener("submit", hide);
     return () => form.removeEventListener("submit", hide);
-  }, [shown, set]);
+  }, [shown]);
 
   const toggle = () => {
     const input = inputRef.current;

@@ -27,6 +27,13 @@
     color: var(--area-fg-default);
   }
 
+  /* A label in words is a block, so it wraps, inside a long word when it must, and its required mark follows the last word
+     rather than centring beside every line (C5A-08, C5A-14; DESIGN_SYSTEM.md, "Text that cannot fit"). One that holds an
+     icon or a swatch keeps the row above. */
+  :is(.area-field, .area-field__head) > .area-field__label { min-inline-size: 0; overflow-wrap: anywhere; }
+  :is(.area-field, .area-field__head) > .area-field__label:not(:has(> :not(.area-field__required))) { display: block; }
+  :is(.area-field, .area-field__head) > .area-field__label:not(:has(> :not(.area-field__required))) > .area-field__required { margin-inline-start: var(--area-space-4); }
+
   /* The label and its action (`labelAction`, a Toggletip) side by side, the action 4 after the label's text, both on
      the label's line (owner 2026-10-27). The head takes the label's place in every layout. */
   .area-field__head {
@@ -42,6 +49,10 @@
   .area-field__required {
     color: var(--area-field-error-color);
   }
+
+  .area-field__description,
+  .area-field__validation,
+  .area-field__error { min-inline-size: 0; overflow-wrap: anywhere; }
 
   .area-field__description {
     font-size: var(--area-text-sm-size);
@@ -93,10 +104,12 @@
 
   /* --- Horizontal --------------------------------------------------------- */
 
-  /* A horizontal Field retains the contained Input width; only its label adds to the row. */
+  /* A horizontal Field retains the contained Input width; only its label adds to the row. The label takes its own width
+     while the control keeps at least as much; past that the two share the row and the label wraps (C5A-02: its column was
+     `max-content`, so a long name left the control its insets). */
   .area-field--horizontal,
   .area-field--inline {
-    --_columns: max-content minmax(0, var(--area-input-inline-size));
+    --_columns: minmax(auto, max-content) minmax(0, var(--area-input-inline-size));
 
     display: grid;
     grid-template-columns: var(--_columns);
@@ -122,10 +135,15 @@
     column-gap: var(--area-ui-cluster);
     row-gap: var(--area-ui-stack);
   }
-  .area-field--auto > :is(.area-field__label, .area-field__head) { flex: 0 0 var(--_label-share); font-weight: var(--area-weight-regular); color: var(--area-fg-muted); }
+  /* It shrinks only on a line of its own, where a long name wraps (C5A-03); beside the control it keeps its share. */
+  .area-field--auto > :is(.area-field__label, .area-field__head) { flex: 0 1 var(--_label-share); font-weight: var(--area-weight-regular); color: var(--area-fg-muted); }
   .area-field--auto > .area-field__head > .area-field__label { color: var(--area-fg-muted); }
   .area-field--auto > :not(.area-field__label, .area-field__head, .area-field__description, .area-field__validation, .area-field__error, .area-field__count) { flex: 1 1 0; min-inline-size: max-content; }
   .area-field--auto > :is(.area-field__description, .area-field__validation, .area-field__error, .area-field__count) { flex: 0 0 100%; }
+  /* The count is a whole line here, so its words hold the end the description leaves free; its line comes to nothing, so it
+     hangs from the line's start and a message after it gives back one gap (C5A-03). */
+  .area-field--auto > .area-field__count { align-self: flex-start; text-align: end; }
+  .area-field--auto > .area-field__description + .area-field__count + :is(.area-field__validation, .area-field__error) { margin-block-start: calc(-1 * var(--area-ui-stack)); }
   .area-panel .area-field--auto {
     /* The panel's label column (panel.css), shared with its facts lists. */
     --_label-share: var(--_panel-label);
@@ -150,13 +168,16 @@
     font-weight: var(--area-weight-regular);
     color: var(--area-fg-muted);
   }
-  /* Beside a multiline control the label sits on its first text line, not the middle of the box
-     (audit B-23): top-aligned and dropped by the Textarea's block inset at md (12 less 4). */
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) { align-items: start; }
+  /* Beside a multiline control the label sits on its first text line, not the middle of the box (audit B-23): the two share
+     a baseline, at every size of the Textarea, with a label action or without. Under `auto` a label on a line of its own has
+     nothing to share it with and stays at the top (C7A-06). */
+  :is(.area-field--horizontal, .area-field--inline, .area-field--auto):has(> .area-textarea) { align-items: baseline; }
   /* Beside a list of options (a vertical Stack of checkboxes, as an inspector's inventory rows) the label sits on the
      list's first line: both start at the row's top and share one line height (2026-11-08, system inventory). */
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-stack--vertical) { align-items: start; }
-  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) > .area-field__label {
+  :is(.area-field--horizontal, .area-field--inline, .area-field--auto):has(> .area-stack--vertical) { align-items: start; }
+  /* A label that carries a mark has the mark's foot for a baseline, so its words take the Textarea's md inset (12 less 4). */
+  :is(.area-field--horizontal, .area-field--inline):has(> .area-textarea) > .area-field__label:has(> :not(.area-field__required)) {
+    align-self: start;
     padding-block-start: max(var(--area-space-2), round(nearest, calc((var(--area-control-md) - 1cap) / 2 - var(--area-space-4)), 1px));
   }
 
@@ -171,6 +192,10 @@
   }
   .area-field--horizontal > .area-field__count,
   .area-field--inline > .area-field__count { grid-column: 2; justify-self: end; }
+  /* The count holds the end of the description's last line, as in the other layouts (C7A-07): one grid row under the
+     control, the description leaving the count its room. */
+  :is(.area-field--horizontal, .area-field--inline) > :nth-child(3 of :not(.area-sr-only)):is(.area-field__description):has(+ .area-field__count) { grid-row: 2; padding-inline-end: calc(9ch + var(--area-space-8)); }
+  :is(.area-field--horizontal, .area-field--inline) > :nth-child(3 of :not(.area-sr-only)):is(.area-field__description) + .area-field__count { grid-row: 2; align-self: end; }
 
   /* An inspector switch is the right edge of a row, like a trailing control in a settings panel. */
   .area-panel .area-field--horizontal > .area-switch,

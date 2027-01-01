@@ -30,7 +30,7 @@
     --_card-end: calc((var(--area-ui-row) - var(--area-control-sm)) / 2);
     min-inline-size: 0;
     overflow: hidden;
-    border: var(--_chat-edge) solid var(--area-edge-blocks); /* no shadow under it: a required frame (DESIGN_SYSTEM.md, "Strokes") */
+    border: var(--_chat-edge) solid var(--_chat-ink); /* no shadow under it: a required frame (DESIGN_SYSTEM.md, "Strokes") */
     border-radius: var(--_fr-corner);
     background-color: var(--area-bg-surface);
     color: var(--area-fg-default);
@@ -67,7 +67,7 @@
   /* Text buttons side by side with no gap: their own padding spaces the labels (Message actions). */
   .area-edit-summary__actions { display: inline-flex; flex: none; align-items: center; margin-inline-start: auto; }
   .area-edit-summary__head .area-button { --_cc-corner: var(--_fr-corner); --_cc-at: calc(var(--_chat-edge) + (var(--_chat-head) - var(--_height)) / 2); }
-  .area-edit-summary__file .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
+  .area-edit-summary__file .area-button { --_cc-corner: var(--_chat-row); --_cc-at: calc((var(--area-ui-row) - var(--_height)) / 2); }
 
   /* Menu's list: its padding, and its break between rows (ui-row-gap: 1) so adjacent plates stay distinct. */
   .area-edit-summary__files { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-ui-row-gap); padding: var(--_card-list); }
@@ -81,22 +81,20 @@
     min-inline-size: 0;
     min-block-size: var(--area-ui-row);
     padding-inline: var(--area-ui-row-inset);
-    border-radius: var(--area-radius-row);
+    border-radius: var(--_chat-row, var(--area-radius-row)); /* concentric with the card (surface.css) */
     /* The row plate (Menu's): hover and focus, and the pressed grey while the name is pressed. The actions' backing
        reads the same value, so it matches the row in every state. */
     --_row-plate: transparent;
     background-color: var(--_row-plate);
     transition: background-color var(--area-duration-quick) var(--area-ease-effects);
   }
-  @media (hover: hover) { .area-edit-summary__file:hover { --_row-plate: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
+  /* A row with nothing to press (no diff, no Undo or Keep) is words, and takes no plate (a design row's rule). */
+  @media (hover: hover) { .area-edit-summary__file:has(button):hover { --_row-plate: var(--area-bg-component-hover); transition-duration: var(--area-hover-in); } }
   .area-edit-summary__file:focus-within { --_row-plate: var(--area-bg-component-hover); transition-duration: 0s; }
-  .area-edit-summary__file:has(> .area-edit-summary__name:active) { --_row-plate: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); } /* Menu's pressed fill (Shared state paint) */
+  .area-edit-summary__file:has(> button.area-edit-summary__name:active) { --_row-plate: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); } /* Menu's pressed fill (Shared state paint) */
   /* Row actions change ink, not plate (Nav's and Board's rule, cohesion test): the row already shows the pointer, so
      Undo and Keep are muted ghost buttons whose hover and press are the default ink. A plate of their own would be the
      row's grey again, so their hover could not be seen. */
-  .area-edit-summary__file .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-edit-summary__file .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-edit-summary__file .area-button.area-button--ghost:active { --_fg: var(--area-fg-default); }
   .area-edit-summary__name {
     display: flex;
     flex: 1;
@@ -111,10 +109,12 @@
     color: inherit;
     font: inherit;
     text-align: start;
-    cursor: pointer;
   }
+  button.area-edit-summary__name { cursor: pointer; }
   .area-edit-summary__name:focus-visible { outline: none; }
-  .area-edit-summary__file:has(> .area-edit-summary__name:focus-visible) { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
+  /* The ring is the row's, drawn over it: the actions' backing covers the row's end while the name holds focus, and cut an
+     outline of the row itself (CD-2, 2026-12-23). */
+  .area-edit-summary__file:is(:focus-visible, :has(> .area-edit-summary__name:focus-visible))::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   .area-edit-summary__base { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* A file's mark (2026-11-02, the code changes pass): its kind's 16 glyph before the name in the muted ink, as a Step's
      icon, so a list of files reads as files; its folder after the name, muted, cut from its start (Composer menu's path),
@@ -144,7 +144,7 @@
       border-radius: inherit;
       background: linear-gradient(var(--_row-plate), var(--_row-plate)), var(--area-bg-surface);
     }
-    .area-edit-summary__file:hover > .area-edit-summary__actions { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-edit-summary__file:hover > .area-edit-summary__actions { opacity: 1; transition-duration: 0s; }
   }
   .area-edit-summary__file:focus-within > .area-edit-summary__actions { opacity: 1; transition-duration: 0s; }
   /* Kept or undone: settled. The counts go quiet; an undone file's name is struck. */
@@ -186,7 +186,7 @@
     padding-block: 0;
     padding-inline: var(--area-ui-row-inset);
     border: 0;
-    border-radius: var(--area-radius-row);
+    border-radius: var(--_chat-row, var(--area-radius-row)); /* concentric with the card (surface.css) */
     background: transparent;
     color: var(--area-fg-muted);
     font: inherit;
@@ -279,7 +279,7 @@
   /* Hidden only where there is hover (plan B7.11), over the line's numbers at its start. */
   @media (hover: hover) {
     .area-diff__comment { inset-inline: 0 auto; opacity: 0; }
-    .area-diff__line:hover > .area-diff__comment { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-diff__line:hover > .area-diff__comment { opacity: 1; transition-duration: 0s; }
   }
   /* The line's numbers leave while its + shows, so the + never sits half over a digit. */
   @media (hover: hover) { .area-diff[data-commentable] .area-diff__line:hover > .area-diff__number { visibility: hidden; } }
@@ -317,6 +317,7 @@
      around it, their plates hanging one row inset into the margin. A file's diff keeps its own frame. */
   .area-edit-summary--plain {
     --_card-list: 0px;
+    --_card-column: var(--area-ui-row-inset); /* the head on the rows' own inset (SF-37, 2026-12-22: it stood 3 inside them) */
     /* Its own block formatting context (as Plan's): the file list's negative foot shortens the summary rather than
        collapsing into its glyph margin (2026-11-04 kit pass: 19.4 to the next block against 16). */
     display: flow-root;

@@ -316,3 +316,28 @@ at 15, 16 at 16, every tier alike (sm and lg tracks are 4 either side of the tog
 
 - **What changed:** the switch keeps its shape at every type size: its thumb travels further on the taller tracks.
 - **Why:** the travel was fixed, so at type 16 the switch looked stubby next to its peers.
+
+- 2026-12-22 · owner, D-69 "Keep the bright solids alone" → a yellow, lime or orange accent fill keeps no darker end on its
+  track in light (1.33, 1.17 and 1.61:1 on #e2e2e2). A recorded exception ([Contrast](../CONTRAST.md), "Owner
+  exceptions"); SF-66 is not built.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The error edge (D-11)
+
+- An invalid Switch wears the fields' error edge round its track, on or off; the hover layer stops inside the edge. Disabled drops it; in forced colors it is dashed.
+
+### 2026-12-27 · Whole height with a description (C5A-16)
+
+- A Switch with a description rounds its height up to a whole pixel: 29.61, 31.61 and 33.61 → 30, 32 and 34 at sm, md and lg. The words and the track do not move.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultChecked` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.
+- A value the page holds was lost too: the browser's reset put its own mark back to the first render's, under a page that still held another. It stays.

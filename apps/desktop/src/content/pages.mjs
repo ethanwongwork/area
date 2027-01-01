@@ -351,10 +351,12 @@ export const COMPONENT_PAGES = [
     slug: "zoom-control", name: "Zoom control", exportName: "ZoomControl", manifest: "zoomControl",
     imports: "ZoomControl, MenuItem",
     api: [
-      ["disabled and button props", "as Button", "—"],
+      ["disabled, inactive, inactiveText, loading", "as Button, for every part at once: the percentage and the stepper's buttons", "—"],
+      ["button props", "as Button, on the percentage", "—"],
     ],
     examples: [
       { id: "default", title: "Default", note: "Figma's zoom and view options: the percentage opens a Menu with a typed zoom (Enter applies it), Zoom in and out, Zoom to fit, and the preset zooms.", demo: "GalleryZoomControl" },
+      { id: "stepper", title: "Stepper", note: "stepper puts Zoom out and Zoom in either side of the percentage, which still opens the menu. Disabled, inactive and loading reach all three.", demo: "GalleryZoomControlStepper" },
       { id: "view", title: "View toggles", note: "children add rows after the zoom rows, such as Figma's Pixel grid and Rulers.", demo: "GalleryZoomControlView" },
     ],
   },
@@ -429,7 +431,7 @@ export const COMPONENT_PAGES = [
     slug: "link-groups", name: "Link groups", exportName: "LinkGroups", manifest: "linkGroups",
     imports: "LinkGroups, LinkGroup, Link",
     examples: [
-      { id: "default", title: "Default", note: "Groups of related links in columns: a strong heading over muted links.", demo: "GalleryLinkGroups" },
+      { id: "default", title: "Default", note: "Groups of related links in columns: a strong heading over its links, both in the muted ink.", demo: "GalleryLinkGroups" },
     ],
   },
   {
@@ -582,7 +584,7 @@ export const COMPONENT_PAGES = [
       ["useCopy", "the behaviour, and its announcement, for a control that is not a Button (Token row); CopyStatus is deprecated and renders nothing", "—"],
     ],
     examples: [
-      { id: "default", title: "Default", note: "A Button that copies. Icon-only it is named Copy, as ChatGPT's message and code copies; the name stays fixed, the icon turns to a check for two seconds and the shared announcer says Copied to clipboard once.", demo: "GalleryCopyButton" },
+      { id: "default", title: "Default", note: "A Button that copies. Icon-only it is named Copy, as ChatGPT's message and code copies; the name stays fixed, the icon turns to a check for two seconds and the shared announcer says Copied to clipboard once. When the clipboard refuses, Copy failed shows in a Tooltip under the button.", demo: "GalleryCopyButton" },
       { id: "label", title: "With a label", note: "With children the label stays as written and only the icon changes, as Untitled UI's, so the button never changes width.", demo: "GalleryCopyButtonLabelled" },
       { id: "field", title: "In a field", note: "At the end of a read-only Input, inside an InputGroup.", demo: "GalleryCopyButtonInField" },
     ],
@@ -784,7 +786,7 @@ export const COMPONENT_PAGES = [
       ["linkVariants", "({ variant, ink }) => class names, for a router's own anchor", "—"],
     ],
     examples: [
-      { id: "default", title: "Default", note: "In running text a link keeps the text's size and ink and is underlined, the line at 40% of the ink (Notion), close under the text (0.08em). Hover and focus draw the line at full ink; the ink itself never changes.", demo: "GalleryLink" },
+      { id: "default", title: "Default", note: "In running text a link keeps the text's size and ink and is underlined, the line in the link's own ink, close under the text. Hover and focus change neither the line nor the ink.", demo: "GalleryLink" },
       { id: "standalone", title: "Standalone", note: "Outside a sentence (Learn more, View all) the underline appears on hover and focus.", demo: "GalleryLinkStandalone" },
       { id: "caption", title: "In a caption", note: "Nothing to set: the link inherits the caption's 12px and muted ink, as ChatGPT's composer note does.", demo: "GalleryLinkCaption" },
       { id: "external", title: "External", note: "Opens in a new tab with the external mark, centred on the cap height, and says so to assistive tech.", demo: "GalleryLinkExternal" },
@@ -908,7 +910,7 @@ export const COMPONENT_PAGES = [
       {
         id: "loading",
         title: "Loading",
-        note: "Set loading to replace the leading icon with a spinner and disable the button.",
+        note: "Set loading to replace the leading icon with a spinner. The button ignores clicks but keeps focus and full ink: it is aria-disabled and aria-busy, not disabled.",
         demo: "ButtonLoading",
       },
       { id: "disabled", title: "Disabled", demo: "ButtonDisabled" },
@@ -944,6 +946,7 @@ export const COMPONENT_PAGES = [
       { id: "soft", title: "Soft", demo: "GallerySplitButtonSoft" },
       { id: "outline", title: "Outline", demo: "GallerySplitButtonOutline" },
       { id: "icon", title: "Leading icon", demo: "GallerySplitButtonIcon" },
+      { id: "loading", title: "Loading", note: "The action shows the spinner. The control keeps its fill and only the chevron dims: the menu can't open until the action ends.", demo: "GallerySplitButtonLoading" },
       { id: "disabled", title: "Disabled", demo: "GallerySplitButtonDisabled" },
     ],
   },
@@ -964,6 +967,7 @@ export const COMPONENT_PAGES = [
       { id: "mode", title: "Mode picker", note: "A native Select chooses the unit independently of the numeric value.", demo: "GalleryInputGroupMode" },
       { id: "phone", title: "Phone country code", demo: "GalleryInputGroupPhone" },
       { id: "action", title: "Independent action", demo: "GalleryInputGroupAction" },
+      { id: "action-text", title: "Action with words", note: "A Button with words is as wide as its words; an icon-only one is a square.", demo: "GalleryInputGroupActionText" },
     ],
   },
   {
@@ -1527,7 +1531,7 @@ export const COMPONENT_PAGES = [
     name: "Confirm dialog",
     manifest: "confirmDialog",
     examples: [
-      { id: "modal", title: "Modal", note: "ChatGPT's \"Delete chat?\": focus starts on Cancel; Escape and the scrim cancel. A promise from onConfirm keeps the dialog open with the action busy.", demo: "GalleryConfirmDialogModal" },
+      { id: "modal", title: "Modal", note: "ChatGPT's \"Delete chat?\": focus starts on Cancel; Escape cancels, and a press on the scrim does nothing. A promise from onConfirm keeps the dialog open with the action busy.", demo: "GalleryConfirmDialogModal" },
       { id: "default", title: "Destructive", demo: "GalleryConfirmDialog" },
       { id: "neutral", title: "Neutral", demo: "GalleryConfirmDialogNeutral" },
     ],
@@ -1613,7 +1617,7 @@ export const COMPONENT_PAGES = [
       { id: "immersive", title: "Immersive", demo: "CardImmersive", note: "Media behind the text, inset like any media, with a readability gradient." },
       { id: "linked", title: "Linked", demo: "CardLinked", note: "CardLink in the title makes the whole card one link with one accessible name. Hover steps the edge; keyboard focus outlines the card. Text in a linked card can't be selected by dragging." },
       { id: "reveal", title: "Actions on a linked card", demo: "CardLinkedActions", note: "Buttons stay separate targets above the link. CardOverlay reveal shows them on hover or focus, and always on touch screens. Keep them few: most systems forbid actions in a clickable card." },
-      { id: "sizes", title: "Sizes", demo: "CardLarge", note: "sm, md and lg set the corner (12, 16, 24) and the inset (6, 8, 12). The title, description and value roles are the same at every size; a card nested in another card is one size down." },
+      { id: "sizes", title: "Sizes", demo: "CardLarge", note: "sm, md and lg set the corner (8, 10, 12) and the inset (6, 8, 12). The title, description and value roles are the same at every size; a card nested in another card is one size down." },
       { id: "header", title: "Header action", demo: "CardHeaderAction", note: "CardHeader centres a Badge, an icon Button or a 16px muted icon on the title's first line. A Button sits in the corner on the inset, concentric with it; a Badge or icon stays on the text's edge." },
       { id: "overlay", title: "Overlay", demo: "CardMediaOverlay" },
       { id: "well", title: "Well", demo: "CardWell", note: "A media slot holding a composition, such as nested cards (one size down), instead of a picture. It pads what it holds onto the card's text column." },

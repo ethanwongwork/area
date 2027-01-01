@@ -120,3 +120,7 @@ the default ink.
 - The title's sides read the row role, `2 × ui-row-inset` and `ui-row-inset` (16 and 8 at every density, the marker rows' start): the same values.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.

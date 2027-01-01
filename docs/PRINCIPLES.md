@@ -64,11 +64,11 @@ changes.
 
 ### 5. Hierarchy from weight, ink and fill, not decoration
 
-The interface uses two ink levels (default and muted) and two weights: 400 for running
+The interface uses three ink levels (default, muted and subtle) and two weights: 400 for running
 text, rows and labels, and 500 for labels on solid fills and for surface titles set at body
 size. There are few sizes and one variable per distinction. Borders frame things and
 never compete with text.
-*Test:* no component introduces a third ink level, a 600 weight, or italics.
+*Test:* no component introduces a fourth ink level, a 600 weight, or italics.
 
 ### 6. Geometry is derived, never nudged
 
@@ -148,11 +148,11 @@ defaults.
 | Facet | Character | Detail |
 |---|---|---|
 | Colour | Neutral grey ink on white or near-black. Dark mode is as close to #000 as possible (page #020202). Accent is blue by default and appears only through the action and selection roles. | [Design system › Colour](DESIGN_SYSTEM.md#colour), [Theming](THEMING.md) |
-| Type | Geist, upright, no synthesis. The UI base is 14 (the app runs at 13). Six sizes on a 4px leading grid. 400 almost everywhere. | [Type spec](specs/typography.md) |
-| Shape | One corner setting (8 by default) that every corner derives from. Concentric nesting. Pills only where the theme lists them. | [Design system › Size and shape](DESIGN_SYSTEM.md#size-and-shape) |
-| Edge and depth | Lines do the separating. Shadows are barely there (Elevation 3). Fields and buttons rest flat. Floating surfaces lift. Stroke and shadow are independent settings. | [Design system › Elevation](DESIGN_SYSTEM.md#elevation), [Strokes](DESIGN_SYSTEM.md#strokes) |
+| Type | Geist, upright, no synthesis. The UI base is 13. Six sizes on a 4px leading grid. 400 almost everywhere. | [Type spec](specs/typography.md) |
+| Shape | One corner setting (10 by default) that every corner derives from. Concentric nesting. Pills only where the theme lists them. | [Design system › Size and shape](DESIGN_SYSTEM.md#size-and-shape) |
+| Edge and depth | Lines do the separating. Shadows are barely there. Fields and buttons rest flat. Floating surfaces lift. Stroke and shadow are independent settings. | [Design system › Elevation](DESIGN_SYSTEM.md#elevation), [Strokes](DESIGN_SYSTEM.md#strokes) |
 | Density | Compact but readable. The medium control is 32 at type 14 (28 Compact). Dense products shrink controls, never marks or legibility. | [Theming](THEMING.md) |
-| Icons | Area's own stroked icons on a 16px grid at 1.125px. Filled means more ink on the body, never a negative. Optical balance across the set outranks 1× crispness. | [Icon spec](specs/icons.md), `area-icon-construction` skill |
+| Icons | Area's own stroked icons on a 16px grid at 1.0625px (at type 13; the line grows with the type). Filled means more ink on the body, never a negative. Optical balance across the set outranks 1× crispness. | [Icon spec](specs/icons.md), `area-icon-construction` skill |
 | Motion | Short and settled: a dialog opens in 210ms, a menu in 140ms, and exits accelerate away. Ease-out for almost everything. Ease-in-out for things moving while visible. No spring. | [Motion](MOTION.md) |
 | Copy | Neutral placeholder vocabulary (Title, Label, Description, Action). Example people are always David Tee, and teams for any others. | [Design system › Example copy](DESIGN_SYSTEM.md#example-copy) |
 

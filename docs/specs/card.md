@@ -146,7 +146,7 @@ no change in any of 30 nodes (hidden window).
 | radius / inset | the frame recipe's card corner (`surface.css`, plan B1.1): 0.6 × the text inset at Corner 10, moving with the setting (× factor ÷ 10/32), at least the setting's least corner, never rounder than `radius-container`, to even pixels: 8 · 10 · 12 at the default (14 · 18 · 22 insets), 6 · 8 · 12 Compact (12 · 16 · 20); md 0 at Sharp, 4 at Corner 4, 14 at Corner 14, 16 at Pill. Media inset 5 · 7 · 10, media corner the recipe's picture corner, the card's less it, floored at 4 and to even pixels (4 at the default) | Plan A2.3, owner 2026-11-11: a resting card never out-rounds the floating corner (Popover, Menu 16); square at Sharp | Was the container plus the media inset less 4 less 2 × ui-dense: 16 · 18 · 21 at the default, media 11 |
 | space (text inset) | **one space on the card, every side, every slot**: sm 16, md 20, lg 24 (compact 12 / 16 / 20), the card's padding; header, title, content, list, footer and controls sit there in CardContent or straight in the Card; media steps back out to the media inset (6 / 8 / 12) by the pull (space − inset); first line trimmed to its cap, last to its descent | Owner 2026-10-30: "the padding is always wrong and incorrect for any generated visual … consistent, generic, simple, and modular layouts", five references padding 20–24 at a 36 control (0.6 of a control; Area's 30 control gives 20); shadcn's Card puts every slot straight in the card | Was inset + 8 (16 at md) inside CardContent only, so a CardHeader or footer placed in the Card sat at the 8 inset |
 | header action | a visible control (soft, solid, outline) sits on the text column's corner, concentric with the card (8 + 16 = 24 at md), with the title centred on it; ghost controls (no plate at rest) centre on the title's cap instead, so the title keeps the 16 cap line, their plate ending on the text column; a small card's action is a small control | Popover, Toast, Dialog corner controls; owner 2026-09-28 (the carousel title sat 26 from the top) | Ghost controls used the corner rule too |
-| footer | last slot, on the space; a section gap above, and it drops to the bottom of a taller card; plain text in it is body size; `spread` pushes its first and last children to the ends (Stack's word) | References: a person and a value, a label and a mark at the foot (owner, 2026-10-30) | Was on the text frame, 12 above |
+| footer | last slot, on the space; a section gap above, and it drops to the bottom of a taller card; plain text in it is body size, in a `<span>` (or a CardDescription) so its cap centres on an icon or an Avatar beside it; `spread` pushes its first and last children to the ends (Stack's word) | References: a person and a value, a label and a mark at the foot (owner, 2026-10-30) | Was on the text frame, 12 above |
 | section gap | one gap between blocks (header, text group, list, badge row, slider, separator, footer), in the card and in CardContent alike: sm 12, md 16, lg 20 (compact 8 / 12 / 16); 4 between lines of a text group; a description joins its title (title baseline to description cap 11.6) | References: 12–16 between a text group and a tag row or list, 16–20 between sections (owner, 2026-10-30) | Was 12 in CardContent and the 8 inset between the card's own children |
 | horizontal split | media 40%, text 60% | Polaris landscape 40 / 60 | — |
 | horizontal stacking | below 480px of card content box, via container query | Polaris md-down; M3 adaptive | The card itself is the container, so it needs a definite width |
@@ -164,7 +164,7 @@ no change in any of 30 nodes (hidden window).
 | vertical media | 16:9 | Every system's default card image | Demos set aspect ratios inline (16:9, 2:1) |
 | immersive media | inset like any media, gradient over it | Owner (only bleed meets the edge) | Was edge to edge |
 | compact text | the text inset from the thumbnail, centred on it | Horizontal's rule; a list row centres short text on its picture (Menu's described rows, Asset row) | Was 8 from the thumbnail; top-aligned until 2026-10-26 |
-| value (CardValue) | `title-lg` (32/40, −0.02em), 400, tabular figures, every size; as a widget's last figure (at most one line after it) it sits at the bottom of a taller card | Apple widgets set the figure well above the text, low in the widget | Replaces an inline style in the weather and stat templates |
+| value (CardValue) | `title-lg` (32/40, −0.02em), 400, tabular figures, every size; as a widget's last figure (at most one line after it) it sits at the bottom of a taller card; wider than its card, it wraps | Apple widgets set the figure well above the text, low in the widget | Replaces an inline style in the weather and stat templates |
 | header action icon | a bare icon is 16px, `fg-muted`, like list markers | CardList markers | — |
 | well | contents stack at full width, centred on the block axis, gap = media inset, padded by the pull, so what it holds starts on the card's text column; a card in it has an 8 space and section gap | Nested cards in the owner's references | Was padded by the content pad |
 | bottom card overlay | text keeps clear of it: one `control-md` plus 8 on that side (surface.css:372, :375) | — | Replaces an inline padding in the corner-action demo |
@@ -461,3 +461,39 @@ headers stand one step over their rows.
 ## System status step C, 2026-11-18 (shared sources)
 
 Bare z-index 2 and -2 became named local layers. Nothing moved.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
+
+- A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-23 · Its own manifest only (SF-53, D-55)
+
+- The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-23 · A card in a well, and a control's own press (system review, D-28, DA-30, DA-32, D-50)
+
+- A card in a card's well takes the nested frame's corner, 8 at the default, as a Surface in a Surface (owner, D-28; was 4, squarer than the 8 of the Button it holds).
+- Pressing a control inside a linked card presses the control alone; the whole card shrank with it.
+- CardList and CardCarousel say `role="list"`, as Timeline does. `CardTitle` takes `headingLevel`; `level` is its deprecated alias.
+
+### 2026-12-27 · A footer's words centre on what stands beside them (PR-11), and a long figure wraps
+
+- A footer's words sat 0.61 high beside an icon, an Avatar or a Button (0.68 at type 16): their line box was centred, not their cap. A `span` or CardDescription in the footer, or in a Stack in it, is a line slot now (`inset.css`), so the offset is 0.01. Bare text has no box of its own to trim; the Task template's name is a `span`.
+- `CardValue` wraps in a card narrower than its figure, as Chart's number: 21 characters ran to 283 in a card of 160.
+
+### 2026-12-27 · Words over a picture, and slots straight in the card (system review, C5C-08, 14, 15, 21)
+
+- An immersive card's scrim was measured as shares of the card, so tall text stood on the clear picture: a title at 1.42:1 and a description at 1.46:1. The ground is the text's own now, at full strength behind it and faded over the 32 above. On black: 14.74 and 6.01 in light, 17.88 and 10.57 in dark. It runs 1 past the picture's sides and foot, which hides the hairline at the corners.
+- The words go in CardContent (and CardFooter): text straight in the Card has no ground. A card that hugs its text covers the picture with it, so give an immersive card a height or a ratio.
+- Slots straight in a horizontal or thumbnail card stack beside the media, up to eight; they were columns. In a thumbnail card CardContent still centers the text on the picture.
+- A carousel is a Tab stop only while it scrolls (`useScrollStop`, SF-49), and a `tabIndex` of its host's wins.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.
+
+### 2026-12-27 · An immersive card with a footer keeps its text's place (C5C-08)
+
+- The text's own ground had moved it down to the footer, 143.6 to 257 of 340 at `md`. It stands where it did, with the room above and under it even, and its ground runs down to the footer's. Before the ground its title read 1.51:1 and its description 1.11:1 over a black picture in light; they read 14.74 and 6.01.
+- Without a footer, a card whose text fits the scrim differs from before by 2 levels of 255 at most, except nine device pixels at each of the picture's bottom corners, where the hairline was (C5C-21).

@@ -112,3 +112,10 @@ test("sticky cells keep a ground and draw their own rules (V3)", () => {
   }
   assert.match(css, /animation-timeline: scroll\(nearest inline\)/, "the seam follows the sideways scroll");
 });
+
+// docs/specs/table.md, 2026-12-23 (D-44): the arrow leads a number column's words and follows the others'.
+test("a sortable heading's arrow follows its words, and leads them in a number column", () => {
+  const order = numeric => { const html = renderToString(h(Table, { "aria-label": "T" }, head(h(TableHeaderCell, { sort: "ascending", numeric }, "Value")))); return html.indexOf("area-button__icon") < html.indexOf("area-button__label"); };
+  assert.equal(order(true), true);
+  assert.equal(order(false), false);
+});

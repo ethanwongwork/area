@@ -106,7 +106,7 @@
    * the tabs when an attachment pads the list.
    */
   .area-tabs--track .area-tabs__list {
-    background: linear-gradient(var(--area-edge-dividers), var(--area-border-divider)) left bottom / 100% var(--area-stroke-width) no-repeat content-box;
+    background: linear-gradient(var(--area-edge-dividers), var(--area-edge-dividers)) left bottom / 100% var(--area-stroke-width) no-repeat content-box;
   }
   /* The vertical track sits on the indicator's side, the start, as horizontal tabs put both at the
      bottom (audit D-21; was the end, opposite the rail). */
@@ -130,11 +130,13 @@
   .area-tabs--md { --_tab-height: var(--area-control-md); }
   .area-tabs--lg { --_tab-height: var(--area-control-lg); --_tab-text: var(--area-control-lg-text); --_tab-leading: var(--area-control-lg-leading); --_tab-gap: calc(var(--area-space-24) - var(--area-space-4) * var(--area-ui-gap-step)); --_tab-icon: var(--area-icon-lg); --_tab-item-gap: var(--area-gap-lg); }
   .area-tabs--horizontal {} /* the default: the row above */
-  .area-tabs--vertical { flex-direction: row; gap: var(--area-inset-surface-md); }
-  .area-tabs--vertical .area-tabs__list { flex-direction: column; gap: var(--area-space-4); flex-shrink: 0; border-block-end: 0; border-inline-end: 0; }
-  .area-tabs--vertical .area-tabs__tab { justify-content: flex-start; padding-inline-start: calc(var(--area-space-2) + var(--area-ui-row-inset)); /* the 2 rail plus the glyph edge, 8 at every density (audit D-21: was an unmarked 10) */ }
+  /* Two columns that fit their content; when both cannot, they share the room, a tab's words end in an ellipsis and the
+     panel's wrap (C5B-10). */
+  .area-tabs--vertical { display: grid; grid-auto-flow: column; grid-auto-columns: auto; justify-content: start; gap: var(--area-inset-surface-md); }
+  .area-tabs--vertical .area-tabs__list { min-inline-size: 0; flex-direction: column; gap: var(--area-space-4); border-block-end: 0; border-inline-end: 0; }
+  .area-tabs--vertical .area-tabs__tab { max-inline-size: 100%; min-inline-size: 0; justify-content: flex-start; padding-inline-start: calc(var(--area-space-2) + var(--area-ui-row-inset)); /* the 2 rail plus the glyph edge, 8 at every density (audit D-21: was an unmarked 10) */ }
   .area-tabs--vertical .area-tabs__tab::after { inset-block: var(--area-space-4); inset-inline: 0 auto; inline-size: var(--area-space-2); block-size: auto; }
-  .area-tabs--vertical .area-tabs__panel { padding-block-start: var(--area-ui-stack); min-inline-size: 0; }
+  .area-tabs--vertical .area-tabs__panel { --_tab-line: calc((var(--_tab-height) - var(--area-ui-leading)) / 2); padding-block-start: var(--_tab-line); /* its first line level with the first tab's, at every size */ min-inline-size: 0; }
 
   /*
    * The active indicator is the Selection role's ink (DESIGN_SYSTEM.md, "Emphasis roles"):
@@ -171,7 +173,8 @@
     transition:
       translate var(--area-duration-base) var(--area-ease-in-out),
       inline-size var(--area-duration-base) var(--area-ease-in-out),
-      block-size var(--area-duration-base) var(--area-ease-in-out);
+      block-size var(--area-duration-base) var(--area-ease-in-out),
+      background-color var(--area-duration-quick) var(--area-ease-effects);
   }
   .area-tabs--vertical .area-tabs__list[data-indicator]::after {
     inline-size: var(--area-space-2);
@@ -182,6 +185,13 @@
     translate: calc(var(--_ind-x) + var(--_ind-w) - var(--area-space-2)) calc(var(--_ind-y) + var(--area-space-4));
   }
   .area-tabs__list[data-indicator] > .area-tabs__tab[data-selected]::after { background-color: transparent; }
+  /* Pressing the chosen tab steps its bar to the muted ink, the ink an unchosen tab's bar presses to; no plate, and the
+     label keeps its ink (owner, 2026-12-23, D-72). The sliding bar when React draws it, else the tab's own. */
+  .area-tabs:not(.area-tabs--plate) > .area-tabs__list:not([data-indicator]) .area-tabs__tab[data-selected]:active:not([data-disabled])::after { background-color: var(--area-fg-muted); }
+  .area-tabs:not(.area-tabs--plate) > .area-tabs__list[data-indicator]:has(.area-tabs__tab[data-selected]:active:not([data-disabled]))::after {
+    background-color: var(--area-fg-muted);
+    transition-duration: var(--area-duration-base), var(--area-duration-base), var(--area-duration-base), var(--area-press-in);
+  }
 
   /* Focus (owner, round 75: "is the focus state correct it looks kinda funny"). The ring was Untitled's inset outline,
      which assumes a padded tab; Area's tab is its label alone, so the ring cut through the label's first and last letters
@@ -208,6 +218,16 @@
   .area-tabs:not(.area-tabs--vertical) > .area-tabs__list:not(:has(> .area-indicator-anchor)) {
     padding-inline-start: calc(var(--_focus-room) + var(--area-focus-width));
     margin-inline-start: calc(-1 * (var(--_focus-room) + var(--area-focus-width)));
+  }
+  /* The last tab's ring needs the same room at the end where the tabs reach the list's end (they fill it, or it is
+     scrolled there; 2026-12-23, R-10). Only while that tab holds the ring, drawn back by the margin, so nothing moves;
+     and a tab scrolled into view brings its ring with it. */
+  .area-tabs:not(.area-tabs--vertical, .area-tabs--plate) > .area-tabs__list:not(:has(> .area-indicator-anchor)) {
+    scroll-padding-inline: calc(var(--_focus-room) + var(--area-focus-width));
+  }
+  .area-tabs:not(.area-tabs--vertical, .area-tabs--plate) > .area-tabs__list:not(:has(> .area-indicator-anchor)):has(> .area-tabs__tab:last-of-type:focus-visible) {
+    padding-inline-end: calc(var(--_focus-room) + var(--area-focus-width));
+    margin-inline-end: calc(-1 * (var(--_focus-room) + var(--area-focus-width)));
   }
   /* Vertical: the ring starts a focus gap past the rail, so the bar stays outside it, and ends at the tab's end, which
      gains the room (the list sits that much closer to the panel, so the panel does not move). */
@@ -244,7 +264,9 @@
   /* The plate's paint is public (owner, 2026-12-07: the desktop app's tabs are "the outline + white fill"):
      --area-tabs-plate-fill, and --area-tabs-plate-edge, a hairline inside the plate, none by default. */
   .area-tabs--plate .area-tabs__tab[data-selected] { background-color: var(--area-tabs-plate-fill, var(--area-bg-component-active)); box-shadow: inset 0 0 0 var(--area-border-width) var(--area-tabs-plate-edge, transparent); }
-  .area-tabs--plate .area-tabs__tab:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
+  /* As heavy as the hover rule above, which hid the press under a mouse (2026-12-22). */
+  .area-tabs--plate .area-tabs__tab:active:not([data-disabled]):not([data-selected]),
+  .area-tabs--plate .area-tabs__tab[data-selected]:active:not([data-disabled]) { background-color: var(--area-bg-component-pressed); }
   /* The sliding plate: the list's indicator takes the selected tab's whole box and corner, behind the labels, as
      Segmented's plate does (segmented.css). */
   .area-tabs--plate .area-tabs__list { isolation: isolate; }
@@ -286,6 +308,6 @@
     border-radius: var(--area-radius-control-xs);
     pointer-events: none;
   }
-  .area-tabs--vertical .area-tabs__panel:focus-visible::before { inset-block-start: calc(var(--area-space-6) - var(--_focus-room) - var(--area-focus-width)); }
+  .area-tabs--vertical .area-tabs__panel:focus-visible::before { inset-block-start: calc(var(--_tab-line) - var(--_focus-room) - var(--area-focus-width)); }
 
 }

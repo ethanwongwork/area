@@ -1,10 +1,10 @@
 /* Mantine Indicator structure adapted under MIT; see THIRD_PARTY_NOTICES.md. */
 @layer area.components {
   .area-indicator { --_bg: var(--area-danger-solid); --_fg: var(--area-fg-on-danger); position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; border-radius: var(--area-radius-full); vertical-align: middle; background: var(--_bg); color: var(--_fg); white-space: nowrap; }
-  .area-indicator--dot { --_dot: 6px; /* spec: indicator.md dot size */ inline-size: var(--_dot); block-size: var(--_dot); }
+  .area-indicator--dot { --_dot: var(--area-space-6); /* spec: indicator.md dot size, 6; Badge's and Timeline's dot */ inline-size: var(--_dot); block-size: var(--_dot); }
   /* The count is Count on a tone's solid (plan B5.3): the ladder's md rung (18 at type 13, at every density; it was a
      fixed 16), always a pill, Count's text side and regular weight (it was 500, a second weight for one number), the
-     marks' whole-pixel cap baseline (inset.css, "One mark"), tabular digits. One character drops its sides, a circle,
+     marks' centred cap (inset.css, "One mark"), tabular digits. One character drops its sides, a circle,
      as Count's (React sets data-single). */
   .area-indicator--count {
     --_mark-height: var(--area-mark-label-md);
@@ -83,6 +83,5 @@
      there, top-aligned (owner feedback 2026-09-25). */
   .area-indicator-anchor:has(> .area-tabs__tab) { --_shift: 0; --_inset: 0px; padding-inline-end: calc(var(--area-mark-label-md) + var(--area-space-2)); /* the count's height and a 2 gap */ }
   .area-indicator-anchor[data-invisible] > .area-indicator-anchor__indicator { scale: 0.6; opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { .area-indicator-anchor__indicator { transition: none; } }
   @media (forced-colors: active) { .area-indicator { background: Highlight; color: HighlightText; } .area-indicator-anchor__indicator { outline: var(--area-space-2) solid Canvas; } }
 }

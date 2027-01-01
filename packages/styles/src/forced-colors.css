@@ -11,6 +11,8 @@
     .area-toolbar--surface:focus-visible { outline: var(--area-focus-width) solid Highlight; outline-offset: var(--area-focus-offset); }
     /* The floating Selection bar draws its edge the same way (selection-bar.css). */
     .area-selection-bar--floating { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    /* The floating Titlebar too (titlebar.css; C5B-16). */
+    .area-titlebar--floating { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     /* A change mark is a painted dot (Setting row's modified, Filter bar's unsaved): keep it in the text colour. */
     .area-setting-row__modified, .area-filter-bar__dirty { forced-color-adjust: none; background-color: CanvasText; }
     /* Every field shell keeps a system edge, soft variants included (audit B-11). */
@@ -48,6 +50,9 @@
       outline: var(--area-focus-width) solid Highlight;
       outline-offset: var(--area-focus-offset);
     }
+    /* A choice card draws its own ring; its control does not add a second (C7A-01). */
+    :is(.area-checkbox--surface, .area-checkbox--soft) > .area-checkbox__control:focus-visible,
+    :is(.area-radio--surface, .area-radio--soft) > .area-radio__control:focus-visible { outline: none; }
     /* The group draws the one ring; its children do not add a second. */
     .area-input-group > :is(.area-input, .area-number-field, .area-select):is(:focus, :focus-within) { outline: none; }
     .area-segmented__item[data-selected], .area-chip[data-selected], .area-button[data-selected] {
@@ -57,15 +62,16 @@
       forced-color-adjust: none;
     }
     /* A chosen card keeps a chosen edge, not CanvasText like every other card (audit C-28). */
-    .area-checkbox--surface:has(> .area-checkbox__control:checked),
-    .area-radio--surface:has(> .area-radio__control:checked) { border-color: Highlight; }
+    :is(.area-checkbox--surface, .area-checkbox--soft):has(> .area-checkbox__control:checked),
+    :is(.area-radio--surface, .area-radio--soft):has(> .area-radio__control:checked) { border-color: Highlight; } /* soft's chosen edge is a shadow too (C7A-08) */
     .area-checkbox__control, .area-radio__control {
       forced-color-adjust: none;
       border-color: CanvasText;
       background-color: Canvas;
     }
-    .area-checkbox__control:is([data-invalid], [aria-invalid="true"]) {
-      border-color: Mark;
+    /* Dashed is the sign, as a field's; Mark is yellow, 1.07:1 on white (SS-04). A group's boxes show it too. */
+    .area-checkbox__control:is([data-invalid], [aria-invalid="true"]), :is(.area-checkbox-group, .area-radio-group)[data-invalid] :is(.area-checkbox__control, .area-radio__control) {
+      border-color: CanvasText;
       border-style: dashed;
     }
     .area-checkbox__control:checked, .area-checkbox__control:is(:indeterminate, [data-indeterminate]),
@@ -100,6 +106,10 @@
     .area-slider__thumb { border-color: CanvasText; background-color: Canvas; }
     .area-slider--bar:not(.area-slider--inside) .area-slider__thumb { background-color: CanvasText; }
     .area-slider--bar .area-slider__thumb::before { background-color: Canvas; }
+    /* Slider range draws its rail and fill on its track (fields/F-04b). */
+    .area-slider-range__track { forced-color-adjust: none; }
+    .area-slider-range__track::after { background: Canvas; outline-color: CanvasText; }
+    .area-slider-range__track::before { background: CanvasText; }
     .area-slider__control:focus-visible ~ :is(.area-slider__thumb, .area-slider__rail) { outline-color: Highlight; }
     .area-tabs__tab[data-selected]::after, .area-tabs__list[data-indicator]::after { background-color: Highlight; forced-color-adjust: none; }
     .area-tabs__list[data-indicator] > .area-tabs__tab[data-selected]::after { background-color: transparent; }
@@ -110,14 +120,44 @@
        paint them with the system selection pair, and draw the Nav marker in Highlight. */
     .area-nav:not(.area-nav--marker) .area-nav__item[aria-current]:not([aria-current="false"]),
     .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
-    .area-table tbody tr:is([data-selected], [aria-selected="true"]) td,
+    .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"]),
+    .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :first-child::before, .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :last-child::after,
     .area-menu__item[data-selected],
     .area-select option:checked {
       forced-color-adjust: none;
       background-color: Highlight;
       color: HighlightText;
     }
+    /* A sticky cell lays its row's paint over its ground as an image, which would cover the selection's; Highlight can be part
+       transparent, so its own ground stays under it (C5C-06b). */
+    .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child,
+    .area-table--sticky-first-column tbody tr:is([data-selected], [aria-selected="true"]) > :is(td, th[scope="row"]):first-child::before { background: linear-gradient(Highlight, Highlight) Canvas; }
+    /* A flush table that fits throws its overhang as a shadow from one part as wide as the row (table.css, data-fits). */
+    .area-table-wrapper[data-fits] > .area-table--flush tbody tr:is([data-selected], [aria-selected="true"]) > :first-child::before { background: transparent; box-shadow: calc(-1 * var(--_flush-side)) 0 0 Highlight, var(--_flush-side) 0 0 Highlight; }
     .area-select option:checked::checkmark { background-color: HighlightText; }
+    /* One rule for what stands on the system selection (system review 2026-12-22, SF-24: R-05, SS-01, DA-10): the row opts
+       out of forced colours, so everything in it kept its theme ink on Highlight. Every word, icon and mark takes
+       HighlightText; a mark's or a button's own fill goes, and an edge says where it was. */
+    :is(.area-nav:not(.area-nav--marker) :is(.area-nav__item[aria-current]:not([aria-current="false"]), .area-nav__row:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__actions),
+      .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
+      .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"]),
+      .area-menu__item[data-selected], .area-list-box--grid .area-list-box__item[aria-selected="true"],
+      .area-custom-select--grid .area-custom-select__option[aria-selected="true"]:not(:has(> .area-custom-select__preview)),
+      .area-tabs--plate .area-tabs__tab[data-selected], .area-segmented__item[data-selected],
+      .area-chip[data-selected], .area-button[data-selected], .area-stepper-step--current .area-stepper-step__marker) {
+      color: HighlightText;
+      & :is(:not(.area-kbd, .area-kbd *), ::placeholder) { color: HighlightText; } /* a key keeps its own cap */
+      & :is(.area-button, .area-count, .area-badge, .area-tag, .area-indicator, .area-nav__icon) { background-color: transparent; }
+      & :is(.area-count, .area-badge, .area-tag, .area-checkbox__control, .area-radio__control, .area-tree-view__check) { border-color: HighlightText; }
+      @media (hover: hover) { & .area-button:hover { outline: var(--area-stroke-width) solid HighlightText; outline-offset: calc(-1 * var(--area-stroke-width)); } }
+      & .area-button:is(:active, [aria-expanded="true"]) { outline: var(--area-stroke-width) solid HighlightText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+      /* An inset ring over the selection in the selection's own colour is no ring (SS-02). */
+      & :focus-visible { outline-color: HighlightText; }
+    }
+    :is(.area-nav:not(.area-nav--marker) .area-nav__item[aria-current]:not([aria-current="false"]), .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]),
+      .area-menu__item[data-selected], .area-list-box__item[aria-selected="true"], .area-table tbody tr:is([data-selected], [aria-selected="true"]) :is(td, th[scope="row"])):focus-visible { outline-color: HighlightText; }
+    /* The tree's plate is its row's ::after; the row under it paints nothing, or its square corners show. */
+    .area-tree-view [role="treeitem"]:is([aria-selected="true"], [aria-current="page"]) { background-color: transparent; }
     .area-nav--marker .area-nav__item[aria-current]:not([aria-current="false"])::before {
       forced-color-adjust: none;
       background-color: Highlight;
@@ -136,6 +176,8 @@
       background-color: Highlight;
       color: HighlightText;
     }
+    /* The person's bubble is its ground alone, which goes: an edge says whose words they are (C5C-27). */
+    .area-message__bubble { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
     .area-approval__option[data-selected], .area-approval__tile:has(> .area-approval__option[data-selected]) {
       outline: var(--area-selected-width) solid Highlight;
       outline-offset: calc(-1 * var(--area-selected-width));
@@ -146,6 +188,8 @@
       outline: var(--area-selected-width) solid Highlight;
       outline-offset: calc(-1 * var(--area-selected-width));
     }
+    /* Focused, its outline is the ring, so its border says it is chosen (C7B-13). */
+    .area-design-card:is([data-selected], [aria-pressed="true"], [aria-selected="true"]):focus-visible > .area-design-card__ground { border-color: Highlight; }
     /* Disabled is GrayText (plan B7.8): an opacity or a mixed ink reads as full text once forced colours repaint it.
        A field's value, parts and edge; a Button's label and edge; a Menu row, a choice and a calendar day. Read-only
        keeps the system text colour, so it stays readable. */
@@ -153,9 +197,10 @@
     :is(.area-select, .area-textarea, .area-custom-select__trigger, .area-date-picker__trigger):disabled,
     .area-otp-field[data-disabled] .area-otp-field__slot,
     .area-button:is(:disabled, [data-disabled]) { color: GrayText; border-color: GrayText; }
+    .area-button[data-inactive] { color: GrayText; border-color: GrayText; }
     :is(.area-input, .area-number-field, .area-otp-field, .area-tag-picker__field)[data-disabled] *,
     :is(.area-custom-select__trigger, .area-date-picker__trigger):disabled *,
-    .area-button:is(:disabled, [data-disabled]) *,
+    .area-button:is(:disabled, [data-disabled]) *, .area-button[data-inactive] *,
     .area-menu__item:is([data-disabled], [data-inactive]),
     .area-menu__item:is([data-disabled], [data-inactive]) *,
     :is(.area-checkbox, .area-radio)[data-disabled],
@@ -164,5 +209,36 @@
     :is(.area-input, .area-number-field, .area-tag-picker__field)[data-disabled] *::placeholder,
     .area-textarea:disabled::placeholder { color: GrayText; }
     :is(.area-checkbox, .area-radio)[data-disabled] > :is(.area-checkbox__control, .area-radio__control) { border-color: GrayText; }
+    /* GrayText is the whole sign: an opacity over it dims it a second time (A21). */
+    .area-button:is(:disabled, [data-disabled], [data-inactive]), .area-menu__item[data-disabled], .area-menu__item[data-inactive] > *,
+    .area-nav__item[data-inactive] > *, .area-list-box__item[data-disabled], .area-tabs__tab[data-disabled], .area-segmented__item:disabled,
+    .area-chip:is(:disabled, [data-disabled]), .area-switch[data-disabled], :is(.area-checkbox, .area-radio)[data-disabled],
+    .area-tree-view [role="treeitem"][data-disabled], .area-calendar__day:is(:disabled, [aria-disabled="true"]) > * { opacity: 1; }
+    .area-nav__item[data-inactive], .area-nav__item[data-inactive] > *, .area-list-box__item[data-disabled], .area-list-box__item[data-disabled] *, .area-tabs__tab[data-disabled],
+    .area-segmented__item:disabled, .area-chip:is(:disabled, [data-disabled]), .area-tree-view [role="treeitem"][data-disabled], .area-tree-view [role="treeitem"][data-disabled] * { color: GrayText; }
+
+    /* Colour that is the content (ST-04, ST-10, SS-05, SS-06): a key, a swatch, a track of colours and a count keep their
+       paint, with a system edge, so they never blank out. */
+    .area-indicator { forced-color-adjust: none; }
+    .area-meter__segment, .area-meter__swatch, .area-code__swatch, .area-token__swatch, .area-color-swatch,
+    .area-color-picker__area, .area-color-picker__slider, .area-chart__key { forced-color-adjust: none; outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    /* What is left of a segmented Meter's range is the empty bar, Progress's (above), not one more part (PR-10). */
+    .area-meter__rest { background-color: Canvas; outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    .area-skeleton, .area-skeleton--wrap > * { outline: var(--area-stroke-width) solid GrayText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    .area-skeleton--wrap { outline: none; }
+    /* Kbd: the system's backing behind text covers the edge of a small cap (ST-11), so the cap paints its own pair. */
+    :where(.area-kbd) { forced-color-adjust: none; background-color: Canvas; border-color: CanvasText; color: CanvasText; }
+    /* Frames drawn by a shadow or a fill (DA-11, CD-15). */
+    .area-board-column, .area-board-card { outline: var(--area-stroke-width) solid CanvasText; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    .area-board-card:focus-visible { outline: var(--area-focus-width) solid Highlight; }
+    .area-approval__option:not([data-selected]) { outline: var(--area-stroke-width) solid ButtonBorder; outline-offset: calc(-1 * var(--area-stroke-width)); }
+    /* Lines drawn as fills, one rule (SS-18). */
+    .area-turn-notice::after, .area-attachment__quote::before, :is(.area-dialog__header, .area-drawer__header)::after, :is(.area-dialog__footer, .area-drawer__footer)::before,
+    .area-file-upload-item__separator, .area-description-list--divided > .area-description-list__item:not(:last-child)::after,
+    .area-inline-list--rule > .area-inline-list__item:not(:last-child)::after, .area-timeline-item:not(:last-child)::before,
+    .area-stepper-step:not(:last-child)::after, .area-plan--rail > .area-plan__items > .area-plan__item:not(:last-child)::before,
+    .area-table--sticky-first-column > * > tr > :first-child::after { background: CanvasText; }
+    .area-popover__arrow-edge { stroke: CanvasText; }
+    .area-popover__arrow > path:not(.area-popover__arrow-edge) { fill: Canvas; }
   }
 }

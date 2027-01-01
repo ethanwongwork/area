@@ -87,8 +87,9 @@ rgb(0, 119, 52) (success), rgb(164, 79, 0) (warning) (`area--description-error`,
 | label · type | 14/20 **400** `fg-default` | Type rule: 500 only for labels on fills (DESIGN_SYSTEM "Color and focus") | UUI 500 neutral-700 |
 | description · type | 12/16 `fg-muted` (`text-xs`, field.css:35-39; was `control-sm-text`, now 14) | UUI hint 12/18 at sm | UUI 14/20 at md; Area keeps supporting text one step below the control |
 | validation · ink | `fg-danger-vivid` / `fg-success-vivid` / `fg-warning-vivid` | Semantic tone roles | UUI turns only the hint red |
-| required mark | `field-error-color`, aria-hidden | UUI mark (brand, red when invalid) | Neutral-by-default does not apply: required is a warning cue, not selection |
-| horizontal · columns | label max-content + control `input-inline-size`, gap 8; in a Panel 1fr / 1.5fr | Contained width rule; Figma inspector rows | — |
+| required mark | `field-error-color`, aria-hidden; inline, 4 after the label's last word | UUI mark (brand, red when invalid) | Neutral-by-default does not apply: required is a warning cue, not selection |
+| horizontal · columns | label up to max-content, shrinking and wrapping when the row is narrower, + control up to `input-inline-size`, gap 8; in a Panel 1fr / 1.5fr | Contained width rule; Figma inspector rows | — |
+| beside a Textarea · label | on its first line's baseline (horizontal, inline, auto); beside a vertical Stack, at its top | Audit B-23, C7A-06 | — |
 | horizontal · label ink | `fg-muted` | Figma inspector: labels secondary to values (50% unit ink, `figma--color-row` node 15) | — |
 | label in a Panel | `fg-muted`, stacked or horizontal (`panel.css:147`) | Second pass: the Panel heading (default ink, 14/20) outranks muted labels, as Figma's section title does | Figma's heading is 550; Area keeps 400 (type rule) |
 | disabled · label | `fg-muted`; description and messages unchanged | "Keep instructions readable" (`field.css:54-57`) | UUI dims all to 50% |
@@ -225,3 +226,29 @@ it. Same matches for every Area control; cohesion.test.mjs fails when a family g
   An app's own control can opt in: `fieldControl(Component)` and `useFieldControl(Component, props)`, both exported.
 - Check: the server render of all 1,539 registry demos (72 with a Field) is byte-identical before and after;
   `packages/react/tests/field-context.test.mjs` holds the paths.
+
+### 2026-12-23 · A label with a mark (S4-02)
+
+- A label that carries a swatch or an icon keeps its line: the trim read the mark's foot as the baseline, set the words high, and a label that shortens cut the mark. The words beside a mark trim themselves, in a part of their own.
+
+### 2026-12-27 · Long labels, messages and counts (C5A-02, C5A-03, C5A-08, C5A-14)
+
+- A long label wraps, breaking inside a word when it must, in every orientation. In a 280 horizontal or inline Field it held one line, the control fell to about 16 and the row ran 43 to 97 past the end. Descriptions and messages break the same way.
+- The required mark follows the label's last word; beside a two-line label it stood at the far end, centered on both lines.
+- In `auto` the count stands at the end of the description's last line. A long description ran under it.
+- A label with `labelAction` still keeps one line, so the action stays right after its words (2026-10-27).
+- Held by the behaviour suite `fit`.
+
+### 2026-12-30 · A label on its Textarea's first line (C7A-06)
+
+- In `auto` the label was centered on the whole Textarea, 18 low of its first line at three rows. Horizontal and inline set it by md's inset, so it was 2 low beside a `sm` Textarea and 3 to 5 high with a `labelAction`. The two now share a baseline (0 off in all three, at every size and setting); under `auto` a label on a line of its own stays at the top.
+- In `auto`, beside a vertical Stack of options, the label starts on the first option's line, as horizontal does.
+- A label that carries a mark keeps the md inset: its baseline is the mark's foot. Not checked in Firefox.
+
+### 2026-12-30 · The count under a control beside its label (C7A-07)
+
+- In horizontal and inline the count stood on a line of its own under the description. It ends the description's last line, as in the other layouts, and the description leaves it its room.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: inline, auto beside its label and auto under it.

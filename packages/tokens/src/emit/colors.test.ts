@@ -2,6 +2,9 @@ import { expect, it } from 'vitest';
 import { colorPairs } from './colors.ts';
 import { emitAxes, emitTokens } from './css.ts';
 import { ACCENT_AXIS, NEUTRAL_AXIS } from '../axes/color.ts';
+import { AXES } from '../axes/registry.ts';
+import { materialRules } from '../axes/material.ts';
+import { brandInputNames } from './brand.ts';
 import { derivedTokens, REGISTERED_PROPERTIES } from './base.ts';
 
 it('emits both polarities without a theme axis writing another role', () => {
@@ -55,4 +58,16 @@ it('honors explicit contrast preferences and only applies the OS fallback to an 
   expect(css).toContain('@media (prefers-contrast: more)');
   expect(css).toContain(':root:not([data-area-contrast])');
   expect(emitTokens()).toContain('--area-contrast-more: 0;');
+});
+it('states each derivation once for the root: the OS contrast preference sets its level, not a third copy of them',()=>{
+  // Holds because no preset or material sets a derived token, so the root's own declaration is the one it computes.
+  const derived=derivedTokens();
+  const set=[...AXES.flatMap(axis=>axis.presets.flatMap(preset=>Object.keys({...preset.tokens,...preset.darkTokens}))),...materialRules().flatMap(([,map])=>Object.keys(map))];
+  expect(set.filter(name=>name in derived)).toEqual([]);
+  const css=emitAxes(),from=css.indexOf(':root:not([data-area-contrast]) {');
+  const names=[...css.slice(from,css.indexOf('}',from)).matchAll(/^\s*(--area-[\w-]+):/gm)].map(match=>match[1]!);
+  // Only the roles a brand can set as literals are restated beside the level.
+  const brand=new Set(brandInputNames().map(name=>`--area-${name}`));
+  expect(names[0]).toBe('--area-contrast-more');
+  expect(names.slice(1).filter(name=>!brand.has(name))).toEqual([]);
 });

@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import type { HTMLAttributes, PointerEvent as ReactPointerEvent, Ref } from "react";
 import { scrollAreaVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { useScrollStop } from "./scroll-stop.ts";
 import { SCROLLBAR_HIDE } from "./timing.ts";
 import { observeLayout } from "./after-layout.ts";
 
@@ -23,7 +24,7 @@ export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
 /** The shortest thumb, so a long list keeps something to grab (Radix's 18). */
 const MIN_THUMB = 18;
 
-export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
+export const ScrollArea = /* @__PURE__ */ forwardRef<HTMLDivElement, ScrollAreaProps>(function ScrollArea(
   { type, scrollHideDelay = SCROLLBAR_HIDE, viewportRef, viewportProps, className, children, ...rest },
   ref,
 ) {
@@ -131,9 +132,15 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(function S
     bar.addEventListener("pointercancel", end);
   };
 
+  // A Tab stop while it has something to scroll, unless the caller decides (`viewportProps.tabIndex`, set or undefined);
+  // a named scroller is a region, since a name needs a role (SF-49).
+  const ownStop = !!viewportProps && "tabIndex" in viewportProps;
+  const named = viewportProps?.["aria-label"] || viewportProps?.["aria-labelledby"];
+  const scrolls = useScrollStop(viewport, { enabled: !ownStop });
+
   return (
     <div ref={rootRef} className={scrollAreaVariants({ type }, className)} {...rest}>
-      <div tabIndex={0} {...viewportProps} ref={viewport} className={scrollAreaVariants.element("viewport") + (viewportProps?.className ? ` ${viewportProps.className}` : "")}>
+      <div {...(ownStop || !scrolls ? {} : { tabIndex: 0 })} {...(named && !viewportProps?.role ? { role: "region" } : {})} {...viewportProps} ref={viewport} className={scrollAreaVariants.element("viewport") + (viewportProps?.className ? ` ${viewportProps.className}` : "")}>
         <div ref={content} className={scrollAreaVariants.element("content")}>{children}</div>
       </div>
       {(["vertical", "horizontal"] as const).map(axis => (

@@ -66,6 +66,19 @@
   .area-tooltip[popover][data-side="bottom"]::before { inset: auto 0 100%; block-size: var(--_bridge); }
   .area-tooltip[popover][data-side="left"]::before { inset: 0 auto 0 100%; inline-size: var(--_bridge); }
   .area-tooltip[popover][data-side="right"]::before { inset: 0 100% 0 auto; inline-size: var(--_bridge); }
+  /*
+   * A floating surface fits the window (SF-29; owner, D-33: the window's cap, no smaller measure yet): 8 from either side,
+   * the overlay engine's own margin, so a long label is cut in its row and a narrow window never cuts a popover off
+   * (WCAG 1.4.10, 320 wide). Too tall for the room beside its trigger, a popover's body scrolls between its header and
+   * footer; one with no body, or with room for less than three lines of it, scrolls whole (C5B-06). Only a capped one
+   * scrolls (`data-capped`, `body` or `surface`, overlay.ts), so a control's focus ring is never clipped in one that fits.
+   */
+  :is(.area-popover, .area-menu)[popover] { max-inline-size: calc(100vw - 2 * var(--area-space-8)); }
+  .area-popover[popover][data-capped] { max-block-size: var(--area-overlay-available-height, none); }
+  .area-popover[popover][data-capped="body"] > .area-popover__body { max-block-size: var(--area-overlay-body-height, none); max-inline-size: none; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--_inset)); padding-inline: var(--_inset); } /* the room less the header and footer, from overlay.ts */
+  .area-popover[popover][data-capped="surface"] { overflow-y: auto; overscroll-behavior: contain; }
+  /* Scrolling whole, it would cut its arrow off outside the frame, so the arrow gives way to the content (SF-43). */
+  .area-popover[popover][data-capped="surface"] > .area-popover__arrow { display: none; }
   /* A menu longer than the room beside its trigger scrolls inside itself. */
   .area-menu[popover] {
     max-block-size: var(--area-overlay-available-height, none);
@@ -93,6 +106,7 @@
   .area-menu__header,
   .area-menu__footer { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); padding: var(--_inset); flex-shrink: 0; }
   .area-menu__list { flex: 1 1 auto; min-block-size: 0; }
+  .area-menu__list[hidden] { display: none; } /* a list with no rows yet holds no padding under "Loading" (SF-32, 2026-12-22) */
   .area-menu__list.area-scroll-area { padding: 0; gap: 0; }
   .area-menu__list > .area-scroll-area__viewport { padding: var(--_inset); }
   .area-menu__list > .area-scroll-area__viewport > .area-scroll-area__content { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); }

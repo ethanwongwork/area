@@ -50,7 +50,7 @@
   .studio-section--far {
     content-visibility: auto;
     contain-intrinsic-size: auto calc(var(--area-space-96) * 4); /* pick: an unseen family's room, about one row of cards */
-    overflow-clip-margin: var(--_canvas-margin);
+    overflow-clip-margin: padding-box var(--_canvas-margin); /* padding-box: Chromium reads a bare calc() here as 0 */
   }
   /* The header: a small control with 5 above and below and 7 at the sides (36 at type 13), so they centre on the line the Sidebar's first row
      and the Inspector's first heading share. No title (owner, 2026-10-14): the Sidebar's selected
@@ -170,8 +170,8 @@
      app's tile view, so each page's stage rules still place it; a painted one takes the room's corner for its ring. */
   .studio-frame-tile { min-inline-size: 0; scroll-margin-block: var(--_canvas-margin); }
   .studio-frame-tile .area-design-card__design > .gallery-tile { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); box-sizing: border-box; inline-size: 100%; block-size: 100%; border-radius: var(--_dc-inner); }
-  /* Painted: the frame is the colour (Color). Its edge is Color swatch's own ring (color.css: `token-swatch-ring`, black
-     10% / white 10%, at stroke-width, drawn inside; owner, 2026-10-12 and 2026-10-23: "match the inner stroke with the
+  /* Painted: the frame is the colour (Color). Its edge is Color swatch's own ring (color.css: `token-swatch-ring`, 20%
+     of the ink, 24% in dark, at stroke-width, drawn inside; owner, 2026-10-12 and 2026-10-23: "match the inner stroke with the
      one used for swatch"), so a colour card is outlined as Area's swatches are, the lightest and darkest steps included,
      and takes Contrast as they do; selected, that outline takes the colour's ink, which reads on every step. */
   .gallery-tile[data-painted] {
@@ -322,7 +322,7 @@
   .studio-canvas__lead:has(> .studio-canvas__crumbs) { gap: calc(var(--area-space-4) + var(--area-space-6)); /* spec: group gap 4 + the link plate's 6 overhang (breadcrumb.css) */ }
   /* Cut where the controls begin rather than run under them, but past the links' plates (6 beyond their text) and their
      focus rings, so the first link's plate is whole on hover (2026-10-31: a 4 margin cut 2 off its start). */
-  .studio-canvas__crumbs { min-inline-size: calc(var(--area-space-96) + var(--area-space-24)); /* pick: 120, the path's first step and its chevron ("Components ›") before the controls wrap */ overflow: clip; overflow-clip-margin: calc(var(--area-space-6) + var(--area-focus-offset) + var(--area-focus-width)); }
+  .studio-canvas__crumbs { min-inline-size: calc(var(--area-space-96) + var(--area-space-24)); /* pick: 120, the path's first step and its chevron ("Components ›") before the controls wrap */ overflow: clip; overflow-clip-margin: padding-box calc(var(--area-space-6) + var(--area-focus-offset) + var(--area-focus-width)); /* padding-box: Chromium reads a bare calc() here as 0 */ }
   /* A path that opens the bar starts on the feed's margin, so "Components" stands over the first section's title, and its
      plate stays inside the bar's 7 (owner, 2026-10-31: "the breadcrumb spacing on the horizontal side doesnt look right";
      it started on the bar's 7, its plate 1 from the Canvas's edge, 9 left of the titles under it). */
@@ -334,8 +334,10 @@
   .studio-overview__group { display: grid; gap: var(--area-space-8); min-inline-size: 0; }
   .studio-overview__group-label { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); text-box: trim-both cap alphabetic; }
   .studio-overview__more { display: flex; margin-block-start: var(--area-space-12); margin-inline-start: var(--_text-inset); }
-  /* Show all: the feed's copy (13/18, muted, trimmed to cap and baseline), no plate, the title link's underline on hover. */
-  .studio-overview__toggle { font-size: var(--area-ui-size); line-height: var(--area-ui-leading); text-box: trim-both cap alphabetic; }
+  /* Show all: the feed's copy (13/18, muted, trimmed to cap and baseline), no plate, the title link's underline on hover.
+     Trimmed it is 9 tall, so it owns the system's 24 target (S4-10). */
+  .studio-overview__toggle::after { content: ""; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; inline-size: max(100%, var(--area-space-24)); block-size: var(--area-space-24); }
+  .studio-overview__toggle { position: relative; font-size: var(--area-ui-size); line-height: var(--area-ui-leading); text-box: trim-both cap alphabetic; }
   /* The family's status follows its count on the title's line, placed as the count is (.studio-count above: centred on the
      title's cap, one space and 2 after what precedes it). It sat on the x-height's middle, 1.3 under the count, 4 after it
      (owner, 2026-11-06: "why are count and badge so stylistically and scale wise different"; DESIGN_SYSTEM.md, "Marks on
@@ -355,7 +357,7 @@
   .studio-family-tabs__panel > .studio-sections { grid-template-columns: minmax(0, 1fr); }
   /* Markdown and stacked tables: blocks 16 apart, a paragraph or list kept to a reading measure. */
   .studio-doc { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--area-space-16); min-inline-size: 0; }
-  .studio-doc__text, .studio-doc__list { margin: 0; max-inline-size: 80ch; /* pick: a reading measure */ }
+  .studio-doc__text, .studio-doc__list { margin: 0; max-inline-size: 66ch; /* pick: a reading measure */ }
   /* Prose is reading text, Claude's 15/22 at type 13 (`text-lg`; owner, 2026-11-02: "should the body
      copy for the feed be larger?"; it was the UI's 13/18, as tables), trimmed to cap and baseline, as titles and ledes
      are, so the feed's 12 and 40 measure to its ink. Tables, controls and chrome stay the UI's 13. */
@@ -385,7 +387,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: 100%;
-    border: var(--area-stroke-width) solid var(--_tile-edge);
+    border: var(--area-stroke-width) solid var(--area-edge-blocks); /* Code block's, under it: one edge for the pair (S4-07) */
     border-radius: var(--_tile-radius);
     background: var(--area-bg-stripe);
     color: var(--area-fg-default);

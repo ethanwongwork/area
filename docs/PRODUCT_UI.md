@@ -26,7 +26,7 @@ values are [MOTION.md](MOTION.md)'s; state colours are [DESIGN_SYSTEM.md](DESIGN
      `fast` (hover) → dropped at once (held) → the edge in `stroke-selected`, one line (selected); the edge
      (`neutral-100`, 750 in dark) stays, and steps to `edge-control-hover` only at Elevation 0 (owner, 2026-10-18). A tile stands alone like a Card, so it is never
      on `border-decorative`, which is for rules inside a surface.
-   - Painted (colour cards): their one outline, Color swatch's ring (`token-swatch-ring`, 10%, at stroke-width), steps to the
+   - Painted (colour cards): their one outline, Color swatch's ring (`token-swatch-ring`, 20%, 24% in dark, at stroke-width), steps to the
      card's ink at 24% → 48% held → 2px solid selected. Never a second ring.
 4. **Every icon-only control names itself in an Area Tooltip**, never the browser's `title`,
    with its shortcut as `Kbd` when it has one. When the tooltip repeats the accessible name, it
@@ -860,7 +860,7 @@ type 13; every size moves with the Type setting, every gap with Density.
 |---|---|---|---|---|
 | Section title | `title-xs` 16/22 | default | 500 | `CanvasSection`, 4 in on the text edge |
 | Section count | `text-xs` 11/14 on Count's soft plate | muted | 400 | after a collection's title only |
-| Section lede | `text-sm` 12, prose line 18 | muted | 400 | one sentence, explaining pages only; the kit has none |
+| Section lede, a page's lede | `text-base` 13, prose line 20 | muted | 400 | one sentence, explaining pages only; the kit has none |
 | Card name | `text-base` 13/18 | default | 400 | 4 under the card (or in its head), on the text edge |
 | Card value | Badge, `text-xs` 11/14 | tone | 500 | the end of the name's row |
 | A frame's title | `text-base` 13/18 | default | 500 | Card in the feed's frames (data views, stat cards, the tester), Card's title hook (Q-T1, applied) |
@@ -869,8 +869,8 @@ type 13; every size moves with the Type setting, every gap with Density.
 | Metadata on a row's line (time, step count, size) | `text-sm` 12 on the row's 18 | muted | 400 | the row's end |
 | A caption or note standing alone, a timestamp | `text-sm` 12/16 | muted | 400 | under a block, 8 under it |
 | A figure | `title-lg` 26/30 | default | 400 | a stat card's value |
-| Data labels (axes, keys, ticks) | `text-xs` 11/14, mono | muted | 400 | charts and data views |
-| Prose | `text-lg` 15/22, at most 80ch | default | 400 | paragraphs 16 apart between line boxes (`text-lg-prose-gap`; 27 on the glyphs, as a reply's), the block trimmed to its first cap and last baseline |
+| Data labels (axes, keys, ticks) | `text-xs` 11/14, the UI sans, tabular | muted | 400 | charts and data views |
+| Prose | `text-lg` 15/22, at most 66ch | default | 400 | paragraphs 16 apart between line boxes (`text-lg-prose-gap`; 27 on the glyphs, as a reply's), the block trimmed to its first cap and last baseline |
 | Code | mono 13/20 in Code block; inline code 0.875em of its text | default | 400 | |
 
 Widths: the feed is the Canvas's, from 424 (a 960 window with both panels) through 904 (a 1440 window with both panels)

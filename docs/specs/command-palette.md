@@ -106,7 +106,8 @@ skipping disabled rows), Ctrl+Home/End jump, Enter runs the highlighted row and 
 with `items` opens a step instead of running (its `onSelect` still runs): the field empties, its placeholder becomes
 the item's, the trail of steps sits muted before the typed text (`aria-describedby` on the field), Back takes the
 search icon's place, and Escape or Backspace in an empty field goes back; the step's name is announced. A closed
-palette opens at its first list.
+palette opens at its first list with an empty search, however it closed; a page that holds `query` decides for itself.
+Inline, Escape clears the search, then leaves a step, and with neither it is the page's.
 `hotkey="mod+k"` toggles it (⌘ on Apple platforms, Ctrl elsewhere).
 
 **State hooks (manifest).** `open` is the modal dialog's own `[open]` (`stateAttributes: { open: "open" }`): the entry and exit read it (`surface.css`, the dialog and palette rules).
@@ -353,3 +354,45 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q2.** An Escape that belongs to an input method's composition neither clears the query nor steps back.
 - **Q11.** Right to left, the step chevron and Back mirror (`:dir(rtl)`, `scale: -1 1`, as Calendar's).
 - Tests: `interaction-pass.test.mjs`; behaviour `pickers`.
+
+### 2026-12-22 · Its exit stays put (M-15)
+
+- Centred in the window with its scrollbar, as Dialog; its height caps read `dvh`.
+
+### 2026-12-23 · One step to the next row (SF-44)
+
+- The next enabled row comes from `stepEnabled` (list-keys.ts), shared by the lists under a field; nothing changes for a reader.
+
+### 2026-12-23 · The footer's hints wrap (F-12)
+
+- Hints that don't fit one line take a second, 4 under the first. At 320 wide and type 16 the last was cut.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the shortcut's key, the press or the dialog's event that did it. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Back and Escape, inline width (C5B-21, C5B-27)
+
+- Escape on the Back button left focus on the page, since Back goes with its step; every way back puts focus in the field.
+- An inline palette is never wider than its container; it was 600 in a 340 place. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-28 · An empty search each time; Escape inline (C5B-19, C5B-26)
+
+- Closed by the scrim, the hotkey or the page, the palette kept its search and opened on old results; only a chosen row cleared it. Every close clears it and `onQueryChange("")` says so once, also when it began with `defaultQuery`. A page that passes `query` keeps it.
+- Inline, Escape did nothing to a search. It clears it, and that Escape goes no further; with an empty search the key is the page's, as before.
+- The owner took both recommendations on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-30 · The Glow edge (C7B-05)
+
+- On Glow the palette and the Drawer take the edge every other overlay has: dark 1.57 → 2.38; in light it is fainter, as the Menu's is there
+  (Drawer 1.19 either way, over its shadow; an inline palette, which has no shadow, 1.27 → 1.09). They were missing from the list.
+- Later that day light Glow took the edge it has with no material: the palette 1.17 → 1.27 (owner, RV3-01; menu.md).
+
+### 2026-12-30 · A window of an odd width (RV3-03)
+
+- The palette centred on half a pixel in every window of an odd width (x 20.5 at 641 wide, 300.5 at 1201). The room and the
+  width at its cap are even now, as Dialog's: 20 and 300; at a 375 window it is 342 wide, not 343. Behaviour suite `modal`.
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup of the page's open in the palette, a press on the scrim closes that alone and the next the palette, as Dialog's and Drawer's (docs/specs/dialog.md).

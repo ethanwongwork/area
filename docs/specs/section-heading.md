@@ -66,3 +66,7 @@ heading material as it stood. Titlebar: `titlebar.md`.
 - The title-to-lede gap is `ui-cluster` (6 / 8 / 10). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-23 · `headingLevel`
+
+- `headingLevel` sets the heading's level, one name in every family (D-50); `level` stays as an alias. The default is unchanged.

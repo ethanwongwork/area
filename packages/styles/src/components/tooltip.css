@@ -38,6 +38,7 @@
     font-size: var(--area-ui-size);
     line-height: var(--area-ui-leading);
     max-inline-size: calc(var(--area-space-96) * 3);
+    overflow-wrap: anywhere;
     /* The Elevation axis's tooltip role: 0 0 2 + 0 4 8 at half the step in % (4% at the default 8; 1.5% at 3, the
        default until 2026-11-05), transparent at 0, where the inverted fill alone separates it in light (the
        measured tooltips draw no shadow). Dark keeps its 5% white inset edge at every step. */
@@ -58,8 +59,12 @@
     --_tooltip-inset-inline-end: calc(var(--_tooltip-inset-block) + var(--area-space-2));
   }
 
-  /* The diamond's 50% centre is rounded down to a whole pixel, as Popover's arrow (MOTION.md, Crispness 1). */
+  /* The diamond points from the trigger's centre, held clear of the corners and rounded down to a whole pixel, as Popover's
+     arrow (popover.css; MOTION.md, Crispness 1). The centre is physical, so it is placed from the left in either direction. */
   .area-tooltip--arrow::after {
+    --_arrow-clear: calc(var(--_tooltip-shape) + var(--area-space-4));
+    --_arrow-x: clamp(min(50%, var(--_arrow-clear)), var(--area-overlay-anchor-x, 50%), max(50%, 100% - var(--_arrow-clear)));
+    --_arrow-y: clamp(min(50%, var(--_arrow-clear)), var(--area-overlay-anchor-y, 50%), max(50%, 100% - var(--_arrow-clear)));
     content: "";
     position: absolute;
     inline-size: var(--area-space-8);
@@ -70,10 +75,10 @@
     z-index: 0;
     pointer-events: none;
   }
-  :is(.area-tooltip--top:not([data-side]), .area-tooltip[data-side="top"])::after { inset-inline-start: calc(50% - var(--area-space-8) / 2); inset-inline-start: calc(round(down, 50%, 1px) - var(--area-space-8) / 2); inset-block-end: calc(var(--area-space-8) / -2); border-bottom-right-radius: var(--area-space-2); }
-  :is(.area-tooltip--right:not([data-side]), .area-tooltip[data-side="right"])::after { inset-inline-start: calc(var(--area-space-8) / -2); inset-block-start: calc(50% - var(--area-space-8) / 2); inset-block-start: calc(round(down, 50%, 1px) - var(--area-space-8) / 2); border-bottom-left-radius: var(--area-space-2); }
-  :is(.area-tooltip--bottom:not([data-side]), .area-tooltip[data-side="bottom"])::after { inset-inline-start: calc(50% - var(--area-space-8) / 2); inset-inline-start: calc(round(down, 50%, 1px) - var(--area-space-8) / 2); inset-block-start: calc(var(--area-space-8) / -2); border-top-left-radius: var(--area-space-2); }
-  :is(.area-tooltip--left:not([data-side]), .area-tooltip[data-side="left"])::after { inset-inline-end: calc(var(--area-space-8) / -2); inset-block-start: calc(50% - var(--area-space-8) / 2); inset-block-start: calc(round(down, 50%, 1px) - var(--area-space-8) / 2); border-top-right-radius: var(--area-space-2); }
+  :is(.area-tooltip--top:not([data-side]), .area-tooltip[data-side="top"])::after { left: calc(50% - var(--area-space-8) / 2); left: calc(round(down, var(--_arrow-x), 1px) - var(--area-space-8) / 2); inset-block-end: calc(var(--area-space-8) / -2); border-bottom-right-radius: var(--area-space-2); }
+  :is(.area-tooltip--right:not([data-side]), .area-tooltip[data-side="right"])::after { inset-inline-start: calc(var(--area-space-8) / -2); inset-block-start: calc(50% - var(--area-space-8) / 2); inset-block-start: calc(round(down, var(--_arrow-y), 1px) - var(--area-space-8) / 2); border-bottom-left-radius: var(--area-space-2); }
+  :is(.area-tooltip--bottom:not([data-side]), .area-tooltip[data-side="bottom"])::after { left: calc(50% - var(--area-space-8) / 2); left: calc(round(down, var(--_arrow-x), 1px) - var(--area-space-8) / 2); inset-block-start: calc(var(--area-space-8) / -2); border-top-left-radius: var(--area-space-2); }
+  :is(.area-tooltip--left:not([data-side]), .area-tooltip[data-side="left"])::after { inset-inline-end: calc(var(--area-space-8) / -2); inset-block-start: calc(50% - var(--area-space-8) / 2); inset-block-start: calc(round(down, var(--_arrow-y), 1px) - var(--area-space-8) / 2); border-top-right-radius: var(--area-space-2); }
   :is(.area-tooltip--right:not([data-side]), .area-tooltip[data-side="right"]):dir(rtl)::after { border-bottom-left-radius: 0; border-top-right-radius: var(--area-space-2); }
   :is(.area-tooltip--left:not([data-side]), .area-tooltip[data-side="left"]):dir(rtl)::after { border-top-right-radius: 0; border-bottom-left-radius: var(--area-space-2); }
 

@@ -190,3 +190,10 @@ overflow (they are measured and re-rendered; a reflow animation would lag the re
 ## One mark, 2026-11-13
 
 Plan B5.1: the marks it holds (Badge) are on the shared mark recipe (inset.css, "One mark"); nothing in this family changed. Badges keep their heights at Compact now that the ladder no longer shrinks md (18 at type 13).
+
+- 2026-12-22 · SF-16 → the overflow panel's CSS anchor rules are gone: their name was never set, and the shared engine
+  (`useAnchoredPosition`) places the panel.
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).

@@ -58,7 +58,7 @@ captures cover tags and status dots (Badge) but no colour picker; ChatGPT has no
 ## Anatomy
 
 ```
-area   div.area-color-swatch-picker[role=radiogroup]  inline-grid, repeat(columns, cell), gap 4
+area   div.area-color-swatch-picker[role=radiogroup]  inline-grid, up to `columns` cells across (auto-fill), gap 4
   cell   label.area-color-swatch-picker__cell  cell square, radius = swatch radius + 4 (concentric); owns hover, ring, focus
     input  input[type=radio]  covers the cell, opacity 0
     swatch span.area-color-swatch  cell − 8, aria-hidden
@@ -105,7 +105,7 @@ Cells were 7px (md) before the second pass.
 |---|---|---|
 | hover | cell `bg-hover`; palette: 1px white 70% + the 15% line inside the swatch | `color.css`, palette hover (round 20) |
 | checked | `fg-selection` ring as above; palette: the white outline, raised | `color.css`, `:has(input:checked)` |
-| focus-visible | focus ring at the focus offset on the cell (palette: inset by its width, raised over the selection) | `color.css`, `:has(input:focus-visible)` |
+| focus-visible | focus ring at the focus offset on the cell (palette: inside by its width, on the swatch, with `focus-gap` of `bg-surface` between it and the colour; a chosen cell keeps its white outer line) | `color.css`, `:has(input:focus-visible)` |
 | disabled | cell 50% opacity, not-allowed; a disabled picker dims as a whole (the manifest's `disabled` state, on the root's `aria-disabled`) | `color.css` (audit F-14) |
 | forced colours | `Highlight` outline for checked (stroke-width) and focus (focus-width) | `color.css`, `forced-colors` |
 
@@ -281,3 +281,28 @@ changes instant)? Recommendation: keep the 100ms fade; it is short enough not to
 ## System status step C, 2026-11-18 (shared sources)
 
 Bare z-index 2 and 3 became named local layers. Nothing moved.
+
+## Palette focus, 2026-12-22 (system review, SF-03)
+
+- **What changed:** the palette shows where the keyboard is. The ring was on the cell, under the swatch that fills it; it is
+  now on the swatch, as its hover and chosen rings are, with the focus gap of surface inside it so it reads on any colour.
+  Color picker's grid view follows.
+- **Why:** SW-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, on nine colours from white to black.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Narrow places, and no seam (PK-15, PK-28)
+
+- `columns` is the most a grid draws; a narrower place gets fewer, and Up and Down read the columns drawn. Six columns ran 36 past a 140 column.
+- In a palette each color runs 1 under the cells after it, so a cell of fractional width leaves no hairline. The hovered, chosen and focused cell keeps to its own box.
+
+### 2026-12-27 · Whole height, and forced colors in a palette (C5A-16, C5A-30)
+
+- A palette's height rounds up to a whole pixel (27.5 → 28 in 220); its cells are a share of its width.
+- In forced colors the chosen palette cell has a Highlight ring at the selected width, on a Canvas line that parts it from its color; it had a dark line close to its neighbours'. The focused cell's ring is Highlight at the focus width, and a cell both chosen and focused has a second line inside.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- An uncontrolled picker already returned to the latest `defaultValue`. A value the page holds was lost: the browser's reset put its radio back to the first render's, under a page that still held another. It stays. Held by the behaviour `later-default` and `react18-later-default` suites.

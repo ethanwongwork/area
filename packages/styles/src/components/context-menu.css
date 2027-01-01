@@ -17,7 +17,7 @@
     left: var(--_context-x, 0px);
     top: var(--_context-y, 0px);
     margin: 0;
-    max-block-size: calc(100vh - var(--area-space-16));
+    max-block-size: calc(100dvh - var(--area-space-16));
     overflow-y: auto;
   }
   /*

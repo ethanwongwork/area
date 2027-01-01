@@ -1,7 +1,12 @@
 // EditSummary, EditSummaryChange, EditSummaryFile and Diff: what an agent changed, and how. Spec: docs/specs/edit-summary.md.
-import { forwardRef, useId, useState } from "react";
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { forwardRef, useId, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import { cutTitle } from "./cut-title.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { diffVariants, editSummaryVariants, MANIFESTS, type VariantProps } from "../variants.ts";
+import { useScrollStop } from "./scroll-stop.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 
@@ -45,12 +50,12 @@ export interface EditSummaryFileProps extends Omit<HTMLAttributes<HTMLDivElement
   open?: boolean;
   /** Whether the diff shows at first (uncontrolled). */
   defaultOpen?: boolean;
-  /** Called when pressing the file's name shows or hides its diff. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when pressing the file's name shows or hides its diff, with the click that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
-/** One changed file: its name and +N −N (a button that opens its diff), and Undo and Keep. */
-export const EditSummaryFile = forwardRef<HTMLDivElement, EditSummaryFileProps>(function EditSummaryFile(
+/** One changed file: its name and +N −N (a button when it has a diff to open), and Undo and Keep when they are handled. */
+export const EditSummaryFile = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSummaryFileProps>(function EditSummaryFile(
   { name, added, deleted, removed, icon, status: statusProp, state: stateProp, onKeep, onUndo, diff, open: openProp, defaultOpen = false, onOpenChange, className, ...rest }, ref,
 ) {
   const state = statusProp ?? stateProp ?? "pending";
@@ -59,27 +64,41 @@ export const EditSummaryFile = forwardRef<HTMLDivElement, EditSummaryFileProps>(
   const base = cut < 0 ? name : name.slice(cut + 1);
   const folder = cut < 0 ? "" : name.slice(0, cut);
   const diffId = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
-  const toggle = () => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); };
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => setOpen(!open, event);
+  // Undo and Keep settle the file, and leave: focus goes to the next pending file's, else back to this file's name
+  // while it opens a diff, else to the row, whose words say what it is now (SF-48).
+  const settle = (event: MouseEvent<HTMLButtonElement>, act: () => void) => {
+    const button = event.currentTarget, row = button.closest(".area-edit-summary__file");
+    const place = [...(button.parentElement?.children ?? [])].indexOf(button);
+    focusAfterRemoval(button, { row, pick: file => file.querySelectorAll<HTMLElement>(".area-edit-summary__actions > button")[place],
+      fallback: () => {
+        const own = row?.querySelector<HTMLElement>("button.area-edit-summary__name") ?? (row as HTMLElement | null);
+        if (own && own === row) own.tabIndex = -1;
+        return own;
+      } });
+    act();
+  };
+  const label = <>
+    {icon ? <span className="area-edit-summary__icon" aria-hidden="true">{icon}</span> : null}
+    <span className="area-edit-summary__base" {...cutTitle}>{base}</span>
+    {folder ? <span className="area-edit-summary__folder" {...cutTitle}><bdi>{folder}</bdi></span> : null}
+    <Counts added={added} deleted={deleted ?? removed ?? 0} />
+    {diff ? <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span> : null}
+  </>;
   return (
     <>
       <div ref={ref} className={["area-edit-summary__file", className].filter(Boolean).join(" ")} data-open={diff && open ? "" : undefined}
         data-kept={state === "kept" ? "" : undefined} data-undone={state === "undone" ? "" : undefined} {...rest}>
-        <button type="button" className="area-edit-summary__name" aria-expanded={diff ? open : undefined} aria-controls={diff ? diffId : undefined}
-          onClick={() => { if (diff) toggle(); }}>
-          {icon ? <span className="area-edit-summary__icon" aria-hidden="true">{icon}</span> : null}
-          <span className="area-edit-summary__base">{base}</span>
-          {folder ? <span className="area-edit-summary__folder"><bdi>{folder}</bdi></span> : null}
-          <Counts added={added} deleted={deleted ?? removed ?? 0} />
-          {diff ? <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span> : null}
-        </button>
-        {state === "pending" ? (
+        {/* Without a diff there is nothing to open, so the name is words, not a button (CD-21). */}
+        {diff ? <button type="button" className="area-edit-summary__name" aria-expanded={open} aria-controls={diffId} onClick={toggle}>{label}</button>
+          : <span className="area-edit-summary__name">{label}</span>}
+        {state === "pending" ? onUndo || onKeep ? (
           <span className="area-edit-summary__actions">
-            <Button variant="ghost" tone="neutral" size="sm" onClick={onUndo} aria-label={`Undo ${name}`}>Undo</Button>
-            <Button variant="ghost" tone="neutral" size="sm" onClick={onKeep} aria-label={`Keep ${name}`}>Keep</Button>
+            {onUndo ? <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onUndo)} aria-label={`Undo ${name}`}>Undo</Button> : null}
+            {onKeep ? <Button variant="ghost" tone="neutral" size="sm" onClick={event => settle(event, onKeep)} aria-label={`Keep ${name}`}>Keep</Button> : null}
           </span>
-        ) : <span className="area-edit-summary__status">{state === "kept" ? "Kept" : "Undone"}</span>}
+        ) : null : <span className="area-edit-summary__status">{state === "kept" ? "Kept" : "Undone"}</span>}
       </div>
       {/* Kept in the tree while closed, so aria-controls names it and its close eases (accordion.css, disclosure bodies). */}
       {diff ? <div id={diffId} className="area-edit-summary__diff" hidden={!open}>{diff}</div> : null}
@@ -102,7 +121,7 @@ export interface EditSummaryChangeProps extends Omit<HTMLAttributes<HTMLDivEleme
 
 /** One change in the design's words: what changed, then its property from and to, muted after it ("Save button",
  *  "Corner 8 → 12"). No counts and no actions of its own: the summary's Keep all and Undo all settle it. */
-export const EditSummaryChange = forwardRef<HTMLDivElement, EditSummaryChangeProps>(function EditSummaryChange(
+export const EditSummaryChange = /* @__PURE__ */ forwardRef<HTMLDivElement, EditSummaryChangeProps>(function EditSummaryChange(
   { name, property, from, to, status = "pending", className, ...rest }, ref,
 ) {
   return (
@@ -142,7 +161,7 @@ export interface EditSummaryProps extends Omit<HTMLAttributes<HTMLElement>, "tit
   /** Whether the files show at first (uncontrolled). */
   defaultCodeOpen?: boolean;
   /** Called when Show code shows or hides the files. */
-  onCodeOpenChange?: (open: boolean) => void;
+  onCodeOpenChange?: (open: boolean, event?: SyntheticEvent) => void;
   /** Keep and Undo for every pending file; leave out when none is pending. */
   onKeepAll?: () => void;
   /** Shows Undo all while a file is pending; called when it is pressed. */
@@ -155,15 +174,14 @@ export interface EditSummaryProps extends Omit<HTMLAttributes<HTMLElement>, "tit
 }
 
 /** What an agent changed in a turn: the count and +N −N, Undo all and Keep all, and a row per file. */
-export const EditSummary = forwardRef<HTMLElement, EditSummaryProps>(function EditSummary(
+export const EditSummary = /* @__PURE__ */ forwardRef<HTMLElement, EditSummaryProps>(function EditSummary(
   { title, added, deleted: deletedProp, removed, onKeepAll, onUndoAll, variant, code, codeLabel = "Show code", codeOpen, defaultCodeOpen = false, onCodeOpenChange,
     children, className, "aria-label": ariaLabel, ...rest }, ref,
 ) {
   const titleId = useId();
   const codeId = useId();
-  const [ownCode, setOwnCode] = useState(defaultCodeOpen);
-  const showCode = codeOpen ?? ownCode;
-  const toggleCode = () => { const next = !showCode; if (codeOpen === undefined) setOwnCode(next); onCodeOpenChange?.(next); };
+  const [showCode, setShowCode] = useControllableValue(codeOpen, defaultCodeOpen, onCodeOpenChange);
+  const toggleCode = (event: SyntheticEvent) => setShowCode(!showCode, event);
   const deleted = deletedProp ?? removed;
   const counted = added !== undefined || deleted !== undefined;
   return (
@@ -183,7 +201,7 @@ export const EditSummary = forwardRef<HTMLElement, EditSummaryProps>(function Ed
         {code ? <>
           <button type="button" className="area-edit-summary__code-toggle" aria-expanded={showCode} aria-controls={codeId}
             data-open={showCode ? "" : undefined} onClick={toggleCode}>
-            <span className="area-edit-summary__base">{codeLabel}</span>
+            <span className="area-edit-summary__base" {...cutTitle}>{codeLabel}</span>
             {counted ? <Counts added={added ?? 0} deleted={deleted ?? 0} /> : null}
             <span className="area-edit-summary__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
           </button>
@@ -235,8 +253,11 @@ const lineName = (line: DiffLine) => {
 /** A unified diff in Code block sm's metrics and diff paint: old and new line numbers, a + or − marker and a tint on
  *  added and deleted lines, folds between hunks. A diff
  *  whose lines carry no numbers (an agent's edit before the file is read) draws no number columns. */
-export const Diff = forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, label, "aria-label": ariaLabel, onComment, notes, className, ...rest }, ref) {
+export const Diff = /* @__PURE__ */ forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, label, "aria-label": ariaLabel, onComment, notes, className, ...rest }, ref) {
   const numbered = hunks.some(hunk => hunk.lines.some(line => line.old !== undefined || line.new !== undefined));
+  const root = useRef<HTMLElement | null>(null);
+  const mergedRef = useMergedRefs(root, ref);
+  const scrolls = useScrollStop(root);
   // The comment buttons' one Tab stop: the line last focused, the first until then.
   const [stop, setStop] = useState("0-0");
   const move = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -246,7 +267,7 @@ export const Diff = forwardRef<HTMLElement, DiffProps>(function Diff({ hunks, la
     if (next) { event.preventDefault(); next.focus(); }
   };
   return (
-    <figure ref={ref} className={diffVariants({}, className)} aria-label={ariaLabel ?? (label ? `Changes to ${label}` : "Changes")} tabIndex={0}
+    <figure ref={mergedRef} className={diffVariants({}, className)} aria-label={ariaLabel ?? (label ? `Changes to ${label}` : "Changes")} tabIndex={scrolls ? 0 : undefined}
       data-commentable={onComment ? "" : undefined} {...rest}>
       <div className="area-diff__lines">
         {hunks.map((hunk, h) => [

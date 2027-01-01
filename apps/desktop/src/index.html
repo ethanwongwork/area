@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: area-brand:; connect-src 'self' area-brand:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: area-brand:; connect-src 'self' area-brand:">
 <title>Area</title>
+<!-- The UI face, asked for before area.css names it; crossorigin as a font is always fetched, or it would load twice. -->
+<link rel="preload" href="./fonts/geist/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./area.css">
 <link rel="stylesheet" href="./studio.css">
 <script src="./theme.js"></script>

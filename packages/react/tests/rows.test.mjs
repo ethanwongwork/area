@@ -82,7 +82,9 @@ test('one centring model: every one-line text slot is trimmed to its cap, never 
     assert.match(body, /padding-block:\s*0\.25em/, `${slot} keeps its paint room`);
   }
   // Line slots keep their line, so a content-sized plate keeps its height.
-  for (const slot of ['.area-tooltip__text', '.area-panel__row-label']) {
+  for (const slot of ['.area-tooltip__text', '.area-panel__row-label',
+    // Words beside an icon, a mark or a Button (system review 2026-12-22, SF-17).
+    '.area-alert__title', '.area-plan__title', '.area-queue__text', '.area-step__verb', '.area-breadcrumb__text', '.area-board-column__title', '.area-code-block__language']) {
     const body = bodyOf(slot);
     assert.match(body, /text-box:\s*trim-both cap alphabetic/, `${slot} is trimmed`);
     assert.match(body, /--_line-room:\s*calc\(\(1lh - 1cap\) \/ 2\)/, `${slot} gives its line back`);

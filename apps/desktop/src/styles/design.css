@@ -195,7 +195,7 @@
 }
 /* The clean copy of a screen being read into a design: drawn at its width, out of sight and reach. */
 .studio-design__capture { position: absolute; inset-block-start: 0; inset-inline-start: 0; visibility: hidden; pointer-events: none; contain: layout paint; }
-.studio-design__missing { display: inline-block; padding: var(--area-space-4); border: var(--area-stroke-width) dashed var(--area-border-default); color: var(--area-fg-muted); }
+.studio-design__missing { display: inline-block; padding: var(--area-space-4); border: var(--area-stroke-width) dashed var(--area-border); color: var(--area-fg-muted); }
 
 /* The Design view: a muted line under a heading (the chosen element's words, the hint before a choice). */
 .studio-design__about { margin: 0; color: var(--area-fg-muted); font-size: var(--area-ui-size); line-height: var(--area-ui-leading); overflow-wrap: anywhere; }
@@ -311,7 +311,7 @@
 /* Title: the name, its source in mono under it, 16 in. */
 .studio-flow__title { flex: none; box-sizing: border-box; display: grid; align-content: center; gap: var(--area-space-2); padding-inline: var(--area-space-16); min-inline-size: 0; }
 .studio-flow__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--area-text-base-size); line-height: var(--area-text-base-leading); font-weight: var(--area-weight-strong); color: var(--area-fg-default); }
-.studio-flow__mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--area-font-mono); font-size: 10px; line-height: 14px; color: var(--area-fg-muted); } /* pick: the graph's mono details */
+.studio-flow__mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--area-font-mono); font-size: 10px; line-height: 14px; color: var(--area-fg-muted); } /* pick: the graph's mono details, under the ramp's 11: a path or a target in a half of a fixed 336 card (flow-map.tsx CARD_W) that zooms as a picture */
 .studio-flow__screen {
   flex: none; margin-inline: var(--area-space-8); overflow: hidden; border-radius: var(--area-radius-6);
   background: var(--area-bg-page); box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-border-subtle);

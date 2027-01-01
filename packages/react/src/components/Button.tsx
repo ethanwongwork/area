@@ -1,7 +1,8 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
-import { Children, forwardRef, isValidElement, useState } from "react";
+import { Children, forwardRef, isValidElement } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { ButtonHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { buttonVariants, cx, tooltipVariants } from "../variants.ts";
 import { AnchoredTooltip } from "./Overlays.tsx";
@@ -33,8 +34,10 @@ export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
   align?: VariantProps<typeof MANIFESTS.button>["align"];
   /**
    * On a painted colour (a colour card, a swatch): the colour's own ink and no fill, its hover and press plates that ink
-   * at 12% and 20%, as Badge's `onColor`. Overrides the variant's and tone's paint.
+   * at 12% and 20% (black ones under a light ink, so the words gain contrast), as Badge's `overColor`. Overrides the variant's and tone's paint.
    */
+  overColor?: boolean;
+  /** @deprecated Use `overColor`. */
   onColor?: boolean;
   /** Rendered before the label. */
   icon?: ReactNode;
@@ -90,6 +93,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
     icon,
     trailingIcon,
     onColor,
+    overColor = onColor,
     className,
     children,
     disabled,
@@ -103,14 +107,12 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
   variant = useSystemDefault("button", "variant", variant, buttonVariants.manifest.variants.variant);
   tone = useSystemDefault("button", "tone", tone, buttonVariants.manifest.variants.tone);
   size = useSystemDefault("button", "size", size, buttonVariants.manifest.variants.size);
-  const [localSelected, setLocalSelected] = useState(defaultSelected);
-  const selected = selectedProp ?? localSelected;
+  const [selected, setSelected] = useControllableValue(selectedProp, defaultSelected, onSelectedChange);
   // Only a toggle (one with a selected state) flips on press; a plain button never gains aria-pressed.
   const toggle = selected === undefined ? onClick : (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
-    if (selectedProp === undefined) setLocalSelected(!selected);
-    onSelectedChange?.(!selected, event);
+    setSelected(!selected, event);
   };
   const leading = loading ? <span className="area-spinner area-spinner--md" aria-hidden="true" /> : icon;
   // Disabled wins: a native disabled button can't take focus, so it can't be inactive.
@@ -122,7 +124,8 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
   // everywhere (Kbd's rule, round 53: a keycap sits one ui-cluster from the words beside it; a typed space left 4).
   const parts = Children.toArray(children);
   const last = parts.at(-1);
-  const isKbd = isValidElement(last) && ((last.type as { render?: { name?: string } }).render?.name === "Kbd" || (typeof last.props === "object" && last.props !== null && "keys" in last.props));
+  // Kbd is known by its required `keys`: a component's name does not survive a build.
+  const isKbd = isValidElement(last) && typeof last.props === "object" && last.props !== null && "keys" in last.props;
   const label = isKbd ? parts.slice(0, -1) : children;
   const shortcut = isKbd ? last : null;
   const button = (
@@ -130,7 +133,7 @@ export const Button = /* @__PURE__ */ forwardRef<HTMLButtonElement, ButtonProps>
       ref={ref}
       type={type}
       className={buttonVariants(
-        { variant, tone, size, fullWidth, iconOnly, pill: pill === true, rounded: pill === false, align, onColor },
+        { variant, tone, size, fullWidth, iconOnly, pill: pill === true, rounded: pill === false, align, onColor: overColor },
         className,
       )}
       disabled={disabled}

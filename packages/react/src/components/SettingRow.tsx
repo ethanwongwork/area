@@ -2,11 +2,12 @@
 // help (a Toggletip or a Link), with its control at the end, under the text when the row is narrow; a setting that
 // differs from its default carries a dot after its name and a Reset on hover or focus. Settings group stacks rows under
 // an optional heading, ruled between them. Spec: docs/specs/setting-row.md (components audit N4, 2026-11-07).
-import { Children, cloneElement, forwardRef, isValidElement, useId } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useId, useRef, useState } from "react";
 import type { AriaAttributes, HTMLAttributes, MouseEvent, ReactElement, ReactNode } from "react";
 import { settingRowVariants, settingsGroupVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
+import { useLayoutEffect } from "./layout-effect.ts";
 import { SectionHeading } from "./SectionHeading.tsx";
 
 type SettingRowVariants = VariantProps<typeof MANIFESTS.settingRow>;
@@ -14,9 +15,23 @@ type SettingRowVariants = VariantProps<typeof MANIFESTS.settingRow>;
 interface ControlProps extends AriaAttributes {
   id?: string;
   disabled?: boolean;
+  children?: ReactNode;
 }
 
 const FOCUSABLE = "input:not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [href], [tabindex]:not([tabindex='-1'])";
+
+/** A control that acts when pressed, known from its element alone; one that renders a Button (Copy button) is known once drawn. */
+const isButton = (control: ReactElement<ControlProps>) => control.type === Button || control.type === "button";
+/**
+ * What the control drew: a button or a link with no value of its own, which acts when pressed and is named by its own
+ * words. A button with another role (a Custom select's combobox, a Switch) holds a value, and so does one that adds
+ * its value's id to the name it is given (a Date picker).
+ */
+const drewAction = (node: Element | null, name: string | undefined) => {
+  if (!node?.matches("button:not([role]), a[href]:not([role]), [role='button'], [role='link']")) return false;
+  const own = node.getAttribute("aria-labelledby");
+  return !own || own === name;
+};
 
 const mergeIds = (...values: Array<string | undefined>) => {
   const ids = values.flatMap(value => value?.trim().split(/\s+/) ?? []).filter(Boolean);
@@ -36,7 +51,8 @@ export interface SettingRowProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   /**
    * The control, at the row's end: a Switch, Select, Segmented, Slider, Number field or Button. The row names it with
    * the label and describes it with the description (its `id`, `aria-labelledby` and `aria-describedby`), so the
-   * control must forward them; pass `controlId` when it is not the row's only element child.
+   * control must forward them. A control that acts (a Button, a Copy button, a Link) keeps its own words after the
+   * label ("Storage Manage"), and pressing the label doesn't press it. Pass `controlId` when it is not the row's only element child.
    */
   children?: ReactNode;
   /** The control's id when you set it yourself; otherwise one is generated. */
@@ -64,6 +80,9 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
   ref,
 ) {
   const reactId = useId().replace(/:/g, "");
+  const labelRef = useRef<HTMLLabelElement | null>(null);
+  // Undefined until the control is drawn (and on the server), then whether it is a button or a link that acts.
+  const [drawn, setDrawn] = useState<boolean>();
   const items = Children.toArray(children);
   const at = items.findIndex(isValidElement);
   const control = at >= 0 ? items[at] as ReactElement<ControlProps> : undefined;
@@ -72,10 +91,19 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
   const descriptionId = `${controlId}-description`;
   const modifiedId = `${controlId}-modified`;
   const hasDescription = description !== undefined && description !== null && description !== false && description !== "";
+  const acts = control !== undefined && (isButton(control) || drawn === true);
+  // Named by the setting and then its own words ("Storage Manage"), never by the setting in their place. Before it is
+  // drawn, words given as its children are its own.
+  const ownWords = control !== undefined && (acts || (drawn === undefined && typeof control.props.children === "string"));
+  const name = control && mergeIds(control.props["aria-labelledby"], labelId, ownWords ? controlId : undefined);
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- reads what the control drew after every draw; the same answer sets nothing
+    const root = labelRef.current?.getRootNode() as Document | ShadowRoot | undefined;
+    setDrawn(control ? drewAction(root?.getElementById?.(controlId) ?? null, name) : undefined);
+  });
   if (control) {
     items[at] = cloneElement(control, {
       id: controlId,
-      "aria-labelledby": mergeIds(control.props["aria-labelledby"], labelId),
+      "aria-labelledby": name,
       "aria-describedby": mergeIds(control.props["aria-describedby"], hasDescription ? descriptionId : undefined, modified ? modifiedId : undefined),
       disabled: disabled || control.props.disabled || undefined,
     });
@@ -108,7 +136,7 @@ export const SettingRow = /* @__PURE__ */ forwardRef<HTMLDivElement, SettingRowP
       <div className={settingRowVariants.element("body")}>
         <div className={settingRowVariants.element("text")}>
           <div className={settingRowVariants.element("heading")}>
-            <label className={settingRowVariants.element("label")} id={labelId} htmlFor={controlId}>{label}</label>
+            <label ref={labelRef} className={settingRowVariants.element("label")} id={labelId} htmlFor={acts ? undefined : controlId}>{label}</label>
             {modified ? <span className={settingRowVariants.element("modified")} id={modifiedId}><span className="area-sr-only">{modifiedLabel}</span></span> : null}
             {labelAction ? <span className={settingRowVariants.element("help")}>{labelAction}</span> : null}
             {modified && onReset ? (

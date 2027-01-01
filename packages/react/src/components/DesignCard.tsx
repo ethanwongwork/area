@@ -122,8 +122,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   controls?: ReactNode;
   /** A frame's controls at its top end. */
   controlsEnd?: ReactNode;
-  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's), or
-   *  stack: inside under its room, the name, the fact and the actions each on a line (a file explorer's small frame). */
+  /** Where a frame's name sits: inside along its bottom (a frame's default), below it (a card's, a file grid's, and
+   *  a frame's with an `overlay`, which holds the bottom), or stack: inside under its room, the name, the fact and the actions each on a line (a file explorer's small frame). */
   caption?: VariantProps<typeof MANIFESTS.designCard>["caption"];
   /** A frame's paint: well (the default, a flat well), surface (the raised surface with the faint edge) or plain (no
    *  paint and no edge at rest; when interactive, its edge shows on hover). */
@@ -136,7 +136,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   reveal?: boolean;
   /** A frame's bottom row inside it, over the design: a picture's facts and a control or two. */
   overlay?: ReactNode;
-  /** A dark fade under the overlay, so its words read over a picture. */
+  /** A dark fade under the words along a frame's bottom, so they read over a picture. Drawn where the design can run under
+   *  them: with `reveal`, a color, or a design the frame crops; elsewhere the words are in the text ink. */
   scrim?: boolean;
   /** What the card holds. part (the default): a control, a component, a pattern or a type line. screen: a window, whole,
    *  in a 16:9 card. phone: a phone, standing from the top and running off the bottom. icon: an icon at whole multiples.
@@ -158,7 +159,8 @@ export interface DesignCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "c
   designHeight?: number;
   /** Selected: the card's edge in the selection colour. */
   selected?: boolean;
-  /** The card is a control of its own (it opens or selects): hover lifts it, a press drops it, focus rings it. */
+  /** The card is a control of its own (it opens or selects): hover lifts it, a press drops it, focus rings it.
+   *  A frame's edge steps instead, and a bare card shows the hover and pressed plates. */
   interactive?: boolean;
   /** No container: no edge, fill or lift, the design alone on the page and always whole (a part or a phone is placed as
    *  a screen is, never held and cropped, since there is no frame to crop it at). A colour keeps its paint. */
@@ -187,14 +189,14 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   const foot = useRef<HTMLDivElement>(null);
   const tail = useRef<HTMLDivElement>(null);
   const roomRef = useRef<HTMLDivElement>(null);
-  const at = captionAt ?? (look === "frame" ? "inside" : "below");
+  const at = captionAt ?? (look === "frame" && !overlay ? "inside" : "below");
   const inside = look === "frame" && (at === "inside" || at === "stack");
   const room = look === "frame" && Boolean(roomed);
   // Boxed (owner's container references, 2026-12-05): a frame whose design lives in a room of its own, which clips it at
   // the room's corner. head: the name, its fact and its status along the top with the controls at its end, the room
   // under them; stack: the room first, the controls over its top end, the name, fact and status each on a line under it.
   const boxed = look === "frame" && (at === "head" || at === "stack");
-  const [placed, setPlaced] = useState<(DesignPlacement & { width: number; height: number; rtl: boolean }) | null>(null);
+  const [placed, setPlaced] = useState<(DesignPlacement & { width: number; height: number; rtl: boolean; under?: boolean }) | null>(null);
   // A design that stretches to its container (a skeleton line, a full-width field) has no width of its own: it is laid
   // out at Area's contained field width instead, as a form would hold it.
   const [fluid, setFluid] = useState(false);
@@ -202,7 +204,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   report.current = onPlace;
   const place = useCallback(() => {
     const g = ground.current, d = design.current;
-    if (!g) return;
+    if (!g || !g.getClientRects().length) return; // not displayed: it has no sizes to read, and is placed once shown
     const width = d ? d.offsetWidth : 0, height = d ? d.offsetHeight : 0;
     if (d && !width && designWidth === undefined && layout !== "color" && !fluid && !fill) { setFluid(true); return; }
     const rule: DesignKind = bare && (layout === "part" || layout === "phone") ? "screen" : layout;
@@ -240,7 +242,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
     // A filled design between a frame's rows keeps the mat from each (owner's references, 2026-12-04): the rows' own inset
     // from the edge, read where it is.
     if (fill && look === "frame" && !reveal) {
-      const mat = parseFloat(getComputedStyle(head.current ?? foot.current ?? g).insetBlockStart) || parseFloat(getComputedStyle(foot.current ?? g).insetBlockEnd) || 0;
+      const mat = parseFloat(head.current ? getComputedStyle(head.current).insetBlockStart : getComputedStyle(foot.current ?? g).insetBlockEnd) || 0;
       if (top) top += mat;
       if (bottom) bottom += mat;
     }
@@ -252,9 +254,14 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
     // (the Library's boxed frames, 2026-12-05) sets it so the design is not inset twice.
     const hostMargin = parseFloat(getComputedStyle(g).getPropertyValue("--area-design-card-margin"));
     const placed0 = placeDesign(rule, { width, height }, space, focus, Number.isFinite(hostMargin) ? hostMargin : undefined);
-    const next = { ...placed0, y: placed0.y + top, width, height, rtl: getComputedStyle(g).direction === "rtl" };
-    setPlaced(was => was && was.scale === next.scale && was.x === next.x && was.y === next.y && was.width === next.width && was.height === next.height && was.rtl === next.rtl ? was : next);
-  }, [layout, focus, designWidth, fluid, bare, look, fill, reveal, inside, room, boxed]);
+    // Whether the design reaches under a revealed overlay's words, which then take the scrim (C5C-13). The words stand on the
+    // overlay's foot; its top is not read, since the scrim itself raises it.
+    const words = scrim && reveal ? tail.current : null, edges = words && getComputedStyle(words);
+    const wordsTop = words && edges ? g.clientHeight - words.offsetHeight + parseFloat(edges.paddingBlockStart) : Infinity;
+    const under = layout !== "color" && placed0.y + height * placed0.scale > wordsTop;
+    const next = { ...placed0, y: placed0.y + top, width, height, rtl: getComputedStyle(g).direction === "rtl", under };
+    setPlaced(was => was && was.scale === next.scale && was.x === next.x && was.y === next.y && was.width === next.width && was.height === next.height && was.rtl === next.rtl && was.under === under ? was : next);
+  }, [layout, focus, designWidth, fluid, bare, look, fill, reveal, scrim, inside, room, boxed]);
   // Placed from one ResizeObserver shared by every card (watchPlace): it reports after the browser's own layout, so the
   // reads cost nothing, and every card that moved is placed in one commit before the frame paints. A read in a layout
   // effect forced a style and layout pass for each card as it mounted (performance pass, 2026-12-04).
@@ -310,7 +317,7 @@ export const DesignCard = /* @__PURE__ */ forwardRef<HTMLDivElement, DesignCardP
   }
   return (
     <div ref={ref} className={designCardVariants({ kind: layout, aspect: shape, look, size, caption: at, ground: paint, interactive, bare, fill, reveal, scrim, room }, className)} data-selected={selected ? "" : undefined}
-      data-placed={placed ? "" : undefined} data-cropped={placed?.cropped ? "" : undefined}
+      data-placed={placed ? "" : undefined} data-cropped={placed?.cropped ? "" : undefined} data-under={placed?.under ? "" : undefined}
       style={color !== undefined ? { ...style, "--_design-color": color } as CSSProperties : style} {...rest}>
       <div ref={ground} className={join(designCardVariants.element("ground"), groundClass)} style={groundStyle}
         data-area-ground={look !== "frame" ? undefined : paint === "surface" ? "raised" : paint === "well" ? "well" : undefined} {...groundRest}>

@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { fromIso, pad, toIso, useLocale } from "./dates.ts";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { Button } from "./Button.tsx";
@@ -7,16 +9,6 @@ import { Glyph } from "./Glyph.tsx";
 import { useAnnouncement } from "./announce.ts";
 import { calendarVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 
-/* Dates are ISO calendar dates ("2026-09-15"): no time zone, safe in forms and on a server.
- * Arithmetic uses local Date objects at noon, which never cross a daylight-saving edge. */
-const pad = (n: number) => String(n).padStart(2, "0");
-const toIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-function fromIso(iso: string): Date | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) return null;
-  const d = new Date(+m[1]!, +m[2]! - 1, +m[3]!, 12);
-  return toIso(d) === iso ? d : null;
-}
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const addMonths = (d: Date, n: number) => {
   const target = new Date(d.getFullYear(), d.getMonth() + n, 1, 12);
@@ -25,6 +17,12 @@ const addMonths = (d: Date, n: number) => {
 };
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1, 12);
 const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+/** Calendar's fixed words, which the date pickers' `labels` pass on. */
+export interface CalendarLabels {
+  previousMonth?: string; nextMonth?: string; previousWeek?: string; nextWeek?: string; month?: string; year?: string;
+  hasEvents?: string; weekOf?: (day: string) => string;
+}
 
 export interface CalendarRange { start: string; end: string }
 export type CalendarMarkerTone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -86,20 +84,21 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
   /** Dates that cannot be chosen, such as booked days. */
   isDateUnavailable?: (date: string) => boolean;
   /**
-   * 0 is Sunday.
+   * 0 is Sunday, in every language: pass 1 where weeks start on Monday, as `locale` doesn't change it.
    * @default 0
    */
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Names for the navigation buttons and the caption menus, to translate them. */
-  labels?: { previousMonth?: string; nextMonth?: string; previousWeek?: string; nextWeek?: string; month?: string; year?: string };
+  /** Names for the navigation buttons and the caption menus, a marked day's description ("Has events") and the week view's
+   * name (`weekOf`, from its first day as written), to translate them. */
+  labels?: CalendarLabels;
   /**
    * The month titles' heading level.
    * @default 2
    */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
   /**
-   * The language and region the month, weekday and day names are written in.
-   * @default "en-US"
+   * The language and region the month, weekday and day names are written in (BCP 47); the browser's by default, as the
+   * date pickers'.
    */
   locale?: string;
   /**
@@ -116,25 +115,28 @@ export type CalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" 
    * per date.
    */
   name?: string;
+  /** The id of a form elsewhere on the page that the value submits with. */
+  form?: string;
   /** No day can be chosen, and the calendar is drawn dimmed. */
   disabled?: boolean;
 };
 
 /** Month grid for choosing a date, a range or several dates, with the WAI-ARIA grid keyboard. */
-export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
+export const Calendar = /* @__PURE__ */ forwardRef<HTMLDivElement, CalendarProps>(function Calendar(props, ref) {
   const { selectionMode = "single", value, defaultValue, onValueChange, variant, days, layout = "month", caption = "label", weekdayStyle = "short", markers, month, defaultMonth, onMonthChange,
-    visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale = "en-US", showOutsideDays = true,
-    fixedWeeks = false, today: todayProp, name, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {
+    visibleMonths = 1, min, max, isDateUnavailable, firstDayOfWeek = 0, headingLevel = 2, labels, locale: localeProp, showOutsideDays = true,
+    fixedWeeks = false, today: todayProp, name, form, disabled, className, "aria-label": ariaLabel = "Calendar", ...rest } = props as CalendarProps & {
       selectionMode?: "single" | "range" | "multiple"; value?: unknown; defaultValue?: unknown; onValueChange?: (value: unknown, event: MouseEvent<HTMLButtonElement>) => void };
   const id = useId();
+  const locale = useLocale(localeProp);
   // Today is read after mount so server and client render the same markup.
   const [clientToday, setClientToday] = useState<string | null>(null);
   useEffect(() => { if (!todayProp) setClientToday(toIso(new Date())); }, [todayProp]);
   const today = todayProp ?? clientToday;
 
-  const [local, setLocal] = useState<unknown>(defaultValue ?? (selectionMode === "multiple" ? [] : null));
+  const start = defaultValue ?? (selectionMode === "multiple" ? [] : null);
+  const [local, setLocal] = useState<unknown>(start);
   const selected = value === undefined ? local : value;
-  const initial = useRef(defaultValue ?? (selectionMode === "multiple" ? [] : null));
   const single = selectionMode === "single" ? selected as string | null : null;
   const range = selectionMode === "range" ? selected as CalendarRange | null : null;
   const many = selectionMode === "multiple" ? new Set(selected as readonly string[] ?? []) : null;
@@ -155,14 +157,8 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   const mergedRef = useMergedRefs(grid, ref);
   const moveFocus = useRef(false);
 
-  // A form reset returns an uncontrolled calendar to its first value, as the other pickers do (audit F-13).
-  useEffect(() => {
-    const form = grid.current?.closest("form");
-    if (!form || value !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) { setLocal(initial.current); setPendingStart(null); } });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  // A form reset returns an uncontrolled calendar to its default, as the other pickers do (audit F-13).
+  useFormReset(grid, () => { if (value === undefined) setLocal(start); setPendingStart(null); }, { form });
 
   const minDate = min ? fromIso(min) : null, maxDate = max ? fromIso(max) : null;
   const unavailable = (d: Date) => !!disabled || (minDate !== null && d < minDate && toIso(d) !== min) || (maxDate !== null && d > maxDate && toIso(d) !== max) || !!isDateUnavailable?.(toIso(d));
@@ -273,7 +269,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
       data-range={inRange ? iso === shownRange![0] ? "start" : iso === shownRange![1] ? "end" : "middle" : undefined}>
       <button type="button" className="area-calendar__day" data-date={iso} tabIndex={tabbable ? 0 : -1} disabled={!!disabled}
         aria-disabled={(isOff && !disabled) || undefined}
-        aria-label={formatDay.format(d)} aria-current={iso === today ? "date" : undefined} aria-description={marker ? "Has events" : undefined}
+        aria-label={formatDay.format(d)} aria-current={iso === today ? "date" : undefined} aria-description={marker ? labels?.hasEvents ?? "Has events" : undefined}
         data-outside={outside || undefined} data-today={iso === today || undefined}
         data-unavailable={(!disabled && isDateUnavailable?.(iso)) || undefined}
         data-selected={(isSelected && !(inRange && iso !== shownRange![0] && iso !== shownRange![1])) || undefined}
@@ -286,7 +282,7 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   };
 
   const renderWeek = () => {
-    const label = `Week of ${formatDay.format(localWeek)}`;
+    const day = formatDay.format(localWeek), label = labels?.weekOf?.(day) ?? `Week of ${day}`;
     return <div className="area-calendar__week">
       <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="chevron-down" rotate={90} />} aria-label={labels?.previousWeek ?? "Previous week"}
         disabled={disabled || (minDate !== null && localWeek <= minDate)} onClick={() => showWeek(addDays(localWeek, -7))} />
@@ -361,8 +357,9 @@ export const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calen
   return <div {...rest} ref={mergedRef}
     role="group" aria-label={ariaLabel} aria-disabled={disabled || undefined} className={calendarVariants({ variant, days, layout, caption }, className)}>
     {week ? renderWeek() : <div className="area-calendar__months">{Array.from({ length: visibleMonths }, (_, i) => renderMonth(addMonths(visible, i), i))}</div>}
-    {name && selectionMode === "single" && <input type="hidden" name={name} value={single ?? ""} />}
-    {name && selectionMode === "range" && <><input type="hidden" name={`${name}-start`} value={range?.start ?? ""} /><input type="hidden" name={`${name}-end`} value={range?.end ?? ""} /></>}
-    {name && selectionMode === "multiple" && [...(many ?? [])].map(iso => <input key={iso} type="hidden" name={name} value={iso} />)}
+    {selectionMode === "range" ? <>
+      <FormValue name={name && `${name}-start`} form={form} disabled={disabled} value={range?.start ?? ""} />
+      <FormValue name={name && `${name}-end`} form={form} disabled={disabled} value={range?.end ?? ""} />
+    </> : <FormValue name={name} form={form} disabled={disabled} value={selectionMode === "multiple" ? [...(many ?? [])] : single ?? ""} />}
   </div>;
 });

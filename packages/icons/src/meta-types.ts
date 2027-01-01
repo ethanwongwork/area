@@ -19,7 +19,7 @@ export interface IconMeta {
    *  main entry while the redraw is reviewed. */
   redrawn?: true;
   /** A deprecated name (README, "Versions, deprecation and credits"): the icon that replaces it and the version that
-   *  deprecated it; removed at the next major. No icon is deprecated yet. */
+   *  deprecated it; removed at the next major. It is in no category's list; its `category` is its replacement's. */
   deprecated?: { by: string; since: string };
   /** The review batch the drawing belongs to. */
   batch: string | null;

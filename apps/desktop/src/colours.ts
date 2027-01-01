@@ -85,7 +85,7 @@ export function coloursCode(colours: ColoursState): string {
 
 /** Keeps the picks' rule in the document's head while there are any, and takes it out when there are none. */
 export function useColoursSheet(colours: ColoursState) {
-  const css = useMemo(() => hasColours(colours) ? coloursSheet(colours) : null, [colours.light, colours.dark]);
+  const css = useMemo(() => hasColours(colours) ? coloursSheet(colours) : null, [colours.light, colours.dark]); // eslint-disable-line react-hooks/exhaustive-deps -- the two picks are all a ColoursState holds, and shownColours makes a new object each time
   useInsertionEffect(() => {
     if (!css) return;
     const style = document.createElement("style");

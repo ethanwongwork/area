@@ -5,6 +5,9 @@
     /* spec: a stepper is Input's nested action square (icon + 8: 24 at md), 4 in from the edge. */
     /* Each stepper is the field less a 4px ring, 20 / 24 / 32, concentric (audit B-7 B). */
     --_step: calc(var(--_height) - var(--area-space-8));
+    /* A nested square's corner, a stepper's and the trailing picker's: concentric with the field, floored at radius-floor, 4
+       (radius audit 2026-10-03; all even 2026-10-03). */
+    --_step-corner: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_step) * var(--area-radius-factor)), 2px))), calc(var(--_field-shape) - var(--area-space-4)));
     display: inline-flex;
     align-items: center;
     gap: var(--_gap);
@@ -27,6 +30,7 @@
     font: inherit;
     outline: none;
   }
+  .area-number-field__control:not(:focus) { text-overflow: ellipsis; } /* as Input's: a number too long for its box says so at rest (F-25) */
   .area-number-field__control::placeholder { color: var(--area-input-placeholder); }
   /*
    * spec (docs/specs/number-field.md): the unit reads as part of the value, set against the
@@ -34,10 +38,17 @@
    * pushed to the far edge. The input sizes to its content
    * where supported; the shell's empty space still focuses it (NumberField handles the press).
    */
+  /* Right to left the shell mirrors and the value does not: the unit still follows the number ("24px"), at the start edge
+     (SF-25; the reading order of the value itself is inset.css, "Numbers, codes and keys"). */
+  .area-number-field:dir(rtl) > .area-number-field__control { order: 1; text-align: right; }
+  .area-number-field--split:dir(rtl) > .area-number-field__control { text-align: center; }
+  .area-number-field:dir(rtl) > .area-number-field__control ~ :is(.area-number-field__trailing, .area-number-field__steppers) { order: 2; }
   .area-number-field__unit { flex-shrink: 0; margin-inline-start: calc(var(--_gap) * -1); color: var(--area-fg-muted); white-space: nowrap; user-select: none; }
   @supports (field-sizing: content) {
     .area-number-field:has(> .area-number-field__unit) > .area-number-field__control { flex: 0 1 auto; field-sizing: content; min-inline-size: 1ch; }
     .area-number-field:has(> .area-number-field__unit) > .area-number-field__unit { margin-inline-end: auto; }
+    .area-number-field:has(> .area-number-field__unit):dir(rtl) > .area-number-field__control { margin-inline: auto 0; } /* its own line runs left to right, so its start is the left */
+    .area-number-field:has(> .area-number-field__unit):dir(rtl) > .area-number-field__unit { margin-inline-end: 0; }
   }
   /*
    * spec: the handle is the field's label or icon in a square the height of the control
@@ -84,8 +95,7 @@
     block-size: var(--_step);
     padding: 0;
     border: 0;
-    /* Concentric with the field, floored at radius-floor, 4 (radius audit 2026-10-03; all even 2026-10-03). */
-    border-radius: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_step) * var(--area-radius-factor)), 2px))), calc(var(--_field-shape) - var(--area-space-4)));
+    border-radius: var(--_step-corner);
     background: transparent;
     color: var(--area-input-icon);
     cursor: pointer;
@@ -121,4 +131,7 @@
    */
   .area-number-field__trailing { display: inline-flex; align-items: center; flex-shrink: 0; block-size: var(--_step); }
   .area-number-field__trailing > .area-custom-select { --_height: var(--_step); }
+  /* Its plate is 4 in from the field's corner, so it takes a stepper's (P3-02, owner 2026-12-28: a control's own corner at
+     that height was 6 inside a field of 8). */
+  .area-number-field__trailing > .area-custom-select > .area-custom-select__trigger { border-radius: var(--_step-corner); }
 }

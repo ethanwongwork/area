@@ -13,7 +13,7 @@
   .area-zoom-control__value { white-space: nowrap; }
 
   /* Menu keeps the check column on plain rows when any row is checkable (menu.css), so Zoom in, out and fit
-     end their shortcuts on the presets' line. */
+     end their shortcuts on the presets' line. The manifest names the part, so its empty rule stays. */
   .area-zoom-control__menu {}
   /* spec: Figma's typed zoom field is the menu's first row, above a rule. Here it is a soft Input sm on the rows'
      4 inset (the Menu's padding), so its text lines up with the rows' text. */

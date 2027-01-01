@@ -10,7 +10,7 @@
  * up to 2400%, zoomed to 6400% with a pixel grid from 800%, in Light, Dark or both, ← and → stepping through the wall.
  * Its place is #system/<system>/icons/<category, or all>/<icon>.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Button, Code, CopyButton as AreaCopyButton, Count, EmptyState, PanelSection, Segmented, Select, Table, TableCell, TableLink } from "@area/react";
 import { batches as ICON_BATCHES, categories as ICON_CATEGORIES, icons as ICON_META } from "@area/icons/meta";
 import * as APPROVED from "@area/icons";
@@ -167,7 +167,7 @@ export function IconsPage() {
     if (arrangement.group === "none") return every.length ? [{ slug: "all", name: "All icons", shown: every }] : [];
     const categories = arrangement.sort === "name" ? sortBy(listed, section => section.name, arrangement.descending) : arrangement.descending ? [...listed].reverse() : listed;
     return categories.map(section => ({ ...section, shown: order(section.shown) }));
-  }, [filtered, view, arrangement.sort, arrangement.descending, arrangement.group]);
+  }, [filtered, view, arrangement.sort, arrangement.descending, arrangement.group]); // eslint-disable-line react-hooks/exhaustive-deps -- listed comes from filtered, and order from the arrangement, both in the list
   const onCanvas = sections;
   const total = onCanvas.reduce((sum, section) => sum + section.shown.length, 0);
   const pinned = pins.pins.filter(name => BY_NAME.has(name));
@@ -197,7 +197,7 @@ export function IconsPage() {
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (icon) canvas.current?.querySelector<HTMLElement>(`[data-icon="${CSS.escape(icon.name)}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [icon?.name]);
+  }, [icon?.name]); // eslint-disable-line react-hooks/exhaustive-deps -- scrolls when the chosen icon changes, which its name says
 
   const preview = useRef<HTMLDivElement>(null);
   const svg = () => {
@@ -251,8 +251,7 @@ export function IconsPage() {
               rule 14: display settings in the Canvas's header, after the filters and the sort). */}
           <Segmented size="sm" iconOnly aria-label="Style" value={style} onValueChange={value => setStyle(value as Mode)}
             items={[{ value: "outline", label: "Outline", icon: <StarIcon /> }, { value: "filled", label: "Filled", icon: <StarFilledIcon /> }]} />
-          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}
-            style={{ "--area-select-inline-size": "calc(var(--area-space-64) + var(--area-space-8))" } as CSSProperties /* pick: 72, "32 px" and the chevron */}>
+          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}>
             {SIZES.map(value => <option key={value} value={value}>{value} px</option>)}
           </Select>
           <ViewSwitch cards value={mode} onChange={setMode} />

@@ -12,6 +12,7 @@ import { TONE_TINTS, toneTintId } from "../color/curves.ts";
 /** A soft surface's state, as the tint's paint lists them. */
 const STATE_INDEX = { rest: 0, hover: 1, active: 2 } as const;
 import { SOLID_STEPS } from "../color/generate.ts";
+import { solidHoverHex, solidRestHex } from "../color/scale.ts";
 import { STATUS_TONES } from "../color/presets.ts";
 
 /** Semantic tokens whose alias points at a given role. */
@@ -76,8 +77,8 @@ export function accentInputs(resolved: ResolvedTheme): Record<string, string> {
   const label = scale.contrast.hex, tinted = (level: number | null) => level === null ? label : hexAt(level);
   out["accent-label-full"] = tinted(scale.labelTint);
   for (const step of SOLID_STEPS) {
-    out[`accent-solid-${step}-full`] = hexAt(scale.solidSteps[step].level);
-    out[`accent-solid-hover-${step}-full`] = hexAt(scale.solidSteps[step].hover);
+    out[`accent-solid-${step}-full`] = solidRestHex(scale.steps, scale.solidSteps[step]);
+    out[`accent-solid-hover-${step}-full`] = solidHoverHex(scale.steps, scale.solidSteps[step]);
     out[`accent-label-${step}-full`] = scale.solidSteps[step].label === null ? scale.solidSteps[step].fg : hexAt(scale.solidSteps[step].label!);
     // The label the step carries, black or white (2026-10-25: it flips with the shade).
     out[`accent-on-${step}-full`] = scale.solidSteps[step].fg;

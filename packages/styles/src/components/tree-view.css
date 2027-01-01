@@ -2,6 +2,7 @@
   /* Public: --area-tree-view-row and --area-tree-view-row-gap, a host's own row height and the gap between rows (the desktop app's
      Sidebar, 2026-12-07: 24 rows); the system's row and row gap by default. */
   .area-tree-view {
+    --_tree-row: var(--area-tree-view-row, var(--area-ui-row));
     display: flex;
     flex-direction: column;
     gap: var(--area-tree-view-row-gap, var(--area-ui-row-gap)); /* 1 at every density */
@@ -38,7 +39,7 @@
     display: flex;
     align-items: center;
     gap: var(--_tree-gap);
-    block-size: var(--area-tree-view-row, var(--area-ui-row));
+    block-size: var(--_tree-row);
     min-inline-size: 0;
     /*
      * spec: 8px start, as Nav and Notion. Each level indents by the chevron slot plus its
@@ -66,9 +67,13 @@
   .area-tree-view [role="treeitem"] {
     border-radius: 0;
     isolation: isolate;
-    content-visibility: auto;
-    contain-intrinsic-block-size: auto var(--area-tree-view-row, var(--area-ui-row));
     overflow-clip-margin: var(--area-tree-view-row-gap, var(--area-ui-row-gap));
+  }
+  /* Only a long tree skips its rows (SF-27, R-04): a row not yet drawn gives no width, so a short tree that hugs its names
+     came out narrower than they are and cut them. Past 60 rows, more than two screens of them, the saving is worth it. */
+  .area-tree-view:has(> [role="treeitem"]:nth-child(61)) > [role="treeitem"] {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--_tree-row);
   }
   .area-tree-view [role="treeitem"]::before {
     content: "";
@@ -105,6 +110,9 @@
      current row presses too (plan B7.2). */
   .area-tree-view [role="treeitem"]:active:not([data-disabled]) { --_tree-plate: var(--area-bg-component-pressed); }
   /* The current row is marked by fill and ink alone; the edge marker was removed (owner, pass 3). */
+  /* The row's own class keeps a page's focus rule for unclassed elements off it: that drew a second ring round this one
+     (system review 2026-12-22, SF-65). */
+  .area-tree-view__row:focus-visible { outline: none; }
   /* Inset ring, as Nav and Tabs (audit S11b). */
   .area-tree-view [role="treeitem"]:focus-visible::after { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
   /* Disabled rows dim as a whole, icon and chevron included, as Nav, Menu and Tabs rows do (audit D-5). */
@@ -168,23 +176,20 @@
   .area-tree-view__actions .area-button.area-button--ghost { --_bg-hover: var(--area-bg-hover); --_bg-active: var(--area-bg-pressed); }
   .area-tree-view__icon { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); block-size: var(--area-icon-md); } /* ink: the row table's (inset.css) */
   /* spec: the label follows the row's even 6px gap; its own inset is 0 (pass 3). */
-  /* A cut label fades out over its last 24 instead of an ellipsis, as a vertical Nav row's (nav.css; owner, 2026-10-31,
-     pick p4): the label fills the row to its trailing part, so one that fits ends before the fade. */
-  .area-tree-view__label {
-    --_tree-fade: var(--area-space-24); /* spec: Claude Code's sidebar name fade, 24 */
-    flex: 1 1 auto; overflow: hidden; text-overflow: clip; white-space: nowrap; padding-inline-start: var(--_tree-label-inset);
-    mask-image: linear-gradient(to left, transparent, #000 var(--_tree-fade));
-  }
+  /* The label fills the row to its trailing part; a cut one fades (inset.css, "A row's cut name fades"). */
+  .area-tree-view__label { flex: 1 1 0; min-inline-size: 3em; /* spec: a few letters, however deep the row and long its trailing text */ overflow: hidden; white-space: nowrap; padding-inline-start: var(--_tree-label-inset); }
   /* A field in the label's place (rename in place) is never faded or cut: it fills the label's room. */
-  .area-tree-view__label[data-field] { mask-image: none; overflow: visible; display: flex; min-inline-size: 0; }
+  .area-tree-view__label[data-field] { overflow: visible; display: flex; min-inline-size: 0; }
   .area-tree-view__label[data-field] > * { flex: 1 1 auto; min-inline-size: 0; }
   /* An Editable text's own side padding sits outside the label's line, so the name does not move as editing starts. */
   .area-tree-view__label[data-field] > .area-editable-text { margin-inline: calc(-1 * var(--_pad-x)) 0; }
-  .area-tree-view__label:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 var(--_tree-fade)); }
-  .area-tree-view__trailing { margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
+  /* The name gives way first (its basis is 0): the trailing part keeps its words, up to half the row, then ends in an
+     ellipsis (C5B-05). */
+  .area-tree-view__trailing { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 50%; margin-inline-start: auto; color: var(--area-fg-muted); font-variant-numeric: tabular-nums; }
   /* Holding a mark (a dot, a badge), it is a flex box, so the mark sits on the row's centre and not on the text's middle
      line (1 off). Words alone keep the row's own line: as a flex box they sat 0.6 high (rendered check, cap centring). */
   .area-tree-view__trailing:has(> *) { display: inline-flex; align-items: center; }
+  .area-tree-view__trailing:not(:has(> *)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /*
    * Row controls at the end (Figma's lock and visibility). Hidden until the row is hovered,
    * focused or selected; a control that records a non-default state (locked, hidden) sets
@@ -195,11 +200,11 @@
      compact, giving back the row's 8px end padding (owner 2026-10-01; was 4 at both). Actions
      are concentric with the row: its radius less that inset. */
   .area-tree-view__actions {
-    --_action-inset: calc((var(--area-tree-view-row, var(--area-ui-row)) - var(--area-control-sm)) / 2);
+    --_action-inset: calc((var(--_tree-row) - var(--area-control-sm)) / 2); /* the row's own height, sm's too: 0 there (2026-12-23) */
     display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto;
-    margin-inline-end: calc(var(--_action-inset) - var(--area-space-8));
+    margin-inline-end: calc(var(--_action-inset) - var(--_panel-row-pad, var(--area-space-8)));
   }
-  .area-tree-view__actions > .area-button { --_radius: max(var(--area-radius-floor), calc(var(--area-radius-row) - var(--_action-inset))); }
+  .area-tree-view__actions > .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: var(--_action-inset); } /* a corner control (inset.css) */
   .area-tree-view__trailing + .area-tree-view__actions { margin-inline-start: 0; }
   /* Revealed controls appear at once and fade out on fast, as the row's own plate (MOTION.md). */
   .area-tree-view__actions > [data-pinned],
@@ -213,20 +218,23 @@
        button on every row cut every name 30 short). Pinned, focused and selected rows keep theirs. */
     .area-tree-view [role="treeitem"]:not(:hover, :focus-visible, :focus-within, [aria-selected="true"]) .area-tree-view__actions:not(:has([data-pinned], [aria-expanded="true"])) { inline-size: 0; min-inline-size: 0; margin-inline: 0; overflow: hidden; } /* not display: none, so a key can still reach them */
   }
-  .area-tree-view__check { display: grid; place-items: center; flex: 0 0 var(--area-icon-md); inline-size: var(--area-icon-md); block-size: var(--area-icon-md); border: var(--area-stroke-width) solid var(--area-edge-control-hover); transition: var(--area-transition); border-radius: min(max(var(--area-radius-min), round(down, calc(var(--area-icon-md) * var(--area-radius-factor)), 2px)), round(down, calc(var(--area-icon-md) * 7 / 16), 2px)); font-size: var(--area-control-sm-text); line-height: 1; }
+  /* The box is Checkbox's own (14 at type 13), centred in the row's icon slot, so the columns stay; its edge and
+     corner are Checkbox's (D-34, owner 2026-12-22; it filled the 16 slot, a size above the Checkbox beside it). */
+  .area-tree-view__check { --_box: var(--area-mark-box); display: grid; place-items: center; flex: none; box-sizing: border-box; inline-size: var(--_box); block-size: var(--_box); margin-inline: calc((var(--area-icon-md) - var(--_box)) / 2); border: var(--area-stroke-width) solid var(--area-edge-control-hover); transition: var(--area-transition); border-radius: min(max(var(--area-radius-min), round(down, calc(var(--_box) * var(--area-radius-factor)), 2px)), round(down, calc(var(--_box) * 7 / 16), 2px)); }
   /* The box's edge at rest is Checkbox's, the choice glyphs' `edge-control-hover` (audit S5; consistency pass
      2026-10-12, it was the lighter field edge). Checked paints like Checkbox: the neutral solid face and its mark. It used a tint with a
      focus-colour edge, which read as focus rather than as a checked box. */
-  .area-tree-view [aria-checked="true"] .area-tree-view__check { color: var(--_tree-check-mark, var(--area-fg-on-selection)); background: var(--_tree-check, var(--area-selection-solid)); border-color: var(--_tree-check, var(--area-selection-solid)); transition-duration: var(--area-hover-in); }
-  /* The mark is the 16px drawing on the box's own 16px grid: it covers the border box (a negative
-     margin of the border), as Checkbox's mark does; it was the 16 drawing at 14/16 inside the
-     border. It is always rendered and shown when checked, entering from 0.6 with opacity on fast
-     ease-out and leaving the same way (MOTION.md, small mark), resting at scale 1. */
+  .area-tree-view [aria-checked="true"] .area-tree-view__check { color: var(--area-fg-on-selection); background: var(--area-selection-solid); border-color: var(--area-selection-solid); transition-duration: var(--area-hover-in); }
+  /* Checkbox's mark on its own 16 grid, centred on the box at every type (choice.css `--_grid`), its line stepping with the
+     icon weight as Checkbox's drawings do: 1.5 at type 13. It is always rendered and shown when checked, entering from
+     0.6 with opacity on fast ease-out and leaving the same way (MOTION.md, small mark), resting at scale 1. */
   .area-tree-view__check svg {
-    inline-size: var(--area-icon-md);
-    block-size: var(--area-icon-md);
+    --_grid: var(--area-space-16); /* spec, at every type: Checkbox's mark grid */
+    inline-size: var(--_grid);
+    block-size: var(--_grid);
     max-inline-size: none;
-    margin: calc(-1 * var(--area-stroke-width));
+    margin: calc((var(--_box) - 2 * var(--area-stroke-width) - var(--_grid)) / 2);
+    stroke-width: calc(var(--area-weight-icon) * 24 / 17); /* spec: 1.5 where an icon's line is 1.0625 */
     opacity: 0;
     scale: 0.6; /* spec: docs/MOTION.md small-mark recipe */
     transition: scale var(--area-duration-fast) var(--area-ease-out), opacity var(--area-fade-fast) var(--area-ease-effects);
@@ -235,7 +243,7 @@
   /* Reveal-on-hover fades on the one shared timing (audit F-38). The control keeps its own colour transition beside it
      (motion sweep 2026-10-22: the opacity-only list dropped the ghost button's hover plate at once), and the reveal
      zeroes only the opacity's clock, so a plate leaving the button still fades while the row stays hovered. */
-  .area-tree-view__actions > * { --_reveal: var(--area-duration-fast); transition: var(--area-transition), opacity var(--_reveal) var(--area-ease-effects); }
+  .area-tree-view__actions > * { --_reveal: var(--area-fade-fast); transition: var(--area-transition), opacity var(--_reveal) var(--area-ease-effects); }
 
   /* --- sm, guides, status (owner 2026-10-30) ---------------------------------------------------------------------- */
   /*
@@ -247,14 +255,14 @@
    */
   .area-tree-view--md { --_tree-chevron: var(--area-icon-md); }
   .area-tree-view--sm {
+    --_tree-row: var(--area-control-sm);
     --_tree-chevron: var(--area-icon-xs); /* spec: 12 */
     --_tree-gap: var(--area-space-4); /* spec: Cursor's and Claude's icon gap, 4 */
     --_tree-plate-inset: calc(-1 * var(--area-space-2));
     font-size: var(--area-control-sm-text);
     line-height: var(--area-control-sm-leading);
   }
-  .area-tree-view--sm [role="treeitem"] { block-size: var(--area-control-sm); contain-intrinsic-block-size: auto var(--area-control-sm); }
-  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--area-control-sm) + var(--area-tree-view-row-gap, var(--area-ui-row-gap))); }
+  .area-tree-view--sm .area-tree-view__pin { block-size: calc(var(--_tree-row) + var(--area-tree-view-row-gap, var(--area-ui-row-gap))); }
   .area-tree-view--sm .area-tree-view__chevron svg { inline-size: var(--area-icon-xs); block-size: var(--area-icon-xs); --_glyph-cut: var(--area-type-icon-xs-cut); }
   /*
    * guides: a 1px line under each open branch, from its chevron's centre down its children, drawn in the lightest line

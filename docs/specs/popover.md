@@ -108,8 +108,8 @@ sides, then 8px-inset list rows (menu-like). shadcn's content is a grid with 16p
 
 With `trigger`, Popover gives the trigger
 `popovertarget`, `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`, and renders
-the surface as `popover="auto"` with `role="dialog"`. On open, focus moves to the first
-focusable element (or the surface); Escape and clicks outside close it (platform); on close
+the surface as `popover="auto"` with `role="dialog"`. On open, focus moves to the body's first
+control, else the footer's, else any other but the close, else the surface itself (`focusInitial`, as a Dialog; SF-44); Escape and clicks outside close it (platform); on close
 from inside, focus returns to the trigger. Verified in the gallery with a real pointer:
 opens below the trigger (4px at the time; 8 since audit S16), focus on the first field, Escape closes and refocuses the trigger, outside
 click closes. Without `trigger`, Popover stays a static surface (BadgeGroup's overflow uses
@@ -140,8 +140,8 @@ Decisions.
 
 - 3 reference captures, 3 Area before, 1 after; checksums verified; no personal content.
 - `typecheck`, `build:docs`, contracts, preview, React and token tests: see the pass report.
-- Unverified: dark theme, screen reader announcement of the dialog, arrow alignment when the
-  anchored popover shifts to stay in view.
+- Unverified: dark theme, screen reader announcement of the dialog, no more (the arrow's
+  alignment when the popover shifts is tested since 2026-12-23, tests/behaviour anchor).
 
 ## Type pass (2026-09-26)
 
@@ -263,3 +263,49 @@ Open questions: none new.
 - B4.2: the header's close is a corner control (inset.css): 7 from the outer top and end at the defaults, its glyph on the 12 inset, its corner 16 − 7 = 9 (it kept the small control's 6).
 - 2026-11-14 · system evaluation B6.5 · beside a close the title is trimmed to its cap and its cap's centre sits on the close's centre (half the header's line less half the cap, rounded): cap top 15 at type 13, 16 at 12 and 16, against the 12 inset; the close keeps the corner-control place (equidistant). It was the untrimmed line centred on the close, the cap up to 0.7 off.
 - 2026-11-14 · system evaluation B6.5 (final) · the title is trimmed to its cap, so its cap sits on the 12 inset exactly with or without a close (the rounded pull had left it 0.84 low at type 13); a close beside a title centres on the cap ((1cap − H) / 2: 4 from the top at type 13 Default, 2 at type 16), its glyph on the side column (7 in), its corner from the nearer distance (16 − 4 = 12); a close with no title stays equidistant (7 in, 9). The interim title-on-close placement is reversed.
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-23 · Starts on its field (SF-44)
+
+- Focus on open follows `focusInitial`: the body's first control, then the footer's, then any other but the close, then the surface. A close in the header no longer takes focus before a field. The close carries `area-popover__dismiss` so the rule can tell.
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.
+
+### 2026-12-23 · One name for the title's level; the footer's pair stays together (D-50, X-20)
+
+- `headingLevel` names the title's level, `false` for a plain block; `level` is a deprecated alias.
+- Only a tour's "1 of 3" (`PopoverStep`) stands at the footer's start. Any first child did, which parted Cancel from the action; a pair now sits at the end, as Dialog's.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. None when the trigger scrolls away or the page changes `open` itself. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
+
+- Beside its trigger with no room at either side, it falls below or above; short of three lines for its body, it scrolls whole, the footer inside the frame. docs/specs/overlay.md.
+
+### 2026-12-30 · Alone in a modal (C7B-09; owner took the recommendation)
+
+- Open in a Dialog or Drawer, a press on the scrim closes the popover and leaves the modal; the next closes the modal, as Escape does.
+- A press on an empty part of a modal focuses the modal itself, so the popover did not give focus back to its trigger there, as it does on a page. It does: a press on the `<dialog>` counts as a press on nothing (`giveFocusBack`). The same holds for Menu, Context menu, Split button, the date panels and Custom select's filter.

@@ -1,10 +1,12 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { VariantProps } from "../variants.ts";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
 import { MANIFESTS } from "../variants.ts";
-import { forwardRef, useContext, useEffect, useRef, useState } from "react";
+import { forwardRef, useContext, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { segmentedVariants } from "../variants.ts";
@@ -49,7 +51,7 @@ export interface SegmentedProps extends Omit<Div, "onChange" | "onSelect" | "def
  * exclusive — which is the distinction a screen reader needs and `aria-pressed` does not
  * convey.
  */
-export const Segmented = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
+export const Segmented = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, SegmentedProps>(function Segmented(
   props,
   ref,
 ) {
@@ -61,32 +63,23 @@ export const Segmented = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
   const toolbarSize = useContext(ToolbarSize);
   // Its own size, else a toolbar's, else the system's.
   const size = sizeProp ?? toolbarSize ?? systemSize;
-  const [localValue, setLocalValue] = useState(defaultValue ?? options.find(option => !option.disabled)?.value);
-  const initial = useRef(localValue);
-  const hidden = useRef<HTMLInputElement | null>(null);
-  // A form reset returns an uncontrolled control to its first value, as the pickers do (audit C-9).
-  useEffect(() => {
-    const owner = hidden.current?.form;
-    if (!owner || controlledValue !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setLocalValue(initial.current); });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [controlledValue]);
-  const value = controlledValue ?? localValue;
+  const first = defaultValue ?? options.find(option => !option.disabled)?.value;
+  const [value, setValue, putValue] = useControllableValue(controlledValue, first, onValueChange);
+  const track = useRef<HTMLDivElement | null>(null);
+  // A form reset returns an uncontrolled control to its default, named or not, as the pickers do (audit C-9).
+  useFormReset(track, () => putValue(first), { form });
   const entry = options.find(option => option.value === value && !option.disabled) ?? options.find(option => !option.disabled);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   // In a toolbar every option is a roving item: the toolbar's arrows move focus across the
   // options and the other commands, Space or Enter chooses (WAI-ARIA toolbar with a radio group).
   const inToolbar = useContext(InToolbar);
   const select = (next: string, event: MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLButtonElement>) => {
-    if (controlledValue === undefined) setLocalValue(next);
-    onValueChange?.(next, event);
+    setValue(next, event);
     onSelect?.(next);
   };
   // One plate slides to the chosen option (docs/MOTION.md, "Tabs / Segmented indicator"; owner, 2026-10-24: subtle
   // motion): the track measures the selected option and paints the plate behind it (`data-plate`), so it moves rather
   // than jumping. Until it has measured (and in static markup) each option paints its own plate, as before.
-  const track = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(track, ref);
   const selectedValue = entry && entry.value === value ? entry.value : undefined;
   // The options by value: a parent that passes a new array each render (`items={[...list]}`) keeps the same buttons, so
@@ -157,7 +150,7 @@ export const Segmented = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
         // docs/PRODUCT_UI.md); the label is already its name, so the tooltip only shows.
         return iconOnly ? <Tooltip key={option.value} side="bottom" describes={false} trigger={button}>{option.label}</Tooltip> : button;
       })}
-      {name ? <input ref={hidden} type="hidden" name={name} form={form} disabled={disabled} value={value ?? ""} /> : null}
+      <FormValue name={name} form={form} disabled={disabled} value={value ?? ""} />
     </div>
   );
 }));

@@ -1,4 +1,6 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { FormValue, useFormReset } from "./form-value.tsx";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, KeyboardEvent, SyntheticEvent } from "react";
@@ -35,42 +37,34 @@ export interface ColorFieldProps extends Omit<InputProps, "value" | "defaultValu
 }
 
 /** A hex editor. Partial drafts stay visible; blur/Enter commit and Escape restores. */
-export const ColorField = fieldControl(forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
+export const ColorField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, ColorFieldProps>(function ColorField(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { alpha, opacityLabel = "Opacity", groupLabel = "Color and opacity", value, defaultValue = "#8D4DF3", onValueChange, size, variant, fullWidth, className, onChange, onBlur, onKeyDown, invalid, required, name, readOnly, disabled, ...rest } = useFieldControl(ColorField, props);
   const initial = normalizeHexColor(defaultValue) ?? "#8D4DF3";
-  const [localValue, setLocalValue] = useState(initial);
-  const committed = value === undefined ? localValue : normalizeHexColor(value) ?? value;
+  const [committed, setCommitted, putCommitted] = useControllableValue(value === undefined ? undefined : normalizeHexColor(value) ?? value, initial, onValueChange);
   const displayHex = (hex: string) => alpha ? hex.slice(1, 7) : hex;
   const [draft, setDraft] = useState(displayHex(committed));
   const inputRef = useRef<HTMLInputElement | null>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
   const draftInvalid = draft !== "" && normalizeHexColor(draft) === null;
 
-  useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]);
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = inputRef.current?.form;
-    if (!form) return;
-    const reset = () => { setLocalValue(initial); setDraft(displayHex(initial)); };
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value, initial, alpha]);
+  useEffect(() => { setDraft(displayHex(committed)); }, [committed, alpha]); // eslint-disable-line react-hooks/exhaustive-deps -- displayHex reads only alpha, which is in the list
+  useFormReset(inputRef, () => { putCommitted(initial); setDraft(displayHex(value === undefined ? initial : committed)); });
 
   function commit(event?: SyntheticEvent) {
     let next = draft === "" && !required ? "" : normalizeHexColor(draft);
     if (alpha && next && next.length === 7 && committed.length === 9) next += committed.slice(7);
     if (next === null) { setDraft(displayHex(committed)); return; }
-    if (value === undefined) { setLocalValue(next); setDraft(displayHex(next)); }
-    else setDraft(displayHex(committed));
-    if (next !== committed) onValueChange?.(next, event);
+    setDraft(displayHex(value === undefined ? next : committed));
+    if (next !== committed) setCommitted(next, event);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented || composing(event)) return;
+    // Enter and Escape are the field's only while a draft waits (SF-47).
+    if (event.defaultPrevented || composing(event) || draft === displayHex(committed)) return;
     if (event.key === "Enter") { commit(event); event.preventDefault(); }
     if (event.key === "Escape") { setDraft(displayHex(committed)); event.preventDefault(); }
   }
@@ -94,9 +88,8 @@ export const ColorField = fieldControl(forwardRef<HTMLInputElement, ColorFieldPr
       onValueChange={(percent, event) => {
         if (percent === null) return;
         const next = (committed.slice(0, 7) || "#000000") + Math.round(percent / 100 * 255).toString(16).padStart(2, "0").toUpperCase();
-        if (value === undefined) setLocalValue(next);
-        if (next !== committed) onValueChange?.(next, event);
+        if (next !== committed) setCommitted(next, event);
       }} />
-    {name && <input type="hidden" name={name} value={committed} disabled={disabled} form={rest.form} />}
+    <FormValue name={name} value={committed} disabled={disabled} form={rest.form} />
   </InputGroup>;
 }));

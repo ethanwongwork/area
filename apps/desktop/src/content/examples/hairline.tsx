@@ -34,7 +34,7 @@ export function HairlineScreen() {
         {FIGURES.map(({ id, Figure }) => (
           <section key={id} className="ex-hl__card">
             <Figure aria-hidden className="ex-hl__figure" />
-            <EmptyState title="Title" description="Description" actions={<Button variant="outline" tone="neutral" size="sm">Action</Button>} titleAs="h3" />
+            <EmptyState title="Title" description="Description" actions={<Button variant="outline" tone="neutral" size="sm">Action</Button>} headingLevel={3} />
           </section>
         ))}
       </div>

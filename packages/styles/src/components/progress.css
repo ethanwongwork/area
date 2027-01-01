@@ -8,7 +8,7 @@
     block-size: var(--_progress-size);
     border-radius: var(--area-radius-full);
     /* The rail is Slider's: a fill on a rail is one role, and the two used different greys. */
-    background-color: var(--_progress-track, var(--area-fill-track)); /* spec (audit S5): the Switch and Slider off track, #e2; a fill, so Contrast leaves it (the fill on it is what reads) */
+    background-color: var(--area-fill-track); /* spec (audit S5): the Switch and Slider off track, #e2; a fill, so Contrast leaves it (the fill on it is what reads) */
     overflow: hidden;
     /* The Tracks stroke group's edge, inside the trough (axes/stroke-groups.ts, 2026-10-30). */
     outline: var(--area-stroke-width) solid var(--area-edge-tracks);
@@ -19,8 +19,9 @@
    * The value moves the fill with a transform, not its width (docs/MOTION.md, crispness 2: animate
    * transform only; motion pass 2026-10-07). The bar is the track's full width and slides in from
    * the inline start by (100 - value)%; the track's own pill clips its start, the bar's pill draws
-   * its end, so the shape is the width-based fill's. The offset is rounded to a whole pixel so the
-   * end rests on the pixel grid. React writes `--_progress-value` (0-100), Progress and Meter alike.
+   * its end, so the shape is the width-based fill's. The offset is rounded up to a whole pixel,
+   * away from the full bar, so the end rests on the pixel grid and a value of 0 draws nothing (rounded to the nearest, it
+   * left half a pixel of fill on a bar of a fractional width, Plan's segments; SF-52, 2026-12-23). React writes `--_progress-value` (0-100), Progress and Meter alike.
    * Only the translate moves (plan A5.7, 2026-11-11): the width is never transitioned, so neither a value change nor
    * the switch to indeterminate lays the bar out on every frame. A translate rather than a scale keeps the bar's pill
    * end round at every value. Slow ease-out: a value change is a state change (MOTION.md easing table).
@@ -30,7 +31,7 @@
     block-size: 100%;
     border-radius: inherit;
     background-color: var(--_progress-fill);
-    translate: round(nearest, calc((var(--_progress-value, 100) - 100) * var(--_progress-dir) * 1%), 1px) 0;
+    translate: calc(-1 * var(--_progress-dir) * round(up, calc((100 - var(--_progress-value, 100)) * 1%), 1px)) 0;
     transition: translate var(--area-duration-slow) var(--area-ease-out);
   }
   .area-progress:dir(rtl) .area-progress__bar { --_progress-dir: -1; }

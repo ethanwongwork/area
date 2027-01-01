@@ -54,7 +54,7 @@
     /* Digits of equal width, so a changing count doesn't move what follows it. */
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    vertical-align: middle;
+    vertical-align: baseline; /* the mark recipe's baseline on the line's (inset.css), as Badge and Kbd (SF-33, 2026-12-22) */
   }
 
   /* Size. */
@@ -91,9 +91,9 @@
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-tags);
   }
 
-  /* The digits sit on the marks' whole-pixel baseline (owner, 2026-11-07: "the vertical alignment the same/consistent?"):
-     a block box trims its line to cap and baseline, and the mark recipe's padding places them (inset.css, "One mark"), so
-     a Count and a Badge of one height on one line draw their text on the same pixel row at every type and density. */
+  /* The digits are centred on the plate (owner, 2026-12-28, P3-19): a block box trims its line to cap and baseline, and
+     the mark recipe's padding places them (inset.css, "One mark"), so a Count and a Tag of one height and text share one
+     baseline at every type and density (owner, 2026-11-07: "the vertical alignment the same/consistent?"). */
   @supports (text-box: trim-both cap alphabetic) {
     .area-count {
       display: inline-block;
@@ -120,7 +120,7 @@
   }
 
   @media (forced-colors: active) {
-    .area-count--soft { --_count-edge: var(--area-border-width); border: var(--_count-edge) solid CanvasText; }
+    .area-count--soft { --_count-edge: var(--area-border-width); border: var(--_count-edge) solid CanvasText; /* its own system colors: the plate forced colors put behind text hid a small count's edge */ forced-color-adjust: none; background: Canvas; color: CanvasText; }
   }
   .area-count--pill { --_count-pill: 1; }
   .area-count--rounded { --_count-pill: 0; }

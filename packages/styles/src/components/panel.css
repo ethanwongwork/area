@@ -16,6 +16,9 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-panel {
+    /* The UI's text, as every other container (SF-30, 2026-12-22): bare text in it was the page's 15 / 22 beside 13 / 18. */
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
     /* spec (owner, 2026-09-28, three rounds: consistent spacing; "look at what Figma and Cursor do";
        "the margins are too big … make sure the padding for the inset buttons is even"): the inset is
        12 at sm and 16 at md, for the sides and the last field above a rule. A section heading and the
@@ -41,6 +44,9 @@
     /* Published under the panel prefix for nested parts (PropertyList), so a Popover's or a
        ColorPicker's own --_inset can't leak into them (audit F-27). */
     --_panel-inset: var(--_side);
+    /* How far a list of rows may hang its plates into the inset: 2 short of the panel's outer edge (owner, 2026-12-28,
+       P3-15). A small panel at Compact is 6 in, the rows' own pad, so its plates met the edge. */
+    --_panel-hang: calc(var(--_inset) - var(--area-space-2));
     /* The drawn corner, published so a Surface inside the panel nests concentrically with it (surface.css). */
     --_panel-corner: var(--_fr-block); /* the frame recipe's block corner (surface.css) */
     /* spec (owner, 2026-09-28: "shouldn't there be differences in text size and gaps between medium and
@@ -172,6 +178,10 @@
      the bar sits at the panel's edge, as Figma's panels draw it; sections keep their stack. */
   .area-panel__body.area-scroll-area { padding: 0; overflow: hidden; }
   .area-panel__body > .area-scroll-area__viewport { padding: 0 var(--_side-end) var(--_side) var(--_side-start); }
+  /* Room for a focus ring under the bar: the first heading's toggle and actions start on the scroller's top edge, which
+     cut theirs (system review 2026-12-22, SF-65). The body reaches that far up under the bar and nothing moves. */
+  .area-panel__bar + .area-panel__body.area-scroll-area { --_ring-room: calc(var(--area-focus-offset) + var(--area-focus-width)); margin-block-start: calc(-1 * var(--_ring-room)); }
+  .area-panel__bar + .area-panel__body > .area-scroll-area__viewport { padding-block-start: var(--_ring-room); scroll-padding-block-start: var(--_ring-room); }
   /*
    * Lists of rows in a panel (a Sidebar's Nav, a Tree view) hang their plates into the panel's inset by
    * the row's own side padding, so their text, group labels and trailing counts sit on the panel's one
@@ -186,7 +196,7 @@
     /* The panel sets the width: the list fills it, its own default measure (Nav's 240) set aside. */
     inline-size: auto;
     max-inline-size: none;
-    margin-inline: calc(var(--_panel-row-pad) * -1);
+    margin-inline: calc(min(var(--_panel-row-pad), var(--_panel-hang)) * -1);
   }
   /* A Nav group's heading standing alone in a panel, over a list that is not a Nav (the desktop app's Sidebar: a list's
      name and its search over a Tree view, 2026-11-01), takes the same pad, so its name sits on the panel's text column
@@ -257,6 +267,11 @@
    * in the same column as every row's action (Figma: 180 and 208 in its 240 panel, 4 apart). */
   .area-panel__heading-text { flex: 1; min-inline-size: 0; margin: 0; font: inherit; }
   .area-panel__actions { display: flex; align-items: center; gap: var(--area-space-4); flex-shrink: 0; }
+  /* On the row actions' column: the heading's hang into the end inset is theirs (`--_action-hang`, below; SF-31, 2026-12-22).
+     Its icon stood 21 from the panel's edge over row actions at 13. Only a ghost Button hangs, since what is seen of it,
+     its glyph, then lands on the column. A control that draws its own edge or plate (a Segmented, an outline Button) ends on
+     the column itself, as the fields under it do (system pass 2026-12-23, S4-03). */
+  .area-panel__heading > .area-panel__actions:has(> .area-button--ghost):not(:has(> .area-button--ghost ~ :is(.area-button:not(.area-button--ghost), .area-segmented, .area-toggle-group, .area-select, .area-custom-select, .area-input, .area-switch, .area-badge, .area-count))) { margin-inline-end: calc(-1 * var(--_action-hang)); }
 
   /*
    * spec (docs/specs/inspector.md, collapsible sections): the title is a disclosure button
@@ -308,7 +323,7 @@
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows the chevron. */
   @media (hover: hover) {
     .area-panel__chevron { opacity: 0; }
-    .area-panel__heading:hover .area-panel__chevron { opacity: 1; transition-duration: var(--area-hover-in); }
+    .area-panel__heading:hover .area-panel__chevron { opacity: 1; transition-duration: 0s; }
   }
   /*
    * A section's count (owner, 2026-10-30, docs/research/inspector-panel-2026-10-30, "Section headings carry more"):
@@ -376,6 +391,32 @@
   }
   .area-panel__row-controls > :only-child { grid-column: 1 / -1; }
   .area-panel__row-controls > * { min-inline-size: 0; }
+  /*
+   * Two Number fields side by side stack when either can't show its value in its half (P3-01, owner 2026-12-28: at type 16,
+   * Comfortable, "320" was cut to "3…" in a 240 panel): a wrapping row, each field half of it (the two columns above) and
+   * never narrower than its value, so the pair's own content decides at any panel width, type or density. Stacked, each
+   * takes the whole row, a panel row's gap apart, and only then does a longer value end in an ellipsis.
+   */
+  .area-panel__row-controls:has(> .area-number-field + .area-number-field, > .area-panel__row-cell) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--_panel-row-gap) var(--_panel-gap);
+  }
+  .area-panel__row-controls:has(> .area-number-field + .area-number-field) > .area-number-field,
+  .area-panel__row-cell { flex: 1 1 calc((100% - var(--_panel-gap)) / 2); max-inline-size: 100%; }
+  .area-panel__row-controls:has(> .area-number-field + .area-number-field) > .area-number-field,
+  .area-panel__row-controls > .area-panel__row-cell:has(> .area-number-field) { min-inline-size: auto; }
+  /* What a field asks for is its value, not a text box's 20 characters (as in an Input group). */
+  @supports (field-sizing: content) {
+    :is(.area-panel__row-controls:has(> .area-number-field + .area-number-field), .area-panel__row-cell) > .area-number-field > .area-number-field__control { field-sizing: content; }
+  }
+  /* A caption over its own control; it never widens the pair. */
+  .area-panel__row-cell { display: flex; flex-direction: column; gap: var(--_panel-label-gap); }
+  .area-panel__row-cell > .area-panel__row-label { inline-size: 0; min-inline-size: 100%; }
+  /* The row's action stays on the controls, clear of the captions; beside a stacked pair, on the last field. */
+  .area-panel__row:has(> .area-panel__row-controls > .area-panel__row-cell) > .area-panel__row-action { align-self: stretch; padding-block-start: calc(var(--_panel-label-leading) + var(--_panel-label-gap)); }
+  .area-panel__row:has(> .area-panel__row-controls > .area-panel__row-cell > .area-number-field) > .area-panel__row-action { align-self: end; block-size: var(--_row); padding-block-start: 0; }
+  .area-panel__row:has(> .area-panel__row-controls > .area-panel__row-cell:last-child > .area-number-field--sm) > .area-panel__row-action { block-size: var(--area-control-sm); }
   .area-panel__row:has(> .area-panel__row-action),
   .area-panel--action-column .area-panel__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--_row); }
   /*
@@ -394,7 +435,7 @@
      and its label's cap on the row's centre (plan B2.2, B2.5; it sat at the top of its 24 lane, its cap 5 above the
      row's centre). */
   .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) { min-block-size: var(--area-control-sm); align-items: center; }
-  .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) > .area-choice-label { margin-block-start: 0; }
+  .area-panel__row-controls > .area-checkbox:not(:has(.area-choice-label__description)) > .area-choice-label { margin-block: 0; }
   .area-panel__section:has(:is(.area-panel__row-action, .area-box-field__toggle, .area-property-list__actions)) .area-panel__row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--_row);
     margin-inline-end: calc(-1 * var(--_action-hang));

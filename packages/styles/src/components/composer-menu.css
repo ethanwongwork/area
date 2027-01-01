@@ -20,6 +20,8 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  /* A group is a run of the list's rows, so it keeps the list's row gap (SF-32, 2026-12-22: its rows touched). */
+  .area-composer-menu__group { display: flex; flex-direction: column; gap: var(--area-ui-row-gap); }
   /* A file's folder: Menu's trailing ink at the row's own size, at the row's end, cut from its start so the nearest
      folder stays (Claude Code's right-aligned, RTL-ellipsis directory; Cursor's trailing text at most 180). */
   /* The name takes the row, so the path ends it (a margin on the path would follow the path's own RTL direction). */

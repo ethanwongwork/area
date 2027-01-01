@@ -62,6 +62,16 @@ describe("density's gaps and heights at type 13 (docs/research/system-evaluation
     }
   });
 
+  it("never gives a larger control the smaller icon-to-label gap (system review S5, 2026-12-22)", () => {
+    expect(at("28", "gap-sm", "gap-md", "gap-lg")).toEqual([4, 4, 6]);
+    expect(at("32", "gap-sm", "gap-md", "gap-lg")).toEqual([6, 6, 6]);
+    expect(at("36", "gap-sm", "gap-md", "gap-lg")).toEqual([8, 8, 8]);
+    for (const base of TYPE_SIZES) for (const density of Object.keys(DENSITY_LEVELS) as DensityId[]) {
+      const evaluate = resolver(base, density);
+      expect(evaluate("--area-gap-lg"), `${base} / ${density}`).toBeGreaterThanOrEqual(evaluate("--area-gap-md"));
+    }
+  });
+
   it("names the page inset the feed computes: 32, Compact 24, Comfortable 40 (A1.4)", () => {
     expect([...at("28", "inset-page"), ...at("32", "inset-page"), ...at("36", "inset-page")]).toEqual([24, 32, 40]);
   });

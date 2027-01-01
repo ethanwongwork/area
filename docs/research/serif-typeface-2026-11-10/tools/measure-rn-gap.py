@@ -1,4 +1,4 @@
-import sys
+import os, sys
 sys.argv=['x']
 exec(open('survey2.py').read().split("def gl(f,ch)")[0])
 from lib import G
@@ -17,7 +17,7 @@ def kern(f,a,b):
                 v=st.Class1Record[c1].Class2Record[c2].Value1
                 if v and v.XAdvance: return v.XAdvance
     return 0
-SERIF.append(('Area now', lambda: TTFont('/Users/ethanwong/Desktop/area/.claude/worktrees/variable-serif-typeface-df1f42/typefaces/area-serif/build/AreaSerif-Regular.ttf')))
+SERIF.append(('Area now', lambda: TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../typefaces/area-serif/build/AreaSerif-Regular.ttf'))))
 for n,load in SERIF:
     if n in ('Georgia Pro','Area Serif 0.2'): continue
     try: f=load()

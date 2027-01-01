@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react
 import { toggletipVariants, tooltipVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredToggletip } from "./Overlays.tsx";
-import type { OverlayAlign, OverlaySide } from "./overlay.ts";
+import type { OverlayAlign, OverlaySide, OpenChangeEvent } from "./overlay.ts";
 
 type ToggletipVariants = VariantProps<typeof MANIFESTS.toggletip>;
 
@@ -24,17 +24,17 @@ export interface ToggletipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   align?: OverlayAlign;
   /** The gap from the button, in pixels. */
   offset?: number;
-  /** Hover delay before the preview, in milliseconds (Tooltip's 500). */
+  /** Hover delay before the preview, in milliseconds (Tooltip's 300). */
   delay?: number;
   /** Whether the note is open, controlled. */
   open?: boolean;
   /** Whether the note starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when a press, Escape or a click outside opens or closes the note. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when a press, Escape or a click outside opens or closes the note. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
-export const Toggletip = forwardRef<HTMLButtonElement, ToggletipProps>(function Toggletip(
+export const Toggletip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggletipProps>(function Toggletip(
   { content, icon = "info", size, label, side = "top", align, offset, delay, open, defaultOpen, onOpenChange, className, type = "button", "aria-label": ariaLabel, ...rest },
   ref,
 ) {

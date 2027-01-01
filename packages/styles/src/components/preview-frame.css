@@ -34,8 +34,8 @@
   .area-preview-frame--landscape { --_aspect: 4 / 3; } /* spec: the gallery's tiles */
   .area-preview-frame--wide { --_aspect: 2; } /* spec: the app's colour preview */
   .area-preview-frame--surface { --_ground: var(--area-bg-surface); }
-  /* Figma's well, Box model's ground: a recess in the panel, outlined by the swatch ring as Asset row's well. */
-  .area-preview-frame--subtle { --_ground: var(--area-bg-well); --_edge: var(--area-token-swatch-ring); }
+  /* Figma's well, Box model's ground: a recess in the panel, outlined by the picture hairline as Asset row's well. */
+  .area-preview-frame--subtle { --_ground: var(--area-bg-well); --_edge: var(--area-edge-media); }
 
   /* The content is contained and only ever scaled down (Figma scale-down, Penpot contain, Polaris max 100%). An svg
      keeps its own size. */
@@ -59,9 +59,9 @@
     --_checker-cell: var(--area-space-8); /* spec: Figma 10.67; Area's nearest step */
     --_ground: var(--area-bg-surface);
   }
-  /* A pattern or a colour takes the swatch ring: translucent, it shows evenly over any paint, as the gallery's painted
+  /* A pattern takes the picture hairline and a colour the swatch ring: translucent, it shows evenly over any paint, as the gallery's painted
      tiles and Color swatch (a solid line read as a mat around a colour). */
-  .area-preview-frame--checker,
+  .area-preview-frame--checker { --_edge: var(--area-edge-media); }
   .area-preview-frame:has(> .area-preview-frame__paint) { --_edge: var(--area-token-swatch-ring); }
   .area-preview-frame--checker::before,
   .area-preview-frame:has(> .area-preview-frame__paint)::before {

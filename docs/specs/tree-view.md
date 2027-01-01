@@ -73,7 +73,7 @@ notion   a[treeitem] 30px, radius 6, ink rgb(95, 94, 89)
 area     div[treeitem] 32px, radius 8, padding-start 8 + depth × 22 (20 at pass 1)
   chevron  16px slot (Area chevron glyph), 20px hover plate, 24px pointer target outside it
   icon     16px, 6px after the chevron slot
-  label    6px after the icon; a cut label fades out over its last 24 (2026-10-31; was an ellipsis)
+  label    6px after the icon; a cut label fades out over its last 24, one that fits never does (2026-12-22, D-47)
   unseen   6 dot in accent-indicator at the row's end, before the status (components audit D6)
   status   git's letter A M D U R, 12 w500 tabular, in fg-change-<status>; the word is read out
   actions  end of row; controls shown on hover, focus and selection
@@ -404,3 +404,42 @@ as before: same pitch, plate, ring and columns (frames in the Library work's scr
   reference's). The tree does not own the field or the rename; the consumer gives an Editable text and takes its value.
 - Measured in the app's Sidebar (type 13, row 26): the name's first glyph at x 134 before and while editing; the field
   126 to 258, 26 tall; the changed dot's centre 0 off the row's.
+
+### 2026-12-22 · One ring on a row (SF-65)
+
+- Each row carries `area-tree-view__row`, so a page's focus rule for unclassed elements leaves it alone; the app drew a second ring 2 outside this one.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
+
+- A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Only a cut name fades (SF-27, D-47)
+
+- The end fade was a standing mask, so a name that fits but ends in its last 24 read as cut. It is driven by the name's own scroll now (inset.css, "A row's cut name fades"). Tree view skips off-screen rows only past 60 rows, so a tree that hugs its names is as wide as the longest.
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.
+
+### 2026-12-23 · Checkbox's own box and mark (R-14, D-34); row actions at sm and in a panel
+
+- A checkbox tree drew the icon set's check at the icon weight in the 16 icon slot. It draws Checkbox's box (`mark-box`, 14 at type 13) and mark (`M5 8.5l2 2 4-5` on a fixed 16 grid, 1.5 at type 13, stepping with the icon weight), centred in the same slot, so the columns do not move.
+- Row actions read the row's own height: at sm they fill the row (inset 0, the row's corner), where they stood 2 in from the end and 0 from the top; in a panel at md they stand 2 in on every side, where they touched the end.
+- Measured in 200 and 240 wide columns at type 12 Compact, 13 and 16 Comfortable: a long name fades, a short one never does.
+
+### 2026-12-27 · Disabled rows and trailing text (C5B-03, C5B-05)
+
+- A press on a disabled row focused it, and Enter then activated it (Space checked it). A disabled row takes no focus and a press on it leaves focus where it was; Left skips a disabled parent; the arrows step from a row's own place in the list.
+- The name gives way before the trailing text, which keeps its words up to half the row, then ends in an ellipsis: at 180 wide a "12" had a box of 2.6 and ended 5 past the row. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A row's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

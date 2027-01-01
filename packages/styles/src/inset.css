@@ -33,6 +33,37 @@
     padding-inline-start: max(var(--_inset-start), var(--_corner-clear));
     padding-inline-end: max(var(--_inset-end), var(--_corner-clear));
   }
+  /* A side that ends in a nested square keeps the square's own even inset instead: it carries its own concentric corner,
+     so the round end has nothing to clear (system review 2026-12-22, SF-20; at a pill the clearance held it 5 to 8 off
+     the edge and 2 to 3 off the top). */
+  .area-input:has(> .area-input__action:last-child),
+  .area-number-field:has(> :is(.area-number-field__steppers, .area-number-field__trailing):last-child) { padding-inline-end: var(--_inset-end); }
+  .area-number-field:has(> .area-number-field__steppers:first-child) { padding-inline-start: var(--_inset-start); }
+  /* A typed value sits on the pixel a label beside it does (system review 2026-12-22, SF-18). A native text control takes
+     no cap trim: the browser centres its line and, when the font's line is odd in the room, falls half a pixel out, up in
+     Input and Select (1 high at type 13 and 16), down in Number field (1 low at 15). `--_value-base` is where the capitals'
+     baseline falls when they are centred, and `--_value-over` how far past a whole pixel it is, negative when it rounds
+     up. The control fills its shell, which falls to the lower pixel; when the label rounds the other way, twice the
+     overhang below it brings it back. Select centres its line in
+     whole pixels and falls to the upper one, so when the label rounds down it takes twice that above. */
+  .area-input__control:not([type="file"]), .area-number-field__control, .area-select {
+    --_value-base: calc((var(--_height) + 1cap) / 2);
+    --_value-over: calc(var(--_value-base) - round(nearest, var(--_value-base), 1px));
+  }
+  .area-input__control:not([type="file"]), .area-number-field__control { block-size: 100%; padding-block: 0 max(0px, calc(2 * var(--_value-over))); }
+  .area-select { padding-block: max(0px, calc(-4 * var(--_value-over))) 0; }
+  /* The browser's own box holds a base-select's value, where no ellipsis reaches, and a long value ran under the chevron to
+     the field's edge. It wraps in the text column instead, on a line as tall as the field, so the field shows its first
+     line alone: a long value ends at a word, clear of the chevron (SF-26, PK-2). */
+  @supports (appearance: base-select) {
+    .area-select {
+      --_value-line: calc(var(--_height) - 2 * var(--area-stroke-width) - max(0px, calc(-4 * var(--_value-over))));
+      align-items: flex-start;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: var(--_value-line);
+    }
+  }
   .area-panel__bar {
     --_box-height: var(--_bar);
     /* The panel's edge, counted once (panel.css --_edge; 0 when flush), so the title shares the rows' column. */
@@ -119,8 +150,8 @@
    * The trailing edge mirrors the glyph edge for a check, a chevron, a switch or a glyph shortcut. `rows.test.mjs`
    * holds every term for every family.
    */
-  :is(.area-menu__item, .area-nav__item, .area-tree-view [role="treeitem"]) > :is(.area-menu__icon, .area-nav__icon, .area-tree-view__icon) { color: var(--area-fg-muted); }
-  .area-menu__item--danger > .area-menu__icon { color: inherit; }
+  :is(.area-menu__item, .area-nav__item, .area-tree-view [role="treeitem"]):not(.area-menu__item--danger) > :is(.area-menu__icon, .area-nav__icon, .area-tree-view__icon) { color: var(--area-fg-muted); }
+  .area-menu__item--danger > .area-menu__icon { color: inherit; } /* the row rule above leaves it out: as `:is()` it outranked this one (2026-12-22) */
   .area-menu__separator, .area-nav__group > .area-nav__separator {
     margin-block: calc(round(nearest, calc(var(--area-space-6) - 1px * var(--area-ui-dense)), 1px) - var(--area-ui-row-gap));
     margin-inline: 0;
@@ -171,45 +202,38 @@
    *   --_mark-chip    1 for the chip role (an object: Tag, Kbd), which takes the small corner instead
    * and reads the outputs:
    *   --_mark-side         its text side: (H − 6) / 2 from the outer edge, the edge counted once (4 / 6 / 8)
-   *   --_mark-baseline     the cap's whole-pixel baseline from the plate's top, edge + round((H − 2 · edge + 1cap) / 2),
-   *                        so marks of one height draw their words on one pixel row at every type and density
-   *   --_mark-cap-above/-below  the trimmed text part's block padding that places that baseline (the part fills the box)
-   *   --_mark-slot-shift   how far a dot or icon moves to centre on the label's cap, never on the plate (at most 0.5)
+   *   --_mark-cap-pad      the trimmed text part's block padding, (H − 1cap) / 2 inside the border: the cap is centred on the
+   *                        plate exactly (the part fills the box), as a dot or an icon beside it is, and marks of one
+   *                        height and text still share one baseline. It was rounded to a whole pixel until 2026-12-28
+   *                        (owner, P3-19), up to 0.48 off centre
    *   --_mark-corner       pill role: the Corner setting's corner for H, or full while the Pills flag is set (one value,
    *                        a pill is radius-full, never full plus a term); chip role: the
    *                        small corner (radius-small), at most H / 2. At Corner 0 chips are square and pills stay
    *                        pills while the Pills set lists them (Indicator's count and Citation are always round)
    *   --_mark-text/-leading  the mark text: text-xs on sm and md, the UI text above md, never moved by density (B5.2)
    *   --_mark-gap          its internal gap: 2 at sm, 4 above
-   * Every value is whole at type 12 to 16 and every density: the ladder is the small line (14, 16, 18 or 20) plus 0, 4 or
-   * 8, so H, (H − 6) / 2 and the rounded baseline are whole pixels. 1cap resolves on the part that reads it.
+   * H and (H − 6) / 2 are whole pixels at type 12 to 16 and every density: the ladder is the small line (14, 16, 18 or 20)
+   * plus 0, 4 or 8. The cap's place is not: centring outranks the grid there. 1cap resolves on the part that reads it.
    */
   :where(.area-badge, .area-count, .area-tag, .area-kbd, .area-citation:not(.area-citation--footnote), .area-indicator--count, .area-stepper-step__marker) {
     --_mark-border: 0px;
     --_mark-pill: 1;
     --_mark-chip: 0;
     --_mark-side: calc((var(--_mark-height) - var(--area-space-6)) / 2 - var(--_mark-border));
-    --_mark-baseline: calc(var(--area-stroke-width) + round(nearest, calc((var(--_mark-height) - 2 * var(--area-stroke-width) + 1cap) / 2), 1px));
-    --_mark-cap-above: calc(var(--_mark-baseline) - 1cap - var(--_mark-border));
-    --_mark-cap-below: calc(var(--_mark-height) - var(--_mark-baseline) - var(--_mark-border));
-    --_mark-slot-shift: calc(var(--_mark-baseline) - 1cap / 2 - var(--_mark-height) / 2);
+    --_mark-cap-pad: calc((var(--_mark-height) - 1cap) / 2 - var(--_mark-border));
     --_mark-corner: calc((1 - var(--_mark-chip)) * max(var(--area-radius-min), round(down, calc(var(--_mark-height) * var(--area-radius-factor)), 2px), var(--_mark-pill) * var(--area-radius-full)) + var(--_mark-chip) * min(var(--area-radius-small), calc(var(--_mark-height) / 2)));
     --_mark-lg: max(0, sign(var(--_mark-height) - var(--area-mark-label-md)));
     --_mark-text: calc(var(--area-control-xs-text) + (var(--area-control-md-text) - var(--area-control-xs-text)) * var(--_mark-lg));
     --_mark-leading: calc(var(--area-control-xs-leading) + (var(--area-control-md-leading) - var(--area-control-xs-leading)) * var(--_mark-lg));
     --_mark-gap: calc(var(--area-space-2) * (1 + max(0, sign(var(--_mark-height) - var(--area-mark-label-sm)))));
   }
-  /* The text part of each mark, trimmed to cap and baseline and padded to fill the plate, so the baseline lands where
-     the recipe puts it (Count and Indicator's count are their own text). */
+  /* The text part of each mark, trimmed to cap and baseline and padded to fill the plate, so its capitals are centred on
+     it (Count and Indicator's count are their own text). A dot or an icon is centred on the plate too, so on them. */
   @supports (text-box: trim-both cap alphabetic) {
     .area-badge > .area-badge__label, .area-tag > .area-tag__label, .area-kbd > .area-kbd__key,
-    .area-citation:not(.area-citation--footnote) > .area-citation__label, .area-count, .area-indicator.area-indicator--count {
+    .area-citation:not(.area-citation--footnote) > :is(.area-citation__label, .area-citation__count), .area-count, .area-indicator.area-indicator--count {
       text-box: trim-both cap alphabetic;
-      padding-block: var(--_mark-cap-above) var(--_mark-cap-below);
-    }
-    .area-badge:not(.area-badge--icon-only, .area-badge--dot-only) > :is(.area-badge__leading-icon, .area-badge__trailing-icon, .area-badge__dot),
-    .area-tag > .area-tag__icon, .area-citation:not(.area-citation--footnote) > .area-citation__icon {
-      translate: 0 var(--_mark-slot-shift);
+      padding-block: var(--_mark-cap-pad);
     }
   }
   /*
@@ -222,8 +246,9 @@
   :where(.area-code, .area-mention--soft) {
     --_chip-border: 0px;
     --_chip-content: 1.3em; /* spec: Geist and Geist Mono hhea ascent + descent */
-    --_chip-pad-block: max(0px, calc((1lh - var(--_chip-content)) / 2 - var(--_chip-border)));
-    --_chip-pad-inline: max(0px, round(nearest, calc((1lh - var(--area-space-6)) / 2 - var(--_chip-border)), 1px));
+    --_chip-line: 1lh; /* the line it sits in: a table's cell names its own (table.css, P3-16) */
+    --_chip-pad-block: max(0px, calc((var(--_chip-line) - var(--_chip-content)) / 2 - var(--_chip-border)));
+    --_chip-pad-inline: max(0px, round(nearest, calc((var(--_chip-line) - var(--area-space-6)) / 2 - var(--_chip-border)), 1px));
   }
 
   .area-button:has(> .area-button__icon:first-child),
@@ -304,7 +329,9 @@
   /* Combobox's toggle is the field's chevron: its square action moves in so the glyph inside it
      ends at the chevron inset, as Select's and Custom select's (the plate keeps its size). */
   .area-combobox > .area-input:has(> .area-input__action:last-child) {
-    --_inset-end: max(0px, calc(var(--_chevron-inset) - (var(--_action) - var(--_icon)) / 2));
+    /* It clears the corner as their bare chevrons do, measured to the chevron (2026-12-22; at lg the clearance was
+       measured to the plate, so the chevron ended 12 from the edge, theirs 11). */
+    --_inset-end: max(0px, calc(max(var(--_chevron-inset), var(--_corner-clear)) - (var(--_action) - var(--_icon)) / 2));
   }
   .area-number-field:has(> .area-number-field__steppers:last-child) { --_box-end: var(--_step); }
   /* Split steppers and the trailing slot are nested squares too: minus at the start, plus or a picker at the end. */
@@ -356,7 +383,7 @@
    * listed box within 0.1 px, and `rows.test.mjs` holds the lists.
    */
   .area-button__label, .area-chip__label, .area-badge__label, .area-tag__label, .area-citation__label,
-  .area-segmented__label, .area-tabs__text, .area-code__label, .area-token__label,
+  .area-segmented__label, .area-tabs__text, .area-code__label, .area-token-row__value, .area-token__label,
   .area-nav__text, .area-menu__text, .area-input__affix, .area-command-palette__description, .area-command-palette__path,
   .area-popover__step, .area-composer-menu__path, .area-tree-view__label, .area-tree-view__trailing:not(:has(> *)), .area-tree-view__status,
   .area-selection-bar__count,
@@ -368,14 +395,46 @@
     min-inline-size: 0;
   }
   /* Line slots: trimmed, the line given back, so the plate keeps its height. */
-  .area-tooltip__text, .area-setting-row__text:not(:has(> .area-setting-row__description)) .area-setting-row__label,
-  .area-panel__row-label, .area-time-field__segment, .area-time-field__literal, .area-accordion-item__label {
+  .area-tooltip__text, .area-setting-row__label,
+  .area-panel__row-label, .area-time-field__segment, .area-time-field__literal, .area-accordion-item__label,
+  /* Words beside an icon, a mark or a Button (system review 2026-12-22, SF-17): a head's title, a row's words, a status
+     beside its glyph. Centred by the line box they sat 0.62 high at type 13 (0.68 at 16) beside marks and controls that
+     centre on the cap. A part that is a flex row of its own takes the trim on its words, never on itself. */
+  .area-alert__title, .area-alert__description, .area-alert > .area-alert__link, .area-toast__content > *,
+  .area-turn-notice__text, .area-message__status-text,
+  .area-approval__title, .area-approval__label, .area-approval__hint-text,
+  .area-queue__title, .area-queue__text, .area-plan__title, .area-plan__count,
+  .area-plan__text:not(:has(> .area-plan__detail)), .area-plan__words,
+  .area-edit-summary__title, .area-edit-summary__base, .area-edit-summary__added, .area-edit-summary__deleted, .area-edit-summary__status,
+  .area-step__verb, .area-step__detail, .area-step__meta, .area-stepper-step__title,
+  .area-timeline-item__title, .area-timeline-item__meta, .area-timeline-item__time,
+  .area-breadcrumb__text, :is(.area-breadcrumb__link, .area-breadcrumb__page):not(:has(> *)),
+  .area-board-column__title, .area-board-column__add-label, .area-board-card__title,
+  .area-code-block__title:not(:has(> *)), .area-code-block__language,
+  .area-card__footer > span:not([class]), .area-card__footer > .area-stack > span:not([class]), .area-card__footer > .area-card__description:not(:has(> *)),
+  .area-panel__heading-text:not(:has(> :not(.area-panel__count))), .area-panel__toggle-text, .area-panel__summary:not(:has(> *)), .area-panel__summary > span:not([class]),
+  .area-color-picker__header > span, .area-color-picker__heading > span, .area-color-picker__contrast-ratio,
+  .area-asset-row__name, .area-attachment__name, .area-file-upload-item__meta > span:not(.area-file-upload-item__separator, .area-file-upload-item__status, .area-sr-only), .area-file-upload-item__status > span:not(.area-file-upload-item__separator), .area-composer-group__note,
+  .area-description-list__label, .area-description-list__value:not(:has(> :not(.area-link, .area-badge, .area-tag, .area-count, .area-kbd, .area-code))), .area-description-list__more-label,
+  .area-hover-card__meta > :not(:has(> *)), .area-hover-card__meta > * > span,
+  :is(.area-inline-list--rule, .area-inline-list--none) > .area-inline-list__item > :not(:has(> *)), .area-inline-list__item > * > svg ~ span,
+  .area-table__group-name, .area-table__group-count, .area-table__group-summary,
+  .area-pagination__status > span, .area-calendar__day-number, .area-prompt-suggestions__text,
+  .area-video-player__clock:not(:has(> .area-video-player__clock-text)), .area-video-player__clock-text,
+  .area-slider__label, .area-slider__value,
+  /* A Field's label in words. One that carries a mark (a swatch, an icon) is no slot: its line's baseline is the mark's
+     foot, so the trim set the words high and a label that clips cut the mark (system pass 2026-12-23, S4-02). */
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))), :is(.area-field--horizontal, .area-field--inline) > .area-field__head > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))) {
     --_line-room: calc((1lh - 1cap) / 2);
     text-box: trim-both cap alphabetic;
     padding-block: var(--_line-room);
     /* Layout keeps 1/64 px: the two rooms and the cap can sum 0.02 short of the line, so the box rounds up to it. */
     block-size: calc-size(auto, round(up, size, 1px));
   }
+  /* Flex by their own rule for the icon they may hold; with words alone they are the slot. */
+  :is(.area-breadcrumb__link, .area-breadcrumb__page, .area-code-block__title, .area-panel__summary):not(:has(> *)), .area-hover-card__meta > :not(:has(> *)) { display: block; }
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label:not(:has(svg, img, [aria-hidden="true"]:not(.area-field__required))) { display: block; }
+  :is(.area-field--horizontal, .area-field--inline):not(:has(> .area-textarea)) > .area-field__label > .area-field__required { margin-inline-start: var(--area-space-4); }
   /* Text boxes: a block that is its own text, padded to its box. A string shortcut and a Nav row's trailing text sit
      in their row; a page number, a menu row's trailing count string, and a text-only Tooltip are their box. */
   .area-menu__shortcut:not(:has(> *)), .area-nav__trailing:not(:has(> *)), .area-menu__trailing:not(:has(> *)) {
@@ -412,7 +471,7 @@
    * Public text"). A mark's label is often lowercase (a tag, a tone name, a cited site), and a cap-centred lowercase
    * body sits up to the half-gap between cap height and x-height below a centred dot, icon or x: about 1px in a 14
    * plate. Tag and Citation centred their label midway, a quarter of that gap above the cap centre, until every mark
-   * took Badge's whole-pixel cap centre: Badge on 2026-11-01, Tag on 2026-11-07 and Citation on 2026-11-13 (plan B5.1,
+   * took one cap centre: Badge on 2026-11-01, Tag on 2026-11-07 and Citation on 2026-11-13 (plan B5.1,
    * VS25: it sat 0.6 high beside a Badge). The marks are one recipe (above, "One mark"). */
   .area-chip__label, .area-segmented__label, .area-tabs__label, .area-token__label, .area-code__label {
     overflow: hidden;
@@ -451,6 +510,9 @@
       line-height: var(--_leading);
       margin-block-start: max(0px, calc((var(--_size) - 1cap) / 2));
     }
+    /* Outside a card the last line leaves below what the first leaves above, so the option's lane is even (choice.css). */
+    .area-checkbox, .area-radio { --_lane: max(0px, calc((var(--area-space-24) - var(--_size)) / 2)); }
+    :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft) > .area-choice-label { margin-block-end: max(0px, calc((var(--_size) - 1cap) / 2)); }
     .area-choice-label__title { text-box: trim-start cap alphabetic; }
     .area-choice-label__description { text-box: trim-end cap alphabetic; }
     .area-choice-label__title:only-child, .area-choice-label__description:only-child { text-box-trim: trim-both; }
@@ -513,6 +575,10 @@
    *                  min(H / 2, max(min(radius-floor, own), corner − distance × concentric)) + pill × full;
    *                  at Corner Pill every control is round, so it keeps its own corner there (the third term is
    *                  far below zero until the factor reaches 0.5, as radius-list-row's)
+   * Two levels, one rule (owner, 2026-12-22, D-58). A row in a card: the row's own plate is concentric with the card it
+   * stands in (surface.css, --_chat-row), and an action in the row is concentric with that plate, so each corner is the
+   * one round it less the gap between them. Every row action reads this rule (Queue, Edit summary, Nav, Tree view, Board,
+   * Prompt suggestions, a picture's hover action); Nav, Tree view and Board wrote their own until then.
    * One named exception, a corner control beside a title (Dialog's and Drawer's close, a titled Popover's close; plan B6.5,
    * conductor 2026-11-14): the title's cap sits on the surface inset, with or without the control, so every surface keeps
    * one text grid; the control centres on the title's cap vertically and keeps its glyph on the side column (the edge
@@ -528,16 +594,81 @@
     .area-alert > .area-alert__dismiss > .area-button, .area-alert > .area-alert__actions:last-child > .area-button:last-child,
     .area-alert--multiline > .area-alert__actions > .area-button:last-child,
     .area-calendar__nav > .area-button, .area-queue__item .area-button, .area-edit-summary__head .area-button,
+    .area-design-card__header .area-button,
     .area-edit-summary__file .area-button, .area-panel__bar > .area-button:last-child,
     .area-color-picker__header > .area-button:last-child,
     .area-code-block__header > .area-code-block__actions:last-child > .area-button:last-child,
-    .area-code-block > .area-code-block__actions > .area-button:last-child).area-button {
+    .area-code-block > .area-code-block__actions > .area-button:last-child,
+    .area-nav__actions > .area-button, .area-tree-view__actions > .area-button, .area-board-card__actions > .area-button,
+    .area-board-column__actions > .area-button:last-child, .area-prompt-suggestions__dismiss .area-button,
+    .area-card__media > .area-card__overlay--reveal > .area-button).area-button {
     --_cc-own: min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * var(--area-radius-factor)), 2px)));
     --_cc-pull: calc((var(--_height) - var(--_icon)) / 2);
     --_cc-distance: var(--_cc-at, calc(var(--_cc-inset) - var(--_cc-glyph, 1) * var(--_cc-pull)));
     --_cc-round: max(min(var(--area-radius-floor), var(--_cc-own)), calc(var(--_cc-corner) - var(--_cc-near, var(--_cc-distance)) * var(--area-radius-concentric)), calc(var(--_cc-own) - (0.5 - var(--area-radius-factor)) * 1000px));
     --_shape: max(min(var(--_height) / 2, var(--_cc-round, var(--_cc-own))), var(--_button-pill) * var(--area-radius-full)); /* a pill is radius-full, one value */
   }
+
+  /*
+   * A control never runs past what holds it (system review 2026-12-22, SF-26; docs/DESIGN_SYSTEM.md, "Text that cannot
+   * fit"). A text control and a mark stop at their container's width, and their words end in an ellipsis; a joined set lets
+   * its members give way together. `:where`, so a family's own measure (a Badge's `truncate`) wins. An icon-only control
+   * keeps its square: it is placed to overhang on purpose. `overflow-x: clip` cuts sideways only, so no descender is lost.
+   */
+  :where(.area-button:not(.area-button--icon-only), .area-segmented, .area-chip, .area-badge, .area-tag, .area-combobox, .area-breadcrumb) { max-inline-size: 100%; }
+  /* A ghost Button's words are what is seen, and an edge one hangs its gutter past the column: the words stop at the
+     container, the plate its gutters further. */
+  :where(.area-button--ghost:not(.area-button--icon-only)) { max-inline-size: calc(100% + var(--_pull-start, 0px) + var(--_pull-end, 0px)); }
+  :where(.area-segmented__item, .area-chip__action, .area-combobox > .area-input,
+    .area-toggle-group > .area-button:not(.area-button--icon-only), .area-button-group > .area-button:not(.area-button--icon-only)) { min-inline-size: 0; }
+  :where(.area-segmented--icon-only) > .area-segmented__item { min-inline-size: auto; }
+  :is(.area-toggle-group, .area-button-group) > .area-button:not(.area-button--icon-only) { flex-shrink: 1; }
+  :where(.area-segmented__label, .area-chip__label, .area-badge__label, .area-tag__label, .area-table__group-name, .area-code-block__title:not(:has(> *))) { min-inline-size: 0; overflow-x: clip; text-overflow: ellipsis; }
+
+  /*
+   * A row's cut name fades (owner, 2026-10-31, pick p4: Claude Code's session list fades a name's last 24), and only a cut
+   * one (owner, 2026-12-22, D-47; SF-27): a vertical Nav row, its groups' headings and a Tree view row. The mask was always
+   * on, so a name that fits but ends in its slot's last 24 read as cut. The name's own inline scroll drives it: with
+   * nothing to scroll the timeline is inactive and there is no mask. A browser without scroll timelines ends the name in
+   * an ellipsis, which it also draws only when it must.
+   */
+  .area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child,
+  .area-tree-view__label:not([data-field]) {
+    --_cut: var(--area-space-24); /* spec: Claude Code's sidebar name fade, 24 */
+    --_cut-to: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :is(.area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child, .area-tree-view__label:not([data-field])):dir(rtl) { --_cut-to: right; }
+  @supports (animation-timeline: scroll()) {
+    .area-nav:not(.area-nav--horizontal) .area-nav__text, .area-nav__label > span, .area-nav__toggle > span:first-child,
+    .area-tree-view__label:not([data-field]) {
+      text-overflow: clip;
+      /* Scroll-linked, not timed: no duration or curve of the motion settings applies (as Code block's end fade). */
+      animation-name: area-cut-name;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  @keyframes area-cut-name {
+    from, to { mask-image: linear-gradient(to var(--_cut-to), transparent, #000 var(--_cut)); }
+  }
+
+  /*
+   * Numbers, codes and keys read left to right in every direction (system review 2026-12-22, SF-25; docs/DESIGN_SYSTEM.md,
+   * "Right to left"). Their signs and separators are neutral characters, which the line around them reorders: in Arabic
+   * and Hebrew "99+" read "+99", "9:30 AM" "AM 30:9", "#FFFFFF" "FFFFFF#" and the shortcut "⌘K" "K⌘". The shell they stand
+   * in mirrors as everything does; the run itself is isolated and keeps its order.
+   */
+  .area-count, .area-indicator, .area-citation__count, .area-avatar-group__overflow, .area-badge-group__overflow-trigger,
+  :is(.area-edit-summary__added, .area-edit-summary__deleted, .area-edit-summary__removed),
+  .area-code:not(.area-token-row), .area-token, :is(.area-code, .area-token-row) > .area-code__label, .area-token-row__value,
+  .area-code-block__pre, .area-code-block__title, .area-diff, .area-kbd, .area-kbd-group,
+  .area-time-field__segments, .area-otp-field, .area-number-field__control, .area-number-field__unit,
+  .area-chart__svg { direction: ltr; unicode-bidi: isolate; }
+  /* A sentence of numbers ("1 of 2") takes its direction from its own words. */
+  .area-plan__count, .area-pagination__status > span, .area-popover__step { unicode-bidi: plaintext; }
 
   /*
    * Two header bars (plan B4.1, 2026-11-14; DESIGN_SYSTEM.md, "Header bars"). A bar across the top of a region or a
@@ -631,8 +762,8 @@
    */
   .area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
-  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row,
-  .area-checkbox__control, .area-radio__control, .area-slider {
+  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider,
+  .area-checkbox__control, .area-radio__control, .area-slider, .area-chart__legend-item, a.area-code-block__linenumber {
     --_hit: var(--area-space-24);
     --_hit-coarse: calc(var(--area-space-40) + var(--area-space-4));
     position: relative;
@@ -644,7 +775,7 @@
   }
   :is(.area-input__action-button, .area-number-field__step, .area-chip__action, .area-chip__dismiss, .area-nav__actions > .area-button,
   .area-split-button > .area-split-button__trigger, .area-segmented__item, .area-toggle-group--soft > .area-button,
-  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-slider)::after,
+  .area-breadcrumb__link, button.area-breadcrumb__ellipsis, .area-color-swatch-picker__cell, .area-step__row, .area-design-card__tools .area-button, .area-time-field__segment, .area-color-picker__slider, .area-slider-range .area-slider, .area-chart__legend-item, a.area-code-block__linenumber)::after,
   :is(.area-checkbox__control, .area-radio__control)::before {
     content: "";
     position: absolute;
@@ -682,5 +813,22 @@
   .area-step__row { --_hit-inline: 100%; --_hit-block: var(--area-space-24); }
   .area-step--group .area-step__items .area-step__row { --_hit-block: calc(100% + var(--area-space-4)); }
   :is(.area-checkbox__control, .area-radio__control) { --_hit-block: var(--area-space-24); }
+  /* A Slider's own target is its native range input, which reads `--_hit` for its short axis (slider.css): only the input
+     turns a press into a value. The label's box covered it, and no press or drag moved the value (system review
+     2026-12-22, M-01). A Slider range reads the pointer on its rail, around both handles, so there the box stays. */
   .area-slider { --_hit-inline: 100%; }
+  /* A Design card's controls are 20 plates 4 apart, so their centres are 24 apart and each owns 24, under touch too
+     (system pass 2026-12-23, S4-04). */
+  .area-design-card__tools .area-button { --_hit-inline: var(--area-space-24); --_hit-block: var(--area-space-24); }
+  /* A time's segments are words in a field, beside each other: their own width, 24 tall. */
+  .area-time-field__segment { --_hit-inline: 100%; --_hit-block: var(--area-space-24); }
+  /* A color track is a native range, 16 tall and its own paint: the box is the input's own, under its thumb, so a press on
+     it moves the value and a thumb is still picked up where it is held (S4-10). */
+  .area-color-picker__slider { --_hit-inline: 100%; --_hit-block: var(--area-space-24); isolation: isolate; }
+  .area-color-picker__slider::after { z-index: -1; }
+  /* A chart's legend rows stand 24 apart when they wrap (chart.css): 24 tall each, and no taller under touch. */
+  .area-chart__legend-item { --_hit-block: var(--area-space-24); }
+  /* A code block's linked numbers stand on the code's own lines, one straight after another: 24 across the gutter, the
+     line tall (DA-34). */
+  a.area-code-block__linenumber { --_hit-inline: var(--area-space-24); --_hit-block: 100%; }
 }

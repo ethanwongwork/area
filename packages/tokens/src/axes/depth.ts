@@ -173,6 +173,19 @@ const rim = (alpha: string, spread = "1px") => `0 0 0 ${spread} light-dark(trans
  * takes the tooltip role's rim strength (`shadow-tooltip-rim`), so its role draws no rim either.
  */
 const FRAMED_RIM = `max(0px, calc(1px - ${v("border-width")}))`;
+/**
+ * The same for what rests in the page (owner, 2026-12-22; system review S3): a Card, a Panel, a Surface and a Composer
+ * draw a frame, and a raised thumb its own edge, so the resting, lift and framed control rims stand only where that line
+ * is missing: Stroke width 0, or the frame set fainter than the rim (Cards stroke or Edge contrast at or near 0). The
+ * brighter of the two is the one line. `shadow-control` keeps its rim, for a raised plate that has no edge of its own.
+ */
+const strongerThan = (rimAlpha: string, frameAlpha: string) => `clamp(0px, calc((${rimAlpha} - ${frameAlpha}) * 1000px), 1px)`;
+const rimAlpha = (step: string, weight: number) => `min(${num(RIM_MAX)}, calc(${v(step)} / 100 * ${num(weight)} * ${num(DARK)}))`;
+/** A frame's alpha in dark: the Cards group's amount (stroke-groups.ts, 2.5% a step), by Edge contrast. */
+const CARD_FRAME = `calc(${v("stroke-cards-step")} * 0.025 * ${v("stroke-strength")})`;
+const restingRim = (step: string, weight: number) => `max(${FRAMED_RIM}, ${strongerThan(rimAlpha(step, weight), CARD_FRAME)})`;
+/** The resting role's rim alpha, for a resting tile with no frame (a Board card). */
+export const restingRimAlpha = () => rimAlpha(TIGHT.resting.step, TIGHT.resting.rimWeight);
 /** The rim's alpha a floating surface's frame takes in dark: the float role's at the Shadow step. */
 /** The tooltip role's rim alpha, which Tooltip's own inset edge takes in dark. */
 export const tooltipRimAlpha = () => `min(${num(RIM_MAX)}, calc(${v("elevation")} / 100 * ${num(ROLES.tooltip.weight)} * ${num(DARK)}))`;
@@ -184,13 +197,13 @@ export const floatRimAlpha = () => `min(${num(RIM_MAX)}, calc(${v("elevation")} 
  * last: a list interpolates layer by layer only where both sides are outer or both inset, and a shorter list pads at its
  * end, so an element fading from outer-only layers (a tile's transparent pair) still crossfades.
  */
-export function roleShadow(role: keyof typeof ROLES | keyof typeof TIGHT): string {
+export function roleShadow(role: keyof typeof ROLES | keyof typeof TIGHT, framed = false): string {
   if (role in TIGHT) return tightShadow(role as keyof typeof TIGHT);
   const { geometry: [ga, gy, gb], weight, step } = ROLES[role as keyof typeof ROLES];
   const alpha = `${v(step)} / 100 * ${num(weight)}`;
   const d = v("shadow-size");
   // Tooltip draws its own inset edge (tooltip.css), which takes the rim's strength, so its role draws none (plan A7.1).
-  const layers = [`0 1px 0 0 ${tint(v("shadow-lip"), 1.6)}`, rim(alpha, role === "float" || role === "modal" ? FRAMED_RIM : role === "tooltip" ? "0px" : "1px")];
+  const layers = [`0 1px 0 0 ${tint(v("shadow-lip"), 1.6)}`, rim(alpha, role === "float" || role === "modal" ? FRAMED_RIM : role === "tooltip" ? "0px" : framed ? `max(${FRAMED_RIM}, calc(1px - min(1px, ${v("stroke-strength")} * 1000px)))` : "1px")];
   for (let i = 1; i <= SHADOW_SLOTS; i++) {
     const t = v(`shadow-slot-${i}-t`), g = v(`shadow-slot-${i}-g`);
     const y = `${d} * ${num(gy)}px * ${t}`;
@@ -207,7 +220,7 @@ export function roleShadow(role: keyof typeof ROLES | keyof typeof TIGHT): strin
 function tightShadow(role: keyof typeof TIGHT): string {
   const { geometry: [gy, gb, gs], weight, rimWeight, step } = TIGHT[role];
   const d = v("shadow-size");
-  const layers = [`0 1px 0 0 ${tint(v("shadow-lip"), 1.6)}`, rim(`${v(step)} / 100 * ${num(rimWeight)}`)];
+  const layers = [`0 1px 0 0 ${tint(v("shadow-lip"), 1.6)}`, rim(`${v(step)} / 100 * ${num(rimWeight)}`, restingRim(step, rimWeight))];
   layers.push(`0 calc(${d} * ${num(gy)}px) calc(${d} * ${num(gb)}px) calc(${d} * ${num(gs)}px) ${tint(`${v(step)} / 100 * ${num(weight)}`)}`);
   for (let i = 2; i <= SHADOW_SLOTS; i++) layers.push("0 0 0 0 transparent");
   layers.push(`inset 0 1px 0 0 light-dark(rgb(255 255 255 / ${v("shadow-highlight-light")}), rgb(255 255 255 / ${v("shadow-highlight-dark")}))`);
@@ -220,6 +233,10 @@ export function depthDerived(): Record<string, string> {
     ...Object.fromEntries(SHADOW_ROLES.map(role => [`${PREFIX}shadow-${role}`, roleShadow(role)])),
     // Tooltip's dark edge strength: the rim its role no longer draws outside it (plan A7.1).
     [`${PREFIX}shadow-tooltip-rim`]: tooltipRimAlpha(),
+    // A raised thumb that draws its own edge (Segmented, Toggle group, Slider, a trough's tab), and the rim of a resting
+    // tile that draws none (a Board card).
+    [`${PREFIX}shadow-control-framed`]: roleShadow("control", true),
+    [`${PREFIX}shadow-resting-rim`]: restingRimAlpha(),
     // The ladder: the roles in depth order, for apps.
     [`${PREFIX}shadow-1`]: v("shadow-control"),
     [`${PREFIX}shadow-2`]: v("shadow-resting"),

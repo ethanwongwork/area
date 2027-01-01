@@ -160,7 +160,7 @@
     aspect-ratio: 1; /* spec: owner, round 65: the frame 1:1 for components */
     min-block-size: 0;
     overflow: clip;
-    /* A frame with no shadow to carry it (DESIGN_SYSTEM.md, Strokes: Table's frame): `stroke-width` in `border-divider`.
+    /* A frame with no shadow to carry it (DESIGN_SYSTEM.md, Strokes: Table's frame): `stroke-width` in the media edge.
        It was the card's own edge (`border-card` at `border-width`, the designs' #eee), 1.08:1 on the card's recessed
        ground in light, so it read too thin (owner, 2026-10-21); now 1.21:1, and dark is unchanged (both roles #333). */
     border: var(--area-stroke-width) solid var(--area-edge-media);
@@ -195,6 +195,10 @@
     object-fit: cover;
   }
   .area-asset-card--image > .area-asset-card__frame { aspect-ratio: auto; }
+  /* An image that can't load: the image icon in the middle of its place, at the image's shape (square until it is known). */
+  .area-asset-card__missing { display: grid; place-items: center; inline-size: 100%; block-size: 100%; color: var(--area-fg-muted); }
+  .area-asset-card__missing > svg { inline-size: var(--area-icon-xl); block-size: var(--area-icon-xl); }
+  .area-asset-card--image .area-asset-card__missing { block-size: auto; aspect-ratio: 1; }
   /* A colour paints the frame; its edge is the swatch ring over it (Color swatch's), so a white or a near-ground colour
      keeps its outline and a saturated one keeps its reach. */
   .area-asset-card--color .area-asset-card__frame {
@@ -576,7 +580,7 @@
      column at its aspect, as an inspector's preview of the selection (Preview frame, folded in 2026-10-26). With no card
      around it to carry it, it keeps its edge at rest, and takes the container corner (it is the outermost shape). */
   .area-asset-card--containerless:not(:has(> .area-asset-card__head)) { padding: 0; border-width: 0; --_corner: var(--area-asset-card-corner, var(--_fr-block)); --_frame-corner: var(--_corner); }
-  .area-asset-card--containerless:not(:has(> .area-asset-card__head)):not(.area-asset-card--color, .area-asset-card--image, .area-asset-card--group) > .area-asset-card__frame { border-color: var(--area-border-divider); }
+  .area-asset-card--containerless:not(:has(> .area-asset-card__head)):not(.area-asset-card--color, .area-asset-card--image, .area-asset-card--group) > .area-asset-card__frame { border-color: var(--area-edge-media); } /* every frame's edge (SF-10) */
   /* Framed or basic with no head: the card's inset on all four sides. Not outside: there the frame is the card and holds
      the inset itself, so a headless outside card (a colour with its name on it) took 7 at the top alone and its grid's rows
      read twice its columns apart (2026-11-02, owner: "is the vertical being different intentional?"). */

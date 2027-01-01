@@ -47,7 +47,7 @@ const summary = (values: Record<Side, Value | undefined>) => {
   return list.every(item => item === list[0]) ? list[0] : list.join(" ");
 };
 
-export const BoxModel = forwardRef<HTMLDivElement, BoxModelProps>(function BoxModel(
+export const BoxModel = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxModelProps>(function BoxModel(
   { margin, border, padding, radius, width, height, caption, labels, tone, className, ...rest },
   ref,
 ) {

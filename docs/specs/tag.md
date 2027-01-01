@@ -46,7 +46,7 @@ Every Notion tag colour is mapped.
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** Tag is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Text text-xs on md (11/14 at type 13, like Badge, at every density: plan B5.2, owner 2026-11-11), the UI text on lg (13). Side 6 at md and 8 at lg (were 5 and 6). Corner: the chip role, radius-small, at most H / 2: 6 at the default Corner 10 (was 4, the corner of its height), square at Corner 0. Icon side (H − icon) / 2, icon to label 4; the remove box H − 4, 2 in.
+**Current (2026-11-13, one mark).** Tag is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Text text-xs on md (11/14 at type 13, like Badge, at every density: plan B5.2, owner 2026-11-11), the UI text on lg (13). Side 6 at md and 8 at lg (were 5 and 6). Corner: the chip role, radius-small, at most H / 2: 6 at the default Corner 10 (was 4, the corner of its height), square at Corner 0. Icon side (H − icon) / 2, icon to label 4; the remove box H − 4, 2 in.
 
 | slot · property | notion · rest | notion · × hover | area · rest | area · × hover |
 |---|---|---|---|---|
@@ -336,3 +336,21 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ## Motion pass, 2026-12-08
 
 - Tag's remove gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+### 2026-12-22 · On the line's baseline (SF-33)
+
+- In running text the mark sits on the baseline, as Badge and Kbd do; it sat 0.56 off and made its line taller.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · The neutral plate is Badge's (D-04)
+
+- The neutral hue's tint reads `bg-mark` (6% black, dark 10% white), so a neutral Tag and a neutral Badge are one plate: #f0f0f0 on
+  white, was the warm #f0efed. Dark is unchanged. The owner took the recommendation on 2026-12-22.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: md 0.10 and lg 0.39 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

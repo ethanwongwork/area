@@ -164,3 +164,27 @@ once) for lists of mentions. Recommendation: not yet; no reference product does 
 ## Shared bars and corners (plan B4), 2026-11-14
 
 - B4.2: a close in its header is Popover's corner control (7 in, corner 9 at the defaults).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the pointer, focus or key event that did it; a card that waits passes the one that started the wait. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Narrow windows (C5B-02)
+
+- Asked for beside its link with no room at either side, it falls below or above it, 8 inside the window. docs/specs/overlay.md.

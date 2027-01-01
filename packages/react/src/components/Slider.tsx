@@ -1,4 +1,7 @@
+import { ratioOf, snapToStep } from "./number-math.ts";
 import type { VariantProps } from "../variants.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { MANIFESTS } from "../variants.ts";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -98,21 +101,10 @@ function normalizeSliderValue(
   const upper = Math.max(lower, finiteNumber(max, 100));
   const fallback = lower + (upper - lower) / 2;
   const requested = Math.min(upper, Math.max(lower, finiteNumber(value, fallback)));
-  if (step === "any") return requested;
-
-  const interval = finiteNumber(step, 1);
-  if (interval <= 0) return requested;
-  const stepped = lower + Math.round((requested - lower) / interval) * interval;
-  // Floating-point multiplication can otherwise leak values such as 0.30000000000000004
-  // into the readout and percentage custom property.
-  const precision = Math.max(
-    String(lower).split(".")[1]?.length ?? 0,
-    String(interval).split(".")[1]?.length ?? 0,
-  );
-  return Math.min(upper, Math.max(lower, Number(stepped.toFixed(Math.min(precision, 12)))));
+  return step === "any" ? requested : snapToStep(requested, lower, upper, finiteNumber(step, 1));
 }
 
-export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, SliderProps>(function Slider(
+export const Slider = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SliderProps>(function Slider(
   props,
   ref,
 ) {
@@ -150,18 +142,18 @@ export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, 
   const inside = labelPositionProp === "inside" || variantProp === "field";
   const variant = inside ? "bar" : variantProp as Exclude<SliderProps["variant"], "field">;
   const labelPosition = inside ? "inside" : labelPositionProp;
-  const initialValue = normalizeSliderValue(defaultValue, min, max, step);
-  const [localValue, setLocalValue] = useState(initialValue);
-  const current = value === undefined
-    ? localValue
-    : normalizeSliderValue(value, min, max, step);
+  const [own, setOwn, putOwn] = useControllableValue(value === undefined ? undefined : normalizeSliderValue(value, min, max, step),
+    () => normalizeSliderValue(defaultValue, min, max, step), onValueChange);
+  // The input is always given its value, held here or by the page, so a drag never switches its mode (C7C-06); new bounds
+  // move a value held here, as the native control does.
+  const current = normalizeSliderValue(own, min, max, step);
   const lower = finiteNumber(min, 0);
   const upper = Math.max(lower, finiteNumber(max, 100));
   const bufferedRatio = buffered === undefined || upper <= lower
     ? undefined
-    : Math.min(1, Math.max(0, (finiteNumber(buffered, lower) - lower) / (upper - lower)));
+    : ratioOf(finiteNumber(buffered, lower), upper, lower);
   // An origin inside the range, as a ratio: the CSS puts the fill between it and the value, either way, so it eases too.
-  const originRatio = origin === undefined || upper <= lower ? undefined : Math.min(1, Math.max(0, (finiteNumber(origin, lower) - lower) / (upper - lower)));
+  const originRatio = origin === undefined || upper <= lower ? undefined : ratioOf(finiteNumber(origin, lower), upper, lower);
   const interval = step === "any" ? 0 : finiteNumber(step, 1);
   // The glide: the pointer's exact place on the track while it drags (null otherwise).
   const glides = (glide ?? true) && interval > 0 && (upper - lower) / interval <= 60;
@@ -196,27 +188,13 @@ export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, 
   }, [pressed]);
   const shown = dragged ?? current;
   latest.current = current;
-  const painted = upper > lower ? ((shown - lower) / (upper - lower)) * 100 : 0;
+  const painted = ratioOf(shown, upper, lower) * 100;
   // One mark per value, the two ends included (a bar draws them all as dots; a rail's ticks leave the ends to the rail).
   const markSteps = stepMarks && interval > 0 ? Math.round((upper - lower) / interval) : 0;
   const markCount = markSteps >= 2 && markSteps <= 25 ? markSteps + 1 : 0;
 
-  useEffect(() => {
-    const form = input.current?.form;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (!event.defaultPrevented && value === undefined && input.current) {
-        setLocalValue(input.current.valueAsNumber);
-      }
-    });
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [value, rest.form]);
-
-  useEffect(() => {
-    if (value === undefined && input.current && input.current.valueAsNumber !== localValue) {
-      setLocalValue(input.current.valueAsNumber);
-    }
-  }, [defaultValue, localValue, max, min, step, value]);
+  useFormReset(input, () => putOwn(normalizeSliderValue(defaultValue, min, max, step)));
+  useEffect(() => { if (own !== current) putOwn(current); }, [own, current]); // eslint-disable-line react-hooks/exhaustive-deps -- putOwn is a new function each render
 
   // A slider with its label inside carries its value inside the bar too, so it shows one unless told not to.
   const shownReadout = readout === undefined && inside ? true : readout;
@@ -264,8 +242,7 @@ export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, 
         min={min}
         max={max}
         step={dragged !== null ? "any" : step}
-        value={value === undefined && dragged === null ? undefined : shown}
-        defaultValue={defaultValue}
+        value={shown}
         disabled={disabled}
         // Shift+arrow moves ten steps, as Carbon and MUI (audit C-31). The native control takes the
         // value and fires its own input event, so the change runs through onInput like any other.
@@ -300,13 +277,11 @@ export const Slider = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, 
             if (nextValue === emitted.current) return;
             emitted.current = nextValue;
             latest.current = nextValue;
-            if (value === undefined) setLocalValue(nextValue);
-            onValueChange?.(nextValue, event);
+            setOwn(nextValue, event);
             return;
           }
           latest.current = raw;
-          if (value === undefined) setLocalValue(raw);
-          onValueChange?.(raw, event);
+          setOwn(raw, event);
           // A key step (or any change without a press) is final at once; a press commits when it lets go.
           if (!pressing.current) onValueCommit?.(raw);
         }}

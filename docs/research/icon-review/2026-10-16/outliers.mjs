@@ -1,8 +1,8 @@
 // Outlier sheet: each icon between the keyline references (info, square-plus | document, folder) at 16 and 24, and the
 // 24px drawing at 2x, with a centre cross, so size and centring read against the set.
 import { readFileSync, writeFileSync } from "node:fs";
-import { edgeShot } from "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0/docs/research/icon-review/2026-10-07/edge.mjs";
-const D = new URL(".", import.meta.url).pathname, W = "/Users/ethanwong/Desktop/area/.claude/worktrees/icon-review-5957f0";
+import { edgeShot } from "../2026-10-07/edge.mjs";
+const D = new URL(".", import.meta.url).pathname, W = new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
 const [out, spec] = process.argv.slice(2);
 const sections = JSON.parse(spec);
 const svg = (n, s) => readFileSync(`${W}/packages/icons/dist/svg/${s}/${n}.svg`, "utf8");

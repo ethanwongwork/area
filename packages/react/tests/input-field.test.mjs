@@ -96,3 +96,10 @@ test("characterCount shows the length against maxLength and joins the descriptio
   assert.match(custom, />7 left</);
   assert.doesNotMatch(render(el(Field, { label: "Plain" }, el(Input, {}))), /area-field__count/);
 });
+
+test("an Input that opens a picker is painted editable; one that is only read-only is not (PR-18)", () => {
+  const picker = render(h(Input, { readOnly: true, "aria-haspopup": "dialog", defaultValue: "12 Nov" }));
+  assert.doesNotMatch(picker, /data-read-only/);
+  assert.match(picker, / readOnly=""/i);
+  for (const popup of [undefined, false, "false"]) assert.match(render(h(Input, { readOnly: true, "aria-haspopup": popup, defaultValue: "Text" })), /data-read-only=""/);
+});

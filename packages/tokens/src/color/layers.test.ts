@@ -3,10 +3,11 @@
  * keeps controls, selection and frames visible; the CSS that ships computes the same lightness as the model; and the
  * defaults reproduce Area's light theme as it was. docs/research/layers-2026-10-16/.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  DARK_FILL_FLOOR, GROUND_DARK_STEPS, GROUND_LIGHT_STEPS, HUED_INKS, LAYER_STEPS, VIVID_ROLES, castOf, DEFAULT_FILL, FILL_STEPS, type FillSelection, groundLightness, layerHex, layerLightness, layerLightnessCss, layerTokens,
-  DEFAULT_INK_TINT, INK_TINT_STEPS, TINT_HUES, TINT_STEP, TINT_STEPS, inkHex, CARD_TONE_STEPS, type CardTone, tintedDarken, TONAL_Y, VIVID_Y, toneFloorDarken,
+  GROUND_DARK_STEPS, GROUND_LIGHT_STEPS, HUED_INKS, LAYER_STEPS, DEFAULT_FILL, FILL_STEPS, type FillSelection, groundLightness, layerHex, layerLightness, layerTokens,
+  DEFAULT_INK_TINT, INK_TINT_STEPS, TINT_HUES, TINT_STEP, inkHex, CARD_TONE_STEPS, type CardTone, tintedDarken, TONAL_Y, VIVID_Y, toneFloorDarken,
   EDGE_OFFSET, PRESS_ROOM, edgeShift, FRAME_SAME, POSITIONS, SIGNED_POSITIONS, layersAt, cardToneAt, inkShareAt,
   layersPosition, cardTonePosition, inkTintPosition, DEFAULT_LAYERS_DARK, DEFAULT_LAYERS_LIGHT, tintChromaAt, tintPosition, fillStepAt, fillPosition,
   HOLD, apcaTextY,
@@ -15,7 +16,8 @@ import { wcagContrastHex } from "./contrast.ts";
 import { CHROMATIC_SCALES, NEUTRAL_SCALES } from "./presets.ts";
 import { ACCENT_HUES } from "./generate.ts";
 import { resolveTheme } from "../semantic/resolve.ts";
-import { DARK_WASH, darkWashAlphas } from "../emit/base.ts";
+import { NEUTRAL_HUE } from "../semantic/hues.ts";
+import { DARK_WASH, darkMarkAlpha, darkWashAlphas, derivedTokens } from "../emit/base.ts";
 import { THEMES, groundsOf, MIN, casts, mixOklab, alphaOver, problemsFor, cssLightness } from "./layer-checks.ts";
 
 describe("layers: every combination is usable", () => {
@@ -108,7 +110,7 @@ describe("layers: the shipped CSS computes what the model does", () => {
         ["float", m.float], ["float-fill-0", m.fill.float[0]], ["float-fill-1", m.fill.float[1]], ["float-fill-2", m.fill.float[2]],
         ["body", m.ink.body], ["muted", m.ink.muted], ["subtle", m.ink.subtle], ["disabled", m.ink.disabled], ["edge", m.ink.edge],
         ["hold", m.hold],
-        ...(theme === "light" ? [["vivid-darken", m.vividDarken], ["tonal-darken", m.tonalDarken]] as Array<[string, number]> : [["tint-lift", m.tintLift], ["tint-lift-fill", m.tintLiftFill], ["code", m.code],
+        ...(theme === "light" ? [["vivid-darken", m.vividDarken], ["page-darken", m.pageDarken], ["row-darken", m.rowDarken], ["tonal-darken", m.tonalDarken]] as Array<[string, number]> : [["tint-lift", m.tintLift], ["tint-lift-fill", m.tintLiftFill], ["code", m.code],
           ["hold-apca", apcaTextY(m.hold, HOLD.dark.strokeHoverApca)], ["code-apca", apcaTextY(m.code, HOLD.dark.vividApca)]] as Array<[string, number]>),
       ];
       for (const [k, x] of pairs) expect(c[p + k], `${theme} ${g}/${n} fill ${f.hover}/${f.selected} card ${tone} ${k}`).toBeCloseTo(x, 6);
@@ -131,15 +133,16 @@ describe("layers: inks with a hue follow the ground", () => {
     const t = resolveTheme({ theme: "light", neutral: "neutral", accent: String(hue), accentStrength, statusColours: "match" }).tokens;
     for (const { token, darken } of HUED_INKS) inks[darken === "floor" ? "tonal" : darken].add(t[token]!);
   }
-  it("light: vivid and tonal inks keep 4.5:1 on every page and the grounds on it, and are unchanged on white", () => {
+  it("light: vivid and tonal inks keep 4.5:1 on every page and the grounds on it, and tonal ones are unchanged on white", () => {
     const problems: string[] = [];
     for (const g of GROUND_LIGHT_STEPS) for (const n of LAYER_STEPS) {
       // On the page and on the deepest ground text sits on, the recessed layer or a card at every Card tone.
       for (const tone of ["auto", ...CARD_TONE_STEPS] as CardTone[]) {
         const m = layerLightness("light", g, n, undefined, tone);
-        if (g === 100 && tone === "auto" && (m.vividDarken !== 0 || m.tonalDarken !== 0)) problems.push(`${g}/${n}: darkens on white`);
-        // Tonal inks on the deepest ground text sits on, vivid ones on the page or a darker Card tone (VIVID_ROLES).
-        for (const [kind, d, ground] of [["vivid", m.vividDarken, Math.min(m.page, m.card)], ["tonal", m.tonalDarken, Math.min(m.recessed, m.card, m.tile)]] as const) {
+        if (g === 100 && tone === "auto" && (m.pageDarken !== 0 || m.tonalDarken !== 0)) problems.push(`${g}/${n}: darkens on white`);
+        // Tonal inks on the deepest ground text sits on, vivid ones on a hovered row too (VIVID_ROLES), tonal ones on the deepest selected row (`fg-change-*`).
+        for (const [kind, d, ground] of [["vivid", m.vividDarken, Math.min(m.recessed, m.card, m.tile, m.well, m.fill.page[1])], ["tonal", m.tonalDarken, Math.min(m.recessed, m.card, m.tile)],
+          ["tonal", m.rowDarken, Math.min(m.fill.recessed[2], m.fill.card[2], m.fill.tile[2], m.fill.well[2])]] as const) {
           const bg = layerHex("light", ground, { chroma: 0, hue: 0 });
           for (const ink of inks[kind]) if (wcagContrastHex(mixOklab(ink, "black", d), bg) < 4.5) problems.push(`${g}/${n} tone ${tone}: ${kind} ${ink} on ${bg}`);
         }
@@ -152,7 +155,7 @@ describe("layers: inks with a hue follow the ground", () => {
   it("light: vivid and tonal inks keep 4.5:1 on every tinted page", () => {
     const problems: string[] = [];
     for (const g of GROUND_LIGHT_STEPS) for (const n of LAYER_STEPS) for (let hue = 0; hue < 360; hue += 15) for (const step of [1, 2, 4, 8, 12, 16]) {
-      const m = layerLightness("light", g, n), grounds = { vivid: m.page, tonal: Math.min(m.recessed, m.card, m.tile) };
+      const m = layerLightness("light", g, n), grounds = { vivid: Math.min(m.recessed, m.card, m.tile, m.well, m.fill.page[1]), tonal: Math.min(m.recessed, m.card, m.tile) };
       for (const kind of ["vivid", "tonal"] as const) {
         const bg = layerHex("light", grounds[kind], { chroma: step * TINT_STEP, hue }), d = tintedDarken(grounds[kind], step * TINT_STEP, kind === "vivid" ? VIVID_Y : TONAL_Y);
         for (const ink of inks[kind]) if (wcagContrastHex(mixOklab(ink, "black", d), bg) < 4.5) problems.push(`${g}/${n} hue ${hue} tint ${step}: ${kind} ${ink} on ${bg}`);
@@ -249,7 +252,8 @@ describe("layers: the floating ground", () => {
 
 // Layers 4 was the default until the defaults review (2026-10-25), which made Flat (0) the default; 4 still draws Area as it was.
 describe("layers: Layers 4 is Area as it was", () => {
-  // Muted text is #646464, not #666666, since 2026-10-23: it is solved on the recessed selected fill pressed by PRESS_ROOM,
+  // Muted text is #636363 since 2026-12-22 (a Count or a keycap in a selected row read 4.48:1; MARK_ROW_TARGET); it was
+  // #646464, not #666666, from 2026-10-23: it is solved on the recessed selected fill pressed by PRESS_ROOM,
   // so a sidebar row's press shows (it equalled selected at the defaults).
   it("light 100 + 4 reproduces the light theme", () => {
     const t = layerTokens("light", { groundLight: 100, groundDark: 8, layersLight: 4, layersDark: 4 }, { chroma: 0, hue: 0 });
@@ -257,7 +261,7 @@ describe("layers: Layers 4 is Area as it was", () => {
       "bg-page": "#ffffff", "bg-surface": "#ffffff", "bg-subtle": "#f7f7f7", "bg-stripe": "#fafafa", "bg-code": "#ffffff",
       "bg-component": "#f7f7f7", "bg-component-hover": "#f3f3f3", "bg-component-active": "#eeeeee",
       // The placeholder is the subtle ink since plan A3.2 (2026-11-11): a hair lighter than muted at Layers 4.
-      "fg-default": "#282828", "fg-muted": "#646464", "fg-placeholder": "#696969", "fg-subtle": "#696969", "fg-disabled": "#a5a5a5",
+      "fg-default": "#282828", "fg-muted": "#636363", "fg-placeholder": "#696969", "fg-subtle": "#696969", "fg-disabled": "#a5a5a5",
       "border-decorative": "#f3f3f3", "border-card": "#eeeeee", "border-float": "#eeeeee", "border-faint": "#e2e2e2", "border-divider": "#e2e2e2",
       "border-subtle": "#d4d4d4", "border": "#c5c5c5", "border-hover": "#b4b4b4", "stroke-control": "#838383", "stroke-control-hover": "#747474",
     });
@@ -303,17 +307,26 @@ describe("layers: the dark washes keep their order at every setting", () => {
       if (p > 1 && w.pressed - darkWashAlphas(h, sel, p - 1).pressed < 0.002) problems.push(`${id}: pressed step ${p} reads as ${p - 1}`);
     }
     const d = darkWashAlphas(2, 1, 4);
+    // The soft mark and the neutral hue lay the same washes over their 10% (system review C-03, 2026-12-22).
+    expect((["hover", "selected", "pressed"] as const).map(s => Number(darkMarkAlpha(d[s], s).toFixed(4)))).toEqual([0.172, 0.226, 0.2413]);
+    // The neutral hue reads bg-mark's plates; its hover and pressed resolve to the same alphas (D-04).
+    expect([NEUTRAL_HUE["bg-hover"].dark[3], NEUTRAL_HUE["bg-active"].dark[3]]).toEqual([0.172, 0.2413]);
     expect([d.hover, d.selected, d.pressed].map(x => Number(x.toFixed(4)))).toEqual([0.08, 0.14, 0.157]); // plan A4 (2026-11-11): 8% / 14%; 14% / 19% / 20.7% before
     expect(problems).toEqual([]);
   });
 });
 
-// Pressed (styles/layers.css): the selected fill moved 12% (light) or 14% (dark) toward the body ink, stopped where muted text
+// Pressed (styles/layers.css): the selected fill moved 12% toward the body ink (light) or by PRESS_ROOM (dark), stopped where muted text
 // keeps 4.6:1. The inks are solved with PRESS_ROOM to spare on the deepest (light) or lightest (dark) ground, so on every
 // ground, at every fill step, card tone and Layers setting, the firmest press moves at least that far past selected (dark:
 // as far as white text allows, 0.563 L, on the lightest grounds). The layer map (2026-10-22) found it equal to selected on
 // recessed in light at Layers 4 to 8 and on raised in dark from 16 + 8.
 describe("layers: a press has room on every ground", () => {
+  it("the stylesheet presses by the room the inks are solved with", () => {
+    const css = readFileSync(new URL("../../../styles/src/layers.css", import.meta.url), "utf8");
+    const pressed = /--area-bg-component-pressed: light-dark\(([\s\S]*?); \/\* spec/.exec(css)![1]!;
+    expect(pressed).toContain(`min(l + ${PRESS_ROOM.dark}, `);
+  });
   const whiteLimit = Math.cbrt((1 + 0.05) / 4.6 - 0.05);
   for (const theme of THEMES) it(theme, () => {
     const problems: string[] = [];
@@ -322,7 +335,7 @@ describe("layers: a press has room on every ground", () => {
       const bound = theme === "light" ? Math.cbrt(4.6 * (muted + 0.05) - 0.05) : Math.cbrt(Math.max(0, (muted + 0.05) / 4.6 - 0.05));
       for (const ground of ["page", "raised", "recessed", "card", "tile", "well"] as const) {
         const selected = m.fill[ground][2];
-        const pressed = theme === "light" ? Math.max(selected - 0.12 * (selected - body), bound) : Math.min(selected + 0.14 * (body - selected), bound);
+        const pressed = theme === "light" ? Math.max(selected - 0.12 * (selected - body), bound) : Math.min(selected + PRESS_ROOM.dark, bound);
         // Dark fills stop where white text keeps 4.6:1 pressed (DARK_FILL_CEILING, 2026-10-23), so the room is always there.
         const room = theme === "light" ? PRESS_ROOM.light : PRESS_ROOM.dark;
         if (Math.abs(pressed - selected) < room - 1e-6) problems.push(`${tone} ${f.hover}/${f.selected} ${g}/${n} ${ground}: press ${(pressed - selected).toFixed(4)}`);
@@ -336,6 +349,17 @@ describe("layers: a press has room on every ground", () => {
 // Edges on the ground they sit on (color/layers.ts GROUND_EDGES, styles/layers.css): every edge keeps its page distance
 // (dark: from the raised layer) on every ground, so a card's frame on a sidebar reads as it does on the page (the layer map,
 // 2026-10-22: 1.01:1 at Layers 8 before), and frames clear the frame minimum on every ground.
+describe("layers: a tone's stroke follows Edge contrast", () => {
+  // Owner, 2026-12-22 (D-08): the coloured edges stayed fixed while the neutral ones moved.
+  it("every <tone>-border and -border-strong scales its distance from the ground", () => {
+    const css = derivedTokens();
+    const names = Object.keys(css).filter(name => /^--area-(info|success|warning|caution|danger|discovery)-border(-strong)?$/.test(name));
+    expect(names).toHaveLength(12);
+    for (const name of names) for (const theme of ["light-page", "dark-raised"])
+      expect(css[name], name).toContain(`calc(var(--area-layer-${theme}) + (l - var(--area-layer-${theme})) * var(--area-stroke-strength)) calc(a * var(--area-stroke-strength)) calc(b * var(--area-stroke-strength))`);
+  });
+});
+
 describe("layers: edges keep their contrast on every ground", () => {
   for (const theme of THEMES) it(theme, () => {
     const problems: string[] = [];
@@ -480,7 +504,7 @@ describe("layers: every grey tint and fill position is usable", () => {
             if (Number.isInteger(f.selected) && f.selected > 0 && Math.abs(selected - hover) < 0.008) problems.push(`${g}/${n} ${f.hover}/${f.selected} ${ground}: selected reads as hover`);
             // The firmest press keeps PRESS_ROOM past selected, as "a press has room on every ground" measures it.
             const muted = m.ink.muted ** 3, bound = theme === "light" ? Math.cbrt(4.6 * (muted + 0.05) - 0.05) : Math.cbrt(Math.max(0, (muted + 0.05) / 4.6 - 0.05));
-            const press = theme === "light" ? Math.max(selected - 0.12 * (selected - m.ink.body), bound) : Math.min(selected + 0.14 * (m.ink.body - selected), bound);
+            const press = theme === "light" ? Math.max(selected - 0.12 * (selected - m.ink.body), bound) : Math.min(selected + PRESS_ROOM.dark, bound);
             if (Math.abs(press - selected) < PRESS_ROOM[theme] - 1e-6) problems.push(`${g}/${n} ${f.hover}/${f.selected} ${ground}: press ${(press - selected).toFixed(4)}`);
           }
         }

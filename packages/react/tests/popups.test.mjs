@@ -58,7 +58,7 @@ test('every floating surface is listed in material.css, Select\'s picker too; To
   // Each painter that lists the overlays lists the two pickers as well.
   assert.ok((material.match(/\.area-calendar:not\(:where\(\.area-calendar--plain\)\)/g) ?? []).length >= 7, 'every overlay painter lists Calendar');
   assert.match(material, /\[data-area-material\] \.area-select::picker\(select\) \{[^}]*--_m-layers:\s*var\(--area-material-overlays-shadow\)/);
-  assert.match(material, /--_m-fill:\s*var\(--area-bg-float\);[^}]*--_m-frame:\s*var\(--area-border-float\)/, 'the glass lies over the floating ground');
+  assert.match(material, /--_m-fill:\s*var\(--area-bg-float\);[^}]*--_m-frame:\s*light-dark\(var\(--area-edge-floating\), var\(--area-border-float\)\)/, 'the glass lies over the floating ground');
   assert.doesNotMatch(material, /\.area-tooltip/);
 });
 
@@ -162,7 +162,7 @@ test('B6.2: a surface\'s block gap is the md inset, never more than its own inse
     assert.doesNotMatch(root, /(?:^|[;\s])gap:/, `${name}.css sets its own block gap`);
   }
   // The scrolled rule sits in the middle of that gap.
-  assert.match(bodyOf('.area-dialog__header::after'), /var\(--_block-gap\) \/ 2/);
+  assert.match(bodyOf(':is(.area-dialog__header, .area-drawer__header)::after'), /var\(--_block-gap\) \/ 2/);
 });
 
 test('B6.3: the modal family and the palette expose their widths', () => {

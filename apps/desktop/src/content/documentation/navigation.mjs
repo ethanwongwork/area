@@ -39,7 +39,7 @@ export default {
       item: "The link row: owns the row height, the hover, pressed and current plates, the focus ring and the disabled dimming.",
       icon: "The leading icon box, sized by the slot and hidden from assistive tech. An item with an icon and no label is the icon alone in a square plate, named by its aria-label.",
       picture: "A 20 × 14 picture in the icon's place, on the icon column, hidden from assistive tech: a screen's or an image's thumbnail, cropped from the top.",
-      text: "The item's label, one line: in a sidebar a long label fades out over its last 24 before the trailing part; a tab's fades under its close.",
+      text: "The item's label, one line: in a sidebar a label too long for its row fades out over its last 24 before the trailing part; a tab's fades under its close.",
       trailing: "End-of-row annotation: a count, a shortcut or a status dot, in the muted ink even on the current row.",
       separator: "A rule between runs of items; a vertical hairline in a horizontal Nav.",
       row: "Wraps an item and its actions so both share one plate; the actions sit beside the link, never inside it.",
@@ -63,7 +63,7 @@ export default {
       ["aria-expanded, aria-controls", "On a folding group's heading button, from open, pointing at its run."],
       ["aria-disabled, role=\"link\"", "On a disabled item, which drops its href and leaves the Tab order; on an inactive one, which drops its href and keeps its Tab stop."],
       ["aria-describedby", "On an inactive item with inactiveText: points at the Tooltip that says why."],
-      ["role=\"separator\"", "On NavSeparator."],
+      ["role=\"separator\", aria-orientation", "On NavSeparator; vertical in a horizontal nav."],
     ],
   },
 
@@ -102,7 +102,7 @@ export default {
     },
     // Spec: States.
     states: {
-      selected: "The default ink at 500 and the indicator in the Selection role, or with selection=\"plate\" the active fill behind the tab; hover and press take their fills, the ink fixed. The selected tab is the list's only Tab stop.",
+      selected: "The default ink at 500 with the indicator in the Selection role, or with selection=\"plate\" the active fill. A press mutes the indicator or deepens the plate; the label keeps its ink. The list's only Tab stop.",
       disabled: "Dims, ignores input and is skipped by the arrow keys; native disabled.",
     },
     // Source: primitives.tsx Tabs onKeyDown.
@@ -116,7 +116,7 @@ export default {
     aria: [
       ["role=\"tablist\", aria-orientation", "On the list, with its orientation."],
       ["aria-label", "Names the list: \"Views\" unless you pass one."],
-      ["role=\"tab\", aria-selected, aria-controls", "On each tab, pointing at its panel. A tab's change word (\"Modified\") and \"Unseen\" follow its label as hidden text, so neither is color alone."],
+      ["role=\"tab\", aria-selected, aria-controls", "On each tab, pointing at its panel; with no content to show there are no panels and no aria-controls. A tab's change word (\"Modified\") and \"Unseen\" follow its label as hidden text, so neither is color alone."],
       ["role=\"tabpanel\", aria-labelledby, hidden", "On each panel, named by its tab; hidden unless its tab is selected."],
     ],
   },
@@ -134,7 +134,7 @@ export default {
       ["Do", "Collapse a long path with BreadcrumbEllipsis and pass the hidden pages as items, so the ellipsis opens a Menu of them."],
       ["Do", "Wrap the app in LinkProvider with your router's link, so links and hidden pages change pages without reloading."],
       ["Do", "Put a BreadcrumbSeparator between items; it is hidden from assistive tech and mirrors in right-to-left text."],
-      ["Do", "Set nowrap where the trail must stay on one line, as in a bar of one fixed height; the current page is cut with an ellipsis first."],
+      ["Do", "Set nowrap where the trail must stay on one line, as in a bar of one fixed height; the ancestors shorten first and the current page keeps its words."],
       ["Do", "Keep the default name \"Breadcrumb\", or pass aria-label in your product's language."],
       ["Don't", "Make the current page a link. It is announced with aria-current and has no hover plate."],
       ["Don't", "Leave out items when the hidden pages matter: without them the ellipsis is only a decorative mark."],
@@ -176,7 +176,8 @@ export default {
     ],
     // Spec: Variants, Behavior and accessibility; pages.mjs notes; source: Pagination.tsx JSDoc.
     practices: [
-      ["Do", "Use the pages layout under a table or result list, and compact (\"Page 2 of 10\") in a narrow column."],
+      ["Do", "Use the pages layout under a table or result list. Without room it drops its steps' words, then its numbers for the compact form (\"Page 2 of 10\"); set compact where the column is always narrow."],
+      ["Do", "Leave about 240 for a compact pager that counts in the millions (\"Page 1234567 of 7654321\" is 232 at md): compact is the narrowest form."],
       ["Do", "Pass getHref when pages have addresses: every item becomes a link that opens in a new tab and works without script. Inside LinkProvider they go through your router."],
       ["Do", "Match size to the controls beside it; sm, md and lg are Button's heights."],
       ["Do", "Turn stepLabels off in a dense table footer; the chevrons stay, and Previous and Next stay for assistive tech."],
@@ -204,7 +205,7 @@ export default {
     aria: [
       ["aria-label", "On the nav (\"Pagination\") and on each page (\"Page 3\"), from labels."],
       ["aria-current", "\"page\" on the current page."],
-      ["aria-disabled", "On Previous or Next at an end, in place of native disabled."],
+      ["aria-disabled, role=\"link\"", "On Previous or Next at an end, in place of native disabled; as a link it drops its href and leaves the Tab order, once focus moves on from it."],
       ["aria-live", "\"polite\" on the compact status, since focus stays on a step while the page changes."],
       ["rel", "\"prev\" and \"next\" on the steps when they are links."],
       ["aria-hidden", "On each ellipsis."],
@@ -224,14 +225,14 @@ export default {
       ["Do", "Set current to the step the person is on; steps before it show as done, with a check."],
       ["Do", "Pass onStepSelect so people can go back to done steps. Add nonLinear only when steps can be done in any order."],
       ["Do", "Set status=\"error\" on a step with a problem; it is read as \"has a problem\" after its title."],
-      ["Do", "Use vertical in a side column, where the steps stack with the line through their markers."],
+      ["Do", "Use vertical in a side column, where the steps stack with the line through their markers. A horizontal list takes this form by itself when its steps do not fit."],
       ["Do", "Put the open step's sub-steps or settings in its children, under its title; leave the other steps closed."],
       ["Don't", "Use Stepper for a checklist of independent tasks: it says the steps come in order."],
       ["Don't", "Make upcoming steps clickable in a flow that must be done in order; leave nonLinear off."],
     ],
     // Manifest: no elements; spec: Anatomy.
     parts: {
-      root: "The ordered list of steps: each a numbered marker (a check once done), a title and an optional description, joined by Timeline's line.",
+      root: "The ordered list of steps: each a numbered marker (a check once done), a title and an optional description, joined by Timeline's line. A marker's color fades when its step's status changes.",
     },
     // Spec: Behavior and accessibility; source: Stepper.tsx (steps are native buttons).
     keyboard: [
@@ -278,7 +279,7 @@ export default {
       check: "The checkbox mark in checkbox mode, in the icon column; it shows the row's checked state.",
       icon: "An optional type glyph per row, hidden from assistive tech.",
       label: "The row's text, and what typeahead matches.",
-      trailing: "End-of-row text such as a count or a value.",
+      trailing: "End-of-row text such as a count or a value. The label gives way first; text longer than half the row ends in an ellipsis.",
       unseen: "A small dot before the status in the accent's indicator color, for a row changed since it was last looked at; read as \"Unseen\".",
       status: "How the item changed: A (added), M (modified), D (deleted), U (untracked) or R (renamed), in its change color, read out as the word.",
       actions: "Row controls at the end (lock, visibility), shown on hover, focus and selection. Out of the Tab order; Right reaches them. A click, Enter or Space on one doesn't activate the row.",
@@ -291,13 +292,13 @@ export default {
       ["Up or Down", "Moves to the previous or next enabled row; it stops at the ends."],
       ["Home or End", "Moves to the first or last enabled row."],
       ["Right", "Expands a closed branch. On a leaf or an open branch, moves into the row's actions when it has some, else to an open branch's first child. Right and Left swap in right-to-left text."],
-      ["Left", "Collapses an open branch, or moves to the row's parent."],
+      ["Left", "Collapses an open branch, or moves to the row's parent; past a disabled one, to the nearest that isn't."],
       ["Right or Left", "On an action, moves along the row's actions; Left from the first returns to the row, Right from the last moves to an open branch's first child."],
       ["Escape", "On an action, returns to the row."],
       ["Enter or Space", "Activates the row in navigation mode, or toggles its check in checkbox mode. On an action, presses the action."],
       ["Shift+Down or Shift+Up", "In checkbox mode, moves to the next or previous row and toggles its check."],
       ["Ctrl+A or Cmd+A", "In checkbox mode, checks every row, open or not; when every row is checked, clears them."],
-      ["A or Z", "Any letter: typing one, or a few in quick succession, moves to the next row whose label starts with them. A space inside a run is typed, not a check."],
+      ["A or Z", "Any letter: typing one, or a few in quick succession, moves to the next row whose label starts with them; a repeated letter cycles. A space inside a run is typed, not a check."],
     ],
     aria: [
       ["role=\"tree\"", "On the root; name it with aria-label."],
@@ -307,7 +308,7 @@ export default {
       ["aria-selected, aria-checked", "aria-selected in navigation mode, aria-checked in checkbox mode."],
       ["aria-multiselectable", "\"true\" on the root in checkbox mode."],
       ["aria-current", "\"page\" on the row named by currentId."],
-      ["aria-disabled", "On a disabled row, which the arrow keys and typeahead skip."],
+      ["aria-disabled", "On a disabled row, which takes no focus and which the arrow keys and typeahead skip."],
     ],
   },
 
@@ -372,12 +373,12 @@ export default {
       ["Up", "On the trigger, opens the menu on its last row."],
       ["Up or Down", "Moves between rows, wrapping and skipping disabled ones; inactive rows are reached, so their reason can be read."],
       ["Home or End", "Moves to the first or last row."],
-      ["A or Z", "Any letter: typing it moves to the next row that starts with it."],
+      ["A or Z", "Any letter: typing it moves to the next row that starts with it; a repeated letter cycles, and a few in quick succession find a longer start."],
       ["Enter or Space", "Chooses the focused row. An action or radio choice closes the menu and returns focus to the trigger; a checkbox row stays open."],
       ["Right", "On a MenuSub row, opens its submenu on the first row (Left in right-to-left text); Enter or Space also open it."],
       ["Left or Escape", "In a submenu, closes it and returns to its row."],
       ["Escape", "Closes the menu and returns focus to the trigger."],
-      ["Tab", "Closes the menu and moves focus on."],
+      ["Tab", "Closes the menu, from a submenu's row too, and moves focus on."],
     ],
     aria: [
       ["role=\"menu\"", "On the surface, labelled by the trigger unless you pass aria-label or aria-labelledby."],
@@ -405,10 +406,9 @@ export default {
       ["Do", "For a list, set itemSelector and make menu a function of the row, so one context menu serves every row and knows which one it acts on."],
       ["Do", "Name the menu with menuLabel, such as \"Page actions\"."],
       ["Do", "Mark the acted-on row with data-context-target, which it carries while the menu is open; Area paints nothing for it by default."],
-      ["Do", "Open it from outside with open (it opens at the area's start, or its first item), and hear every open and close in onOpenChange."],
+      ["Do", "Open it from outside with open (it opens at the area's start, or its first item), and hear every open and close, with the event that did it, in onOpenChange."],
       ["Do", "Expect touch to open it with a long press: held half a second, it opens at the press when the finger lifts; a move or a scroll cancels it."],
       ["Don't", "Put actions only in a context menu. A right-click and a long press are hard to discover, so give each action a visible way in too."],
-      ["Don't", "Try to open it from state: it opens only from the pointer or the keyboard, and reports through onOpenChange."],
     ],
     // Spec: Decisions; source: ContextMenu.tsx.
     parts: {
@@ -420,7 +420,7 @@ export default {
       ["Shift+F10 or Menu", "Opens the menu under the focused element, at its start edge, with the first row focused."],
       ["Up or Down", "Moves between rows, wrapping and skipping disabled ones."],
       ["Home or End", "Moves to the first or last row."],
-      ["A or Z", "Any letter: typing it moves to the next row that starts with it."],
+      ["A or Z", "Any letter: typing it moves to the next row that starts with it; a repeated letter cycles, and a few in quick succession find a longer start."],
       ["Enter or Space", "Chooses the row. An action or radio choice closes the menu; a checkbox row stays open."],
       ["Escape", "Closes the menu and returns focus to where it was."],
       ["Tab", "Closes the menu and moves focus on, as Menu's Tab does."],
@@ -445,6 +445,7 @@ export default {
       ["Do", "Give items a group, an icon and a description (a page's parent, a setting's value) so results can be told apart."],
       ["Do", "Add keywords for words people search by that aren't in the label or description."],
       ["Do", "Set keepOpen on an item that should leave the palette open after it runs."],
+      ["Do", "Expect an empty search each time it opens: every close clears it. Hold query yourself to keep one."],
       ["Do", "Use inline for a search embedded in a page or sidebar; it renders in place, as a search landmark."],
       ["Do", "Give a result that lives somewhere a path (\"Label / Item one\"): it follows the name in the muted ink and shortens first."],
       ["Do", "Give items a preview when seeing the result helps choose it, such as a page; the pane hides when the palette is narrow."],
@@ -482,7 +483,7 @@ export default {
       ["Ctrl+P or Ctrl+K", "Moves the highlight up, as Up; where Ctrl+K is the hotkey, it closes the palette instead."],
       ["Ctrl+Home or Ctrl+End", "Highlights the first or last enabled row."],
       ["Enter", "Runs the highlighted row and closes the palette, unless the item keeps it open."],
-      ["Escape", "Clears the search, then leaves a step, then closes the palette; an Escape that belongs to an input method's composition does none of these. Right to left, the step chevron and Back mirror."],
+      ["Escape", "Clears the search, then leaves a step, then closes the palette (inline, it is then the page's); an Escape that belongs to an input method's composition does none of these. Right to left, the step chevron and Back mirror."],
       ["Backspace", "In an empty field inside a step, goes back a step."],
     ],
     aria: [
@@ -519,7 +520,7 @@ export default {
     parts: {
       root: "The floating surface at a reading width, capped at its container, with the shared lift; a Popover holding only a Calendar hugs it.",
       header: "The title and description, with an optional PopoverClose; the title centres on the close's line.",
-      title: "PopoverTitle: a heading (h2 by default; level sets it) that also names the Popover. level={false} renders a plain block.",
+      title: "PopoverTitle: a heading (h2 by default; headingLevel sets it) that also names the Popover. headingLevel={false} renders a plain block.",
       description: "Muted text under the title.",
       body: "The main content: fields, choices, text.",
       footer: "Actions or a step count at the bottom.",
@@ -531,7 +532,7 @@ export default {
     // Source: Overlays.tsx AnchoredPopover (popovertarget trigger, focus on open), overlay.ts useNativePopover.
     keyboard: [
       ["Enter or Space", "On the trigger, opens or closes the Popover."],
-      ["Tab", "Moves through the Popover's controls. Focus starts on its first control, or on the surface."],
+      ["Tab", "Moves through the Popover's controls. Focus starts on the body's first control, else the footer's, else the surface; a close in the header never takes it first."],
       ["Escape", "Closes it and returns focus to the trigger."],
     ],
     aria: [
@@ -553,7 +554,7 @@ export default {
     // Spec: Job and boundaries, Decisions (server rendering, semantics), Feedback log; source: HoverCard.tsx JSDoc.
     practices: [
       ["Do", "Put it on a link that works on its own (a person, a page, a web link), so nothing is lost on touch, where the card never opens."],
-      ["Do", "Build it from Popover's parts, with PopoverTitle level={false} so previews don't add headings to the page outline."],
+      ["Do", "Build it from Popover's parts, with PopoverTitle headingLevel={false} so previews don't add headings to the page outline."],
       ["Do", "Lead a person card with the identity row (avatar, then name over handle) and end it with the meta facts."],
       ["Do", "Turn openOnFocus off only where the same content is reached another way, such as a sheet the arrows sweep with an inspector beside it."],
       ["Don't", "Put actions or information in the card that the link's destination doesn't have; assistive tech doesn't announce the card."],
@@ -631,7 +632,7 @@ export default {
     ],
     // Spec: Anatomy, States; source: Toggletip.tsx.
     parts: {
-      root: "The small info or help button: the mark, a hover plate and, pressed or pinned, the pressed plate.",
+      root: "The small info or help button: the mark, a hover plate and, pressed or pinned, the pressed plate. The plate gives a little under a pointer press; the mark keeps its size.",
       surface: "The note: a Tooltip surface that can sit inside a paragraph or a label, holding text and an optional link.",
     },
     states: {
@@ -646,7 +647,7 @@ export default {
     aria: [
       ["aria-label", "Names the button: label, or \"More information\" (info) and \"Help\" (help)."],
       ["aria-describedby", "On the button, pointing at the note, so the note is read on focus."],
-      ["aria-expanded, aria-controls", "On the button; aria-expanded is true while the note is pinned."],
+      ["aria-expanded, aria-controls", "On the button; aria-expanded is true while the note is pinned, by a press or by a controlled open; a preview doesn't set it."],
     ],
   },
 
@@ -682,7 +683,7 @@ export default {
       dismiss: "The corner close: a ghost icon Button named by dismissLabel (\"Close dialog\"), its glyph on the inset and its corner the dialog's less its distance from the edge. It calls onDismiss, then closes the dialog.",
       body: "Your content, in a Scroll area: it scrolls when the dialog runs out of room and leaves space for focus rings at its edges.",
       footer: "The actions, end-aligned, each text button at least 2.25 times its height; full width on a narrow screen. A rule shows over it only while the body can scroll further.",
-      modal: "The native dialog element around the surface, with the scrim behind it; a press that starts and ends on the scrim closes it, unless dismissOnBackdrop is false. The page behind neither scrolls nor shifts.",
+      modal: "The native dialog element around the surface, over a still page. A press that starts and ends on its scrim closes a popup open in it, else the dialog, unless dismissOnBackdrop is false.",
     },
     states: {
       scrolled: "The body has scrolled from its top: a rule in the separator's line shows under the header.",
@@ -691,7 +692,7 @@ export default {
     keyboard: [
       ["Enter or Space", "On the trigger, opens the dialog."],
       ["Tab or Shift+Tab", "Moves through the dialog's controls; the page behind is inert while it is open."],
-      ["Escape", "Closes the dialog and returns focus to the trigger."],
+      ["Escape", "Closes the dialog and returns focus to the trigger. With one dialog open over another, closes the top one alone."],
     ],
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the modal's id."],
@@ -726,7 +727,7 @@ export default {
     keyboard: [
       ["Tab or Shift+Tab", "Moves between Cancel, the action and any content. Focus starts on Cancel, the least destructive choice."],
       ["Enter or Space", "Presses the focused button."],
-      ["Escape", "Cancels: closes without acting and calls onCancel."],
+      ["Escape", "Cancels: closes without acting and calls onCancel. Does nothing while the action runs."],
     ],
     aria: [
       ["role=\"alertdialog\"", "On the native modal."],
@@ -747,17 +748,17 @@ export default {
       ["Do", "Use a Drawer for a task beside the page: editing a record, settings, filters."],
       ["Do", "Use size md when the content needs Dialog's width, and side=\"bottom\" for a sheet from the bottom edge."],
       ["Do", "Use actions=\"stacked\" for full-width buttons, primary first; the default row ends them as Dialog does."],
-      ["Do", "Set modal={false} for a side peek that leaves the page usable; Escape and the close control still close it."],
+      ["Do", "Set modal={false} for a side peek that leaves the page usable; Escape, the close control and its trigger, pressed again, close it."],
       ["Do", "Give it a title, which names it; without one, pass aria-label."],
-      ["Do", "Use onDismiss for work the close control does before the drawer closes, as Dialog's; onOpenChange hears every close."],
+      ["Do", "Use onDismiss for work the close control does before the drawer closes, as Dialog's; onOpenChange hears every close, with its event."],
       ["Do", "Expect touch to close it with a swipe toward the edge it came from, past a third of its size or as a quick fling; short of that it slides back. A bottom drawer swipes by its header and footer, since its body scrolls."],
       ["Don't", "Use a Drawer for a short question; use Dialog or Confirm dialog."],
-      ["Don't", "Turn off the close control on a non-modal Drawer: with no scrim, it and Escape are the only ways out."],
+      ["Don't", "Turn off the close control on a non-modal Drawer: with no scrim, only Escape and the trigger would be left."],
     ],
     // Spec: Decisions; Dialog's anatomy.
     parts: {
       root: "The panel against the screen's edge, with a border on its inner edge; rounded only at the top when it comes from the bottom.",
-      modal: "The native dialog it opens in, with the scrim behind it. Non-modal, it is a popover with no scrim.",
+      modal: "The native dialog it opens in, with the scrim behind it; a press on the scrim closes a popup open in it first, then, pressed again, the drawer. Non-modal, it is a popover with no scrim.",
       header: "Dialog's header: the heading and the close.",
       heading: "Groups the title and the description.",
       title: "The h2 that names the drawer.",
@@ -774,6 +775,7 @@ export default {
     ],
     aria: [
       ["aria-haspopup, aria-controls", "On the trigger: \"dialog\" and the drawer's id."],
+      ["aria-expanded", "On the trigger when modal is false: whether the drawer is open."],
       ["aria-labelledby, aria-describedby", "On the native dialog, from title and description; your aria-label or aria-labelledby wins."],
       ["popover", "\"manual\" when modal is false: the top layer, without making the page inert."],
       ["role=\"dialog\"", "On the surface when it renders inline."],

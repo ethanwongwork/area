@@ -58,3 +58,9 @@ test("Popover with a trigger wires an anchored native popover dialog", () => {
   assert.match(html, /role="dialog"/);
   assert.doesNotMatch(renderToString(h(Popover, null, "Static")), /popover=/);
 });
+
+test("an icon-only SplitButton keeps a name that is not a string (system review 2026-12-22, A6)", () => {
+  const html = renderToString(h(SplitButton, { iconOnly: true, icon: "i", menu: null }, h("b", null, "Move")));
+  assert.match(html, /<span class="area-sr-only"><b>Move<\/b><\/span>/);
+  assert.match(renderToString(h(SplitButton, { iconOnly: true, icon: "i", menu: null }, "Move")), /area-split-button__action"[^>]*aria-label="Move"/);
+});

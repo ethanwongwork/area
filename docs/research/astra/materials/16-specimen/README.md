@@ -32,8 +32,8 @@ npm run build
 From this research checkout, pass the path to that built checkout (the option defaults to the current repository when it contains the appropriate build):
 
 ```sh
-node docs/research/astra/materials/16-specimen/build.mjs --area-root /Users/ethanwong/Desktop/area
-python3 docs/research/astra/materials/16-specimen/serve.py --area-root /Users/ethanwong/Desktop/area
+node docs/research/astra/materials/16-specimen/build.mjs --area-root ~/Desktop/area
+python3 docs/research/astra/materials/16-specimen/serve.py --area-root ~/Desktop/area
 ```
 
 The server binds loopback only. It exposes the materials research tree, the compiled CSS and Area's capture script; it does not start the gallery, use a product account or fetch external assets. The source preset data is copied exactly into [preset-data.js](preset-data.js); edits are separate patches, never mutations of task 13. `index.html` is the requested static specimen artifact generated from the fixture source, not a copied package distribution.
@@ -51,7 +51,7 @@ Choose Appearance, Density and Backdrop, or show every context. Each context con
 Recheck static consistency without writing outputs:
 
 ```sh
-node docs/research/astra/materials/16-specimen/build.mjs --area-root /Users/ethanwong/Desktop/area --check
+node docs/research/astra/materials/16-specimen/build.mjs --area-root ~/Desktop/area --check
 node docs/research/astra/materials/16-specimen/check.mjs
 ```
 

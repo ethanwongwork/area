@@ -13,17 +13,39 @@
 // baseline less the cap height. Ascent, descent and cap height come from the loaded face itself: a canvas set to the
 // text's computed font (the same family, weight, size and style, after document.fonts has loaded it) gives
 // fontBoundingBoxAscent / Descent and the ink ascent of "H" (actualBoundingBoxAscent), which is the face's cap height.
+// That ink is rounded out to a whole pixel on Linux (10 for 9.23 at 13), which moves the cap box's centre by up to half
+// a pixel that is not there. So a face the page itself serves, whose outlines scale, is read large: at every size from
+// 200 to the 256 past which the browser scales a small one up, keeping the least (the one rounding added least to). In
+// the system's own face (a Kbd), which a platform may hint to whole pixels or draw differently when large, the font says
+// how tall it is at its size: `1cap`.
 // `capCheck` is the content-area height that metrics predict less the rect's height (0 when the two agree).
 (function install() {
   const r2 = v => Math.round(v * 100) / 100;
   const ctx = document.createElement("canvas").getContext("2d");
   const fonts = new Map();
+  const name = family => family.split(",")[0].trim().replace(/["']/g, "");
+  const served = family => [...document.fonts].some(face => face.status === "loaded" && name(face.family) === name(family));
   function metrics(cs) {
     const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     if (!fonts.has(font)) {
       ctx.font = font;
       const m = ctx.measureText("H");
-      fonts.set(font, { ascent: m.fontBoundingBoxAscent, descent: m.fontBoundingBoxDescent, cap: m.actualBoundingBoxAscent });
+      let cap;
+      if (served(cs.fontFamily)) {
+        const large = Array.from({ length: 57 }, (_, i) => {
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${200 + i}px ${cs.fontFamily}`;
+          return ctx.measureText("H").actualBoundingBoxAscent / (200 + i);
+        });
+        cap = Math.min(...large) * parseFloat(cs.fontSize);
+      } else {
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;block-size:1cap";
+        probe.style.font = font;
+        document.body.append(probe);
+        cap = probe.getBoundingClientRect().height;
+        probe.remove();
+      }
+      fonts.set(font, { ascent: m.fontBoundingBoxAscent, descent: m.fontBoundingBoxDescent, cap });
     }
     return fonts.get(font);
   }

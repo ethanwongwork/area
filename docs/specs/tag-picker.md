@@ -301,3 +301,48 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   (the text field was `required` itself and blocked it) and an empty one is stopped: the input takes focus,
   `aria-invalid` until a tag is chosen, `aria-required` on the input, the browser's message said.
 - Tests: `interaction-pass.test.mjs`; behaviour `pickers`, `forms`.
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One step to the next row (SF-44)
+
+- The next enabled row comes from `stepEnabled` (list-keys.ts), shared by the lists under a field; nothing changes for a reader.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels`: the Create row, the remove button and what is said when a tag is added or removed.
+
+### 2026-12-23 · Submenu and upload handlers composed (SF-54)
+
+- A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A tag's remove passes its event, and disabled closes
+
+- `onValueChange(value, event)` from a tag's remove button carries its click, as a removal by key does.
+- Put out of use (`disabled`, `readOnly`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

@@ -1,11 +1,15 @@
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
+import { useSystemDefault } from "./SystemDefaults.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { forwardRef, useState } from "react";
+import { forwardRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { cx, chipVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
+import { FallbackImage } from "./fallback-image.tsx";
 /* --- Chip ----------------------------------------------------------------- */
 
 export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
@@ -55,11 +59,13 @@ export interface ChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
 }
 
 export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(function Chip(
-  { kind = "filter", size, pill, swatch, icon, avatar, image, imageAlt, selected, defaultSelected = false, onSelectedChange, onClick, onDismiss: onDismissProp, onRemove, clickable, dismissIcon, removeIcon, dismissLabel, removeLabel, invalid, swatchOnly, className, children, disabled, ...rest },
+  { kind: kindProp, size, pill, swatch, icon, avatar, image, imageAlt, selected, defaultSelected = false, onSelectedChange, onClick, onDismiss: onDismissProp, onRemove, clickable, dismissIcon, removeIcon, dismissLabel, removeLabel, invalid, swatchOnly, className, children, disabled, ...rest },
   ref,
 ) {
-  const [localSelected, setLocalSelected] = useState(defaultSelected);
-  const currentSelected = selected ?? localSelected;
+  // The system's defaults (SystemDefaults) where the use gives none.
+  const kind = useSystemDefault("chip", "kind", kindProp, chipVariants.manifest.variants.kind) ?? "filter";
+  size = useSystemDefault("chip", "size", size, chipVariants.manifest.variants.size);
+  const [currentSelected, setSelected] = useControllableValue(selected, defaultSelected, onSelectedChange);
   const selectable = kind === "filter";
   const primaryInteractive = selectable || clickable || Boolean(onClick);
   const classes = chipVariants({ kind, size, swatchOnly, pill: pill === true, rounded: pill === false }, className);
@@ -72,7 +78,7 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
     <>
       {swatch ? <span className="area-chip__swatch" style={{ background: swatch }} aria-hidden="true" /> : null}
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}
-      {image ? <span className="area-chip__image"><img src={image} alt={imageAlt ?? ""} /></span> : null}
+      {image ? <FallbackImage src={image} alt={imageAlt ?? ""} fallback={null} within={picture => <span className="area-chip__image">{picture}</span>} /> : null}
       {icon ? <span className="area-chip__icon" aria-hidden="true">{icon}</span> : null}
       {swatchOnly ? null : <span className="area-chip__label">{children}</span>}
     </>
@@ -80,9 +86,7 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented || disabled || !selectable) return;
-    const next = !currentSelected;
-    if (selected === undefined) setLocalSelected(next);
-    onSelectedChange?.(next, event);
+    setSelected(!currentSelected, event);
   };
 
   const onDismiss = onDismissProp ?? onRemove;
@@ -91,18 +95,11 @@ export const Chip = /* @__PURE__ */ forwardRef<HTMLButtonElement, ChipProps>(fun
     // over (audit C-6). A consumer label wins; a non-text chip falls back to the generic name.
     const text = typeof children === "string" || typeof children === "number" ? String(children) : null;
     const name = dismissLabel ?? removeLabel ?? (text ? `Remove ${text}` : "Remove chip");
-    // Removing unmounts the focused control: hand focus to the next chip, or the previous one,
-    // instead of dropping it to the page (Material, Spectrum TagGroup).
+    // Removing unmounts the focused control: hand focus to the next chip's first control, or the previous one's
+    // (Material, Spectrum TagGroup).
     const dismiss = (from: HTMLElement) => {
-      const chip = from.closest(".area-chip");
-      const next = chip?.nextElementSibling?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? (chip?.nextElementSibling?.matches("button:not(:disabled), a[href]") ? chip.nextElementSibling as HTMLElement : null);
-      const prev = chip?.previousElementSibling?.querySelector<HTMLElement>("button:not(:disabled), a[href]") ?? (chip?.previousElementSibling?.matches("button:not(:disabled), a[href]") ? chip.previousElementSibling as HTMLElement : null);
+      focusAfterRemoval(from, { row: from.closest(".area-chip"), pick: chip => chip.matches("button:not(:disabled), a[href]") ? chip as HTMLElement : chip.querySelector<HTMLElement>("button:not(:disabled), a[href]") });
       onDismiss();
-      requestAnimationFrame(() => {
-        const active = document.activeElement;
-        if (active && active !== document.body && active.isConnected) return;
-        (next ?? prev)?.focus();
-      });
     };
     // Backspace or Delete on a focused chip removes it, as on Material and Spectrum chips.
     const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -178,10 +175,11 @@ export const ChipLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, ChipLinkPr
   { size, pill, icon, trailingIcon, treatment = "underline", avatar, image, imageAlt, className, children, ...rest },
   ref,
 ) {
+  size = useSystemDefault("chip", "size", size, chipVariants.manifest.variants.size);
   return (
     <LinkAnchor ref={ref} className={chipVariants({ kind: "suggestion", size, link: treatment === "underline", linkIcon: treatment === "icon", pill: pill === true, rounded: pill === false }, className)} {...rest}>
       {avatar ? <span className="area-chip__avatar" aria-hidden="true">{avatar}</span> : null}
-      {image ? <span className="area-chip__image"><img src={image} alt={imageAlt ?? ""} /></span> : null}
+      {image ? <FallbackImage src={image} alt={imageAlt ?? ""} fallback={null} within={picture => <span className="area-chip__image">{picture}</span>} /> : null}
       {icon ? <span className="area-chip__icon" aria-hidden="true">{icon}</span> : null}
       <span className="area-chip__label">{children}</span>
       {treatment === "icon" && trailingIcon ? <span className="area-chip__trailing-icon" aria-hidden="true">{trailingIcon}</span> : null}

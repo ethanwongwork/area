@@ -140,7 +140,8 @@ export const INVERSION = {
   textDefault: { light: 800, dark: 100 },
   /** A filled neutral that carries inverted text: tooltip, toast, primary button. */
   inverseFill: { light: 800, dark: 75 },
-  inverseFillHover: { light: 850, dark: 25 },
+  /** Its hover: away from the page in light, toward it in dark, where #f3 has no room above it (owner, 2026-12-22). */
+  inverseFillHover: { light: 850, dark: 150 },
   inverseText: { light: 25, dark: 900 },
   secondaryFill: { light: 700, dark: 200 },
   secondaryFillHover: { light: 750, dark: 100 },

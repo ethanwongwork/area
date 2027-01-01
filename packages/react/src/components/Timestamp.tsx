@@ -12,22 +12,27 @@ export interface TimestampProps extends Omit<HTMLAttributes<HTMLParagraphElement
 }
 
 /** When a turn was sent, centered between turns after a pause. */
-export const Timestamp = forwardRef<HTMLParagraphElement, TimestampProps>(function Timestamp({ dateTime, children, className, ...rest }, ref) {
+export const Timestamp = /* @__PURE__ */ forwardRef<HTMLParagraphElement, TimestampProps>(function Timestamp({ dateTime, children, className, ...rest }, ref) {
   const iso = typeof dateTime === "string" ? dateTime : dateTime.toISOString();
   return <p ref={ref} className={timestampVariants({}, className)} {...rest}><time dateTime={iso}>{children}</time></p>;
 });
 
 /**
- * A Timestamp's words: "Today" / "Yesterday", the weekday within a week, "Tue, Oct 14" within a year, else
- * "Oct 14, 2025"; then the time.
+ * A Timestamp's words: "Today" / "Yesterday" (in the locale's words), the weekday for the five days before, "Tue, Oct 14"
+ * within a year either way, else "Oct 14, 2025"; then the time.
  */
 export function formatTimestamp(date: Date, now: Date = new Date(), locale?: string): string {
   const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((day(now) - day(date)) / 86_400_000);
   const time = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
-  const when = days === 0 ? "Today" : days === 1 ? "Yesterday"
-    : days <= 7 ? date.toLocaleDateString(locale, { weekday: "long" })
-    : days <= 365 ? date.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })
+  const relative = () => {
+    const word = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
+    return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
+  };
+  // A weekday alone means the last one: seven days ago has today's name, and a day ahead isn't past.
+  const when = days === 0 || days === 1 ? relative()
+    : days > 1 && days < 7 ? date.toLocaleDateString(locale, { weekday: "long" })
+    : Math.abs(days) <= 365 ? date.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })
     : date.toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" });
   return `${when} ${time}`;
 }

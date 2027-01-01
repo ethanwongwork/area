@@ -83,6 +83,11 @@ const MOVED_TO_TESTS = new Set(["hairline", "stroke-groups"]);
 const patternsPlace = (system: string, item: string | undefined): Place =>
   item && MOVED_TO_TESTS.has(item.split("/")[0]!) ? { page: "tests", item } : { page: "patterns", system, item };
 
+/** Component tiles that left the gallery, and the tile that shows the same thing now (Split button's ghost with words,
+ *  2026-12-22, D-42: a ghost Split button is icon only). */
+const MOVED_TILES: Readonly<Record<string, string>> = { "split-button/ghost-text": "split-button/ghost-icon-rest" };
+const componentItem = (item: string | undefined) => item && Object.hasOwn(MOVED_TILES, item) ? MOVED_TILES[item] : item;
+
 /** References' views: what others share and what you keep (Saved, its root; its collections are the page's list). */
 export const REFERENCE_VIEWS: ReadonlyArray<{ item?: string; label: string }> = [
   { item: "discover", label: "Discover" },
@@ -163,7 +168,7 @@ export function parsePlace(hash: string): Place | null {
       if ((FOUNDATION_PAGES as readonly string[]).includes(page)) return { page: page as PageId, system, item: rest(item) };
       return { page: "settings", system, group: page, item: rest(item) };
     }
-    if (section === "components") return { page: "components", system, item: rest(more) };
+    if (section === "components") return { page: "components", system, item: componentItem(rest(more)) };
     if (section === "patterns") return patternsPlace(system, rest(more));
     if (section === "history") return { page: "history", system, item: rest(more) };
     if (!section) return { page: "themes", system };
@@ -208,7 +213,7 @@ export function redirect(hash: string, groupOf?: (setting: string) => string | u
       const group = item ? groupOf?.(parts[0]!) : undefined;
       return group ? { page: "settings", system: AREA, group, item: parts[0] } : item ? { page: "foundations", system: AREA } : { page: "themes", system: AREA };
     }
-    case "components": return { page: "components", system: AREA, item };
+    case "components": return { page: "components", system: AREA, item: componentItem(item) };
     case "typography": return { page: "typography", system: AREA, item };
     case "color": return { page: "color", system: AREA, item };
     case "icons": return { page: "icons", system: AREA, item };

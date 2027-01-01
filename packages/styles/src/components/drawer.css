@@ -12,7 +12,8 @@
    * from its edge on Vaul's edge curve, in on the slow clock and out one step faster on moderate
    * (was base 150 both ways, abrupt for a 384–480 panel). The scrim fades as Dialog's, ease-out on
    * moderate, and leaves on the surface's clock so it is never cut when the dialog leaves the top
-   * layer. Motion tokens: motion 0 and reduced motion make it instant.
+   * layer. The top layer is held for the fade's clock, the same length as the slide's and the one reduced motion keeps:
+   * there the surface fades in its place instead of sliding (below). Motion 0 makes it instant.
    */
   .area-drawer__modal, .area-drawer {
     --_drawer-in: var(--area-duration-slow);
@@ -31,16 +32,19 @@
     border: 0;
     background: transparent;
     overflow: hidden;
-    transition: overlay var(--_drawer-in) allow-discrete, display var(--_drawer-in) allow-discrete;
+    transition: overlay var(--area-fade-slow) allow-discrete, display var(--area-fade-slow) allow-discrete;
   }
-  .area-drawer__modal:not([open], :popover-open) { transition-duration: var(--_drawer-out); }
+  .area-drawer__modal:not([open], :popover-open) { transition-duration: var(--area-fade-moderate); }
+  /* A modal drawer spans the window with its scrollbar, so it leaves from where it stood when a classic bar comes back as
+     the exit starts (system review 2026-12-22, M-15). A non-modal one stands beside the page's bar. */
+  .area-drawer__modal:not([popover]) { right: auto; left: 0; inline-size: 100vw; max-inline-size: 100vw; }
   /* spec: Dialog's scrim (ChatGPT 13% black; shadcn's Sheet 10% with a 4px blur). */
   .area-drawer__modal::backdrop {
     background: var(--area-scrim);
     opacity: 1;
-    transition: opacity var(--area-fade-moderate) var(--area-ease-effects), overlay var(--_drawer-in) allow-discrete, display var(--_drawer-in) allow-discrete;
+    transition: opacity var(--area-fade-moderate) var(--area-ease-effects), overlay var(--area-fade-slow) allow-discrete, display var(--area-fade-slow) allow-discrete;
   }
-  .area-drawer__modal:not([open])::backdrop { opacity: 0; transition-duration: var(--_drawer-out); transition-timing-function: var(--area-ease-exit); }
+  .area-drawer__modal:not([open])::backdrop { opacity: 0; transition-duration: var(--area-fade-moderate); transition-timing-function: var(--area-ease-exit); }
   html[data-area-modal] { overflow: hidden; } /* modal.ts marks the root while a modal is open: a root `:has(…:modal)` restyled the whole page on every DOM insertion */
 
   .area-drawer {
@@ -93,6 +97,7 @@
     inset: auto 0 0 0;
     inline-size: 100%;
     max-block-size: calc(100% - var(--area-space-48));
+    block-size: calc-size(auto, round(up, size, 1px)); /* whole, so its top and its text rest on a pixel, as Dialog's (C7B-08); without calc-size() it stays auto */
     padding: var(--_drawer-outer);
     padding-block-start: var(--_drawer-inset);
     border-inline-start-width: 0;
@@ -114,8 +119,12 @@
     .area-drawer__modal:is([open], :popover-open) > .area-drawer { translate: var(--_drawer-from); }
     .area-drawer__modal[open]::backdrop { opacity: 0; }
   }
+  /* Under reduced motion nothing slides, so the surface fades where it stands (docs/MOTION.md, "Reduced motion"; system
+     review 2026-12-22, SF-40: it popped in and was cut on the way out). */
   @media (prefers-reduced-motion: reduce) {
-    .area-drawer__modal, .area-drawer { --_drawer-in: 0s; --_drawer-out: 0s; }
+    .area-drawer { transition: opacity var(--area-fade-slow) var(--area-ease-effects); }
+    .area-drawer__modal:not([open], :popover-open) > .area-drawer { translate: none; opacity: 0; transition-duration: var(--area-fade-moderate); }
+    @starting-style { .area-drawer__modal:is([open], :popover-open) > .area-drawer { translate: none; opacity: 0; } }
   }
   /* Swipe to close on touch (quality 2026-12-11, Q16; Drawer.tsx): while a finger drags it the surface follows at once
      (`data-dragging`, set only while dragging), then the exit or the slide back runs from there. A side drawer leaves
@@ -131,6 +140,7 @@
   /* Header, title, description and close: Dialog's title group, one rule for both (dialog.css). */
   /* The body scrolls between a fixed header and footer, with Dialog's bleed for focus rings. */
   .area-drawer__body {
+    overflow-wrap: break-word; /* as Dialog's (C5B-10) */
     --_drawer-bleed: calc(var(--area-focus-width) + var(--area-focus-gap));
     flex: 1 1 auto;
     min-block-size: 0;

@@ -10,7 +10,7 @@ export interface ColorSwatchProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** A passive color preview. Transparency paints over a semantic checkerboard. */
-export const ColorSwatch = forwardRef<HTMLSpanElement, ColorSwatchProps>(function ColorSwatch(
+export const ColorSwatch = /* @__PURE__ */ forwardRef<HTMLSpanElement, ColorSwatchProps>(function ColorSwatch(
   { color, size, className, style, "aria-label": ariaLabel, ...rest }, ref,
 ) {
   return <span ref={ref} role="img" aria-label={ariaLabel ?? `Color ${color}`}

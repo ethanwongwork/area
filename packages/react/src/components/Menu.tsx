@@ -2,12 +2,14 @@ import { MANIFESTS } from "../variants.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { Glyph } from "./Glyph.tsx";
 import { ScrollArea } from "./ScrollArea.tsx";
-import { AnchoredMenu, MENU_OFFSET, OVERLAY_PADDING, TYPEAHEAD_RESET } from "./Overlays.tsx";
-import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState } from "./overlay.ts";
+import { compose, composeProps } from "./compose.ts";
+import { AnchoredMenu, enabledItems, MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
+import { menuMove, useTypeahead } from "./list-keys.ts";
+import { insideSafeArea, useAnchoredPosition, useNativePopover, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { SUBMENU } from "./timing.ts";
 import type { OverlayAlign, OverlaySide } from "./overlay.ts";
-import { Children, forwardRef, useEffect, useId, useRef } from "react";
-import type { HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useId, useRef } from "react";
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import { cx, menuVariants } from "../variants.ts";
 import { Spinner } from "./Spinner.tsx";
 import { Tooltip } from "./Tooltip.tsx";
@@ -26,8 +28,8 @@ export interface MenuProps extends Div {
   open?: boolean;
   /** Whether the menu starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the menu opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the menu opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** The trigger's side it opens on; bottom by default. */
   side?: OverlaySide;
   /** How it lines up with the trigger along that side; start by default. */
@@ -91,13 +93,9 @@ function pointerFocus(menu: HTMLElement, target: HTMLElement) {
   item.focus({ preventScroll: true });
 }
 
-const menuItemsOf = (menu: HTMLElement) =>
-  [...menu.querySelectorAll<HTMLElement>('[role^="menuitem"]:not([disabled]):not([aria-disabled="true"]:not([data-inactive]))')]
-    .filter(item => item.closest('[role="menu"]') === menu);
 
 export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(function Menu({ trigger, open, defaultOpen, onOpenChange, side, align, offset, tooltip, header, footer, loading, loadingText = "Loading", emptyText = "No items", className, onKeyDown, onPointerMove, children: rows, ...rest }, ref) {
-  const typeahead = useRef("");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const typeahead = useTypeahead();
   const body = menuBody(rows, loading, loadingText, emptyText);
   const top = menuRegion("header", header), bottom = menuRegion("footer", footer);
   const framed = top !== null || bottom !== null;
@@ -106,11 +104,9 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     // The consumer's handlers run first and can cancel the menu's own; a consumer's name wins
     // over the trigger's (audit D-12: they used to be overwritten).
     const surface = (extra: Div & { ref?: Ref<HTMLDivElement> }) => {
-      const chain = <E extends { defaultPrevented: boolean }>(theirs: ((event: E) => void) | undefined, ours: ((event: E) => void) | undefined) =>
-        theirs && ours ? (event: E) => { theirs(event); if (!event.defaultPrevented) ours(event); } : theirs ?? ours;
       const own = {
         "aria-labelledby": rest["aria-labelledby"] ?? (rest["aria-label"] ? undefined : extra["aria-labelledby"]),
-        onKeyDown: chain(onKeyDown, extra.onKeyDown), onClick: chain(rest.onClick, extra.onClick), onPointerMove: chain(onPointerMove, extra.onPointerMove),
+        ...composeProps({ ...rest, onKeyDown, onPointerMove }, { onKeyDown: extra.onKeyDown, onClick: extra.onClick, onPointerMove: extra.onPointerMove }),
         ref: extra.ref, // the consumer's ref, merged with the menu's own by AnchoredMenu
       };
       // An anchored menu can outgrow the room beside its trigger, so it scrolls as a Scroll area
@@ -122,37 +118,30 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
       return <ScrollArea role="menu" className={menuVariants({}, className)} {...busy} {...rest} {...extra} viewportProps={{ tabIndex: undefined }} {...own}>{body}</ScrollArea>;
     };
     // The tooltip takes the trigger after the menu has, so both sets of handlers and refs compose.
-    const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" trigger={menuTrigger}>{tooltip}</Tooltip>;
+    // One that says the trigger's own name shows it and describes nothing, so it is read once (C5A-28).
+    const describes = !(isValidElement<{ "aria-label"?: string }>(trigger) && trigger.props["aria-label"] === tooltip);
+    const wrapTrigger = tooltip == null ? undefined : (menuTrigger: ReactNode) => <Tooltip side="bottom" describes={describes} trigger={menuTrigger}>{tooltip}</Tooltip>;
     return <AnchoredMenu trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} side={side} align={align} offset={offset} id={rest.id} surfaceRef={ref} surface={surface} wrapTrigger={wrapTrigger} />;
   }
   /* A hosted menu: Up/Down move between items (wrapping), Home/End jump to the ends and a
      printable key moves to the next item starting with it, as in the WAI menu pattern. */
+  const { onBlur } = rest;
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const menu = event.currentTarget;
     // A nested submenu handles its own keys.
     if (event.defaultPrevented || (event.target as HTMLElement).closest('[role="menu"]') !== menu) return;
-    const items = menuItemsOf(menu);
+    const items = enabledItems(menu);
     if (!items.length) return;
     const index = items.indexOf(document.activeElement as HTMLElement);
-    let next: HTMLElement | undefined;
-    switch (event.key) {
-      case "ArrowDown": next = items[(index + 1) % items.length]; break;
-      case "ArrowUp": next = items[(index - 1 + items.length) % items.length]; break;
-      case "Home": next = items[0]; break;
-      case "End": next = items.at(-1); break;
-      default:
-        if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.key === " ") return;
-        typeahead.current += event.key.toLocaleLowerCase();
-        if (timer.current) clearTimeout(timer.current);
-        // One typeahead window for every list (audit D-11): 1s, as Radix and React Aria.
-        timer.current = setTimeout(() => { typeahead.current = ""; }, TYPEAHEAD_RESET);
-        next = [...items.slice(index + 1), ...items.slice(0, index + 1)]
-          .find(item => (item.textContent ?? "").trim().toLocaleLowerCase().startsWith(typeahead.current));
+    let next = menuMove(event.key, index, items.length);
+    if (next === undefined) {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.key === " ") return;
+      next = typeahead.find(event.key, { count: items.length, from: index, text: row => items[row]!.textContent ?? "" });
     }
-    if (!next) return;
+    if (next < 0) return;
     event.preventDefault();
-    next.focus();
+    items[next]!.focus();
   };
   /* The pointer moves focus to the row it is over, as an anchored Menu's does (plan C1.1, I2): one row is highlighted,
      and the keys continue from it. Not while the pointer is on its way to an open submenu (MenuSub's safe area). */
@@ -161,7 +150,12 @@ export const Menu = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuProps>(functi
     if (event.defaultPrevented || event.pointerType !== "mouse") return;
     pointerFocus(event.currentTarget, event.target as HTMLElement);
   };
-  return <div ref={ref} role="menu" className={menuVariants({}, className)} onKeyDown={handleKeyDown} onPointerMove={handlePointerMove} {...busy} {...rest}>
+  // It can't tell when its host hides it, so the run of letters ends as focus leaves it (C5A-22).
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    onBlur?.(event);
+    if (!event.currentTarget.contains(event.relatedTarget)) typeahead.clear();
+  };
+  return <div ref={ref} role="menu" className={menuVariants({}, className)} {...busy} {...rest} onKeyDown={handleKeyDown} onPointerMove={handlePointerMove} onBlur={handleBlur}>
     {framed ? <>{top}<div className="area-menu__list">{body}</div>{bottom}</> : body}
   </div>;
 });
@@ -200,9 +194,9 @@ export interface MenuSubProps extends Omit<Div, "children"> {
  * The trailing chevron points along the reading direction.
  */
 export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(function MenuSub(
-  { label, icon, disabled, className, children, ...rest }, ref,
+  { label, icon, disabled, className, children, id: givenId, ...rest }, ref,
 ) {
-  const id = useId();
+  const ownId = useId(), id = givenId ?? ownId; // the row's aria-controls names the submenu by whichever it has
   const row = useRef<HTMLButtonElement | null>(null);
   const surfaceNode = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(surfaceNode, ref);
@@ -212,18 +206,22 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
   // Beside the parent menu, 4 from its edge as every menu from its trigger, with the first row
   // level with this one (the submenu's own 4px padding is taken out).
   useAnchoredPosition(row, surfaceNode, open, {
-    side: "right", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING,
-    anchorRect: node => {
+    side: "right", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false),
+    // Where neither side of the menu holds it (a phone, a narrow window) it opens below or above its own row instead.
+    anchorRect: (node, side) => {
       const own = node.getBoundingClientRect();
       const menu = node.closest("[role='menu']")?.getBoundingClientRect() ?? own;
+      if (side === "top" || side === "bottom") return { x: menu.x, y: own.y, width: menu.width, height: own.height };
       const inset = surfaceNode.current ? parseFloat(getComputedStyle(surfaceNode.current).paddingTop) + parseFloat(getComputedStyle(surfaceNode.current).borderTopWidth) : 0;
       return { x: menu.x, y: own.y - inset, width: menu.width, height: own.height };
     },
   });
+  // The first row the arrows reach, an inactive one too (it says why it can't act), as every menu's own opening (C5B-25).
+  const focusFirst = () => { if (surfaceNode.current) enabledItems(surfaceNode.current)[0]?.focus({ preventScroll: true }); };
   useEffect(() => {
     if (!open || !entry.current) return;
     entry.current = false;
-    surfaceNode.current?.querySelector<HTMLElement>("[role^='menuitem']:not(:disabled, [aria-disabled='true'])")?.focus({ preventScroll: true });
+    focusFirst();
   }, [open]);
   // Moving to another row of the parent menu closes the submenu: the pointer moves focus to the row it rests on, unless
   // it is on its way to the submenu (the safe area, below).
@@ -237,7 +235,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     };
     parent.addEventListener("focusin", onFocusIn);
     return () => parent.removeEventListener("focusin", onFocusIn);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener per opening; the submenu's open state is its own, so its setter does not go stale
   /*
    * Submenu intent (plan C1.1; quality 2026-12-11): the pointer opens the submenu after it rests on the row
    * (`SUBMENU.rest`), so brushing down the menu opens nothing; a click or a key opens it at once. When the pointer
@@ -256,7 +254,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     if (!parent || !sub) return;
     stopPath();
     const apex = { x, y }, last = { x, y };
-    const side = sub.dataset.side === "left" ? "left" : "right";
+    const side = (sub.dataset.side ?? "right") as OverlaySide;
     const onMove = (event: globalThis.PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       last.x = event.clientX; last.y = event.clientY;
@@ -316,7 +314,7 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
         if (disabled) return;
         if (event.key === openKey() || event.key === "Enter" || event.key === " ") {
           event.preventDefault(); event.stopPropagation(); entry.current = true; setOpen(true);
-          if (open) surfaceNode.current?.querySelector<HTMLElement>("[role^='menuitem']:not(:disabled)")?.focus({ preventScroll: true });
+          if (open) focusFirst();
         }
       }}>
       {icon ? <span className="area-menu__icon" aria-hidden="true">{icon}</span> : null}
@@ -325,13 +323,13 @@ export const MenuSub = /* @__PURE__ */ forwardRef<HTMLDivElement, MenuSubProps>(
     </button>
     <Menu ref={mergedRef} id={id} popover="auto" tabIndex={-1} aria-label={typeof label === "string" ? label : undefined}
       className={className} {...rest}
-      onKeyDown={event => {
+      onKeyDown={compose(rest.onKeyDown, (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== "Escape" && event.key !== closeKey()) return;
         if ((event.target as HTMLElement).closest("[role='menu']") !== event.currentTarget) return;
         event.preventDefault(); event.stopPropagation();
         setOpen(false);
         row.current?.focus({ preventScroll: true });
-      }}>
+      })}>
       {children}
     </Menu>
   </>;

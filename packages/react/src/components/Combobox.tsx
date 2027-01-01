@@ -1,20 +1,23 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
+import { stepEnabled } from "./list-keys.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { comboboxVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { highlightMatch } from "./highlight.tsx";
-import { scrollOptionIntoList, useAnchoredPosition, useOpenState } from "./overlay.ts";
+import { scrollOptionIntoList, useAnchoredPosition, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { ScrollArea } from "./ScrollArea.tsx";
 import { announce } from "./announce.ts";
 import { MENU_OFFSET, OVERLAY_PADDING } from "./Overlays.tsx";
 import { Input, InputAction, type InputProps } from "./Input.tsx";
 import { composing } from "./composing.ts";
 import { ListLoadingRow } from "./list-status.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { NO_ITEMS } from "./shared.ts";
 
 export interface ComboboxOption {
   value: string;
@@ -63,8 +66,10 @@ export interface ComboboxProps extends Omit<InputProps, "value" | "defaultValue"
   onInputChange?: (text: string) => void;
   /** Offer a "Create" row for text that matches no option. */
   onCreate?: (text: string) => void;
-  /** Called when the list opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** The Create row's words, to translate them: `create` takes the typed text (“Create “Teal””). */
+  labels?: { create?: (text: string) => string };
+  /** Called when the list opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /**
    * The suggestions are on their way (a search sent to a server): the field shows Input's Spinner, and the open list a
    * loading row (a Spinner and `loadingText`) above the options it has, after a short wait, said politely; the list is
@@ -84,28 +89,30 @@ type Row = { kind: "option"; option: ComboboxOption } | { kind: "create"; text: 
  * through the list without leaving the field, Enter picks, Escape closes; the list is
  * Menu's surface and rows.
  */
-export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
+export const Combobox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, ComboboxProps>(function Combobox(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { items, options: legacyOptions, value, defaultValue = null, onValueChange, inputValue, defaultInputValue, onInputChange,
-    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions",
+    allowsCustomValue, onCreate, filter = contains, emptyText = "No results", loading = false, loadingText = "Loading", size, toggleLabel = "Show suggestions", labels,
     fullWidth, disabled, readOnly, open: openProp, defaultOpen, onOpenChange, className, style, onKeyDown, onBlur, onFocus, placeholder, name, form,
     ...rest } = useFieldControl(Combobox, props);
   const options = items ?? legacyOptions ?? NO_ITEMS;
   const id = useId();
   const listId = `${id}-listbox`;
-  const [ownValue, setOwnValue] = useState<string | null>(defaultValue);
-  const selected = value !== undefined ? value : ownValue;
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange, true);
   const selectedOption = options.find(option => option.value === selected) ?? null;
-  const [ownText, setOwnText] = useState(defaultInputValue ?? selectedOption?.label ?? "");
+  // The text follows a value the page holds: one chosen from outside shows its label, and one the page refused goes (C7C-01).
+  // Only a value draws it, never typing or a label that changes.
+  const [ownText, setOwnText, ask] = useValueView(value, (value === undefined ? defaultInputValue : undefined) ?? selectedOption?.label ?? "", next => options.find(option => option.value === next)?.label ?? "");
   const text = inputValue ?? ownText;
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // Read through a ref, so a form reset's listener (set up once) sees the list as it is now.
   const openNow = useRef(open);
   openNow.current = open;
-  const setOpen = (next: boolean) => { if (next !== openNow.current) setOpenState(next); };
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => { if (next !== openNow.current) setOpenState(next, event); };
   // While the list is open from a toggle (not typing), show every option, not just matches.
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState(-1);
@@ -113,34 +120,20 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
   const mergedRef = useMergedRefs(inputRef, ref);
   const listRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = useRef({ value: defaultValue, text: defaultInputValue ?? selectedOption?.label ?? "" });
 
-  const setText = (next: string) => {
-    if (inputValue === undefined) setOwnText(next);
-    onInputChange?.(next);
-  };
+  const setText = (next: string) => { setOwnText(next); onInputChange?.(next); };
   const choose = (next: ComboboxOption | null, event?: SyntheticEvent) => {
-    if (value === undefined) setOwnValue(next?.value ?? null);
-    onValueChange?.(next?.value ?? null, event);
-    setText(next?.label ?? "");
+    const label = next?.label ?? "";
+    ask(next?.value ?? null, label);
+    setSelected(next?.value ?? null, event);
+    onInputChange?.(label);
   };
-  // A form reset returns an uncontrolled combobox to its first value and text (audit B-12).
-  useEffect(() => {
-    const owner = inputRef.current?.form;
-    if (!owner) return;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (event.defaultPrevented) return;
-      if (value === undefined) setOwnValue(initial.current.value);
-      if (inputValue === undefined) setOwnText(initial.current.text);
-      setOpen(false); setActive(-1); setShowAll(false);
-    });
-    owner.addEventListener("reset", reset);
-    return () => owner.removeEventListener("reset", reset);
-  }, [value, inputValue]);
-  // A selection made from outside (controlled value) shows its label in the field.
-  useEffect(() => {
-    if (value !== undefined && inputValue === undefined) setOwnText(selectedOption?.label ?? "");
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new value replaces the text, never typing or a label change
+  // A form reset returns an uncontrolled combobox to its default value and text (audit B-12).
+  useFormReset(inputRef, () => {
+    putSelected(defaultValue);
+    setOwnText((value === undefined ? defaultInputValue ?? options.find(option => option.value === defaultValue)?.label : selectedOption?.label) ?? "");
+    setOpen(false); setActive(-1); setShowAll(false);
+  });
 
   // The field showing the selection is not a search: list everything until the text changes.
   const typed = !showAll && text.trim() !== "" && text !== selectedOption?.label;
@@ -153,21 +146,15 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
     const exact = options.some(option => option.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase());
     if (onCreate && text.trim() && !exact && !showAll) list.push({ kind: "create", text: text.trim() });
     return list;
-  }, [options, text, showAll, filter, onCreate, selectedOption, typed]);
+  }, [options, text, showAll, filter, onCreate, typed]);
   // "No results" is said through the shared announcer, outside the listbox, which may hold only options (audit B-31,
   // components audit D1); not while the suggestions are loading, when nothing found yet means nothing (Q5).
   const empty = open && !loading && rows.length === 0;
   useEffect(() => {
     if (empty && typeof emptyText === "string") announce(emptyText);
   }, [empty]); // eslint-disable-line react-hooks/exhaustive-deps -- the words are read as they are now
-  const enabled = (index: number) => rows[index] && !(rows[index]?.kind === "option" && (rows[index] as { option: ComboboxOption }).option.disabled);
-  const step = (from: number, delta: 1 | -1) => {
-    for (let i = 1; i <= rows.length; i++) {
-      const next = (from + delta * i + rows.length * 2) % rows.length;
-      if (enabled(next)) return next;
-    }
-    return -1;
-  };
+  const enabled = (index: number) => rows[index] !== undefined && !(rows[index]?.kind === "option" && (rows[index] as { option: ComboboxOption }).option.disabled);
+  const step = (from: number, delta: 1 | -1) => stepEnabled(from, delta, rows.length, enabled);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -178,16 +165,16 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
   }, [open]);
   // Menu's engine (audit S16, B-15): flips, shifts, and works without CSS anchor positioning.
   // The list starts at the field's start, 4 below it, as a menu under its trigger.
-  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING });
+  useAnchoredPosition(rootRef, listRef, open, { side: "bottom", align: "start", offset: MENU_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => close() });
   useEffect(() => {
     if (!open || active < 0) return;
     scrollOptionIntoList(listRef.current, listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`));
   }, [open, active]);
 
-  const openList = (all: boolean, highlight: "first" | "last" | "selected" | "none") => {
+  const openList = (all: boolean, highlight: "first" | "last" | "selected" | "none", event: OpenChangeEvent) => {
     if (disabled || readOnly) return;
     setShowAll(all);
-    setOpen(true);
+    setOpen(true, event);
     const typed = !all && text.trim() !== "" && text !== selectedOption?.label;
     const found = typed ? options.filter(option => filter(option, text)) : options;
     const groupOrder = [...new Set(found.map(option => option.group))];
@@ -196,7 +183,7 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
     setActive(highlight === "none" ? -1 : highlight === "selected" && selectedIndex >= 0 ? selectedIndex
       : highlight === "last" ? pool.length - 1 : pool.length ? 0 : -1);
   };
-  const close = () => { setOpen(false); setActive(-1); setShowAll(false); };
+  const close = (event?: OpenChangeEvent) => { setOpen(false, event); setActive(-1); setShowAll(false); };
   // A created option is selected once the host adds it to `options`.
   const pendingCreate = useRef<string | null>(null);
   useEffect(() => {
@@ -208,15 +195,19 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
   const commitRow = (row: Row | undefined, event?: SyntheticEvent) => {
     if (!row) return;
     if (row.kind === "create") { pendingCreate.current = row.text; onCreate?.(row.text); setText(row.text); }
-    else if (!row.option.disabled) choose(row.option, event);
-    close();
+    else if (!row.option.disabled) {
+      // The chosen option chosen again puts its label back and changes nothing, as in Custom select (C5A-22).
+      if (row.option.value === selected) setText(row.option.label); else choose(row.option, event);
+    }
+    close(event);
   };
   // Leaving the field: keep custom text if allowed, otherwise show the selection again.
   const settle = (event?: SyntheticEvent) => {
-    close();
+    close(event);
+    if (readOnly) return;
     const exact = options.find(option => option.label.toLocaleLowerCase() === text.trim().toLocaleLowerCase());
     if (exact) { if (exact.value !== selected) choose(exact, event); else setText(exact.label); return; }
-    if (allowsCustomValue) { if (selected !== null && text.trim() !== selectedOption?.label) { if (value === undefined) setOwnValue(null); onValueChange?.(null, event); } return; }
+    if (allowsCustomValue) { if (selected !== null && text.trim() !== selectedOption?.label) { ask(null, text); setSelected(null, event); } return; }
     if (!text.trim()) { if (selected !== null) choose(null, event); return; }
     setText(selectedOption?.label ?? "");
   };
@@ -228,23 +219,23 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
-        if (!open) openList(false, event.altKey ? "none" : "selected");
+        if (!open) openList(false, event.altKey ? "none" : "selected", event);
         else if (!event.altKey) setActive(current => step(current, 1));
         break;
       case "ArrowUp":
         event.preventDefault();
         // Alt+Up closes the list, keeping the highlighted option if there is one (APG; audit B-31).
-        if (open && event.altKey) { if (active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event); else close(); }
-        else if (!open) openList(false, "last");
-        else setActive(current => step(current < 0 ? 0 : current, -1));
+        if (open && event.altKey) { if (active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event); else close(event); }
+        else if (!open) openList(false, "last", event);
+        else setActive(current => step(current, -1));
         break;
       case "Enter":
         if (open && active >= 0) { event.preventDefault(); commitRow(rows[active], event); }
         else if (open) { event.preventDefault(); settle(event); }
         break;
       case "Escape":
-        if (open) { event.preventDefault(); close(); }
-        else if (text) { event.preventDefault(); setText(""); if (selected !== null) choose(null, event); }
+        if (open) { event.preventDefault(); close(event); }
+        else if (text && !readOnly) { event.preventDefault(); if (selected !== null) choose(null, event); else setText(""); }
         break;
       case "Tab":
         if (open && active >= 0 && rows[active]?.kind === "option") commitRow(rows[active], event);
@@ -263,7 +254,7 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
         className="area-menu__item area-combobox__option" data-highlighted={highlighted ? "" : undefined}
         onPointerDown={event => event.preventDefault()} onPointerMove={() => setActive(current)} onClick={event => commitRow(row, event)}>
         <span className="area-menu__icon" aria-hidden="true"><Glyph name="add" /></span>
-        <span className="area-menu__text">Create “{row.text}”</span>
+        <span className="area-menu__text">{labels?.create?.(row.text) ?? `Create “${row.text}”`}</span>
       </div>;
     }
     const { option } = row;
@@ -300,16 +291,16 @@ export const Combobox = fieldControl(forwardRef<HTMLInputElement, ComboboxProps>
       loading={loading} loadingText={loadingText}
       role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={listId} aria-activedescendant={activeId}
       autoComplete="off" value={text}
-      onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true); setActive(event.target.value.trim() ? 0 : -1); }}
+      onChange={event => { setText(event.target.value); setShowAll(false); if (!open) setOpen(true, event); setActive(event.target.value.trim() ? 0 : -1); }}
       onKeyDown={handleKeyDown}
       onFocus={onFocus}
       onBlur={event => { onBlur?.(event); settle(event); }}
       trailingAction={<InputAction tabIndex={-1} tooltip={toggleLabel} aria-expanded={open} aria-controls={listId} disabled={disabled || readOnly}
         onPointerDown={event => event.preventDefault()}
-        onClick={() => { if (open) close(); else { inputRef.current?.focus(); openList(true, "selected"); } }}
+        onClick={event => { if (open) close(event); else { inputRef.current?.focus(); openList(true, "selected", event); } }}
         icon={<Glyph name="chevron-down" />} />} />
     {/* The form gets the option's value, not its label; typed text only where custom values are allowed (audit B-12). */}
-    {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={selected ?? (allowsCustomValue ? text : "")} />
     {/* The popup holds the loading and empty rows beside the listbox, which owns only options and groups (Q14); the
         listbox is `display: contents`, so its rows stack in the popup as before. */}
     <ScrollArea ref={listRef} popover="manual" className="area-menu area-combobox__listbox" tabIndex={-1} viewportProps={{ tabIndex: undefined }}>

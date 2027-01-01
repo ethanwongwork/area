@@ -1,7 +1,7 @@
 // The static half of @area/icons, rendered from the compiled components (dist/modules): raw SVGs at 12 (the 12px
 // cut where an icon has one, docs/specs/icons.md "12px cuts") and at the size curve's masters (16, 20 and 24; larger
 // sizes scale the 24 master, "Sizes"), a 16px sprite
-// and icons.json. The line is Geist's --area-weight-icon (1.125px at 16) as a number, since a file can't read the token.
+// and icons.json. The line is Geist's --area-weight-icon (1.0625px at 16) as a number, since a file can't read the token.
 // svg-clean.mjs makes each file plain: stroke attributes on the root, no inline styles, no transforms, at most 4
 // decimals, aria-hidden (a file is decorative; name it where it is used, README "Accessibility").
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";

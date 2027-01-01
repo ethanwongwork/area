@@ -63,7 +63,7 @@ test('every surface takes its depth from its elevation role', () => {
   // `none`, because a role also sits inside lists (Board card's ring, the floating Toolbar's edge) where `none`
   // invalidates the whole box-shadow and drops the ring with it.
   const layers = value => { let depth = 0, count = 1; for (const ch of value) { if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) count++; } return count; };
-  const roles = ['control', 'field', 'resting', 'tooltip', 'lift', 'float', 'modal']; // lift: main's hover role (2026-10-19), was 'hover'
+  const roles = ['control', 'control-framed', 'field', 'resting', 'tooltip', 'lift', 'float', 'modal']; // lift: main's hover role (2026-10-19), was 'hover'
   for (const role of roles) {
     const values = [...css.matchAll(new RegExp(`--area-shadow-${role}:\\s*([^;]+);`, 'g'))].map(match => match[1].trim());
     // Derived: on :root, and again wherever an axis is set and under the OS contrast preference.
@@ -74,8 +74,11 @@ test('every surface takes its depth from its elevation role', () => {
       // The dark rim (2026-10-19): second, transparent in light, white in dark at the role's own step, capped.
       const second = (() => { let depth = 0, start = -1; for (let i = 0; i < value.length; i++) { const ch = value[i]; if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) { if (start < 0) start = i + 1; else return value.slice(start, i).trim(); } } return ''; })();
       // One edge per surface (plan A7.1): the floating and modal rims only where no frame is, Tooltip's none (its inset
-      // edge takes the strength); the rest a 1px rim.
-      const spread = role === 'float' || role === 'modal' ? 'max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\)' : role === 'tooltip' ? '0px' : '1px';
+      // edge takes the strength). What rests in the page the same since 2026-12-22 (system review S3), unless its frame is
+      // fainter than the rim; a plain control and a field keep a 1px rim.
+      const spread = role === 'float' || role === 'modal' ? 'max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\)' : role === 'tooltip' ? '0px'
+        : role === 'resting' || role === 'lift' ? 'max\\(max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\), clamp\\(0px, .*, 1px\\)\\)'
+        : role === 'control-framed' ? 'max\\(max\\(0px, calc\\(1px - var\\(--area-border-width\\)\\)\\), calc\\(1px - min\\(1px, var\\(--area-stroke-strength\\) \\* 1000px\\)\\)\\)' : '1px';
       assert.match(second, new RegExp(`^0 0 0 ${spread} light-dark\\(transparent, rgb\\(255 255 255 \\/ min\\(0\\.16, calc\\(var\\(--area-(elevation|shadow-resting-step|shadow-hover-step|shadow-field-step)\\) \\/ 100 \\* [\\d.]+ \\* 2\\)\\)\\)\\)$`), `--area-shadow-${role} has no dark rim at its step: ${second}`);
       assert.match(value, /^0 1px 0 0 /, `--area-shadow-${role} does not start with the lip`);
       assert.match(value, /, inset 0 1px 0 0 light-dark\(rgb\(255 255 255 \/ var\(--area-shadow-highlight-light\)\), rgb\(255 255 255 \/ var\(--area-shadow-highlight-dark\)\)\)$/, `--area-shadow-${role} does not end with the highlight`);
@@ -216,7 +219,7 @@ test('text fields show disabled with field paint, not opacity', () => {
   assert.ok(composer, '.area-composer[data-disabled] missing');
   assert.doesNotMatch(composer.body, /opacity/, 'Composer dims a field twice');
   // InputGroup's disabled paint is field paint too (audit B-32).
-  const group = rules.find(rule => rule.selector.startsWith('.area-input-group:is([aria-disabled="true"]') && /background-color/.test(rule.body));
+  const group = rules.find(rule => rule.selector.startsWith('.area-input-group:is([aria-disabled="true"]') && /--_bg:\s*var\(--_bg-disabled\)/.test(rule.body));
   assert.ok(group, 'InputGroup disabled paint missing');
   assert.doesNotMatch(group.body, /opacity/);
 });
@@ -317,11 +320,14 @@ test('row actions change ink, not plate: Nav, Board cards, Edit summary files an
   // Nav's rule (owner, review rounds 27 and 29), and Board's card actions since round 30 ("cardactions need to be
   // fixed"): the row or card already shows the pointer, so its actions are ghost squares whose hover is ink only, and
   // Board's sit on the card's own paint rather than a floating plate.
-  for (const scope of ['.area-nav__actions', '.area-board-card__actions', '.area-edit-summary__file', '.area-queue__item']) {
-    const body = ruleFor(`${scope} .area-button.area-button--ghost`)?.body ?? '';
-    assert.match(body, /--_bg-hover:\s*transparent/, `${scope}: a hover plate`);
-    assert.match(body, /--_fg:\s*var\(--area-fg-muted\)/, `${scope}: not muted at rest`);
-  }
+  // One rule for the four since 2026-12-22 (SF-31): Queue's and Edit summary's copies dropped the ink while a menu was open.
+  const quiet = ':is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost';
+  const body = ruleFor(quiet)?.body ?? '';
+  assert.match(body, /--_bg-hover:\s*transparent/, 'a hover plate');
+  assert.match(body, /--_fg:\s*var\(--area-fg-muted\)/, 'not muted at rest');
+  assert.match(ruleFor(`${quiet}:is(:active, [aria-expanded="true"][aria-haspopup])`)?.body ?? '', /--_fg:\s*var\(--area-fg-default\)/, 'no press ink, or none while its menu is open');
+  for (const scope of ['.area-nav__actions', '.area-board-card__actions', '.area-edit-summary__file', '.area-queue__item'])
+    assert.ok(!rules.some(rule => rule.selector.startsWith(`${scope} .area-button.area-button--ghost`)), `${scope} restates the quiet row action`);
   const plate = ruleFor('.area-board-card__actions')?.body ?? '';
   assert.match(plate, /background-color:\s*var\(--_card-bg\)/);
   assert.doesNotMatch(plate, /box-shadow|outline:/);
@@ -450,8 +456,11 @@ test('soft fields draw a boundary under increased contrast', () => {
   // Since 2026-10-30 the edge is the Fields stroke group's (axes/stroke-groups.ts), which carries the contrast switch.
   assert.match(css, /--area-input-edge-soft:\s*var\(--area-edge-fields\)/, 'input-edge-soft is not the Fields group\'s edge');
   assert.match(css, /--area-edge-fields:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Fields edge lost its contrast switch');
-  // Composer is a field too: its card-edge frame turns to the strong control stroke under increased contrast.
-  assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--area-composer-edge\)/, 'Composer has no strong edge under increased contrast');
+  // Composer is a field too: its frame is `composer-edge` (in light the chat cards' Blocks edge, owner D-27), which turns to the strong
+  // control stroke under increased contrast as the Fields edge does.
+  assert.match(ruleFor('.area-composer')?.body ?? '', /--_composer-edge:\s*var\(--_chat-ink\)/, 'Composer leaves the chat cards\' edge');
+  assert.match(css, /--area-edge-blocks:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge lost its contrast switch, so Composer has no strong edge under increased contrast');
+  assert.match(css, /--area-edge-blocks-control:\s*color-mix\(in srgb, color-mix\(in srgb, var\(--area-fg-default\)[^;]*transparent\), var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'the Blocks edge Composer reads lost its contrast switch, so Composer has no strong edge under increased contrast');
 });
 
 // DESIGN_SYSTEM.md, "Layers": a component that paints a ground under anything with a control fill (a plate, a soft
@@ -700,7 +709,7 @@ test('a list opened from a field takes the field\'s corner; Menus keep the list 
 test('every ground moves the edges and restates every edge role and its readers', () => {
   const tokens = readFileSync(new URL('../../tokens/dist/css/tokens.css', import.meta.url), 'utf8');
   const root = Object.fromEntries([...tokens.matchAll(/(--area-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
-  const roles = Object.keys(root).filter(name => root[name].includes(`oklab(from var(${name}-page)`) && root[name].includes('--area-edge-shift-light'));
+  const roles = Object.keys(root).filter(name => root[name].includes(`oklab(from var(${name}-page)`) && /--area-edge-shift-(light|dark)/.test(root[name]));
   assert.ok(roles.length >= 18, `only ${roles.length} edge roles read the edge shift`);
   const readers = new Set(roles);
   for (let grew = true; grew;) {
@@ -775,6 +784,7 @@ test('dividers only where intended, and a divider is the lightest line (owner 20
   // the lightest rung, border-decorative), so every divider takes one amount.
   const lightest = {
     '.area-separator': /background-color:\s*var\(--area-edge-dividers\)/,
+    '.area-tabs--track .area-tabs__list': /background:\s*linear-gradient\(var\(--area-edge-dividers\), var\(--area-edge-dividers\)\)/,
     '.area-nav__separator': /background-color:\s*var\(--area-edge-dividers\)/,
     '.area-inline-list--rule > .area-inline-list__item:not(:last-child)::after': /background-color:\s*var\(--area-edge-dividers\)/,
     '.area-file-upload-item__separator': /background-color:\s*var\(--area-edge-dividers\)/,
@@ -842,7 +852,7 @@ test('an icon size derived from the compact step lands on a native cut (2026-10-
     }
   }
   // Every disclosure body opens on Accordion's height recipe (2026-10-26).
-  const body = rules.find(rule => rule.selector.startsWith(':is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff)') && /interpolate-size/.test(rule.body));
+  const body = rules.find(rule => rule.selector.startsWith(':is(.area-step__body, .area-plan__items, .area-queue__items, .area-edit-summary__diff, .area-edit-summary__code)') && /interpolate-size/.test(rule.body));
   assert.ok(body, 'the disclosure bodies share the height recipe (accordion.css)');
 });
 
@@ -1039,16 +1049,16 @@ test('every stroke group\'s members draw its edge, and the groups are the only e
     regions: [['.area-panel', /border:[^;]*var\(--area-edge-regions\)/]],
     dividers: [['.area-separator', /background-color:\s*var\(--area-edge-dividers\)/], ['.area-menu__separator', /background-color:\s*var\(--area-edge-dividers\)/], ['.area-table th, .area-table td, .area-table__cell', /border-block-end:[^;]*var\(--area-edge-dividers\)/]],
     buttons: [['.area-button--soft', /--_border:\s*var\(--area-edge-buttons\)/], [':where(.area-segmented, .area-toggle-group--soft)', /outline:[^;]*var\(--area-edge-buttons\)/]], // one track (plan B8.1)
-    tracks: [['.area-slider__rail', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-progress', /outline:[^;]*var\(--area-edge-tracks\)/]],
+    tracks: [['.area-slider-range__track::after', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-slider__rail', /outline:[^;]*var\(--area-edge-tracks\)/], ['.area-progress', /outline:[^;]*var\(--area-edge-tracks\)/]],
     tags: [['.area-count--soft', /box-shadow:[^;]*var\(--area-edge-tags\)/], ['.area-kbd', /border:[^;]*var\(--area-edge-tags\)/]],
     media: [['.area-avatar', /outline:[^;]*var\(--area-edge-media\)/]],
   };
   for (const [group, list] of Object.entries(members)) for (const [selector, paint] of list) {
     assert.ok(rules.some(rule => rule.selector === selector && paint.test(rule.body)), `${selector} does not draw the ${group} group's edge`);
   }
-  // Soft fields and swatches reach their groups through their own roles.
+  // Soft fields reach their group through their own role; a color sample's ring is in no group (P3-18), and pictures read the Media group's.
   assert.match(css, /--area-input-edge-soft:\s*var\(--area-edge-fields\)/, 'a soft field\'s edge is not the Fields group\'s');
-  assert.match(css, /--area-token-swatch-ring:\s*var\(--area-edge-media\)/, 'a swatch\'s ring is not the Media group\'s');
+  assert.match(css, /--area-token-swatch-ring:\s*color-mix\(in oklab, light-dark\(color-mix\(in srgb, var\(--area-fg-default\) calc\(20% \* max\([^;]*var\(--area-fg-default\) calc\(24% \* max\([^;]*var\(--area-stroke-control\) calc\(var\(--area-contrast-more\) \* 100%\)\)/, 'a swatch\'s ring is not 20% and 24% of the ink, or lost its contrast switch');
   assert.match(css, /\.area-checkbox--soft,\s*\.area-radio--soft\s*\{[^}]*--_card-edge:\s*var\(--area-edge-options\)/, 'a soft option row does not draw the Options group\'s edge');
 });
 
@@ -1105,6 +1115,19 @@ test('opacity reads the fade clock, so reduced motion keeps the fade and drops t
   for (const { selector, body } of rules) {
     assert.doesNotMatch(body, /opacity var\(--area-duration-(fast|base|moderate|slow)\)/, `${selector} fades on a movement clock; read --area-fade-*`);
   }
+  // Written in longhands too (a recipe's transition-property beside its transition-duration), and the wait a hidden part's
+  // visibility holds for its fade (SF-40, 2026-12-22).
+  const parts = text => { const out = []; let depth = 0, at = ''; for (const c of text) { if (c === '(') depth++; if (c === ')') depth--; if (c === ',' && !depth) { out.push(at.trim()); at = ''; } else at += c; } return [...out, at.trim()]; };
+  let longhands = 0;
+  for (const { selector, body } of rules) {
+    const names = body.match(/transition-property:\s*([^;]+)/)?.[1], times = body.match(/transition-duration:\s*([^;]+)/)?.[1];
+    if (names && times) { const n = parts(names), t = parts(times); n.forEach((name, i) => { if (/^(opacity|visibility)$/.test(name)) { longhands++; assert.doesNotMatch(t[i % t.length], /--area-duration-/, `${selector} ${name} runs on a movement clock`); } }); }
+    for (const [, transition] of body.matchAll(/(?:^|[;\s])transition:\s*([^;]+)/g)) for (const part of parts(transition))
+      if (/^visibility\b/.test(part)) assert.doesNotMatch(part, /--area-duration-/, `${selector} hides on a movement clock while its fade runs`);
+    // A rule that only fades says so on the fade clock when it sets the time alone.
+    if (/(?:^|[;\s])opacity:/.test(body) && times && !names && !/scale|translate|size/.test(body)) assert.doesNotMatch(parts(times)[0], /--area-duration-(?!quick)/, `${selector} fades on a movement clock`);
+  }
+  assert.ok(longhands >= 1, `${longhands} longhand fades checked`);
   const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
   assert.match(reduced, /--area-fade-base:\s*160ms/, 'reduced motion keeps a short fade');
   assert.match(reduced, /\[data-area-motion="0"\][^{]*\{[^}]*--area-fade-base:\s*0ms/, 'Motion 0 keeps no fade, reduced or not');
@@ -1141,7 +1164,7 @@ test('an exit is never slower than its enter, and accelerates away (docs/MOTION.
 
 test('a surface opened from a key appears at its size: no scale, only the fade (plan A5.2)', () => {
   // overlay.ts writes data-opened-by="keyboard" on every popover and dialog a key opens; one hook, read here.
-  for (const selector of [':is(.area-popover, .area-menu, .area-tooltip)[popover][data-opened-by="keyboard"]', '.area-command-palette__modal[data-opened-by="keyboard"]'])
+  for (const selector of [':is(.area-popover, .area-menu, .area-tooltip)[popover][data-opened-by="keyboard"]', ':is(.area-dialog__modal, .area-command-palette__modal)[data-opened-by="keyboard"]'])
     assert.match(ruleFor(selector)?.body ?? '', /--_overlay-scale:\s*none\b/, `${selector} still scales`);
   // A context menu is the most frequent open: it never scales.
   assert.match(ruleFor('.area-menu.area-context-menu__menu[popover]')?.body ?? '', /--_overlay-scale:\s*none\b/, 'the context menu still scales');
@@ -1487,6 +1510,17 @@ test('hover-revealed actions hide by opacity, land at once and leave on the fade
     assert.match(show.body, /transition-duration:\s*0s/, `${host} does not land at once`);
     assert.doesNotMatch(hide.body, /display:\s*none|visibility:\s*hidden/, `${host} hides from the keyboard`);
   }
+  // Every family: a rule that shows something at full opacity because its host is hovered or holds focus lands at once
+  // (owner, 2026-12-22, D-58; thirteen families faded in on hover-in or fast). A pseudo-element is a plate, not an action.
+  let reveals = 0; const late = [];
+  for (const { selector, body } of rules) {
+    if (!/(?:^|[;\s])opacity:\s*1\s*(;|$)/.test(body) || /::/.test(selector)) continue;
+    if (!/:(?:hover|focus-within)[^,]*[\s>+~]+[.:\[]/.test(selector)) continue;
+    reveals++;
+    if (!/(?:transition(?:-duration)?|--_reveal):\s*(?:0s|none)/.test(body)) late.push(selector);
+  }
+  assert.deepEqual(late, [], 'these fade in; a reveal lands at once');
+  assert.ok(reveals >= 18, `only ${reveals} reveals found`);
 });
 
 test('a count and a status badge on one line share one shape and one text side (DESIGN_SYSTEM.md, "Marks on one line")', async () => {
@@ -1525,9 +1559,8 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   assert.ok(recipe, 'the shared mark recipe is in inset.css');
   const expect = {
     '--_mark-side': 'calc((var(--_mark-height) - var(--area-space-6)) / 2 - var(--_mark-border))',
-    '--_mark-baseline': 'calc(var(--area-stroke-width) + round(nearest, calc((var(--_mark-height) - 2 * var(--area-stroke-width) + 1cap) / 2), 1px))',
-    '--_mark-cap-above': 'calc(var(--_mark-baseline) - 1cap - var(--_mark-border))',
-    '--_mark-cap-below': 'calc(var(--_mark-height) - var(--_mark-baseline) - var(--_mark-border))',
+    // The cap is centred exactly, not on a whole-pixel baseline (owner, 2026-12-28, P3-19).
+    '--_mark-cap-pad': 'calc((var(--_mark-height) - 1cap) / 2 - var(--_mark-border))',
     // A pill is one value, radius-full (plan B5.1 hand-over, 2026-11-14: Citation computed 10003px, full plus the corner).
     '--_mark-corner': 'calc((1 - var(--_mark-chip)) * max(var(--area-radius-min), round(down, calc(var(--_mark-height) * var(--area-radius-factor)), 2px), var(--_mark-pill) * var(--area-radius-full)) + var(--_mark-chip) * min(var(--area-radius-small), calc(var(--_mark-height) / 2)))',
     '--_mark-text': 'calc(var(--area-control-xs-text) + (var(--area-control-md-text) - var(--area-control-xs-text)) * var(--_mark-lg))',
@@ -1537,7 +1570,7 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   // The recipe reads no density, so a mark's text and height follow its size prop only (plan B5.2).
   assert.doesNotMatch(recipe, /ui-dense|ui-level|density|ui-leading/, 'the recipe never reads density');
   const parts = norm(rules.find(rule => rule.selector.startsWith('.area-badge > .area-badge__label, .area-tag > .area-tag__label') && /padding-block/.test(rule.body))?.body ?? '');
-  assert.ok(parts.includes('padding-block: var(--_mark-cap-above) var(--_mark-cap-below)') && parts.includes('text-box: trim-both cap alphabetic'), 'every mark\'s text part is trimmed and placed by the recipe');
+  assert.ok(parts.includes('padding-block: var(--_mark-cap-pad)') && parts.includes('text-box: trim-both cap alphabetic'), 'every mark\'s text part is trimmed and placed by the recipe');
   for (const [family, { selector, height, chip, corner, text }] of Object.entries(MARK_FAMILIES)) {
     const own = rules.filter(rule => rule.selector === selector).map(rule => norm(rule.body)).join(';');
     assert.match(own, height, `${family} sets the recipe's height`);
@@ -1549,7 +1582,7 @@ test('one mark: a mark\'s side, baseline, corner, text and gap come from the one
   for (const { selector, body } of rules) {
     if (selector === MARK_RECIPE) continue;
     if (!/area-(badge|count|tag|kbd|citation|indicator)\b/.test(selector)) continue;
-    assert.doesNotMatch(body, /\+ 1cap\) \/ 2/, `${selector} writes its own cap baseline: read --_mark-baseline`);
+    assert.doesNotMatch(body, /--_mark-height\)[^;]*1cap\) \/ 2/, `${selector} places its own cap: read --_mark-cap-pad`);
     assert.doesNotMatch(body, /optical-lift/, `${selector} lifts its label off the marks' cap centre`);
   }
 });
@@ -1575,7 +1608,7 @@ test('the mark ladder is 14 / 18 / 22 at type 13 at every density, whole and dis
 test('an inline chip never exceeds its line (plan B5.1, VC24)', () => {
   const norm = text => text.replace(/\s+/g, ' ');
   const chip = norm(ruleFor(':where(.area-code, .area-mention--soft)')?.body ?? '');
-  assert.ok(chip.includes('--_chip-pad-block: max(0px, calc((1lh - var(--_chip-content)) / 2 - var(--_chip-border)))'), 'the chip pads only what its line leaves round the font');
+  assert.ok(chip.includes('--_chip-pad-block: max(0px, calc((var(--_chip-line) - var(--_chip-content)) / 2 - var(--_chip-border)))') && chip.includes('--_chip-line: 1lh;'), 'the chip pads only what its line leaves round the font');
   assert.match(rules.filter(rule => rule.selector === '.area-code').map(rule => norm(rule.body)).join(';'), /padding: var\(--_chip-pad-block\) var\(--_chip-pad-inline\)/, 'inline Code takes the chip padding');
   assert.match(norm(ruleFor('.area-mention--soft')?.body ?? ''), /--_mention-pad-block: var\(--_chip-pad-block\)/, 'a soft Mention takes the chip padding');
 });
@@ -1639,6 +1672,9 @@ test('weights come from the one weight table (plan A9.5)', () => {
   // 600 heads a page: titles from title-sm up (Page header md and lg) and nothing in an interface's rows or controls.
   const heading = declarations('font-weight|--_[\\w-]*weight').filter(({ value }) => value.includes('--area-weight-heading'));
   assert.deepEqual([...new Set(heading.map(({ selector }) => selector))].sort(), ['.area-page-header', '.area-page-header--lg', '.area-page-header--md'], 'only page titles take weight-heading');
+  // Bold words in running text are Area's strong, not the browser's 700 (T-02, owner 2026-12-22); a heading keeps its own.
+  assert.match(ruleFor(':where(strong, b)')?.body ?? '', /font-weight:\s*var\(--area-weight-strong\)/);
+  assert.match(ruleFor(':where(h1, h2, h3, h4, h5, h6) :where(strong, b)')?.body ?? '', /font-weight:\s*inherit/);
   // 500: an item's name on a picture or file card (B1.2), a heading over a run of rows (A9.4), labels on fills.
   const strong = selector => rules.filter(rule => rule.selector.split(',').map(s => s.trim()).includes(selector)).map(rule => rule.body).join(';');
   for (const name of ['.area-asset-card__name', '.area-design-card__name', '.area-file-tile__name', '.area-asset-row__name', '.area-select optgroup', '.area-color-picker__heading', '.area-table__group-heading > th']) {
@@ -1738,7 +1774,7 @@ test('a row\'s icon-to-label gap is ui-cluster in every list, and lists share on
 });
 
 test('a padding or inline inset that reads 1cap rounds to a whole pixel (plan A11.1)', () => {
-  // A vertical cap placement (Badge's, Tag's and Count's padding-block on a whole-pixel baseline) is exempt: the cap
+  // A vertical cap placement (the marks' `--_mark-cap-pad`) is exempt: the cap
   // centres on its row there, within the 0.1 px rendered rule.
   const strip = value => {
     let out = value;
@@ -1748,7 +1784,7 @@ test('a padding or inline inset that reads 1cap rounds to a whole pixel (plan A1
   const insets = spacingDeclarations('padding|padding-inline|padding-inline-start|padding-inline-end|padding-left|padding-right|inset|inset-inline|inset-inline-start|inset-inline-end|--_[\\w-]*(?:inset|pad)[\\w-]*');
   assert.ok(insets.length > 300, `expected the component insets, found ${insets.length}`);
   for (const { selector, prop, value } of insets) {
-    if (!/1cap/.test(value)) continue;
+    if (!/1cap/.test(value) || prop === '--_mark-cap-pad') continue;
     assert.doesNotMatch(strip(value), /1cap/, `${selector} ${prop} reads 1cap outside round(): ${value}`);
   }
 });
@@ -1809,9 +1845,10 @@ const withoutNot = s => { let r = s, prev; do { prev = r; r = r.replace(/:not\((
 test('every focus ring sits where the focus table puts it: controls at the offset, containers and text at the gap, rows, tabs and cells inside (plan A6.2)', () => {
   // DESIGN_SYSTEM.md, "The focus ring". A new ring joins one of these rows; a ring that matches none fails.
   const TABLE = [
-    ['inside', /tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box--grid|time-field__segment|code-block__toggle|color-picker__preview-original|board-column__add/],
+    ['gap', /> \.area-design-card__ground/], // a card that is a list's option: the card's ring, not a row's
+    ['inside', /swatch-picker--palette|tree-view \[role="treeitem"\]|accordion-item__trigger|step__row|edit-summary__(file|code-toggle)|diff__comment|approval__(option|tile)|plan__head|queue__head|command-palette__back|prompt-suggestions__item|\.area-table tbody tr|table__group-toggle|nav__toggle|nav__item|scroll-area__viewport|editable-text__input|token-row|list-box__item|property-list__handle|input-group > \.area-button|time-field__segment:focus-visible|code-block__toggle|color-picker__preview-original|board-column__add/],
     ['part', /tabs__(tab|panel):focus-visible::before/],
-    ['gap', /\.area-toolbar|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
+    ['gap', /\.area-toolbar|message__(content|bubble)|\.area-diff:|(checkbox|radio)--(card|soft|thumbnail)|card:has\(\.area-card__link|card__carousel|alert__link|toaster|table-wrapper|\.area-link|description-list__more|citation|board-card|editable-text__preview|asset-card|asset-grid__item|design-card|mention|code-block__linenumber|code-block:has|reference-list__backlink|abbr|video-player:focus/],
     ['offset', /./],
   ];
   const RING = /(?:^|;)\s*(outline|border):\s*([^;]*?)\s+solid\s+var\(--(?:area-(?:field-|composer-)?focus-color|_focus-outline)/;
@@ -1833,10 +1870,12 @@ test('every focus ring sits where the focus table puts it: controls at the offse
     assert.equal(placement(body), want, `${selector} draws its ring ${placement(body)}; the focus table puts it ${want}`);
   }
   assert.ok(seen > 80, `only ${seen} focus rings found`);
+  // One ring: an option that holds a card draws none of its own.
+  assert.ok(mediaRules.filter(({ selector, body }) => /\.area-list-box__item:focus-visible/.test(selector) && !/design-card__ground/.test(selector) && RING.test(body)).every(({ selector }) => /:not\(:has\(> \.area-design-card\)\)/.test(selector)), 'an option holding a card draws a second ring');
   // A solid fill's ring takes the solid placement, and only a solid fill does (plan A6.1).
   const solid = mediaRules.filter(({ body, media }) => !/forced-colors/.test(media) && /outline-offset:\s*var\(--area-focus-solid-offset\)/.test(body));
-  for (const { selector } of solid) assert.match(selector, /--solid/, `${selector} takes the solid fill's ring placement`);
-  for (const fill of ['.area-button--solid:focus-visible', ':is(a, button).area-badge--solid:focus-visible'])
+  for (const { selector } of solid) assert.match(selector, /--solid|calendar__day\[data-selected\]/, `${selector} takes the solid fill's ring placement`);
+  for (const fill of ['.area-button--solid:focus-visible', ':is(a, button).area-badge--solid:focus-visible', '.area-calendar__day[data-selected]:focus-visible'])
     assert.ok(solid.some(({ selector }) => selector === fill), `${fill} has no solid placement: its ring would sit flush on a fill of its own colour`);
   for (const mark of [/area-checkbox__control:is\(:checked/, /area-radio__control:checked:focus-visible/, /switch__control:checked:focus-visible ~ \.area-switch__track/])
     assert.ok(mediaRules.some(({ selector, body }) => mark.test(selector) && /outline-offset:\s*var\(--area-focus-gap\)/.test(body)), `${mark} keeps its ring flush on its filled mark`);
@@ -1885,7 +1924,8 @@ test('every interactive part under 24 carries the shared hit target, 44 under a 
   // The parts whose box falls under 24 at Compact (geometry.md G3, interaction.md I22, the behaviour hit suite).
   const SMALL = ['.area-input__action-button', '.area-number-field__step', '.area-chip__action', '.area-chip__dismiss', '.area-nav__actions > .area-button',
     '.area-split-button > .area-split-button__trigger', '.area-segmented__item', '.area-toggle-group--soft > .area-button', '.area-breadcrumb__link',
-    'button.area-breadcrumb__ellipsis', '.area-color-swatch-picker__cell', '.area-step__row', '.area-checkbox__control', '.area-radio__control'];
+    'button.area-breadcrumb__ellipsis', '.area-color-swatch-picker__cell', '.area-step__row', '.area-checkbox__control', '.area-radio__control', '.area-chart__legend-item',
+    '.area-design-card__tools .area-button', '.area-time-field__segment', '.area-color-picker__slider'];
   // Parts that keep their own target, the recipe the shared one generalises.
   const OWN = [':is(a, button).area-badge::after', '.area-badge__dismiss::after', '.area-tag__dismiss::after', '.area-toggletip::after'];
   const shared = mediaRules.find(({ selector, body, media }) => !media && /--_hit:\s*var\(--area-space-24\)/.test(body));
@@ -1902,6 +1942,9 @@ test('every interactive part under 24 carries the shared hit target, 44 under a 
   assert.match(box.body, /block-size:\s*max\(100%, var\(--_hit-block, var\(--_hit\)\)\)/);
   const boxed = splitSelectors(box.selector).join(' ');
   for (const part of SMALL) assert.ok(boxed.includes(part), `${part} has no hit box`);
+  // A single Slider's target is its native input: a box over it takes the presses and the value never moves (2026-12-22, M-01).
+  assert.ok(!splitSelectors(box.selector.replace(/^:is\(|\)::(?:before|after)/g, '')).some(part => part.trim() === '.area-slider'), 'the label\'s hit box covers the range input');
+  assert.match(bodiesFor('.area-slider__control'), /block-size:\s*max\(100%, var\(--_hit\)\)/, 'the range input is not the hit target');
   for (const own of OWN) assert.ok(mediaRules.some(({ selector, body }) => splitSelectors(selector).includes(own) && /--area-space-24/.test(body)), `${own} lost its own target`);
 });
 
@@ -2137,9 +2180,9 @@ test('an open trigger holds its pressed paint, never the focus edge (plan B7.1)'
 
 test('press shows on a selected or current item (plan B7.2)', () => {
   // A rule whose press leaves out the selected item must have a sibling that presses it: the selected plate to the
-  // pressed plate, a chosen solid past its hover. Two indicators are not plates: underline Tabs (the selected bar is the
-  // strongest mark already). Segmented's press is a literal until plan B7.4 gives it the pressed role; it joins then.
-  const EXEMPT = /^\.area-tabs(--vertical)? \.area-tabs__tab:active.*::after$|^\.area-tabs__tab:active.*::after$|^\.area-segmented__item:active/;
+  // pressed plate, a chosen solid past its hover. An underline Tab has no plate: its bar presses, chosen or not (owner,
+  // D-72, 2026-12-23), checked below, since the chosen one's bar is the list's.
+  const EXEMPT = /^\.area-tabs(--vertical)? \.area-tabs__tab:active.*::after$|^\.area-tabs__tab:active.*::after$/;
   const CHOSEN = /\[data-selected\]|\[aria-selected="true"\]|\[aria-current[^\]]*\]|:checked|\[aria-pressed="true"\]/;
   const key = part => (withoutNot(part).split(/[\s>+~]+/).at(-1).match(/\.[\w-]+/g) ?? []).at(-1);
   const pressedChosen = rules.flatMap(({ selector }) => splitList(selector)).filter(part => /:active/.test(withoutNot(part)) && CHOSEN.test(withoutNot(part)));
@@ -2152,6 +2195,9 @@ test('press shows on a selected or current item (plan B7.2)', () => {
     assert.ok(pressedChosen.some(other => key(other) === key(part)), `${part} leaves the selected or current item without a press`);
   }
   assert.ok(checked >= 2, `only ${checked} exclusions checked`);
+  const chosenBar = rules.filter(({ selector }) => /^\.area-tabs:not\(\.area-tabs--plate\).*\[data-selected\]:active.*::after$/.test(selector));
+  assert.equal(chosenBar.length, 2, "the chosen underline Tab's bar presses, drawn by the list or by the tab");
+  for (const { selector, body } of chosenBar) assert.match(body, /background-color:\s*var\(--area-fg-muted\)/, `${selector} is not the unchosen bar's pressed ink`);
   // Button: an on toggle presses one press room past its fill; a solid one a step past its hover.
   const toggle = bodiesFor('.area-button[data-selected]');
   assert.match(toggle, /--_bg-active:\s*var\(--_surface-pressed\)/, 'an on toggle shows no press');
@@ -2160,7 +2206,7 @@ test('press shows on a selected or current item (plan B7.2)', () => {
   assert.match(bodiesFor('.area-button--solid[data-selected]'), /--_bg-active:\s*var\(--_solid-active\)/, 'an on solid toggle shows no press');
   assert.match(bodiesFor('.area-button'), /--_surface-pressed:\s*var\(--area-bg-component-pressed\)/);
   // No row's press excludes its selected or current state any more.
-  for (const selector of ['.area-menu__item:active:not([data-disabled], [data-inactive])', '.area-tree-view [role="treeitem"]:active:not([data-disabled])', '.area-table--interactive tbody tr:active td', 'button.area-approval__option:active', '.area-pagination__page[aria-current="page"]:active'])
+  for (const selector of ['.area-menu__item:active:not([data-disabled], [data-inactive])', '.area-tree-view [role="treeitem"]:active:not([data-disabled])', '.area-table--interactive tbody tr:active:not(:has(:is(a, button, input, select, textarea, label, [tabindex]):not(.area-table__link):active)) td', 'button.area-approval__option:active', '.area-pagination__page[aria-current="page"]:active'])
     assert.match(ruleFor(selector)?.body ?? '', /var\(--area-bg-component-pressed\)/, `${selector} is not the pressed plate`);
   assert.match(ruleFor('.area-calendar__day[data-selected]:active:not(:disabled, [aria-disabled="true"])')?.body ?? '', /var\(--_selected-pressed\)/, 'the chosen day does not press');
 });
@@ -2168,21 +2214,43 @@ test('press shows on a selected or current item (plan B7.2)', () => {
 test('every hover plate has a pressed plate one step past it (plan B7.3)', () => {
   // Each :hover rule that paints a plate (the row plate, the translucent wash, a band, a firmer plate on a plate) has an
   // :active rule for the same element (its selector with the states and their exclusions removed) that paints it.
-  const PLATE = /var\(--(area-bg-component-hover|area-bg-hover|area-bg-component-active|_bg-hover|_band-hover|area-bg-component-raised-hover)\)/;
+  const PLATE = /var\(--(area-bg-component-hover|area-bg-hover|area-bg-hover-track|area-bg-component-active|_bg-hover|_band-hover|area-bg-component-raised-hover)\)/;
   const base = part => withoutNot(part).replace(/:is\(:active, \[aria-expanded="true"\]\)/g, '').replace(/:hover|:active/g, '').replace(/(^|[\s>+~(])button(?=\.)/g, '$1').replace(/\s+/g, ' ').trim();
-  // Open, for another worker of plan B7 in this wave: Alignment picker's glyph cells (B7.6) join with that change.
-  const OPEN_PRESS = /^\.area-alignment-picker__cell:hover/;
-  const pressed = new Set();
-  for (const { selector, body } of rules) if (statePaints(body).length || /--_bg-active|box-shadow/.test(body))
-    for (const part of splitList(selector)) if (/:active/.test(withoutNot(part))) pressed.add(base(part));
+  // The press must also win (system review 2026-12-22, SF-22): a hover's `:not()` made it more specific than the press on
+  // Table's rows and plate Tabs, so a row under a mouse never showed it. A pressed part keeps its heaviest, latest rule.
+  const specificity = part => {
+    let ids = 0, classes = 0, types = 0;
+    const heaviest = list => splitList(list).map(specificity).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).at(-1);
+    let rest = '';
+    for (let i = 0; i < part.length; i++) {
+      const fn = part.slice(i).match(/^:(not|is|has|where|dir|nth-child)\(/);
+      if (!fn) { rest += part[i]; continue; }
+      let depth = 1, j = i + fn[0].length; const from = j;
+      for (; depth; j++) { if (part[j] === '(') depth++; if (part[j] === ')') depth--; }
+      if (fn[1] === 'dir' || fn[1] === 'nth-child') classes++;
+      else if (fn[1] !== 'where') { const [a, b, c] = heaviest(part.slice(from, j - 1)); ids += a; classes += b; types += c; }
+      i = j - 1;
+    }
+    types += (rest.match(/::[\w-]+/g) ?? []).length; rest = rest.replace(/::[\w-]+/g, '');
+    classes += (rest.match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length; rest = rest.replace(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g, '');
+    return [ids, classes, types + (rest.match(/[a-z][\w-]*/gi) ?? []).length];
+  };
+  const outranks = (a, b) => (a.weight[0] - b.weight[0] || a.weight[1] - b.weight[1] || a.weight[2] - b.weight[2] || a.order - b.order) > 0;
+  const pressed = new Map();
+  rules.forEach(({ selector, body }, order) => { if (statePaints(body).length || /--_bg-active|box-shadow/.test(body))
+    for (const part of splitList(selector)) if (/:active/.test(withoutNot(part))) {
+      const press = { weight: specificity(part), order }, known = pressed.get(base(part));
+      if (!known || outranks(press, known)) pressed.set(base(part), press);
+    } });
   let checked = 0;
-  for (const { selector, body } of rules) {
+  for (const [order, { selector, body }] of rules.entries()) {
     if (!statePaints(body).some(({ value }) => PLATE.test(value))) continue;
     for (const part of splitList(selector)) {
       if (!/:hover/.test(withoutNot(part))) continue;
       checked++;
-      if (OPEN_PRESS.test(part)) continue;
       assert.ok(pressed.has(base(part)), `${part} has a hover plate and no pressed plate`);
+      if (/:not\([^()]*:active/.test(part)) continue; // the hover steps aside for the press itself
+      assert.ok(outranks(pressed.get(base(part)), { weight: specificity(part), order }), `${part} outranks its press, so a press under a mouse never shows`);
     }
   }
   assert.ok(checked >= 25, `only ${checked} hover plates checked`);
@@ -2235,7 +2303,7 @@ test('timings come from timing.ts: no literal setTimeout delay of 50 ms or more 
   assert.deepEqual(found, []);
 });
 test('every Enter handler on a text entry checks composing() (plan C4)', () => {
-  const families = ['CommandPalette.tsx', 'Approval.tsx', 'ColorField.tsx', 'DatePicker.tsx', 'EditableText.tsx', 'ZoomControl.tsx', 'NumberField.tsx', 'Composer.tsx', 'TagPicker.tsx', 'Combobox.tsx', 'SearchField.tsx'];
+  const families = ['CommandPalette.tsx', 'Approval.tsx', 'ColorField.tsx', 'DatePicker.tsx', 'EditableText.tsx', 'ZoomControl.tsx', 'NumberField.tsx', 'Composer.tsx', 'TagPicker.tsx', 'Combobox.tsx', 'SearchField.tsx', 'ColorPicker.tsx'];
   const sources = Object.fromEntries(componentSources().map(({ name, source }) => [name, source]));
   for (const name of families) {
     assert.ok(sources[name], `${name} exists`);
@@ -2252,7 +2320,7 @@ test('every Escape handler on a text entry checks composing() first (Q2)', () =>
   const guarded = {
     'EditableText.tsx': /if \(composing\(event\)\) return;\s*if \(event\.key === "Enter"\)[^\n]*\n\s*else if \(event\.key === "Escape"\)/,
     'Composer.tsx': /event\.key === "Escape" && expanded && !composing\(event\)/,
-    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length\)\) \{ if \(composing\(event\)\) return;/,
+    'CommandPalette.tsx': /event\.key === "Escape" && \(!inline \|\| trail\.length \|\| query\)\) \{ if \(composing\(event\)\) return;/,
     'CustomSelect.tsx': /const filterKeyDown = [^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(composing\(event\)\) return;/,
     'Combobox.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
     'TagPicker.tsx': /if \(event\.defaultPrevented \|\| composing\(event\)\) return;/,
@@ -2293,4 +2361,232 @@ test('refs are merged by useMergedRefs, never by hand (quality 2026-12-11, A3)',
     const text = readFileSync(new URL(name, dir), 'utf8');
     for (const pattern of handMerge) assert.doesNotMatch(text, pattern, `${name} merges refs by hand; use useMergedRefs (merge-refs.ts)`);
   }
+});
+
+/* The plates painted on a colour are written once (base.css), so a hover, a press and a keycap agree everywhere (system review SF-09). */
+test('on-colour plates read the shared pair', () => {
+  const dir = new URL('../../styles/src/components/', import.meta.url);
+  // Badge's dismiss keeps its own copy of the same values until its open work lands.
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith('.css') || name === 'badge.css') continue;
+    const text = readFileSync(new URL(name, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(text, /background(?:-color)?:[^;]*color-mix\([^;]*currentcolor (?:12|14|20)%, transparent/i, `${name} writes an on-colour plate by hand; use --_on-color-*`);
+  }
+  assert.match(css, /\.area-button--solid:not\([^{]*\) \.area-kbd\s*\{[^}]*--_on-color-key-deep/, "a coloured solid's keycap does not deepen");
+});
+
+/* A raised thumb with its own edge takes the control shadow without its rim, so dark draws one line (system review SF-13). */
+test('a thumb that draws its own edge reads the framed control shadow', () => {
+  for (const name of ['segmented', 'slider', 'nav']) {
+    const text = readFileSync(new URL(`../../styles/src/components/${name}.css`, import.meta.url), 'utf8');
+    assert.match(text, /var\(--area-shadow-control-framed\)/, name);
+    assert.doesNotMatch(text, /var\(--area-shadow-control\)/, `${name} draws a rim outside its edge`);
+  }
+});
+
+/* An empty control keeps half its edge at Edge contrast 0 (system review SF-67); every other stroke goes. */
+test('Edge contrast 0 leaves an empty control its edge', () => {
+  const floor = /max\(var\(--area-stroke-strength\), calc\(0\.5 \+ 0\.5 \* var\(--area-stroke-strength\)\)\)/;
+  const value = name => css.match(new RegExp(`--area-${name}:\\s*([^;]+);`))?.[1] ?? '';
+  for (const name of ['edge-control-page', 'edge-control-hover-page', 'edge-control-strong-page', 'edge-fields', 'edge-options']) assert.match(value(name), floor, name);
+  for (const name of ['edge-cards', 'edge-dividers', 'edge-buttons', 'edge-selected-page']) assert.doesNotMatch(value(name), floor, name);
+});
+
+// System review 2026-12-22, the shared insets (docs/research/system-review-2026-12-22/README.md, SF-18, SF-20, SF-21).
+test('a danger row\'s icon takes its ink, and no row rule outranks that (SF-21)', () => {
+  const icon = rules.find(rule => /\.area-menu__icon, \.area-nav__icon, \.area-tree-view__icon\)$/.test(rule.selector) && /fg-muted/.test(rule.body));
+  assert.match(icon?.selector ?? '', /:not\(\.area-menu__item--danger\) >/, 'the row icon rule covers a danger row');
+  assert.match(ruleFor('.area-menu__item--danger > .area-menu__icon')?.body ?? '', /color:\s*inherit/);
+});
+test('a field side that ends in a nested square keeps its even inset (SF-20)', () => {
+  const end = rules.find(rule => splitList(rule.selector).includes('.area-input:has(> .area-input__action:last-child)') && /padding-inline-end:/.test(rule.body));
+  assert.match(end?.body ?? '', /padding-inline-end:\s*var\(--_inset-end\)/);
+  assert.doesNotMatch(end?.body ?? '', /--_corner-clear/);
+});
+test('a typed value sits on its neighbour label\'s pixel (SF-18)', () => {
+  const value = rules.find(rule => splitList(rule.selector).includes('.area-number-field__control') && /--_value-base/.test(rule.body));
+  assert.ok(value && splitList(value.selector).includes('.area-input__control:not([type="file"])') && splitList(value.selector).includes('.area-select'), 'one rule places every typed value');
+  assert.match(value.body, /--_value-base:\s*calc\(\(var\(--_height\) \+ 1cap\) \/ 2\)/);
+});
+test('a table row\'s controls and marks take its first line and never its height (SF-19)', () => {
+  // Measured in tests/behaviour/suites/table-lines.test.mjs; here, that no control a cell can hold is left out of the rule,
+  // in a plain cell or a row's heading (R3-01, 2026-12-23).
+  const place = rules.filter(rule => /^\.area-table :is\(td, (?:th|:where\(th\[scope="row"\]\))\) > /.test(rule.selector) && /margin-block:/.test(rule.body));
+  for (const control of ['button', 'button-group', 'split-button', 'input', 'number-field', 'input-group', 'select', 'custom-select', 'combobox', 'date-picker', 'checkbox', 'radio', 'switch', 'progress']) {
+    const own = place.filter(rule => new RegExp(`\\.area-${control}(?![\\w-])`).test(rule.selector));
+    assert.ok(own.some(rule => /margin-block:[^;]*var\(--_cell-line\)/.test(rule.body)), `${control} is not placed on the cell's line`);
+  }
+  assert.match(bodiesFor('.area-table :is(td, th) > :is(.area-checkbox, .area-radio):has(> input:only-child)'), /min-block-size:\s*0[\s\S]*vertical-align:\s*calc\(\(1cap - var\(--_size\)\) \/ 2\)/);
+});
+test('the empty rest of a segmented Meter is not one more segment under forced colours (PR-10)', () => {
+  const rest = mediaRules.filter(({ selector, media }) => /forced-colors/.test(media) && splitSelectors(selector).includes('.area-meter__rest'));
+  assert.ok(rest.some(({ body }) => /background-color:\s*Canvas\s*;/.test(body) && /outline:[^;]*CanvasText/.test(body)), 'the rest keeps a segment\'s paint');
+});
+test('one ring per control: a field shows its ring for its text control only (SF-65)', () => {
+  const ring = rules.filter(rule => /var\(--_focus-outline\)/.test(rule.body) && /outline:/.test(rule.body));
+  assert.ok(ring.length, 'the field shell draws no ring');
+  for (const { selector } of ring) assert.doesNotMatch(selector, /:focus-within/, `${selector}: a control inside the field would draw a second ring`);
+});
+test('unavailable means disabled or inactive, in a Button group\'s seams too (SF-23)', () => {
+  const seams = rules.filter(rule => /^\.area-button-group.*::(before|after)$/.test(rule.selector) && /:disabled/.test(rule.selector));
+  assert.ok(seams.length >= 2);
+  for (const { selector } of seams) assert.match(selector, /\[data-inactive\]/, `${selector} leaves out an inactive button`);
+  assert.doesNotMatch(bodiesFor('.area-file-upload[data-disabled]'), /opacity/, 'a disabled File upload dims twice');
+});
+
+test('a container sets the UI\'s text (SF-30)', () => {
+  for (const root of ['.area-panel', '.area-toolbar', '.area-titlebar']) {
+    const body = bodiesFor(root);
+    assert.match(body, /font-size:\s*var\(--area-ui-size\)/, `${root}: bare text in it is the page's`);
+    assert.match(body, /line-height:\s*var\(--area-ui-leading\)/, `${root}: no UI line`);
+  }
+});
+
+test('ghost controls at a column\'s end pull out, and a heading\'s actions share the row actions\' column (SF-31)', () => {
+  assert.match(bodiesFor('.area-selection-bar > .area-selection-bar__clear.area-button'), /margin-inline-end:\s*calc\(-1 \* var\(--_pull-end\)\)/);
+  assert.match(bodiesFor('.area-pagination__item:first-child > .area-pagination__step.area-button'), /margin-inline-start:[^;]*var\(--_pull-start\)/);
+  assert.match(bodiesFor('.area-pagination__item:last-child > .area-pagination__step.area-button'), /margin-inline-end:[^;]*var\(--_pull-end\)/);
+  // Only a ghost Button hangs: a control that draws its own edge ends on the column (S4-03, 2026-12-23; hang.test in rows-nav).
+  const hang = rules.filter(rule => /^\.area-panel__heading > \.area-panel__actions/.test(rule.selector) && /margin-inline-end/.test(rule.body));
+  assert.equal(hang.length, 1);
+  assert.match(hang[0].selector, /:has\(> \.area-button--ghost\):not\(:has\(> \.area-button--ghost ~ :is\([^)]*\)[^{]*\.area-segmented/);
+  assert.match(hang[0].body, /margin-inline-end:\s*calc\(-1 \* var\(--_action-hang\)\)/);
+});
+
+test('a popup sets its own weight, and an empty list takes no room (SF-32)', () => {
+  const frame = rules.find(rule => rule.selector.startsWith(':where(.area-popover, .area-menu') && /background-color:\s*var\(--area-bg-float\)/.test(rule.body));
+  assert.match(frame?.body ?? '', /font-weight:\s*var\(--area-weight-regular\)/, 'a list opened inside strong text is strong');
+  assert.match(bodiesFor('.area-menu__list[hidden]'), /display:\s*none/);
+  for (const group of ['.area-date-range-picker__presets', '.area-composer-menu__group']) assert.match(bodiesFor(group), /gap:\s*var\(--area-ui-row-gap\)/, `${group}: its rows touch`);
+});
+
+test('marks sit on the line\'s baseline in running text (SF-33)', () => {
+  for (const mark of ['.area-count', '.area-tag']) assert.match(bodiesFor(mark), /vertical-align:\s*baseline/, mark);
+});
+
+test('every frame as tall as its content is a whole number of pixels (SF-36)', () => {
+  const whole = /block-size:\s*calc-size\(auto, round\(up, size, 1px\)\)/;
+  assert.match(bodiesFor(':where(.area-card, .area-surface, .area-popover, .area-dialog)'), whole);
+  assert.match(bodiesFor(':is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft)'), whole);
+  assert.match(bodiesFor('.area-drawer--bottom'), whole); // C7B-08
+});
+
+test('the chat cards draw one edge (SF-35, D-27)', () => {
+  for (const card of ['area-plan', 'area-queue', 'area-edit-summary', 'area-approval'])
+    assert.ok(rules.some(rule => rule.selector.split(/,\s*/).includes(`.${card}`) && /border:[^;]*var\(--_chat-ink\)/.test(rule.body)), card);
+  assert.match(bodiesFor('.area-approval'), /--_approval-edge:\s*var\(--area-border-width\)/, 'Approval leaves Stroke width (D-71)');
+});
+
+test('a mark centred by a physical translate is placed physically (SF-25: it left its ring right to left)', () => {
+  // `translate` and `transform` are physical, so a logical 50% mirrors under them: the mark moves a whole width away.
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/inset-inline(-start|-end)?:\s*50%/.test(body)) assert.doesNotMatch(body, /translate(X|3d)?\b[^;]*-50%/, `${selector.trim().split('\n').at(-1)}: use left with a physical translate`);
+    if (/translate:\s*var\(--_plate-x\)/.test(body)) assert.match(body, /[\s;{]left:\s*0/, `${selector.trim().split('\n').at(-1)}: the plate's place is measured from the left`);
+  }
+});
+
+test('numbers, codes and keys keep their order in every direction, by one rule (SF-25)', () => {
+  const at = css.indexOf('direction: ltr; unicode-bidi: isolate;');
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['count', 'indicator', 'citation__count', 'avatar-group__overflow', 'code', 'token-row__value', 'code-block__pre', 'kbd', 'time-field__segments', 'otp-field', 'number-field__control', 'number-field__unit', 'chart__svg', 'edit-summary__added'])
+    assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} is not isolated`);
+});
+
+test('a row name fades only when it is cut: the fade belongs to its scroll, never a standing mask (SF-27, D-47)', () => {
+  // Keyframe steps are not selectors of a name, so they never match below.
+  for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (/(nav__text|nav__label|tree-view__label)/.test(selector) && !/nav--horizontal(?!\))/.test(selector)) assert.doesNotMatch(body, /mask-image:\s*linear-gradient/, `${selector.trim().split('\n').at(-1)} always fades`);
+  }
+  assert.match(css, /animation-name: area-cut-name;[^}]*animation-timeline: scroll\(self inline\)/);
+});
+
+test('a text control and a mark stop at their container, by one rule (SF-26)', () => {
+  const at = css.indexOf(') { max-inline-size: 100%; }', css.indexOf(':where(.area-button:not(.area-button--icon-only), .area-segmented'));
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['button', 'segmented', 'chip', 'badge', 'tag', 'combobox']) assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} can run past its container`);
+});
+
+test('what stands on the system selection takes its text colour in forced colours, by one rule (SF-24)', () => {
+  const at = css.indexOf('& :is(:not(.area-kbd, .area-kbd *), ::placeholder) { color: HighlightText; }');
+  assert.ok(at > 0, 'the selection rule is gone');
+  const rule = css.slice(css.lastIndexOf('}', at), at);
+  for (const part of ['nav__item', 'nav__actions', 'tree-view', 'table', 'menu__item', 'list-box__item', 'custom-select__option', 'tabs__tab', 'segmented__item', 'chip']) assert.match(rule, new RegExp(`\\.area-${part}(?![\\w-])`), `${part} keeps its theme ink on Highlight`);
+});
+
+/* --- React helpers (system review 2026-12-22): one helper per job, and no family writes its own again ------------- */
+
+/** The families' React sources, comments removed: { file: code }. */
+const reactSources = Object.fromEntries(readdirSync(new URL('../src/components/', import.meta.url)).filter(file => /\.tsx?$/.test(file))
+  .map(file => [file, readFileSync(new URL(`../src/components/${file}`, import.meta.url), 'utf8').replace(/(?<!["'`])\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')]));
+const bypasses = (pattern, except = []) => Object.entries(reactSources).filter(([file, code]) => !except.includes(file) && pattern.test(code)).map(([file]) => file);
+
+test('every bar, ring and rail takes its share from ratioOf, which is 0 where there is no range (SF-52)', () => {
+  assert.deepEqual(bypasses(/\/\s*(max|total|whole|duration|\(max - min\)|\(upper - lower\)|\(high - low\))\)? ?\* ?100|\/ \((max - min|upper - lower)\)/, ['number-math.ts', 'color-math.ts']), []);
+});
+
+test('every anchored surface says how it closes when its trigger leaves view (SF-43)', () => {
+  const missing = Object.entries(reactSources).flatMap(([file, code]) => file === 'overlay.ts' ? [] : [...code.matchAll(/useAnchoredPosition\(/g)].filter(m => !code.slice(m.index, m.index + 700).includes('onAnchorLeave')).map(() => file));
+  assert.deepEqual(missing, []);
+  for (const part of ['popover', 'tooltip']) assert.match(readFileSync(new URL(`../../styles/src/components/${part}.css`, import.meta.url), 'utf8'), /--_arrow-x: clamp\([^;]*--area-overlay-anchor-x, 50%/, part);
+});
+
+test('list keys come from list-keys.ts: no run of letters, no wrapping loop and no second empty list of a family\'s own (SF-44)', () => {
+  assert.deepEqual(bypasses(/TYPEAHEAD\.reset|\+ rows\.length \* 2\) %/, ['list-keys.ts']), []);
+  assert.deepEqual(bypasses(/const (NO_ITEMS|useIso\w*)\b/, ['shared.ts', 'layout-effect.ts']), []);
+});
+
+test('one hidden input, one reset listener (SF-45): FormValue and useFormReset, so form and disabled always reach the form', () => {
+  assert.deepEqual(bypasses(/addEventListener\("reset"/, ['form-value.tsx']), []);
+  assert.deepEqual(bypasses(/type="hidden"/, ['form-value.tsx']), []);
+  // Every use passes the control's own form and disabled.
+  for (const [file, code] of Object.entries(reactSources)) for (const [use] of code.matchAll(/<FormValue\b[\s\S]*?\/>/g)) {
+    assert.match(use, /\bform=/, `${file}: ${use}`);
+    assert.match(use, /\bdisabled=/, `${file}: ${use}`);
+  }
+});
+
+test('a field claims Enter and Escape only while a draft waits (SF-47)', () => {
+  assert.match(reactSources['ColorPicker.tsx'], /if \(composing\(event\) \|\| draft === null \|\| draft === value\) return;/);
+  assert.match(reactSources['ColorField.tsx'], /composing\(event\) \|\| draft === displayHex\(committed\)\) return;/);
+  assert.match(reactSources['NumberField.tsx'], /event\.key === "Escape" && \(draft !== null \|\| error\)/);
+});
+
+test('a control that takes its own row away says where focus goes, through focusAfterRemoval (SF-48)', () => {
+  for (const file of ['TagPicker.tsx', 'Chip.tsx', 'Queue.tsx', 'PromptSuggestions.tsx', 'Attachment.tsx', 'EditSummary.tsx', 'FileUpload.tsx'])
+    assert.match(reactSources[file], /focusAfterRemoval\(/, file);
+  // No family times its own hand-over again.
+  assert.deepEqual(bypasses(/requestAnimationFrame\(\(\) => \([^;]*\)\?\.focus\(\)\)/, ['focus-after.ts']), []);
+});
+
+test('a scroller is a Tab stop through useScrollStop: only while it scrolls (SF-49)', () => {
+  for (const file of ['Table.tsx', 'CodeBlock.tsx', 'ScrollArea.tsx', 'EditSummary.tsx']) assert.match(reactSources[file], /useScrollStop\(/, file);
+  assert.deepEqual(bypasses(/scrollWidth > [\w.]*clientWidth[^;]*(setOverflows|tabIndex)/, ['scroll-stop.ts']), []);
+});
+
+test('dates come from dates.ts: one ISO form, one language, one parser (SF-50)', () => {
+  assert.deepEqual(bypasses(/const (toIso|fromIso|pad) =|function fromIso|new Date\((text|trimmed|input)\)/, ['dates.ts']), []);
+  for (const file of ['Calendar.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'TimeField.tsx']) assert.match(reactSources[file], /useLocale\(localeProp\)/, file);
+});
+
+test("every form control of Area's reads its Field, Slider range and File upload included (SF-46)", () => {
+  for (const [file, name] of [['SliderRange.tsx', 'SliderRange'], ['FileUpload.tsx', 'FileUpload']]) {
+    assert.match(reactSources[file], new RegExp(`export const ${name} = [^]{0,40}fieldControl\\(`), file);
+    assert.match(reactSources[file], new RegExp(`useFieldControl\\(${name}, props\\)`), file);
+  }
+  // One step grid: no family rounds to a step itself.
+  assert.deepEqual(bypasses(/Math\.round\([^;]*\/ (step|interval)\) \* (step|interval)/, ['number-math.ts']), []);
+});
+
+test('no family writes numbers in a language of its own, or an English word its labels name (SF-51)', () => {
+  assert.deepEqual(bypasses(/Intl\.\w+\("en|toLocale\w*\("en/, ['dates.ts']), []);
+  // Every fixed word in these families is the fallback of a prop.
+  const fixed = /aria-label="[A-Z]|>(Create|Clear|Show code|Hide code)<|[^?]\? "(PM|Has events|Empty)"/;
+  for (const file of ['Combobox.tsx', 'TagPicker.tsx', 'DatePicker.tsx', 'DateRangePicker.tsx', 'Calendar.tsx', 'TimeField.tsx', 'Table.tsx', 'Chart.tsx', 'CodeBlock.tsx']) assert.doesNotMatch(reactSources[file], fixed, file);
+});
+
+test("a consumer's handlers and a family's own both run, through compose.ts (SF-54)", () => {
+  assert.deepEqual(bypasses(/const (compose|chain) = </, ['compose.ts']), []);
+  // An overlay's surface takes the engine's props through composeProps, never over the consumer's.
+  assert.deepEqual(bypasses(/\{\.\.\.rest\} \{\.\.\.extra\}(?! viewportProps| \{\.\.\.own\})/), []);
+  for (const file of ['Popover.tsx', 'Tooltip.tsx', 'HoverCard.tsx', 'Menu.tsx', 'FileUpload.tsx']) assert.match(reactSources[file], /composeProps\(/, file);
 });

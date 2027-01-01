@@ -18,7 +18,7 @@
     padding: 0;
     list-style: none;
   }
-  .area-inline-list__item { display: inline-flex; align-items: baseline; min-inline-size: 0; }
+  .area-inline-list__item { display: inline-flex; align-items: baseline; min-inline-size: 0; overflow-wrap: anywhere; }
   .area-inline-list__item:not(:last-child)::after {
     /* spec: 8 either side of the mark (Docusaurus 8, Apple 9). */
     margin-inline: var(--area-ui-cluster);

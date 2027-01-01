@@ -137,7 +137,7 @@ const STROKE_GROUP_USE: Record<string, string> = {
   options: "The edge of soft choice rows and choice cards",
   tracks: "The edge of slider, switch, progress and meter troughs",
   tags: "The edge of soft counts, tags and keys",
-  media: "A hairline round avatars, swatches and pictures",
+  media: "A hairline round avatars and pictures",
 };
 
 const RUNG_USE: Record<string, string> = {
@@ -202,7 +202,7 @@ const ENTRIES: Entry[] = [
   // Tone fills and strokes.
   [new RegExp(`^(${TONES})-surface(-hover|-active)?$`), m => ({ kind: "role", usage: `${cap(toneWords(m[1]!))}'s tinted fill${m[2] === "-hover" ? " under the pointer" : m[2] === "-active" ? ", pressed or selected" : ""} (a soft Badge, an Alert, a Tag).`, rules: [SAME_ROLE] })],
   [new RegExp(`^(${TONES})-border(-subtle|-strong)?$`), m => ({ kind: "role", usage: `${cap(toneWords(m[1]!))}'s ${m[2] ? m[2].slice(1) : "standard"} stroke: an outline Badge or an Alert's frame.`, rules: [r("Tonal supplementary\nborders are measured blends of existing readable ink and canonical surface; their design\nfloors do not replace required-indicator checks.", CONTRAST("roles"))] })],
-  [new RegExp(`^(${TONES}|neutral)-solid(-hover)?$`), m => ({ kind: "role", usage: `${cap(m[1] === "neutral" ? "the neutral" : toneWords(m[1]!))}'s solid fill${m[2] ? " under the pointer" : ""}, under its \`fg-on-\` words.` })],
+  [new RegExp(`^(${TONES}|neutral)-solid(-hover|-pressed)?$`), m => ({ kind: "role", usage: `${cap(m[1] === "neutral" ? "the neutral" : toneWords(m[1]!))}'s solid fill${m[2] === "-hover" ? " under the pointer" : m[2] ? " while it is pressed" : ""}, under its \`fg-on-\` words.` })],
   [new RegExp(`^(${TONES})-indicator$`), m => ({ kind: "role", usage: `${cap(toneWords(m[1]!))}'s indicator: a ring, a check or a selected mark at 3:1.`, rules: [r("`focus-color` and `stroke-selected` are the accent's\nlightest step from 500 that keeps WCAG 3:1 and APCA 45 on every neutral ground and fill", CONTRAST("focus"))] })],
 
   // Grounds and plates.
@@ -210,11 +210,13 @@ const ENTRIES: Entry[] = [
   [/^bg-surface$/, () => ({ kind: "role", usage: "A raised surface on the page (a card, a floating list).", rules: [ROLES] })],
   [/^bg-subtle$/, () => ({ kind: "role", usage: "A recessed or quiet ground inside a surface (a well, a code block's head).", rules: [ROLES] })],
   [/^bg-(card|tile|frame|frame-raised|well|stripe|code|inverse|overlay|brand-page|brand-ground)$/, m => ({ kind: "role", usage: `The ${m[1]!.replaceAll("-", " ")} ground.`, rules: [ROLES] })],
+  [/^shadow-control-framed$/, () => ({ kind: "role", usage: "A raised thumb that draws its own edge (Segmented, Toggle group, Slider, a tab in a trough): the control shadow without its dark rim, so dark shows one line.", rules: [NOT_REGISTERED] })],
+  [/^shadow-resting-rim$/, () => ({ kind: "derivation", usage: "The resting shadow's dark edge strength, for a resting tile that draws no frame (a Board card).", rules: [NOT_REGISTERED] })],
   [/^shadow-tooltip-rim$/, () => ({ kind: "derivation", usage: "Tooltip's dark edge strength, the rim its Shadow role would draw: Tooltip's one inset edge takes it.", rules: [NOT_REGISTERED] })],
   [/^bg-float$/, () => ({ kind: "role", usage: "The floating ground: menus, popovers, toasts, dialogs and drawers, a step above the page in dark.", rules: [ROLES] })],
   [/^bg-plate$/, () => ({ kind: "role", usage: "A media placeholder's plate, one step off the card in both themes.", rules: [ROLES] })],
-  [/^action-solid(-hover)?$/, m => ({ kind: "role", usage: `The Action fill${m[1] ? " under the pointer" : ""}: a solid Button, neutral by default or the accent when Action is accent.`, rules: [SAME_ROLE] })],
-  [/^selection-(accent|band|edge|highlight|solid|solid-hover|surface)(?:-(card|frame|frame-raised|raised|recessed|tile|well|float|page))?(-hover)?$/, m => ({ kind: "role", usage: `The selection's ${m[1]!.replace("-", " ")}${m[2] ? ` on the ${m[2].replace("-", " ")} ground` : ""}${m[3] ? " under the pointer" : ""} (the Selection setting).`, rules: [SAME_ROLE] })],
+  [/^action-solid(-hover|-pressed)?$/, m => ({ kind: "role", usage: `The Action fill${m[1] === "-hover" ? " under the pointer" : m[1] ? " while it is pressed" : ""}: a solid Button, neutral by default or the accent when Action is accent.`, rules: [SAME_ROLE] })],
+  [/^selection-(accent|band|edge|highlight|solid|solid-hover|solid-pressed|surface)(?:-(card|frame|frame-raised|raised|recessed|tile|well|float|page))?(-hover)?$/, m => ({ kind: "role", usage: `The selection's ${m[1]!.replace("-", " ")}${m[2] ? ` on the ${m[2].replace("-", " ")} ground` : ""}${m[3] ? " under the pointer" : ""} (the Selection setting).`, rules: [SAME_ROLE] })],
   [/^hue-(\w+)-(text|icon|border|bg|bg-hover|bg-active|accent|on-accent|bg-translucent|border-translucent)$/, m => ({ kind: "role", usage: `The ${m[1]} label color's ${m[2]!.replace("bg", "fill").replace("-", " ")} (Tag, Board and label colors).` })],
   [/^bg-component(-(?:card|frame|frame-raised|raised|recessed|tile|well|float|page))?(-hover|-active)?$/, m => ({ kind: "role", usage: `${PLATE_USE[m[2] ?? ""]}${m[1] ? `, on the ${m[1].slice(1).replaceAll("-", " ")} ground` : ""}.`, rules: [SAME_ROLE] })],
   [/^bg-(hover|active|pressed)$/, m => ({ kind: "role", usage: `The translucent twin of the ${m[1] === "active" ? "selected" : m[1]} plate, for grounds a component cannot know.`, rules: [TRANSLUCENT_FILLS] })],
@@ -232,16 +234,17 @@ const ENTRIES: Entry[] = [
   [/^(border-decorative|border-float|border-card|border-divider|border-faint|border-subtle|border|border-hover)$/, m => ({ kind: "role", usage: RUNG_USE[m[1]!]!, rules: m[1] === "border-decorative" ? [DECORATIVE, RULE_INSIDE] : m[1] === "border-divider" ? [RULE_INSIDE] : [EDGE_ROLES] })],
   [/^stroke-(control|control-hover|selected)$/, m => ({ kind: "role", usage: `A strong endpoint for control identification and selection${m[1] === "control-hover" ? ", under the pointer" : m[1] === "selected" ? ": the selected edge" : " (3:1)"}.`, rules: [r("`stroke-control`, `stroke-control-hover`, `stroke-selected`: strong endpoints for\n  control identification and selection.", CONTRAST("roles"))] })],
   [/^edge-(control|control-hover|control-strong|selected|accent)$/, m => ({ kind: "role", usage: `The ${m[1]!.replaceAll("-", " ")} edge: quiet at standard contrast, the strong stroke under increased contrast.`, rules: [EDGE_ROLES, r("presentation roles selecting quiet or strong endpoints according to contrast preference.", CONTRAST("roles"))] })],
+  [/^edge-blocks-control$/, () => ({ kind: "role", usage: "The Blocks edge round something you type or choose in (Composer, Approval), which keeps half at Edge contrast 0; read it as `composer-edge`.", rules: [GROUP_REQUIRED] })],
   [/^edge-(cards|blocks|callouts|floating|regions|dividers|fields|buttons|options|tracks|tags|media)$/, m => ({ kind: "role", usage: `${STROKE_GROUP_USE[m[1]!]} (the ${cap(m[1]!)} stroke group).`, rules: m[1] === "dividers" ? [DIVIDER_LIGHTEST, GROUP_REQUIRED] : [GROUP_REQUIRED] })],
   [/^fill-(track|toggle)(-hover)?$/, m => ({ kind: "role", usage: `The ${m[1] === "track" ? "rail of Progress, Meter, Slider and the off Switch" : "fill of an off toggle"}${m[2] ? " under the pointer" : ""}.`, rules: [RAILS] })],
-  [/^token-(swatch-ring|bg|bg-subtle|edge|text)$/, m => ({ kind: "component", usage: m[1] === "swatch-ring" ? "The 10% ring round a swatch, a color area or an image well." : `Token row's ${m[1]!.replace("bg", "fill").replace("-", " ")}.`, rules: m[1] === "swatch-ring" ? [TRANSLUCENT_LINES] : [COMPONENT_ROLE] })],
+  [/^token-(swatch-ring|bg|bg-subtle|edge|text)$/, m => ({ kind: "component", usage: m[1] === "swatch-ring" ? "The ring round a sample of a color (a swatch, a color card): 20% of the ink, 24% in dark." : `Token row's ${m[1]!.replace("bg", "fill").replace("-", " ")}.`, rules: m[1] === "swatch-ring" ? [TRANSLUCENT_LINES] : [COMPONENT_ROLE] })],
 
   // Focus.
   [/^focus-(color|width|offset|gap)$/, m => ({ kind: "role", usage: `The focus ring's ${m[1]}${m[1] === "gap" ? ", off containers and text" : ""}.`, rules: [FOCUS, FOCUS_GEOMETRY] })],
   [/^focus-ring-(width|offset|inside-solid)$/, m => ({ kind: "setting", usage: `The Focus ring setting's ${m[1]!.replace("-", " ")}, which the focus roles derive from.`, rules: [SETTINGS_SCOPE, FOCUS_MORE] })],
   [/^focus-solid-(offset|inside)$/, m => ({ kind: "role", usage: m[1] === "offset" ? "The focus ring's offset on a solid fill: off it by the gap, or inside it under Inset." : "Whether a solid fill's ring runs inside it in the fill's own ink (1 under Inset, else 0).", rules: [FOCUS_SOLID] })],
   [/^field-(focus-\w[\w-]*|error-color)$/, m => ({ kind: "role", usage: `An editable field's ${m[1]!.replaceAll("-", " ")}.`, rules: m[1]!.startsWith("focus") ? [FIELD_FOCUS] : [r("Invalid inputs retain their danger edge/context.", CONTRAST("focus"))] })],
-  [/^composer-(edge|focus-color)$/, m => ({ kind: "component", usage: `Composer's ${m[1] === "edge" ? "frame" : "focus edge"}.`, rules: [m[1] === "edge" ? r("`composer-edge`\n  (Composer's frame: the card edge, or the strong stroke) follow the same switch", CONTRAST("roles")) : r("Composer keeps the quiet neutral edge (`composer-focus-color`).", CONTRAST("focus"))] })],
+  [/^composer-(edge|focus-color)$/, m => ({ kind: "component", usage: `Composer's ${m[1] === "edge" ? "frame" : "focus edge"}.`, rules: [m[1] === "edge" ? r("`composer-edge`\n  (Composer's frame, or the strong stroke) follow the same switch", CONTRAST("roles")) : r("Composer keeps the quiet neutral edge (`composer-focus-color`).", CONTRAST("focus"))] })],
   [/^selected-tint$/, () => ({ kind: "role", usage: "The tint a selected plate or card takes.", rules: [SAME_ROLE] })],
 
   // Shadows.

@@ -282,6 +282,9 @@
     color: var(--area-fg-default);
     font-weight: var(--area-weight-regular);
   }
+  /* The current row has no plate at rest and still presses (DESIGN_SYSTEM.md, "Press shows on every item"; owner
+     2026-12-22); the Table of contents' rows are these. */
+  .area-nav--marker .area-nav__item[aria-current]:not([aria-current="false"]):active:not([data-disabled], [data-inactive]) { background-color: var(--area-bg-component-pressed); }
 
   /* The marker is drawn on every marker row and painted only on the current one, so it lands at
      once and fades out on fast (MOTION.md, "Selected"). It is centred by layout (inset-block 0 and
@@ -348,20 +351,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /*
-   * A vertical row's cut name fades out instead of ending in an ellipsis (owner, 2026-10-31, pick p4 of
-   * docs/research/claude-code-ui-audit-2026-10-31.md): Claude Code's session list fades a name's last 24 before its
-   * trailing marks (--df-hover-mask, desktop 4.4212). The name fills the row up to its trailing part, so a name that
-   * fits ends before the fade; a horizontal row (a tab) keeps its own fade under the close (below). Tree view's label
-   * follows the same rule.
-   */
-  .area-nav:not(.area-nav--horizontal) .area-nav__text {
-    --_nav-fade: var(--area-space-24); /* spec: Claude Code's sidebar name fade, 24 */
-    flex: 1 1 auto;
-    text-overflow: clip;
-    mask-image: linear-gradient(to left, transparent, #000 var(--_nav-fade));
-  }
-  .area-nav:not(.area-nav--horizontal) .area-nav__text:dir(rtl) { mask-image: linear-gradient(to right, transparent, #000 var(--_nav-fade)); }
+  /* A vertical row's name fills the row up to its trailing part; a cut one fades (inset.css, "A row's cut name fades"). A
+     horizontal row (a tab) keeps its own fade under the close (below). */
+  .area-nav:not(.area-nav--horizontal) .area-nav__text { flex: 1 1 auto; }
 
   /*
    * Pushed to the end of the row: a count, a shortcut, a status dot. Muted even when the
@@ -436,8 +428,8 @@
   /* A horizontal row hugs its item and never shrinks, as a horizontal item does: past its room the Nav scrolls. */
   .area-nav--horizontal .area-nav__row { flex: 0 0 auto; }
   .area-nav__actions { display: flex; align-items: center; gap: var(--area-space-2); flex-shrink: 0; }
-  /* Concentric with the row plate: its radius less the actions' inset. */
-  .area-nav__actions > .area-button { --_height: var(--_nav-action); --_radius: max(var(--area-radius-floor), calc(var(--_nav-row-radius, var(--area-radius-row)) - var(--_nav-action-inset))); }
+  /* A corner control in the row's plate (inset.css): concentric with it. */
+  .area-nav__actions > .area-button { --_height: var(--_nav-action); --_cc-corner: var(--_nav-row-radius, var(--area-radius-row)); --_cc-at: var(--_nav-action-inset); }
   /*
    * A ghost action on the row changes its ink, not a plate: muted at rest, the default ink under the pointer and
    * while pressed (owner, review round 27: "some other design systems for small controls like this just do a color
@@ -445,9 +437,6 @@
    * already says where the pointer is, so a second plate on it is not needed (it was the translucent wash, audit
    * S11c). Focus keeps Button's ring.
    */
-  .area-nav__actions .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-nav__actions .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-nav__actions .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
   /* An expandable item's chevron: collapsed points along the reading direction, so it mirrors in
      right-to-left text (audit D-13). It turns on fast ease-out, the one chevron rule (MOTION.md).
      A popup trigger (a menu's ⋯) also carries aria-expanded, so it is left unrotated. */
@@ -534,9 +523,9 @@
     --_tab-max: calc(var(--area-nav-row, var(--area-ui-row)) * 8); /* pick: 224, a long name whole before it fades */
     --_plate-bg: var(--area-bg-page); /* the ground the trough sits on: the selected document is the page */
     --_plate-edge: var(--area-edge-selected);
-    --_plate-shadow: var(--area-shadow-control);
+    --_plate-shadow: var(--area-shadow-control-framed);
     /* The rows' own plates, restated for the trough: hover and press step from the trough as Segmented's options do. */
-    --area-bg-component-hover: var(--area-bg-hover);
+    --area-bg-component-hover: var(--area-bg-hover-track);
     --area-bg-component-active: var(--_plate-bg);
     --area-bg-component-pressed: var(--area-bg-pressed-track);
     position: relative;
@@ -605,8 +594,8 @@
     .area-nav--trough > :is(.area-nav__row, .area-nav__item):hover + *::after { background-color: transparent; transition-duration: var(--area-hover-in); }
   }
   /*
-   * The close and the name's fade under it, on one clock: they arrive on hover-in and leave on quick together, so no
-   * close ever hangs over a whole name. The fade is a mask slid into place (mask-position), not swapped, so it eases.
+   * The close and the name's fade under it, on one clock: they arrive at once (every reveal's rule, docs/MOTION.md) and
+   * leave on quick together, so no close ever hangs over a whole name. The fade is a mask slid into place (mask-position), not swapped, so it eases.
    */
   .area-nav--trough > .area-nav__row--reveal > .area-nav__actions { transition: opacity var(--area-duration-quick) var(--area-ease-effects); }
   .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text {
@@ -618,8 +607,8 @@
   }
   .area-nav--trough > .area-nav__row--reveal > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 100% 0; }
   @media (hover: hover) {
-    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within) > .area-nav__actions { transition-duration: var(--area-hover-in); }
-    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: var(--area-hover-in); }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within) > .area-nav__actions { transition-duration: 0s; }
+    .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: 0s; }
     .area-nav--trough > .area-nav__row--reveal:is(:hover, :focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-nav__item > .area-nav__text:dir(rtl) { mask-position: 0 0; }
   }
   .area-nav--trough > .area-nav__row--reveal:has(> .area-nav__item[aria-current]:not([aria-current="false"])) > .area-nav__item > .area-nav__text { mask-position: 100% 0; transition-duration: 0s; }

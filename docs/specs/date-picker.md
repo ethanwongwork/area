@@ -99,14 +99,15 @@ Field insets: Select's (text 10 at md; with an icon, the icon square 8 from the 
 
 The field is a button with `aria-haspopup=dialog`, `aria-expanded` and `aria-controls` (Popover's
 trigger path); the panel is a non-modal dialog named by the picker's `aria-label` ("Choose a date"
-when there is none; the month takes the same name, else "Date"). `onOpenChange(open)` reports
+when there is none; the month takes the same name, else "Date"). `onOpenChange(open, event)` reports
 opening and closing. Opening moves
 focus to the typed date (its text selected); Tab reaches the month's arrows and days (Calendar's
 own keys: arrows by day and week, Page Up/Down by month, Home/End within the week). Enter in the
 typed date commits and closes; a day click or Enter commits and closes; Escape or a press outside
 closes; focus returns to the field. Clear (when `clearable`) empties the date and closes; it is
 disabled while there is none. min/max/unavailable dates are refused when typed (the field
-shows invalid). `name` submits YYYY-MM-DD; form reset restores `defaultValue`.
+shows invalid). `name` submits YYYY-MM-DD; form reset restores `defaultValue`. A date the page
+holds wins: a typed one it does not take gives way to its own.
 
 ## Verification
 
@@ -271,3 +272,51 @@ The typed field's example date (its placeholder, today in the picker's format) n
 rendering: as Calendar does, Date picker reads today in an effect after mount, so a server and a browser on either
 side of midnight or a time zone render the same markup and hydration holds. A given `today` is used at once. On the
 server the field has no placeholder until the browser fills it. `packages/react/tests/date-picker.test.mjs`.
+
+### 2026-12-22 · The ring reads on the chosen day (SF-65)
+
+- The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The date in the name, the locale's order (SF-50)
+
+- With an `aria-label` or a Field label, the field's accessible name is the label and the shown date. A typed date is read by the locale's own order (`parseDate`, dates.ts), by month name or number, and must hold a day, a month and a year; ISO is always read; text left as the field wrote it is the date it holds. `onValueChange` is called once for a typed date (it was twice, on Enter and on the blur that follows).
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels`, passed on to the Calendar, with the panel, field, presets and Clear words.
+
+### 2026-12-27 · One picker trigger (K-05)
+
+- Custom select's and Date picker's trigger was written twice, line for line: its layout, motion, icon box and value. It is once in `input.css` ("One picker trigger"); each file keeps its paint inputs (Select's seam, the ghost plate). Computed styles are the same in every state and setting measured.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-28 · The trigger keeps the field's width (P3-04)
+
+- Select's width on its own is now its longest option. A date has no options to measure, so the trigger reads `--area-input-inline-size` (256, unchanged).
+
+### 2026-12-30 · A refused typed date goes (C7C-04)
+
+- A date typed and left with Tab, when the page refuses it, gives the page's date back; it stayed and the next blur told it again. The value is held with `useControllableValue`, the typed text with `useValueView`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

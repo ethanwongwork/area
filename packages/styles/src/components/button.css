@@ -38,11 +38,9 @@
      */
     --_solid: var(--area-action-solid);
     --_solid-hover: var(--area-action-solid-hover);
-    /* spec: pressed, one step past hover in the same direction (hover is one step further from the page:
-       #28 → #1d in light, #f3 → #fa in dark). ChatGPT's solid steps rest → hover → pressed (#0d → #30 →
-       #41); Area's had no pressed step, so a click showed nothing past the hover. Light 18% toward black
-       (#1d → about #15), dark the white end; the accent 10% toward black, as the tones. */
-    --_solid-active: color-mix(in srgb, light-dark(color-mix(in oklab, var(--area-action-solid-hover), #000 18%), #fff), color-mix(in oklab, var(--area-action-solid-hover), #000 10%) calc(var(--area-action-accent) * 100%));
+    /* Pressed, one step past hover the way the hover went (`<tone>-solid-pressed`, emit/base.ts), as far as the
+       Pressed fill setting says: most fills darken, a bright one (orange, and yellow and lime in dark) lightens. */
+    --_solid-active: var(--area-action-solid-pressed);
     --_surface: var(--area-bg-component);
     --_surface-hover: var(--area-bg-component-hover);
     --_surface-active: var(--area-bg-component-active);
@@ -93,9 +91,6 @@
     --_button-pill: var(--area-pill-button);
     --_shape: max(min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * var(--area-radius-factor)), 2px))), var(--_button-pill) * var(--area-radius-full)); /* a pill is radius-full, one value */
     border-radius: var(--_shape);
-    /* Published under names a nested Kbd cannot shadow, so its corner can be concentric. */
-    --_button-shape: var(--_shape);
-    --_button-height: var(--_height);
 
     font-family: inherit;
     font-size: var(--_text);
@@ -244,6 +239,10 @@
     border-color: color-mix(in srgb, var(--_off-border) calc(var(--_dim) * 100%), transparent);
   }
   .area-button[data-inactive] > * { opacity: var(--_dim); }
+  /* Except on a solid neutral: its fill has already given way, so its words keep their ink. Faded as well they fell to
+     1.82:1 on it, where disabled, dimmed as one, keeps 3.02:1 (system review 2026-12-22, D-13). In a Button group it wears
+     the group's quiet skin and fades as the others. */
+  .area-button--solid.area-button--neutral[data-inactive]:not(.area-button-group > *) > * { opacity: 1; }
 
   /* Loading stays at full ink and keeps focus (audit S18): it is aria-disabled, not :disabled. */
   .area-button[data-loading] {
@@ -252,8 +251,8 @@
 
   /* --- Tones ---------------------------------------------------------------- */
   /*
-   * A tone repoints nine slots; a variant decides which of them it reads. Eight tones and
-   * four variants is twelve blocks rather than thirty-two, and adding a tone costs one
+   * A tone repoints nine slots; a variant decides which of them it reads. Seven tones and
+   * four variants is eleven blocks rather than twenty-eight, and adding a tone costs one
    * block rather than four.
    *
    * The vocabulary follows OpenAI's: neutral is the near-black button, info a fixed blue
@@ -287,7 +286,7 @@
   .area-button--neutral {
     --_solid: var(--area-action-solid);
     --_solid-hover: var(--area-action-solid-hover);
-    --_solid-active: color-mix(in srgb, light-dark(color-mix(in oklab, var(--area-action-solid-hover), #000 18%), #fff), color-mix(in oklab, var(--area-action-solid-hover), #000 10%) calc(var(--area-action-accent) * 100%));
+    --_solid-active: var(--area-action-solid-pressed);
     --_surface: var(--area-bg-component);
     --_surface-hover: var(--area-bg-component-hover);
     --_surface-active: var(--area-bg-component-active);
@@ -311,7 +310,7 @@
   .area-button--info {
     --_solid: var(--area-info-solid);
     --_solid-hover: var(--area-info-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-info-solid-pressed);
     --_surface: var(--area-info-surface);
     --_surface-hover: var(--area-info-surface-hover);
     --_surface-active: var(--area-info-surface-active);
@@ -326,7 +325,7 @@
   .area-button--success {
     --_solid: var(--area-success-solid);
     --_solid-hover: var(--area-success-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-success-solid-pressed);
     --_surface: var(--area-success-surface);
     --_surface-hover: var(--area-success-surface-hover);
     --_surface-active: var(--area-success-surface-active);
@@ -341,7 +340,7 @@
   .area-button--warning {
     --_solid: var(--area-warning-solid);
     --_solid-hover: var(--area-warning-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-warning-solid-pressed);
     --_surface: var(--area-warning-surface);
     --_surface-hover: var(--area-warning-surface-hover);
     --_surface-active: var(--area-warning-surface-active);
@@ -356,7 +355,7 @@
   .area-button--caution {
     --_solid: var(--area-caution-solid);
     --_solid-hover: var(--area-caution-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-caution-solid-pressed);
     --_surface: var(--area-caution-surface);
     --_surface-hover: var(--area-caution-surface-hover);
     --_surface-active: var(--area-caution-surface-active);
@@ -371,7 +370,7 @@
   .area-button--danger {
     --_solid: var(--area-danger-solid);
     --_solid-hover: var(--area-danger-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-danger-solid-pressed);
     --_surface: var(--area-danger-surface);
     --_surface-hover: var(--area-danger-surface-hover);
     --_surface-active: var(--area-danger-surface-active);
@@ -387,7 +386,7 @@
   .area-button--discovery {
     --_solid: var(--area-discovery-solid);
     --_solid-hover: var(--area-discovery-solid-hover);
-    --_solid-active: color-mix(in oklab, var(--_solid-hover), #000 10%); /* spec: pressed, a step past hover */
+    --_solid-active: var(--area-discovery-solid-pressed);
     --_surface: var(--area-discovery-surface);
     --_surface-hover: var(--area-discovery-surface-hover);
     --_surface-active: var(--area-discovery-surface-active);
@@ -462,7 +461,8 @@
   /* spec: hover one rung up (neutral 255 → 243), as ChatGPT's outline (241) and ghost washes (242). */
   .area-button--outline {
     --_shadow: var(--area-shadow-field); /* Field shadow (axes/depth.ts), transparent by default */
-    --_bg: var(--area-bg-surface);
+    /* In dark it takes the ground it sits on: the surface is the page's near black, a hole in a Toast (owner, 2026-12-22). */
+    --_bg: light-dark(var(--area-bg-surface), var(--_over-content, transparent));
     --_bg-hover: var(--_surface-hover);
     --_bg-active: var(--_surface-active);
     --_fg: var(--_tone-fg);
@@ -470,6 +470,15 @@
     --_border-hover: var(--_line-hover);
     --_border-off: var(--area-edge-control);
   }
+
+  /* Except where it lies over content rather than on a ground (review of Phase 2, PR-02): over prose, a picture or a design
+     there is no one ground to take, and the content showed through its label. These hosts place a control over content and
+     draw no plate of their own under it, so an outline Button in them keeps the surface fill in both themes. A host that
+     draws a plate (a Toolbar with `surface`, an Asset card's controls, a Code block's) is a ground, and stays off the list.
+     A surface opened from inside one is a ground again. */
+  .area-scroll-to-latest, .area-card__overlay, .area-design-card__controls, .area-design-card__overlay,
+  .area-toolbar--floating:not(.area-toolbar--surface) { --_over-content: var(--area-bg-surface); }
+  :where(.area-scroll-to-latest, .area-card__overlay, .area-design-card__controls, .area-design-card__overlay, .area-toolbar--floating) :is([popover], dialog) { --_over-content: transparent; }
 
   .area-button--ghost {
     --_bg: transparent;
@@ -505,16 +514,20 @@
 
   /*
    * On a colour (owner, 2026-10-24, the Color tab's cards: "copy added to color?"): the button sits on a painted ground
-   * and takes the ink its parent sets for it, as Badge's `onColor` does; no fill or edge at rest, the ink at 12% under
-   * the pointer and 20% held, so each step is a plate in the colour's own ink on every step of every scale. Overrides
-   * the variant's and tone's paint (two classes, after them).
+   * and takes the ink its parent sets for it, as Badge's `overColor` does; no fill or edge at rest, a dark plate at 12%
+   * under the pointer and 20% held. Under a dark ink the plate is that ink. Under a light one it is black, as Badge's
+   * held plate is, so the words gain contrast on any ground: a plate of the white ink itself took them from 4.6:1 to 3.9
+   * hovered and 3.4 pressed (owner, 2026-12-30, C7B-04). Overrides the variant's and tone's paint (two classes, after
+   * them).
    */
   .area-button.area-button--on-color {
     --_bg: transparent;
-    --_bg-hover: color-mix(in oklab, currentcolor 12%, transparent); /* pick */
-    --_bg-active: color-mix(in oklab, currentcolor 20%, transparent); /* pick */
+    --_bg-hover: oklch(from currentcolor calc(l * clamp(0, (0.6 - l) * 100, 1)) calc(c * clamp(0, (0.6 - l) * 100, 1)) h / 0.12); /* spec */
+    --_bg-active: oklch(from currentcolor calc(l * clamp(0, (0.6 - l) * 100, 1)) calc(c * clamp(0, (0.6 - l) * 100, 1)) h / 0.2); /* spec */
     --_border: transparent;
     --_border-hover: transparent;
+    --_wash-hover: none; /* a soft Button's own wash lay over the plate, in dark a light one */
+    --_wash-active: none;
     --_toned: 0; /* its ink is its parent's: disabled dims it */
     color: inherit; /* the ink the colour carries, set by its parent; the plates mix from it */
   }
@@ -589,4 +602,13 @@
     --_leading: var(--area-control-lg-leading);
   }
 
+
+  /*
+   * The quiet row action (SF-31, 2026-12-22; one rule for Nav, Board, Queue and Edit summary, which each had their own): a
+   * ghost Button in a row that already draws the pointer's plate changes its ink and draws no plate, muted at rest and the
+   * default ink under the pointer, on a press and while a menu it opened stays open (Queue and Edit summary dropped it then).
+   */
+  :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
+  @media (hover: hover) { :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
+  :is(.area-nav__actions, .area-board-card__actions, .area-queue__item, .area-edit-summary__file) .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
 }

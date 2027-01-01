@@ -39,7 +39,7 @@ Wikipedia, computed (evidence only; Area's current values are in Decisions):
 | block | a `nav`, unframed, UI text (`ui-size` / `ui-leading`); title, headings and links share one start edge | round 34–35 (Vercel, Linear, Apple, MDN, Docusaurus) | Wikipedia's frame, title band, label column, stripes and Hide / Show dropped in round 34 |
 | title | optional; surface title (`title-xs`), strong, default ink, an `h2` (`level` 2–6), 12 above the groups; names the `nav` | Card, Dialog, Infobox title (round 35) | — |
 | groups | an auto grid, columns at least 10em, 24 apart both ways | Vercel gap-6 (round 34) | — |
-| group heading | UI text, strong, default ink, 8 above its links; labels its list | Linear 13 / 510, Vercel 14 / 500 (round 35) | — |
+| group heading | UI text, strong, muted ink, 8 above its links; labels its list | Linear 13 / 510, Vercel 14 / 500 (round 35) | Muted, as every heading over a run of rows (plan A9.4, owner 2026-11-11); its weight alone sets it apart from the links |
 | links | one per row, 4 apart; Link `standalone`, muted (underlined on hover) | Linear tertiary, Vercel gray-900 (round 35) | — |
 | `divided` | a `stroke-width` rule in `border-divider` above, 16 over the content | MDN, GOV.UK (round 34) | — |
 
@@ -115,3 +115,11 @@ in the manifest. The design approved in round 35 is unchanged.
 - Title to groups `gap-row` (8 / 12 / 16), groups apart `gap-section` (16 / 24 / 32), a heading to its links `ui-cluster` (6 / 8 / 10), the divided form's top `2 × ui-cluster` (12 / 16 / 20). Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-23 · Words that were out of date (A16)
+
+- Decisions, the stylesheet's header and the app's notes say the group heading is muted, as it has been since plan A9.4. No visual change.
+
+### 2026-12-23 · `headingLevel` (D-50)
+
+- The title's level is `headingLevel`, the one name every family takes; `level` stays as a deprecated alias.

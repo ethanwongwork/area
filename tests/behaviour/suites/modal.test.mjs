@@ -30,6 +30,18 @@ async function openBy(page, fam, how = "click") {
 }
 
 behaviour("modal", ({ it }) => {
+  it("a centred modal rests on whole pixels in a window of an odd width, at its cap and under it (C7B-11, RV3-03)", async page => {
+    for (const width of [375, 513, 641, 1201]) for (const fam of ["dialog", "confirm", "palette"]) await page.step(`${fam} at ${width}`, async () => {
+      await page.send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false }); await page.frames();
+      await openBy(page, fam);
+      const r = await page.rect("dialog:modal > :is(.area-dialog, .area-command-palette)");
+      assert.deepEqual([r.x % 1, r.width % 1], [0, 0], `${r.x}, ${r.width} wide`);
+      assert.ok(r.x >= 16 && width - r.x - r.width >= 16, `${r.x} before it, ${width - r.x - r.width} after`);
+      await page.press("Escape"); await page.settle();
+    });
+    await page.send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+  }, { timeout: 90000 });
+
   for (const [fam, { first }] of Object.entries(FAMILIES)) {
     it(`${fam}: a keyboard open puts focus on ${first.role} "${first.name}", never the close button (I15)`, async page => {
       await openBy(page, fam, "keys");
@@ -101,6 +113,23 @@ behaviour("modal", ({ it }) => {
     });
   }
 
+  for (const fam of ["dialog", "drawer", "palette"]) {
+    it(`${fam}: leaving, it stays where it stood as the page's scrollbar comes back (M-15)`, async page => {
+      must(await page.eval(() => document.documentElement.clientWidth < innerWidth), "the page shows a classic scrollbar");
+      await openBy(page, fam);
+      // Started before the key goes: sent side by side, a busy browser can take the key first.
+      await page.eval(() => { window.__places = new Promise(done => {
+        const box = document.querySelector("dialog:modal"), out = [], from = performance.now();
+        // The box's own place: the exit's scale is about its centre, and a drawer's slide is its child's.
+        const read = () => { const r = box.getBoundingClientRect(); if (r.width) out.push(Math.round((r.x + r.width / 2) * 2) / 2); if (performance.now() - from < 500) requestAnimationFrame(read); else done(out); };
+        read();
+      }); });
+      await page.press("Escape");
+      const places = [...new Set(await page.eval(() => window.__places))];
+      assert.equal(places.length, 1, `its centre moved: ${places.join(", ")}`);
+    });
+  }
+
   for (const fam of ["dialog", "drawer"]) {
     it( `${fam}: a toast raised while it is open is on top and its action can be pressed (I3)`, async page => {
       await openBy(page, fam);
@@ -122,3 +151,72 @@ behaviour("modal", ({ it }) => {
     await page.step("Tab to Delete, Enter", async () => { await page.press("Tab"); await page.press("Enter"); await page.settle(); assert.equal(await modalOpen(page), false); assert.ok((await page.eval(() => window.__log)).includes("confirm:delete")); });
   });
 });
+
+// Nested modals (system review 2026-12-22, SF-02, floating/F-01): React delivers a dialog's `close` to every ancestor's
+// handler, so closing the inner one also closed the outer. Only the top one closes, however it is closed.
+const OUTER = { dialog: "Dialog", drawer: "Drawer", side: "non-modal Drawer" };
+const INNER = {
+  dialog: { Escape: page => page.press("Escape"), "its close control": page => page.click("dialog:modal dialog[open] .area-dialog__dismiss, dialog:popover-open dialog[open] .area-dialog__dismiss"),
+    "its backdrop": async page => page.click({ x: 12, y: 12 }) },
+  drawer: { Escape: page => page.press("Escape"), "its close control": page => page.click("dialog:modal dialog[open] .area-drawer__dismiss, dialog:popover-open dialog[open] .area-drawer__dismiss") },
+  confirm: { Escape: page => page.press("Escape"), Cancel: page => page.click("dialog dialog[open] .area-dialog__footer button:first-child") },
+};
+const shown = page => page.eval(() => [...document.querySelectorAll("dialog")].filter(d => d.matches(":modal, :popover-open")).length);
+behaviour("modal", ({ it }) => {
+  for (const [outer, outerName] of Object.entries(OUTER)) for (const [inner, ways] of Object.entries(INNER)) for (const [how, close] of Object.entries(ways)) {
+    it(`a ${inner} inside a ${outerName}: ${how} closes the inner one alone and focus returns inside the outer`, async page => {
+      await page.click(`#outer-${outer}`); await page.settle();
+      const trigger = `#${outer}-open-${inner}`;
+      await page.eval(s => document.querySelector(s).focus(), trigger);
+      await page.press("Enter"); await page.settle();
+      must(await shown(page) === 2, "both are open");
+      await page.step(how, async () => {
+        await close(page); await page.settle();
+        assert.equal(await shown(page), 1, "one stays open");
+        assert.deepEqual(await page.eval(() => window.__log), [`${outer}:true`, `${outer}-${inner}:true`, `${outer}-${inner}:false`]);
+        assert.equal(await page.eval(s => document.activeElement === document.querySelector(s), trigger), true, JSON.stringify(await page.active()));
+      });
+      await page.step("a second Escape closes the outer one", async () => {
+        await page.press("Escape"); await page.settle();
+        assert.equal(await shown(page), 0);
+        assert.equal(await page.eval(() => document.documentElement.hasAttribute("data-area-modal")), false, "the page scrolls again");
+      });
+    });
+  }
+
+  // A running confirm holds (floating/F-07): Escape reported a cancel while the action went on.
+  for (const outer of [null, ...Object.keys(OUTER)]) {
+    const id = outer ? `${outer}-pending` : "pending", base = outer ? 1 : 0;
+    it(`confirm${outer ? ` inside a ${OUTER[outer]}` : ""}: while its action runs Escape and the backdrop do nothing, focus stays, and it closes once when the action is done`, async page => {
+      if (outer) { await page.click(`#outer-${outer}`); await page.settle(); }
+      await page.click(`#open-${id}`); await page.settle();
+      await page.press("Tab"); await page.press("Enter"); await page.frames();
+      const busy = () => page.eval(() => document.activeElement?.getAttribute("aria-busy") === "true");
+      must(await busy(), "the action runs and holds focus");
+      await page.step("Escape three times, then a press on the backdrop", async () => {
+        for (let i = 0; i < 3; i++) { await page.press("Escape"); await page.settle(); }
+        await page.click({ x: 12, y: 12 }); await page.settle();
+        assert.equal(await shown(page), base + 1);
+        await page.press("Escape"); await page.settle();
+        assert.equal(await shown(page), base + 1);
+        assert.deepEqual((await page.eval(() => window.__log)).filter(l => l.startsWith(id + ":")), [`${id}:true`]);
+      });
+      await page.step("the action finishes", async () => {
+        await page.eval(() => { window.__settle(true); }); await page.frames(); await page.settle();
+        assert.equal(await shown(page), base);
+        assert.deepEqual((await page.eval(() => window.__log)).filter(l => l.startsWith(id + ":")), [`${id}:true`, `${id}:false`]);
+      });
+    });
+  }
+
+  it("confirm: an action that fails leaves it open, and Escape then cancels", async page => {
+    await page.click("#open-pending"); await page.settle();
+    await page.press("Tab"); await page.press("Enter"); await page.frames();
+    await page.press("Escape");
+    await page.eval(() => { addEventListener("unhandledrejection", e => e.preventDefault()); window.__settle(false); }); await page.frames(); await page.settle();
+    must(await shown(page) === 1, "still open");
+    await page.press("Escape"); await page.settle();
+    assert.equal(await shown(page), 0);
+    assert.deepEqual(await page.eval(() => window.__log), ["pending:true", "pending:cancel", "pending:false"]);
+  });
+}, { query: "?nested" });

@@ -224,3 +224,15 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - Content gap `gap-row` (8 / 12 / 16), events two clusters apart (12 / 16 / 20), the line's parts, the time's room and the
   body under the line a cluster (6 / 8 / 10). The dot (6) is a mark.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-23 · The record follows the build (system review, DA-31)
+
+- The anatomy and equations above are the first build's (14/20, a "·" between the parts). Since 2026-11-03 there is no dot, and the text is `text-base` (13/18 at the default).
+
+### 2026-12-27 · The dot is a token (K-15)
+
+- Its 6 is `space-6`, the token Indicator's and Badge's dots read. Nothing moved.

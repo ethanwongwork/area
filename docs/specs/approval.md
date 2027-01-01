@@ -94,6 +94,7 @@ area-approval                 the Composer's edge, corner and field fill; the ag
 | corner hook | `--area-approval-corner` (none by default: the Composer's corner) | a visual question's unit sets it to the cards' corner, so the question and its frame read as one family (2026-11-04 detail pass: 22 beside 16) | Asset card's `--area-asset-card-corner` |
 | grid | `layout="grid"`, for pictured answers (words are a list, 2026-11-04): columns `repeat(auto-fill, minmax(max(min(100%, cell), (100% − gaps) / columns), 1fr))`, so never more than `--area-approval-columns` (2 for words, 4 with pictures) and never under the cell (120 words, 96 pictures: two across the 268 Panel, four across a 456 split); 4 between plates; no hairlines; the field the whole last row | pick (docs/research/visual-questions-2026-11-03) | a narrow chat drops columns, a wide one stops at the count |
 | visual | a frame `--area-approval-ratio` (4 / 3) on bg-subtle with the cards' edge (Asset card's: `border-width`, `edge-cards`) as an inset outline; its corner the row's less the 4 mat (concentric); in a grid over the key and label (the key and label keep the row inset), in a list a `--area-approval-thumb` (64) thumbnail before them | peers: Radio `preview` (subtle ground, concentric picture), Asset card (edge) | the plate frames the picture as a mat on hover; a white screen on the white card keeps its bounds |
+| visual label | two lines, then an ellipsis; breaks between words, inside one only when it is longer than the tile | P3-08, owner 2026-12-28 | a label cut at its first line made answers read alike |
 | actions, footer | a row tall; last plate (row − control-sm) / 2 from the card's end, never under 4 (the row inset given back); 4 between controls | the agent chat's card head rule (Cleanup pass) | a trailing plate lines up with Code block's and Plan's |
 
 ## Behavior and accessibility
@@ -150,7 +151,7 @@ The agent chat's shared rules (all five families):
 |---|---|---|
 | Lines in the transcript | text-base since 2026-11-02 (was the reply's text-lg); 4 between a line's parts | Cursor: cards 13 under a 14 reply; Cursor ToolCallLine gap 4 |
 | Cards (Edit summary, Plan) | one size, text-base; sm buttons | Cursor: cards 13 under a 14 reply |
-| Card frame | the card edge at stroke-width, container corner, surface fill | Code block |
+| Card frame | Composer's edge at border-width: the Blocks edge in light, the card edge in dark (2026-12-23; follows Stroke width, 2026-12-22), container corner, surface fill | Code block |
 | Card column | text 12 in: Menu's list padding 4 + the row inset 8 | Menu; Cursor card header 0 12 |
 | Card head | one row tall, a rule under it when rows follow; a trailing button (row − control) / 2 from the end, never under 4 | Code block's header |
 | Card rows | Menu rows: row height, row inset, row corner, row plate (pressed: bg-component-pressed), Menu's row gap `gap-row` (12, compact 8) so a label after the icon slot lands on the list column, and `ui-row-gap` (2, compact 0) between rows | Menu (`--_menu-gap`, surface.css) |
@@ -370,3 +371,35 @@ plate's start and foot. The question unit's frame and card share 22; Several at 
 ## State paint (plan B7.2), 2026-11-14
 
 - The chosen option and tile press to the pressed plate (the tile rule moved after the selected one).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The Blocks edge, at Stroke width (SF-35, D-27, D-71)
+
+- The frame is the chat cards' edge and follows Stroke width as Card's does; the mat takes up the difference, so its words stay 12 in.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · The stronger dark edge comes back (owner)
+
+- Owner, 2026-12-23: "restore the stronger dark edge". In dark the frame is the card edge again (`composer-edge`), 1.64:1 on the page and 2.61:1 on a gallery well, where the Blocks edge read 1.26:1 on both; light keeps the Blocks edge, 1.27:1. Composer and Approval still draw one edge. This supersedes the dark half of D-27; Plan, Queue, Edit summary and Code block keep the Blocks edge in both themes.
+
+### 2026-12-23 · The edge is one token
+
+- `composer-edge` holds both halves (the Blocks edge in light, the card edge in dark), so a host's own question card that reads it
+  matches; it held the card edge in both modes, and the app's question set stood on a lighter edge in light. Nothing moves in Area's own.
+
+### 2026-12-28 · The edge stays at Edge contrast 0 (PR-17)
+
+- The frame of Composer and Approval vanished at Edge contrast 0 (1:1 in both themes). It now keeps half of its default there, by the
+  rule Fields and Options have (D-70, `controlStrength`): 1.12:1 in light and 1.16:1 in dark on the page, rising to the same 1.27 and
+  1.64:1 at 4. From 4 up nothing moves. `composer-edge` reads `edge-blocks-control` in light, so Code block, Plan, Queue and Table,
+  which read `edge-blocks`, still lose theirs at 0.
+
+### 2026-12-28 · A pictured answer's label takes two lines (P3-08, SS-15)
+
+- Owner took the recommendation, over the one-line rule of 2026-11-04. In a 360 grid a label that needs 134 had 67, and its end was cut. It wraps to a second line, then ends in an ellipsis; the number stays on the first line. Held by `tests/behaviour/suites/chat-design.test.mjs`.

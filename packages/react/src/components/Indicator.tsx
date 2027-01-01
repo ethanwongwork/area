@@ -35,7 +35,7 @@ export interface IndicatorProps extends HTMLAttributes<HTMLSpanElement> {
   /** With `status`, marks the person as out of office, as Presence's. */
   outOfOffice?: boolean;
 }
-export const Indicator = forwardRef<HTMLSpanElement, IndicatorProps>(function Indicator(
+export const Indicator = /* @__PURE__ */ forwardRef<HTMLSpanElement, IndicatorProps>(function Indicator(
   {count, max = 99, showZero = true, invisible, hidden, disabled = false, label, processing = false, bordered, withBorder = false, tone, status, size, outOfOffice, className, ...rest}, ref,
 ) {
   const number = count === undefined ? undefined : normalizeCount(count);
@@ -67,7 +67,7 @@ export interface IndicatorAnchorProps extends HTMLAttributes<HTMLSpanElement> {
   inset?: boolean;
 }
 /** The owner supplies the status in its accessible name; the overlay is decorative. */
-export const IndicatorAnchor = forwardRef<HTMLSpanElement, IndicatorAnchorProps>(function IndicatorAnchor(
+export const IndicatorAnchor = /* @__PURE__ */ forwardRef<HTMLSpanElement, IndicatorAnchorProps>(function IndicatorAnchor(
   { indicator, placement, overlap = "rectangular", offset, invisible, inset = false, children, className, style, ...rest }, ref,
 ) {
   return <span {...rest} ref={ref} className={indicatorAnchorVariants({ placement, overlap, inset }, className)} style={{ ...style, ...(offset ? { "--area-indicator-anchor-offset": offset } : {}) } as CSSProperties} data-invisible={invisible ? "" : undefined}>

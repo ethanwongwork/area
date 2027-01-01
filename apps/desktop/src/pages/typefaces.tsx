@@ -296,8 +296,7 @@ export function TypefaceWorkspace({ face, tab: routeTab, sidebar }: { face: Type
       canvasActions={tab === "glyphs" && facts ? (
         <ViewControls>
           <ViewFilter label="Block" value={block} onChange={setBlock} options={[{ value: "all", label: "All blocks" }, ...blocks.map(entry => ({ value: entry.name, label: entry.name }))]} />
-          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}
-            style={{ "--area-select-inline-size": "calc(var(--area-space-64) + var(--area-space-8))" } as CSSProperties /* pick: 72, "96 px" and the chevron */}>
+          <Select size="sm" variant="soft" aria-label="Size" value={String(size)} onChange={event => setSize(Number(event.currentTarget.value))}>
             {GLYPH_SIZES.map(value => <option key={value} value={value}>{value} px</option>)}
           </Select>
           <ViewSwitch value={mode} onChange={setMode} />

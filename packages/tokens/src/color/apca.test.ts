@@ -1,18 +1,41 @@
 /**
- * Locks the APCA implementation to its canonical anchor values.
+ * Locks the APCA implementation to its canonical anchor values and to the reference package.
  *
- * This exists because `apca-w3`'s constants have changed between revisions. The package
- * is pinned to an exact version; this test is what makes an accidental bump loud instead
- * of silently shifting every contrast verdict in the system.
+ * Area ships its own few lines (contrast.ts) and no contrast library (owner, D-65). `apca-w3`'s
+ * constants have changed between revisions, so the package is pinned to an exact version and
+ * used only here; this test is what makes a slip in ours, or an accidental bump of theirs, loud
+ * instead of silently shifting every contrast verdict in the system.
  */
+// @ts-expect-error -- apca-w3 ships no type declarations.
+import { APCAcontrast, sRGBtoY } from "apca-w3";
 import { describe, expect, it } from "vitest";
 import { apcaContrast, wcagContrastHex } from "./contrast.ts";
+
+const bytes = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16));
+const reference = (text: string, ground: string) => Number(APCAcontrast(sRGBtoY(bytes(text)), sRGBtoY(bytes(ground))));
+const hexOf = (value: number) => `#${value.toString(16).padStart(6, "0")}`;
 
 describe("APCA", () => {
   it("reproduces the published anchor values", () => {
     expect(apcaContrast("#000000", "#ffffff")).toBeCloseTo(106.04, 1);
     expect(apcaContrast("#ffffff", "#000000")).toBeCloseTo(-107.88, 1);
     expect(apcaContrast("#888888", "#ffffff")).toBeCloseTo(63.06, 1);
+  });
+
+  it("equals apca-w3 for every pair of grays, both ways round", () => {
+    const grays = Array.from({ length: 256 }, (_, v) => hexOf(v * 0x010101));
+    const off = grays.flatMap(text => grays.filter(ground => apcaContrast(text, ground) !== reference(text, ground)).map(ground => `${text} on ${ground}`));
+    expect(off).toEqual([]);
+  });
+
+  it("equals apca-w3 across the sRGB cube", () => {
+    // A fixed stride through the 16.7 million colors, each pair unrelated in hue and lightness.
+    const off: string[] = [];
+    for (let i = 0; i < 200_000; i++) {
+      const text = hexOf((i * 7_368_787) % 0x1000000), ground = hexOf((i * 15_485_863 + 104_729) % 0x1000000);
+      if (apcaContrast(text, ground) !== reference(text, ground)) off.push(`${text} on ${ground}`);
+    }
+    expect(off).toEqual([]);
   });
 
   it("is polarity-dependent, so argument order is load-bearing", () => {

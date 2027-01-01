@@ -4,6 +4,7 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes } from "react";
 import { fileImageVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { FallbackImage } from "./fallback-image.tsx";
 
 type FileImageVariants = VariantProps<typeof MANIFESTS.fileImage>;
 
@@ -22,6 +23,14 @@ export interface FileImageProps extends Omit<HTMLAttributes<HTMLSpanElement>, "c
   "aria-label"?: string;
 }
 
+/** The drawn landscape: a File image with no picture, or with one that can't load. */
+const LANDSCAPE = (
+  <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path className="area-file-image__scene" d={HILLS} />
+    <circle className="area-file-image__scene" {...SUN} />
+  </svg>
+);
+
 export const FileImage = /* @__PURE__ */ forwardRef<HTMLSpanElement, FileImageProps>(function FileImage(
   { size, variant: _variant, src, "aria-label": name, className, ...rest }, ref,
 ) {
@@ -29,12 +38,7 @@ export const FileImage = /* @__PURE__ */ forwardRef<HTMLSpanElement, FileImagePr
     <span ref={ref} className={fileImageVariants({ size }, className)}
       role={name ? "img" : undefined} aria-label={name} aria-hidden={name ? undefined : "true"} {...rest}>
       <span className="area-file-image__figure">
-        {src ? <img className="area-file-image__picture" src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : (
-          <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path className="area-file-image__scene" d={HILLS} />
-            <circle className="area-file-image__scene" {...SUN} />
-          </svg>
-        )}
+        {src ? <FallbackImage className="area-file-image__picture" src={src} alt="" loading="lazy" decoding="async" draggable={false} fallback={LANDSCAPE} /> : LANDSCAPE}
       </span>
     </span>
   );

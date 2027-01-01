@@ -1,5 +1,6 @@
 // OTPField: a one-time code drawn as a row of character slots over one real input. Spec: docs/specs/otp-field.md.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, ClipboardEvent, CompositionEvent, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -26,6 +27,8 @@ export interface OTPFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement
   groups?: number[];
   /** Which characters a slot takes: digits (default) or letters and digits. Pasted spaces and dashes are dropped. */
   characters?: "digits" | "alphanumeric";
+  /** What a form says when `required` and only part of the code is entered; "Enter all 6 characters" by default. */
+  incompleteMessage?: string;
   /** Draws each entered character as a dot. */
   mask?: boolean;
   /** The slots' treatment, as Input's; outline by default. */
@@ -54,26 +57,30 @@ const PATTERN = { digits: "[0-9]*", alphanumeric: "[0-9A-Za-z]*" };
  * Backspace, arrows, undo and select-all. The slots only draw it: the character in each, the caret in the
  * slot it will fill, the selection.
  */
-export const OTPField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
+export const OTPField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, OTPFieldProps>(function OTPField(
   props,
   ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { length = 6, value, defaultValue = "", onValueChange, onComplete, groups, characters = "digits", mask, variant, size, invalid,
     disabled, readOnly, className, style, onFocus, onBlur, onSelect, onKeyUp, onKeyDown, onPointerUp, onPaste, autoComplete = "one-time-code",
-    inputMode, onCompositionEnd, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(OTPField, props);
+    inputMode, onCompositionEnd, incompleteMessage = `Enter all ${length} characters`, validationStatus, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(OTPField, props);
   // Full-width digits and letters (a Japanese keyboard's) fold to their ASCII forms before the filter (Q19).
   const clean = useCallback((text: string) => text.normalize("NFKC").replace(FILTER[characters], "").slice(0, length), [characters, length]);
-  const [own, setOwn] = useState(() => clean(defaultValue));
-  const code = clean(value ?? own);
+  const [given, setCode, putCode] = useControllableValue(value, () => clean(defaultValue), onValueChange);
+  const code = clean(given);
   // The latest code, so a composition's end and the input event after it apply one change once.
   const codeNow = useRef(code);
   codeNow.current = code;
   // While an input method composes, the input shows its text as typed; the code is cleaned when it ends (Q19).
   const [composed, setComposed] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  // A form reset puts back the first code (plan C3).
-  useFormReset(inputRef, () => { if (value === undefined) setOwn(clean(defaultValue)); setComposed(null); });
+  // A code short of its length isn't the required code: the input holds the message until every slot is filled, so a form
+  // can't submit half of one (F-24). An empty field keeps the browser's own "Fill out this field".
+  const partial = Boolean(rest.required) && !disabled && !readOnly && code.length > 0 && code.length < length;
+  useEffect(() => { inputRef.current?.setCustomValidity(partial ? incompleteMessage : ""); }, [partial, incompleteMessage]);
+  // A form reset puts back the default code (plan C3).
+  useFormReset(inputRef, () => { putCode(clean(defaultValue)); setComposed(null); });
   const setRefs = useMergedRefs(inputRef, ref);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<[number, number]>([0, 0]);
@@ -124,8 +131,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
       return;
     }
     codeNow.current = next;
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, event as ChangeEvent<HTMLInputElement>);
+    setCode(next, event as ChangeEvent<HTMLInputElement>);
     if (next.length === length && before.length < length) onComplete?.(next);
   };
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -151,8 +157,7 @@ export const OTPField = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
     const next = clean(code.slice(0, start) + pasted + code.slice(end));
     const caret = Math.min(start + pasted.length, next.length);
     if (next !== code) {
-      if (value === undefined) setOwn(next);
-      onValueChange?.(next, event);
+      setCode(next, event);
       if (next.length === length && code.length < length) onComplete?.(next);
     }
     requestAnimationFrame(() => { input.setSelectionRange(caret, caret); readSelection(); });

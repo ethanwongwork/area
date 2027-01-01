@@ -309,7 +309,7 @@
       "icons": {
         "calendar-add": "approved",
         "folder-add": "approved",
-        "document-add": "approved",
+        "file-add": "approved",
         "cloud-download": "approved",
         "shuffle": "approved",
         "fingerprint": "approved",
@@ -349,11 +349,11 @@
       "note": "The check family: a 4.5 × 3 check (arms 1.5 / 3, the 4px plus's partner) on a container's corner (calendar, document) or beside a figure (person), status's check inside a shield; bar chart and pie chart from chart and the ring.",
       "icons": {
         "calendar-check": "approved",
-        "document-check": "approved",
+        "file-check": "approved",
         "person-check": "approved",
         "shield-check": "approved",
-        "bar-chart": "approved",
-        "pie-chart": "approved"
+        "chart-bar": "approved",
+        "chart-pie": "approved"
       }
     },
     {
@@ -390,7 +390,7 @@
         "columns": "approved",
         "calendar-remove": "approved",
         "folder-remove": "approved",
-        "document-remove": "approved"
+        "file-remove": "approved"
       }
     },
     {
@@ -452,7 +452,7 @@
         "pen-tool": "approved",
         "hand": "approved",
         "spline": "approved",
-        "unpin": "approved"
+        "pin-off": "approved"
       }
     },
     {
@@ -907,7 +907,7 @@
         "chart-gantt": "approved",
         "webhook": "approved",
         "voicemail": "approved",
-        "phone-missed": "approved",
+        "call-missed": "approved",
         "broadcast": "approved",
         "cast": "approved",
         "image-off": "approved",
@@ -974,7 +974,7 @@
         "bluetooth-off": "approved",
         "cloud-alert": "approved",
         "clock-alert": "approved",
-        "shield-user": "approved",
+        "shield-person": "approved",
         "shield-dismiss": "approved",
         "shield-add": "approved",
         "person-dismiss": "approved",
@@ -1075,7 +1075,7 @@
         "layout-template": "approved",
         "timeline": "approved",
         "milestone": "approved",
-        "monitor-settings": "approved",
+        "desktop-settings": "approved",
         "stamp": "approved",
         "component": "approved",
         "slice": "approved",
@@ -1092,7 +1092,7 @@
         "file-dismiss": "approved",
         "file-clock": "approved",
         "file-question": "approved",
-        "file-user": "approved",
+        "file-person": "approved",
         "file-zip": "approved",
         "folder-settings": "approved",
         "folder-sync": "approved",
@@ -1141,7 +1141,7 @@
         "captions-off": "approved",
         "vibrate": "approved",
         "sim-card": "approved",
-        "monitor-off": "approved",
+        "desktop-off": "approved",
         "megaphone-off": "approved",
         "lightbulb-off": "approved",
         "keyboard-off": "approved",
@@ -1403,7 +1403,7 @@
         "tent": "approved",
         "road": "approved",
         "router": "approved",
-        "moon-stars": "approved",
+        "moon-star": "approved",
         "rainbow": "approved",
         "tornado": "approved",
         "flower": "approved",
@@ -1456,7 +1456,7 @@
       "title": "Batch 84 · Family members: database, mail, shield, cloud, files, currencies",
       "note": "Twenty-one family members, each its base copied exactly and changed by the family modifier at the family place. From the product gap list (docs/research/icon-audit-2026-11-26/gaps/BUILD-LIST.md), drawn 2026-11-29.",
       "icons": {
-        "folder-user": "approved",
+        "folder-person": "approved",
         "chat-search": "approved",
         "database-add": "approved",
         "mail-dismiss": "approved",

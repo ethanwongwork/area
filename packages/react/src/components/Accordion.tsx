@@ -1,7 +1,8 @@
 // Accordion and AccordionItem: a stack of collapsible items (one open at a time unless `multiple`),
 // and one item, which also stands alone as a Notion-style toggle. Spec: docs/specs/accordion.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
-import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { accordionVariants, accordionItemVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
@@ -16,7 +17,7 @@ interface GroupContext {
   isOpen: (value: string) => boolean;
   setOpen: (value: string, open: boolean, event?: SyntheticEvent) => void;
 }
-const AccordionContext = createContext<GroupContext | null>(null);
+const AccordionContext = /* @__PURE__ */ createContext<GroupContext | null>(null);
 
 export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "title" | "onToggle"> {
   /** The title the reader clicks. It names the trigger button. */
@@ -25,8 +26,8 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   open?: boolean;
   /** Initial open state when uncontrolled. */
   defaultOpen?: boolean;
-  /** Called with the item's new open state when its trigger opens or closes it. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called with the item's new open state, and the press that made it (absent when a find-in-page reveal opens it). */
+  onOpenChange?: (open: boolean, event?: SyntheticEvent) => void;
   /** This item's key in a Accordion's `value`. Defaults to a generated id. */
   value?: string;
   /** Wraps the trigger in a heading of this level (a Accordion defaults to 3). */
@@ -42,7 +43,7 @@ export interface AccordionItemProps extends Omit<HTMLAttributes<HTMLDivElement>,
   size?: AccordionItemVariants["size"];
 }
 
-export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
+export const AccordionItem = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionItemProps>(function AccordionItem(
   { heading, open: openProp, defaultOpen = false, onOpenChange, value: valueProp, headingLevel, disabled, variant, size, className, children, ...rest },
   ref,
 ) {
@@ -57,7 +58,7 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
   const setOpen = (next: boolean, event?: SyntheticEvent) => {
     if (group) group.setOpen(value, next, event);
     else if (openProp === undefined) setOpenState(next);
-    onOpenChange?.(next);
+    onOpenChange?.(next, event);
   };
   const contentRef = useRef<HTMLDivElement>(null);
   // Closed content renders `hidden` on the server and becomes `until-found` once mounted, so the
@@ -86,9 +87,10 @@ export const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(func
     <div ref={ref} {...rest} className={accordionItemVariants({ variant: variant ?? group?.variant ?? systemVariant, size: size ?? group?.size ?? systemSize }, className)}
       data-open={open ? "" : undefined} data-disabled={disabled ? "" : undefined}>
       {H ? <H className="area-accordion-item__heading">{trigger}</H> : trigger}
-      {/* In a group each panel is a region named by its trigger (WAI accordion). */}
+      {/* In a group each open panel is a region named by its trigger (WAI accordion); a closed one is still in the tree
+          for find-in-page, and is no region. */}
       <div ref={contentRef} id={contentId} className="area-accordion-item__content" hidden={!open}
-        {...(group ? { role: "region", "aria-labelledby": triggerId } : {})}>
+        {...(group && open ? { role: "region", "aria-labelledby": triggerId } : {})}>
         {children}
       </div>
     </div>
@@ -112,21 +114,17 @@ export interface AccordionProps extends HTMLAttributes<HTMLDivElement> {
   size?: AccordionItemVariants["size"];
 }
 
-export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
+export const Accordion = /* @__PURE__ */ forwardRef<HTMLDivElement, AccordionProps>(function Accordion(
   { multiple = false, value: valueProp, defaultValue = [], onValueChange, headingLevel = 3, variant, size, className, children, ...rest },
   ref,
 ) {
-  const [valueState, setValueState] = useState(defaultValue);
-  const value = valueProp ?? valueState;
-  const context: GroupContext = {
-    variant, size, headingLevel,
-    isOpen: item => value.includes(item),
-    setOpen: (item, open, event) => {
-      const next = open ? (multiple ? [...value.filter(v => v !== item), item] : [item]) : value.filter(v => v !== item);
-      if (valueProp === undefined) setValueState(next);
-      onValueChange?.(next, event);
-    },
-  };
+  const [value, setValue] = useControllableValue(valueProp, defaultValue, onValueChange);
+  // The items render when what they read changes, not each time the page does (K-14): a press calls this render's setter.
+  const change = useRef<GroupContext["setOpen"] | null>(null);
+  change.current = (item, open, event) => setValue(open ? (multiple ? [...value.filter(v => v !== item), item] : [item]) : value.filter(v => v !== item), event);
+  const context = useMemo<GroupContext>(() => ({
+    variant, size, headingLevel, isOpen: item => value.includes(item), setOpen: (...press) => change.current!(...press),
+  }), [variant, size, headingLevel, value]);
   return (
     <div ref={ref} {...rest} className={accordionVariants({}, className)}>
       <AccordionContext.Provider value={context}>{children}</AccordionContext.Provider>

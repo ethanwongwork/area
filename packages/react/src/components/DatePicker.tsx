@@ -1,14 +1,17 @@
 import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { fromIso, parseDate, toIso, useLocale } from "./dates.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { datePickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
-import { Calendar } from "./Calendar.tsx";
+import { Calendar, type CalendarLabels } from "./Calendar.tsx";
 import { Input } from "./Input.tsx";
 import { Popover } from "./Popover.tsx";
-import { useOpenState } from "./overlay.ts";
+import { useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 import { composing } from "./composing.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
 type Manifest = VariantProps<typeof MANIFESTS.datePicker>;
 
@@ -58,24 +61,21 @@ export interface DatePickerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   firstDayOfWeek?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /** How the field shows the date; the full date by default ("October 5, 2026"). */
   formatOptions?: Intl.DateTimeFormatOptions;
+  /**
+   * The fixed words, to translate them, with Calendar's: the panel's name without an `aria-label` ("Choose a date"), the
+   * typed field ("Date") and the Clear row.
+   */
+  labels?: CalendarLabels & { panel?: string; date?: string; clear?: string };
   /** Offer a Clear row under the calendar. */
   clearable?: boolean;
   /** The calendar is open (controlled); `defaultOpen` opens it at first. */
   open?: boolean;
   /** Whether the calendar starts open, uncontrolled; closed by default. */
   defaultOpen?: boolean;
-  /** Called when the calendar opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the calendar opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const toIso = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const fromIso = (iso: string | null | undefined) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? "");
-  if (!match) return null;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
-  return date.getMonth() === Number(match[2]) - 1 ? date : null;
-};
 const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", year: "numeric" };
 
 /**
@@ -83,86 +83,86 @@ const FULL_DATE: Intl.DateTimeFormatOptions = { month: "long", day: "numeric", y
  * Calendar (pick one), and a Clear row. Picking a day sets it and closes; focus returns to the field.
  * The calendar keeps its own keyboard (arrows by day and week, Page keys by month).
  */
-export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
+export const DatePicker = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLButtonElement, DatePickerProps>(function DatePicker(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   const { value, defaultValue = null, onValueChange, placeholder = "Pick a date", icon, variant, size, fullWidth, invalid, validationStatus, readOnly,
-    name, required, min, max, isDateUnavailable, today, locale, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
+    name, required, min, max, isDateUnavailable, today, locale: localeProp, labels, firstDayOfWeek, formatOptions = FULL_DATE, clearable = true, open: openProp, defaultOpen,
     onOpenChange, disabled, className, style, form, id: idProp, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(DatePicker, props);
+  const locale = useLocale(localeProp);
   const generated = useId();
   const triggerId = idProp ?? `${generated}-trigger`;
-  const [own, setOwn] = useState<string | null>(defaultValue);
-  const selected = value !== undefined ? value : own;
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange, true);
   // The ref and the native props reach the trigger, where Field's id lands (as Custom select's).
   const [shownOpen, setOpenState] = useOpenState(openProp, defaultOpen, onOpenChange);
   const open = shownOpen && !readOnly && !disabled;
+  useCloseWhenOff(Boolean(disabled || readOnly), shownOpen, setOpenState);
   // A submit that found no date marks the field invalid until one is chosen (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   if (missing && selected) setMissing(false);
   const { status } = resolveValidation({ validationStatus, invalid: invalid || missing, ariaInvalid, fieldStatus });
-  const [text, setText] = useState("");
   const [month, setMonth] = useState<string | undefined>(undefined);
   const [textInvalid, setTextInvalid] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const initial = useRef(defaultValue);
   const format = (iso: string | null) => { const date = fromIso(iso); return date ? new Intl.DateTimeFormat(locale, formatOptions).format(date) : ""; };
+  // The typed field's text: a date the page refused gives way to the one it holds (C7C-04).
+  const [text, setText, ask] = useValueView(value, "", format);
   const label = rest["aria-label"];
+  // A name given from outside replaces the button's text, so it is joined with the text: "Start date, October 4, 2026"
+  // (SF-50). An aria-label is read off the button itself.
+  const valueId = `${triggerId}-value`;
+  const named = rest["aria-labelledby"] ?? (label ? triggerId : undefined);
   // Today is read after mount, as Calendar's, so server and client render the same markup (quality 2026-12-11, R5).
   const [clientToday, setClientToday] = useState<string | null>(null);
   useEffect(() => { if (!today) setClientToday(toIso(new Date())); }, [today]);
   const todayShown = today ?? clientToday;
 
   const prepare = () => { setText(format(selected)); setTextInvalid(false); setMonth(selected?.slice(0, 7)); };
-  const setOpen = (next: boolean) => {
+  const setOpen = (next: boolean, event?: OpenChangeEvent) => {
     if (next && (readOnly || disabled)) return;
-    setOpenState(next);
+    setOpenState(next, event);
     if (next) prepare();
   };
   // Opened from outside (`open` or `defaultOpen`), the panel starts from the date as it is.
   const wasOpen = useRef(false);
   useEffect(() => { if (open && !wasOpen.current) prepare(); wasOpen.current = open; }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- prepares once per opening; prepare is a new function each render
+  const told = useRef(selected);
+  told.current = selected;
   const commit = (next: string | null, event?: SyntheticEvent) => {
-    if (value === undefined) setOwn(next);
-    if (next !== selected) onValueChange?.(next, event);
+    // Enter commits and then closes, and the field's blur would commit again before React has rendered: told once.
+    if (next !== told.current) { told.current = next; ask(next, format(next)); setSelected(next, event); }
   };
-  const finish = () => { setOpen(false); document.getElementById(triggerId)?.focus(); };
+  const finish = (event?: SyntheticEvent) => { setOpen(false, event); document.getElementById(triggerId)?.focus(); };
   const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max) && !isDateUnavailable?.(iso);
 
-  // Typed text: ISO first, then whatever the platform's date parser reads ("Oct 5 2026", "10/5/2026").
-  const parse = (input: string) => {
-    const trimmed = input.trim();
-    if (!trimmed) return null;
-    const iso = fromIso(trimmed);
-    if (iso) return toIso(iso);
-    const parsed = new Date(trimmed);
-    return Number.isNaN(parsed.getTime()) ? undefined : toIso(parsed);
-  };
   const commitText = (event: SyntheticEvent) => {
-    const next = parse(text);
+    // The field's own words, left as they were, are the date it holds, whatever the format (SF-50).
+    if (text === format(selected)) { setTextInvalid(false); return true; }
+    const next = parseDate(text, locale);
     if (next === undefined || (next && !allowed(next))) { setTextInvalid(true); return false; }
     setTextInvalid(false);
     commit(next, event);
-    if (next) { setMonth(next.slice(0, 7)); setText(format(next)); }
+    if (next) setMonth(next.slice(0, 7));
     return true;
   };
   const handleTextKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !composing(event)) { event.preventDefault(); if (commitText(event)) finish(); }
+    if (event.key === "Enter" && !composing(event)) { event.preventDefault(); if (commitText(event)) finish(event); }
   };
 
-  // A form reset returns an uncontrolled picker to its first date.
-  useFormReset(rootRef, () => { if (value === undefined) setOwn(initial.current); setMissing(false); });
+  // A form reset returns an uncontrolled picker to its default.
+  useFormReset(rootRef, () => { putSelected(defaultValue); setMissing(false); }, { form });
 
   const shown = format(selected);
-  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form}
+  const trigger = (readOnlyTrigger: boolean) => <button {...rest} ref={ref} id={triggerId} type="button" form={form} aria-labelledby={named ? `${named} ${valueId}` : undefined}
     className="area-date-picker__trigger" disabled={disabled} aria-invalid={status === "error" || undefined} {...validationAttributes(status)}
     // Read-only: a combobox that announces aria-readonly and never opens (a button has no read-only state).
     {...(readOnlyTrigger ? { role: "combobox", "aria-readonly": true, "aria-expanded": false, "data-read-only": "" } : {})}>
     {icon ? <span className="area-date-picker__icon" aria-hidden="true">{icon}</span> : null}
-    <span className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
+    <span id={valueId} className="area-date-picker__value" data-placeholder={shown ? undefined : ""}>{shown || placeholder}</span>
   </button>;
   const hidden = <>
-    {name ? <input type="hidden" name={name} form={form} disabled={disabled} value={selected ?? ""} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={selected ?? ""} />
     {/* A button can't be required, so a hidden required value is (plan C3). */}
     <RequiredValue required={required} value={selected ?? ""} form={form} disabled={disabled || readOnly} control={() => document.getElementById(triggerId)}
       onInvalid={() => setMissing(true)} />
@@ -173,22 +173,22 @@ export const DatePicker = fieldControl(forwardRef<HTMLButtonElement, DatePickerP
   </div>;
   return <div ref={rootRef}
     className={datePickerVariants({ variant, size, fullWidth }, className)} style={style} data-open={open ? "" : undefined}>
-    <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={next => setOpen(next)}
-      aria-label={typeof label === "string" ? label : "Choose a date"}
+    <Popover className="area-date-picker__panel" align="start" open={open} onOpenChange={setOpen}
+      aria-label={typeof label === "string" ? label : labels?.panel ?? "Choose a date"}
       trigger={trigger(false)}>
-      <Input size="sm" fullWidth aria-label="Date" value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
+      <Input size="sm" fullWidth aria-label={labels?.date ?? "Date"} value={text} invalid={textInvalid} placeholder={todayShown ? format(todayShown) : undefined}
         onChange={event => { setText(event.target.value); setTextInvalid(false); }} onKeyDown={handleTextKey}
         onFocus={event => { const field = event.currentTarget; requestAnimationFrame(() => field.select()); }}
         onBlur={event => { if (text !== format(selected)) commitText(event); }} />
-      <Calendar variant="plain" aria-label={typeof label === "string" ? label : "Date"} value={selected}
+      <Calendar variant="plain" aria-label={typeof label === "string" ? label : labels?.date ?? "Date"} value={selected}
         month={month} onMonthChange={setMonth} min={min} max={max} isDateUnavailable={isDateUnavailable} today={today}
-        locale={locale} firstDayOfWeek={firstDayOfWeek}
-        onValueChange={(next, event) => { commit(next, event); finish(); }} />
+        locale={locale} labels={labels} firstDayOfWeek={firstDayOfWeek}
+        onValueChange={(next, event) => { commit(next, event); finish(event); }} />
       {clearable ? <div className="area-date-picker__footer">
         <div className="area-menu__separator" role="presentation" />
         <button type="button" className="area-menu__item" disabled={!selected} data-disabled={selected ? undefined : ""}
-          onClick={event => { commit(null, event); finish(); }}>
-          <span className="area-menu__text">Clear</span>
+          onClick={event => { commit(null, event); finish(event); }}>
+          <span className="area-menu__text">{labels?.clear ?? "Clear"}</span>
         </button>
       </div> : null}
     </Popover>

@@ -19,7 +19,7 @@ export interface StackProps extends HTMLAttributes<HTMLDivElement> {
   wrap?: boolean;
 }
 
-export const Stack = forwardRef<HTMLDivElement, StackProps>(function Stack(
+export const Stack = /* @__PURE__ */ forwardRef<HTMLDivElement, StackProps>(function Stack(
   { orientation, gap, align, spread, wrap, className, ...rest }, ref,
 ) {
   return <div ref={ref} {...rest} className={stackVariants({ orientation, gap, align, spread, wrap }, className)} />;

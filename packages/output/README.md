@@ -6,8 +6,9 @@ answers coding agents over MCP. The `area` command and the same functions for co
 
 ## Install
 
-Not on a registry yet. In an Area checkout run `node packages/output/bin/area.mjs`. Elsewhere, `npm run build` and
-`npm pack` here, then install the tarball; it runs compiled JavaScript. Node 22.18 or later. `area build` and
+Not on a registry yet. In an Area checkout run `node packages/output/bin/area.mjs`. Elsewhere, run
+`npm run build`, `npm run build -w @area/output` and `npm pack -w @area/output` in the checkout, then `npm install`
+the file it writes; it runs compiled JavaScript. Node 22.18 or later. `area build` and
 `area mcp` read Area's library from an Area checkout: the one the command sits in, or `AREA_LIBRARY`.
 
 ## Use
@@ -23,9 +24,13 @@ area check src/page.css    # flags what is off the system, such as a literal col
 ## Browsers
 
 The code it writes uses `@area/styles`' CSS, so it shares its floor: Chrome and Edge 125, Safari 18 and Firefox 146
-([Browser support](../../docs/ARCHITECTURE.md#browser-support)).
+([Browser support](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md#browser-support)).
 
 ## Docs
 
-[Architecture, Output](../../docs/ARCHITECTURE.md#output-packagesoutput) and the decisions in
-[docs/research/system-output-2026-11-08](../../docs/research/system-output-2026-11-08/).
+[Architecture, Output](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md#output-packagesoutput) and the decisions in
+[docs/research/system-output-2026-11-08](https://github.com/ethanwongwork/area/blob/main/docs/research/system-output-2026-11-08/).
+
+## License
+
+MIT (`LICENSE`).

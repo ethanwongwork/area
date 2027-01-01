@@ -181,8 +181,8 @@ export function Trackers() {
           Plan's own count, done of its items, so the count and the bar's three segments agree (it was "3 of 5"). */}
       <div className="studio-chat__text"><Plan items={PLAN} rail bar="segmented" title="Dark mode" variant="plain" /></div>
       <div className="studio-chat__text"><EditSummary title="Edited 2 files" added={30} deleted={4} variant="plain">
-        <EditSummaryFile name="src/pages/settings.tsx" icon={<FileCodeIcon />} added={24} deleted={3} status="pending" diff={<Diff aria-label="Changes to settings.tsx" hunks={HUNKS} />} defaultOpen />
-        <EditSummaryFile name="src/theme.ts" icon={<FileCodeIcon />} added={6} deleted={1} status="pending" />
+        <EditSummaryFile name="src/pages/settings.tsx" icon={<FileCodeIcon />} added={24} deleted={3} status="pending" onKeep={() => {}} onUndo={() => {}} diff={<Diff aria-label="Changes to settings.tsx" hunks={HUNKS} />} defaultOpen />
+        <EditSummaryFile name="src/theme.ts" icon={<FileCodeIcon />} added={6} deleted={1} status="pending" onKeep={() => {}} onUndo={() => {}} />
       </EditSummary></div>
       <Approval title="Run npm install?" description="It adds one package to package.json." items={CHOICES} value={choice} onChoose={setChoice} />
       <div className="studio-chat__text"><TurnNotice status="stopped">You stopped this reply after 12s.</TurnNotice></div>
@@ -250,7 +250,7 @@ export function Commands() {
     <div {...chat("menu")}>
       <Composer layout="stacked" defaultValue="/" placeholder={PLACEHOLDER} leadingActions={<Add />} mode={<Model />}
         menu={<ComposerMenu id="chat-kit-commands" aria-label="Commands" items={COMMANDS} activeId={active}
-          onActiveChange={setActive} onPick={item => setActive(item.id)} />} />
+          onActiveChange={setActive} onSelect={item => setActive(item.id)} />} />
     </div>
   );
 }

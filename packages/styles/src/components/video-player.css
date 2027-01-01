@@ -103,6 +103,26 @@
   /* Held, the glass's press, 20% as the controls' (plan B7.3). */
   .area-video-player__start:active { transition-duration: var(--area-press-in); box-shadow: var(--_m-layers, 0 0 0 0 transparent), inset 0 0 0 999px var(--_media-glass-press), inset 0 0 0 var(--area-border-width) var(--_media-glass-edge), var(--area-shadow-float); }
 
+  /* A video that can't load says so where the round play stood: the glass, a control tall, in the player's own words. */
+  .area-video-player__notice {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--area-space-24));
+    block-size: fit-content;
+    min-block-size: var(--area-control-md);
+    padding: calc((var(--area-control-md) - var(--area-ui-leading)) / 2) var(--area-space-12);
+    border-radius: var(--area-radius-control-md);
+    color-scheme: dark;
+    color: var(--area-fg-default);
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
+    text-align: center;
+    pointer-events: none;
+  }
+
   /* The time: Area's muted UI text, tabular (Apple's secondary time; the references' 400). */
   .area-video-player__clock {
     flex: none;
@@ -123,6 +143,8 @@
     --_played: 0%;
     --_loaded: 0%;
     --_fill: var(--area-fg-default);
+    --_buffer: color-mix(in srgb, var(--area-fg-default) 35%, transparent); /* spec */
+    --_rest: color-mix(in srgb, var(--area-fg-default) 20%, transparent); /* spec */
     flex: 1 1 auto;
     min-inline-size: 0;
     block-size: var(--area-space-16);
@@ -136,16 +158,16 @@
     border-radius: var(--area-radius-full);
     background: linear-gradient(to right,
       var(--_fill) 0 var(--_played),
-      color-mix(in srgb, var(--area-fg-default) 35%, transparent) var(--_played) max(var(--_played), var(--_loaded)),
-      color-mix(in srgb, var(--area-fg-default) 20%, transparent) max(var(--_played), var(--_loaded)) 100%); /* spec */
+      var(--_buffer) var(--_played) max(var(--_played), var(--_loaded)),
+      var(--_rest) max(var(--_played), var(--_loaded)) 100%); /* spec */
   }
   .area-video-player__range::-moz-range-track {
     block-size: var(--_track);
     border-radius: var(--area-radius-full);
     background: linear-gradient(to right,
       var(--_fill) 0 var(--_played),
-      color-mix(in srgb, var(--area-fg-default) 35%, transparent) var(--_played) max(var(--_played), var(--_loaded)),
-      color-mix(in srgb, var(--area-fg-default) 20%, transparent) max(var(--_played), var(--_loaded)) 100%); /* spec */
+      var(--_buffer) var(--_played) max(var(--_played), var(--_loaded)),
+      var(--_rest) max(var(--_played), var(--_loaded)) 100%); /* spec */
   }
   .area-video-player__range::-webkit-slider-thumb {
     appearance: none;
@@ -164,8 +186,24 @@
     background: var(--_fill);
   }
   .area-video-player__range:focus-visible { outline: none; }
-  .area-video-player__range:focus-visible::-webkit-slider-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
-  .area-video-player__range:focus-visible::-moz-range-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
+  /* The ring sits at the controls' offset, and `focus-gap` of the ground parts it from the thumb's fill, inside the thumb
+     where the setting hugs: in the dark scheme both are near white, and touching they read as a larger thumb (SW-11,
+     2026-12-23). */
+  .area-video-player__range:focus-visible::-webkit-slider-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); box-shadow: inset 0 0 0 calc(var(--area-focus-gap) - var(--area-focus-offset)) var(--_media-ground), 0 0 0 max(0px, var(--area-focus-offset)) var(--_media-ground); }
+  .area-video-player__range:focus-visible::-moz-range-thumb { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); box-shadow: inset 0 0 0 calc(var(--area-focus-gap) - var(--area-focus-offset)) var(--_media-ground), 0 0 0 max(0px, var(--area-focus-offset)) var(--_media-ground); }
+
+  /* Forced colors drop a gradient, which is the whole track (C5C-07b): the range keeps its paint, in the system's colors.
+     The rest of the track is the page's with a text edge, so it reads over any picture. */
+  @media (forced-colors: active) {
+    .area-video-player__range { forced-color-adjust: none; --_fill: CanvasText; --_buffer: Canvas; --_rest: Canvas; } /* what has loaded is not told apart */
+    .area-video-player__volume[data-muted] > .area-video-player__range { --_fill: GrayText; }
+    .area-video-player__range::-webkit-slider-runnable-track { outline: var(--area-stroke-width) solid CanvasText; }
+    .area-video-player__range::-moz-range-track { outline: var(--area-stroke-width) solid CanvasText; }
+    .area-video-player__range::-webkit-slider-thumb { box-shadow: 0 0 0 var(--area-stroke-width) Canvas; }
+    .area-video-player__range::-moz-range-thumb { box-shadow: 0 0 0 var(--area-stroke-width) Canvas; }
+    .area-video-player__range:focus-visible::-webkit-slider-thumb { outline-color: Highlight; box-shadow: 0 0 0 max(0px, var(--area-focus-offset)) Canvas; }
+    .area-video-player__range:focus-visible::-moz-range-thumb { outline-color: Highlight; box-shadow: 0 0 0 max(0px, var(--area-focus-offset)) Canvas; }
+  }
 
   /* Volume: mute, and a 64 slider that opens beside it on hover or focus (YouTube's reveal, Vidstack 0 → 72; Apple's 60
      on the 4 grid). Muted keeps the level in view in the muted ink (QuickTime, macOS). The room opens at once and only the
@@ -184,9 +222,10 @@
   }
   .area-video-player__volume[data-muted] > .area-video-player__range { --_fill: var(--area-fg-muted); }
 
-  /* Showing and hiding: in on fast, out on moderate, opacity only (MOTION.md; Media Chrome in faster than out). */
+  /* Showing and hiding: in on fade-fast, out on fade-moderate, opacity only: the one exit slower than its enter
+     (MOTION.md, Roles; Media Chrome in faster than out; owner 2026-12-22). */
   .area-video-player__controls { opacity: 1; transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
-  .area-video-player[data-idle] .area-video-player__controls { opacity: 0; transition-duration: var(--area-duration-moderate); }
+  .area-video-player[data-idle] .area-video-player__controls { opacity: 0; transition-duration: var(--area-fade-moderate); }
   .area-video-player[data-idle] { cursor: none; }
   .area-video-player--auto {}
   .area-video-player--always[data-idle] .area-video-player__controls { opacity: 1; }
@@ -276,10 +315,19 @@
     .area-video-player--bar .area-video-player__optional { display: none; }
   }
   @container (max-inline-size: 280px) {
-    .area-video-player__duration { display: none; }
+    .area-video-player__duration,
+    .area-video-player--floating .area-video-player__clock { display: none; } /* one row: the track keeps the room */
+  }
+
+  /* Under 240 (C5C-13b): play and full screen, and bar's track, which has a row of its own. The keys still seek and set the
+     volume. */
+  @container (max-inline-size: 240px) { /* spec: play, mute, a time of an hour and full screen at type 16 */
+    .area-video-player--bar .area-video-player__group--start > :not(:first-child),
+    .area-video-player--floating .area-video-player__timeline { display: none; }
+    .area-video-player--floating .area-video-player__controls { justify-content: space-between; }
   }
 
   /* --- minimal: one round play / pause, no track (AVKit `minimal`; Video.js's background preset; apple.com) ------- */
-  .area-video-player--minimal[data-idle] .area-video-player__start { opacity: 0; transition-duration: var(--area-duration-moderate); }
+  .area-video-player--minimal[data-idle]:not(.area-video-player--always) .area-video-player__start { opacity: 0; transition-duration: var(--area-fade-moderate); }
   .area-video-player--floating {}
 }

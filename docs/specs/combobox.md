@@ -70,10 +70,10 @@ the first match; the toggle opens on every option. Closed, ↓ opens on the sele
 without highlighting) and ↑ on the last. Open, ↓/↑ move the highlight (skipping disabled options,
 wrapping), Enter picks (with nothing highlighted it settles the text as on blur), Alt+↑ picks the
 highlighted option and closes, Tab picks the highlighted option and moves on, Escape closes, and
-Escape on a closed field clears the text and the selection. Enter during IME composition is left
+Escape on a closed field clears the text and the selection (nothing changes in a read-only one). Enter during IME composition is left
 to the composition. Focus stays in the field (`aria-activedescendant`). Leaving the field: an exact
 label match is picked; empty text clears the selection; otherwise the text reverts to the
-selection (or is kept with `allowsCustomValue`, which clears the selection). A created option is
+selection (or is kept with `allowsCustomValue`, which clears the selection). A value the page holds wins: a choice it does not take leaves its own text in the field. A created option is
 selected once the host adds it. `name` submits the option's value through a hidden input (the typed
 text only with `allowsCustomValue`). The toggle is an InputAction (`tabindex=-1`, named by
 `toggleLabel`, "Show suggestions"); its tooltip hides while the list is open (`combobox.css:49`). Ref and Input props
@@ -224,3 +224,57 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **Q14.** The empty row moved out of the listbox: the popover surface holds it beside a `display: contents` listbox, so
   nothing at rest moves. Tests: `combobox.test.mjs`, `dialog.test.mjs` (structure assertions moved to the new markup),
   `interaction-pass.test.mjs`, behaviour `pickers`.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · Its chevron ends where Custom select's does (PK-13, SF-20)
+
+- The toggle is placed by its chevron, the corner clearance measured to the chevron too: 8 / 8 / 11 from the edge at sm, md and lg at type 13 (lg was 12), and level with Custom select's at a pill.
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · One step to the next row (SF-44)
+
+- The next enabled row comes from `stepEnabled` (list-keys.ts), shared by the lists under a field; nothing changes for a reader.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels={{ create }}` words the Create row.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · The same option again (C5A-22)
+
+- The chosen option chosen again puts its label back and does not call `onValueChange`, as Custom select.
+
+### 2026-12-30 · The page's value wins (C7C-01, C7C-05)
+
+- A choice or a clear the page refuses gives the page's text back and is told once. The text stayed on the refused option and every blur told it again. Text of one's own the page takes (`allowsCustomValue`, `null` told) now stays; it was emptied.
+- Read-only: Escape and leaving the field change nothing. Escape told `null` and emptied it.
+- The value is held with `useControllableValue`, the text with `useValueView`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` (or `defaultInputValue`) the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

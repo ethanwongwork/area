@@ -2,10 +2,11 @@
 // (Code with its swatch) widened to the row, the name at its start and the value at its end. Read-only, or a button
 // that copies the value.
 // Spec: docs/specs/token-row.md.
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import type { HTMLAttributes, MouseEvent, Ref } from "react";
 import { cx, tokenRowVariants } from "../variants.ts";
-import { useCopy } from "./CopyButton.tsx";
+import { CopyFailed, useCopy } from "./CopyButton.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
 
 export interface TokenRowProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
   /** The token's name ("color/bg/surface"), shown as a Code token. */
@@ -22,14 +23,18 @@ export interface TokenRowProps extends Omit<HTMLAttributes<HTMLElement>, "childr
   copyText?: string;
   /** Said once after copying. */
   copiedLabel?: string;
+  /** Said once when the clipboard refuses, and shown in a Tooltip under the row while the failure holds. */
+  failedLabel?: string;
 }
 
 export const TokenRow = /* @__PURE__ */ forwardRef<HTMLElement, TokenRowProps>(function TokenRow(
-  { name, value, swatch, outline, copyable, copyText, copiedLabel = "Copied", className, onClick, "aria-label": ariaLabel, ...rest },
+  { name, value, swatch, outline, copyable, copyText, copiedLabel = "Copied", failedLabel = "Copy failed", className, onClick, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
   // CopyButton's behaviour (docs/specs/copy-button.md) on the whole row: the same clock, state hook and live region.
-  const { state, copy: write } = useCopy(copyText ?? value ?? name, { copiedLabel });
+  const { state, copy: write } = useCopy(copyText ?? value ?? name, { copiedLabel, failedLabel });
+  const button = useRef<HTMLButtonElement | null>(null);
+  const buttonRef = useMergedRefs(button, ref as Ref<HTMLButtonElement>);
 
   const body = (
     <>
@@ -51,10 +56,13 @@ export const TokenRow = /* @__PURE__ */ forwardRef<HTMLElement, TokenRowProps>(f
   };
 
   return (
-    <button ref={ref as Ref<HTMLButtonElement>} type="button" className={classes}
+    <>
+    <button ref={buttonRef} type="button" className={classes}
       aria-label={ariaLabel ?? `Copy ${name}${value !== undefined ? `, ${value}` : ""}`}
       data-copy-state={state === "idle" ? undefined : state} onClick={copy} {...rest}>
       {body}
     </button>
+    {state === "failed" ? <CopyFailed anchor={button}>{failedLabel}</CopyFailed> : null}
+    </>
   );
 });

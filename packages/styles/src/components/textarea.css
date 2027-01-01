@@ -15,7 +15,7 @@
     --_ink: var(--area-textarea-text);
     --_bg-soft: var(--area-textarea-bg-soft);
     --_border-soft: var(--area-textarea-edge-soft); /* none, or the strong edge under increased contrast */
-    --_border-soft-hover: var(--area-textarea-edge);
+    --_border-soft-hover: var(--area-textarea-edge-hover);
     --_bg-disabled: var(--area-textarea-bg-disabled);
     --_tone-invalid: var(--area-textarea-invalid-color);
     --_tone-invalid-halo: var(--area-textarea-invalid-halo-color);
@@ -54,6 +54,9 @@
   .area-textarea--vertical { resize: vertical; }
   .area-textarea--horizontal { resize: horizontal; }
   .area-textarea--both { resize: both; }
+  /* Dragged narrower it keeps the least a Slider's track does, or the room there is: height had a floor and width none, so
+     it shrank to its two insets (C7A-10). */
+  :is(.area-textarea--horizontal, .area-textarea--both) { min-inline-size: min(100%, var(--area-space-80)); }
   .area-textarea--none { resize: none; }
 
   .area-textarea::placeholder {

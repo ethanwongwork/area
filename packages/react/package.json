@@ -1,9 +1,28 @@
 {
   "name": "@area/react",
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "sideEffects": false,
   "description": "Area React components. Contains no CSS.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "components",
+    "ui",
+    "accessible",
+    "design-system",
+    "area"
+  ],
+  "homepage": "https://github.com/ethanwongwork/area/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/ethanwongwork/area/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ethanwongwork/area.git",
+    "directory": "packages/react"
+  },
   "exports": {
     ".": {
       "types": "./dist/modules/index.d.ts",
@@ -23,7 +42,8 @@
   },
   "files": [
     "dist",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
   ],
   "browserslist": [
     "chrome >= 125",
@@ -34,7 +54,8 @@
   ],
   "scripts": {
     "build": "node ../../scripts/build-modules.mjs . --client-directives",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepack": "node ../../scripts/check-dist.mjs"
   },
   "peerDependencies": {
     "react": "^18.3 || ^19",

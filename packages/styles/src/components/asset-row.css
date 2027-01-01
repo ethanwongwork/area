@@ -27,6 +27,10 @@
     line-height: var(--area-text-base-leading);
   }
 
+  /* In a panel the row hangs by its own inset, as Nav and Tree view do (panel.css), so its preview starts on the
+     section's text and its action ends on the panel's inset (2026-12-23, X-19; the preview stood 8 further in). */
+  .area-panel__section > .area-asset-row { margin-inline: calc(-1 * var(--area-ui-cluster)); }
+
   .area-asset-row__preview {
     display: grid;
     place-items: center;
@@ -39,7 +43,7 @@
     background: var(--area-bg-well); /* spec: a neutral fill (Penpot, shadcn muted, Figma rgb(245)); Box model's ground */
     color: var(--area-fg-default);
   }
-  /* A light ring over the well and whatever fills it: the swatch ring (owner, round 15: "should there be a light
+  /* A light ring over the well and whatever fills it: the picture hairline (owner, round 15: "should there be a light
      stroke too?"; Polaris's 1px 8% hairline). */
   .area-asset-row__preview { position: relative; }
   .area-asset-row__preview::after {
@@ -47,7 +51,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring);
+    box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-edge-media);
     pointer-events: none;
   }
   /* An image fills the well (owner, round 15: "should the image be full container?"; Material, Polaris and Atlassian

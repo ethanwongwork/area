@@ -4,7 +4,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from lib import G
 from PIL import Image, ImageDraw
 F=os.path.expanduser('~/Library/Fonts/')
-fonts=[('Area',TTFont('/Users/ethanwong/Desktop/area/.claude/worktrees/variable-serif-typeface-df1f42/typefaces/area-serif/build/AreaSerif-Regular.ttf')),
+fonts=[('Area',TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../typefaces/area-serif/build/AreaSerif-Regular.ttf'))),
  ('Libre Baskerville',instantiateVariableFont(TTFont('ofl/LibreBaskerville[wght].ttf'),{'wght':400})),
  ('Serrif',instantiateVariableFont(TTFont(F+'SerrifCollectionVF-TRIAL.ttf'),{'wght':400,'wdth':100,'slnt':0})),
  ('Georgia Pro',TTFont(F+'GeorgiaPro-Regular.ttf'))]

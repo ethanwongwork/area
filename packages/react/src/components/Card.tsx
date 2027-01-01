@@ -1,11 +1,14 @@
 import { LinkAnchor } from "./link-component.tsx";
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
-import { MANIFESTS } from "../variants.ts";
-import { forwardRef } from "react";
+import type { MANIFESTS } from "../variants.ts";
+import { card as cardManifest } from "@area/styles/manifest";
+import { forwardRef, useRef } from "react";
 import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useScrollStop } from "./scroll-stop.ts";
 /* --- Card ----------------------------------------------------------------- */
 
 export interface CardProps extends Div {
@@ -21,7 +24,8 @@ export interface CardProps extends Div {
   selected?: boolean;
 }
 
-const cardVariants = createVariants(MANIFESTS.card);
+// Built from the named manifest, never `MANIFESTS`: reading the whole object keeps every family's entry in a bundle (SF-53).
+const cardVariants = /* @__PURE__ */ createVariants(cardManifest);
 export const Card = /* @__PURE__ */ forwardRef<HTMLDivElement, CardProps>(function Card({ layout, size, selected, className, ...rest }, ref) {
   // The system's defaults (SystemDefaults) where the use gives none.
   layout = useSystemDefault("card", "layout", layout, cardVariants.manifest.variants.layout);
@@ -55,11 +59,13 @@ export const CardHeader = /* @__PURE__ */ forwardRef<HTMLDivElement, CardHeaderP
 });
 
 export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
-  /** The heading level, so a card title is in the page outline. */
+  /** The heading's level, so a card's title is in the page's outline (`h3` by default). */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /** @deprecated Use `headingLevel`. */
   level?: 2 | 3 | 4 | 5 | 6;
 }
-export const CardTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, CardTitleProps>(function CardTitle({ level = 3, className, ...rest }, ref) {
-  const H = `h${level}` as "h3";
+export const CardTitle = /* @__PURE__ */ forwardRef<HTMLHeadingElement, CardTitleProps>(function CardTitle({ level, headingLevel = level ?? 3, className, ...rest }, ref) {
+  const H = `h${headingLevel}` as "h3";
   return <H ref={ref} className={cx("area-card__title", className)} {...rest} />;
 });
 
@@ -121,7 +127,7 @@ export const CardLink = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardLinkPr
 export type CardListProps = HTMLAttributes<HTMLUListElement>;
 /** A short list of points; lead each item with a 16px icon. */
 export const CardList = /* @__PURE__ */ forwardRef<HTMLUListElement, CardListProps>(function CardList({ className, ...rest }, ref) {
-  return <ul ref={ref} className={cx("area-card__list", className)} {...rest} />;
+  return <ul ref={ref} role="list" className={cx("area-card__list", className)} {...rest} />;
 });
 
 /** CardAction's props: its element's own attributes. */
@@ -136,8 +142,12 @@ export const CardAction = /* @__PURE__ */ forwardRef<HTMLAnchorElement, CardActi
 /** CardCarousel's props: its element's own attributes. */
 export type CardCarouselProps = HTMLAttributes<HTMLUListElement>;
 /** A row of items that scrolls sideways with scroll snap; each child is an `<li>`. Name it with `aria-label`. */
-export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex = 0, ...rest }, ref) {
-  return <ul ref={ref} tabIndex={tabIndex} className={cx("area-card__carousel", className)} {...rest} />;
+export const CardCarousel = /* @__PURE__ */ forwardRef<HTMLUListElement, CardCarouselProps>(function CardCarousel({ className, tabIndex, ...rest }, ref) {
+  const row = useRef<HTMLUListElement | null>(null);
+  const mergedRef = useMergedRefs(row, ref);
+  // A stop only while there is something to scroll (SF-49, C5C-15); a host's own tabIndex wins.
+  const scrolls = useScrollStop(row);
+  return <ul ref={mergedRef} role="list" tabIndex={tabIndex ?? (scrolls ? 0 : undefined)} className={cx("area-card__carousel", className)} {...rest} />;
 });
 
 export interface CardFooterProps extends Div {

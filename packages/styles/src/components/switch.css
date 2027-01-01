@@ -142,6 +142,10 @@
   .area-switch__track[data-checked] { background: var(--_on); border-color: var(--_on); --_thumb-ring: transparent; }
   .area-switch__control:checked ~ .area-switch__track::before,
   .area-switch__track[data-checked]::before { background-color: var(--_on-hover); }
+  /* Invalid (D-11): the fields' error edge round the track, on or off; the hover layer stops inside it, so the edge holds.
+     Disabled drops it. */
+  .area-switch:not([data-disabled]) .area-switch__control[aria-invalid="true"] ~ .area-switch__track { border-color: var(--area-fg-danger-vivid); }
+  .area-switch:not([data-disabled]) .area-switch__control[aria-invalid="true"] ~ .area-switch__track::before { inset: 0; border-radius: calc(var(--_track-radius) - var(--area-stroke-width)); }
   /* On: the thumb's start edge moves to the far side; whole pixels (track − 2 insets − thumb). */
   /* data-checked: a display-only switch whose state lives on its host (a menu's checkable row). */
   .area-switch__track[data-checked] .area-switch__thumb,
@@ -173,6 +177,8 @@
   .area-switch__label { text-box: trim-start cap alphabetic; }
   .area-switch__description { text-box: trim-end cap alphabetic; }
   .area-switch__label:only-child { text-box-trim: trim-both; }
+  /* The trimmed lines sum to a fraction (29.61 at the default), rounded up as a choice card's (choice.css; C5A-16). */
+  .area-switch { block-size: calc-size(auto, round(up, size, 1px)); }
   .area-switch__loading { display: inline-flex; align-items: center; min-block-size: var(--_h); order: 1; }
   .area-switch--end .area-switch__text { order: 2; }
   .area-switch--start .area-switch__text { order: -2; }
@@ -194,12 +200,14 @@
   @media (forced-colors: active) {
     .area-switch { --_on: Highlight; --_on-hover: Highlight; --_off: Canvas; --_off-hover: Canvas; --_edge: CanvasText; }
     .area-switch__track { forced-color-adjust: none; background: Canvas; border-color: CanvasText; }
+    .area-switch__track::before { content: none; } /* the hover layer covered the edge */
     .area-switch__thumb { background: CanvasText; box-shadow: none; }
     .area-switch__control:checked ~ .area-switch__track { background: Highlight; border-color: Highlight; }
     .area-switch__control:checked ~ .area-switch__track .area-switch__thumb { background: HighlightText; }
     /* Read-only keeps full paint, as it does outside forced colours; only disabled greys. */
-    .area-switch[data-disabled] .area-switch__track { background: Canvas; border-color: GrayText; }
-    .area-switch[data-disabled] .area-switch__thumb { background: GrayText; }
+    .area-switch:not([data-disabled]) .area-switch__control[aria-invalid="true"] ~ .area-switch__track { border-color: CanvasText; border-style: dashed; } /* dashed is the sign, as a field's */
+    .area-switch[data-disabled] .area-switch__control ~ .area-switch__track { background: Canvas; border-color: GrayText; }
+    .area-switch[data-disabled] .area-switch__control ~ .area-switch__track .area-switch__thumb { background: GrayText; }
     .area-switch__control:focus-visible ~ .area-switch__track,
     .area-switch[data-focus-visible] .area-switch__track { outline-color: Highlight; }
   }

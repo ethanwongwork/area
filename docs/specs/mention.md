@@ -174,3 +174,12 @@ is swapped.
 ## One mark, 2026-11-13
 
 Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026-11-11): the family moved onto the shared mark recipe in inset.css and its own copy of the side, baseline, corner and text was removed. Values above, under Measurements.
+
+### 2026-12-22 · Press and disabled (SF-22)
+
+- A linked or button mention presses at `bg-mark-pressed`, as every soft mark. A due date keeps its words over 4.5:1: it hovers half way to `bg-mark-hover` and presses there (4.68:1; the mark's press gave 4.18:1).
+- A disabled button mention takes the disabled ink and answers no pointer. A link cannot be disabled.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.

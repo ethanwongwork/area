@@ -1,6 +1,6 @@
 # Common brief: Area system plan, build workers (read first)
 
-Repo (a git worktree; work only here): /Users/ethanwong/Desktop/area/.claude/worktrees/design-system-audit-6f0eac
+Repo (a git worktree; work only here): ~/Desktop/area/.claude/worktrees/design-system-audit-6f0eac
 Read AGENTS.md first and follow it (scope, measure don't recall, keep every surface of a component aligned, checks by
 change in docs/DEVELOPMENT.md, words per docs/WRITING.md). The plan you are building from:
 docs/research/system-evaluation-2026-11-11/README.md (section 5 holds every item; search for your item id) and
@@ -13,7 +13,7 @@ reports beside the README, cited by finding id.
 - NO git commits, branches, stash, checkout or reset. No pushes. Leave your changes in the working tree.
 - Do not spawn subagents.
 - Builds collide. Wrap every `npm run build…`, `npm ci` / `npm install` and any command that writes dist/ in the lock:
-  L="/private/tmp/claude-501/-Users-ethanwong-Desktop-area--claude-worktrees-design-system-audit-6f0eac/76af9d58-c4d9-4456-ae0b-81f2ada27495/scratchpad/build.lock"; until mkdir "$L" 2>/dev/null; do sleep 5; done; <command>; rmdir "$L"
+  L="/private/tmp/claude-501/-Users-<name>-Desktop-area--claude-worktrees-design-system-audit-6f0eac/76af9d58-c4d9-4456-ae0b-81f2ada27495/scratchpad/build.lock"; until mkdir "$L" 2>/dev/null; do sleep 5; done; <command>; rmdir "$L"
   (always rmdir, also on failure; if the lock is older than 15 minutes it is stale: remove it). Typecheck and node
   --test runs need no lock.
 - Never launch the Area Electron app except with --capture (hidden, own session). Never kill a process you did not

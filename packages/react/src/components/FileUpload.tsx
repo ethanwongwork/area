@@ -1,12 +1,18 @@
 // FileUpload: a drop zone that takes files by click or drag and drop; FileUploadList and FileUploadItem show
 // each file's upload. Spec: docs/specs/file-upload.md.
+import { cutTitle } from "./cut-title.ts";
 import { forwardRef, useId, useRef, useState } from "react";
 import type { DragEvent, HTMLAttributes, LiHTMLAttributes, ReactNode } from "react";
 import { fileUploadItemVariants, fileUploadListVariants, fileUploadVariants, linkVariants, type VariantProps, MANIFESTS } from "../variants.ts";
+import { composeProps } from "./compose.ts";
+import { focusAfterRemoval } from "./focus-after.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Progress } from "./Progress.tsx";
 import { useAnnouncement } from "./announce.ts";
+import { fieldControl, mergeIds, useFieldControl } from "./field-context.ts";
+import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { resolveValidation } from "./validation.ts";
 
 export interface FileRejection { file: File; reason: "type" | "size" | "count" }
 
@@ -27,8 +33,13 @@ export interface FileUploadProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
   disabled?: boolean;
   /** Paints the area as an error and sets `aria-invalid` on its button. */
   invalid?: boolean;
-  /** The input's name, so a form submits the chosen files. */
+  /**
+   * The input's name, so a form submits the files last accepted, chosen or dropped. A choice with none accepted submits
+   * none: a rejected file is never sent.
+   */
   name?: string;
+  /** A form can't be submitted until a file has been accepted; off by default. A required Field sets it. */
+  required?: boolean;
   /** The prompt's words, to translate them: `action` ("Click to upload") and `drag` ("or drag and drop"). */
   labels?: { action?: string; drag?: string };
 }
@@ -41,29 +52,57 @@ export function fileMatchesAccept(file: File, accept?: string) {
     rule.startsWith(".") ? fileName.endsWith(rule) : rule.endsWith("/*") ? type.startsWith(rule.slice(0, -1)) : type === rule);
 }
 
-export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(
-  { onFiles, onReject, accept, multiple, maxSize, hint, disabled, invalid, name, labels, className, onClick, ...rest },
-  ref,
-) {
+export const FileUpload = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, FileUploadProps>(function FileUpload(props, ref) {
+  const merged = useFieldControl(FileUpload, props) as FileUploadProps & { "data-validation-status"?: string };
+  // In a Field, what the field gives goes to the button, the control its label points at (SF-46).
+  const inField = merged !== props;
+  const { onFiles, onReject, accept, multiple, maxSize, hint, disabled, invalid, name, required, labels, className, onClick,
+    "aria-invalid": ariaInvalid, "aria-errormessage": errorMessage, "data-validation-status": fieldStatus, ...own } = merged;
+  const { id, "aria-labelledby": labelledBy, "aria-describedby": describedBy, ...others } = own;
+  const rest = inField ? others : own;
   const input = useRef<HTMLInputElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const hintId = useId();
+  const [accepted, setAccepted] = useState("");
+  const [missing, setMissing] = useState(false);
+  const bad = resolveValidation({ invalid, ariaInvalid, fieldStatus }).invalid || missing;
+  useFormReset(input, () => { setAccepted(""); setMissing(false); });
   const [dragging, setDragging] = useState(false);
   // dragenter and dragleave fire for every child the pointer crosses; count them to know when files leave.
   const depth = useRef(0);
 
   const take = (list: FileList | null) => {
     if (!list?.length) return;
-    const accepted: File[] = [], rejected: FileRejection[] = [];
+    const taken: File[] = [], rejected: FileRejection[] = [];
     for (const file of Array.from(list)) {
       if (!fileMatchesAccept(file, accept)) rejected.push({ file, reason: "type" });
       else if (maxSize != null && file.size > maxSize) rejected.push({ file, reason: "size" });
-      else if (!multiple && accepted.length) rejected.push({ file, reason: "count" });
-      else accepted.push(file);
+      else if (!multiple && taken.length) rejected.push({ file, reason: "count" });
+      else taken.push(file);
     }
-    if (accepted.length) onFiles?.(accepted);
+    // What the form submits is what was accepted: the picker put its own choice in the input, a drop put nothing.
+    if (name && input.current) {
+      const files = new DataTransfer();
+      for (const file of taken) files.items.add(file);
+      input.current.files = files.files;
+    }
+    setAccepted(taken.map(file => file.name).join(" ")); setMissing(false);
+    if (taken.length) onFiles?.(taken);
     if (rejected.length) onReject?.(rejected);
   };
-  const browse = () => { if (!disabled) input.current?.click(); };
+  const browse = () => {
+    const control = input.current;
+    if (disabled || !control) return;
+    // Emptied first, so choosing the same file again is still a change; closing the picker puts the files back.
+    const held = control.files;
+    if (held?.length) {
+      const kept = new DataTransfer();
+      for (const file of Array.from(held)) kept.items.add(file);
+      control.value = "";
+      control.addEventListener("cancel", () => { if (!control.files?.length) control.files = kept.files; }, { once: true });
+    }
+    control.click();
+  };
   const drag = (event: DragEvent<HTMLDivElement>) => {
     if (disabled || !event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
@@ -74,29 +113,33 @@ export const FileUpload = forwardRef<HTMLDivElement, FileUploadProps>(function F
 
   return (
     <div ref={ref} className={fileUploadVariants({}, className)}
-      data-dragging={dragging ? "" : undefined} data-invalid={invalid ? "" : undefined} data-disabled={disabled ? "" : undefined} {...rest}
+      data-dragging={dragging ? "" : undefined} data-invalid={bad ? "" : undefined} data-disabled={disabled ? "" : undefined} {...rest}
       // The whole zone opens the picker; the button inside is its keyboard and assistive-tech handle.
       onClick={event => { onClick?.(event); if (!event.defaultPrevented && !(event.target as HTMLElement).closest("button, input")) browse(); }}
-      onDragEnter={drag} onDragOver={drag} onDragLeave={drag} onDrop={drag}>
+      {...composeProps(rest, { onDragEnter: drag, onDragOver: drag, onDragLeave: drag, onDrop: drag })}>
       <span className={fileUploadVariants.element("icon")} aria-hidden="true"><Glyph name="upload" size={20} /></span>
       <div className={fileUploadVariants.element("text")}>
         <p className={fileUploadVariants.element("prompt")}>
-          <button type="button" className={linkVariants({ ink: "action" }, fileUploadVariants.element("action"))} disabled={disabled}
-            aria-describedby={hint ? hintId : undefined} aria-invalid={invalid || undefined} onClick={browse}>{labels?.action ?? "Click to upload"}</button>
+          <button ref={button} type="button" id={inField ? id : undefined} className={linkVariants({ ink: "action" }, fileUploadVariants.element("action"))} disabled={disabled}
+            // The field's label, then the button's own words: "Attachments, Click to upload".
+            aria-labelledby={inField && labelledBy ? mergeIds(labelledBy, id) : undefined}
+            aria-describedby={mergeIds(hint ? hintId : undefined, inField ? describedBy : undefined)}
+            aria-invalid={bad || undefined} aria-errormessage={errorMessage} onClick={browse}>{labels?.action ?? "Click to upload"}</button>
           {` ${labels?.drag ?? "or drag and drop"}`}
         </p>
         {hint ? <p id={hintId} className={fileUploadVariants.element("hint")}>{hint}</p> : null}
       </div>
+      <RequiredValue required={required} value={accepted} disabled={disabled} control={() => button.current} onInvalid={() => setMissing(true)} />
       <input ref={input} type="file" className={fileUploadVariants.element("input")} tabIndex={-1} aria-hidden="true"
         accept={accept} multiple={multiple} name={name} disabled={disabled}
         onChange={event => { take(event.currentTarget.files); if (!name) event.currentTarget.value = ""; }} />
     </div>
   );
-});
+}));
 
 /** FileUploadList's props: its element's own attributes. */
 export type FileUploadListProps = HTMLAttributes<HTMLUListElement>;
-export const FileUploadList = forwardRef<HTMLUListElement, FileUploadListProps>(function FileUploadList({ className, ...rest }, ref) {
+export const FileUploadList = /* @__PURE__ */ forwardRef<HTMLUListElement, FileUploadListProps>(function FileUploadList({ className, ...rest }, ref) {
   return <ul ref={ref} className={fileUploadListVariants({}, className)} {...rest} />;
 });
 
@@ -137,7 +180,7 @@ export interface FileUploadItemProps extends Omit<LiHTMLAttributes<HTMLLIElement
   labels?: { uploading?: string; complete?: string; remove?: string; cancel?: string; retry?: string };
 }
 
-export const FileUploadItem = forwardRef<HTMLLIElement, FileUploadItemProps>(function FileUploadItem(
+export const FileUploadItem = /* @__PURE__ */ forwardRef<HTMLLIElement, FileUploadItemProps>(function FileUploadItem(
   { name, size, status = "uploading", progress, error, icon, onDismiss: onDismissProp, onRemove, onRetry, labels, className, ...rest },
   ref,
 ) {
@@ -153,17 +196,18 @@ export const FileUploadItem = forwardRef<HTMLLIElement, FileUploadItemProps>(fun
       <div className={fileUploadItemVariants.element("body")}>
         <div className={fileUploadItemVariants.element("header")}>
           <div className={fileUploadItemVariants.element("text")}>
-            <p className={fileUploadItemVariants.element("name")}>{name}</p>
+            <p className={fileUploadItemVariants.element("name")} {...cutTitle}>{name}</p>
             <p className={fileUploadItemVariants.element("meta")}>
-              {size != null ? <><span>{formatFileSize(size)}</span><span className={fileUploadItemVariants.element("separator")} aria-hidden="true" /></> : null}
+              {size != null ? <span>{formatFileSize(size)}</span> : null}
               <span className={fileUploadItemVariants.element("status")}>
-                {status === "complete" ? <Glyph name="check" /> : null}{statusText}
+                {size != null ? <span className={fileUploadItemVariants.element("separator")} aria-hidden="true" /> : null}
+                {status === "complete" ? <Glyph name="check" /> : null}<span>{statusText}</span>
               </span>
             </p>
           </div>
           <div className={fileUploadItemVariants.element("actions")}>
             {status === "error" && onRetry ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="reset" />} onClick={onRetry}>{`${labels?.retry ?? "Retry"} ${label}`}</Button> : null}
-            {onDismiss ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="dismiss" />} onClick={onDismiss}>
+            {onDismiss ? <Button variant="ghost" size="sm" iconOnly icon={<Glyph name="dismiss" />} onClick={event => { focusAfterRemoval(event.currentTarget, { row: event.currentTarget.closest("li") }); onDismiss(); }}>
               {`${status === "uploading" ? labels?.cancel ?? "Cancel upload of" : labels?.remove ?? "Remove"} ${label}`}
             </Button> : null}
           </div>

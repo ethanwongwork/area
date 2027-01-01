@@ -43,7 +43,10 @@
     transition-duration: 0s;
   }
   .area-file-upload[data-invalid] { --_edge: var(--area-input-invalid-color); --_edge-hover: var(--area-input-invalid-color); }
-  .area-file-upload[data-disabled] { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
+  /* Disabled, as every field: the disabled fill, the faint edge and the disabled ink, never an opacity over them (it dimmed
+     its action twice; system review 2026-12-22, SF-23; DESIGN_SYSTEM.md, "Disabled and read-only"). */
+  .area-file-upload[data-disabled] { --_edge: var(--area-border-faint); background-color: var(--area-input-bg-disabled); color: var(--area-fg-disabled); cursor: not-allowed; }
+  .area-file-upload[data-disabled] :is(.area-file-upload__icon, .area-file-upload__hint) { border-color: var(--area-border-faint); background-color: transparent; color: inherit; }
 
   /* spec: Untitled UI's 40 icon tile with a 20 glyph; the corner of a 40 control (Button lg). */
   .area-file-upload__icon,
@@ -125,7 +128,10 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--area-ui-cluster);
+    /* The rule belongs to the status and hangs in the room before it, so where the status wraps under the size its rule
+       falls past the line's start and is clipped, not left after the size (C5A-15). */
+    gap: var(--area-ui-cluster) calc(2 * var(--area-ui-cluster) + var(--area-border-width));
+    overflow-x: clip;
     /* The name's next line (DESIGN_SYSTEM.md, "Text pairs", 2026-11-06 balance pass): joined, 8.8 baseline to cap, the
        line's own gap. Untitled UI's 2 (mt-0.5) set it 10.8: 2 off its line, near it but not on it. */
     margin: 0;
@@ -133,11 +139,15 @@
     font-variant-numeric: tabular-nums;
   }
   .area-file-upload-item__separator {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(-1 * (var(--area-ui-cluster) + var(--area-border-width)));
+    margin-block: auto;
     inline-size: var(--area-border-width);
     block-size: var(--area-space-12);
     background-color: var(--area-edge-dividers); /* the lightest line, border-decorative (owner 2026-10-25: "id prefer to not use dividers in general unless its very necessary and intentional"; "dividers that are inset to have a very light subtle stroke by default"). Was border-subtle, darker than every other separator */
   }
-  .area-file-upload-item__status { display: inline-flex; align-items: center; gap: var(--area-space-4); }
+  .area-file-upload-item__status { position: relative; display: inline-flex; align-items: center; gap: var(--area-space-4); }
   .area-file-upload-item__status > svg { inline-size: var(--area-icon-md); block-size: var(--area-icon-md); }
   .area-file-upload-item--complete .area-file-upload-item__status { color: var(--area-fg-success); }
   .area-file-upload-item--error .area-file-upload-item__status { color: var(--area-fg-danger); }

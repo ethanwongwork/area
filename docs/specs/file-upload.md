@@ -184,7 +184,10 @@ and `…/area--content-uploading--rest--light.json` (row).
 
 The zone's button ("Click to upload", described by the hint) is the keyboard and assistive-tech handle; a click anywhere
 else in the zone opens the same picker, and a drop on it takes the files. The file input is hidden (`display: none`,
-`aria-hidden`), named by `name` for forms. A drop is checked against `accept`, `maxSize` and `multiple` like the picker;
+`aria-hidden`), named by `name` for forms: it submits the files last accepted, chosen or dropped, and none after a choice
+with none accepted. The picker opens on an empty input, so the same file can be chosen again, and closing it puts the files
+back. In a Field, the label, description, error, required and disabled state reach the button; `required` holds a submit
+until a file is accepted. A drop is checked against `accept`, `maxSize` and `multiple` like the picker;
 rejections come back through `onReject` with the reason. Each row's status is plain text; a change of state is said through the shared announcer with the file's name
 ("Brand guidelines.pdf: Complete", or the error), the bar is a named `progressbar`, and the buttons are named for their file ("Cancel upload of …", "Remove …",
 "Retry …"). Disabled stops the picker and drops.
@@ -315,3 +318,31 @@ the row appears, so "Complete" says which file and a list of rows is not several
 - The zone's stack, the list's rows, an item's icon-to-text gap and the progress bar-to-percent gap are `gap-row` (8 / 12 / 16); the name row's gap is `ui-cluster` (6 / 8 / 10). The actions' pull into the item's fixed 16 padding holds at every density. Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Disabled is field paint (SF-23)
+
+- The disabled zone takes the disabled fill, the faint edge and the disabled ink. It dimmed as a whole and its action twice.
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · The files a form submits, and the Field around it (SF-46, fields/F-03, F-07)
+
+- The input holds the files last accepted, whether chosen or dropped, never a rejected one; the same file can be chosen twice; a Field reaches the button; additive `required`.
+
+### 2026-12-23 · Submenu and upload handlers composed (SF-54)
+
+- A handler given to the family runs before its own; `onKeyDown` on MenuSub, `onClick` on Tag picker and the drag handlers on File upload were dropped.
+
+### 2026-12-27 · The size's line goes with its status (C5A-15)
+
+- The line between the size and the status belongs to the status, so when the status wraps under the size the line goes too. An error showed "1.2 MB" with a line and nothing after it. Side by side, nothing moves.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A file's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

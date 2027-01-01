@@ -110,14 +110,14 @@ The dismiss beside the products' icon buttons under the pointer:
 
 | Slot · property | Area value | Basis | Reason when it differs from the basis |
 |---|---|---|---|
-| shell · radius | `radius-container` 12 | Peer consistency: Card media, Panel, Code block, Dialog | — |
+| shell · radius | `radius-control-lg` 10 on one line, `radius-container` 12 with more | Toast, its peer | Was 12 on one line |
 | shell · padding / height | **10 block, 12 inline (less the border); single line 40** | Toast, its peer (toast.md); Notion callout 13; Primer, Fluent, shadcn, Carbon 12–16 | Was 8 all round, 46 tall |
 | icon | 16, 12 in, centred on the first line (`ui-cluster` gap, 6 / 8 / 10, as Toast's) | Primer, Fluent, Radix, shadcn, Carbon: 16–20 on the first line; Notion 24 on its first line | Was 13 in, centred on the row |
 | controls | 28, **6 from the top and the side** (margins −4 / −6, `--_alert-control-*`); a multiline action row ends 6 from the bottom | Toast pass; concentric with the 12 corner (12 − 6) | The dismiss sat 9 in |
 | shell · fill / edge | tone surface + tone border; neutral `bg-component` #f7f7f7 + `border-decorative` #f3f3f3 | Semantic roles (`surface.css:284-289`) | The edge is a container seam, which the second pass kept decorative (rules take `border-divider`) |
 | text · size | 14/20 (`ui-size`) | Peer: Toast (`inset.css:184-188`), menus and rows use UI body | — |
-| title · weight / ink | 500, the tone ink (`surface.css:571`) | Surface title at body size (audit S2, owner 2026-09-30) | Was 400 before the type pass |
-| description · ink | **`fg-muted` #646464 in every tone** (`surface.css:177, 293`) | Second pass, decision 5: supporting text takes the muted role | Was the tone ink at 0.85 opacity on tones, an opacity rather than a role |
+| title · weight / ink | 500, `fg-default` in every tone (the icon carries the tone) | Surface title at body size (audit S2, owner 2026-09-30) | Was 400 before the type pass |
+| description · ink | **`fg-muted` #636363 in every tone** (`surface.css:177, 293`) | Second pass, decision 5: supporting text takes the muted role | Was the tone ink at 0.85 opacity on tones, an opacity rather than a role |
 | dismiss · control | **a ghost small Button** (`size="sm" variant="ghost" tone="neutral" iconOnly`) with the Area `dismiss` glyph, in a `span.area-alert__dismiss` wrapper (`primitives.tsx:197-201`, `surface.css:703-709`) | The close recipe for rectangular surfaces (audit S9, owner): Popover and Toast | Was a hand-built button with a Fluent filled glyph |
 | dismiss · size | 28 (`control-sm`) | Button sm; Notion's icon button is 28 (`notion--icon-button--hover`) | Figma 24, ChatGPT 36 |
 | dismiss · radius | **`radius-control-sm` 6**, Button's own | Notion 6 on 28; peers Popover and Toast close | — |
@@ -360,3 +360,26 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - B4.2: the dismiss and the last end action are corner controls: they hang over the first line as far from the end as from the top, so their corner is the alert's less that (5 in a one-line alert's 10, 11 in a multiline one's 16, 4 in a banner's 10 at 6 in; they kept the small control's 6). A flush alert is square: its controls keep their own corner.
 - 2026-11-14 · system evaluation B6.7 (correction) · the one-line and default layouts are a wrapping row: the text asks for its whole line beside the icon, the actions wrap below it when they no longer fit (end-aligned, `ui-cluster` under the text, read on the controls), and the close sits out of the row in the top corner, as far from the top as from the side. The earlier pass kept the actions inline and cut the text; that is reversed. Pinned by `tests/behaviour/suites/wrap.test.mjs` (type 12, 13, 16 × every density, wide and narrow) and `popups.test.mjs`.
+
+## Link focus, 2026-12-22 (system review, SF-03)
+
+- **What changed:** the link shows Link's focus ring in every layout, 2 off the text; only the banner drew one. The
+  one-line layouts clip their text with 6 of room around it, so the ring is whole (where a browser has no
+  `overflow-clip-margin`, the ring runs inside the link's box).
+- **Why:** ST-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `focus` suite, which reads the ring off a screenshot.
+
+- 2026-12-22 · system review SF-09 → the dismiss reads the shared on-colour plates (`base.css`): 12% of its ink hovered, 20%
+  pressed. Pressed was 12% too, so a press showed nothing.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The actions' space is the row gap (SF-37)
+
+- In a multiline Alert the actions stand 8 under the text, as Toast's; a margin came on top of the gap and made it 16.
+
+### 2026-12-23 · Tone edges follow Edge contrast (ST-15, D-08)
+
+- A toned Alert's edge reads `<tone>-border`, which now scales with Edge contrast as the neutral edges do: unchanged at the default 4, gone at 0,
+  twice as far from the ground at 8. It stayed at 1.4:1 at every setting while the neutral edge moved from 1.07 to 1.59.

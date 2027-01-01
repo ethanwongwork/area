@@ -41,7 +41,7 @@ opening are new; the menu is Menu. Not a dropdown Menu (opened from a button), n
 | Slot · property | Area value | Basis |
 |---|---|---|
 | name | `menuLabel` names the menu ("Context menu" by default; `label` is a deprecated alias); the menu is a sub-part, as SplitButton's `menuLabel`, so an `aria-label` lands on the area (ContextMenu.tsx:17-20, 142) | Audit D-18 (was `aria-label`, audit S17) |
-| open state | uncontrolled for opening (no `open` / `defaultOpen`); `onOpenChange` reports it. The position comes from the pointer or the focused element, so it cannot be opened from state: a documented exception to the overlay contract (overlay.md) | Audit S17 |
+| open state | `open`, `defaultOpen` and `onOpenChange`, as Menu (2026-11-07). Opened from state it has no pointer to open at, so it opens at the area's start, or its first item, as the keyboard does | Audit S17 |
 | position | the menu's top-left at the pointer; flipped across the pointer when it would leave the viewport (8 margin); keyboard: under the focused element, at its start | Notion; WAI |
 | surface, rows | Menu, unchanged | menu.md (same Notion lift) |
 | layer | native `popover="auto"` (top layer; Escape and click outside close it) | Popover |
@@ -179,3 +179,22 @@ Quality audit 2026-12-11 (Q3, Q15, C1.1), held by `tests/behaviour/suites/menu.t
   light dismiss. On macOS, and on Edge 158, they arrive before it.
 - **Now.** `useLongPress` fires after that click (which it still swallows), or after `LONG_PRESS_CLICK` (100 ms) where
   the browser makes none. Held by the `menu` suite's long-press tests; still unverified on a real iOS device.
+
+### 2026-12-22 · A danger row's icon is red (SF-21, D-09)
+
+- The rule was written and lost to the shared row icon rule's weight; that rule now leaves danger rows out.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the right-click, key or lifted finger that opened it, and the key or press that closed it.
+- An area that leaves the page between the press and its release opens nothing and tells nothing.
+- The page closing it with `open` tells nothing back, as every overlay; it said `false` when the popover's own `toggle` came before the render. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · `open` decides
+
+- A controlled menu opens and closes only when `open` changes. A right-click, a long press or Shift+F10 asks through `onOpenChange(true, event)` and the menu opens where it was asked for once `open` is true; it opened whatever the page said. Escape, a chosen row and a press outside ask the same way, and a page that keeps `open` true keeps the menu, with focus in it.
+- Disabled while open, it closes and tells `onOpenChange(false)`.
+
+### 2026-12-27 · A long menu scrolls (C5B-01)
+
+- Its rows keep the UI row's height and the menu scrolls at the window less 16; they were squashed to 16 before it did. docs/specs/menu.md.

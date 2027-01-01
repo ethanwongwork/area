@@ -1,10 +1,12 @@
 // Stepper: where a person is in a flow of steps, on Timeline's geometry: numbered markers, a check once done, joined
 // by Timeline's line. Spec: docs/specs/stepper.md.
-import { Children, cloneElement, forwardRef, isValidElement, useCallback, useId, useRef } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useCallback, useId, useRef, useState } from "react";
 import type { HTMLAttributes, LiHTMLAttributes, ReactElement, ReactNode } from "react";
 import { stepperVariants, stepperStepVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { useLayoutEffect } from "./layout-effect.ts";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useRoom } from "./room.ts";
 
 /** The shared status words (Governance § 4, 2026-11-07): complete, current, pending, error. `upcoming` and `invalid` are
  * deprecated aliases of pending and error, kept for one release. */
@@ -15,7 +17,8 @@ const shared = (status: StepStatus): SharedStatus => status === "upcoming" ? "pe
 export interface StepperProps extends Omit<HTMLAttributes<HTMLOListElement>, "onSelect"> {
   /** The current step's index, from 0. Steps before it are complete, steps after it are still to come. */
   current: number;
-  /** `horizontal` (default): the steps in a row. `vertical`: one under another, each step's content beside its line. */
+  /** `horizontal` (default): the steps in a row, or one under another while the row has no room for them. `vertical`: one
+   * under another, each step's content beside its line. */
   orientation?: VariantProps<typeof MANIFESTS.stepper>["orientation"];
   /**
    * Makes steps buttons that go to them, called with the step's index: complete steps by default, so a person can go
@@ -62,8 +65,12 @@ export const Stepper = /* @__PURE__ */ forwardRef<HTMLOListElement, StepperProps
   const labels: Record<SharedStatus, string> = { ...STATUS_LABELS, ...given,
     pending: given.pending ?? given.upcoming ?? STATUS_LABELS.pending, error: given.error ?? given.invalid ?? STATUS_LABELS.error };
   const steps = Children.toArray(children).filter(isValidElement) as ReactElement<StepperStepProps & Injected>[];
+  // In a row the steps need their longest words side by side; without that room they stand one under another (room.ts, SF-28).
+  const root = useRef<HTMLOListElement>(null);
+  const merged = useMergedRefs(ref, root);
+  const stacked = useRoom(root, node => node.scrollWidth > node.clientWidth + 1 || [...node.querySelectorAll<HTMLElement>(".area-stepper-step__title")].some(title => title.getClientRects().length > 0 && title.offsetHeight > 2.5 * parseFloat(getComputedStyle(title).lineHeight)), orientation === "vertical" ? 0 : 1, String(steps.length)) > 0;
   return (
-    <ol ref={ref} className={stepperVariants({ orientation }, className)} {...rest}>
+    <ol ref={merged} className={stepperVariants({ orientation: stacked ? "vertical" : orientation }, className)} {...rest}>
       {steps.map((step, index) => {
         const placed: SharedStatus = index < current ? "complete" : index === current ? "current" : "pending";
         const status = step.props.status ? shared(step.props.status) : placed;
@@ -101,6 +108,17 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
     el.addEventListener("blur", () => el.removeAttribute("tabindex"), { once: true });
     el.focus({ preventScroll: true });
   });
+  // A step that becomes a button, or stops being one, gets a new marker, which has no color to fade from. It is told the
+  // status it had for its first paint (stepper.css, @starting-style), so it fades as a kept marker does (C7B-12).
+  const pressable = Boolean(select);
+  const mark = useRef<HTMLSpanElement>(null);
+  const [was, setWas] = useState<{ placed: SharedStatus; pressable: boolean; from?: SharedStatus }>({ placed, pressable });
+  if (was.placed !== placed || was.pressable !== pressable) setWas({ placed, pressable, from: was.pressable !== pressable && was.placed !== placed ? was.placed : undefined });
+  useLayoutEffect(() => {
+    if (!was.from || !mark.current) return;
+    void getComputedStyle(mark.current).backgroundColor; // starts the fade
+    setWas({ placed: was.placed, pressable: was.pressable });
+  }, [was]);
   // The hidden status word is an absolutely positioned box, which the browser's name computation reads as a block, so a
   // name from content puts a space before its comma ("Item one , completed"). A plain-text title names the button
   // directly instead (interaction pass, 2026-12-15); its description, which the name then leaves out, describes it.
@@ -108,7 +126,7 @@ export const StepperStep = /* @__PURE__ */ forwardRef<HTMLLIElement, StepperStep
   const uid = useId();
   const described = named && description ? `${uid}-description` : undefined;
   const marker = (
-    <span className="area-stepper-step__marker" aria-hidden="true">
+    <span ref={mark} className="area-stepper-step__marker" data-from={was.from} aria-hidden="true">
       {placed === "complete" ? <Glyph name="check" size={12} /> : placed === "error" ? "!" : index + 1}
     </span>
   );

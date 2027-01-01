@@ -250,7 +250,7 @@
    * The tabs (the open tabs, the Inspector's views, an element's panel) are "the outline + white fill": the current
    * one on the page's own fill with a hairline, through Nav's and Tabs' public paint.
    */
-  .studio-sidebar__split, .studio-profile {
+  .studio-sidebar__split, .studio-takeover, .studio-profile { /* the takeover is Settings' nav, the same rows (S4-11) */
     /* The nav's rows are the system's own row with 2 between plates (owner, 2026-12-07: the gaps "look quite large"; the
        reference sidebar's 30 rows 2 apart); the tree's a small control tall, so a row's menu button fits it exactly. */
     --_side-row: var(--area-ui-row);
@@ -340,6 +340,8 @@
   .studio-page-list { position: relative; margin-block-start: calc(var(--area-ui-row-inset) + var(--area-space-8)); border-block-start: var(--area-border-width) solid transparent; }
   .studio-page-list > .studio-page-list__head { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--area-ui-row); align-items: center; padding-block-start: var(--area-space-8); margin-block-end: var(--area-ui-row-gap); }
   .studio-page-list > .studio-sidebar__list:not(.studio-page-list__head) { padding-block-start: 0; }
+  /* Without the filter the list's first row stands 8 under the rule, as every section's (S4-12): its plate touched it. */
+  :not(.studio-sidebar__workspace) > .studio-page-list:not(:has(> .studio-page-list__head)) { padding-block-start: var(--area-space-8); }
   /* The Sidebar is its four places, held, then one scroll: what the tab holds, then the page's list (app-nav.tsx AppNav;
      owner, 2026-11-01: "the top header portion has home references projects and systems. then there is a divider section
      and everything below that shows contextually"; "is it better if its not separated … everything is just in an endless
@@ -458,7 +460,9 @@
   }
   /* The Inspector's views (src/studio.tsx, InspectorPanel): Theme, Design and Code as the Titlebar's Nav pills, in the
      Panel's bar, so they share the line the Canvas header and the Sidebar's first row sit on (rule 14). */
-  .studio-inspector__views { flex: 0 1 auto; min-inline-size: 0; }
+  /* The views and the toggle are one header group, 4 apart as its plates are (Panel's bar gap is 8), and the views stand 2
+     apart, as the Sidebar's places: four views fit the 280 the Inspector opens at, where the last was cut by 7 (S4-05). */
+  .studio-inspector__views { flex: 0 1 auto; min-inline-size: 0; gap: var(--area-space-2); margin-inline-end: calc(-1 * var(--area-space-4)); }
   /* A colour value in a facts row: its swatch, then its value (Code view, src/specimen-box.tsx). */
   .studio-inspector-color { display: inline-flex; align-items: center; gap: var(--area-space-6); min-inline-size: 0; }
   .studio-inspector-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--area-space-8); }
@@ -481,7 +485,7 @@
   /* A second group of the Canvas bar's controls (Publish after a page's own) follows the first, 12 apart: the bar runs its
      groups from the end (canvas.css). */
   /* An image layer on a project's page (src/pages/project.tsx): the whole image, at most the tile's width. */
-  .studio-layer__image { display: block; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; border-radius: var(--area-radius-sm); }
+  .studio-layer__image { display: block; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; border-radius: var(--area-radius-small); }
 
   /* A step's semantic tokens (src/pages/color.tsx), one to a line. */
   .studio-used-by { display: grid; gap: var(--area-space-2); }
@@ -497,9 +501,9 @@
      line, wrapping anywhere, without inline Code's chip, which broke in two over a long name (owner, 2026-10-30,
      docs/research/inspector-panel-2026-10-30, "Code in the Inspector"). */
   .studio-mono { font-family: var(--area-font-mono); font-size: var(--area-text-xs-size); overflow-wrap: anywhere; }
-  /* A page's opening sentence (a family's purpose): a subtitle, as a section's (the feed's one size, 13/18, muted), at a
-     reading measure, trimmed to cap and baseline so
+  /* A page's opening sentence (a family's purpose): a subtitle, as a section's (Section heading's lede: the UI size on
+     its prose line, 13/20, muted), at a reading measure, trimmed to cap and baseline so
      the Canvas's margin and the 24 to the tabs measure to its ink. */
-  .studio-lede { margin: 0 0 var(--area-space-24) var(--_text-inset); max-inline-size: 80ch; /* pick: the docs' measure */ color: var(--area-fg-muted); font-size: var(--area-text-sm-size); line-height: var(--area-text-sm-leading); text-box: trim-both cap alphabetic; }
+  .studio-lede { margin: 0 0 var(--area-space-24) var(--_text-inset); max-inline-size: 66ch; /* pick: the docs' measure */ color: var(--area-fg-muted); font-size: var(--area-text-base-size); line-height: var(--area-text-base-prose-leading); text-box: trim-both cap alphabetic; }
   .studio-tabular { font-variant-numeric: tabular-nums; }
   .studio-prop { display: block; }

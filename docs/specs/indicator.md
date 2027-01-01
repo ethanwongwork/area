@@ -115,7 +115,7 @@ shell `t 30 r 0 b 0 l 30` at 40px). Area currently centers the indicator on the 
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** The count is Count on a tone's solid (plan B5.3), on the one mark recipe (inset.css, "One mark"): the ladder's md rung, 18 at type 13 at every density (was a fixed 16), side (H − 6) / 2 (6), text text-xs at 400 (was 500), tabular, the whole-pixel cap baseline; a one-character count is a circle (data-single). The anchors read the count's height: a circular owner's inset less half of it, a tab reserves it plus 2.
+**Current (2026-11-13, one mark).** The count is Count on a tone's solid (plan B5.3), on the one mark recipe (inset.css, "One mark"): the ladder's md rung, 18 at type 13 at every density (was a fixed 16), side (H − 6) / 2 (6), text text-xs at 400 (was 500), tabular, the cap centred in the plate (2026-12-28); a one-character count is a circle (data-single). The anchors read the count's height: a circular owner's inset less half of it, a tab reserves it plus 2.
 
 Untitled UI avatar status (indicator slot; shell = avatar):
 
@@ -216,7 +216,7 @@ Sources:
 | dot · size | 6px | Owner (relate to Badge): Badge dot disc is 6px; Untitled Badge Dot 6px | Figma measures 5px, Notion's status-tag dot 8px. Kept (third pass): 6px matches Badge's dot, and the products split either side; an odd 5px box also has no pixel centre at 1× |
 | dot · paint | danger role (`rgb(232, 9, 69)` light) | Figma danger (`#dc3412`), Untitled error | Hue differs from Figma's orange red; Area keeps its palette and semantic role |
 | count · height / min-width | 16px | Fluent small 16px | Untitled avatar count is 14px; 16px matches ChatGPT's 16px chrome pill and keeps two-digit counts round |
-| count · text | 12px / 16px (`control-xs`), weight 500, tabular numerals: Count sm's type | Count sm 12/16 500; Chip initials keep a 12px floor (Fluent small 10/14 and Untitled 10/13 were the earlier source) | Audit S20 B (owner 2026-09-30): the three 16px numeric marks share one type. Weight 500: Area text weights are 400/500 |
+| count · text | the mark text (11 at type 13), weight 400, tabular numerals: Count's type | Count sm 12/16 500; Chip initials keep a 12px floor (Fluent small 10/14 and Untitled 10/13 were the earlier source) | Audit S20 B (owner 2026-09-30): the three 16px numeric marks share one type. Weight 500: Area text weights are 400/500 |
 | count · padding-inline | 4px | Fluent small | — |
 | attached cutout (ring) | 1px surface | Owner 2026-09-25: match the 1px icon stroke | Untitled uses 1.5px; read as heavier than the rest of the system |
 | circular owner · placement | 2px outside the bounding-box corner | Owner 2026-09-25 (Untitled flush corner, moved 2px from centre) | — |
@@ -567,3 +567,30 @@ From docs/research/system-status-2026-11-18 (section 3, step C1–C2). At the sh
 Presence sm stays 12 at every type, marked so: md and lg are the mark ladder's 16 and 20 (`mark-sm`, `mark-md`), which
 hold at every type, and sm is the step under them; no mark role is 12 (a `mark-xs` would name it; not added, as tokens
 are outside this pass). The glyph and ring already draw at `--area-weight-icon`.
+
+### Bright dots kept, 2026-12-22
+
+The owner kept the bright solids in light (D-06): warning 2.08:1 and caution 1.74:1 on white, Presence's Away 2.08. A
+recorded exception to the 3:1 mark target ([Contrast](../CONTRAST.md), "Owner exceptions"), found by the system review
+(ST-03). SF-08 is not built.
+
+### 2026-12-22 · Keeps its fade under reduced motion (SF-40)
+
+- The mark's own reduced-motion rule, which cut the fade too, is gone: the scale lands at once and the fade stays, short.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-27 · The dot is a token (K-15)
+
+- Its 6 is `space-6`, as Badge's and Timeline's dots: the same length at every setting, written once.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: the count's 0.10 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

@@ -57,7 +57,7 @@ the equal-inset rule a same-size Input uses (inset.css), so the text starts wher
 does: sm 9, md 11; the CSS padding subtracts the 1px border. Block = max(2, inline − 4),
 rounded to whole pixels, minus the border. (Before 2026-09-28: inline = gutter − border, md 11,
 sm 7, lg as md.) Default height without rows: 4 × leading + 2 × block gutter + 2 × border
-(`textarea.css:61-63`). Minimum: 2 × tier height (`textarea.css:32`).
+(`textarea.css:61-63`). Minimum: 2 × tier height (`textarea.css:32`); 80 wide where it resizes sideways, or the room there is.
 
 ## Measurements
 
@@ -191,3 +191,12 @@ Crispness: shell, insets (already `round()`ed) and boxes measured on whole pixel
 - The one field shell replaces the family's copy (`--_field-pill: 0`: never round ends). The resize grip is drawn (`::-webkit-resizer`): two strokes in `input-chevron`, the first 2 past the inner corner's radius and the second 4 further, so both end on the straight edges inside the curve (it was the platform's grabber over the rounded corner, VA20). The grip's box is the platform's 15; above Corner 14 the second stroke falls outside it.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-30 · A least width when it resizes sideways (C7A-10)
+
+- `resize="horizontal"` and `"both"` shrank to the two insets, with no room for a word; the height had a floor. They stop at 80, Slider's least track, or at the width there is when that is less.
+- Gallery: resize horizontal (fields/F-28).

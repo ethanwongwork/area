@@ -1,7 +1,9 @@
 // Page-side probe for the hit-target suite: every interactive element inside `scope`, and whether a circle of `size`
 // CSS px around its centre belongs to it (the 24 px circle of WCAG 2.5.8), read with document.elementFromPoint at
 // the centre and eight points on the circle, so ::before / ::after targets count, rounded corners are fair, and a
-// neighbour drawn over it doesn't count. A text field's own shell counts as the field. Runs in the page.
+// neighbour drawn over it doesn't count. A text field's own shell counts as the field. A label over a visible
+// control does not count: pressing it does not press the control (a range under its label's hit box took no press or
+// drag while this probe passed it, system review 2026-12-22, SF-01). Runs in the page.
 // `axes` limits the circle to one axis where a part's other axis meets a neighbour by design ("block": the points
 // above and below; "inline": either side; "both", the default: the whole circle). `only`, a selector, limits the probe
 // to the parts it matches.
@@ -14,16 +16,16 @@ export function probeTargets(scope, size, axes = "both", only = null) {
   const out = [];
   for (let el of root.querySelectorAll(SELECTOR)) {
     if (el.matches(":disabled") || !el.checkVisibility() || (only && !el.matches(only))) continue;
-    // A visually hidden native control is pressed through its label.
+    // A visually hidden native control is pressed through its label (a checkbox or a radio; a label never sets a range).
     const r0 = el.getBoundingClientRect();
-    if ((r0.width < 2 || r0.height < 2 || getComputedStyle(el).opacity === "0") && el.labels?.[0]) el = el.labels[0];
+    if ((r0.width < 2 || r0.height < 2 || getComputedStyle(el).opacity === "0") && !el.matches("[type=range]") && el.labels?.[0]) el = el.labels[0];
     const field = el.matches(TEXT) ? el.parentElement?.closest("[class^='area-'][class*='input'], [class^='area-'][class*='field'], [class^='area-textarea']") : null;
     if (seen.has(el)) continue; seen.add(el);
     el.scrollIntoView({ block: "center", inline: "center" });
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
-    const owns = node => !!node && (node === el || el.contains(node) || (field && field.contains(node)) || [...(el.labels ?? [])].some(l => l === node || l.contains(node)) || node.control === el);
+    const owns = node => !!node && (node === el || el.contains(node) || (field && field.contains(node)));
     const misses = [];
     const points = { both: [[0, 0], [-radius, 0], [radius, 0], [0, -radius], [0, radius], [-d, -d], [d, -d], [-d, d], [d, d]],
       block: [[0, 0], [0, -radius], [0, radius]], inline: [[0, 0], [-radius, 0], [radius, 0]] }[axes];

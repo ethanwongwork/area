@@ -3,12 +3,13 @@
 // the toggles join the toolbar's own roving instead. Spec: docs/specs/toggle-group.md.
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
-import { createContext, forwardRef, useContext, useRef, useState } from "react";
+import { createContext, forwardRef, useContext, useMemo, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, KeyboardEvent, SyntheticEvent } from "react";
 import { buttonGroupVariants, toggleGroupVariants, cx, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { InToolbar, ToolbarSize, toolbarItemProps } from "./toolbar-context.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 
 type ToggleGroupVariants = VariantProps<typeof MANIFESTS.toggleGroup>;
 
@@ -18,7 +19,7 @@ interface ToggleGroupContextValue {
   disabled: boolean;
   inToolbar: boolean;
 }
-const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null);
+const ToggleGroupContext = /* @__PURE__ */ createContext<ToggleGroupContextValue | null>(null);
 
 export interface ToggleGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   /** The pressed toggles' values (controlled). */
@@ -48,7 +49,7 @@ export interface ToggleGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 const itemsIn = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>("[data-area-toggle-item]")].filter(item => !(item as HTMLButtonElement).disabled);
 
-export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
+export const ToggleGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, ToggleGroupProps>(function ToggleGroup(
   { value: valueProp, defaultValue, onValueChange, selectionMode = "multiple", variant, size: sizeProp, fullWidth, disabled = false,
     name, form, required, className, onKeyDown, onFocusCapture, onBlurCapture, ...rest },
   ref,
@@ -60,37 +61,35 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
   const toolbarSize = useContext(ToolbarSize);
   // Its own size, else a toolbar's, else the system's.
   const size = sizeProp ?? toolbarSize ?? systemSize;
-  const [local, setLocal] = useState<string[]>(defaultValue ?? []);
-  const value = valueProp ?? local;
+  const [value, setValue, putValue] = useControllableValue(valueProp, defaultValue ?? [], onValueChange);
   // Presses read the latest set, so two in one tick (before a re-render) both count.
   const latest = useRef(value);
   latest.current = value;
   const lastFocused = useRef<HTMLElement | null>(null);
-  // A form reset puts back the toggles pressed at first (plan C3).
+  // A form reset puts back the toggles pressed by default (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const setRoot = useMergedRefs(rootRef, ref);
-  const initial = useRef(defaultValue ?? []);
-  useFormReset(rootRef, () => { if (valueProp === undefined) { latest.current = initial.current; setLocal(initial.current); } });
+  useFormReset(rootRef, () => { if (valueProp === undefined) putValue(latest.current = defaultValue ?? []); }, { form });
   // What the form sends and checks: hidden inputs (a button submits nothing) and, with `required`, a hidden required value.
   const formParts = <>
-    {name ? value.map(item => <input key={item} type="hidden" name={name} form={form} disabled={disabled} value={item} />) : null}
+    <FormValue name={name} form={form} disabled={disabled} value={value} />
     <RequiredValue required={required} value={value.join(" ")} form={form} disabled={disabled}
       control={() => rootRef.current?.querySelector<HTMLElement>("button:not(:disabled)")} />
   </>;
   const [rootTabIndex, setRootTabIndex] = useState(0);
 
-  const context: ToggleGroupContextValue = {
-    pressed: item => value.includes(item),
-    toggle: (item, event) => {
-      const current = latest.current;
-      const next = current.includes(item) ? current.filter(v => v !== item) : selectionMode === "single" ? [item] : [...current, item];
-      latest.current = next;
-      if (valueProp === undefined) setLocal(next);
-      onValueChange?.(next, event);
-    },
-    disabled,
-    inToolbar,
+  // The toggles render when what they read changes, not as focus enters or leaves the group (K-14): a press calls this
+  // render's setter.
+  const press = useRef<ToggleGroupContextValue["toggle"] | null>(null);
+  press.current = (item, event) => {
+    const current = latest.current;
+    const next = current.includes(item) ? current.filter(v => v !== item) : selectionMode === "single" ? [item] : [...current, item];
+    latest.current = next;
+    setValue(next, event);
   };
+  const context = useMemo<ToggleGroupContextValue>(() => ({
+    pressed: item => value.includes(item), toggle: (...by) => press.current!(...by), disabled, inToolbar,
+  }), [value, disabled, inToolbar]);
 
   // outline is ButtonGroup's joined look; soft (Segmented's track) and ghost (Toolbar's toggles) are the group's own.
   const classes = toggleGroupVariants({ variant, size, fullWidth }, cx(
@@ -154,7 +153,7 @@ export interface ToggleGroupItemProps extends Omit<ButtonProps, "selected" | "de
 }
 
 /** One toggle in a ToggleGroup: a Button whose pressed state the group keeps. */
-export const ToggleGroupItem = forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
+export const ToggleGroupItem = /* @__PURE__ */ forwardRef<HTMLButtonElement, ToggleGroupItemProps>(function ToggleGroupItem(
   { value, disabled, ...rest },
   ref,
 ) {

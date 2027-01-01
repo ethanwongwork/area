@@ -17,6 +17,7 @@
     --_mention-ink: inherit;
     --_mention-plate: transparent;
     --_mention-plate-hover: transparent;
+    --_mention-plate-pressed: transparent;
     --_mention-edge: transparent;
     /* 0 for plain and underline; soft takes the inline chip's (below). */
     --_mention-pad-block: 0px;
@@ -24,6 +25,7 @@
     --_mention-line: transparent;
     --_mention-line-hover: transparent;
     display: inline;
+    unicode-bidi: isolate; /* its icon and words stay one piece in a line of the other direction (SF-25) */
     padding: var(--_mention-pad-block) var(--_mention-pad-inline);
     border: 0;
     border-radius: var(--area-radius-full);
@@ -50,14 +52,17 @@
   }
   /* A link or a button: text you can press, so the pointer says so; a button keeps the sentence's line. */
   .area-mention:is(a, button) { cursor: pointer; }
+  /* A disabled button mention: the disabled ink and no answer to the pointer. */
+  .area-mention:disabled { --_mention-ink: var(--area-fg-disabled); cursor: not-allowed; }
   button.area-mention { display: inline; vertical-align: baseline; -webkit-appearance: none; appearance: none; }
   @media (hover: hover) {
-    .area-mention:is(a, button):hover {
+    .area-mention:is(a, button):hover:not(:disabled) {
       background-color: var(--_mention-plate-hover);
       text-decoration-color: var(--_mention-line-hover);
       transition-duration: var(--area-hover-in);
     }
   }
+  .area-mention:is(a, button):active:not(:disabled) { background-color: var(--_mention-plate-pressed); transition-duration: var(--area-press-in); }
   .area-mention:is(a, button):focus-visible {
     text-decoration-color: var(--_mention-line-hover);
     transition-duration: 0s;
@@ -92,6 +97,7 @@
   .area-mention--soft {
     --_mention-plate: var(--area-bg-mark);
     --_mention-plate-hover: var(--area-bg-mark-hover);
+    --_mention-plate-pressed: var(--area-bg-mark-pressed); /* every soft mark's press */
     --_mention-edge: var(--area-edge-tags);
     --_mention-pad-block: var(--_chip-pad-block);
     --_mention-pad-inline: var(--_chip-pad-inline);
@@ -106,6 +112,8 @@
   /* Due: a date that has come or passed turns to the danger ink, its mark too (the notes app's reminders "turn red when
      they change to @Today or are past due"). */
   .area-mention[data-due] { --_mention-ink: var(--area-fg-danger); }
+  /* Its words fall to 4.18:1 on the mark's press, so it spends one mark step on two states, as Citation (2026-12-22). */
+  .area-mention--soft[data-due] { --_mention-plate-hover: color-mix(in srgb, var(--area-bg-mark), var(--area-bg-mark-hover)); --_mention-plate-pressed: var(--area-bg-mark-hover); }
 
   @media (forced-colors: active) {
     .area-mention--soft { border: var(--area-stroke-width) solid CanvasText; }

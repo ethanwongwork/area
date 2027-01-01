@@ -40,6 +40,14 @@ test("Toast takes caution and discovery, and its part is __actions as Alert's (c
   assert.ok(MANIFESTS.toast.elements.includes("actions") && MANIFESTS.toast.elements.includes("action"));
 });
 
+// Owner, 2026-12-30 (RV2-16): warning and caution, orange and yellow, shared one triangle.
+test("each tone's icon is its own shape: warning the triangle, caution the octagon", () => {
+  const icon = tone => renderToString(h(Toast, { tone }, "Saved")).match(/data-area-glyph="([^"]*)"/)?.[1];
+  assert.deepEqual([icon("warning"), icon("caution")], ["warning", "octagon-alert"]);
+  const tones = MANIFESTS.toast.variants.tone.filter(tone => tone !== "neutral");
+  assert.equal(new Set(tones.map(icon)).size, tones.length);
+});
+
 test("a Toaster toast with actions (or the deprecated action) waits to be dismissed", async () => {
   const source = (await import("node:fs")).readFileSync(new URL("../src/components/Toaster.tsx", import.meta.url), "utf8");
   assert.match(source, /options\.actions \?\? options\.action \? Infinity/);

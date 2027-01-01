@@ -1,8 +1,8 @@
 /** Real, compact specimens for the component gallery. Framing never rescales controls. */
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, MouseEvent } from "react";
-import { Alert, AlignmentPicker, announce, AREA_COLOR_GRID, Avatar, AvatarGroup, Badge, BoxField, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, ButtonGroup, Calendar, Card, CardContent, CardMedia, Checkbox, CheckboxGroup, Chip, ChipGroup, ChipLink, Code, CodeBlock, ColorField, ColorPicker, ColorSwatch, ColorSwatchPicker, Combobox, CommandPalette, Composer, ContextMenu, Count, CustomSelect, Dialog, Field, HoverCard, Indicator, IndicatorAnchor, Input, InputAction, InputGroup, InputGroupText, Kbd, KbdGroup, Label, Link, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub, Message, MessageActions, MessageGroup, ModelPicker, Nav, NavGroup, NavItem, NumberField, Panel, PanelRow, PanelSection, PasswordField, Popover, PopoverBody, PopoverClose, PopoverDescription, PopoverFooter, PopoverHeader, PopoverMedia, PopoverStep, PopoverTitle, Progress, PromptSuggestions, PropertyList, PropertyListItem, Radio, RadioGroup, ScrollToLatest, Segmented, Select, Separator, Skeleton, Slider, SliderRange, Spinner, SplitButton, Switch, Table, TableCell, TableGroup, TableHeaderCell, Tabs, Textarea, Toast, Toaster, Toolbar, ToolbarGroup, ToolbarItem, ToolbarOverflow, ToolbarSeparator, Tooltip, TreeView, useToaster, type AlignmentPosition, type BoxValue, type ComboboxOption, type CommandItem, type TreeViewNode } from "@area/react";
-import { AddIcon, AlignBottomIcon, AlignCenterIcon, AlignLeftIcon, AlignMiddleIcon, AlignRightIcon, AlignTopIcon, AngleIcon, ArrowDownIcon, ArrowUpIcon, AspectRatioIcon, AutoLayoutIcon, BoldIcon, CalendarIcon, ChatIcon, CheckIcon, ChevronDownIcon, ClockIcon, CodeIcon, CopyIcon, CornerIcon, CornersIcon, DismissIcon, DocumentIcon, DotsFourIcon, EyeIcon, EyeOffIcon, FlipIcon, FlipVerticalIcon, FlowFreeIcon, FlowIcon, FlowVerticalIcon, FlowWrapIcon, FolderFilledIcon, FolderIcon, FrameIcon, GlobeIcon, GridIcon, HistoryIcon, ImageIcon, InfoIcon, ItalicIcon, KanbanIcon, LayersIcon, LinkIcon, ListIcon, MenuIcon, MoreHorizontalIcon, OpacityIcon, OpenIcon, PaintbrushIcon, PaletteIcon, PanelLeftIcon, PencilIcon, PenToolIcon, PeopleIcon, PersonIcon, PlayIcon, PointerIcon, RectangleIcon, RefreshIcon, RotateIcon, SearchIcon, SettingsIcon, SlidersIcon, StrikethroughIcon, SubtractIcon, SunIcon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextIcon, ThumbsDownIcon, ThumbsUpIcon, TokenIcon, TrashIcon, UnderlineIcon, VolumeIcon, WarningIcon, HomeIcon } from "@area/icons";
+import { Alert, AlignmentPicker, announce, AREA_COLOR_GRID, Avatar, AvatarGroup, Badge, BoxField, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, ButtonGroup, Calendar, Card, CardContent, CardMedia, Checkbox, CheckboxGroup, Chip, ChipGroup, ChipLink, Code, CodeBlock, ColorField, ColorPicker, ColorSwatch, ColorSwatchPicker, Combobox, CommandPalette, Composer, ContextMenu, Count, CustomSelect, Dialog, Field, HoverCard, Indicator, IndicatorAnchor, Input, InputGroup, InputGroupText, Kbd, KbdGroup, Label, Link, Menu, MenuItem, MenuLabel, MenuSeparator, MenuSub, Message, MessageActions, MessageGroup, ModelPicker, Nav, NavGroup, NavItem, NumberField, Panel, PanelRow, PanelSection, PasswordField, Popover, PopoverBody, PopoverClose, PopoverDescription, PopoverFooter, PopoverHeader, PopoverMedia, PopoverStep, PopoverTitle, Progress, PromptSuggestions, PropertyList, PropertyListItem, Radio, RadioGroup, ScrollToLatest, Segmented, Select, Separator, Skeleton, Slider, SliderRange, Spinner, SplitButton, Switch, Table, TableCell, TableGroup, TableHeaderCell, Tabs, Textarea, Toast, Toaster, Toolbar, ToolbarGroup, ToolbarItem, ToolbarOverflow, ToolbarSeparator, Tooltip, TreeView, useToaster, type AlignmentPosition, type BoxValue, type ComboboxOption, type CommandItem, type TreeViewNode } from "@area/react";
+import { AddIcon, AlignBottomIcon, AlignCenterIcon, AlignLeftIcon, AlignMiddleIcon, AlignRightIcon, AlignTopIcon, AngleIcon, AspectRatioIcon, AutoLayoutIcon, BoldIcon, CalendarIcon, ChatIcon, CheckIcon, ChevronDownIcon, ClockIcon, CodeIcon, CopyIcon, CornerIcon, CornersIcon, DismissIcon, DocumentIcon, DotsFourIcon, EyeIcon, EyeOffIcon, FlipIcon, FlipVerticalIcon, FlowFreeIcon, FlowIcon, FlowVerticalIcon, FlowWrapIcon, FolderFilledIcon, FolderIcon, FrameIcon, GlobeIcon, GridIcon, HistoryIcon, ImageIcon, InfoIcon, ItalicIcon, KanbanIcon, LayersIcon, LinkIcon, ListIcon, MenuIcon, MoreHorizontalIcon, OpacityIcon, OpenIcon, PaintbrushIcon, PaletteIcon, PanelLeftIcon, PencilIcon, PenToolIcon, PeopleIcon, PersonIcon, PlayIcon, PointerIcon, RectangleIcon, RefreshIcon, RotateIcon, SearchIcon, SettingsIcon, SlidersIcon, StrikethroughIcon, SubtractIcon, SunIcon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextIcon, ThumbsDownIcon, ThumbsUpIcon, TokenIcon, TrashIcon, UnderlineIcon, VolumeIcon, WarningIcon, HomeIcon } from "@area/icons";
 // @ts-expect-error — the docs' own highlighter is authored in JavaScript.
 import { highlight } from "../highlight.mjs";
 
@@ -135,7 +135,6 @@ export const GallerySplitButtonIcon = () => <SplitDemo label="Add" variant="outl
 export const GallerySplitButtonSmall = () => <SplitDemo label="Action" size="sm" items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonMedium = () => <SplitDemo label="Action" size="md" items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonLarge = () => <SplitDemo label="Action" size="lg" items={saveItems} menuLabel="More options" />;
-export const GallerySplitButtonGhostText = () => <SplitDemo label="Action" variant="ghost" tone="neutral" items={saveItems} menuLabel="More options" />;
 /* Figma's tool with its menu (figma--split-tool--*): icon-only ghost, the plates 1px apart. */
 export const GallerySplitButtonGhostIcon = () => {
   const [tool, setTool] = useState("move");
@@ -147,6 +146,7 @@ export const GallerySplitButtonGhostIconRest = () => (
   <SplitButton variant="ghost" iconOnly icon={<FrameIcon />} menuLabel="Frame tools"
     menu={<><MenuItem shortcut="F">Frame</MenuItem><MenuItem shortcut="⇧S">Section</MenuItem></>}>Frame</SplitButton>
 );
+export const GallerySplitButtonLoading = () => <SplitDemo label="Action" loading items={saveItems} menuLabel="More options" />;
 export const GallerySplitButtonDisabled = () => <SplitDemo label="Action" disabled items={saveItems} menuLabel="More options" />;
 export const GalleryButtonGroupCommands = () => (
   <div><ButtonGroup aria-label="Vertical alignment"><Button variant="ghost" iconOnly icon={<AlignTopIcon />} aria-label="Align top" onClick={() => announce("Aligned top")} /><Button variant="ghost" iconOnly icon={<AlignMiddleIcon />} aria-label="Align middle" onClick={() => announce("Aligned middle")} /><Button variant="ghost" iconOnly icon={<AlignBottomIcon />} aria-label="Align bottom" onClick={() => announce("Aligned bottom")} /></ButtonGroup></div>
@@ -686,7 +686,7 @@ export const GalleryChipInvalid = () => <Chip kind="input" invalid onDismiss={()
 
 export const GalleryCode = () => <Code>Code</Code>;
 export const CodeSubtle = () => <Code subtle>Code</Code>;
-export const CodeOnColor = () => <div style={{ alignSelf: "stretch", blockSize: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", inlineSize: "100%", background: "var(--area-accent-solid)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-on-accent)", padding: "var(--area-space-24)" }}><Code onColor>Code</Code></div>;
+export const CodeOnColor = () => <div style={{ alignSelf: "stretch", blockSize: "100%", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", inlineSize: "100%", background: "var(--area-accent-solid)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-on-accent)", padding: "var(--area-space-24)" }}><Code overColor>Code</Code></div>;
 export const CodeTokenSwatch = () => <Code swatch="var(--area-accent-solid)">--area-accent-solid</Code>;
 
 export const CodeInTable = () => (
@@ -1229,7 +1229,7 @@ export const GalleryCommandPaletteSteps = () => <CommandPalette inline items={st
  * Context menu (docs/specs/context-menu.md): Menu, opened at the pointer. Right-click the
  * area, or focus it and press Shift+F10 (or the Menu key).
  */
-const contextArea: CSSProperties = { display: "grid", placeItems: "center", inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))", minBlockSize: "var(--area-space-96)", border: "var(--area-border-width) dashed var(--area-border-default)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-muted)" };
+const contextArea: CSSProperties = { display: "grid", placeItems: "center", inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))", minBlockSize: "var(--area-space-96)", border: "var(--area-border-width) dashed var(--area-border)", borderRadius: "var(--area-radius-container)", color: "var(--area-fg-muted)" };
 const pageActions = <>
   <MenuItem shortcut={<Kbd keys={["cmd", "l"]} size="sm" />} icon={<LinkIcon />}>Copy link</MenuItem>
   <MenuItem icon={<DocumentIcon />}>Duplicate</MenuItem>
@@ -1277,9 +1277,9 @@ export const GalleryContextMenuDisabled = () => (
    can answer (GitHub's and Notion's people cards); a page is where it lives, how it opens and when it changed
    (Notion's page peek); a web link is its title, a snippet and the site (Notion's link preview, ChatGPT's sources). */
 const personCard = <>
-  <div className="area-hover-card__identity"><Avatar size="lg" fallback="DT" /><div><PopoverTitle level={false}>David Tee</PopoverTitle><span className="area-hover-card__meta">@david</span></div></div>
+  <div className="area-hover-card__identity"><Avatar size="lg" fallback="DT" /><div><PopoverTitle headingLevel={false}>David Tee</PopoverTitle><span className="area-hover-card__meta">@david</span></div></div>
   <PopoverDescription>Description</PopoverDescription>
-  <div className="area-hover-card__meta"><span><PeopleIcon />Label</span><span><ClockIcon />4:12 PM local time</span></div>
+  <div className="area-hover-card__meta"><span><PeopleIcon /><span>Label</span></span><span><ClockIcon /><span>4:12 PM local time</span></span></div>
 </>;
 /* A div, not a p: the card holds blocks, and an HTML parser closes a <p> at the first block,
    so server HTML inside a paragraph would not match the React tree it hydrates. */
@@ -1293,15 +1293,15 @@ export const GalleryHoverCard = () => (
 );
 export const GalleryHoverCardPage = () => (
   <div>Body text <HoverCard trigger={<Link href="#launch-plan">Link</Link>}>
-    <div className="area-hover-card__meta"><span><DocumentIcon />Label</span></div>
-    <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
-    <div className="area-hover-card__meta"><span><HistoryIcon />Caption</span></div>
+    <div className="area-hover-card__meta"><span><DocumentIcon /><span>Label</span></span></div>
+    <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
+    <div className="area-hover-card__meta"><span><HistoryIcon /><span>Caption</span></span></div>
   </HoverCard>.</div>
 );
 export const GalleryHoverCardSource = () => (
   <div>Body text <HoverCard trigger={<Link href="#ansi-lumens">Link</Link>}>
-    <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
-    <div className="area-hover-card__meta"><span><GlobeIcon />example.com</span></div>
+    <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description</PopoverDescription></div>
+    <div className="area-hover-card__meta"><span><GlobeIcon /><span>example.com</span></span></div>
   </HoverCard>.</div>
 );
 export const GalleryHoverCardTop = () => (
@@ -1458,6 +1458,7 @@ export const GalleryModelPickerHeading = () => (
     { value: "three", label: "Option three", description: "Description", disabled: true },
   ]} />
 );
+export const GalleryModelPickerDisabled = () => <ModelPicker disabled items={modelOptions} defaultValue="two" />;
 
 export const GalleryPanelFigma = () => (
   <Panel size="sm" actionColumn title="Frame" aria-label="Design properties" style={{ "--area-panel-inline-size": "280px" } as CSSProperties} action={inspectorButton("More frame actions", <MoreHorizontalIcon />)}>
@@ -1501,6 +1502,8 @@ export const GalleryInputGroupAction = () => {
   const [query, setQuery] = useState("");
   return <div><InputGroup aria-label="Search"><Input type="search" aria-label="Search terms" placeholder="Search" value={query} onChange={event => setQuery(event.target.value)} /><Button type="button" variant="ghost" iconOnly icon={<SearchIcon />} aria-label="Run search" onClick={() => { if (query) announce(`Searched for ${query}`); }} /></InputGroup></div>;
 };
+
+export const GalleryInputGroupActionText = () => <InputGroup aria-label="Label"><Input aria-label="Value" defaultValue="Value" /><Button type="button" variant="ghost">Action</Button></InputGroup>;
 
 export const GalleryKbd = () => (
   <Kbd keys={["cmd", "K"]} />
@@ -1587,8 +1590,8 @@ export const GalleryMenuMixedRows = () => (
     <MenuItem shortcut={<Kbd keys={["cmd", "+"]} size="sm" />}><span className="area-menu__text">Zoom in</span></MenuItem>
     <MenuItem shortcut={<Kbd keys={["cmd", "-"]} size="sm" />}><span className="area-menu__text">Zoom out</span></MenuItem>
     <MenuSeparator />
-    <MenuItem checked shortcut={<Kbd keys={["shift", "R"]} size="sm" />}><span className="area-menu__text">Rulers</span></MenuItem>
-    <MenuItem checked={false} shortcut={<Kbd keys={["shift", "G"]} size="sm" />}><span className="area-menu__text">Layout guides</span></MenuItem>
+    <MenuItem checked shortcut={<Kbd keys={["shift", "R"]} size="sm" />}><span className="area-menu__text">Item one</span></MenuItem>
+    <MenuItem checked={false} shortcut={<Kbd keys={["shift", "G"]} size="sm" />}><span className="area-menu__text">Item two</span></MenuItem>
   </Menu>
 );
 
@@ -1780,6 +1783,13 @@ export const GalleryNavTabs = () => (
       <NavItem key={page} href="#gallery-nav-tabs" current={index === 0} icon={<DocumentIcon />} revealActions
         actions={<Button size="sm" variant="ghost" tone="neutral" iconOnly icon={<DismissIcon />} aria-label={`Close ${page}`} />}>{page}</NavItem>
     ))}
+  </Nav>
+);
+/* A strip of open documents in one trough, the current one a plate that glides. Two, since each is at least five rows wide:
+   a third ran past the card and was cut (R3-14); the strip is two at their least and its insets. NavTrough (nav.tsx) shows three, with the hairline between those at rest. */
+export const GalleryNavTrough = () => (
+  <Nav orientation="horizontal" selection="trough" aria-label="Label" style={{ minInlineSize: "calc(var(--area-ui-row) * 10 + var(--area-space-4))" }}>
+    <NavItem href="#gallery-nav-trough" current>Item one</NavItem><NavItem href="#gallery-nav-trough">Item two</NavItem>
   </Nav>
 );
 /* An icon-only item: the square plate the desktop app's Home tab is, first before the closable tabs (Figma's file browser
@@ -2049,7 +2059,7 @@ export const GallerySelectSuccess = () => <Select validationStatus="success" ari
 export const GallerySelectWarning = () => <Select validationStatus="warning" aria-label="Label" defaultValue="one"><option value="one">Option one</option></Select>;
 
 const SeparatorList = ({ inset = false }: { inset?: boolean }) => (
-  <div style={{ border: "var(--area-stroke-width) solid var(--area-border-decorative)", borderRadius: "var(--area-radius-container)", inlineSize: "100%", overflow: "hidden", textAlign: "start", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)", paddingBlock: "var(--area-space-8)" }}>
+  <div style={{ border: "var(--area-stroke-width) solid var(--area-border-decorative)", borderRadius: "var(--area-radius-container)", inlineSize: "calc(var(--area-space-96) * 2)", overflow: "hidden", textAlign: "start", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)", paddingBlock: "var(--area-space-8)" }}>
     <div style={{ paddingInline: "var(--area-space-16)" }}>Item one</div>
     <Separator inset={inset} spacing="normal" />
     <div style={{ paddingInline: "var(--area-space-16)" }}>Item two</div>
@@ -2282,7 +2292,7 @@ export const GalleryTableStriped = () => <Table striped aria-label="Table"><thea
 export const GalleryTableDividers = () => <Table columnDividers aria-label="Table"><thead><tr><th scope="col">Name</th><th scope="col">Label</th><th scope="col">Status</th></tr></thead><tbody><tr><td>Item one</td><td>Label</td><td>Status</td></tr><tr><td>Item two</td><td>Label</td><td>Status</td></tr></tbody></Table>;
 export const GalleryTableEmpty = () => <Table aria-label="Table"><thead><tr><th scope="col">Name</th><th scope="col">Status</th></tr></thead><tbody><tr><td colSpan={2}>No items</td></tr></tbody></Table>;
 /* Loading (V3): `loading` keeps the header and draws three rows of Skeleton cells, one per heading, in place of the body. */
-export const GalleryTableLoading = () => <Table aria-label="Table" loading><thead><tr><th scope="col">Name</th><th scope="col">Status</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead><tbody><tr><td>Item one</td><td>Status</td><TableCell numeric>1</TableCell></tr></tbody></Table>;
+export const GalleryTableLoading = () => <Table aria-label="Table" loading><thead><tr><th scope="col">Name</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead><tbody><tr><td>Item one</td><TableCell numeric>1</TableCell></tr></tbody></Table>;
 
 const tableRowsLong = ["Item one", "Item two", "Item three", "Item four", "Item five", "Item six", "Item seven", "Item eight"];
 /* Sticky header (V3): the header row stays while the rows scroll under it, inside the wrapper given a height. */
@@ -2297,7 +2307,7 @@ export const GalleryTableStickyHeader = () => (
 export const GalleryTableStickyColumn = () => (
   <Table aria-label="Table" stickyFirstColumn wrapperProps={{ style: { maxInlineSize: "calc(var(--area-space-96) * 3)" } }}>
     <thead><tr><th scope="col">Name</th>{["Label", "Status", "Description"].map(column => <th key={column} scope="col">{column}</th>)}<TableHeaderCell numeric>Value</TableHeaderCell></tr></thead>
-    <tbody>{tableRowsLong.slice(0, 3).map((name, i) => <tr key={name}><td>{name}</td><td>Label</td><td><Badge dot tone="success">Status</Badge></td><td>Description</td><TableCell numeric>{i + 1}</TableCell></tr>)}</tbody>
+    <tbody>{tableRowsLong.slice(0, 3).map((name, i) => <tr key={name}><TableCell fit>{name}</TableCell><td>Label</td><td><Badge dot tone="success">Status</Badge></td><td>Description</td><TableCell numeric>{i + 1}</TableCell></tr>)}</tbody>
   </Table>
 );
 /* Row groups (V3): a heading row per group with its count and its total; the toggle folds the group's rows. */
@@ -2308,8 +2318,8 @@ export const GalleryTableGroups = () => (
       <tr><td>Item one</td><td><Badge dot tone="success">Status</Badge></td><TableCell numeric>1</TableCell></tr>
       <tr><td>Item two</td><td><Badge dot tone="success">Status</Badge></td><TableCell numeric>2</TableCell></tr>
     </TableGroup>
-    <TableGroup heading="Group two" count={1} summary="Total 3" colSpan={3} defaultExpanded={false}>
-      <tr><td>Item three</td><td><Badge>Status</Badge></td><TableCell numeric>3</TableCell></tr>
+    <TableGroup heading="Group two" count={1} summary="Total 4" colSpan={3} defaultExpanded={false}>
+      <tr><td>Item three</td><td><Badge>Status</Badge></td><TableCell numeric>4</TableCell></tr>
     </TableGroup>
   </Table>
 );
@@ -2335,29 +2345,29 @@ export const GalleryTextareaCount = () => {
   return <Field label="Label" characterCount><Textarea fullWidth rows={3} maxLength={160} value={value} onChange={event => setValue(event.target.value)} placeholder="Placeholder" /></Field>;
 };
 
-export const GalleryToast = () => <Toast tone="success" icon={<CheckIcon />}>Body text</Toast>;
-export const GalleryToastInfo = () => <Toast tone="info" icon={<InfoIcon />}>Body text</Toast>;
-export const GalleryToastWarning = () => <Toast tone="warning" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastDanger = () => <Toast tone="danger" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastTitle = () => <Toast tone="info" icon={<InfoIcon />} title="Title">Body text</Toast>;
-export const GalleryToastMultiline = () => <Toast tone="info" icon={<InfoIcon />} style={{ inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))" }}>Body text that wraps onto a second line in the toast</Toast>;
+export const GalleryToast = () => <Toast tone="success">Body text</Toast>;
+export const GalleryToastInfo = () => <Toast tone="info">Body text</Toast>;
+export const GalleryToastWarning = () => <Toast tone="warning">Body text</Toast>;
+export const GalleryToastDanger = () => <Toast tone="danger">Body text</Toast>;
+export const GalleryToastTitle = () => <Toast tone="info" title="Title">Body text</Toast>;
+export const GalleryToastMultiline = () => <Toast tone="info" style={{ inlineSize: "calc(var(--area-space-96) * 2 + var(--area-space-48))" }}>Body text that wraps onto a second line in the toast</Toast>;
 export const GalleryToastAction = () => {
   const [undone, setUndone] = useState(false);
-  return <Toast icon={<CheckIcon />} tone="success" actions={!undone ? <Button size="sm" variant="outline" onClick={() => setUndone(true)}>Undo</Button> : undefined}>Body text</Toast>;
+  return <Toast tone="success" actions={!undone ? <Button size="sm" variant="outline" onClick={() => setUndone(true)}>Undo</Button> : undefined}>Body text</Toast>;
 };
 /* A Toaster (audit E-11): announced through its own live regions, paused on hover and focus,
    5s by default, an Undo toast stays until dismissed; F8 reaches the stack. */
 const ToasterButtons = () => {
   const toaster = useToaster();
   return <div style={{ display: "flex", gap: "var(--area-space-8)" }}>
-    <Button variant="outline" onClick={() => toaster.show({ tone: "success", icon: <CheckIcon />, message: "Body text" })}>Action</Button>
+    <Button variant="outline" onClick={() => toaster.show({ tone: "success", message: "Body text" })}>Action</Button>
     <Button variant="outline" onClick={() => { const id = toaster.show({ icon: <TrashIcon />, message: "Body text", actions: <Button size="sm" variant="outline" onClick={() => toaster.dismiss(id)}>Undo</Button> }); }}>Delete</Button>
   </div>;
 };
 export const GalleryToaster = () => <Toaster><ToasterButtons /></Toaster>;
 export const GalleryToastDismissible = () => {
   const [visible, setVisible] = useState(true);
-  return visible ? <Toast icon={<CheckIcon />} tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show notification</Button>;
+  return visible ? <Toast tone="success" onDismiss={() => setVisible(false)}>Body text</Toast> : <Button variant="outline" onClick={() => setVisible(true)}>Show toast</Button>;
 };
 
 export const GalleryTooltip = () => (
@@ -2489,6 +2499,7 @@ export const GalleryTreeViewLayers = () => {
   return <TreeView aria-label="Layers" items={items} defaultExpandedIds={["frame"]} selectedIds={[current]} onActivate={setCurrent} />;
 };
 export const GalleryTreeViewFilters = () => <TreeView aria-label="Filters" selectionMode="checkbox" items={filterTree} defaultExpandedIds={["markets", "funding"]} defaultSelectedIds={["open"]} />;
+export const GalleryTreeViewFiltersSmall = () => <TreeView size="sm" aria-label="Filters, small" selectionMode="checkbox" items={filterTree} defaultExpandedIds={["markets", "funding"]} defaultSelectedIds={["open"]} />;
 
 export const GalleryComposerInline = () => {
   const setSent = (message: string) => announce(`Sent: ${message}`);

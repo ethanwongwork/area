@@ -55,13 +55,13 @@ const hunks: DiffHunk[] = [
   ] },
 ];
 
-function Summary({ open, status = "pending" }: { open?: boolean; status?: EditFileState }) {
+function Summary({ open, status = "pending", variant }: { open?: boolean; status?: EditFileState; variant?: "plain" }) {
   const [states, setStates] = useState<EditFileState[]>([status, status]);
   const set = (index: number, next: EditFileState) => setStates(current => current.map((value, i) => i === index ? next : value));
   const pending = states.some(value => value === "pending");
   return (
     <div style={frame}>
-      <EditSummary title="Title" added={3} deleted={1}
+      <EditSummary title="Title" added={3} deleted={1} variant={variant}
         onKeepAll={pending ? () => setStates(current => current.map(value => value === "pending" ? "kept" : value)) : undefined}
         onUndoAll={pending ? () => setStates(current => current.map(value => value === "pending" ? "undone" : value)) : undefined}>
         <EditSummaryFile name="Item one" added={2} deleted={1} status={states[0]} onKeep={() => set(0, "kept")} onUndo={() => set(0, "undone")}
@@ -76,6 +76,8 @@ export const GalleryEditSummary = () => <Summary />;
 export const GalleryEditSummaryOpen = () => <Summary open />;
 export const GalleryEditSummaryKept = () => <Summary status="kept" />;
 export const GalleryEditSummaryUndone = () => <Summary status="undone" />;
+/** Plain: no frame, its words on the text edge around it, as a turn's steps in a chat. */
+export const GalleryEditSummaryPlain = () => <Summary variant="plain" />;
 /** Design changes: a row a change in the design's words, the files under Show code, Keep all and Undo all settling both. */
 export const GalleryEditSummaryDesign = () => {
   const [status, setStatus] = useState<EditFileState>("pending");
@@ -85,8 +87,8 @@ export const GalleryEditSummaryDesign = () => {
       <EditSummary title="Title" added={3} deleted={1}
         onKeepAll={pending ? () => setStatus("kept") : undefined} onUndoAll={pending ? () => setStatus("undone") : undefined}
         code={<>
-          <EditSummaryFile name="Item one" added={2} deleted={1} status={status} diff={<Diff aria-label="Changes to Item one" hunks={hunks} />} />
-          <EditSummaryFile name="Item two" added={1} deleted={0} status={status} diff={<Diff aria-label="Changes to Item two" hunks={[hunks[1]!]} />} />
+          <EditSummaryFile name="Item one" added={2} deleted={1} status={status} onKeep={() => setStatus("kept")} onUndo={() => setStatus("undone")} diff={<Diff aria-label="Changes to Item one" hunks={hunks} />} />
+          <EditSummaryFile name="Item two" added={1} deleted={0} status={status} onKeep={() => setStatus("kept")} onUndo={() => setStatus("undone")} diff={<Diff aria-label="Changes to Item two" hunks={[hunks[1]!]} />} />
         </>}>
         <EditSummaryChange name="Item one" property="Label" from="Value one" to="Value two" status={status} />
         <EditSummaryChange name="Item two" property="Label" from="Value one" to="Value two" status={status} />
@@ -174,6 +176,8 @@ const planItems = [
   { id: "4", label: "Item four", status: "pending" as const },
 ];
 export const GalleryPlan = () => <div style={frame}><Plan items={planItems} /></div>;
+/** Plain: no frame, its words on the text edge around it. */
+export const GalleryPlanPlain = () => <div style={frame}><Plan items={planItems} variant="plain" /></div>;
 export const GalleryPlanFolded = () => <div style={frame}><Plan items={planItems} defaultOpen={false} /></div>;
 export const GalleryPlanCancelled = () => (
   <div style={frame}>

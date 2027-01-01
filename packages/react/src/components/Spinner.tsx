@@ -3,6 +3,7 @@ import { MANIFESTS } from "../variants.ts";
 import { forwardRef } from "react";
 import type { HTMLAttributes } from "react";
 import { spinnerVariants } from "../variants.ts";
+import { ratioOf } from "./number-math.ts";
 import { type LoadingDelay, useLoadingDelay } from "./loading-delay.ts";
 export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, "role"> {
   /** The ring's size: `md` (default), `sm` or `lg`. */
@@ -45,7 +46,7 @@ export const Spinner = /* @__PURE__ */ forwardRef<HTMLSpanElement, SpinnerProps>
   const shown = useLoadingDelay(value === undefined ? delay : undefined);
   if (value !== undefined) {
     const clamped = Math.min(max, Math.max(0, value));
-    const pct = max > 0 ? (clamped / max) * 100 : 0;
+    const pct = ratioOf(clamped, max) * 100;
     const dash = pct >= 100 ? 100 : Math.max(0, pct - SPINNER_CAP);
     return (
       <span

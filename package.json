@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Area \u2014 an axis-driven design system.",
+  "description": "Area — an axis-driven design system.",
+  "license": "MIT",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -53,9 +54,6 @@
   },
   "engines": {
     "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
-  },
-  "allowScripts": {
-    "esbuild@0.25.12": true
   },
   "devDependencies": {
     "@fluentui/svg-icons": "^1.1.341",

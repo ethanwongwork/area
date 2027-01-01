@@ -4,7 +4,9 @@
     --_cell: var(--area-control-sm);
     --_swatch-size: calc(var(--_cell) - var(--area-space-8));
     display: inline-grid;
-    grid-template-columns: repeat(var(--_columns), var(--_cell));
+    /* As many columns as asked for, fewer where the place is narrower (PK-28: six ran 36 out of a 140 column). */
+    grid-template-columns: repeat(auto-fill, var(--_cell));
+    inline-size: calc(var(--_columns) * (var(--_cell) + var(--area-space-4)) - var(--area-space-4));
     gap: var(--area-space-4);
     padding: 0;
     border-radius: var(--area-radius-container);
@@ -14,7 +16,7 @@
   .area-color-swatch-picker--md { --_cell: var(--area-control-sm); }
   .area-color-swatch-picker--lg { --_cell: var(--area-control-md); }
   .area-color-swatch-picker--grid { display: inline-grid; }
-  .area-color-swatch-picker--row { display: inline-flex; flex-wrap: wrap; }
+  .area-color-swatch-picker--row { display: inline-flex; flex-wrap: wrap; inline-size: auto; }
   .area-color-swatch-picker__cell {
     position: relative;
     display: grid;
@@ -77,6 +79,7 @@
     position: relative;
     border-radius: var(--area-radius-control-sm);
     overflow: clip;
+    block-size: calc-size(auto, round(up, size, 1px)); /* a share of the width is rarely whole; what follows starts on a pixel (C5A-16) */
   }
   /* The swatch ring, round the whole grid, on a layer over the cells: as the grid's own outline it was painted under
      them (each swatch is positioned), so a white cell lost its corner on a white page (round 81). The selected and
@@ -90,9 +93,11 @@
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-token-swatch-ring);
     pointer-events: none;
   }
-  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell { inline-size: auto; block-size: auto; aspect-ratio: 1; border-radius: 0; }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell { inline-size: auto; block-size: auto; aspect-ratio: 1; border-radius: 0; place-items: start; }
+  /* A cell's share of the width is rarely whole, so each color runs 1 (--_under) under the cells after it and no
+     seam shows between them (PK-15); one that wears a ring keeps to its own cell. */
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell > .area-color-swatch {
-    inline-size: 100%; block-size: 100%; --_radius: 0px; --_inner-radius: 0px; --_edge: 0px; box-shadow: none; outline: none;
+    inline-size: calc(100% + var(--_under)); block-size: calc(100% + var(--_under)); --_under: 1px; --_radius: 0px; --_inner-radius: 0px; --_edge: 0px; box-shadow: none; outline: none;
     /* The rings are the swatch's (its colour layer inherits them): in at once, out on fast (motion, 2026-10-07). */
     transition: box-shadow var(--area-duration-fast) var(--area-ease-effects);
   }
@@ -104,19 +109,49 @@
      the owner's iOS screenshot, the ring is 3.5 of a 35 cell (10%), about 2.5 outside and 1 inside; at Area's ~20 cells
      that is 2: 1 outside, 1 inside (was 3). */
   @media (hover: hover) {
-    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:hover:not(:has(input:checked, input:disabled)) > .area-color-swatch {
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:hover:not(:has(input:checked, input:disabled, input:focus-visible)) > .area-color-swatch {
+      --_under: 0px;
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), inset 0 0 0 2px rgb(0 0 0 / 0.15); /* spec */
       transition-duration: var(--area-hover-in);
     }
   }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked) { z-index: var(--_layer-chosen); background: none; box-shadow: none; }
   .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked) > .area-color-swatch {
+    --_under: 0px;
     --_radius: var(--area-radius-min); /* spec: iOS's lightly rounded outline; 2, so the colour's corners barely move */
     --_inner-radius: var(--_radius);
     overflow: visible;
     box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fff, inset 0 0 0 2px rgb(0 0 0 / 0.15); /* spec: iOS white, 10% of the cell */
     transition-duration: var(--area-hover-in);
   }
-  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) { outline-offset: calc(var(--area-focus-width) * -1); z-index: var(--_layer-focus); }
-
+  /* Focused (system review 2026-12-22, SW-01): a cell's ring, inside by its own width, drawn on the swatch as the hover
+     and chosen rings are; on the cell it sat under the swatch that fills it and never showed. The colour can be any, so
+     the ring stands off it by the focus gap with the surface between, as a ring on a solid fill does (docs/CONTRAST.md,
+     Focus). A chosen colour keeps its white line outside. */
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) { z-index: var(--_layer-focus); outline: none; }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch {
+    --_under: 0px;
+    --_focus-ground: inset 0 0 0 calc(var(--area-focus-width) + var(--area-focus-gap)) var(--area-bg-surface);
+    outline: var(--area-focus-width) solid var(--area-focus-color);
+    outline-offset: calc(-1 * var(--area-focus-width));
+    box-shadow: var(--_focus-ground);
+    transition-duration: 0s;
+  }
+  .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):has(input:focus-visible) > .area-color-swatch { box-shadow: 0 0 0 1px #fff, var(--_focus-ground); /* spec: the chosen ring's outer line */ }
+  @media (forced-colors: active) {
+    /* That 1px edge (forced-colors.css, a later layer) holds the swatch's outline, so the focused cell's ring is drawn
+       inside it too; a chosen one's holds a second line, so focus and choice stay apart. */
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:focus-visible) > .area-color-swatch {
+      --_ring-end: calc(var(--area-stroke-width) + var(--area-focus-width));
+      box-shadow: inset 0 0 0 var(--_ring-end) Highlight, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap)) Canvas;
+    }
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):has(input:focus-visible) > .area-color-swatch {
+      box-shadow: inset 0 0 0 var(--_ring-end) Highlight, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap)) Canvas, inset 0 0 0 calc(var(--_ring-end) + var(--area-focus-gap) + var(--area-stroke-width)) Highlight;
+    }
+    /* The chosen cell takes the rows' Highlight ring, on a Canvas line that parts it from any color (C5A-30). Drawn inside
+       the 1px edge every swatch keeps here. */
+    .area-color-swatch-picker--palette > .area-color-swatch-picker__cell:has(input:checked):not(:has(input:focus-visible)) > .area-color-swatch {
+      box-shadow: inset 0 0 0 calc(var(--area-stroke-width) + var(--area-selected-width)) Highlight, inset 0 0 0 calc(var(--area-stroke-width) * 2 + var(--area-selected-width)) Canvas;
+    }
+  }
 }

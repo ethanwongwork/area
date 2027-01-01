@@ -1,6 +1,9 @@
 // TimeField: a time of day typed in segments (hour, minute, optional second, AM/PM) in Input's shell, with an
 // optional list of times at a fixed step. Spec: docs/specs/time-field.md.
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from "react";
+import { dayPeriodPlace, dayPeriods, pad, timeOf12, useLocale } from "./dates.ts";
+import { useControllableValue } from "./controllable-value.ts";
+import { useValueView } from "./value-view.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
@@ -8,8 +11,8 @@ import { cx, timeFieldVariants, type VariantProps, MANIFESTS } from "../variants
 import { inputVariants } from "./Input.tsx";
 import { Glyph } from "./Glyph.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
-import { scrollOptionIntoList, useOpenState } from "./overlay.ts";
-import { RequiredValue, useFormReset } from "./form-value.tsx";
+import { scrollOptionIntoList, useCloseWhenOff, useOpenState, type OpenChangeEvent } from "./overlay.ts";
+import { FormValue, RequiredValue, useFormReset } from "./form-value.tsx";
 import { resolveValidation, validationAttributes, type ValidationStatus } from "./validation.ts";
 
 type InputManifest = VariantProps<typeof MANIFESTS.input>;
@@ -29,7 +32,7 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   step?: number;
   /** A leading glyph; `true` draws the clock. */
   icon?: ReactNode | true;
-  /** The language and region that set the hour cycle and the AM / PM words. */
+  /** The language and region that set the hour cycle and the AM / PM words, and whether they stand before or after the time. */
   locale?: string;
   /** The field's treatment, as Input's: `outline` (default) or `soft`. */
   variant?: InputManifest["variant"];
@@ -49,15 +52,19 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
   open?: boolean;
   /** Whether the list of times starts open, uncontrolled. */
   defaultOpen?: boolean;
-  /** Called when the list of times opens or closes. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the list of times opens or closes. `event` is what did it, absent where nothing was pressed. */
+  onOpenChange?: (open: boolean, event?: OpenChangeEvent) => void;
   /** Submits the value under this name. */
   name?: string;
+  /** The id of a form elsewhere on the page that the value submits with. */
+  form?: string;
   /**
-   * A form cannot submit without a whole time: the first segment takes focus, the field shows the error and the
+   * A form cannot submit without a whole time: the hour takes focus, the field shows the error and the
    * browser's message is said.
    */
   required?: boolean;
+  /** The segments' names and an empty one's value ("Empty"), to translate them. AM and PM are the `locale`'s own words. */
+  labels?: { hour?: string; minute?: string; second?: string; period?: string; empty?: string };
   /** Names of the list's trigger. */
   listLabel?: string;
 }
@@ -65,7 +72,6 @@ export interface TimeFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "de
 type Kind = "hour" | "minute" | "second" | "period";
 type Parts = { hour: number | null; minute: number | null; second: number | null; period: 0 | 1 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const parse = (text: string | null | undefined): Parts | null => {
   const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(text ?? "");
   if (!match) return null;
@@ -84,10 +90,6 @@ const localeCycle = (locale?: string): 12 | 24 => {
 const toValue = (parts: Parts, seconds: boolean) =>
   parts.hour === null || parts.minute === null || (seconds && parts.second === null) ? null
     : `${pad(parts.hour)}:${pad(parts.minute)}${seconds ? `:${pad(parts.second ?? 0)}` : ""}`;
-// "9:00 AM" / "09:00", the list's rows (ChatGPT's format).
-const label = (hour: number, minute: number, cycle: 12 | 24) =>
-  cycle === 24 ? `${pad(hour)}:${pad(minute)}` : `${hour % 12 || 12}:${pad(minute)} ${hour >= 12 ? "PM" : "AM"}`;
-
 const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "Second", period: "AM/PM" };
 
 /**
@@ -98,56 +100,57 @@ const NAMES: Record<Kind, string> = { hour: "Hour", minute: "Minute", second: "S
  * trailing chevron (out of the Tab order, as Combobox's) or Alt+Down opens the times `step` minutes apart, the current
  * one checked and in view.
  */
-export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
+export const TimeField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLDivElement, TimeFieldProps>(function TimeField(
   props,
   ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
-  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale, variant, size, disabled, readOnly,
-    invalid: invalidProp, validationStatus, name, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
+  const { value, defaultValue = null, onValueChange, hourCycle, granularity = "minute", step, icon, locale: localeProp, labels, variant, size, disabled, readOnly,
+    invalid: invalidProp, validationStatus, name, form, required, listLabel = "Choose a time", open: openProp, defaultOpen, onOpenChange, className, style, id: idProp,
     "aria-label": ariaLabel, "aria-labelledby": labelledBy, "aria-invalid": ariaInvalid, "data-validation-status": fieldStatus, ...rest } = useFieldControl(TimeField, props);
   // A Field around it passes aria-invalid (its error) and its status; `invalid` and `validationStatus` say the same directly.
   // A submit that found no whole time marks the field invalid until one is typed (form contract, plan C3).
   const [missing, setMissing] = useState(false);
   const { invalid, status } = resolveValidation({ validationStatus, invalid: invalidProp || missing, ariaInvalid, fieldStatus });
+  const locale = useLocale(localeProp);
   const cycle = hourCycle ?? localeCycle(locale);
+  const periods = useMemo(() => dayPeriods(locale), [locale]);
+  const { leads, gap } = useMemo(() => dayPeriodPlace(locale), [locale]);
   const seconds = granularity === "second";
-  const [parts, setParts] = useState<Parts>(() => parse(value ?? defaultValue) ?? EMPTY);
+  const [time, setTime, putTime] = useControllableValue(value, defaultValue, onValueChange, true);
+  // A value the page holds draws the parts, one it refused included (C7C-02); an incomplete edit keeps its segments until
+  // it completes or another value comes.
+  const [parts, setParts, ask] = useValueView(value, () => parse(value ?? defaultValue) ?? EMPTY, next => parse(next) ?? EMPTY);
+  // What the form sends is the value, never a part typed or a time refused.
+  const sent = toValue(parse(time) ?? EMPTY, seconds) ?? "";
   if (missing && toValue(parts, granularity === "second")) setMissing(false);
-  // A form reset puts back the first time (uncontrolled) and clears an edit in progress (plan C3).
+  // A form reset puts back the default time (uncontrolled) and clears an edit in progress (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
-  const initial = useRef(defaultValue);
   useFormReset(rootRef, () => {
-    setParts(parse(value === undefined ? initial.current : value) ?? EMPTY);
+    putTime(defaultValue);
+    setParts(parse(value === undefined ? defaultValue : value) ?? EMPTY);
     typed.current = { kind: null, text: "" };
     setMissing(false);
-  });
-  // A controlled value replaces the parts; an incomplete edit keeps its segments until it completes or is cleared.
-  const lastValue = useRef(value);
-  useEffect(() => {
-    if (value === undefined || value === lastValue.current) return;
-    lastValue.current = value;
-    setParts(parse(value) ?? EMPTY);
-  }, [value]);
+  }, { form });
   const autoId = useId();
   const id = idProp ?? autoId;
   const segmentRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const typed = useRef<{ kind: Kind | null; text: string }>({ kind: null, text: "" });
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  useCloseWhenOff(Boolean(disabled || readOnly), open, setOpen);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const commit = (next: Parts, event: SyntheticEvent) => {
-    setParts(next);
-    const before = toValue(parts, seconds);
     const after = toValue(next, seconds);
-    if (before !== after) {
-      lastValue.current = after;
-      onValueChange?.(after, event);
-    }
+    if (after === toValue(parts, seconds)) { setParts(next); return; }
+    ask(after, next, after !== null);
+    setTime(after, event);
   };
 
-  const kinds: Kind[] = ["hour", "minute", ...(seconds ? ["second" as const] : []), ...(cycle === 12 ? ["period" as const] : [])];
+  // In the locale's order: AM / PM leads in Korean, Chinese and Japanese, and the arrows and typing follow what is drawn.
+  const clock: Kind[] = ["hour", "minute", ...(seconds ? ["second" as const] : [])];
+  const kinds: Kind[] = cycle !== 12 ? clock : leads ? ["period", ...clock] : [...clock, "period"];
   // The hour as shown: 1-12 with the period, or 0-23.
   const shownHour = (hour: number | null) => hour === null ? null : cycle === 12 ? hour % 12 || 12 : hour;
   const range = (kind: Kind): [number, number] => kind === "hour" ? (cycle === 12 ? [1, 12] : [0, 23]) : kind === "period" ? [0, 1] : [0, 59];
@@ -171,7 +174,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
   const onSegmentKey = (kind: Kind, index: number) => (event: KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
     // Alt+Down opens the list from the field, as Combobox's does; its chevron stays out of the Tab order.
-    if (event.altKey && event.key === "ArrowDown" && times.length && !readOnly) { event.preventDefault(); setOpen(true); return; }
+    if (event.altKey && event.key === "ArrowDown" && times.length && !readOnly) { event.preventDefault(); setOpen(true, event); return; }
     const [min, max] = range(kind);
     const span = max - min + 1;
     const current = shownOf(kind);
@@ -207,8 +210,11 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
       default:
         if (readOnly || event.ctrlKey || event.metaKey || event.altKey) return;
         if (kind === "period") {
-          const key = event.key.toLowerCase();
-          if (key === "a" || key === "p") { event.preventDefault(); commit(withShown("period", key === "a" ? 0 : 1), event); focusSegment(index + 1); }
+          // A or P, or the first letter that tells the locale's own two words apart.
+          const key = event.key.toLocaleLowerCase(), [am, pm] = periods.map(word => word.toLocaleLowerCase()) as [string, string];
+          const at = Math.max(0, [...am].findIndex((letter, i) => letter !== pm[i]));
+          const period = key === am[at] || key === "a" ? 0 : key === pm[at] || key === "p" ? 1 : null;
+          if (period !== null) { event.preventDefault(); commit(withShown("period", period), event); focusSegment(index + 1); }
           return;
         }
         if (!/^\d$/.test(event.key)) return;
@@ -262,11 +268,10 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
   }, [open]);
 
   const glyph = icon === true ? <Glyph name="clock" /> : icon;
-  const placeholderOf = (kind: Kind) => kind === "period" ? "AM" : "––";
-  const textOf = (kind: Kind) => {
+    const textOf = (kind: Kind) => {
     const shown = shownOf(kind);
-    if (kind === "period") return parts.period ? "PM" : "AM";
-    if (shown === null) return placeholderOf(kind);
+    if (kind === "period") return periods[parts.period];
+    if (shown === null) return "––";
     return kind === "hour" && cycle === 12 ? String(shown) : pad(shown);
   };
   const hasValue = (kind: Kind) => kind === "period" ? parts.hour !== null : shownOf(kind) !== null;
@@ -293,8 +298,8 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
           const shown = shownOf(kind);
           return (
             <span key={kind} className="area-time-field__part">
-              {index > 0 && kind !== "period" ? <span className="area-time-field__literal" aria-hidden="true">:</span> : null}
-              {kind === "period" ? <span className="area-time-field__literal" aria-hidden="true">{" "}</span> : null}
+              {index > 0 && (kind === "period" || kinds[index - 1] === "period" ? gap : ":")
+                ? <span className="area-time-field__literal" aria-hidden="true">{kind === "period" || kinds[index - 1] === "period" ? gap : ":"}</span> : null}
               <span
                 ref={node => { segmentRefs.current[index] = node; }}
                 role="spinbutton"
@@ -302,13 +307,13 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
                 className={cx("area-time-field__segment", kind === "period" && "area-time-field__period")}
                 data-placeholder={hasValue(kind) ? undefined : ""}
                 id={`${id}-${kind}`}
-                aria-label={NAMES[kind]}
+                aria-label={labels?.[kind] ?? NAMES[kind]}
                 // With a visible label, each segment reads "Start time, Hour" (React Aria: VoiceOver on iOS skips the group).
                 aria-labelledby={labelledBy ? `${labelledBy} ${id}-${kind}` : undefined}
                 aria-valuemin={min}
                 aria-valuemax={max}
                 aria-valuenow={kind === "period" ? parts.period : shown ?? undefined}
-                aria-valuetext={kind === "period" ? (parts.period ? "PM" : "AM") : shown === null ? "Empty" : String(shown)}
+                aria-valuetext={kind === "period" ? periods[parts.period] : shown === null ? labels?.empty ?? "Empty" : String(shown)}
                 aria-disabled={disabled || undefined}
                 aria-readonly={readOnly || undefined}
                 aria-invalid={invalid || undefined}
@@ -323,10 +328,10 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
           );
         })}
       </span>
-      {name ? <input type="hidden" name={name} value={toValue(parts, seconds) ?? ""} /> : null}
+      <FormValue name={name} form={form} disabled={disabled} value={sent} />
       {/* Segments can't be required, so a hidden required value is (plan C3). */}
-      <RequiredValue required={required} value={toValue(parts, seconds) ?? ""} disabled={disabled || readOnly}
-        control={() => segmentRefs.current[0]} onInvalid={() => setMissing(true)} />
+      <RequiredValue required={required} form={form} value={toValue(parts, seconds) ?? ""} disabled={disabled || readOnly}
+        control={() => segmentRefs.current[kinds.indexOf("hour")]} onInvalid={() => setMissing(true)} />
       {times.length && !disabled && !readOnly ? (
         <span className="area-input__action">
           <Menu
@@ -342,7 +347,7 @@ export const TimeField = /* @__PURE__ */ fieldControl(forwardRef<HTMLDivElement,
             </button>}
           >
             {times.map(time => {
-              const text = label(time.hour, time.minute, cycle);
+              const text = cycle === 24 ? `${pad(time.hour)}:${pad(time.minute)}` : timeOf12(locale, time.hour, time.minute);
               const at = `${pad(time.hour)}:${pad(time.minute)}`;
               return (
                 <MenuItem key={at} radio checked={current === at}

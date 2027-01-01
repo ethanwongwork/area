@@ -40,7 +40,6 @@ export const ACCENT_HUES: readonly number[] = Array.from({ length: 72 }, (_, i) 
 /** A generated family's scale id. */
 export const hueScaleId = (hue: number) => `hue-${hue}`;
 const HUE_ID = /^hue-(\d+)$/;
-export const isHueScale = (id: string) => HUE_ID.test(id);
 
 /** A named family's hue: its 500 rung's. */
 export const anchorHue = (id: string) => FAMILIES[id]!["500"]!.oklch.H;
@@ -144,6 +143,29 @@ export function mixOklab(a: string, b: string, share: number): string {
   const x = rgbToOklab(parseHex(a), SRGB), y = rgbToOklab(parseHex(b), SRGB);
   return toHex(clampRgb(oklabToRgb({ L: x.L + (y.L - x.L) * share, a: x.a + (y.a - x.a) * share, b: x.b + (y.b - x.b) * share }, SRGB)));
 }
+
+/**
+ * A solid fill pressed (`<tone>-solid-pressed`; system review C-04, 2026-12-22): its hover's step carried on in the
+ * direction it went, so rest, hover and press are one move. It went 10% toward black whatever the hover did, so a bright
+ * fill that lightened on hover then (orange, and yellow and lime in dark) pressed back past its rest, under its black label's
+ * contrast. Every fill darkens on hover since 2026-12-28, the last nine accent fills since 2026-12-30 (scale.ts `solidHoverAt`),
+ * so every press darkens. The press goes as far again as the hover did at the default Pressed fill 4, a quarter of
+ * that a step.
+ */
+export const SOLID_PRESS = 0.25;
+export function solidPressed(rest: string, hover: string, step = 4): string {
+  const r = rgbToOklab(parseHex(rest), SRGB), h = rgbToOklab(parseHex(hover), SRGB), k = SOLID_PRESS * step;
+  return toHex(clampRgb(oklabToRgb({ L: h.L + k * (h.L - r.L), a: h.a + k * (h.a - r.a), b: h.b + k * (h.b - r.b) }, SRGB)));
+}
+/**
+ * The same in CSS, where a relative colour reads one origin only: hover is mixed with the rest fill's opposite
+ * (1 - l, -a, -b) at k / (1 + 2k), which holds both, and the relative colour scales the mix back, giving
+ * hover + k (hover - rest) on each channel.
+ */
+export const solidPressedCss = (rest: string, hover: string, step: string): string => {
+  const k = `${SOLID_PRESS} * ${step}`, w = `(1 + 2 * ${k})`;
+  return `oklab(from color-mix(in oklab, ${hover}, oklab(from ${rest} calc(1 - l) calc(-1 * a) calc(-1 * b)) calc(100% * ${k} / ${w})) calc(l * ${w} - ${k}) calc(a * ${w}) calc(b * ${w}))`;
+};
 
 /** Label tint (axes/accent.ts): 0 (the measured black or white) to 4 (Label tint's end, `tintedLabel`), in quarters. */
 export const LABEL_TINT_STEPS = [0, 1, 2, 3, 4] as const;

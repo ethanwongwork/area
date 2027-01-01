@@ -35,7 +35,7 @@ safe action, built on this modal; confirm-dialog.md).
 | behaviour | modal with `trigger`, or controlled `open` / `defaultOpen` | Opens itself as a native modal; without a trigger, `open` opens it (a menu item asking for confirmation) | shadcn `DialogTrigger`; ChatGPT, Primer |
 | size | sm 384, **md 480** (default), lg 720, xl 880 | sm and md are Drawer's two widths, one name one width across the modal family; lg for a table or two columns, xl for a settings dialog with its own sidebar (V1) | Claude `{sm:400, md:520, lg:720, xl:880}`; Cursor sm 320 … xxl 640; Primer 296 / 320 / 480 / 640; tiles `size-sm` … `size-xl` |
 | boolean | `fullHeight` | The tallest the screen allows (less 64), whatever the content, so a dialog whose content changes doesn't jump; the body takes the room | Claude Dialog `fullHeight`; Primer `height`; tile `full-height` |
-| state | scrolled (`data-scrolled`) | A rule under the header once the body leaves its top: content passing under a fixed header needs an edge | Claude `scroll-timeline:--cds-dialog-scroll`; Cursor `scrollable{border-top:1px}`; tile `state-scrolled` |
+| state | scrolled (`data-scrolled`; Drawer's too, one mechanism, 2026-12-28) | A rule under the header once the body leaves its top: content passing under a fixed header needs an edge | Claude `scroll-timeline:--cds-dialog-scroll`; Cursor `scrollable{border-top:1px}`; tile `state-scrolled` |
 
 Excluded: a divided or tinted footer (shadcn's new base footer is a muted strip with a top
 border; Primer divides the header). The prior decision keeps the footer undivided, and
@@ -144,7 +144,8 @@ calls `showModal()`. `open` / `defaultOpen` control the modal through the shared
 `useOpenState`; without a trigger, `open` alone opens the native modal (a menu item asking for
 confirmation). Escape, the close control and the backdrop report `false` through
 `onOpenChange`. The platform supplies the focus trap, Escape and focus return; a press that starts and ends
-on the scrim closes it unless `dismissOnBackdrop` is false (Confirm dialog). One modal rule for Dialog, Drawer and
+on the scrim closes it unless `dismissOnBackdrop` is false (Confirm dialog), and with a popup open in it closes the
+popup alone, the next press the dialog, as Escape does. One modal rule for Dialog, Drawer and
 Command palette (plan C5.3, `modal.ts`): focus starts on an `[autofocus]` element, else the body's first control, else
 the footer's first action, else the surface, never the close control; the page neither scrolls nor shifts by its
 scrollbar's width while the modal is open (`scrollbar-gutter: stable` where a classic bar shows). The close button calls `onDismiss`, then closes the enclosing native
@@ -371,3 +372,50 @@ The inline surface (no `trigger`, `open` or `defaultOpen`) dropped `aria-modal="
 page inert around it, and a screen reader that honours `aria-modal` hid the page around a documentation specimen
 (WAI-ARIA APG: `aria-modal` only on a dialog that really is modal). The native modal `<dialog>` is unchanged; a
 consumer's own modal `<dialog>` around the surface says it is modal itself. A consumer can still pass `aria-modal`.
+
+## Nested modals, 2026-12-22 (system review, SF-02)
+
+- **What changed:** closing a Dialog, Drawer or Confirm dialog opened from inside another closes that one alone, by
+  Escape, its close control, its buttons or its backdrop; focus returns to its trigger in the outer one. React hands
+  `close` and `cancel` to every ancestor's handler, so each modal now answers only its own (`ownEvent`, modal.ts; Dialog,
+  Drawer, Command palette).
+- **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite ("Nested modals").
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.
+
+### 2026-12-22 · From a key it only fades; its exit stays put (D-60, M-15)
+
+- Opened from a key, a dialog appears at its size and fades, as every other surface but Drawer.
+- Centred in the window with its scrollbar, so the exit no longer shifts half a scrollbar when a classic bar comes back.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-23 · Its own manifest only (SF-53, D-55)
+
+- The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens and the dialog's own `close` event as it closes. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word breaks in the body (C5B-10)
+
+- The body breaks a word wider than itself (`overflow-wrap: break-word`, so a table's columns still hold their words); it was cut at the edge.
+
+### 2026-12-28 · A modal closes even when the page refuses: kept
+
+- A modal Dialog, Drawer or Confirm dialog closes on Escape or its own close even when the page holding `open` refuses to change it, and gives the page back. Kept (owner took the recommendation): a modal makes the rest of the page unreachable, so nobody may be held in one. Surfaces that are not modal stay open when the page refuses (docs/specs/overlay.md).
+
+### 2026-12-30 · Odd window widths (C7B-11)
+
+- At its cap (the window less 32) the width rounds down to an even one, so a 375 window centres it at 16, not 15.5. Held by the behaviour suite `modal`.
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup open in it (a Popover, Menu, date panel, field's list, pinned Toggletip or the browser's select), one press on the scrim closed the popup and the dialog. It closes the popup alone; the next press closes the dialog, the order Escape keeps. Focus is where Escape leaves it: on the popup's trigger, or in the field whose list it was.
+- A Tooltip and a Hover card, which no press opens, are not counted. A Confirm dialog's scrim still closes nothing but the popup.
+- `useBackdropDismiss` (modal.ts), shared by Dialog, Drawer and Command palette. Held by the behaviour `modal-popups` suite.

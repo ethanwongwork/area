@@ -19,15 +19,15 @@
        the fade out and at the start of the fade in. */
     opacity: 0;
     visibility: hidden;
-    /* Motion (docs/MOTION.md, anchored-surface recipe; docs/specs/scroll-to-latest.md, 2026-10-07):
-       opacity only, so the button never rests on a transform. It leaves over duration-fast and
-       arrives one step slower, over duration-base, both ease-out (was fast both ways). */
-    transition: opacity var(--area-fade-fast) var(--area-ease-effects), visibility 0s linear var(--area-duration-fast);
+    /* Motion (docs/MOTION.md, "Reduced motion"; docs/specs/scroll-to-latest.md): opacity only, so the button never
+       rests on a transform. It arrives over fade-base and leaves one step faster, over fade-fast, and the visibility
+       waits for that same fade, so reduced motion keeps both. */
+    transition: opacity var(--area-fade-fast) var(--area-ease-effects), visibility 0s linear var(--area-fade-fast);
   }
   .area-scroll-to-latest[data-visible] {
     opacity: 1;
     visibility: visible;
-    transition-duration: var(--area-duration-base), 0s;
+    transition-duration: var(--area-fade-base), 0s;
     transition-delay: 0s;
   }
   .area-scroll-to-latest[data-visible] > .area-button { pointer-events: auto; }

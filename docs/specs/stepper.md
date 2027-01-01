@@ -103,6 +103,7 @@ choice controls' paint.
 |---|---|---|
 | upcoming / current / complete / invalid | as Decisions | as Decisions |
 | step button hover / pressed / focus-visible | `bg-component-hover` / `-active` plate 4 outside; the focus ring on it | PRODUCT_UI rules 2-3 |
+| a change of status | the marker's fill and ink fade on `quick`, `ease-effects`; the check and the number swap at once | docs/MOTION.md, "State change"; owner, 2026-12-30 |
 | disabled step | `opacity-disabled`, not a button | Mantine, MUI |
 
 ## Behavior and accessibility
@@ -245,3 +246,21 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   step is still not a button.
 - Held by `tests/behaviour/suites/stepper.test.mjs` (the name test was the `stepper-name` gap) and
   `packages/react/tests/stepper.test.mjs`.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Narrow containers (SF-28, D-45)
+
+- Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-27 · A long word breaks in a vertical step (C5B-10)
+
+- A vertical step's title and description break inside a word wider than the column. Across, a step stays as wide as its longest word.
+
+### 2026-12-30 · A marker fades to its new status (C7B-12; owner took the recommendation)
+
+- The marker's fill and ink changed at once where other colors fade. They fade on `quick` (70 at the default).
+- With `onStepSelect` a step taken or left turns from a button to text or back, so its marker is a new element. `data-from` names the status it had for its first paint (`@starting-style`), so it fades too; a browser without `@starting-style` shows the new color at once. It is not a hook: it is gone before the paint ends.
+- Held by the behaviour `stepper` suite.

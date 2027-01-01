@@ -2,13 +2,14 @@
 //   ?mode=values    one form, each family with a default value (name and value, reset)
 //   ?mode=required  one form per family, required and empty (does required block submit?)
 //   ?mode=filled    one form per family, required and holding its default value (it submits)
+//   ?mode=outside   the same as values, each family outside the form and naming it with `form`
 //   ?mode=disabled  one form, each family disabled with a value (disabled controls submit nothing)
 // Each family sits in <div data-family="<slug>">. window.__submits counts submit events per form id.
 import { createRoot } from "react-dom/client";
 import {
   Input, Textarea, PasswordField, SearchField, NumberField, ColorField, OTPField, Select, Checkbox, Switch, RadioGroup, Radio,
   Slider, SliderRange, Segmented, ToggleGroup, ToggleGroupItem, ColorSwatchPicker, AlignmentPicker, CustomSelect, Combobox,
-  TagPicker, DatePicker, DateRangePicker, TimeField, BoxField, Calendar, Button,
+  TagPicker, DatePicker, DateRangePicker, TimeField, BoxField, Calendar, ColorPicker, Button,
 } from "@area/react";
 import "@area/styles/area.css";
 
@@ -44,6 +45,8 @@ const FAMILIES = {
   "time-field": (v, p) => <TimeField aria-label="Time" hourCycle={24} defaultValue={v ? "09:30" : null} {...p} />,
   "box-field": (v, p) => <BoxField label="Padding" defaultValue={v ? [8, 8, 8, 8] : [null, null, null, null]} {...p} />,
   "calendar": (v, p) => <Calendar aria-label="Calendar" today="2026-11-11" defaultValue={v ? "2026-11-11" : null} {...p} />,
+  "color-picker": (v, p) => <ColorPicker label="Color" variant="plain" defaultValue="#3366FF" {...p} />,
+  "gamut-picker": (v, p) => <ColorPicker label="Gamut" variant="plain" gamut={{ lightness: [0.4, 0.9], chroma: 0.2 }} defaultOklch={{ l: 0.6, c: 0.1, h: 250 }} {...p} />,
 };
 window.__families = Object.keys(FAMILIES);
 window.__submits = {};
@@ -56,6 +59,10 @@ function App() {
       {cell(slug, make(mode === "filled", { name: slug, required: true }))}
       <Button type="submit" id={`submit-${slug}`}>Send</Button>
     </form>);
+  if (mode === "outside") return <>
+    {Object.entries(FAMILIES).map(([slug, make]) => cell(slug, make(true, { name: slug, form: "f" })))}
+    <form id="f" onSubmit={counted}><Button type="submit" id="submit">Send</Button><Button type="reset" id="reset">Reset</Button></form>
+  </>;
   return <form id="f" onSubmit={counted} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
     {Object.entries(FAMILIES).map(([slug, make]) => cell(slug, make(true, { name: slug, ...(mode === "disabled" ? { disabled: true } : {}) })))}
     <div style={{ display: "flex", gap: 8 }}><Button type="submit" id="submit">Send</Button><Button type="reset" id="reset">Reset</Button></div>

@@ -55,7 +55,7 @@ test("PanelRow names its group by its captions and reserves an action column", a
   const ids = [...html.matchAll(/id="([^"]+-label-\d)"/g)].map(m => m[1]);
   assert.equal(ids.length, 2);
   assert.match(html, new RegExp(`role="group" aria-labelledby="${ids.join(" ")}" class="area-panel__row"`));
-  assert.match(html, /class="area-panel__row-controls"><span>a<\/span><span>b<\/span><\/div><div class="area-panel__row-action">/);
+  assert.match(html, /<span>a<\/span><\/div><div class="area-panel__row-cell"><span[^>]*>Corner radius<\/span><span>b<\/span><\/div><\/div><div class="area-panel__row-action">/);
   const section = renderToString(h(PanelSection, { heading: "Fill", actions: h("button", null, "+") }));
   assert.match(section, /<div class="area-panel__heading"><h3 class="area-panel__heading-text">Fill<\/h3><span class="area-panel__actions">/);
 });
@@ -122,7 +122,7 @@ test("A resizable Panel renders a named window-splitter separator with its width
   assert.doesNotMatch(fixed, /area-panel__resize|data-resizable|style=|<div id=/);
   assert.match(fixed, /^<div role="region" aria-labelledby="([^"]+)" class="area-panel[^"]*">.*<h2 class="area-panel__title" id="\1">Design<\/h2>/); // a heading, audit F-22
   const level = renderToString(h((await import("../dist/modules/index.js")).PanelSection, { heading: "Layout", headingLevel: 2 }));
-  assert.match(level, /<h2 class="area-panel__heading">Layout<\/h2>/);
+  assert.match(level, /<h2 class="area-panel__heading"><span class="area-panel__heading-text">Layout<\/span><\/h2>/);
 });
 
 test("Combobox is a WAI list-autocomplete combobox over a Menu-styled listbox", async () => {
@@ -217,7 +217,7 @@ test("ModelPicker is a ghost menu button over single-choice Menu rows with notes
 
 test("Drawer takes Dialog's onDismiss: one close API across the modal family (components audit O7)", async () => {
   const source = (await import("node:fs")).readFileSync(new URL("../src/components/Drawer.tsx", import.meta.url), "utf8");
-  assert.match(source, /onClick=\{\(\) => \{ onDismiss\?\.\(\); setOpen\(false\); \}\}/);
+  assert.match(source, /onClick=\{event => \{ onDismiss\?\.\(\); setOpen\(false, event\); \}\}/);
   // The prop never reaches the DOM.
   assert.doesNotMatch(renderToString(h(Drawer, { inline: true, title: "Heading", onDismiss() {} }, "Body text")), /ondismiss/i);
 });
@@ -239,6 +239,28 @@ test("Dialog takes Drawer's sizes, a full height, and draws a rule under the hea
   assert.equal(width("md"), drawer("md"), "md is Drawer's md");
   assert.equal(width("lg"), "720px");
   assert.equal(width("xl"), "880px");
-  assert.match(css, /\.area-dialog\[data-scrolled\] > \.area-dialog__header::after\s*\{\s*opacity:\s*1;?\s*\}/);
-  assert.match(css, /\.area-dialog__header::after\s*\{[^}]*background-color:\s*var\(--area-edge-dividers\)/, "the rule is the separator's line");
+  // One rule for Dialog and Drawer (C5B-22, 2026-12-28).
+  assert.match(css, /:is\(\.area-dialog, \.area-drawer\)\[data-scrolled\] > :is\(\.area-dialog__header, \.area-drawer__header\)::after\s*\{\s*opacity:\s*1;?\s*\}/);
+  assert.match(css, /:is\(\.area-dialog__header, \.area-drawer__header\)::after\s*\{[^}]*background-color:\s*var\(--area-edge-dividers\)/, "the rule is the separator's line");
+});
+
+// System review 2026-12-22, SF-02: React hands a nested dialog's `close` and `cancel` to every ancestor's handler. The
+// behaviour itself is in tests/behaviour/suites/modal.test.mjs ("Nested modals").
+test("a modal answers only its own close and cancel, in every component that draws a <dialog>", async () => {
+  const { ownEvent } = await import("../dist/modules/components/modal.js");
+  const outer = {}, inner = {};
+  assert.equal(ownEvent({ target: outer, currentTarget: outer }), true);
+  assert.equal(ownEvent({ target: inner, currentTarget: outer }), false);
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = new URL("../src/components/", import.meta.url);
+  let handlers = 0;
+  for (const file of readdirSync(dir).filter(name => name.endsWith(".tsx"))) {
+    for (const [tag] of readFileSync(new URL(file, dir), "utf8").matchAll(/^\s*(?:return )?<dialog\s[\s\S]*?^\s*\{\.\.\.backdrop\}/gm)) {
+      for (const [handler] of tag.matchAll(/on(?:Close|Cancel)=\{.*\}/g)) {
+        handlers++;
+        assert.match(handler, /ownEvent\(event\)/, `${file}: ${handler}`);
+      }
+    }
+  }
+  assert.equal(handlers, 3, "Dialog's and Drawer's close and Command palette's cancel");
 });

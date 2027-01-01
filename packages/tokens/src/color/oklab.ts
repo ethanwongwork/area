@@ -187,10 +187,6 @@ export function rgbInGamut(rgb: Rgb, epsilon = GAMUT_EPSILON): boolean {
   return rgb.every((v) => v >= -epsilon && v <= 1 + epsilon);
 }
 
-export function inGamut(c: Oklch, gamut: Gamut, epsilon = GAMUT_EPSILON): boolean {
-  return rgbInGamut(oklchToRgb(c, gamut), epsilon);
-}
-
 export function clampRgb(rgb: Rgb): Rgb {
   return [
     Math.min(1, Math.max(0, rgb[0])),
@@ -207,15 +203,6 @@ export function toHex(rgb: Rgb): string {
       .toString(16)
       .padStart(2, "0");
   return `#${h(r)}${h(g)}${h(b)}`;
-}
-
-/** Quantise to 8-bit and format as #rrggbbaa. */
-export function toHex8(rgb: Rgb, alpha: number): string {
-  const a = Math.min(1, Math.max(0, alpha));
-  const h = Math.round(a * 255)
-    .toString(16)
-    .padStart(2, "0");
-  return `${toHex(rgb)}${h}`;
 }
 
 /** Format as a CSS `color(display-p3 r g b)` string with 4-decimal channels. */

@@ -99,7 +99,9 @@ const CC_CONTROLS = ['.area-dialog__dismiss', '.area-drawer__dismiss', '.area-po
   '.area-queue__item .area-button', '.area-edit-summary__head .area-button', '.area-edit-summary__file .area-button',
   '.area-panel__bar > .area-button:last-child', '.area-color-picker__header > .area-button:last-child',
   '.area-code-block__header > .area-code-block__actions:last-child > .area-button:last-child',
-  '.area-code-block > .area-code-block__actions > .area-button:last-child'];
+  '.area-code-block > .area-code-block__actions > .area-button:last-child', '.area-nav__actions > .area-button',
+  '.area-tree-view__actions > .area-button', '.area-board-card__actions > .area-button', '.area-board-column__actions > .area-button:last-child',
+  '.area-prompt-suggestions__dismiss .area-button', '.area-design-card__header .area-button', '.area-card__media > .area-card__overlay--reveal > .area-button'];
 const SHAPE = 'max(min(var(--_height) / 2, var(--_cc-round, var(--_cc-own))), var(--_button-pill) * var(--area-radius-full))'; // a pill is radius-full, one value
 const ROUND = 'max(min(var(--area-radius-floor), var(--_cc-own)), calc(var(--_cc-corner) - var(--_cc-near, var(--_cc-distance)) * var(--area-radius-concentric)), calc(var(--_cc-own) - (0.5 - var(--area-radius-factor)) * 1000px))';
 
@@ -112,13 +114,16 @@ test('a corner control: one derivation, and every corner control reads it', () =
   assert.equal(term(recipe.body, '--_cc-pull'), 'calc((var(--_height) - var(--_icon)) / 2)');
   assert.equal(term(recipe.body, '--_cc-distance'), 'var(--_cc-at, calc(var(--_cc-inset) - var(--_cc-glyph, 1) * var(--_cc-pull)))');
   // No family writes its own corner for these controls any more.
-  for (const sheet of ['queue', 'edit-summary', 'dialog', 'drawer', 'popover', 'toast', 'alert', 'calendar', 'panel', 'color-picker', 'code-block']) {
+  for (const sheet of ['queue', 'edit-summary', 'dialog', 'drawer', 'popover', 'toast', 'alert', 'calendar', 'panel', 'color-picker', 'code-block', 'nav', 'tree-view', 'board', 'prompt-suggestions']) {
     assert.doesNotMatch(source(`components/${sheet}.css`), /--_shape\s*:|--_(?:head|row)-button-radius/, `${sheet}.css writes a corner control's corner of its own`);
   }
+  // A row's plate in a chat card reads the card's one row corner, never radius-row alone (owner, 2026-12-22, D-58).
+  for (const row of ['.area-queue__item', '.area-edit-summary__file', '.area-edit-summary__code-toggle'])
+    assert.match(rules.filter(rule => rule.selector === row).map(rule => rule.body).join(';'), /border-radius:\s*var\(--_chat-row\b/, `${row} is not concentric with its card`);
   // Each surface publishes the corner its control sits in.
   const publishes = { '.area-dialog': '--_dialog-radius', '.area-drawer--bottom': '--_drawer-radius', '.area-popover': '--_popover-radius',
     '.area-toast': '--area-radius-control-lg', '.area-alert': '--_alert-radius', '.area-calendar': '--_fr-block', '.area-panel': '--_panel-corner',
-    '.area-color-picker': '--_fr-block', '.area-queue__item': '--area-radius-row' };
+    '.area-color-picker': '--_fr-block', '.area-queue__item': '--_chat-row', '.area-nav__actions > .area-button': '--_nav-row-radius', '.area-tree-view__actions > .area-button': '--area-radius-row', '.area-board-card__actions > .area-button': '--area-radius-row' };
   for (const [surface, corner] of Object.entries(publishes)) assert.ok((term(bodyOf(surface), '--_cc-corner') ?? '').includes(corner), `${surface} does not publish its corner`);
   for (const square of ['.area-panel--flush', '.area-alert--flush', '.area-code-block--flush', '.area-calendar--plain']) {
     assert.equal(term(bodyOf(square), '--_cc-corner'), 'initial', `${square} is square: its control keeps its own corner`);
@@ -129,6 +134,8 @@ test('a corner control: one derivation, and every corner control reads it', () =
 const own = tier => `min(var(--area-radius-control-${tier}), max(var(--area-radius-min), round(down, calc(var(--area-control-${tier}) * var(--area-radius-factor)), 2px)))`;
 const glyph = (tier, inset) => `calc(${inset} - (var(--area-control-${tier}) - var(--area-icon-${tier})) / 2)`;
 const CHAT = 'min(var(--area-radius-container), calc(var(--area-radius-control-md) + var(--area-ui-cluster) * var(--area-radius-concentric)))';
+// A row's plate in a chat card: the card's corner less the 4 it stands in (surface.css, --_chat-row).
+const CHAT_ROW = `min(calc(var(--area-ui-row) / 2), max(min(var(--area-radius-row), ${CHAT}), round(down, calc(${CHAT} - var(--area-space-4) * var(--area-radius-concentric)), 2px)))`;
 // Equidistant controls (no title beside them). Dialog's, Drawer's and a titled Popover's close are the one named
 // exception, a corner control beside a title (TITLED, below).
 const CASES = {
@@ -136,7 +143,7 @@ const CASES = {
   'Toast end, one line': ['sm', glyph('sm', 'var(--area-inset-surface-sm)'), 'var(--area-radius-control-lg)'],
   'Toast end, titled': ['sm', glyph('sm', 'var(--area-inset-surface-sm)'), 'var(--area-radius-container)'],
   'Calendar step': ['sm', 'var(--area-inset-surface-sm)', 'var(--area-radius-container)'],
-  'Queue row action': ['sm', 'calc((var(--area-ui-row) - var(--area-control-sm)) / 2)', 'var(--area-radius-row)'],
+  'Queue row action': ['sm', 'calc((var(--area-ui-row) - var(--area-control-sm)) / 2)', CHAT_ROW],
   'Edit summary head': ['sm', 'calc(var(--area-stroke-width) + (var(--area-ui-row) - var(--area-control-sm)) / 2)', CHAT],
   'Panel bar action': ['sm', 'calc(var(--area-border-width) + (var(--area-control-md) + var(--area-ui-cluster) * 2 - var(--area-control-sm)) / 2)', 'var(--area-radius-container)'],
   'Color picker header': ['sm', 'calc(var(--area-border-width) + (var(--area-space-16) - var(--area-space-2)) / 2)', 'var(--area-radius-container)'],

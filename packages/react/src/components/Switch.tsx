@@ -1,6 +1,8 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useId, useImperativeHandle, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { ChangeEvent, InputHTMLAttributes, ReactNode } from "react";
 import { Spinner } from "./Spinner.tsx";
 import { MANIFESTS, switchVariants, type VariantProps } from "../variants.ts";
@@ -35,7 +37,7 @@ export type SwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "
 };
 
 /** A native form switch for a setting that takes effect immediately. */
-export const Switch = fieldControl(forwardRef<HTMLInputElement, SwitchProps>(function Switch(props, ref) {
+export const Switch = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, SwitchProps>(function Switch(props, ref) {
   // A Field around it passes its id, description and state by context (field-context.ts).
   let {
   size,
@@ -67,19 +69,11 @@ export const Switch = fieldControl(forwardRef<HTMLInputElement, SwitchProps>(fun
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current!, []);
   const id = useId();
-  const initial = useRef(defaultChecked);
-  const [local, setLocal] = useState(defaultChecked);
-  const value = checked ?? local;
+  const [value, setValue, putValue] = useControllableValue(checked, defaultChecked, onCheckedChange);
   const blocked = !!(disabled || readOnly || loading);
 
-  useEffect(() => {
-    const form = input.current?.form;
-    const reset = (event: Event) => queueMicrotask(() => {
-      if (!event.defaultPrevented && checked === undefined) setLocal(initial.current);
-    });
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [checked, rest.form]);
+  useFormReset(input, () => putValue(defaultChecked));
+  useHeldCheck(input, value);
 
   return (
     <label
@@ -110,8 +104,7 @@ export const Switch = fieldControl(forwardRef<HTMLInputElement, SwitchProps>(fun
           if (blocked) return;
           onChange?.(event);
           if (event.defaultPrevented) return;
-          if (checked === undefined) setLocal(event.target.checked);
-          onCheckedChange?.(event.target.checked, event);
+          setValue(event.target.checked, event);
         }}
         onClick={event => {
           if (blocked) {

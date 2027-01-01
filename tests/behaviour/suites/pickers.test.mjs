@@ -70,6 +70,18 @@ behaviour("pickers", ({ it }) => {
     assert.equal(await polite(page), "No people");
   });
 
+  it("Custom select: with nothing to choose it says so, beside the listbox, and Escape closes it (SF-32)", async page => {
+    await page.click("#cs-none"); await page.settle();
+    const state = await popup(page, ".area-custom-select:has(> #cs-none)");
+    must(state.open, "the list is open");
+    assert.equal(state.empty, "No projects");
+    assert.deepEqual(state.stray, []);
+    const box = await page.eval(() => { const m = document.querySelector(".area-custom-select:has(> #cs-none) .area-menu[popover]"); const r = m.querySelector(".area-menu__empty").getBoundingClientRect(), o = m.getBoundingClientRect(); return [r.top - o.top, o.bottom - r.bottom]; });
+    assert.equal(box[0], box[1], "the words are not even in the popup");
+    await page.press("Escape"); await page.settle();
+    assert.equal((await popup(page, ".area-custom-select:has(> #cs-none)")).open, false);
+  });
+
   /* --- Q14: a listbox owns only options ------------------------------------------------------------------------ */
   it("Combobox: with nothing matching, the empty words sit beside the listbox, which is still exposed (Q14)", async page => {
     await page.click("#cb"); await page.type("zz"); await page.settle();

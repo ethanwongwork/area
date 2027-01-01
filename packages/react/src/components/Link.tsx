@@ -41,7 +41,7 @@ export type LinkProps = {
 type ButtonForm = Extract<LinkProps, { as: "button" }>;
 type AnchorForm = Exclude<LinkProps, { as: "button" }>;
 
-export const Link = forwardRef<HTMLAnchorElement | HTMLButtonElement, LinkProps>(function Link(props, ref) {
+export const Link = /* @__PURE__ */ forwardRef<HTMLAnchorElement | HTMLButtonElement, LinkProps>(function Link(props, ref) {
   let { variant, ink } = props;
   // The system's defaults (SystemDefaults) where the use gives none.
   variant = useSystemDefault("link", "variant", variant, linkVariants.manifest.variants.variant);

@@ -31,6 +31,11 @@ npm run test:behaviour -- menu --test-name-pattern=typeahead
 virtual and move only on `page.clock.tick(ms)`. A typeahead window or a tooltip delay is asserted at an exact
 millisecond, never raced. Shorter timers, promises, frames, CSS transitions and `performance.now` are real.
 
+**One page on every platform.** A fixture's text is Geist, which ships with the styles, drawn with gray edges, and a page is
+handed to a test only once its faces are in. A part that animates as it mounts is still moving then: `settle()` before
+pressing or measuring it. CI runs the suites on Linux, several times slower than a laptop, so wait for what should happen
+(`waitFor`), never for a number of frames.
+
 **Failures** name the step, the steps before it, the focused element, the last console errors, and print the page's
 accessibility tree.
 

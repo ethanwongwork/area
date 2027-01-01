@@ -41,7 +41,7 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
  * A colored label for a value someone chose or typed: body text in the color's ink on its tint,
  * and an optional dismiss ×.
  */
-export const Tag = forwardRef<HTMLSpanElement, TagProps>(function Tag(
+export const Tag = /* @__PURE__ */ forwardRef<HTMLSpanElement, TagProps>(function Tag(
   { color: colorProp, tone, size, icon, onDismiss: onDismissProp, dismissLabel, onRemove, removeLabel, disabled, className, children, ...rest }, ref,
 ) {
   // The system's defaults (SystemDefaults) where the use gives none.

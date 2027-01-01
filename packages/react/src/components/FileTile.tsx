@@ -2,10 +2,11 @@
 // image's preview) over its name and a detail line, as Finder lays items out with the label below. The grid is a
 // ListBox grid of tiles (one Tab stop, arrows in two dimensions, typeahead, the row plates' paint) that also opens the
 // focused item on Enter or a double click. Spec: docs/specs/file-tile.md.
-import { createContext, forwardRef, useContext } from "react";
+import { createContext, forwardRef, useContext, useMemo } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { fileGridVariants, fileTileVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { ListBox, ListBoxItem, type ListBoxProps, type ListBoxItemProps } from "./ListBox.tsx";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 
 type TileSize = VariantProps<typeof MANIFESTS.fileTile>["size"];
 
@@ -28,7 +29,8 @@ export const FileTile = /* @__PURE__ */ forwardRef<HTMLDivElement, FileTileProps
   return (
     <div ref={ref} className={fileTileVariants({ size }, className)} {...rest}>
       <span className="area-file-tile__figure" aria-hidden={typeof figure === "string" && figureAlt ? undefined : "true"}>
-        {typeof figure === "string" ? <img src={figure} alt={figureAlt} loading="lazy" decoding="async" draggable={false} /> : figure}
+        {typeof figure === "string" ? <FallbackImage src={figure} alt={figureAlt} loading="lazy" decoding="async" draggable={false}
+          fallback={<ImageGlyph label={figureAlt} />} /> : figure}
       </span>
       <span className="area-file-tile__text">
         <span className="area-file-tile__name">{name}</span>
@@ -39,7 +41,7 @@ export const FileTile = /* @__PURE__ */ forwardRef<HTMLDivElement, FileTileProps
 });
 
 interface FileGridContext { open?: (value: string) => void }
-const GridContext = createContext<FileGridContext>({});
+const GridContext = /* @__PURE__ */ createContext<FileGridContext>({});
 
 export interface FileGridProps extends Omit<ListBoxProps, "layout"> {
   /** Every tile's figure: `sm` 48, `md` 64 (default), `lg` 96; or set `--area-file-tile-figure`. */
@@ -51,6 +53,7 @@ export interface FileGridProps extends Omit<ListBoxProps, "layout"> {
 export const FileGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, FileGridProps>(function FileGrid(
   { size, onOpen, onKeyDown, className, children, ...rest }, ref,
 ) {
+  const context = useMemo(() => ({ open: onOpen }), [onOpen]);
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || !onOpen || event.key !== "Enter") return;
@@ -61,7 +64,7 @@ export const FileGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, FileGridProps
     onOpen(option.dataset.value);
   };
   return (
-    <GridContext.Provider value={{ open: onOpen }}>
+    <GridContext.Provider value={context}>
       <ListBox ref={ref} layout="grid" className={fileGridVariants({ size }, className)} onKeyDown={keyDown} {...rest}>
         {children}
       </ListBox>

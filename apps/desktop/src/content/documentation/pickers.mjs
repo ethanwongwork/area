@@ -42,6 +42,7 @@ export default {
       ["Do", "Name the group with label, and set name so a form submits the chosen color."],
       ["Do", "Use grid with columns for a palette, row for a short wrapping set, and palette for a contiguous grid that fills its width."],
       ["Do", "Set value or defaultValue when a color must start chosen; with neither, nothing is chosen, so required can fail."],
+      ["Do", "Set columns to the most a grid should have; a narrower place draws fewer."],
       ["Don't", "Repeat a value: each value is both the submitted value and the swatch's paint, and must be unique."],
       ["Don't", "Use colors that change with the theme for items: swatches are document color data."],
     ],
@@ -75,6 +76,7 @@ export default {
     // Spec: Variants, Second pass, Decisions, Excluded; source: ColorPicker.tsx JSDoc.
     practices: [
       ["Do", "Name it with aria-label or label (\"Fill color\"): the name prefixes every inner control, as \"Fill color hue\"."],
+      ["Do", "Set labels to give the views, channels, buttons and contrast words in the reader's language."],
       ["Do", "Use variant=\"plain\" inside a Popover or Panel that already draws the surface; surface is for a picker standing alone."],
       ["Do", "Set alpha={false} for colors that cannot be translucent, such as a theme color; values then stay six-digit."],
       ["Do", "Offer several views (spectrum, grid, sliders) when people choose in different ways; more than one adds a switcher."],
@@ -130,7 +132,7 @@ export default {
       ["Shift", "Held with an arrow on the area, steps by 10 instead of 1."],
       ["PageUp or PageDown", "On the area, raises or lowers brightness by 10."],
       ["Enter", "In the hex or CSS field, commits the draft."],
-      ["Escape", "In the hex or CSS field, restores the last value."],
+      ["Escape", "In the hex or CSS field, restores the last value while a draft waits; otherwise it closes the popover the picker stands in."],
     ],
     aria: [
       ["role=\"group\", aria-label", "On the root, from aria-label or label; the name prefixes every inner control's name."],
@@ -212,7 +214,7 @@ export default {
     // Spec: Variants, Decisions, Behavior and accessibility; source: ListBox.tsx JSDoc.
     practices: [
       ["Do", "Name the List box with aria-label or aria-labelledby: the listbox has no name of its own."],
-      ["Do", "Use list for text options, which take Menu's rows and check the chosen one; use grid for icons, swatches or samples."],
+      ["Do", "Use list for text options, which take Menu's rows and check the chosen one, with icon for an icon before the label; use grid for icons, swatches or samples."],
       ["Do", "Give an option without text a textValue, so typing reaches it, and an aria-label, so it is named."],
       ["Do", "Set selectionFollowsFocus when a preview beside the set should follow the keys."],
       ["Do", "Group options with ListBoxSection: its title names the group, and the arrows cross from one group to the next."],
@@ -242,7 +244,7 @@ export default {
       ["Enter or Space", "Chooses the focused option; with multiple, adds or removes it."],
       ["Shift+Up or Shift+Down", "With multiple, moves and adds the options passed over; Shift+Home or Shift+End adds through to the end."],
       ["Ctrl+A or Cmd+A", "With multiple, chooses every option, or none when all are chosen."],
-      ["A or Z", "Any letter: typing a letter or a prefix jumps to the next option whose text starts with it."],
+      ["A or Z", "Any letter: typing a letter or a prefix jumps to the next option whose text starts with it; a repeated letter cycles."],
     ],
     aria: [
       ["role=\"listbox\"", "On the root."],
@@ -324,7 +326,7 @@ export default {
     // Spec: Anatomy, Decisions; source: primitives.tsx Panel, PanelSection, PanelRow, PanelStack.
     parts: {
       root: "The surface, 240 wide by default (--area-panel-inline-size), with its edge, corner and resting shadow; flush drops them.",
-      resize: "With resizable, the separator on one edge, painted as Splitter's handle: drag it, use the arrow keys, or double-click for defaultWidth.",
+      resize: "With resizable, the separator on one edge, painted as Splitter's handle: drag it, use the arrow keys, or double-click (Enter from the keyboard) for defaultWidth.",
       bar: "The header row, the tool bar at md (a window bar is the region bar): the title and an action at its end, as far from the end as from the top, its corner the panel's less that; no rule beneath it (bareBar is the default now and deprecated).",
       title: "The panel's title, a heading (h2 by default) that names the panel region.",
       body: "A Scroll area between the bar and the footer, holding the sections and rows, inset on every side.",
@@ -340,7 +342,8 @@ export default {
       rows: "A collapsible section's rows, hidden while it is collapsed.",
       row: "A PanelRow: a caption above one or two equal control columns, and an optional trailing action square.",
       "row-label": "A row's caption, muted; give two to caption each column.",
-      "row-controls": "The row's control columns: one control spans both, two share them equally.",
+      "row-controls": "The row's control columns: one control spans both, two share them equally. Two Number fields stack when a value would be cut.",
+      "row-cell": "With a caption for each of two controls, one caption and its control, so they stay together when the pair stacks.",
       "row-action": "The trailing square for one icon button.",
       stack: "A PanelStack: a label above a control that needs the whole width.",
       footer: "Pinned below the body, outside its scroll, with no rule above it (bareFooter is the default now and deprecated).",
@@ -356,6 +359,7 @@ export default {
       ["Enter or Space", "On a collapsible heading, opens or closes its section."],
       ["Left or Right", "On the separator, moves the edge by a small step (Shift for a larger one)."],
       ["Home or End", "On the separator, sets the minimum or maximum width."],
+      ["Enter", "On the separator, puts defaultWidth back, as a double-click does; nothing without one."],
       ["Escape", "During a drag, puts the width back where it started."],
     ],
     aria: [
@@ -388,7 +392,7 @@ export default {
     parts: {
       root: "The area the two regions share, in a row or a column; it owns nothing else.",
       pane: "A region: the sized one keeps its size, the other takes the rest; each scrolls on its own.",
-      handle: "The 1 line between the regions, with a 4 hit area that grows to 12 after the pointer rests; a 2 line on hover, the Selection color while dragging.",
+      handle: "The 1 line between the regions. Its hit area is 4, 12 once the pointer rests and 20 on touch, so the panes' edges stay pressable; the keys do the same job. A 2 line on hover, the Selection color while dragging.",
     },
     states: {
       resizing: "The handle is being dragged: the line is the Selection color and the cursor stays the resize cursor everywhere.",
@@ -426,14 +430,14 @@ export default {
     // Spec: Anatomy, Decisions; source: BoxModel.tsx.
     parts: {
       root: "The margin box: a grey ground inside a solid edge at the container corner.",
-      label: "A box's name (Margin, Border, Padding) at its top start; rename them with labels.",
+      label: "A box's name (Margin, Border, Padding) at its top start; rename them with labels. In a narrow figure a name that would meet its value is left out.",
       side: "A box's value zone on one side: top, right, bottom or left.",
       value: "A drawn number: spacing in the tone's ink, border widths in the default ink, the size strong; a missing value shows a dash.",
       border: "The border box on the surface, with its border widths and corner radii.",
       corner: "A corner radius, set on its corner's diagonal.",
       padding: "The padding box, filled in the tone.",
       content: "The centre box with the content's width × height.",
-      caption: "A note at the bottom end of the margin, such as \"border-box\".",
+      caption: "A note at the bottom end of the margin, such as \"border-box\"; left out where it would meet the margin's value.",
     },
     aria: [
       ["role=\"img\", aria-label", "Always: named from the values given, as \"Margin 24, border 1, padding 16, radius 8, size 608 × 184\"."],
@@ -465,7 +469,7 @@ export default {
     // Source: TokenRow.tsx (a native button when copyable).
     keyboard: [
       ["Tab", "When copyable, moves focus to the row."],
-      ["Enter or Space", "When copyable, copies; \"Copied\" is announced once."],
+      ["Enter or Space", "When copyable, copies; \"Copied\" is announced once. When the clipboard refuses, Copy failed is announced and shown under the row."],
     ],
     aria: [
       ["aria-label", "When copyable: \"Copy <name>, <value>\" unless you name it."],
@@ -544,7 +548,8 @@ export default {
       ["Do", "Set accept, maxSize and multiple: drops are checked like the picker, and misses come back through onReject with the reason."],
       ["Do", "Put the types and size allowed in hint; it also describes the upload button."],
       ["Do", "Show each file as a FileUploadItem in a FileUploadList, reporting progress, then complete or an error with retry."],
-      ["Do", "Set name when a form should submit the chosen files."],
+      ["Do", "Set name when a form should submit the files. It submits the ones last accepted, chosen or dropped, never a rejected one."],
+      ["Do", "Put it in a Field for a visible label, help text, an error or a required mark; they reach the upload button."],
       ["Do", "Set invalid to give the zone the field's error edge when a choice fails your validation, and say why in hint: it takes the error ink."],
       ["Don't", "Expect it to upload: you send the files and report each one's progress."],
       ["Don't", "Rely on drag and drop alone: the zone's button is how keyboard and screen-reader users choose files."],
@@ -571,8 +576,9 @@ export default {
       ["Enter or Space", "Opens the file picker."],
     ],
     aria: [
-      ["aria-describedby", "On the upload button, pointing at the hint when there is one."],
-      ["aria-invalid", "On the upload button while invalid."],
+      ["aria-labelledby", "In a Field, on the upload button: the field's label, then the button's own words."],
+      ["aria-describedby", "On the upload button, pointing at the hint when there is one, then a Field's description and message."],
+      ["aria-invalid", "On the upload button while invalid, from a Field's error too, and after a submit that found a required file missing."],
       ["aria-hidden", "On the hidden file input and the icon."],
       ["aria-live", "Not on the component: a change of an item's status is said with its name (\"<name>: Complete\", or the error) through the page's shared announcer."],
     ],
@@ -612,15 +618,15 @@ export default {
     },
     // Spec: Behavior and accessibility (the native scroller's keys).
     keyboard: [
-      ["Tab", "Moves focus to the scroller, unless viewportProps sets tabIndex -1."],
+      ["Tab", "Moves focus to the scroller while it has something to scroll, unless viewportProps sets tabIndex -1."],
       ["Up or Down", "Scrolls the focused region a step."],
       ["Left or Right", "Scrolls a region that overflows sideways."],
       ["PageUp or PageDown", "Scrolls the focused region by a page."],
     ],
     aria: [
       ["aria-hidden", "On the overlay bars: they repeat what the native scroller exposes."],
-      ["tabindex", "0 on the scroller by default; pass -1 through viewportProps when the content has its own Tab stops."],
-      ["aria-label", "Pass it through viewportProps when the scroller is a region of its own."],
+      ["tabindex", "0 on the scroller while it has something to scroll; pass -1 through viewportProps when the content has its own Tab stops."],
+      ["role=\"region\", aria-label", "On a scroller named through viewportProps: pass a name when it is a region of its own."],
     ],
   },
 };

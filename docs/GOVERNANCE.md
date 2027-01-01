@@ -122,6 +122,7 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
 | Bottom band | `footer` | A component's bottom band: its buttons, a note. Never `foot` | Dialog |
 | Title | `title` | A component's or an item's own title, a shown file or card name included | Card |
 | Control name | `label` | A control's visible name | Field |
+| Heading level | `headingLevel` | The outline level of a component's or a part's heading, a number. Never `level` or `titleLevel` (owner, D-50, 2026-12-22); `titleAs="p"` stays where a title may leave the outline | Section heading |
 | Second line | `description` | The line that explains a title or a label. Never `lede` or `subtitle` | Page header |
 | Tabular facts | `meta` | Facts in a column of their own: a size, a time, +N −N; never the second line | Asset row |
 | End cluster | `actions` | The slot for the buttons at the end of a band or an item, however many it holds | Alert |
@@ -155,12 +156,16 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   (`MIGRATIONS`), with the same fields.
 
 **Booleans** are adjectives for the non-default state (`fullWidth`, `iconOnly`, `flush`,
-`pill`). CSS modifiers are kebab-case, React props camelCase.
+`pill`), and never start with `on`, which reads as a handler: a part on a painted color takes `overColor` (Button, Badge, Code,
+Token; `onColor` is its deprecated alias; owner, D-51, 2026-12-22). CSS modifiers are kebab-case, React props camelCase.
 
 **Behaviour API:**
 
 - a value is `value` / `defaultValue` / `onValueChange(value, event)`: every field and choice group, Input, Textarea,
   Select and Password field beside native `onChange` (which runs first), and Checkbox group as an array (2026-11-07);
+- a held value (`value`) wins: a change the page does not take is not shown, submitted or told again. A family holds its
+  value with `useControllableValue`, and what it draws beside it (typed text, a time's parts, a hue) with `useValueView`
+  (`controllable-value.ts`, `value-view.ts`; K-03, 2026-12-30);
 - several chosen from a list is `multiple`, its set `values` / `defaultValues` / `onValuesChange(values, event)` in the
   list's order (Custom select, List box, and File grid and Asset grid through it; components audit V7, 2026-11-07), so
   `value` never changes type with a mode. Checkbox group and Toggle group, whose every choice is a control of its own,
@@ -169,9 +174,15 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   (Table's headings, V3); a fold is `open` / `defaultOpen` / `onOpenChange(open, event)`, as an overlay (Table's row
   groups' and Description list's `expanded` are deviations, renamed when they reopen);
 - on/off is `checked` or `selected`;
-- an overlay is `open` / `defaultOpen` / `onOpenChange`, and so is any list or menu a field or button opens (Combobox,
+- an overlay is `open` / `defaultOpen` / `onOpenChange(open, event)`, and so is any list or menu a field or button opens (Combobox,
   Custom select, Tag picker, the Date pickers, Time field, Split button, Zoom control, Context menu; Nav group's fold);
+- a change callback for open, a fold or a value, chosen or ticked included, passes the event as its second argument. The others
+  report a state the component also moves on its own (by scroll, time or typing) and pass the value alone: `onVisibleChange`,
+  `onQueryChange`, `onInputChange`, `onMonthChange`, `onActiveChange`, `onEditingChange`, `onModelChange` and Color picker's
+  `onViewChange` (Chart's `onViewChange` passes its press; owner, 2026-12-28, RV-08). A value change with no React event
+  behind it passes none: a held stepper's repeats, the eyedropper, a Number field scrub put back with Escape;
 - a close is `onDismiss` / `dismissLabel`;
+- a default is `defaultValue` or `defaultChecked`, and a form reset returns to the latest one ([Design system](DESIGN_SYSTEM.md));
 - read-only is `readOnly`, painted `data-read-only` (never `readonly`);
 - can't act now is `inactive`, its reason `inactiveText`, painted `data-inactive` with `aria-disabled` (Button, Menu item,
   Nav item; components audit V2, 2026-11-07). `disabled` is for a control that truly can't act; the choice is
@@ -185,7 +196,7 @@ family's own part with no shared job (Calendar's `day-number`) takes its own nam
   back by `onReset` (Setting row; Filter bar); both draw the one change dot (components audit N4, N5, 2026-11-07);
 - a region's length is `size` / `defaultSize` / `onSizeChange(size, event)` with `minSize` / `maxSize`, in px, and a
   double-click on its handle puts `defaultSize` back (Splitter; components audit N6, 2026-11-07). Panel's `width` /
-  `defaultWidth` / `onWidthChange(width)` predates it and is a known deviation (no event);
+  `defaultWidth` / `onWidthChange(width, event)` predates it and keeps its names;
 - series a legend hides are `hiddenKeys` / `defaultHiddenKeys` / `onHiddenKeysChange(keys, event)`, and showing a thing
   or a table of the same data is `view` / `defaultView` / `onViewChange(view, event)` (`"chart"` or `"table"`; Chart, components
   audit N7, 2026-11-07);
@@ -224,8 +235,6 @@ listed in `packages/styles/scripts/vocabulary.mjs`, the source the lint reads, n
 - `inactive` on Property list (recorded 2026-11-07, V2): there it means a property switched off (a
   layer's hidden fill), painted `data-inactive`, not the can't-act-now state above. Rename it (`hidden`) when Property
   list is next reopened, with a deprecated alias;
-- `onWidthChange(width)` on Panel without the event (recorded 2026-11-07, N6): give it the event, as Splitter's
-  `onSizeChange(size, event)`, when Panel is next reopened;
 - `size="xs"` on Avatar (recorded 2026-11-07, components audit O7): an avatar on a line of text, the text line tall (18 at
   type 13, 20 at 14), measured at 20 in two reference products' profile and sidebar rows and used by the app's activity
   rows. A real use at a measured size, not the ramp's tier; no other family takes `xs`.

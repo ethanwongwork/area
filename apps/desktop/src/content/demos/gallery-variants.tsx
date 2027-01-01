@@ -11,6 +11,10 @@ export const GalleryTabsLarge = () => <Tabs size="lg" items={[{ value: "one", la
 export const GalleryTabsPlate = () => <Tabs aria-label="Tabs, plate" selection="plate" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 /* The plate at sm, a panel's or an inspector's views. */
 export const GalleryTabsPlateSmall = () => <Tabs aria-label="Tabs, plate, small" selection="plate" size="sm" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsPlateLarge = () => <Tabs aria-label="Tabs, plate, large" selection="plate" size="lg" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsPlateVertical = () => <Tabs aria-label="Tabs, plate, vertical" selection="plate" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsVerticalSmall = () => <Tabs aria-label="Tabs, vertical, small" size="sm" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
+export const GalleryTabsVerticalLarge = () => <Tabs aria-label="Tabs, vertical, large" size="lg" orientation="vertical" items={[{ value: "one", label: "Item one", content: "Body text" }, { value: "two", label: "Item two", content: "Body text" }, { value: "three", label: "Item three", content: "Body text" }]} />;
 
 export const GalleryToastNeutral = () => <Toast icon={<InfoIcon />}>Body text</Toast>;
 
@@ -19,8 +23,8 @@ export const GalleryAlertWarning = () => <Alert tone="warning" icon={<WarningIco
 /* Caution and discovery, Button's and Badge's seven tones (components audit 2026-11-07, O4). */
 export const GalleryAlertCaution = () => <Alert tone="caution" icon={<WarningIcon />} title="Title">Body text</Alert>;
 export const GalleryAlertDiscovery = () => <Alert tone="discovery" icon={<SparkleIcon />} title="Title">Body text</Alert>;
-export const GalleryToastCaution = () => <Toast tone="caution" icon={<WarningIcon />}>Body text</Toast>;
-export const GalleryToastDiscovery = () => <Toast tone="discovery" icon={<SparkleIcon />}>Body text</Toast>;
+export const GalleryToastCaution = () => <Toast tone="caution">Body text</Toast>;
+export const GalleryToastDiscovery = () => <Toast tone="discovery">Body text</Toast>;
 
 /* Figma's inspector fields: a letter in the leading slot that also drags the value. */
 export const GalleryNumberFieldPrefix = () => (
@@ -47,6 +51,17 @@ const tableBody = (interactive = false) => (
 const tableHead = <thead><tr><th scope="col">Name</th><th scope="col">Status</th><TableHeaderCell numeric>Value</TableHeaderCell></tr></thead>;
 export const GalleryTableLarge = () => <Table size="lg" aria-label="Table">{tableHead}{tableBody()}</Table>;
 export const GalleryTableInteractive = () => <Table interactive aria-label="Table">{tableHead}{tableBody(true)}</Table>;
+// Flush: no frame; text and rules on the content's edges, a row's plate reaching past them.
+export const GalleryTableFlush = () => <Table flush interactive aria-label="Table">{tableHead}{tableBody(true)}</Table>;
+// Baseline: cells of different sizes stand on one line.
+export const GalleryTableBaseline = () => (
+  <Table baseline aria-label="Table">
+    <tbody>
+      <tr><td><span style={{ fontSize: "var(--area-title-sm-size)", lineHeight: "var(--area-title-sm-leading)" }}>Name</span></td><td>Description</td></tr>
+      <tr><td>Name</td><td>Description</td></tr>
+    </tbody>
+  </Table>
+);
 // Fixed: term / value rows whose first column is the label column, so tables stacked in one feed line up.
 export const GalleryTableFixed = () => (
   <Table layout="fixed" aria-label="Table">
@@ -63,6 +78,12 @@ export const GallerySeparatorSpacing = () => (
     <p style={{ margin: 0 }}>Body text</p>
     <Separator spacing="normal" />
     <p style={{ margin: 0 }}>Body text</p>
+  </div>
+);
+
+export const GallerySeparatorVerticalSpacing = () => (
+  <div style={{ display: "flex", alignItems: "center", fontSize: "var(--area-ui-size)", lineHeight: "var(--area-ui-leading)" }}>
+    <span>Item one</span><Separator orientation="vertical" spacing="normal" /><span>Item two</span>
   </div>
 );
 

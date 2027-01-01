@@ -118,6 +118,8 @@ root      div.area-custom-select[data-open]        owns: variant/size locals, la
   trigger button.__trigger[role=combobox]          owns: height, edge, radius, fill, lift, focus, sides (inset.css)
     icon     span.__icon      square --_icon (single selection, when the chosen option has one); a Color swatch
                               there takes the icon keyline, the box less 4 (color-swatch.md, 2026-10-19)
+    sizer    span.__sizer     [data-labels] every label, in an unseen box of no height, so the width is the longest one's
+                              (P3-04; not on ghost or fullWidth); holds the value
     value    span.__value     truncation; [data-placeholder] ink; with `multiple`, the chosen labels joined by ", "
     chevron  span.__chevron   square --_icon, input-chevron ink
   input[type=hidden] × 1, or one per value with `multiple`   form value
@@ -199,7 +201,7 @@ these captures predates the 2026-10-08 decision (check only now; Decisions).
 | check on two-line rows | centred in the row | Peer: Menu's description row | Notion aligns it with the title; see Open questions |
 | group label | Menu label: the rows' size at 500, muted, row pitch (Nav's, 2026-10-22) | Peer: Menu (one label pattern) | Notion 12/14.4 500 |
 | group rule | Menu separator, between groups only | Notion (rule between sections) | Combobox groups have no rule |
-| grid layout | list spans its Field (or its trigger, ≥ 224), ≤ 432 tall; cells in `repeat(auto-fill, minmax(76px, 1fr))` (48 for icon-only cells, five swatches across), 2 apart, 4 padding, row radius; preview 4:3, radius the cell's less its 4 inset, Folder's edge (`stroke-width`, `border`); chosen: the frame in `stroke-selected` at `selected-width`; label `text-xs`, muted, the chosen one default ink | owner-approved review page 2026-10-23 (three 84 cells across a 268 field); List box grid (2 gap, row plates); Folder (edge) | `pick`: no product measured for a grid select; 432 holds four rows of cells where the list's 324 holds three |
+| grid layout | list spans its Field (or its trigger, ≥ 224), ≤ 432 tall; cells in `repeat(auto-fill, minmax(5.85 × ui-size, 1fr))`, 76 at type 13 (3.7 × ui-size, 48, for icon-only cells, five swatches across, 2 at their sides), 2 apart, 4 padding, row radius; preview 4:3, radius the cell's less its 4 inset, Folder's edge (`stroke-width`, `border`); chosen: the frame in `stroke-selected` at `selected-width`; label `text-xs`, muted, the chosen one default ink | owner-approved review page 2026-10-23 (three 84 cells across a 268 field); List box grid (2 gap, row plates); Folder (edge) | `pick`: no product measured for a grid select; 432 holds four rows of cells where the list's 324 holds three |
 | list placement | overlay engine: 4 below, flips, ≥ trigger width and 224, ≤ 324 tall; the list scrolls in a Scroll area (owner 2026-10-09) | Peer: Combobox | — |
 
 ## States
@@ -228,7 +230,7 @@ chosen); Home / End open on the first / last; a letter opens on the next label s
 Open: ↑/↓ move (clamped, disabled rows skipped), Home / End, Page Up / Down by 10, Enter and Space
 choose and close, Tab chooses and moves on, Alt+↑ chooses and closes, Escape closes; typing within
 half a second searches as one string, a repeated letter cycles. Clicking a row chooses it and
-returns focus to the trigger; blur closes. `onOpenChange(open)` reports opening and closing;
+returns focus to the trigger; blur closes. `onOpenChange(open, event)` reports opening and closing;
 `required` sets `aria-required` on the trigger. `name` submits the value through a hidden input; an
 uncontrolled select restores `defaultValue` on form reset. Forced colours: Menu's rules.
 With `multiple` (`CustomSelect.tsx:54-63`): the value is `values` / `defaultValues` /
@@ -500,3 +502,57 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **C3.** `required` is a hidden required value (`form-value.tsx`): an empty submit is stopped, the trigger takes focus
   and is `aria-invalid` until an option is chosen; the browser's message is said.
 - Tests: `interaction-pass.test.mjs`, `cohesion.test.mjs` (Escape guards); behaviour `pickers`, `forms`.
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · An empty list says so (SF-32)
+
+- With no items the list shows `emptyText` in both forms; the plain form opened a blank strip 10 tall. While it loads with no items yet, the empty listbox takes no room.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · Grid cells follow the type (PK-9)
+
+- The grid's column minimums are multiples of the interface size, 76 and 48 at type 13 as before, and a swatch cell's words have 2 at each side (was 4), so "Orange" and "Purple" are whole at every type.
+
+### 2026-12-27 · One picker trigger (K-05)
+
+- Custom select's and Date picker's trigger was written twice, line for line: its layout, motion, icon box and value. It is once in `input.css` ("One picker trigger"); each file keeps its paint inputs (Select's seam, the ghost plate). Computed styles are the same in every state and setting measured.
+- A ghost trigger draws no Field shadow, as Date picker's: with that setting above 0 it threw a shadow with no fill or edge over it.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key or blur that did it. A form reset closes the list with none. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · Closes when disabled
+
+- Put out of use (`disabled`, `readOnly`) while open, it closes and tells `onOpenChange(false)` with no event; it only hid, and opened by itself when it was usable again. A page that keeps `open` true has it open again. The same holds for Combobox, Date picker, Date range picker and Time field, and for Split button and Zoom control (`disabled`, `loading`, Zoom control's `inactive`).
+
+### 2026-12-27 · Leaving and choosing again (C5A-22, C5A-27)
+
+- The letters typed are forgotten as the list closes: `b b Escape d` within a second opened nothing and now opens on the d.
+- With a filter, a press on an empty part of the page gives focus back to the trigger (it was the page's).
+
+### 2026-12-28 · On its own, as wide as its longest option (P3-04; owner took the recommendation)
+
+- As Select, and the same widths: 62.2 for 10 / 25 / 100 at md, 203.1 for a 24-letter option (both were 256). In a Field, a Setting row or a Panel row, the field's 256 or its column (RV2-01, RV2-07); `fullWidth` fills; ghost follows its value as before.
+- A trigger that starts empty also has room for its placeholder. A list with icons keeps room for one. With `multiple`, two joined labels end in an ellipsis and do not widen it.
+- Date picker and Date range picker share the trigger and keep the field's 256: their value has no list to measure.
+- Held by the behaviour `field-widths` and `field-details` suites.
+
+### 2026-12-30 · The list's edge on Glow (C7B-05)
+
+- On Glow the list, and Date picker's panel, take the edge every overlay has (dark 1.64 → 2.37; light 1.28 → 1.15, as the Menu's). They read the field's edge,
+  which they inherit by sitting inside it.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` or `defaultValues` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

@@ -17,7 +17,7 @@
  *   bg-brand-page,    the primary family's lightest (light) or deepest (dark) rung as a page, its 900 as a deep ground with
  *   bg-brand-ground   its label; the page and the inverse ground with no brand
  */
-import { type BuiltScale, type ScaleSpec, type Theme, buildScale } from "../color/scale.ts";
+import { type BuiltScale, type ScaleSpec, type Theme, buildScale, solidHoverHex, solidRestHex } from "../color/scale.ts";
 import { type Family, brandFamily, harmonisedFamily, supportingFamilies, PALETTE_SUPPORT, paletteFamily } from "../color/brand.ts";
 import { SRGB, deltaEOk, parseHex, rgbToOklab } from "../color/oklab.ts";
 import { apcaMagnitude, wcagContrastHex } from "../color/contrast.ts";
@@ -50,9 +50,9 @@ const SUPPORT_LEVELS: Record<Theme, { soft: Level; strong: Level }> = { light: {
 const SURFACE_LEVELS: Record<Theme, { page: Level; ground: Level }> = { light: { page: 25, ground: 900 }, dark: { page: 975, ground: 900 } };
 
 /** A brand family's scale, its solid starting from the label that reads better on the brand colour. */
-function brandScale(id: string, hex: string, theme: Theme) {
+export function brandScale(id: string, hex: string, theme: Theme) {
   const own = brandFamily(hex);
-  const spec: ScaleSpec = { id, kind: "chromatic", family: own.family, exact: own.anchor, ...(own.label === "#000000" ? { solidForeground: "dark" as const } : {}) };
+  const spec: ScaleSpec = { id, kind: "chromatic", family: own.family, exact: own.anchor, keepRest: true, ...(own.label === "#000000" ? { solidForeground: "dark" as const } : {}) };
   return { own, scale: buildScale(spec, theme) };
 }
 
@@ -80,9 +80,9 @@ function tonalTokens(prefix: "secondary" | "tertiary", scale: BuiltScale, base: 
     out[name.replace("accent", prefix)] = resolveAlias(alias, lookup, theme);
   }
   if (shade !== null) {
-    const step = scale.solidSteps[shade], hexAt = (level: Level) => scale.steps.find(s => s.level === level)!.hex;
-    out[`${prefix}-solid`] = hexAt(step.level);
-    out[`${prefix}-solid-hover`] = hexAt(step.hover);
+    const step = scale.solidSteps[shade];
+    out[`${prefix}-solid`] = solidRestHex(scale.steps, step);
+    out[`${prefix}-solid-hover`] = solidHoverHex(scale.steps, step);
     out[`fg-on-${prefix}`] = step.fg;
   }
   return out;
@@ -148,7 +148,7 @@ export function resolveBrandTheme(selection: BrandSelection): BrandTheme {
   if (status === "harmonised") for (const role of STATUS) {
     const id = ROLE_SCALES[role as keyof typeof ROLE_SCALES];
     const own = CHROMATIC_SCALES.find(s => s.id === id)!;
-    given[role] = buildScale({ id: `brand-${role}`, kind: "chromatic", family: harmonisedFamily(id, brand.primary), ...(own.solidForeground ? { solidForeground: own.solidForeground } : {}) }, theme);
+    given[role] = buildScale({ id: `brand-${role}`, kind: "chromatic", family: harmonisedFamily(id, brand.primary), keepRest: true, ...(own.solidForeground ? { solidForeground: own.solidForeground } : {}) }, theme);
   }
   // Shade: the brand's nearest readable shade unless one is chosen, as Auto stands for the solver's own elsewhere.
   const solid = selection.solid?.[theme] && selection.solid[theme] !== "auto" ? selection.solid : { light: shade, dark: shade };
@@ -158,7 +158,7 @@ export function resolveBrandTheme(selection: BrandSelection): BrandTheme {
     if (!made || step === null) return null;
     const at = made.scale.solidSteps[step];
     return { hex: brand[key]!, anchor: made.own.anchor, hue: Math.round(made.own.hue), character: Math.round(made.own.character * 100) / 100, shade: step,
-      button: made.scale.steps.find(s => s.level === at.level)!.hex, label: at.fg };
+      button: solidRestHex(made.scale.steps, at), label: at.fg };
   };
   const secondary = brand.secondary ? brandScale("brand-secondary", brand.secondary, theme) : null;
   const tertiary = brand.tertiary ? brandScale("brand-tertiary", brand.tertiary, theme) : null;

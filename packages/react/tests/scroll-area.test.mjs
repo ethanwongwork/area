@@ -17,5 +17,5 @@ test("a focusable native scroller holding the children, with two hidden overlay 
 test("type maps to a modifier; viewportProps name the scroller or drop its Tab stop", () => {
   const html = render(h(ScrollArea, { type: "always", viewportProps: { "aria-label": "Layers", tabIndex: -1, className: "extra" } }, "x"));
   assert.match(html, /area-scroll-area--always/);
-  assert.match(html, /<div tabindex="-1" aria-label="Layers" class="area-scroll-area__viewport extra">/);
+  assert.match(html, /<div role="region" aria-label="Layers" tabindex="-1" class="area-scroll-area__viewport extra">/);
 });

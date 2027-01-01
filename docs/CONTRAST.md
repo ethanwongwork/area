@@ -38,6 +38,16 @@ lowers a page's luminance at the same lightness: a red tint at 8 on a 92 page ha
 `layers.test.ts` checks every vivid and tonal ink, of every named accent and every hue at full and lowest strength, on
 every tinted page (hues in 15° steps, Tint 1 to 16).
 
+**The vivid inks are solved on the grounds they are words on** (2026-12-22; system review C-02). `fg-<tone>-vivid` colours
+validation messages, plain and outline Badges, diff markers and danger rows, so in light it is solved on the recessed
+layer, a well, a card or tile toned darker and a hovered row, not only on the white page: 4.63:1 or more at the defaults,
+where it read 4.15 to 4.38 (danger #e80945 → #da0840, success #00853c → #007d38, info #006df5 → #0066e7). In dark a light
+page lifts it for a well and a hovered row; the defaults hold. The change letters (`fg-change-*`) are solved on the deepest
+selected row too, and muted text on a mark in a selected row (a Count, a keycap; #646464 → #636363). Checked by the colour
+sweep (`VIVID_GROUNDS`) and `layers.test.ts`, at every ground, Layers and Card shade. The Badge's
+bright marks still dip under 3:1 on a hovered (2.70 to 2.76) or selected row in light (C-20): it matters where a dot
+stands alone, and the fix is Badge's darker tint marks.
+
 **Outlines, marks and dark vivid inks follow the ground too** (`HOLD`, color/layers.ts; plan B, 2026-11-19). The tone and
 hue outlines (`<tone>-border` at 1.3:1, `-border-strong` at 1.9:1 and, in dark, Lc 15), the light status and label marks
 (`fg-<tone>-mark`, which the hue icons read, 3:1) and the dark vivid inks (`fg-<role>-vivid`, syntax, 4.5:1 and Lc 60 on
@@ -67,6 +77,12 @@ presented as universally conforming. A token test passing is not proof of render
 conformance on arbitrary backgrounds. Historical paint
 measurements are in Git history (`archive/docs/batches/V01/`, removed after commit `2f90f2d`).
 
+**Words on a plate over a color, on glass or over a picture** (owner, 2026-12-30). A state never takes contrast from the words on
+it: over a color, a plate under a light ink is black (`overColor`: 4.6:1 at rest, 5.7 hovered, 6.6 pressed, on every
+material, since it takes none). On a see-through part the quiet inks step toward the body ink until they keep 4.5:1 over any page, to Transparency 6
+([Theming](THEMING.md), `data-area-material`). Design card's name and detail over a white picture read 6.19:1 and 4.67:1 at
+least, from the screen (behaviour suite `data-cards`).
+
 ## Tone contrast, the one deliberate exception
 
 Tone contrast (`axes/tone-floor.ts`, 2026-11-02) lets a theme trade contrast for colour in one place: the words of the
@@ -93,12 +109,26 @@ a theme is **below WCAG AA for those words**, by the owner's choice, for brighte
   Stepper, Step, Queue, Color, Box model, Board and Attachment. A theme that lowers the floor lowers it for all of them.
   Field and Choice messages use the vivid inks, which never move.
 
+## Owner exceptions, 2026-12-22
+
+Two looks the owner kept after seeing the measured alternative (docs/research/system-review-2026-12-22, section 7). They
+are exceptions to the 3:1 mark target, not a new floor: no gate is lowered for them, no assertion covers them, and a new
+component does not take them as precedent.
+
+- **Bright status dots in light** (D-06, ST-03): Away in Presence reads 2.08:1 on white, Indicator's warning dot 2.08 and its
+  caution dot 1.74. They keep the bright solids; the mark role (`fg-<tone>-mark`) would read 3.72. A dot is never the only
+  sign: Presence and Indicator carry the state in their name.
+- **Bright accent fills on their track in light** (D-69, SS-11): with Selection or Action on Accent, a yellow, lime or orange
+  fill in Progress, Meter, Slider's bar and Switch reads 1.33, 1.17 and 1.61:1 on the #e2e2e2 track. They keep the bright
+  solid alone, with no darker end or edge. The value is also in the control's label or `aria-valuenow`.
+
 ## Roles
 
 - `border-decorative`: seams inside a container (Panel, Code block and Command palette rules, Menu
   and Toolbar separators) and the edges of filled shapes; never the only control or state cue. Its
   design floor is not a required-indicator accessibility floor. `border-float` frames floating surfaces.
-- `border-divider`: rules that stand on their own (Separator, Tabs track, Table rows and frame).
+- `edge-dividers`: every rule between rows and sections (Separator, the Tabs track, Table rows), the Dividers stroke group.
+- `border-divider`: a line that carries something of its own: Chart's baseline, an outline Token row's edge.
 - `border-faint`, `border-subtle`, `border`, `border-hover`: supplementary visual definition.
 - `stroke-control`, `stroke-control-hover`, `stroke-selected`: strong endpoints for
   control identification and selection.
@@ -109,8 +139,11 @@ a theme is **below WCAG AA for those words**, by the owner's choice, for brighte
 - `edge-control`, `edge-control-hover`, `edge-selected`, `edge-accent`, `fill-toggle`:
   presentation roles selecting quiet or strong endpoints according to contrast preference.
   `input-edge-soft` (a soft field's resting edge: the Fields stroke group's, or the strong edge) and `composer-edge`
-  (Composer's frame: the card edge, or the strong stroke) follow the same switch, so every field reaches 3:1 under
-  increased contrast (boundary sweep, 2026-10-15).
+  (Composer's frame, or the strong stroke) follow the same switch, so every field reaches 3:1 under
+  increased contrast (boundary sweep, 2026-10-15). `composer-edge` is the frame of Composer, of Approval and of a host's own
+  question card: in light the Blocks group's edge (owner, D-27, 2026-12-22), which takes that switch too, and in dark the
+  card edge, which reads stronger (owner, 2026-12-23: "restore the stronger dark edge"). As an empty control's edge, it keeps half at Edge contrast 0
+  (`edge-blocks-control` in light; 2026-12-28: 1.12:1 light, 1.16:1 dark, where it vanished).
 - `edge-<group>` (the twelve stroke groups, axes/stroke-groups.ts, 2026-10-30): a decorative amount of the text colour
   at standard contrast, which a group may set to 0; the level takes each one the rest of the way to `stroke-control`
   (3:1), so More restores every group's edge whatever its amount. A required boundary never rides a group (the fixed
@@ -154,7 +187,8 @@ Rails are fills, not strokes: `fill-track` / `fill-track-hover` (Progress, Meter
 at every level, since the fill or thumb on them is what has to read (under More the 3:1 rail left an accent fill 1.2:1).
 Switch outlines instead, as macOS does: its edge and an off thumb's ring take the strong stroke.
 Without a root preference, CSS follows `prefers-contrast: more`. Derivations must be
-re-emitted at axis and preference boundaries. Text/invalid colors remain independent.
+re-emitted at axis boundaries. The preference sets only its level on the root, where the derivations are already
+declared, so they follow it unrepeated (`emit/css.ts`, 2026-12-23). Text/invalid colors remain independent.
 
 Components consume semantic roles. Keep palette values verbatim. Tonal supplementary
 borders are measured blends of existing readable ink and canonical surface; their design
@@ -233,7 +267,20 @@ plate: the selection ink at 5.1:1 or more in light and Lc 66 in dark; dark muted
 lowest, above the Lc 58.7 it has on the neutral selected plate of the same ground.
 
 `packages/styles/src/forced-colors.css` uses system colors for required marks, selected
-states, invalid indications and focus; Select restores its native arrow. These rules do
+states, invalid indications and focus; Select restores its native arrow. Its rules (2026-12-22, SF-24):
+
+- **What stands on the system selection is HighlightText**: every word, icon and mark in a selected row, tab, option or chip.
+  A mark's or a button's fill goes and its edge takes the same colour. A key keeps its own cap.
+- **Colour that is the content keeps its paint, with a CanvasText edge**: swatches, a color picker's tracks, a meter's parts
+  and key, a chart's series, a count on an Indicator.
+- **A frame or a line drawn as a fill or a shadow comes back at one width**: Board's cards and columns, Approval's answers,
+  a folder, and every divider painted as a background.
+- **An interactive Design card's hover and press are a Highlight edge**, on every look (2026-12-28, RV2-05; 2026-12-30, C7B-14):
+  a fill does not show there. A chosen one keeps a Highlight edge inside its focus ring (C7B-13).
+- **Disabled is GrayText at full strength**, never dimmed a second time by an opacity. **Invalid is a dashed CanvasText
+  edge**, on a group's boxes too; Mark is a yellow that does not show on white.
+
+These rules do
 not replace native Windows forced-colors execution or assistive-technology testing.
 Respect motion preferences without removing the meaning of loading/progress states.
 

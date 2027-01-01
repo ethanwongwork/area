@@ -1,11 +1,12 @@
+import { cutTitle } from "./cut-title.ts";
 import { LinkAnchor } from "./link-component.tsx";
-import { forwardRef, useId, useRef } from "react";
+import { createContext, forwardRef, useContext, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
+import type { AnchorHTMLAttributes, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, Ref } from "react";
 import { cx, navVariants, tooltipVariants, MANIFESTS, type VariantProps } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { AnchoredTooltip } from "./Overlays.tsx";
-import { useOpenState } from "./overlay.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { measureSoon, observeLayout } from "./after-layout.ts";
 
@@ -27,6 +28,9 @@ export interface NavProps extends HTMLAttributes<HTMLElement> {
    */
   selection?: VariantProps<typeof MANIFESTS.nav>["selection"];
 }
+
+/** The Nav's axis, for the rules between its runs. */
+const NavAxis = /* @__PURE__ */ createContext<NavProps["orientation"]>("vertical");
 
 /** The current item's box in a trough: its row when it has actions, else the item itself. */
 const CURRENT = ':scope > .area-nav__item[aria-current]:not([aria-current="false"]), :scope > .area-nav__row > .area-nav__item[aria-current]:not([aria-current="false"])';
@@ -87,7 +91,7 @@ export const Nav = /* @__PURE__ */ forwardRef<HTMLElement, NavProps>(function Na
       onKeyDown={trough ? keys : onKeyDown}
       {...rest}
     >
-      {children}
+      <NavAxis.Provider value={orientation}>{children}</NavAxis.Provider>
     </nav>
   );
 });
@@ -108,8 +112,8 @@ export interface NavGroupProps extends HTMLAttributes<HTMLDivElement> {
    * @default true
    */
   defaultOpen?: boolean;
-  /** Called when the group folds or opens. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the group folds or opens, with the press that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
   /** Controls at the heading's end (a section's New), apart from the fold. */
   actions?: ReactNode;
   /**
@@ -126,18 +130,19 @@ export const NavGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, NavGroupProps
   const labelId = useId();
   const itemsId = useId();
   const folds = Boolean(label && (onOpenChange || defaultOpen !== undefined));
-  const [open, setOpen] = useOpenState(openProp, defaultOpen ?? true, onOpenChange);
-  const shown = !folds || open !== false;
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen ?? true, onOpenChange);
+  const shown = !folds || open;
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => setOpen(!shown, event);
   return (
     <div ref={ref} className={cx("area-nav__group", nested && "area-nav__group--nested", className)} role={label ? "group" : undefined} aria-labelledby={label ? labelId : undefined} {...rest}>
       {label ? (
         <div className={cx("area-nav__label", sticky && "area-nav__label--sticky")} id={folds ? undefined : labelId}>
           {folds ? (
-            <button type="button" className="area-nav__toggle" id={labelId} aria-expanded={shown} aria-controls={itemsId} onClick={() => setOpen(!shown)}>
+            <button type="button" className="area-nav__toggle" id={labelId} aria-expanded={shown} aria-controls={itemsId} onClick={toggle} {...cutTitle}>
               <span>{label}</span>
               <span className="area-nav__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
             </button>
-          ) : <span>{label}</span>}
+          ) : <span {...cutTitle}>{label}</span>}
           {actions ? <div className="area-nav__actions">{actions}</div> : null}
         </div>
       ) : null}
@@ -186,6 +191,8 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
   // Disabled wins; an inactive item is unavailable as disabled is, but stays a Tab stop.
   const inactive = Boolean(inactiveProp) && !disabled;
   const unavailable = disabled || inactive;
+  // The reason shows on hover and focus and describes the item, as an Area Tooltip does; a cut name leaves the hover to it.
+  const reason = inactive && inactiveText != null && inactiveText !== false;
   const anchor = (
     <LinkAnchor
       ref={ref}
@@ -213,21 +220,20 @@ export const NavItem = /* @__PURE__ */ forwardRef<HTMLAnchorElement, NavItemProp
           {icon}
         </span>
       ) : null}
-      {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text">{children}</span>}
+      {icon && (children === undefined || children === null || children === false) ? null : <span className="area-nav__text" {...(reason ? {} : cutTitle)}>{children}</span>}
       {trailing ? <span className="area-nav__trailing">{trailing}</span> : null}
     </LinkAnchor>
   );
-  // The reason shows on hover and focus and describes the item, as an Area Tooltip does.
-  const link = inactive && inactiveText != null && inactiveText !== false
+  const link = reason
     ? <AnchoredTooltip trigger={anchor} side="right" surface={props => <div role="tooltip" className={tooltipVariants({})} {...(props as HTMLAttributes<HTMLDivElement> & { ref: Ref<HTMLDivElement> })}>{inactiveText}</div>} />
     : anchor;
   return actions ? <div className={cx("area-nav__row", revealActions && "area-nav__row--reveal")}>{link}<div className="area-nav__actions">{actions}</div></div> : link;
 });
 
-/** A rule between runs of items. Horizontal navs get a vertical hairline instead. */
 /** NavSeparator's props: its element's own attributes. */
 export type NavSeparatorProps = HTMLAttributes<HTMLDivElement>;
-/** A rule between runs. Takes a ref and native props, as MenuSeparator does (audit S17). */
-export const NavSeparator = forwardRef<HTMLDivElement, NavSeparatorProps>(function NavSeparator({ className, ...rest }, ref) {
-  return <div ref={ref} role="separator" className={cx("area-nav__separator", className)} {...rest} />;
+/** A rule between runs of items; a vertical hairline, and said as one, in a horizontal nav. Takes a ref and native props, as MenuSeparator does (audit S17). */
+export const NavSeparator = /* @__PURE__ */ forwardRef<HTMLDivElement, NavSeparatorProps>(function NavSeparator({ className, ...rest }, ref) {
+  const horizontal = useContext(NavAxis) === "horizontal";
+  return <div ref={ref} role="separator" aria-orientation={horizontal ? "vertical" : undefined} className={cx("area-nav__separator", className)} {...rest} />;
 });

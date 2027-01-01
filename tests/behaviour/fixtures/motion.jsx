@@ -2,9 +2,9 @@
 // for the list highlight, and a solid and a ghost Button for the press. ⌘K opens the Command palette by shortcut.
 // window.__probe(selector) reads an element's resting values and its running CSS transitions; window.__sample(selector,
 // ms) records opacity, scale and translate on every frame.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Button, Menu, MenuItem, Popover, PopoverBody, Tooltip, CustomSelect, Dialog, Drawer, CommandPalette, Toaster, useToaster, Progress, Tag, Pagination } from "@area/react";
+import { Button, Menu, MenuItem, Popover, PopoverBody, Tooltip, CustomSelect, Dialog, Drawer, CommandPalette, Toaster, useToaster, Progress, Tag, Toggletip, Pagination, AccordionItem, EditSummary, EditSummaryChange, EditSummaryFile, DescriptionList, DescriptionListItem, OTPField, IndicatorAnchor, Indicator, ScrollToLatest } from "@area/react";
 import "@area/styles/area.css";
 
 window.__log = [];
@@ -28,6 +28,12 @@ document.addEventListener("transitionrun", event => {
   window.__runs.push({ el, property: event.propertyName, duration: a?.effect.getTiming().duration, easing: a?.effect.getTiming().easing });
 }, true);
 window.__ran = (selector, property) => window.__runs.filter(r => r.el.matches(selector) && (!property || r.property === property)).map(({ el, ...rest }) => rest);
+// Heights of an element, frame by frame, from the call until `ms` have passed.
+window.__heights = (selector, ms) => new Promise(resolve => {
+  const out = [], t0 = performance.now();
+  const tick = () => { out.push(Math.round(document.querySelector(selector).getBoundingClientRect().height * 10) / 10); if (performance.now() - t0 < ms) requestAnimationFrame(tick); else resolve(out); };
+  requestAnimationFrame(tick);
+});
 window.__sample = (selector, ms) => new Promise(resolve => {
   const frames = [], t0 = performance.now();
   const tick = () => {
@@ -47,6 +53,8 @@ function Toasts() {
 function App() {
   const [palette, setPalette] = useState(false);
   const [value, setValue] = useState(20);
+  const [hideMark, setHideMark] = useState(false);
+  const conversation = useRef(null);
   useEffect(() => {
     const onKey = event => { if ((event.metaKey || event.ctrlKey) && event.key === "k") { event.preventDefault(); setPalette(true); } };
     addEventListener("keydown", onKey);
@@ -72,6 +80,7 @@ function App() {
       <Button id="press-ghost" variant="ghost">Cancel</Button>
       <Tag id="press-tag" onDismiss={() => {}} dismissLabel="Remove Design">Design</Tag>
       <Pagination id="press-pages" pageCount={5} page={2} />
+      <Toggletip id="press-tip" content="A note" />
     </div>
     <div style={{ inlineSize: 240 }}><Progress id="progress" label="Upload" value={value} /></div>
     <Button id="progress-step" onClick={() => setValue(v => (v >= 100 ? 20 : v + 40))}>Step</Button>
@@ -79,6 +88,23 @@ function App() {
       { id: "export", label: "Export", onSelect: () => window.__log.push("cmd:export") },
       { id: "rename", label: "Rename", onSelect: () => window.__log.push("cmd:rename") },
     ]} />
+    <div style={{ inlineSize: 320, display: "grid", gap: 16 }}>
+      <AccordionItem id="fold-accordion" title="Section one">Body text<br />Body text<br />Body text<br />Body text</AccordionItem>
+      <div id="fold-accordion-next">Body text</div>
+      <EditSummary id="fold-edits" title="2 changes" code={<><EditSummaryFile name="one.css" added={2} deleted={1} /><EditSummaryFile name="two.css" added={2} deleted={1} /></>}>
+        <EditSummaryChange name="Save button" property="Corner" from="6" to="8" />
+      </EditSummary>
+      <DescriptionList id="fold-list" layout="columns" visibleCount={1}>
+        {["One", "Two", "Three", "Four"].map(n => <DescriptionListItem key={n} term={`Label ${n}`}>Value</DescriptionListItem>)}
+      </DescriptionList>
+    </div>
+    <OTPField id="otp" aria-label="Code" length={4} />
+    <IndicatorAnchor id="mark" indicator={<Indicator label="New" />} invisible={hideMark}><Button>Inbox</Button></IndicatorAnchor>
+    <Button id="mark-toggle" onClick={() => setHideMark(v => !v)}>Read</Button>
+    <div style={{ position: "relative" }}>
+      <div id="latest-scroll" ref={conversation} style={{ blockSize: 80, overflow: "auto" }}><div style={{ blockSize: 800 }}>Body text</div></div>
+      <ScrollToLatest id="latest" scrollRef={conversation} />
+    </div>
     <div style={{ blockSize: 600 }} />
   </>;
 }

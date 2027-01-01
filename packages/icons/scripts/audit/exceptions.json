@@ -189,6 +189,34 @@
    ]
   }
  },
+ "parts.dots-rings": {
+  "cake": {
+   "reason": "flames over candles: the dot means something, it is not the dot of an i, ! or ? (OP '2026-12-28', kept by the owner, P3-10; spec 'Frame corners, 2026-12-28')",
+   "values": [
+    2.75
+   ]
+  },
+  "clip-content": {
+   "reason": "crop marks: the dot means something, it is not the dot of an i, ! or ? (OP '2026-12-28', kept by the owner, P3-10; spec 'Frame corners, 2026-12-28')",
+   "values": [
+    1.5
+   ]
+  },
+  "midi": {
+   "reason": "controls over keys: the dot means something, it is not the dot of an i, ! or ? (OP '2026-12-28', kept by the owner, P3-10; spec 'Frame corners, 2026-12-28')",
+   "values": [
+    1.5,
+    2.5
+   ]
+  },
+  "mosque": {
+   "reason": "lights on towers: the dot means something, it is not the dot of an i, ! or ? (OP '2026-12-28', kept by the owner, P3-10; spec 'Frame corners, 2026-12-28')",
+   "values": [
+    1.5,
+    2.5
+   ]
+  }
+ },
  "parts.arrowheads": {
   "folder-sync": "spec folder-sync: cloud-sync's mark at 0.8 with 'reset-style L heads 1.25'"
  },

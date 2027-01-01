@@ -95,6 +95,13 @@ export const GalleryAssetCardMosaicStrip = () => (
   <AssetCard style={{ inlineSize: 448 }} aspect="wide" mosaic="strip" name="Group one" actions={more("Group one")}
     group={["images/david-tee.jpg", "images/chip-filter.png", "images/chip-pixels.png", "images/david-tee.jpg"]} />
 );
+/* Mosaic collage: the group's first three, one large at the start and two stacked beside it. */
+export const GalleryAssetCardMosaicCollage = () => (
+  <AssetCard style={card} mosaic="collage" name="Group one" actions={more("Group one")} group={["images/david-tee.jpg", "images/chip-filter.png", "images/chip-pixels.png"]} />
+);
+/* Caption overlay: the name and actions lie over the picture on hover and focus. The tile holds them shown, as if pointed
+   at, or it is a plain picture (P3-23, owner 2026-12-28); leave `headProps` out in use. */
+export const GalleryAssetCardCaptionOverlay = () => <AssetCard style={card} caption="overlay" headProps={{ style: { opacity: 1 } }} media="images/david-tee.jpg" fit="cover" name="David Tee" actions={more("David Tee")} />;
 export const GalleryAssetCardLandscape = () => <AssetCard style={card} aspect="landscape" media={<Button>Button</Button>} name="Button" />;
 /* Name below: the head under the frame, the card's inset above it. */
 export const GalleryAssetCardCaptionBelow = () => <AssetCard style={card} caption="below" media={<Button>Button</Button>} name="Button" />;

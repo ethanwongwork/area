@@ -96,7 +96,7 @@ export const InputAction = /* @__PURE__ */ forwardRef<HTMLButtonElement, InputAc
  * The shell carries the chrome and the input inside it is stripped bare, which is what
  * lets icons, affixes and the focus ring share one border box.
  */
-export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, InputProps>(function Input(
+export const Input = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, InputProps>(function Input(
   props,
   ref,
 ) {
@@ -135,8 +135,10 @@ export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, I
   const validationStatus = validationStatusProp ?? group.validationStatus;
   const invalidState = validationStatus === "error" || invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const resolvedValidationStatus = invalidState ? "error" : validationStatus ?? fieldValidationStatus;
+  // A trigger that is read-only only to typing: it opens a picker (a Popover's, a Menu's or a Dialog's aria-haspopup), which
+  // changes its value, so it is painted as the editable field it is (review of Phase 2, PR-18).
+  const picks = rest["aria-haspopup"] !== undefined && rest["aria-haspopup"] !== false && rest["aria-haspopup"] !== "false";
   const startIcon = icon ?? leadingIcon;
-  const spinnerSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
   const resolvedLoaderPosition = loaderPosition === "auto" ? (startIcon ? "leading" : "trailing") : loaderPosition;
 
   return (
@@ -148,11 +150,11 @@ export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, I
       {...(resolvedValidationStatus === "success" ? { "data-success": "" } : {})}
       {...(resolvedValidationStatus === "warning" ? { "data-warning": "" } : {})}
       {...(disabled ? { "data-disabled": "" } : {})}
-      {...(readOnly ? { "data-read-only": "" } : {})}
+      {...(readOnly && !picks ? { "data-read-only": "" } : {})}
       {...(loading ? { "data-loading": "" } : {})}
     >
       {loading && resolvedLoaderPosition === "leading" ? (
-        <span className="area-input__icon"><Spinner size={spinnerSize} label={loadingText} /></span>
+        <span className="area-input__icon"><Spinner label={loadingText} /></span>
       ) : startIcon ? (
         <span className="area-input__icon" aria-hidden="true">
           {startIcon}
@@ -175,7 +177,7 @@ export const Input = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, I
       {suffix ? <span className="area-input__affix">{suffix}</span> : null}
       {loading && resolvedLoaderPosition === "trailing" ? (
         <span className="area-input__icon">
-          <Spinner size={spinnerSize} label={loadingText} />
+          <Spinner label={loadingText} />
         </span>
       ) : trailingAction ? (
         trailingAction

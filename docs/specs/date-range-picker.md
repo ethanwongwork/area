@@ -143,3 +143,39 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 - **C3.** `required` is a hidden required value (`form-value.tsx`): a submit without a range is stopped, the trigger
   takes focus and is `aria-invalid` until one is chosen; the browser's message is said. A form Reset now puts back `defaultValue`.
 - Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+### 2026-12-22 · The ring reads on the chosen day (SF-65)
+
+- The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Rows keep the list's gap (SF-32)
+
+- A group's rows, and the presets, are `ui-row-gap` apart; they touched.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The range in the name (SF-50)
+
+- With an `aria-label` or a Field label, the field's accessible name is the label and the shown range.
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels`, passed on to the Calendar, with the panel, field, presets and Clear words.
+
+### 2026-12-23 · The chosen preset wears the plate (D-12)
+
+- A chosen preset takes Menu's selected plate with its check, as every value picker's row (DESIGN_SYSTEM.md, "Selected rows"); it showed the check alone.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

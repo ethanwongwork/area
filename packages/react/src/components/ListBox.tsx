@@ -17,7 +17,7 @@ import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode, 
 import { cx } from "../variants.ts";
 import type { MANIFESTS, VariantProps } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
-import { TYPEAHEAD_RESET } from "./Overlays.tsx";
+import { useTypeahead } from "./list-keys.ts";
 
 type Layout = NonNullable<VariantProps<typeof MANIFESTS.listBox>["layout"]>;
 
@@ -33,7 +33,7 @@ interface ListBoxContext {
   focused: (value: string, event: SyntheticEvent) => void;
 }
 
-const Context = createContext<ListBoxContext | null>(null);
+const Context = /* @__PURE__ */ createContext<ListBoxContext | null>(null);
 
 const OPTION = '[role="option"]';
 /** The options this listbox owns, in document order, visible and enabled. */
@@ -86,7 +86,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
   const anchor = useRef<string | undefined>(undefined);
   const [focusValue, setFocusValue] = useState<string>();
   const [first, setFirst] = useState<string>();
-  const typed = useRef({ text: "", at: 0 });
+  const typeahead = useTypeahead();
 
   // A new set, kept in the options' order (values no longer listed keep their place at the end).
   const commit = useCallback((next: Set<string>, event: SyntheticEvent) => {
@@ -136,7 +136,7 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
   // DOM cannot change while React renders (performance pass, 2026-11-25).
   const listed = box.current == null ? null : new Set(optionsOf(box.current).map(option => option.dataset.value));
   const present = (candidate: string | null | undefined) => candidate != null && (listed == null || listed.has(candidate));
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- the options are children read from the page after every draw; it sets only what changed
     const node = box.current;
     if (!node) return;
     const options = optionsOf(node);
@@ -203,13 +203,8 @@ export const ListBox = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxProps>(
         if (multiple) toggle(current.dataset.value, event); else select(current.dataset.value, event);
         return;
       default: {
-        // Typeahead: printable keys build a prefix for a second, as Menu's (TYPEAHEAD_RESET).
         if (event.key.length !== 1 || !/\S/.test(event.key)) return;
-        const now = Date.now();
-        typed.current = { text: (now - typed.current.at > TYPEAHEAD_RESET ? "" : typed.current.text) + event.key.toLowerCase(), at: now };
-        const text = (option: HTMLElement) => (option.dataset.text ?? option.textContent ?? "").trim().toLowerCase();
-        const after = [...options.slice(index + (typed.current.text.length === 1 ? 1 : 0)), ...options];
-        next = after.find(option => text(option).startsWith(typed.current.text));
+        next = options[typeahead.find(event.key, { count: options.length, from: index, text: row => options[row]!.dataset.text ?? options[row]!.textContent ?? "" })];
         if (!next) return;
       }
     }
@@ -249,12 +244,14 @@ export interface ListBoxItemProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   textValue?: string;
   /** The option can't be chosen; the keys skip it. */
   disabled?: boolean;
+  /** An icon before the label in the list layout, in Menu's icon slot; a grid's option draws its own content. */
+  icon?: ReactNode;
   /** What the option shows: its label, an icon, a swatch. */
   children?: ReactNode;
 }
 
 export const ListBoxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxItemProps>(function ListBoxItem(
-  { value, textValue, disabled: disabledProp, className, children, onClick, onFocus, ...rest },
+  { value, textValue, disabled: disabledProp, icon, className, children, onClick, onFocus, ...rest },
   ref,
 ) {
   const box = useContext(Context);
@@ -291,6 +288,7 @@ export const ListBoxItem = /* @__PURE__ */ forwardRef<HTMLDivElement, ListBoxIte
       {...rest}
     >
       {list ? <>
+        {icon ? <span className="area-menu__icon" aria-hidden="true">{icon}</span> : null}
         <span className="area-menu__text">{children}</span>
         {/* A value picker's row shows its value with the active plate and the check (DESIGN_SYSTEM.md, "Selected rows"). */}
         <span className="area-menu__check" aria-hidden="true"><Glyph name="check" /></span>

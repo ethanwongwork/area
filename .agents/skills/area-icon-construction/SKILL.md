@@ -214,7 +214,7 @@ they fit?"); name the simplification in the icon's construction line.
 | … is off the diagonal pixel lattice | Pick endpoints with x + y (rising) or x − y (falling) whole. Whole shifts keep the lattice; half shifts break it. |
 | … is not at 0°, 45° or 90° | Use the three angles, or declare `data-angles="free"` when the concept sets the angle (a bolt, a wing, a Σ). |
 | corner at x,y is …°; below 45° … | The lint fails a join of two consecutive straight segments of one stroked path under 45° (not joins between paths, not filled-only shapes). Round it with `icon-geometry fillet` (an arc, r ≥ 1, or 0.75 on small points), or open the angle. 45–60° passes the lint but is allowed only on a straight-line glyph join with a round join; the audit lists each as info (`angles/acute`; construction-system, Acute corners, delegated 2026-11-29). `data-acute="sharp"` only for objects sharp by nature, with the owner. |
-| shapes p and q leave a …px gap; move them … | Apply the distance it names. Tight/standard near misses are usually 0.05–0.15: a 0.25 shift of one part, or a radius. Diagonal near misses at rounded corners need the corner radius changed, not the position. |
+| shapes p and q leave a …px gap; move them … | Apply the distance it names. A miss is usually 0.05–0.15: a 0.25 shift of one part, or a radius. Aim at 2.5 between centre-lines, not the floor. Diagonal near misses at rounded corners need the corner radius changed, not the position. |
 | shapes p and q close to …px in the filled variant | Filled lines are 1.5px: move the parts the named distance apart, or turn a free end away. |
 | an enclosed counter is …px across; make it … | Grow or shrink the pocket by the named amount (a radius, a line's position), make the detail solid, or remove the pocket. |
 | ink … exceeds the … keyline | Pull the shape in, or declare the keyline that fits it (square 13, circle 14 for round or sparse frames, horizontal 14 × 11, vertical 11 × 14). |
@@ -223,7 +223,7 @@ they fit?"); name the simplification in the icon's construction line.
 | stroked shapes must have fill=none | A solid is `fill="currentColor"` with no stroke, its axis edges on the grid. |
 | an off icon draws the shared slash | `M2 2L14 14`, the shape cut one-sided (`icon-geometry slash`). |
 | a knockout lies outside every solid | The detail isn't over a solid: draw it as a plain line, or as a line with a `halo`. |
-| a dot is r 1 or r 0.75 | ⌀2 for marks, ⌀1.5 for details inside a shape; `data-dot="free"` for a recorded solid. |
+| a dot is r 1, 0.875 or 0.75 | ⌀2 for marks, ⌀1.75 for the dot of an i, ! or ?, ⌀1.5 for details inside a shape; `data-dot="free"` for a recorded solid. |
 
 The lint does not see three things; `docs/research/icon-review/2026-10-07/geometry-audit.mjs [names]`
 lists them (2026-10-07): a join that bends by 2–25° (a near-tangent kink; deliberate corners such as the
@@ -242,7 +242,7 @@ command prints absolute paths ready for a source.
 - `slash "<d>" "2,2 14,14"`: the off icons' one-sided cut round the shared slash (`--both`
   cuts both sides).
 - `cut "<d>" "x,y x,y … | …" [clear]`: a shape cut open round lines in front of it (marks,
-  arrows, rain, a bolt), 2.25 by default (use 2.3 when a result lands at 1.12).
+  arrows, rain, a bolt), 2.5 by default, the system's floor.
 - `behind "<back d>" "<front d>" [clear]`: the overlap cut round a closed shape in front
   (coins, people, cloud-sun's sun).
 - `lobes <foot> "cx,cy,r …"`: a lobed outline on a flat foot, left to right (`lobes 12.5
@@ -250,7 +250,7 @@ command prints absolute paths ready for a source.
 - `transform "<d>" <scale> [ax,ay] [dx,dy]`: a family part at another size or place (the
   sparkle in wand, the cloud in cloud-sun). Scaled radii are fine; check that axis edges and
   circle extremes still land on the 0.5 grid.
-- `gap "<d1>" "<d2>"`: the ink gap between two strokes at 1.125 and its step, without a lint run.
+- `gap "<d1>" "<d2>"`: the ink gap between two strokes at the lint's 1.125 (the shipped line is 1.0625), without a lint run.
 
 ## Review checklist
 
@@ -260,14 +260,15 @@ command prints absolute paths ready for a source.
   exactly and changed only by the shared modifier?
 - Does every crossing use the overlap cut, every attached part join, and every mark sit
   where the placement rule puts it?
-- Is every dot ⌀2 or ⌀1.5 by its role?
+- Is every dot ⌀2, ⌀1.75 (i, !, ?) or ⌀1.5 by its role, and each stem dot 2.375 from its stem?
+- Is the badge at one place and one size in both styles?
+- Is every corner r 1, or r 0.5 where the short side is under 3.5?
 - In the filled variant, is every detail over a solid negative space, and is every open
   solid's chord where an edge should be?
 - Is every icon the same apparent size in the balance strip, at 16 and 32px?
-- Is every gap tight, standard or open, and is every counter tight (satellite pockets) or
-  standard?
+- Is every gap 2.5 or more between centre-lines, or its exception recorded, and is every counter 1.5 of ink or more?
 - Is the negative space balanced, with no tiny pocket beside a large one?
-- Does the filled variant keep the outline's silhouette, with knockouts on the gap scale,
+- Does the filled variant keep the outline's silhouette, with knockouts over the gap floor,
   layers separated, and no gap closed by a heavier line?
 - Do related icons share parts, spacing, reading order and derivation?
 - Is every arrowhead balanced about the stroke that arrives at it, and the shared size?

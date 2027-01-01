@@ -7,7 +7,7 @@ import { ScrollArea } from "@area/react";
 const frame = {
   blockSize: "calc(var(--area-space-96) * 2)",
   inlineSize: "calc(var(--area-space-96) * 2)",
-  border: "var(--area-stroke-width) solid var(--area-border-subtle)", // a frame standing alone, no shadow: a required edge
+  border: "var(--area-stroke-width) solid var(--area-edge-cards)", // the Cards group: it was `border-subtle`, the strongest frame in the gallery (system review P3-3)
   "--area-scroll-area-corner": "var(--area-radius-container)",
   borderRadius: "var(--area-scroll-area-corner)",
 } as CSSProperties;

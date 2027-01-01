@@ -41,7 +41,7 @@ export interface MentionProps extends Omit<HTMLAttributes<HTMLElement>, "childre
   rel?: string;
   /** Makes it a button (a person's card, a date's picker) when there is no `href`. */
   onClick?: (event: MouseEvent<HTMLElement>) => void;
-  /** For a button mention. */
+  /** For a button mention: a link cannot be disabled, so with `href` it does nothing. */
   disabled?: boolean;
 }
 

@@ -37,6 +37,25 @@
   }
   .area-toaster[hidden] { display: none; }
   .area-toaster:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); border-radius: var(--area-radius-container); }
+  /* A stack taller than the window (`data-overflowing`, set by Toaster; system review F-14): the region runs the window's
+     height and scrolls. Its margin becomes its padding, so the toasts stay where they were and their shadows aren't
+     clipped; presses pass through that margin to the page. */
+  .area-toaster[data-overflowing] {
+    box-sizing: border-box;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    max-inline-size: 100vw;
+    max-block-size: 100vh;
+    max-block-size: 100dvh;
+    padding: var(--area-space-16); /* the inset it replaces, at every density */
+    overflow: hidden auto;
+    scrollbar-width: none; /* a bar that takes room would push the toasts off their margin; the cut toast says there are more */
+    overscroll-behavior: contain;
+    scroll-padding: var(--area-space-16);
+    pointer-events: none;
+  }
+  .area-toaster[data-overflowing]:focus-visible { outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-toaster[data-overflowing] > .area-toaster__list { pointer-events: auto; }
   .area-toaster__list { display: flex; flex-direction: column; gap: var(--area-ui-cluster); /* independent surfaces (plan A1.2): 8, compact 6 */ margin: 0; padding: 0; list-style: none; }
   /*
    * Motion (docs/MOTION.md, "Toast"; motion pass 2026-10-07). A toast enters from the toaster's
@@ -54,7 +73,9 @@
       translate var(--area-duration-slow) var(--area-ease-out);
   }
   @starting-style {
-    .area-toaster__list > li > .area-toast { opacity: 0; translate: 0 var(--area-space-16); /* spec: MOTION.md toast travel 8–16 */ }
+    /* Once each: a toast that has been shown (`data-shown`) doesn't enter again when a dialog opens or closes and the region
+       moves into it or back (system review M-03). */
+    .area-toaster__list > li:not([data-shown]) > .area-toast { opacity: 0; translate: 0 var(--area-space-16); /* spec: MOTION.md toast travel 8–16 */ }
   }
   .area-toaster__list > li[data-leaving] { pointer-events: none; }
   .area-toaster__list > li[data-leaving] > .area-toast {
@@ -89,7 +110,8 @@
     line-height: var(--area-ui-leading);
   }
 
-  .area-toast:has(.area-toast__title) { border-radius: var(--area-radius-container); --_cc-corner: var(--area-radius-container); }
+  /* A title over a message; a title alone is one line, so it stays a bar (C7A-13). */
+  .area-toast:has(.area-toast__title + *) { border-radius: var(--area-radius-container); --_cc-corner: var(--area-radius-container); }
   .area-toast__icon {
     /* Neutral is the default tone, so the bare class paints as it does (muted icon). */
     color: var(--area-fg-muted);

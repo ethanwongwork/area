@@ -17,6 +17,7 @@
   .area-date-range-picker__presets {
     display: flex;
     flex-direction: column;
+    gap: var(--area-ui-row-gap); /* list rows' own gap (SF-32, 2026-12-22) */
     max-inline-size: none;
     margin: var(--_footer-bleed) var(--_footer-bleed) calc(var(--area-space-6) * -1);
   }

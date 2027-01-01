@@ -74,7 +74,7 @@ function MenuDemo({ groups, empty }: { groups: ComposerMenuGroup[]; empty?: bool
   return (
     <div style={{ ...frame, paddingBlockStart: empty ? 56 : 152 }}>
       <Composer layout="stacked" placeholder="Placeholder" defaultValue={empty ? "@xyz" : "@"}
-        menu={<ComposerMenu aria-label="Label" items={empty ? [{ items: [] }] : groups} activeId={active} onActiveChange={setActive} onPick={() => {}} />} />
+        menu={<ComposerMenu aria-label="Label" items={empty ? [{ items: [] }] : groups} activeId={active} onActiveChange={setActive} onSelect={() => {}} />} />
     </div>
   );
 }
@@ -123,8 +123,8 @@ export const GalleryComposerMenuMentions = () => {
       <div style={{ paddingBlockStart: open ? 240 : 0 }}>
         <Composer layout="stacked" placeholder="Placeholder" value={draft} onValueChange={next => { setDraft(next); setActive(0); }}
           onSubmit={value => { if (!value.trim()) return; setSent({ text: value.trim(), mentions: picked }); setDraft(""); setPicked([]); }}
-          menu={open ? <ComposerMenu id={id} aria-label="People, files and pages" items={groups} emptyLabel="No matches"
-            activeId={current?.id} onActiveChange={next => setActive(matches.findIndex(mention => mention.id === next))} onPick={item => pick(item.id)} /> : undefined}
+          menu={open ? <ComposerMenu id={id} aria-label="People, files and pages" items={groups} emptyText="No results"
+            activeId={current?.id} onActiveChange={next => setActive(matches.findIndex(mention => mention.id === next))} onSelect={item => pick(item.id)} /> : undefined}
           inputProps={{ role: "combobox", "aria-expanded": open, "aria-controls": open ? id : undefined, "aria-autocomplete": "list",
             "aria-activedescendant": current ? `${id}-${current.id}` : undefined }}
           onInputKeyDown={event => {

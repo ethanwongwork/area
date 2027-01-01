@@ -169,3 +169,24 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   `compositionend`. Cleaning folds full-width digits and letters to ASCII first (NFKC), for paste too.
 - **C3.** A form Reset puts back `defaultValue`.
 - Tests: behaviour `pickers`, `forms`.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Motion as Input's (SF-40)
+
+- A slot's fill and edge leave on `quick` and its halo on `fast`; all three left on `fast`.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · Half a code is not a code (fields/F-24)
+
+- With `required`, a code shorter than `length` holds a validity message, so the form can't submit it; the browser accepted two of six characters. An empty field keeps the browser's own message. Additive `incompleteMessage` translates it ("Enter all 6 characters").
+- Minimum width: six md slots and their gaps need 220.

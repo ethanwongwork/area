@@ -76,20 +76,20 @@ Area, headless Chromium (2026-09-27, gallery `behavior-*` tiles):
 |---|---|---|---|
 | layer | native popover, top layer | Popover API baseline; BadgeGroup precedent | — |
 | scope | every anchored surface uses this engine (`useAnchoredPosition`): Popover, Hover card, Menu (and SplitButton's and ToolbarOverflow's menus), Tooltip (and InputAction's hint), the Combobox list. No CSS-only anchored path. The one exception is Select's native picker, anchored by the browser with the same rules (4 from the field, flips, padding inside the viewport) | Audit S16 (owner 2026-09-30) | Hover card and the Combobox list used CSS anchor positioning (`.area-popover-anchor`) |
-| positioning | JS `computePosition` + `position: fixed`, re-run on scroll, resize and size changes | Radix, React Aria, Fluent, Base UI all position in JS | CSS anchor positioning cannot report the side it chose, which the arrow and origin need; Primer's CSS path is flag-gated |
+| positioning | JS `computePosition` + `position: fixed`, re-run on scroll, resize and size changes; closed when its trigger leaves view (SF-43, 2026-12-23) | Radix, React Aria, Fluent, Base UI all position in JS | CSS anchor positioning cannot report the side it chose, which the arrow and origin need; Primer's CSS path is flag-gated |
 | menu gap | 4 (Menu, the Combobox list, Select's picker); a menu opened from a toolbar command clears the bar by 4 (`clearToolbar`) | Radix Themes, Fluent, Primer, shadcn; Figma's toolbelt 4 from the bar | ChatGPT (Radix default) ~1 |
 | popover gap | 8 (Popover, Hover card); + 17 with the arrow | Radix Themes, React Aria, Spectrum 2 (adds arrow size); audit S16 E-5 A for Hover card | — |
 | tooltip gap | 4; + 4 with the arrow | Radix Themes, Fluent, Primer; Spectrum 2 adds the arrow | shadcn, Base UI 0 |
 | viewport padding | 8 | Ariakit 8; Radix Themes 10; React Aria 12 | — |
-| flip / shift | flip to the opposite side when it has more room; shift along the edge | Radix, Floating UI | — |
-| defaults | Menu bottom/start; Popover bottom/center; Tooltip top/center | Radix Themes, Fluent Menu, Primer (start); Radix, Base UI, React Aria tooltips | Popover centres because its arrow sits at the surface's centre |
+| flip / shift | flip to the opposite side when it has more room; a surface asked for beside its trigger, where neither side holds its width, falls below or above it (whichever holds it or has more room, 96 at least), lined up by its `align`; shift along the edge; 8 from the window on every side | Radix, Floating UI (`fallbackAxisSide`) | Off the window until 2026-12-27 (C5B-02) |
+| defaults | Menu bottom/start; Popover bottom/center; Tooltip top/center | Radix Themes, Fluent Menu, Primer (start); Radix, Base UI, React Aria tooltips | Popover centres, so its arrow faces the trigger's centre; shifted at a screen edge, the arrow follows the trigger (SF-43) |
 | menu height | capped at the room on its side, scrolls | Radix Themes `available-height` | — |
 | popover focus | first control, else the surface | Radix FocusScope, Base UI | — |
 | menu focus | surface on pointer, first item on keys, last on ArrowUp | Radix, React Aria; APG | — |
 | menu keys | wrap on; disabled skipped; typeahead resets after 1000ms; Tab closes | wrap: React Aria, Base UI, Fluent; skip: Radix, React Aria; APG Tab | Radix and ChatGPT keep focus on Tab (modal menu); APG, Fluent and Primer close |
 | menu item highlight | focused item takes the hover plate; keyboard focus adds the shared ring | ChatGPT plate; Area menu ring (cohesion audit) | — |
 | dismissal | Escape, outside press, choosing an item; focus returns to the trigger | APG; every system | — |
-| tooltip timing | 500ms; instant for 300ms after another closes; close 0 | Ariakit 500 / 300; Radix skip 300 | Radix 700, Base UI 600, React Aria 1500 |
+| tooltip timing | 300ms; instant for 300ms after another closes; close 0 | Ariakit 500 / 300; Radix skip 300 | Radix 700, Base UI 600, React Aria 1500 |
 | tooltip triggers | hover; keyboard focus only (`:focus-visible`); hidden on press, blur, Escape | React Aria, Base UI, Primer, MUI | — |
 | hover intent | Tooltip and Hover card share one shared hook, `useHoverIntent` (overlay.ts:108-145): a mouse or pen opens after the delay, touch never (a tap activates the trigger); keyboard focus (`:focus-visible`) opens at once; blur closes at once; Escape is one handler in the capture phase on `window` that consumes the event, so the Popover or modal Dialog underneath stays open | Audit E-18 A (owner 2026-09-30) | Tooltip opened for the mouse only and Hover card waited 700ms on focus; each had its own Escape handler |
 | tooltip hover | bridge over the gap on the trigger's side | WCAG 1.4.13; Primer's `::after` bridge | Radix uses a grace polygon |
@@ -119,3 +119,18 @@ Safari, touch, screen readers, RTL alignment on screen, nested popovers.
   shell while the inner input is the trigger). Menu and Tooltip do not take it.
 - 2026-09-28 · a Popover whose only child is a Calendar hugs it (`inline-size: max-content`) instead of
   the 320 reading width (owner: the date picker "extends too big").
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-27 · A controlled `open` decides what shows
+
+- The browser shows or hides a surface before the page is asked (`popovertarget`, Escape, a press outside). When a page holding `open` refused the change, the surface stayed as the browser left it while the trigger's `aria-expanded` said otherwise. `useNativePopover` now applies `open` after each change it tells, so a refused opening closes, and a refused closing shows again with the focus it held. Popover, Menu, Split button, Zoom control, Model picker, Date picker, Date range picker and Time field, Toggletip's pin, and Context menu (its own spec).
+- A hover surface whose page refused is asked again at the next hover or Escape; it was asked once.
+- Not the modals: a modal Dialog, Drawer or Confirm dialog closes on Escape or its own close even when the page keeps `open`, and gives the page back (docs/specs/dialog.md). Kept, owner, 2026-12-28.
+
+### 2026-12-27 · Narrow and short windows (C5B-02, C5B-06)
+
+- A surface beside its trigger flipped but never left that axis, so with room on neither side it stood outside the window: a Popover asked for on the right 184 past a 375 window, a submenu 30 past a 320 one. It falls below or above the trigger, 8 inside the window. With under 96 there too, it covers the trigger rather than leave the window.
+- A capped popover's body scrolls only while three of its lines show (or all of a shorter body); with less room the whole surface scrolls (`data-capped="surface"`; `body` otherwise). A long header had left a body of nothing and a footer drawn on the page. Held by the behaviour `fit-rows` suite.

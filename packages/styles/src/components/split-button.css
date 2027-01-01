@@ -35,6 +35,7 @@
     /* Never under the target floor (owner, 2026-11-13; WCAG 2.5.8): the trigger abuts its action, so its 24 is its own
        box, not borrowed room. 24 at sm (22 at the default, 20 Compact), its own H − 4 from a 28 control up. */
     inline-size: max(calc(var(--_height) - 4px), var(--area-space-24)); /* spec: H − 4 */
+    flex: none; /* the action's words give way, never the target (C5A-12) */
     padding-inline: 0;
     margin-inline-start: calc(-1 * var(--area-stroke-width));
     border-start-start-radius: 0;
@@ -61,7 +62,7 @@
    * Soft and outline use the tone's control line (shadcn: the control border colour).
    */
   /* Both parts are Buttons of one size (`size` reaches each); these name it for the manifest and the gallery (2026-11-07,
-     O7). */
+     O7). The manifest check needs a selector for every value, so empty ones stay. */
   .area-split-button--sm, .area-split-button--md, .area-split-button--lg {}
   .area-split-button--solid > .area-split-button__trigger { --_split-divider: color-mix(in srgb, var(--_on-solid) 24%, transparent); /* spec */ }
   .area-split-button--soft > .area-split-button__trigger,
@@ -69,6 +70,20 @@
   /* A toned trigger disabled is a neutral one (button.css, plan B7.9), so its divider is the neutral line. */
   .area-split-button > .area-split-button__trigger:disabled { --_split-divider: color-mix(in srgb, color-mix(in srgb, var(--_on-solid) 24%, transparent), var(--area-edge-control) calc(var(--_toned) * 100%)); }
   :is(.area-split-button--soft, .area-split-button--outline) > .area-split-button__trigger:disabled { --_split-divider: color-mix(in srgb, var(--_line), var(--area-edge-control) calc(var(--_toned) * 100%)); }
+
+  /*
+   * Loading (owner, D-38, 2026-12-23): the control stays one shape. The trigger can't act until the action ends, so its
+   * chevron alone dims; its fill, edge and divider stay the action's. Dimmed whole, it broke off the solid fill.
+   */
+  .area-split-button > [data-loading]:not(:disabled) ~ .area-split-button__trigger:disabled {
+    opacity: 1;
+    background-color: var(--_bg);
+    border-color: var(--_border);
+    color: var(--_fg);
+  }
+  .area-split-button > [data-loading]:not(:disabled) ~ .area-split-button__trigger:disabled > .area-button__icon { opacity: var(--area-opacity-disabled); }
+  .area-split-button--solid > [data-loading]:not(:disabled) ~ .area-split-button__trigger:disabled { --_split-divider: color-mix(in srgb, var(--_on-solid) 24%, transparent); /* spec */ }
+  :is(.area-split-button--soft, .area-split-button--outline) > [data-loading]:not(:disabled) ~ .area-split-button__trigger:disabled { --_split-divider: var(--_line); }
 
   /*
    * One soft joined recipe (audit S15b, owner 2026-09-30): a neutral soft Split button paints as
@@ -81,7 +96,10 @@
     --_bg-hover: var(--area-bg-component-hover);
     --_bg-active: var(--area-bg-component-pressed); /* the row press plate, past the selected plate (plan B7.3; was the selected plate) */
     --_border: var(--area-edge-buttons);
-    --_border-hover: transparent;
+    --_border-hover: var(--area-edge-buttons);
+    /* The fills above are the whole step: a soft Button's washes over them painted each state twice (2026-12-22). */
+    --_wash-hover: none;
+    --_wash-active: none;
   }
 
   /*
@@ -92,7 +110,7 @@
    * 32) and its chevron sits in a 12px box.
    */
   .area-split-button--ghost { gap: var(--area-stroke-width); }
-  .area-split-button--ghost > :is(.area-split-button__action, .area-split-button__trigger) { border-radius: var(--_radius); }
+  .area-split-button--ghost > :is(.area-split-button__action, .area-split-button__trigger) { border-radius: var(--_shape); /* Button's own corner, a pill when Pills names Button (A13) */ }
   .area-split-button--ghost > .area-split-button__trigger { margin-inline-start: 0; }
   .area-split-button--ghost > .area-split-button__trigger::before { content: none; }
   .area-split-button--icon-only > .area-split-button__trigger {
@@ -102,7 +120,7 @@
   /* A plate half as wide keeps corners instead of turning into a pill at the default (Figma 5 on its
      16px chevron plate): the corner of a box three quarters the Button's height, 6 at the default and compact (4 at Corner 8). */
   .area-split-button--ghost.area-split-button--icon-only > .area-split-button__trigger {
-    border-radius: min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * 0.75 * var(--area-radius-factor)), 2px))); /* even pixels: 6 at the default and compact (radius audit D6; all even) */
+    border-radius: max(min(var(--_radius), max(var(--area-radius-min), round(down, calc(var(--_height) * 0.75 * var(--area-radius-factor)), 2px))), var(--_button-pill) * var(--area-radius-full)); /* full when Pills names Button; even pixels: 6 at the default and compact (radius audit D6; all even) */
   }
 
   /* Chevron (docs/MOTION.md, "Chevron rotation": one rule for every chevron, Accordion's): the
@@ -119,7 +137,7 @@
     inset: auto;
     margin: 0;
     max-inline-size: calc(100vw - var(--area-space-32));
-    max-block-size: var(--area-overlay-available-height, calc(100vh - var(--area-space-32)));
+    max-block-size: var(--area-overlay-available-height, calc(100dvh - var(--area-space-32)));
     overflow: auto;
     color: var(--area-fg-default);
   }

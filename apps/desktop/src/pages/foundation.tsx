@@ -15,7 +15,7 @@
 import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Button, Code, PanelSection, Table, TableCell, TableHeaderCell } from "@area/react";
 import { PlayIcon } from "@area/icons";
-import { useStudio, Workspace } from "../studio.tsx";
+import { Workspace } from "../studio.tsx";
 import { CanvasSection, FEED_TABLE, Tile, TileGrid } from "../tile.tsx";
 import { useFeedLayout, ViewControls } from "../view-controls.tsx";
 import { CanvasSettings } from "../canvas-settings.tsx";

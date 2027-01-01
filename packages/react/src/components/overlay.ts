@@ -10,11 +10,19 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLayoutEffect } from "./layout-effect.ts";
-import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject } from "react";
+import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, RefObject, SyntheticEvent } from "react";
 import { LONG_PRESS, LONG_PRESS_CLICK, LONG_PRESS_SLOP } from "./timing.ts";
 
 export type OverlaySide = "top" | "right" | "bottom" | "left";
 export type OverlayAlign = "start" | "center" | "end";
+
+/**
+ * What opened or closed a surface, the second argument of every `onOpenChange` (GOVERNANCE.md, section 4): React's event
+ * for a press or a key, the browser's own for what it reports itself (a popover's `toggle`, a shortcut on the window).
+ * Nothing did it when a form reset, a trigger scrolled away or an action finished, so the argument is optional.
+ */
+export type OpenChangeEvent = SyntheticEvent | Event;
+type SetOpen = (open: boolean, event?: OpenChangeEvent) => void;
 
 export interface PositionOptions {
   side: OverlaySide;
@@ -24,8 +32,8 @@ export interface PositionOptions {
   /** Space kept between the surface and the viewport edge. */
   padding: number;
   /** The box to place against, when it is not the trigger's own box (a menu that clears the
-   * toolbar its trigger sits in). Defaults to the trigger's bounding box. */
-  anchorRect?: (trigger: HTMLElement) => Rect;
+   * toolbar its trigger sits in). Defaults to the trigger's bounding box. `side` is the one being tried. */
+  anchorRect?: (trigger: HTMLElement, side: OverlaySide) => Rect;
 }
 
 export interface Rect { x: number; y: number; width: number; height: number }
@@ -43,10 +51,15 @@ export interface Position {
 }
 
 const OPPOSITE: Record<OverlaySide, OverlaySide> = { top: "bottom", bottom: "top", left: "right", right: "left" };
+const beside = (side: OverlaySide) => side === "left" || side === "right";
+/** The least room above or below worth falling to: about three rows, under which a capped surface shows too little. */
+const FALL_ROOM = 96;
 
 /**
  * Places `floating` beside `anchor` inside `viewport`. The preferred side flips to the
- * opposite one when it does not fit and the opposite fits better; the surface then shifts
+ * opposite one when it does not fit and the opposite fits better. Beside its anchor a surface has to fit whole (its
+ * width is never capped to the room left there), so where neither side holds it, it falls below or above, whichever
+ * holds it or has the more room, and only with no room there either does it cover its anchor (C5B-02). It then shifts
  * along its edge to stay `padding` inside the viewport. Coordinates are viewport-relative,
  * for a `position: fixed` surface. Right-to-left callers mirror `align` before calling.
  */
@@ -61,7 +74,11 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
 
   let side = options.side;
   if (room(side) < need(side) && room(OPPOSITE[side]) > room(side)) side = OPPOSITE[side];
-  const vertical = side === "top" || side === "bottom";
+  if (beside(side) && room(side) < need(side)) {
+    const across = room("bottom") >= floating.height || room("bottom") >= room("top") ? "bottom" : "top";
+    if (room(across) >= Math.min(floating.height, FALL_ROOM)) side = across;
+  }
+  const vertical = !beside(side);
 
   // Main axis.
   let x = 0, y = 0;
@@ -87,6 +104,7 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
   if (vertical) {
     x = place(anchor.x, anchor.x + anchor.width - floating.width, anchor.x + (anchor.width - floating.width) / 2, floating.width, viewport.width);
   } else {
+    x = clamp(x, floating.width, viewport.width);
     y = place(anchor.y, anchor.y + anchor.height - floating.height, anchor.y + (anchor.height - floating.height) / 2, floating.height, viewport.height);
   }
 
@@ -96,14 +114,29 @@ export function computePosition(anchor: Rect, floating: { width: number; height:
   return { x: Math.round(x), y: Math.round(y), side, align: options.align, availableHeight: Math.floor(availableHeight), originX: Math.round(originX), originY: Math.round(originY) };
 }
 
+/**
+ * Closes a surface whose control stops being usable (disabled, read-only) while it is open, and tells the page: only
+ * hidden, it came back by itself when the control was usable again. One that starts out of use keeps its `defaultOpen`.
+ */
+export function useCloseWhenOff(off: boolean, open: boolean, setOpen: SetOpen) {
+  const was = useRef(off);
+  useEffect(() => {
+    if (off && !was.current && open) setOpen(false);
+    was.current = off;
+  }, [off]); // eslint-disable-line react-hooks/exhaustive-deps -- closes as the control goes out of use, never on an opening the page makes since
+}
+
 /** Controlled or uncontrolled open state. */
-export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+export function useOpenState(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: SetOpen | undefined) {
   const [local, setLocal] = useState(defaultOpen ?? false);
   const value = open ?? local;
-  const set = useCallback((next: boolean) => {
+  // The latest callback, so a listener or timer made when a surface opened tells the caller's current one.
+  const change = useRef(onOpenChange);
+  change.current = onOpenChange;
+  const set = useCallback<SetOpen>((next, event) => {
     if (open === undefined) setLocal(next);
-    onOpenChange?.(next);
-  }, [open, onOpenChange]);
+    change.current?.(next, event);
+  }, [open]);
   return [value, set] as const;
 }
 
@@ -115,14 +148,20 @@ export function useOpenState(open: boolean | undefined, defaultOpen: boolean | u
  * - Keyboard focus (`:focus-visible`) opens at once; blur closes at once.
  * - Escape closes only this surface, in the capture phase on `window`, and is consumed so the
  *   Popover or modal Dialog the trigger sits in stays open (WCAG 1.4.13, audit E-4).
+ * - It reports changes only: a blur, a press or a leave while closed is not a close.
  */
-export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, { delay, closeDelay, onClose }: { delay: number; closeDelay: number; onClose?: () => void }) {
+export function useHoverIntent(open: boolean, setOpen: SetOpen, { delay, closeDelay, onClose }: { delay: number; closeDelay: number; onClose?: () => void }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const clear = () => clearTimeout(timer.current);
-  const show = (wait = delay) => { clear(); if (wait <= 0) setOpen(true); else timer.current = setTimeout(() => setOpen(true), wait); };
-  const hide = (wait = closeDelay) => {
+  const now = useRef(open);
+  now.current = open;
+  // Told once until the next render, which a page that refuses gets too: it is asked again the next time.
+  const [, tell] = useState(0);
+  const change: SetOpen = (next, event) => { if (next !== now.current) { now.current = next; setOpen(next, event); tell(count => count + 1); } };
+  const show = (event?: OpenChangeEvent, wait = delay) => { clear(); if (wait <= 0) change(true, event); else timer.current = setTimeout(() => change(true, event), wait); };
+  const hide = (event?: OpenChangeEvent, wait = closeDelay) => {
     clear();
-    const close = () => { onClose?.(); setOpen(false); };
+    const close = () => { onClose?.(); change(false, event); };
     if (wait <= 0) close(); else timer.current = setTimeout(close, wait);
   };
   useEffect(() => clear, []);
@@ -132,21 +171,20 @@ export function useHoverIntent(open: boolean, setOpen: (open: boolean) => void, 
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
       event.stopPropagation();
-      hide(0);
+      hide(event, 0);
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- one listener per opening; hide reads the latest state when called
   return {
     show, hide, clear,
     /** True for a pointer that can hover; touch is left to the trigger's own activation. */
     hovers: (event: { pointerType: string }) => event.pointerType === "mouse" || event.pointerType === "pen",
     /** Keyboard focus shows the surface at once; a pointer's focus does not. */
-    focused: (event: { currentTarget: Element }) => { if (event.currentTarget.matches(":focus-visible")) show(0); },
+    focused: (event: SyntheticEvent) => { if (event.currentTarget.matches(":focus-visible")) show(event, 0); },
   };
 }
 
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * How a surface was opened, for the motion (docs/MOTION.md, "Opened from the keyboard"; plan A5.2, 2026-11-11): every
@@ -193,18 +231,34 @@ export function useToggleEvent(node: RefObject<HTMLElement | null>, handler: (ev
 }
 
 /**
+ * A surface that took focus gives it back to what opened it when it closes with focus still inside or on nothing: Escape,
+ * a choice, or a press on an empty part of the page. A press on another control keeps that control's focus. The one rule of
+ * every trigger (C5A-27); a field whose focus never left it (Combobox, Tag picker) is simply left by such a press. In a
+ * modal such a press focuses the `<dialog>` itself, which is nothing too.
+ */
+export function giveFocusBack(surface: HTMLElement | null, trigger: HTMLElement | null | undefined) {
+  const active = document.activeElement;
+  if (!active || active === document.body || surface?.contains(active) || (active.localName === "dialog" && active === trigger?.closest("dialog"))) trigger?.focus({ preventScroll: true });
+}
+
+/**
  * Keeps a native popover in step with `open`, and reports light dismiss (outside press,
  * Escape) back through `onOpenChange`. Returns focus to the trigger when the surface closes
- * with focus inside it, or with nothing focused.
+ * with focus inside it, or with nothing focused. The browser shows or hides the surface before the page is asked, so a
+ * page that holds `open` and refuses the change has it put back, with the focus it held.
  */
-export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: (open: boolean) => void) {
-  useIsoLayoutEffect(() => {
+export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger: RefObject<HTMLElement | null>, open: boolean, setOpen: SetOpen) {
+  // Counts the changes told to the page: each renders with the page's answer, so `open` is applied also when it stayed.
+  const [told, tell] = useState(0);
+  const held = useRef<HTMLElement | null>(null); // what had focus in the surface as the browser hid it
+  useLayoutEffect(() => {
     const node = surface.current;
     if (!node || typeof node.showPopover !== "function") return;
     const sync = () => {
-      const shown = node.matches(":popover-open");
-      if (open && !shown) node.showPopover();
-      if (!open && shown) node.hidePopover();
+      if (open !== node.matches(":popover-open")) {
+        if (open) { node.showPopover(); held.current?.focus({ preventScroll: true }); } else node.hidePopover();
+      }
+      held.current = null;
     };
     // Showing or hiding while another popover is mid-show throws InvalidStateError (2026-10-23: a Menu's keepOpen
     // item regrouped the Icons Canvas, a hover card under the pointer opened as the Menu lit up, and the throw from a
@@ -214,49 +268,100 @@ export function useNativePopover(surface: RefObject<HTMLElement | null>, trigger
       const frame = requestAnimationFrame(() => { if (node.isConnected) try { sync(); } catch { /* superseded by a later change */ } });
       return () => cancelAnimationFrame(frame);
     }
-  }, [open]);
+  }, [open, told]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs; only open shows or hides it
+  // Read as they are now: `toggle` can arrive before the effects of the render that showed the surface, and a listener
+  // from the render before told the caller about the same opening twice (a Tooltip on React 19).
+  const now = useRef({ open, setOpen });
+  now.current = { open, setOpen };
   useEffect(() => {
     const node = surface.current;
     if (!node) return;
     const onToggle = (event: Event) => {
       const next = (event as ToggleEvent).newState === "open";
-      if (!next) {
-        const active = document.activeElement;
-        if (!active || active === document.body || node.contains(active)) trigger.current?.focus({ preventScroll: true });
-      }
-      if (next !== open) setOpen(next);
+      if (!next) giveFocusBack(node, trigger.current);
+      if (next !== now.current.open) { now.current.setOpen(next, event); tell(count => count + 1); }
     };
+    const onBefore = (event: Event) => {
+      const active = document.activeElement as HTMLElement | null;
+      if ((event as ToggleEvent).newState === "closed") held.current = node.contains(active) ? active : null;
+    };
+    node.addEventListener("beforetoggle", onBefore);
     node.addEventListener("toggle", onToggle);
-    return () => node.removeEventListener("toggle", onToggle);
-  }, [open, setOpen]);
+    return () => { node.removeEventListener("beforetoggle", onBefore); node.removeEventListener("toggle", onToggle); };
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it runs, and a caller may pass a new trigger object each render
 }
 
 /**
  * Positions `surface` against `trigger` while open, and again on scroll, resize and when
  * either element changes size. Writes `left`/`top`, `data-side`, the available height and
  * the transform origin; the stylesheet does the rest.
+ *
+ * It also writes the trigger's centre in the surface's own padding box (`--area-overlay-anchor-x`, `-y`), which an arrow
+ * points from: at a screen edge the surface shifts and its own centre no longer faces the trigger (SF-43).
+ *
+ * `onAnchorLeave` closes the surface once its trigger has been in view and then has none of itself left on screen
+ * (scrolled out of the window or of its own scroller, hidden or removed), so a surface never floats beside nothing,
+ * holding focus (SF-43). Every caller says how it closes. An IntersectionObserver tells, so nothing is measured on scroll.
  */
-export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surface: RefObject<HTMLElement | null>, open: boolean, options: PositionOptions) {
+export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surface: RefObject<HTMLElement | null>, open: boolean, options: PositionOptions & { onAnchorLeave: () => void }) {
   const frame = useRef(0);
+  const leave = useRef(options.onAnchorLeave);
+  leave.current = options.onAnchorLeave;
+  useEffect(() => {
+    const anchor = trigger.current;
+    if (!open || !anchor || typeof IntersectionObserver === "undefined") return;
+    // Opened while its trigger is out of view (`defaultOpen` below the fold), it stays until the trigger has been seen.
+    let seen = false;
+    const observer = new IntersectionObserver(entries => {
+      const inView = entries.at(-1)!.isIntersecting;
+      if (seen && !inView) leave.current();
+      seen = inView;
+    });
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, [open, trigger]);
   const { side, align, offset, padding, anchorRect } = options;
-  useIsoLayoutEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
       const anchor = trigger.current, node = surface.current;
       if (!anchor || !node) return;
       const rtl = getComputedStyle(anchor).direction === "rtl";
-      const mirrored = rtl && align !== "center" ? (align === "start" ? "end" : "start") : align;
-      const box = anchorRect ? anchorRect(anchor) : anchor.getBoundingClientRect();
+      const boxAt = (side: OverlaySide) => anchorRect ? anchorRect(anchor, side) : anchor.getBoundingClientRect();
+      const box = boxAt(side);
       // Under CSS `zoom` (a scaled-down preview, a zoomed page region) the surface's own lengths are
       // multiplied by its zoom: measure in viewport pixels, write in the surface's own.
       const zoom = (node as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
-      const position = computePosition(box, { width: node.offsetWidth * zoom, height: node.offsetHeight * zoom }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      // A capped popover's own height is what it would take whole, so it stops scrolling as soon as there is room.
+      const part = node.querySelector<HTMLElement>(":scope > .area-popover__body"), scroller = part && node.dataset.capped !== "surface" ? part : node;
+      const height = node.offsetHeight + (node.hasAttribute("data-capped") ? Math.max(0, scroller.scrollHeight - scroller.clientHeight) : 0);
+      const from = (side: OverlaySide, tall: number) => {
+        // Start and end are along the line only above and below the trigger; beside it they are its top and bottom.
+        const mirrored = rtl && !beside(side) && align !== "center" ? (align === "start" ? "end" : "start") : align;
+        return computePosition(boxAt(side), { width: node.offsetWidth * zoom, height: tall }, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight }, { side, align: mirrored, offset, padding });
+      };
+      // Fallen from beside the trigger to above or below it, it lines up there as one that asked for that side.
+      const at = (tall: number) => { const first = from(side, tall); return beside(side) && !beside(first.side) ? from(first.side, tall) : first; };
+      let position = at(height * zoom);
+      // Taller than its room, it is placed at the height its cap leaves it, on the side with the most.
+      const capped = height * zoom > position.availableHeight + 0.5;
+      if (capped) { const side = position.side, room = position.availableHeight; position = { ...at(room), availableHeight: room }; if (position.side !== side) position = at(height * zoom); }
       node.style.setProperty("left", `${position.x / zoom}px`);
       node.style.setProperty("top", `${position.y / zoom}px`);
       node.style.setProperty("--area-overlay-available-height", `${position.availableHeight / zoom}px`);
       node.style.setProperty("--area-overlay-anchor-width", `${Math.round(box.width / zoom)}px`);
       node.style.setProperty("transform-origin", `${position.originX / zoom}px ${position.originY / zoom}px`);
+      // From the anchor's own box: `anchorRect` may stand for a whole toolbar.
+      const own = anchor.getBoundingClientRect();
+      node.style.setProperty("--area-overlay-anchor-x", `${(own.x + own.width / 2 - position.x) / zoom - node.clientLeft}px`);
+      node.style.setProperty("--area-overlay-anchor-y", `${(own.y + own.height / 2 - position.y) / zoom - node.clientTop}px`);
       node.dataset.side = position.side;
+      // Only the body scrolls while three of its lines (or all of a shorter one) show; with less room than that the whole
+      // surface does, so a long header never leaves an empty body or a footer outside the frame (C5B-06).
+      const bodyRoom = part ? position.availableHeight / zoom - (height - part.scrollHeight) : 0;
+      const bodyScrolls = part !== null && bodyRoom >= Math.min(part.scrollHeight, 3 * (parseFloat(getComputedStyle(part).lineHeight) || 0));
+      if (capped && bodyScrolls) node.style.setProperty("--area-overlay-body-height", `${bodyRoom}px`);
+      if (capped) node.dataset.capped = bodyScrolls ? "body" : "surface"; else delete node.dataset.capped;
     };
     const schedule = () => { cancelAnimationFrame(frame.current); frame.current = requestAnimationFrame(place); };
     place();
@@ -271,7 +376,7 @@ export function useAnchoredPosition(trigger: RefObject<HTMLElement | null>, surf
       removeEventListener("resize", schedule);
       observer?.disconnect();
     };
-  }, [open, side, align, offset, padding]);
+  }, [open, side, align, offset, padding]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it places; anchorRect is often a new function each render
 }
 
 /**
@@ -291,15 +396,19 @@ export function clearToolbar(trigger: HTMLElement): Rect {
 
 /**
  * The submenu's safe area (plan C1.1; Radix's pointer grace polygon, Ariakit's hover intent, macOS menus): the triangle
- * from the point where the pointer left the submenu's row to the near edge of the open submenu. A pointer moving inside
+ * from the point where the pointer left the submenu's row to the near edge of the open submenu (beside the row, or below
+ * or above it in a narrow window). A pointer moving inside
  * it is on its way to the submenu, so the rows it crosses don't take it. The apex is pulled 4 px back from the submenu and
  * the edge widened by 4 px at both ends, so the row's own edge and the gap count as on the way.
  */
-export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, side: "left" | "right", point: { x: number; y: number }) {
+export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, side: OverlaySide, point: { x: number; y: number }) {
   const slack = 4;
-  const edge = side === "right" ? submenu.x : submenu.x + submenu.width;
-  const a = { x: apex.x + (side === "right" ? -slack : slack), y: apex.y };
-  const b = { x: edge, y: submenu.y - slack }, c = { x: edge, y: submenu.y + submenu.height + slack };
+  const back = side === "right" || side === "bottom" ? -slack : slack;
+  const right = submenu.x + submenu.width, bottom = submenu.y + submenu.height;
+  const x = side === "right" ? submenu.x : right, y = side === "bottom" ? submenu.y : bottom;
+  const [a, b, c] = beside(side)
+    ? [{ x: apex.x + back, y: apex.y }, { x, y: submenu.y - slack }, { x, y: bottom + slack }]
+    : [{ x: apex.x, y: apex.y + back }, { x: submenu.x - slack, y }, { x: right + slack, y }];
   const cross = (p: { x: number; y: number }, q: { x: number; y: number }, r: { x: number; y: number }) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
   const d1 = cross(a, b, point), d2 = cross(b, c, point), d3 = cross(c, a, point);
   return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
@@ -318,7 +427,7 @@ export function insideSafeArea(apex: { x: number; y: number }, submenu: Rect, si
  * press, light-dismissed it at once (Linux, Edge 159: CI run 50589730377 saw open, mousedown, closed). So it waits for
  * that click, or `LONG_PRESS_CLICK` where the browser makes none.
  */
-export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement }) => void) {
+export function useLongPress(onLongPress: (press: { x: number; y: number; target: HTMLElement; event: ReactPointerEvent<HTMLElement> }) => void) {
   const press = useRef<{ id: number; x: number; y: number; target: HTMLElement; timer: ReturnType<typeof setTimeout>; held: boolean } | null>(null);
   const swallow = useRef(false);
   const latest = useRef(onLongPress);
@@ -327,7 +436,7 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
   const lifted = useRef<{ fire: () => void; wait: ReturnType<typeof setTimeout> } | null>(null);
   const drop = () => { if (lifted.current) clearTimeout(lifted.current.wait); lifted.current = null; };
   const cancel = () => { if (press.current) clearTimeout(press.current.timer); press.current = null; drop(); };
-  useEffect(() => cancel, []);
+  useEffect(() => cancel, []); // eslint-disable-line react-hooks/exhaustive-deps -- clears the timer once, on unmount
   return {
     cancel,
     handlers: {
@@ -349,7 +458,7 @@ export function useLongPress(onLongPress: (press: { x: number; y: number; target
         cancel();
         if (!held.held) return;
         swallow.current = true;
-        const fire = () => { drop(); latest.current({ x: held.x, y: held.y, target: held.target }); };
+        const fire = () => { drop(); latest.current({ x: held.x, y: held.y, target: held.target, event }); };
         lifted.current = { fire, wait: setTimeout(fire, LONG_PRESS_CLICK) };
       },
       onPointerCancel: () => cancel(),

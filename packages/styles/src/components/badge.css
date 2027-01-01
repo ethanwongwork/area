@@ -23,15 +23,15 @@
     --_badge-pill: var(--area-pill-badge);
     --_mark-pill: var(--_badge-pill);
     --_badge-radius: var(--_mark-corner);
-    --_solid: var(--area-neutral-solid); --_solid-hover: var(--area-neutral-solid-hover);
+    --_solid: var(--area-neutral-solid); --_solid-hover: var(--area-neutral-solid-hover); --_solid-pressed: var(--area-neutral-solid-pressed);
     /* spec (audit S6a, owner 2026-09-30): Count's translucent soft plate (6% black, 10% white
-       in dark), so a Badge stays visible on a hovered or selected row; hover and press lay the
-       bg-hover / bg-active wash over it (1 - 0.94 x 0.95, about 10.7%). Was bg-component #f7. */
-    --_surface: var(--area-bg-mark); --_surface-hover: var(--area-bg-mark-hover);
+       in dark), so a Badge stays visible on a hovered or selected row; hover and press are its own steps
+       (`bg-mark-hover`, `bg-mark-pressed`). Was bg-component #f7. */
+    --_surface: var(--area-bg-mark); --_surface-hover: var(--area-bg-mark-hover); --_surface-pressed: var(--area-bg-mark-pressed);
     /* The bare block is the neutral default React renders: muted ink (audit C-17). */
     --_tone-fg: var(--area-fg-muted); --_on-solid: var(--area-fg-on-neutral);
     --_line: var(--area-edge-control); --_line-hover: var(--area-edge-control-hover);
-    --_bg: var(--_surface); --_bg-hover: var(--_surface-hover); --_fg: var(--_tone-fg);
+    --_bg: var(--_surface); --_bg-hover: var(--_surface-hover); --_bg-pressed: var(--_surface-pressed); --_fg: var(--_tone-fg);
     --_border: transparent; --_border-hover: transparent;
     --_dot-color: var(--_solid);
     --_tracking: normal;
@@ -50,8 +50,8 @@
    * The label carries the badge's baseline, whatever slot comes first. An inline-flex box takes its baseline from its
    * first item, and a leading dot, icon or avatar has none, so the browser used that slot's bottom edge and the badge sat
    * low in text and table rows. As the only baseline participant the label is placed at the top of the content box; the
-   * mark recipe (inset.css, "One mark") trims it and pads it to the full content height, so the cap sits on the mark's
-   * whole-pixel baseline, and moves a dot or an icon onto the label's cap (owner, 2026-11-01, 2026-10-18).
+   * mark recipe (inset.css, "One mark") trims it and pads it to the full content height, so the cap sits on the plate's
+   * centre, where a dot or an icon is (owner, 2026-11-01, 2026-10-18; exact since 2026-12-28, P3-19).
    */
   @supports (text-box: trim-both cap alphabetic) {
     .area-badge > .area-badge__label { align-self: baseline; }
@@ -72,8 +72,10 @@
   .area-badge--neutral {
     --_solid: var(--area-neutral-solid);
     --_solid-hover: var(--area-neutral-solid-hover);
+    --_solid-pressed: var(--area-neutral-solid-pressed);
     --_surface: var(--area-bg-mark); /* audit S6a */
     --_surface-hover: var(--area-bg-mark-hover);
+    --_surface-pressed: var(--area-bg-mark-pressed);
     /*
      * A step lighter than the control border, at rest and on hover alike.
      *
@@ -93,8 +95,10 @@
   .area-badge--info {
     --_solid: var(--area-info-solid);
     --_solid-hover: var(--area-info-solid-hover);
+    --_solid-pressed: var(--area-info-solid-pressed);
     --_surface: var(--area-info-surface);
     --_surface-hover: var(--area-info-surface-hover);
+    --_surface-pressed: var(--area-info-surface-active);
     --_line: var(--area-info-border);
     --_line-hover: var(--area-info-border-strong);
     --_tone-fg: var(--area-fg-info);
@@ -104,8 +108,10 @@
   .area-badge--success {
     --_solid: var(--area-success-solid);
     --_solid-hover: var(--area-success-solid-hover);
+    --_solid-pressed: var(--area-success-solid-pressed);
     --_surface: var(--area-success-surface);
     --_surface-hover: var(--area-success-surface-hover);
+    --_surface-pressed: var(--area-success-surface-active);
     --_line: var(--area-success-border);
     --_line-hover: var(--area-success-border-strong);
     --_tone-fg: var(--area-fg-success);
@@ -115,8 +121,10 @@
   .area-badge--warning {
     --_solid: var(--area-warning-solid);
     --_solid-hover: var(--area-warning-solid-hover);
+    --_solid-pressed: var(--area-warning-solid-pressed);
     --_surface: var(--area-warning-surface);
     --_surface-hover: var(--area-warning-surface-hover);
+    --_surface-pressed: var(--area-warning-surface-active);
     --_line: var(--area-warning-border);
     --_line-hover: var(--area-warning-border-strong);
     --_tone-fg: var(--area-fg-warning);
@@ -126,8 +134,10 @@
   .area-badge--caution {
     --_solid: var(--area-caution-solid);
     --_solid-hover: var(--area-caution-solid-hover);
+    --_solid-pressed: var(--area-caution-solid-pressed);
     --_surface: var(--area-caution-surface);
     --_surface-hover: var(--area-caution-surface-hover);
+    --_surface-pressed: var(--area-caution-surface-active);
     --_line: var(--area-caution-border);
     --_line-hover: var(--area-caution-border-strong);
     --_tone-fg: var(--area-fg-caution);
@@ -137,8 +147,10 @@
   .area-badge--danger {
     --_solid: var(--area-danger-solid);
     --_solid-hover: var(--area-danger-solid-hover);
+    --_solid-pressed: var(--area-danger-solid-pressed);
     --_surface: var(--area-danger-surface);
     --_surface-hover: var(--area-danger-surface-hover);
+    --_surface-pressed: var(--area-danger-surface-active);
     --_line: var(--area-danger-border);
     --_line-hover: var(--area-danger-border-strong);
     --_tone-fg: var(--area-fg-danger);
@@ -149,8 +161,10 @@
   .area-badge--discovery {
     --_solid: var(--area-discovery-solid);
     --_solid-hover: var(--area-discovery-solid-hover);
+    --_solid-pressed: var(--area-discovery-solid-pressed);
     --_surface: var(--area-discovery-surface);
     --_surface-hover: var(--area-discovery-surface-hover);
+    --_surface-pressed: var(--area-discovery-surface-active);
     --_line: var(--area-discovery-border);
     --_line-hover: var(--area-discovery-border-strong);
     --_tone-fg: var(--area-fg-discovery);
@@ -161,6 +175,8 @@
   .area-badge--inverse {
     --_solid: var(--area-bg-inverse); --_solid-hover: var(--area-bg-inverse);
     --_surface: var(--area-bg-inverse); --_surface-hover: var(--area-bg-inverse);
+    /* No pressed role of its own: 12% of its ink over the fill, the on-colour plate. */
+    --_solid-pressed: linear-gradient(var(--_on-color-hover), var(--_on-color-hover)) var(--area-bg-inverse); --_surface-pressed: var(--_solid-pressed);
     --_on-solid: var(--area-fg-on-inverse); --_tone-fg: var(--area-fg-on-inverse);
     --_line: var(--area-bg-inverse); --_line-hover: var(--area-bg-inverse);
   }
@@ -173,8 +189,11 @@
    */
   .area-badge--soft { --_border: transparent; --_border-hover: transparent; --_bg: var(--_surface); --_bg-hover: var(--_surface-hover); --_fg: light-dark(var(--_tone-fg), var(--_vivid, var(--_tone-fg))); /* spec */ }
   .area-badge--soft:where(.area-badge--neutral) { --_fg: var(--area-fg-default); /* spec */ }
-  .area-badge--solid { --_bg: var(--_solid); --_bg-hover: var(--_solid-hover); --_fg: var(--_on-solid); --_dot-color: var(--_on-solid); }
-  .area-badge--outline { --_bg: transparent; --_bg-hover: var(--_surface); --_fg: var(--_tone-fg); --_border: var(--_line); --_border-hover: var(--_line-hover); }
+  .area-badge--solid { --_bg: var(--_solid); --_bg-hover: var(--_solid-hover); --_bg-pressed: var(--_solid-pressed); --_fg: var(--_on-solid); --_dot-color: var(--_on-solid); }
+  /* In light an outline link hovers and presses on half and three quarters of the tint: the whole one took its vivid words
+     to 4.39 to 4.49:1, and a press lower still (2026-12-23). */
+  .area-badge--outline { --_bg: transparent; --_bg-hover: light-dark(color-mix(in oklab, var(--_surface) 50%, transparent), var(--_surface)); /* spec */ --_bg-pressed: light-dark(color-mix(in oklab, var(--_surface) 75%, transparent), var(--_surface-hover)); /* spec */ --_fg: var(--_tone-fg); --_border: var(--_line); --_border-hover: var(--_line-hover); }
+  .area-badge--outline:where(.area-badge--neutral) { --_bg-hover: var(--_surface); --_bg-pressed: var(--_surface-hover); }
   /*
    * Plain: no plate and no edge; the add-on (a dot or an icon) and the words carry the tone (owner, 2026-11-01: "i kinda
    * like the merge icons with the colors, no backplate"; Count's plain is the same ink-only mark), at the mark weight as
@@ -183,7 +202,7 @@
    * hover; its ink never moves.
    */
   .area-badge--plain {
-    --_bg: transparent; --_bg-hover: transparent; --_border: transparent; --_border-hover: transparent;
+    --_bg: transparent; --_bg-hover: transparent; --_bg-pressed: var(--area-bg-hover); --_border: transparent; --_border-hover: transparent;
     --_fg: light-dark(var(--_vivid, var(--_tone-fg)), var(--_tone-fg)); /* spec */
     --_dot-color: var(--_mark, var(--_tone-fg));
   }
@@ -221,6 +240,7 @@
   @media (hover: hover) { a.area-badge--plain:hover .area-badge__label { text-decoration: underline; text-underline-offset: var(--area-underline-offset); } }
   /* Transparent inverse treatments use inverse ink (the background endpoint). */
   .area-badge--inverse:is(.area-badge--outline, .area-badge--plain) { --_tone-fg: var(--area-bg-inverse); }
+  .area-badge--inverse.area-badge--outline { --_bg-hover: var(--area-bg-mark); --_bg-pressed: var(--area-bg-mark-hover); } /* its tint is its own ink: a hovered link's words vanished */
   .area-badge--dot.area-badge--inverse { --_dot-color: var(--_fg); }
   .area-badge--icon-only, .area-badge--dot-only { inline-size: var(--_height); padding-inline: 0; }
   .area-badge--dot-only { --_bg: transparent; --_bg-hover: transparent; --_border: transparent; }
@@ -235,9 +255,9 @@
      --area-transition is the leave, on duration-fast ease-out; hover arrives at once. The focus ring
      is an outline and never transitions. */
   @media (hover: hover) { :is(a, button).area-badge:hover { background: var(--_bg-hover); border-color: var(--_border-hover); transition-duration: var(--area-hover-in); } }
-  /* Pressed: the hover fill with the hover wash laid over it once more, a step past hover in every
-     variant and tone (it pressed with the hover paint). The dismiss button presses on its own. */
-  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { background: linear-gradient(var(--area-bg-hover), var(--area-bg-hover)) var(--_bg-hover); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
+  /* Pressed: each paint's own pressed step (2026-12-23, system review C-09; it laid the hover wash over the hover fill).
+     The dismiss button presses on its own. */
+  :is(a, button).area-badge:active:not(:has(.area-badge__dismiss:active)) { background: var(--_bg-pressed); color: var(--_fg-pressed, var(--_fg)); border-color: var(--_border-hover); transition-duration: var(--area-press-in); }
   :is(a, button).area-badge:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* A solid badge never takes the ring flush on its fill (plan A6.1), as a solid Button. */
   :is(a, button).area-badge--solid:focus-visible { outline-color: color-mix(in srgb, var(--area-focus-color), var(--_on-solid) calc(var(--area-focus-solid-inside) * 100%)); outline-offset: var(--area-focus-solid-offset); }
@@ -250,7 +270,10 @@
   .area-badge--md { --_height: var(--area-mark-label-md); /* spec */ --_text: var(--area-text-sm-size); /* spec */ --_leading: var(--area-text-sm-leading); /* spec */ }
   .area-badge--lg { --_height: var(--area-mark-label-lg); }
   .area-badge--color { --_border: var(--_line); --_border-hover: var(--_line-hover); --_dot-color: var(--_solid); --_fg: light-dark(var(--_tone-fg), var(--_vivid, var(--_tone-fg))); /* spec: soft's words, 2026-12-22 */ }
-  .area-badge--modern { --_bg: var(--area-bg-surface); --_bg-hover: var(--area-bg-component-hover); --_fg: var(--area-fg-default); --_border: var(--area-edge-selected); --_border-hover: var(--area-edge-control-hover); --_dot-color: var(--_solid); box-shadow: var(--area-shadow-control); } /* the raised plate's edge, as the Segmented thumb's (consistency pass 2026-10-12; was the #f3 seam; Untitled's modern ring is #d5) */
+  /* A neutral link's muted words fell to 4.22:1 on its pressed gray in light, so while it is held they take the text ink
+     (owner, 2026-12-28, P3-12). Dark keeps them: 5.32:1. */
+  .area-badge--color:where(.area-badge--neutral) { --_fg-pressed: light-dark(var(--area-fg-default), var(--_fg)); /* spec */ }
+  .area-badge--modern { --_bg: var(--area-bg-surface); --_bg-hover: var(--area-bg-component-hover); --_bg-pressed: var(--area-bg-component-pressed); --_fg: var(--area-fg-default); --_border: var(--area-edge-selected); --_border-hover: var(--area-edge-control-hover); --_dot-color: var(--_solid); box-shadow: var(--area-shadow-control-framed); } /* it draws its own edge, so its shadow has no dark rim (SF-13); the edge is the raised plate's, as the Segmented thumb's (consistency pass 2026-10-12; was the #f3 seam; Untitled's modern ring is #d5) */
   /*
    * On a coloured ground (a colour card, a solid fill): one colour, the ground's own ink, for the text and a line of
    * it at 20% (32% on hover); no plate (owner, review round 27: "simplify it the colors"). With nothing under the
@@ -261,19 +284,33 @@
    */
   .area-badge--on-color {
     --_fg: currentcolor;
+    --_fg-pressed: currentcolor; /* the darker pressed words are for the gray tint alone (P3-12; RV2-02) */
     --_bg: transparent;
     --_bg-hover: transparent;
-    --_border: color-mix(in oklab, currentcolor 20%, transparent);
-    --_border-hover: color-mix(in oklab, currentcolor 32%, transparent);
+    /* Held: 12% of the ink's opposite, as a key on a colored solid (DESIGN_SYSTEM.md, Keycaps), so the words gain contrast on any
+       ground. 12% of the ink took white on a ground at 4.61:1 under 4.5 (RV2-02). */
+    --_bg-pressed: oklch(from currentcolor clamp(0, (0.6 - l) * 100, 1) 0 0 / 0.12);
+    /* Firmer under increased contrast, as every edge (C5B-31): 80% of an ink that keeps 4.61:1 keeps 3:1. */
+    --_border: color-mix(in oklab, currentcolor calc(20% + 60% * var(--area-contrast-more)), transparent);
+    --_border-hover: color-mix(in oklab, currentcolor calc(32% + 60% * var(--area-contrast-more)), transparent);
     --_dot-color: currentcolor;
     box-shadow: none;
   }
+  /* The ring is drawn in the ground's own ink too: the page's ring can fall under 3:1 on it (2.31:1 on #0b57d0; C5B-17). */
+  :is(a, button).area-badge--on-color:focus-visible,
+  .area-badge--on-color > .area-badge__dismiss:focus-visible { outline-color: currentcolor; }
   .area-badge--color { --_dot-color: var(--_mark-tint, var(--_solid)); }
   .area-badge--modern { --_dot-color: var(--_mark, var(--_solid)); }
   .area-badge--modern :is(.area-badge__leading-icon, .area-badge__trailing-icon) { color: var(--_mark, var(--_solid)); }
   .area-badge__avatar, .area-badge__flag { display: inline-flex; inline-size: var(--_media); block-size: var(--_media); flex: none; border-radius: var(--area-radius-full); overflow: hidden; }
   .area-badge__avatar > *, .area-badge__flag > * { inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .area-badge__avatar > .area-avatar { --_size: var(--_media); --_text: var(--area-control-xs-text); }
+  /* An avatar's letter is at most 0.7 of its disc: the side of the square a circle holds (1 / √2), so it never touches the
+     edge. At sm and md the xs text filled the 10 and 14 discs (ST-26); at lg the text role is the smaller at every type but 14. */
+  .area-badge__avatar > .area-avatar { --_size: var(--_media); --_text: min(var(--area-control-xs-text), calc(var(--_media) * 0.7)); /* spec: badge.md, avatar letter */ }
+  /* A small badge's disc is too small for a letter: 0.7 of it is 7 at type 13, under the smallest type size (11), so it
+     draws the disc, a picture or an icon alone (owner, 2026-12-28, RV-09). The avatar is hidden from assistive tech at
+     every size: the label names the badge. */
+  .area-badge--sm > .area-badge__avatar > .area-avatar > span:not(.area-avatar__icon) { display: none; }
   .area-badge:has(> :is(.area-badge__dot, .area-badge__avatar, .area-badge__flag)) { gap: var(--_media-gap); }
   /* spec: the dismiss box already holds 2px of air around its glyph (Untitled gap-0.5). */
   .area-badge:has(> .area-badge__dismiss) { gap: var(--area-space-2); }
@@ -287,14 +324,17 @@
 
  /* The pill close recipe (audit S9): a concentric circle hovering to 12% of the ink. */
   /* The plate appears at once and fades out on duration-fast (MOTION.md, "Hover plate"; it snapped both ways). */
-  @media (hover: hover) { .area-badge__dismiss:hover { background: color-mix(in srgb, currentColor 12%, transparent); transition-duration: var(--area-hover-in); } }
+  @media (hover: hover) { .area-badge__dismiss:hover { background: var(--_on-color-hover); transition-duration: var(--area-hover-in); } }
   /* spec: pressed 20% of the ink, a step past the 12% hover, as Chip's remove. */
-  .area-badge__dismiss:active { background: color-mix(in srgb, currentColor 20%, transparent); transition-duration: var(--area-press-in); }
+  .area-badge__dismiss:active { background: var(--_on-color-pressed); transition-duration: var(--area-press-in); }
   /* A control nested in its host rings at 0, as Tag's remove and a field's actions (owner, 2026-10-12: O1 of the consistency
      pass); at the focus offset the ring sat outside the badge. */
   .area-badge__dismiss:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   @media (forced-colors: active) {
     .area-badge { background: Canvas; color: CanvasText; border-color: CanvasText; }
+    .area-badge--plain { border-color: Canvas; } /* no box of its own to edge; forced colors draw a transparent border in the text's color */
+    /* The plate behind forced text is a line tall, taller than a small badge, and hid its top and bottom edge. */
+    .area-badge__label { forced-color-adjust: none; color: inherit; }
     /* The disc is the ::before; painting the slot drew a square (audit C-28). */
     .area-badge__dot::before { forced-color-adjust: none; background: CanvasText; }
     @media (hover: hover) { :is(a, button).area-badge:hover { background: Canvas; border-color: LinkText; } }

@@ -21,7 +21,7 @@ interface Measured {
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 const round = (value: number) => Math.round(value * 100) / 100;
-const sides = (style: CSSStyleDeclaration, read: (side: string) => string): Sides =>
+const sides = (read: (side: string) => string): Sides =>
   ["top", "right", "bottom", "left"].map(side => round(px(read(side)))) as unknown as Sides;
 const transparent = (color: string) => /^(transparent|rgba\(0, 0, 0, 0\))$|\/ 0\)$/.test(color.trim());
 /** The shadow's layers that paint (a role keeps transparent slots). */
@@ -31,15 +31,15 @@ function measure(): Measured | null {
   const root = document.querySelector<HTMLElement>(".studio-stage__content [class^='area-'], .studio-stage__content [class*=' area-']");
   if (!root) return null;
   const style = getComputedStyle(root);
-  const border = sides(style, side => style.getPropertyValue(`border-${side}-width`));
-  const padding = sides(style, side => style.getPropertyValue(`padding-${side}`));
+  const border = sides(side => style.getPropertyValue(`border-${side}-width`));
+  const padding = sides(side => style.getPropertyValue(`padding-${side}`));
   // The used width and height, as the border box (Figma's frame size), whatever box-sizing says.
   const contentBox = style.boxSizing === "content-box";
   const width = px(style.width) + (contentBox ? padding[1] + padding[3] + border[1] + border[3] : 0);
   const height = px(style.height) + (contentBox ? padding[0] + padding[2] + border[0] + border[2] : 0);
   return {
     name: [...root.classList].find(name => name.startsWith("area-") && !name.includes("--")) ?? root.classList[0] ?? root.tagName.toLowerCase(),
-    margin: sides(style, side => style.getPropertyValue(`margin-${side}`)),
+    margin: sides(side => style.getPropertyValue(`margin-${side}`)),
     border, padding,
     radius: [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].map(value => round(px(value))) as unknown as Sides,
     width: round(width), height: round(height), sizing: style.boxSizing,

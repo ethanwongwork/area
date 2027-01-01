@@ -123,7 +123,7 @@ rgb(245, 245, 245) and white with a 1px rgb(230, 230, 230) edge.
 | bar | md: the tool bar (inset.css, plan B4.1), `control-md` + 2 × `ui-cluster`, no rule counted: 38 / 46 / 54 at type 13 Compact / Default / Comfortable; sm: its own, `control-sm` + 2 × `ui-stack` + a rule's room, 33 / 39 / 47; window bar: the region bar, 38 / 40 / 44 | Owner 2026-09-28: the bar's button has one field gap above and below; plan B4.1: two bars | md was the row, the bar's room and a rule's 1, 39 / 47 / 59; before that `control-sm` + 2 × 4 + rule = 37 at every size |
 | title | **500, the size of the rows it names: text-base 13/18 at type 13 (md and sm)** (`--_panel-title-*`) | Text pairs rule (DESIGN_SYSTEM.md): a surface's title is its text's size (owner, 2026-11-07, system gaps L1); the app's region headers and Cursor's panel titles are 13/18 500 | Was md 16/24 then text-lg 15/22 (the reading step) over 13/18 rows; before that UI 14/20 at both sizes |
 | heading | **500, `fg-default`; md 14/20, sm 12/16** (`--_panel-label-*`, `panel.css:162-177`; audit S2) | Second pass: the heading outranks muted labels by ink | Was 12/16, smaller than the 14px labels under it. Figma's title is 11/16 550 at the same ink as its field text; kept (third pass): one label weight, so ink sets headings apart |
-| field labels | **`fg-muted` #646464** (`panel.css:147`) | Second pass | Was the Field default ink |
+| field labels | **`fg-muted` #636363** (`panel.css:147`) | Second pass | Was the Field default ink |
 | numeric rows | **NumberField soft with letter prefixes** X / Y / W / H (`apps/desktop/src/content/demos/gallery.tsx:680-690`) | Figma's letter-prefixed number fields (`figma--number-field`) | Prefix ink and box differ from Figma; see [number-field.md](number-field.md) |
 | rules (bar, section, footer) | **`border-decorative`**, the panel's own edge (owner, 2026-09-27: a divider is never darker than its container); was `border-divider` #e2e2e2 | Second pass: new divider role for rules; Figma #e6 (`figma--size-select` edge), ChatGPT 10% black; Notion's menu rules are lighter, 7% (#f0, `menu/notion--page-menu--open`); #e2 is the nearest rung to #e5 | Was `border-decorative` #f3f3f3 |
 | section rule extent | full width; last section none (`panel.css:114-127`) | Area's own | — |
@@ -478,3 +478,47 @@ No rule under the bar, between sections or above the footer: the bar's height, a
 ## State paint (plan B7.11), 2026-11-14
 
 - The section chevron hides only inside `@media (hover: hover)`; the `(hover: none)` rule is gone.
+
+- 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
+  frame is missing or fainter (Stroke width 0, Cards stroke near 0).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Room for the first ring (SF-65)
+
+- The scroller reaches up by the ring's width, so the first heading's toggle and actions, and a linked block's first line number, show their whole ring. Nothing moves.
+
+### 2026-12-22 · The UI's text (SF-30)
+
+- The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
+
+### 2026-12-22 · A heading's actions share the rows' column (SF-31)
+
+- At md a section heading's action icon ends 13 from the panel's edge, as the row actions under it (it was 21). The bar's own place is unchanged.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · `headingLevel`, and the event on every change (R-16, R-19, R-20; D-50, D-52)
+
+- `headingLevel` is the title's level, as every family's; `titleLevel` stays as an alias. `onOpenChange(open, event)` on a section and `onWidthChange(width, event)` pass the event. Enter on the resize edge puts `defaultWidth` back (resizable-panel.md).
+- `bareBar` and `bareFooter` are marked deprecated: they have been the default since the bars lost their rules.
+- An Asset row directly in a section hangs by its own inset (asset-row.md).
+
+### 2026-12-23 · Only a ghost Button hangs in a heading (S4-03)
+
+- A heading's action hangs into the row actions' column only when it is a ghost Button, whose glyph is what is seen. A Segmented, an outline or a solid Button ends on the column, as the fields under it; it ran 8 past them.
+
+### 2026-12-28 · A list keeps 2 of the panel's edge (P3-15)
+
+- In a small panel at Compact the inset (8) and a row's own pad were equal, so a Nav's or a tree's plates touched the panel's edge. The list hangs out by its row's pad, or by the inset less `space-2` where that is less: plates 0 from the outer edge at types 12 and 13, density 28, now 2, and their words 6, now 8. Every other setting is unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-28 · Two Number fields stack when they don't fit (P3-01; owner took the recommendation)
+
+- At type 16, Comfortable, a 240 panel gave W's number 10.6 of the 28.8 it needs, so "320" read "3…". A pair of Number fields now wraps when either value would be cut: each takes the whole row (68 → 154 wide), a row's gap apart. The values decide, not a width: at the default settings 240 and 272 panels are unchanged, side by side.
+- With two captions, each caption stays over its own field (`row-cell`), and the row's action stands beside the last field.
+- Still cut: a value longer than the whole row (a 180 panel at type 16, Comfortable), and Color field's hex at type 16, Comfortable in a 240 panel; its opacity is whole. A Color field is one shell and does not stack.

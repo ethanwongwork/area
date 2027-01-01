@@ -10,7 +10,9 @@
   .area-turn-notice {
     --_notice-icon: var(--area-fg-muted);
     display: flex;
-    align-items: center;
+    /* Words can run to two or three lines: the mark, the rule and the action stay on the first (inset.css, first-line
+       alignment; every status since 2026-12-23, system review ST-13). A Retry's label shares its baseline. */
+    align-items: first baseline;
     gap: var(--area-gap-md); /* Step's icon gap, 6 (compact 4): it sits among the steps */
     min-inline-size: 0;
     color: var(--area-fg-muted);
@@ -34,7 +36,7 @@
   }
   .area-turn-notice__icon > svg { inline-size: 100%; block-size: 100%; }
   .area-turn-notice__text { min-inline-size: 0; overflow-wrap: anywhere; }
-  /* The divider: a 1px rule on the line's middle from 8 after the words to the column's end (spec: Codex's turn divider,
+  /* The divider: a 1px rule on the first line's middle from 8 after the words to the column's end (spec: Codex's turn divider,
      gap 8, a full-width 1px rule), in the Dividers stroke group. An action, when there is one, follows the rule. */
   .area-turn-notice:is(.area-turn-notice--stopped, .area-turn-notice--compacted) { gap: var(--area-ui-cluster); }
   .area-turn-notice:is(.area-turn-notice--stopped, .area-turn-notice--compacted)::after {
@@ -44,18 +46,18 @@
     min-inline-size: var(--area-space-24);
     block-size: var(--area-stroke-width);
     background-color: var(--area-edge-dividers);
+    /* With no words its foot is its baseline, so it rises from the words' baseline to the middle of their capitals. */
+    position: relative;
+    inset-block-end: round(nearest, calc((1cap - var(--area-stroke-width)) / 2), 1px);
   }
   .area-turn-notice__action { order: 2; }
   /* An error is the one notice that asks for something: its words in the default ink, its icon in the danger ink
      (Cursor's error title, Codex's red ■). */
   .area-turn-notice--error > .area-turn-notice__text { color: var(--area-fg-default); }
-  /* An error's words can run to two or three lines (the live agent's "isn't signed in", 2026-11-06): the mark and the
-     action stay on the first line (inset.css, first-line alignment), not the middle of the block. Everything sits on
-     the first line's baseline: the mark is a line tall with an empty glyph to give it that baseline, and a Retry's
-     label shares it, so a one-line notice with Retry is laid out as before. */
-  .area-turn-notice--error { align-items: first baseline; }
+  /* The mark is a line tall with an empty glyph to give it the words' baseline (the live agent's "isn't signed in",
+     2026-11-06). */
   .area-turn-notice--error > .area-turn-notice__icon { block-size: 1lh; }
-  .area-turn-notice--error > .area-turn-notice__icon::before { content: "\200b"; inline-size: 0; }
+  .area-turn-notice--error > .area-turn-notice__icon::before { content: "\200b"; inline-size: 0; text-box: trim-both cap alphabetic; padding-block: calc((1lh - 1cap) / 2); /* the words' own line slot (inset.css), so both baselines are one */ }
   .area-turn-notice--error > .area-turn-notice__icon > svg { block-size: var(--area-icon-sm); }
   .area-turn-notice__action { flex: none; }
   @media (forced-colors: active) { .area-turn-notice::after { background-color: CanvasText; } }

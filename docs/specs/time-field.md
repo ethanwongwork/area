@@ -111,6 +111,7 @@ Area md (captures): field 88 × 32 at "9:30 AM", segments 20 tall, 2 padding eit
   "<label> Hour" (React Aria does this because VoiceOver on iOS doesn't announce groups). Each segment is its own Tab
   stop, as in React Aria.
 - A Field's `aria-invalid` and validation status paint it.
+- A value the page holds wins: a whole time it does not take gives way to its own. A part being typed stays empty until it is whole. The form gets the value, never the parts.
 - Not verified: typing on touch keyboards (segments are not contenteditable, so a phone keyboard won't open; React Aria
   switches segments to `textbox` with contenteditable on iOS), right-to-left order, screen-reader announcements.
 
@@ -192,3 +193,66 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   focus, the field is `aria-invalid` until a time is whole, and each segment carries `aria-required`. A form Reset puts
   back `defaultValue` and clears an edit in progress.
 - Tests: `interaction-pass.test.mjs`; behaviour `forms`.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · One ring, the segment's own dropped (SF-65)
+
+- The segment is the field's text control, so the field shows the one ring and the segment its editing surface; both drew one since the review of 2026-11-11.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- AM, PM and the list's times are the locale's own (Intl), and the letter that tells its two words apart sets the period beside A and P. Additive `labels` name the segments and an empty one.
+
+### 2026-12-23 · The locale's order, and its own width (fields/F-19, F-20, F-23)
+
+- On a 12-hour clock AM / PM stands where the locale writes it: first in Korean, Chinese and Japanese ("오전 9:30"), with the locale's own space or none. The arrows, typing and the order of the Tab stops follow. A submit without a whole time still focuses the hour.
+- In a Field the shell keeps its segments' width (70 at the defaults for "9:30 AM"); it stretched to the column.
+- Until a segment is filled the colons take the placeholder ink; they were the darkest mark in an empty field.
+
+### 2026-12-23 · A segment owns the field's height (S4-10)
+
+- A segment's target is 24 tall. Its width stays its words': segments stand side by side in one field, which is the exception written in docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the browser's `toggle` event, for a press, a key and a press elsewhere alike. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · The list's button (C5A-28)
+
+- Its tooltip shows its name and no longer describes it with the same words. Menu's `tooltip` does so wherever it equals the trigger's `aria-label`.
+
+### 2026-12-30 · A refused time is not submitted (C7C-02)
+
+- A time the page refuses is no longer shown, submitted or built on (09:30 refused went to 10:30, then 11:30). An emptied part still waits to be typed, whether the page took the `null` or not; meanwhile the form gets the page's value.
+- The value is held with `useControllableValue`, the parts with `useValueView`. Held by the behaviour suite `own-value`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

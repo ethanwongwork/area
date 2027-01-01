@@ -1,19 +1,22 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
   forwardRef,
   useContext,
-  useEffect,
   useId,
+  useMemo,
   useRef,
-  useState,
 } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, ReactNode } from "react";
 import { MANIFESTS, radioGroupVariants, radioVariants } from "../variants.ts";
 import type { VariantProps } from "../variants.ts";
 import type { ChoiceProps } from "./choice.ts";
 interface RadioGroupContextValue {
+  /** The form the fieldset names, which the browser never hands its inputs. */
+  form?: string;
   name?: string;
   value?: string;
   disabled?: boolean;
@@ -22,7 +25,7 @@ interface RadioGroupContextValue {
   onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+const RadioGroupContext = /* @__PURE__ */ createContext<RadioGroupContextValue | null>(null);
 
 export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "children" | "onChange"> {
   /** `vertical` (default): one option under another. `horizontal`: in a row that wraps. */
@@ -66,34 +69,28 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
     "aria-describedby": describedBy, ...rest },
   ref,
 ) {
-  const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
+  const [selectedValue, setSelectedValue, putSelectedValue] = useControllableValue(value, defaultValue, onValueChange);
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  const initial = useRef(defaultValue);
   const descriptionId = useId();
   const errorId = useId();
   const generatedName = useId();
   const groupName = name ?? generatedName;
-  const selectedValue = value ?? uncontrolledValue;
   const validationMessage = error ?? validation;
   const status = error ? "error" : validationStatus;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const legendId = useId();
-  const change = (event: ChangeEvent<HTMLInputElement>) => {
-    if (readOnly) return;
-    if (value === undefined) setUncontrolledValue(event.target.value);
-    onValueChange?.(event.target.value, event);
-  };
+  // The radios render when what they read changes, not each time the page does (K-14): a choice calls this render's setter.
+  const choose = useRef<((event: ChangeEvent<HTMLInputElement>) => void) | null>(null);
+  choose.current = event => { if (!readOnly) setSelectedValue(event.target.value, event); };
+  const form = rest.form;
+  const context = useMemo<RadioGroupContextValue>(() => ({
+    name: groupName, value: selectedValue, disabled, readOnly, required, onChange: event => choose.current!(event), form,
+  }), [groupName, selectedValue, disabled, readOnly, required, form]);
 
-  // A form reset returns an uncontrolled group to its first value, as Switch and Slider do
+  // A form reset returns an uncontrolled group to its default, as Switch and Slider do
   // (audit C-9); the radios are controlled by the group, so the native reset alone can't.
-  useEffect(() => {
-    const form = root.current?.form ?? root.current?.closest("form");
-    if (!form || value !== undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setUncontrolledValue(initial.current); });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  useFormReset(root, () => putSelectedValue(defaultValue));
 
   return (
     <fieldset
@@ -118,7 +115,7 @@ export const RadioGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, RadioG
       <legend className="area-radio-group__legend" id={legendId}>{label}</legend>
       {description ? <span className="area-radio-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-radio-group__options">
-        <RadioGroupContext.Provider value={{ name: groupName, value: selectedValue, disabled, readOnly, required, onChange: change }}>
+        <RadioGroupContext.Provider value={context}>
           {children}
         </RadioGroupContext.Provider>
       </div>
@@ -138,8 +135,14 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
   const resolvedDisabled = disabled ?? group?.disabled;
   const resolvedName = name ?? group?.name;
   const resolvedChecked = checked ?? (group?.value !== undefined && value !== undefined ? group.value === value : undefined);
+  const control = useRef<HTMLInputElement | null>(null);
+  const setControl = useMergedRefs(control, ref);
+  useHeldCheck(control, resolvedChecked, defaultChecked);
   const resolvedCaption = caption ?? description;
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
+  // Named by its title (and its meta), not by the whole label: the description was in the name and read again as the
+  // description (SF-34, as Switch). A name of the caller's own stays.
+  const titled = label && resolvedCaption && !rest["aria-label"] ? [`${descriptionId}-title`, meta != null ? `${descriptionId}-meta` : null].filter(Boolean).join(" ") : undefined;
   const change = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event);
     group?.onChange?.(event);
@@ -149,7 +152,7 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
     <label className={radioVariants({ variant: variant === "card" ? "surface" : variant, layout: variant ? layout : undefined, size }, className)} {...(resolvedDisabled ? { "data-disabled": "" } : {})}
       {...(group?.readOnly ? { "data-read-only": "" } : {})}>
       <input
-        ref={ref}
+        ref={setControl}
         type="radio"
         className="area-radio__control"
         disabled={resolvedDisabled}
@@ -158,18 +161,20 @@ export const Radio = /* @__PURE__ */ forwardRef<HTMLInputElement, RadioProps>(fu
         value={value}
         checked={resolvedChecked}
         defaultChecked={resolvedChecked === undefined ? defaultChecked : undefined}
+        aria-labelledby={titled}
         aria-describedby={resolvedDescription}
         onChange={change}
+        form={group?.form}
         {...rest}
       />
       {leadingVisual ? <span className="area-radio__visual" aria-hidden="true">{leadingVisual}</span> : null}
       {label || resolvedCaption ? (
         <span className="area-choice-label">
-          {label ? <span className="area-choice-label__title">{label}</span> : null}
+          {label ? <span id={titled ? `${descriptionId}-title` : undefined} className="area-choice-label__title">{label}</span> : null}
           {resolvedCaption ? <span className="area-choice-label__description" id={descriptionId}>{resolvedCaption}</span> : null}
         </span>
       ) : null}
-      {meta != null ? <span className="area-radio__meta">{meta}</span> : null}
+      {meta != null ? <span id={titled ? `${descriptionId}-meta` : undefined} className="area-radio__meta">{meta}</span> : null}
     </label>
   );
 });

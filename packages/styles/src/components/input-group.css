@@ -13,7 +13,9 @@
   /* A tone or disabled paint lands at once (motion, 2026-10-07); clearing it fades on fast. */
   .area-input-group:is([aria-disabled="true"], :has([data-success], [data-warning], [aria-invalid="true"], [data-invalid], > :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { --_t-paint: 0s; }
   /* Disabled uses field paint, like Input: the disabled fill, a faint edge and disabled ink. */
-  .area-input-group:is([aria-disabled="true"], :has(> :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { background-color: var(--area-input-bg-disabled); border-color: var(--area-border-faint); color: var(--area-fg-disabled); cursor: not-allowed; }
+  .area-input-group:is([aria-disabled="true"], :has(> :is(.area-input, .area-number-field)[data-disabled], > .area-select:disabled)) { --_bg: var(--_bg-disabled); --_border: var(--_border-disabled); --_border-hover: var(--_border-disabled); --_ink: var(--area-fg-disabled); cursor: not-allowed; }
+  /* Read-only, the shell's: every field in it is, so the group is (system review 2026-12-22, SF-23). */
+  .area-input-group:has(> :is(.area-input, .area-number-field)[data-read-only]):not([aria-disabled="true"], :has(> :is(.area-input, .area-number-field):not([data-read-only]), > .area-select)) { --_bg: var(--_bg-read-only); --_border-hover: var(--_border); cursor: default; }
   .area-input-group > :is(.area-input, .area-number-field, .area-select) {
     --_height: inherit;
     --_radius: inherit;
@@ -31,13 +33,16 @@
     background-color: transparent;
     box-shadow: none;
   }
-  /* A grouped field keeps its value (system evaluation F3.2, 2026-11-11): its least width is its content, the value (or the
+  /* A grouped field keeps its value (system evaluation F3.2, 2026-11-11): what it asks for is its content, the value (or the
      placeholder) between its insets, so a group in a content-sized place (a toolbar, an inline row, a width that is a
      share of an unsized parent) clips nothing rather than falling to 0. A text control's own intrinsic width is 20
-     characters, so the control is sized by its content (field-sizing) and the field still grows to fill the group. Where
-     field-sizing is not supported the field keeps no minimum, as before. */
+     characters, so the control is sized by its content (field-sizing) and the field still grows to fill the group. It is
+     what the field asks for, never the least it takes: in a narrower group the value gives way and ends in an ellipsis, so
+     the parts after it stay in the group (C5A-01, 2026-12-27; as a minimum it pushed the action out). A Number field beside
+     another field keeps its digits. Where field-sizing is not supported the field asks for nothing, as before. */
   @supports (field-sizing: content) {
-    .area-input-group > :is(.area-input, .area-number-field) { min-inline-size: min-content; }
+    .area-input-group > :is(.area-input, .area-number-field) { inline-size: auto; }
+    .area-input-group > .area-number-field:is(:has(~ :is(.area-input, .area-number-field)), :is(.area-input, .area-number-field) ~ *) { min-inline-size: min-content; }
     .area-input-group > .area-input > .area-input__control,
     .area-input-group > .area-number-field > .area-number-field__control { field-sizing: content; }
   }
@@ -53,14 +58,24 @@
     --_leading: inherit;
     --_icon: inherit;
     --_gap: inherit;
-    flex: 0 0 var(--_height);
+    /* As wide as its words, at a Button's own sides (inset.css); in a group too narrow for them the value gives way first,
+       to the least below, then the label ends in an ellipsis (C5A-11, owner 2026-12-28; it was held to the square below and cut to "Ap…"). */
+    flex: 0 1 auto;
+    min-inline-size: var(--_height);
     block-size: 100%;
-    inline-size: var(--_height);
-    padding-inline: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
   }
+  /* Beside an action the value keeps 24 between the field's insets, so some of it always shows (C5A-01). */
+  .area-input-group:where(:has(> .area-button)) > :is(.area-input, .area-number-field) { min-inline-size: calc(var(--area-space-24) + var(--_height) - 1cap); }
+  /* An icon-only action is a square, the field's height. */
+  .area-input-group > .area-button--icon-only { flex: 0 0 var(--_height); inline-size: var(--_height); padding-inline: 0; }
+  /* A segment's own ring sits inside it: the group clips what reaches past its edge (2026-12-22). */
+  .area-input-group > .area-button:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: calc(-1 * var(--area-focus-width)); }
+  /* On a solid fill the ring stands one pixel in, in the label's ink, as a solid Button's inside ring does (button.css):
+     flush with the edge it read as a smaller block (C5A-10). */
+  .area-input-group > .area-button--solid:focus-visible { outline-color: var(--_on-solid); outline-offset: calc(-1 * var(--area-focus-width) - 1px); /* spec: button.css, one pixel in */ }
   .area-input-group__text {
     display: inline-flex;
     align-items: center;

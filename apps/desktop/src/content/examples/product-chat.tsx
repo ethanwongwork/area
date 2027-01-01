@@ -16,7 +16,7 @@ import {
   Message, MessageActions, ModelPicker, Nav, NavGroup, NavItem, Panel, Reasoning, ScrollArea, Table,
 } from "@area/react";
 import {
-  ArchiveIcon, ChevronDownIcon, ComposeIcon, FolderIcon, GridIcon, LibraryIcon, MoreHorizontalIcon, OptionsIcon, PanelLeftIcon, PencilIcon, RefreshIcon,
+  ArchiveIcon, ComposeIcon, FolderIcon, GridIcon, LibraryIcon, MoreHorizontalIcon, OptionsIcon, PanelLeftIcon, PencilIcon, RefreshIcon,
   SearchIcon, ShareIcon, ThumbsDownIcon, ThumbsUpIcon, UploadIcon,
 } from "@area/icons";
 

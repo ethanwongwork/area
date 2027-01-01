@@ -137,7 +137,7 @@ Tooltip's 5% white inset edge.
 | note · surface | Tooltip's (inverse #282828, 10 corner, 4 / 10 inset, 14/20, 288 max, its lift), a block that wraps; untrimmed (two lines 48) | ChatGPT and Notion show these notes on their tooltips; Carbon's is dark | Fluent and Spectrum use a light popover (12 and 24 insets), which reads as a task surface |
 | note · element | a `<span popover="manual">` after the button | Phrasing content, so the pair can sit in a `<p>` or label row (Hover card's #418 lesson) | — |
 | note · placement | Tooltip's: top, centred, 4 from the box, flips and shifts (`useAnchoredPosition`) | Tooltip spec; overlay spec | Products 6 from a box that is their mark's ink box; from ink Area is 7.4, theirs 7 and 7.9 |
-| open · hover | after 500 (Tooltip's delay), closes on leave unless the pointer moves onto the note (bridge) | ChatGPT and Notion open on hover; Tooltip's timing | Untitled 300 |
+| open · hover | after 300 (Tooltip's delay), closes on leave unless the pointer moves onto the note (bridge) | ChatGPT and Notion open on hover; Tooltip's timing | Untitled 300 |
 | open · focus | keyboard focus (`:focus-visible`) shows it at once; blur closes it | ChatGPT; Tooltip's rule | Fluent opens only on press |
 | open · press | a press (click, Enter, Space, tap) pins it: `aria-expanded="true"`; it stays until a second press, Escape, a press outside, or focus leaving both | Fluent, Spectrum, Carbon: the toggletip contract; touch has no hover | ChatGPT's press does nothing, so its note is unreachable on touch |
 | semantics | the note describes the button (`aria-describedby`); `aria-controls` points at it; no `role="tooltip"` | Tooltip's description; Carbon's `aria-expanded` | The note may hold a link, which a `tooltip` role must not |
@@ -148,12 +148,13 @@ Tooltip's 5% white inset edge.
 | State | Changes | Evidence |
 |---|---|---|
 | rest | mark in `stroke-control` ink, no plate | `area--default--rest--light` |
-| hover | `bg-component-hover` plate; ink unchanged; the note after 500 | `area--default--hover--light` |
+| hover | `bg-component-hover` plate; ink unchanged; the note after 300 | `area--default--hover--light` |
 | focus-visible | focus ring; the note at once | keyboard check (Verification) |
+| pressed (pointer) | the plate at `bg-component-pressed`, given to 0.96 (`feedback-scale-sm`); the mark keeps its size | Button's small give (docs/MOTION.md, "Feedback"); owner, 2026-12-30 |
 | pinned (`aria-expanded="true"`) | `bg-component-active` plate; the note stays | `area--default--open--light`, `area--note--open--light` |
 | disabled | native `disabled` (the button takes no events) | test |
 
-**State hooks (manifest).** `expanded` is the press-pinned note (`aria-expanded` on the button); `open` is the note shown, by a press or a preview, a Tooltip surface, so it is Tooltip's `:popover-open` (`statesFrom: { open: "tooltip" }`).
+**State hooks (manifest).** `expanded` is the pinned note (`aria-expanded` on the button), by a press or from outside (a controlled `open`, `defaultOpen`); `open` is the note shown, by a press or a preview, a Tooltip surface, so it is Tooltip's `:popover-open` (`statesFrom: { open: "tooltip" }`).
 
 ## Behavior and accessibility
 
@@ -168,7 +169,7 @@ plate and ring follow the forced-colors stylesheet's button rules (not checked i
 
 | Peer | Shared role | Area value in peer | This component | Match / reason |
 |---|---|---|---|---|
-| Tooltip | annotation surface, delay, offset | inverse, 10, 4 / 10, 500, 4 | the same; a block that wraps | match |
+| Tooltip | annotation surface, delay, offset | inverse, 10, 4 / 10, 300, 4 | the same; a block that wraps | match |
 | Button ghost (neutral) | hover and pressed plates | `bg-component-hover` / `-active` | the same | match (was `bg-hover`, translucent, before the visual pass) |
 | Select, Combobox chevrons | quiet affordance ink | `--area-input-chevron` | the same | match |
 | Tag remove | small control inside text: corner formula, 24 target, ring offset 0 | yes | yes | match |
@@ -238,3 +239,21 @@ takes no Material under any bundle, as Tooltip.
 ## State paint (plan B7.1), 2026-11-14
 
 - Pinned takes the pressed plate, as every open trigger (was the selected plate, `bg-component-active`).
+
+### 2026-12-23 · Closes when its trigger leaves (SF-43)
+
+- The open surface closes once its trigger has scrolled out of the window or its own scroller (`onAnchorLeave`, overlay.ts).
+
+### 2026-12-23 · A controlled note is pinned (SF-54, floating/F-18)
+
+- Opened by `open`, the button says `aria-expanded="true"` and one press closes the note; it said collapsed and took two.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the press, key, focus or pointer event that did it.
+- Only changes are told: a blur or a press elsewhere while it is closed says nothing, and pinning a preview that is already open doesn't say `true` again. Held by the behaviour `open-change` suite.
+
+### 2026-12-30 · The button gives under a press (C7B-12; owner took the recommendation)
+
+- It is a small plate button, so it takes Button's small give on the same clocks: 18 → 17.28 wide while a pointer holds it, back on `fast`. The mark keeps its size and the note its place. A key press, Feedback Off and reduced motion do not give.
+- Its plate leaves on `quick`, as before. Held by the behaviour `motion` suite.

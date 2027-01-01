@@ -1,14 +1,18 @@
 // CopyButton: a Button that copies text and says so, the one copy control Code block, Token row and the app share.
 // The name stays fixed (audit G-21); the icon swaps to a check and the shared announcer says what happened, once
 // (components audit D1).
+// A refusal shows too: the glyph stays and a Tooltip under the button says "Copy failed" (D-39, 2026-12-23).
 // The check holds 2000ms (Untitled UI's useClipboard and shadcn's CopyButton; Mantine's hook), then the icon returns.
 // Spec: docs/specs/copy-button.md.
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { MouseEvent, ReactNode } from "react";
+import type { MouseEvent, ReactNode, RefObject } from "react";
 import { Button, type ButtonProps } from "./Button.tsx";
-import { cx } from "../variants.ts";
+import { cx, tooltipVariants } from "../variants.ts";
 import { announce } from "./announce.ts";
 import { Glyph } from "./Glyph.tsx";
+import { OVERLAY_PADDING, TOOLTIP_OFFSET } from "./Overlays.tsx";
+import { useMergedRefs } from "./merge-refs.ts";
+import { useAnchoredPosition, useNativePopover } from "./overlay.ts";
 import { COPY_FEEDBACK } from "./timing.ts";
 
 /**
@@ -87,7 +91,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, "value" | "selected" 
   label?: string;
   /** Said once after a copy succeeds. */
   copiedLabel?: string;
-  /** Said once when the clipboard refuses. */
+  /** Said once when the clipboard refuses, and shown in a Tooltip under the button while the failure holds. */
   failedLabel?: string;
   /** The glyph at rest; the copy glyph by default. */
   icon?: ReactNode;
@@ -101,8 +105,21 @@ export interface CopyButtonProps extends Omit<ButtonProps, "value" | "selected" 
   onCopyError?: (error: unknown) => void;
 }
 
+/** The failure in sight, under what was pressed (Copy button, and Token row's copy). The announcer has said it, so it is hidden from assistive technology and lets the pointer through. */
+export function CopyFailed({ anchor, children }: { anchor: RefObject<HTMLButtonElement | null>; children: ReactNode }) {
+  const surface = useRef<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(true);
+  useNativePopover(surface, { current: null }, open, setOpen);
+  useAnchoredPosition(anchor, surface, open, { side: "bottom", align: "center", offset: TOOLTIP_OFFSET, padding: OVERLAY_PADDING, onAnchorLeave: () => setOpen(false) });
+  return (
+    <div ref={surface} popover="manual" aria-hidden="true" data-passthrough="" className={tooltipVariants({ side: "bottom" })}>
+      <span className={tooltipVariants.element("text")}>{children}</span>
+    </div>
+  );
+}
+
 /**
- * Copies `value` and shows a check for two seconds. With no children it is an icon-only Button named by `label`
+ * Copies `value` and shows a check for two seconds, or "Copy failed" under the button when the clipboard refuses. With no children it is an icon-only Button named by `label`
  * ("Copy"); with children the label stays as written and only the icon changes. Button's variants,
  * tones and sizes apply; ghost, neutral and sm by default, as Code block's copy.
  */
@@ -111,7 +128,7 @@ export const CopyButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, CopyButt
     value,
     label = "Copy",
     copiedLabel,
-    failedLabel,
+    failedLabel = "Copy failed",
     icon = <CopyGlyph />,
     copiedIcon = <CopiedGlyph />,
     timeout,
@@ -130,14 +147,17 @@ export const CopyButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, CopyButt
   ref,
 ) {
   const { state, copy } = useCopy(value, { timeout, onCopied, onCopyError, copiedLabel, failedLabel });
+  const button = useRef<HTMLButtonElement | null>(null);
+  const refs = useMergedRefs(button, ref);
   const bare = children == null;
   const press = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (!event.defaultPrevented) void copy();
   };
   return (
+    <>
       <Button
-        ref={ref}
+        ref={refs}
         variant={variant}
         tone={tone}
         size={size}
@@ -151,5 +171,7 @@ export const CopyButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, CopyButt
       >
         {children}
       </Button>
+      {state === "failed" ? <CopyFailed anchor={button}>{failedLabel}</CopyFailed> : null}
+    </>
   );
 });

@@ -6,7 +6,19 @@ checks, and a small configuration API for code.
 
 ## Install
 
-Not on a registry yet. In this repository it is a workspace: `npm ci && npm run build`. Elsewhere, run `npm pack` in each Area package you use and install the tarballs.
+Not on a registry yet, so it installs from packed files. In an Area checkout, with your project's folder in `APP`:
+
+```sh
+npm ci && npm run build
+mkdir -p "$APP/vendor"
+npm pack -w @area/tokens --pack-destination "$APP/vendor"
+```
+
+Then in your project:
+
+```sh
+npm install ./vendor/area-tokens-0.0.0.tgz
+```
 
 ## Use
 
@@ -23,9 +35,13 @@ const attributes = themeAttributes(selection); // { "data-area-theme": "system",
 
 ## Browsers
 
-Supported browsers: Chrome and Edge 125, Safari 18 and Firefox 146 and later (the same list is in `browserslist`). Why each, and how older browsers degrade: [Browser support](../../docs/ARCHITECTURE.md#browser-support).
+Supported browsers: Chrome and Edge 125, Safari 18 and Firefox 146 and later (the same list is in `browserslist`). Why each, and how older browsers degrade: [Browser support](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md#browser-support).
 
 ## Docs
 
-[Theming](../../docs/THEMING.md) (every setting and value), [Contrast](../../docs/CONTRAST.md) and
-[Architecture](../../docs/ARCHITECTURE.md#tokens-packagestokens).
+[Theming](https://github.com/ethanwongwork/area/blob/main/docs/THEMING.md) (every setting and value), [Contrast](https://github.com/ethanwongwork/area/blob/main/docs/CONTRAST.md) and
+[Architecture](https://github.com/ethanwongwork/area/blob/main/docs/ARCHITECTURE.md#tokens-packagestokens).
+
+## License
+
+MIT (`LICENSE`).

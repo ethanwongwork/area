@@ -71,6 +71,13 @@
     align-items: flex-start;
     min-block-size: var(--area-space-24);
   }
+  /* The lane is the same above the first line and below the last (`--_lane`, half what the box leaves of 24), whatever the
+     option says: one line is the lane, 24, and a wrapped label or a description adds its lines, 18 each at type 13. So
+     options in a stack start on one line and stand one gap apart, plain, described or wrapped (review of Phase 2, PR-04,
+     2026-12-23: only a one-line option was centred in its 24, SF-34, so a plain option began 5 below a described one).
+     inset.css sets it to the box where the label is trimmed to its cap. */
+  .area-checkbox, .area-radio { --_lane: max(0px, calc((var(--area-space-24) - max(var(--_size), var(--_leading))) / 2)); }
+  :is(.area-checkbox, .area-radio):not(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft, :has(> input:only-child)) { box-sizing: border-box; padding-block: var(--_lane); }
   /* A checkbox without a label (a table's selection column, a row's own check) is its box: no lane to keep, so its 24
      target is the control's out-of-flow hit area (inset.css, "One hit target") and a row keeps its height (plan B2.5,
      VC11: the 24 lane made a selectable Table's rows 44 beside 39). */
@@ -212,7 +219,7 @@
   .area-checkbox[data-read-only], .area-checkbox[data-read-only] > .area-checkbox__control,
   .area-radio[data-read-only], .area-radio[data-read-only] > .area-radio__control,
   :is(.area-checkbox-group, .area-radio-group)[data-read-only] :is(.area-checkbox, .area-radio) { cursor: default; }
-  .area-checkbox--list, .area-radio--list { --_layout: list; }
+  .area-checkbox--list, .area-radio--list {} /* the rules above; the hook is for a caller's layout */
   /* In a card or soft row the control is the row's leading mark, so the text follows it at the row gap (12, compact 8),
      the same as the card's inset before it and Menu's and Plan's icon-to-label gap (owner 2026-10-26: "the gaps
      horizontally between the text and components doesnt look right or balanced"; was the bare label gap, 6). */
@@ -221,7 +228,7 @@
   /* Layout: row (default) keeps visual, text and control on one line; tile stacks a larger
      visual above the label with the control in the top-end corner (owner reference 1). */
   /* Explicit for manifest parity: row is the base card layout. */
-  .area-checkbox--row, .area-radio--row { --_layout: row; }
+  .area-checkbox--row, .area-radio--row {}
   .area-checkbox--surface.area-checkbox--tile, .area-checkbox--soft.area-checkbox--tile,
   .area-radio--surface.area-radio--tile, .area-radio--soft.area-radio--tile {
     display: grid;
@@ -261,11 +268,21 @@
     min-block-size: var(--area-control-lg);
     text-align: center;
   }
-  /* A card preview is the reference's soft card: a fill, no edge at rest (a soft preview keeps soft's own fill). */
+  /* A card preview is the reference's soft card: a fill, no edge at rest (a soft preview keeps soft's own fill). In dark
+     the subtle ground is the page's own, so the fill is the control fill, as the soft card's (C5A-05, owner 2026-12-28:
+     an unchosen card was 1.00:1 on the page). */
   .area-checkbox--surface.area-checkbox--preview,
   .area-radio--surface.area-radio--preview {
     --_card-edge: transparent; /* spec */
-    background-color: var(--area-bg-subtle);
+    background-color: light-dark(var(--area-bg-subtle), var(--area-bg-component));
+  }
+  /* Not chosen, its fill is the soft card's: one step from the ground under the card, whatever that is (owner, 2026-12-30,
+     C7A-05: on the gallery's well it had the well's own gray and no edge, 1.00:1). layers.css points the control fill of a
+     preview card at the recessed ground, for a chosen card's; here the ground's own fill comes back. */
+  .area-checkbox--surface.area-checkbox--preview:not(:has(> .area-checkbox__control:checked)),
+  .area-radio--surface.area-radio--preview:not(:has(> .area-radio__control:checked)) {
+    --area-bg-component: inherit;
+    background-color: var(--area-bg-component);
   }
   .area-checkbox--preview > .area-checkbox__visual,
   .area-radio--preview > .area-radio__visual {
@@ -290,6 +307,19 @@
   }
   .area-checkbox--preview > .area-choice-label,
   .area-radio--preview > .area-choice-label { justify-items: center; }
+  /* Forced colors: the card is the indicator, so a chosen one takes the selected width, as a thumbnail's frame (SS-03),
+     not a hue alone (C5A-17); drawn over the card, so nothing moves. */
+  @media (forced-colors: active) {
+    .area-checkbox--preview:has(> .area-checkbox__control:checked)::after,
+    .area-radio--preview:has(> .area-radio__control:checked)::after {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--area-stroke-width));
+      border: var(--area-selected-width) solid Highlight;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+  }
   /* The card shows the choice; the input stays for the keyboard and assistive tech, out of sight. */
   .area-checkbox--preview > .area-checkbox__control,
   .area-radio--preview > .area-radio__control,
@@ -322,6 +352,12 @@
     background-color: transparent;
     box-shadow: none;
   }
+  /* A soft thumbnail has no fill of its own to answer with (soft holds its edge and steps its fill), so its frame's edge
+     steps under the pointer as a surface thumbnail's does, and it gives under a press (C5A-06). */
+  .area-checkbox--soft.area-checkbox--thumbnail,
+  .area-radio--soft.area-radio--thumbnail { --_card-edge-hover: var(--area-edge-control-hover); }
+  .area-checkbox--soft.area-checkbox--thumbnail:active:not([data-disabled], [data-read-only], :has(> :focus-visible)),
+  .area-radio--soft.area-radio--thumbnail:active:not([data-disabled], [data-read-only], :has(> :focus-visible)) { scale: var(--area-feedback-scale-wide); }
   .area-checkbox--thumbnail > .area-checkbox__visual,
   .area-radio--thumbnail > .area-radio__visual {
     position: relative;
@@ -381,7 +417,8 @@
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-gap);
   }
-  @media (forced-colors: active) { .area-checkbox--thumbnail > .area-checkbox__visual::after, .area-radio--thumbnail > .area-radio__visual::after { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { .area-checkbox--thumbnail > .area-checkbox__visual::after, .area-radio--thumbnail > .area-radio__visual::after { border: 1px solid CanvasText; }
+    .area-checkbox--thumbnail:has(> .area-checkbox__control:checked) > .area-checkbox__visual::after, .area-radio--thumbnail:has(> .area-radio__control:checked) > .area-radio__visual::after { border: var(--area-selected-width) solid Highlight; } }
 
   /*
    * Media: a picture choice shown with its answer row (owner, 2026-10-26, Setup's answered picture questions: "i want the
@@ -413,7 +450,18 @@
   .area-checkbox--media-row, .area-radio--media-row {
     grid-template-columns: var(--area-choice-media, 32%) auto minmax(0, 1fr) auto; /* public hook */
     grid-template-rows: 1fr auto 1fr;
+    row-gap: 0; /* the outer rows only center the words; a gap round them stood over words taller than the picture (C7A-02) */
     grid-template-areas: "visual . . ." "visual control label meta" "visual . . .";
+  }
+  /* With no meta there is no column for it: its gap stood between the words and the card's inset, 12 short on that side
+     (C5A-21). */
+  :is(.area-checkbox--media, .area-radio--media):not(:has(> :is(.area-checkbox__meta, .area-radio__meta))) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "visual visual" "control label";
+  }
+  :is(.area-checkbox--media-row, .area-radio--media-row):not(:has(> :is(.area-checkbox__meta, .area-radio__meta))) {
+    grid-template-columns: var(--area-choice-media, 32%) auto minmax(0, 1fr);
+    grid-template-areas: "visual . ." "visual control label" "visual . .";
   }
   :is(.area-checkbox--media, .area-checkbox--media-row) > .area-checkbox__visual,
   :is(.area-radio--media, .area-radio--media-row) > .area-radio__visual {
@@ -581,7 +629,7 @@
   @media (hover: hover) {
     .area-checkbox__control:is([data-invalid], [aria-invalid="true"]):not(:checked):not(:indeterminate):not([data-indeterminate]):hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-surface-hover);
-      --_edge: var(--area-danger-border-strong);
+      --_edge: var(--area-fg-danger-vivid); /* the error edge holds under the pointer: danger-border-strong was 1.99:1 (SW-05) */
     }
   }
 
@@ -594,8 +642,9 @@
      the ring stands off by the gap at every Focus ring option (plan A6.1). */
   .area-checkbox__control:is(:checked, :indeterminate, [data-indeterminate]):focus-visible,
   .area-radio__control:checked:focus-visible { outline-offset: var(--area-focus-gap); }
-  .area-checkbox--surface > .area-checkbox__control:focus-visible,
-  .area-radio--surface > .area-radio__control:focus-visible { outline: none; }
+  /* In a card, surface or soft, in every layout, the card (or a thumbnail's picture) draws the one ring (C7A-01). */
+  :is(.area-checkbox--surface, .area-checkbox--soft) > .area-checkbox__control:focus-visible,
+  :is(.area-radio--surface, .area-radio--soft) > .area-radio__control:focus-visible { outline: none; }
 
   /* --- Radio group -------------------------------------------------------- */
 
@@ -605,6 +654,7 @@
     flex-direction: column;
     gap: 0;
     min-inline-size: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     padding: 0;
     border: 0;
@@ -661,6 +711,13 @@
     column-gap: calc(var(--area-space-16) - var(--area-space-4) * var(--area-ui-gap-step)); /* 16, compact 12: whole steps (plan A1.1) */
   }
 
+  /* The text group's gap runs to the first box, so the options' lane hangs into it (PR-04). Cards have no lane. */
+  :is(.area-checkbox-group__options, .area-radio-group__options):not(:has(> :is(.area-checkbox--surface, .area-checkbox--soft, .area-radio--surface, .area-radio--soft))) {
+    --_group-box: var(--area-mark-box);
+    margin-block-start: calc(var(--area-gap-row) - max(0px, (var(--area-space-24) - var(--_group-box)) / 2));
+  }
+  :is(.area-checkbox-group__options, .area-radio-group__options):has(> :is(.area-checkbox--lg, .area-radio--lg)) { --_group-box: calc(var(--area-mark-box) + var(--area-space-4)); }
+
   /* A disabled group dims once as a whole, legend included (audit C-27 A; the options dimmed alone). */
   .area-radio-group:disabled { cursor: not-allowed; opacity: var(--area-opacity-disabled); }
   .area-radio-group:disabled .area-radio { cursor: not-allowed; opacity: 1; }
@@ -672,6 +729,7 @@
     --_mark: var(--area-fg-on-danger);
   }
   @media (hover: hover) {
+    .area-radio-group[data-invalid] .area-radio__control:not(:checked):hover:not(:disabled, [data-read-only] > *) { --_fill: var(--area-danger-surface-hover); } /* as Checkbox's (SW-05) */
     .area-radio-group[data-invalid] .area-radio__control:checked:hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-solid-hover);
       --_edge: var(--area-danger-solid-hover);
@@ -729,7 +787,7 @@
   @media (hover: hover) {
     .area-checkbox-group[data-invalid] .area-checkbox__control:not(:checked):not(:indeterminate):not([data-indeterminate]):hover:not(:disabled, [data-read-only] > *) {
       --_fill: var(--area-danger-surface-hover);
-      --_edge: var(--area-danger-border-strong);
+      --_edge: var(--area-fg-danger-vivid); /* the error edge holds under the pointer: danger-border-strong was 1.99:1 (SW-05) */
     }
   }
   /* Checked in an invalid group: the single invalid Checkbox's error fill, so the group reads
@@ -757,6 +815,8 @@
     display: flex;
     flex-direction: column;
     gap: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere; /* a word wider than the option breaks inside it (DESIGN_SYSTEM.md, "Text that cannot fit"; C5A-08), as Switch's */
   }
 
   .area-choice-label__title {
@@ -794,7 +854,7 @@
   .area-radio--lg { --_dot: 8px; /* spec, at every type: the dot on the 20 grid */ }
   /* Icon weight (docs/specs/checkbox.md, "Icon weight"; DESIGN_SYSTEM.md, "Drawn marks follow the icon weight"): the check
      is a mask, which can't take a variable stroke, so it is restated at the other type steps, its line the type-13 1.5
-     times the icon weight's ratio to type 13's (0.964 / 1.045 / 1.125 / 1.205 / 1.286 at types 12-16), as a Glyph drawn
+     times the icon weight's ratio to type 13's (0.981 / 1.0625 / 1.144 / 1.226 / 1.308 at types 12-16), as a Glyph drawn
      at a fixed size (16, 20) changes. The dash stays a 2px bar at every type: it is centred on whole pixels, and the
      ratio (1.85 to 2.46) rounds to 2 at each step. packages/react/tests/icon-weight.test.mjs checks the ladder. */
   @container style(--area-type-base: 12) {
@@ -849,7 +909,9 @@
   /* Whole pixels, so stacked cards land on the grid: a card's trimmed title and description sum to a fraction (48.61 at
      the default), rounded up here (plan A11.1, 2026-11-11; Dialog's calc-size rule). A minimum, so a card in a stretched
      row still stretches; without calc-size the card is as tall as its content, as before. After the 24 lane above, which
-     it replaces on a card; a preview keeps its own minimum. */
+     it replaces on a card; a preview keeps its own minimum. The height too (SF-36, 2026-12-22): a minimum of `auto` is
+     0 outside a flex column, so tiles in a grid stayed 67.61. */
+  :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft) { block-size: calc-size(auto, round(up, size, 1px)); }
   :is(.area-checkbox--surface, .area-radio--surface, .area-checkbox--soft, .area-radio--soft):not(.area-checkbox--preview, .area-radio--preview) {
     min-block-size: calc-size(auto, round(up, size, 1px));
   }

@@ -46,7 +46,6 @@ export type Role = (typeof ROLES)[number];
 
 export type Alias =
   | { kind: "slot"; role: Role; slot: Slot }
-  | { kind: "alphaSlot"; role: Role; slot: Slot }
   /** The scale's own solid fill -- the level is computed per hue, not chosen here. */
   | { kind: "solid"; role: Role }
   | { kind: "solidHover"; role: Role }
@@ -64,7 +63,6 @@ export type Alias =
   | { kind: "literal"; value: string | Record<Theme, string>; role?: Role };
 
 const at = (role: Role, slot: Slot): Alias => ({ kind: "slot", role, slot });
-const alphaAt = (role: Role, slot: Slot): Alias => ({ kind: "alphaSlot", role, slot });
 const solid = (role: Role): Alias => ({ kind: "solid", role });
 const solidHover = (role: Role): Alias => ({ kind: "solidHover", role });
 const tonalSurface = (role: Role, state: "rest" | "hover" | "active"): Alias => ({ kind: "tonalSurface", role, state });
@@ -229,54 +227,10 @@ export const SEMANTIC_ALIASES: Record<string, Alias> = {
 
 export type SemanticTokenName = keyof typeof SEMANTIC_ALIASES;
 
-/**
- * Which slots each kind of token may draw from. Enforced by `aliases.test.ts`.
- *
- * Under the ordinal scale this was a band of step numbers. It is now a set of named slots,
- * which is the same guard stated in terms of intent rather than arithmetic: a background
- * token may not quietly start reading a border level.
- */
-export const SLOT_BANDS = {
-  background: [
-    "page",
-    "surface",
-    "subtle",
-    "code",
-    "component",
-    "componentHover",
-    "componentActive",
-  ],
-  border: [
-    "borderFaint",
-    "borderSubtle",
-    "border",
-    "borderStrong",
-    "tonalBorder",
-    "tonalBorderStrong",
-  ],
-  text: [
-    "textDisabled",
-    "textPlaceholder",
-    "textMuted",
-    "textTonal",
-    "textTonalStrong",
-    "textDefault",
-  ],
-  inverse: [
-    "inverseFill",
-    "inverseFillHover",
-    "inverseText",
-    "secondaryFill",
-    "secondaryFillHover",
-    "scrim",
-  ],
-} as const;
-
 export interface ScaleView {
   /** Level -> colour, for every level of the ramp, plus "white". */
   byLevel: Record<Position, string>;
-  alphaByLevel: Record<number, string>;
-  solid: { level: { light: Level; dark: Level }; hover: { light: Level; dark: Level } };
+  solid: { level: { light: Level; dark: Level }; restHex: { light: string; dark: string }; hoverHex: { light: string; dark: string } };
   stroke: { rest: { light: Level; dark: Level }; hover: { light: Level; dark: Level } };
   vivid: { light: Level; dark: Level };
   tonal: {
@@ -309,23 +263,10 @@ export function resolveAlias(aliasValue: Alias, scales: ScaleLookup, theme: Them
   switch (aliasValue.kind) {
     case "slot":
       return scales[aliasValue.role].byLevel[INVERSION[aliasValue.slot][theme]]!;
-    case "alphaSlot": {
-      const position = INVERSION[aliasValue.slot][theme];
-      // White has no translucent twin: solving an alpha for white over a white page is
-      // either fully transparent or undefined depending on which way you round it. A slot
-      // that resolves to white is therefore a background slot only.
-      if (position === "white") {
-        throw new Error(
-          `"${aliasValue.slot}" resolves to white in ${theme}, which has no alpha form. ` +
-            `Point the alias at a rung, or use the opaque slot.`,
-        );
-      }
-      return scales[aliasValue.role].alphaByLevel[position]!;
-    }
     case "solid":
-      return scales[aliasValue.role].byLevel[scales[aliasValue.role].solid.level[theme]]!;
+      return scales[aliasValue.role].solid.restHex[theme];
     case "solidHover":
-      return scales[aliasValue.role].byLevel[scales[aliasValue.role].solid.hover[theme]]!;
+      return scales[aliasValue.role].solid.hoverHex[theme];
     case "tonalSurface":
       return scales[aliasValue.role].tonal.paint[theme][TONAL_STATES.indexOf(aliasValue.state)]!;
     case "tonalForeground":
@@ -379,38 +320,4 @@ function indicatorLevel(role: Role, scales: ScaleLookup, theme: Theme): Level {
     })) return LEVELS[i]!;
   }
   return INVERSION.textTonal[theme] as Level;
-}
-
-/** The level an alias resolves to in a theme, for documentation and for the gate's messages. */
-export function aliasLevel(aliasValue: Alias, scales: ScaleLookup, theme: Theme): Position | null {
-  switch (aliasValue.kind) {
-    case "slot":
-    case "alphaSlot":
-      return INVERSION[aliasValue.slot][theme];
-    case "solid":
-      return scales[aliasValue.role].solid.level[theme];
-    case "solidHover":
-      return scales[aliasValue.role].solid.hover[theme];
-    case "tonalSurface": {
-      // A derived dark surface (scale.ts chooseTonalPair) is not a numbered palette rung.
-      const view = scales[aliasValue.role], key = aliasValue.state === "rest" ? "surface" : aliasValue.state === "hover" ? "surfaceHover" : "surfaceActive";
-      const level = view.tonal[key][theme];
-      return view.byLevel[level] === view.tonal.paint[theme][TONAL_STATES.indexOf(aliasValue.state)] ? level : null;
-    }
-    case "tonalForeground": {
-      // A solved ink sits between steps; it is a numbered rung only where it landed on one.
-      const view = scales[aliasValue.role], level = view.tonal.foreground[theme];
-      return view.byLevel[level] === view.tonal.ink[theme][toneFloorId(DEFAULT_TONE_FLOOR)] ? level : null;
-    }
-    case "stroke":
-    case "strokeHover":
-      // A semantic tint is not a numbered palette rung.
-      return null;
-    case "vivid":
-      return scales[aliasValue.role].vivid[theme];
-    case "indicator":
-      return indicatorLevel(aliasValue.role, scales, theme);
-    default:
-      return null;
-  }
 }

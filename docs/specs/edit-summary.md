@@ -84,7 +84,7 @@ area-diff                    mono, Code block sm's type; Code block's frame (car
 | type | text-base across the card; sm buttons | Cursor cards 13 under a 14 reply | round 49: the card mixed four sizes |
 | card corner | radius-container | Code block md (peer) | Cursor's 12 is its card radius; Area's card corner role |
 | head | min height control-sm + 2 × inset, inset (row − control-sm) / 2, never under 4; title 12 in (list 4 + row inset 8); gap 4, the rows' name-to-counts gap (round 82; was 8); no seam under it (2026-10-25; was `border-decorative` from round 56, Code block's header seam) | Code block's header (stable height with or without actions); Cursor card header 0 12 | rounds 49 and 52 |
-| list / row | list padding 4, ui-row-gap between rows; Menu rows: ui-row tall, row inset, radius-row, gap-row (12, compact 8) | Menu (peer: `--_menu-gap`, surface.css); cursor rows radius 6 | round 49; audit 2026-10-19 (was gap 8 at every density) |
+| list / row | list padding 4, ui-row-gap between rows; Menu rows: ui-row tall, row inset, the plate concentric with the card (`--_chat-row`, 12 in 16), gap-row (12, compact 8) | Menu (peer: `--_menu-gap`, surface.css); cursor rows radius 6 | round 49; audit 2026-10-19 (was gap 8 at every density) |
 | row plate | bg-component-hover on hover / focus, bg-component-pressed while the name is pressed | Menu rows (Shared state paint) | round 51; audit 2026-10-19 (was bg-component-active, the selected fill) |
 | row actions | muted ghost buttons, default ink on hover and press, no plate of their own; over the row's end on the row's plate (pointer), in flow on touch | Nav's and Board's row-action rule | round 51 |
 | button corners | concentric: head buttons take the card's corner less the border and their inset; row buttons the row's corner less theirs (the same clamped inset, never under 4, that sets their distance from the row's end); own corner under Sharp | owner round 51 | round 52 |
@@ -103,7 +103,7 @@ struck through.
 
 ## Behavior and accessibility
 
-The file name is a button (`aria-expanded`) that opens its diff; Undo and Keep are separate Buttons labelled with the
+The file name is a button (`aria-expanded`) that opens its diff, or plain words when the file has none; Undo and Keep are separate Buttons labelled with the
 file ("Undo button.css"); Undo all and Keep all show only when the caller passes their handlers. The card is a
 `section` named by its title. The diff is a focusable `figure` named by its `aria-label`, such as "Changes to <file>" (a sideways scroll needs the
 keyboard); added and deleted lines carry visually hidden "Added"
@@ -374,3 +374,54 @@ Tile: Variant / diff, comment (`GalleryDiffComment`). Checks: `npm run typecheck
 ## State paint (plan B7.11), 2026-11-14
 
 - File actions and the Diff's comment + hide only inside `@media (hover: hover)`; on touch the + sits at the line's end, shown.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · One quiet row action (SF-31)
+
+- The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
+
+### 2026-12-22 · Plain: one inset (SF-37)
+
+- The plain head and rows share the row inset; the head stood 3 inside the rows on both sides.
+
+### 2026-12-22 · Show code eases open (SF-39)
+
+- The files open and close on the shared disclosure recipe (accordion.css); they landed at once.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Row plates concentric with the card (D-58)
+
+- A row's plate takes the card's corner less the 4 it stands in: 12 in the 16 card at the default (it was `radius-row`, 8, so the gap to the card opened in the corner). A row's actions are concentric with that plate, 10 (they were 6).
+- Owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates look wrong, can you make sure that is addressed". One rule: surface.css `--_chat-row` and inset.css, "A corner control".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · The ring whole, and no control that does nothing (CD-2, CD-21)
+
+- The row's focus ring is drawn over the row (`::after`). It was the row's own outline, and the actions' backing covered its end, about a third of it.
+- A file without `diff` has nothing to open, so its name is text, not a button. Undo and Keep show only with `onUndo` and `onKeep`. A row with nothing to press takes no hover plate, as a design row takes none.
+- When a settled file has no name button, focus goes to its row, which wears the same ring. `onOpenChange` passes the click as a second argument (D-52).
+
+### 2026-12-27 · `onCodeOpenChange` passes its event (K-10)
+
+- `onCodeOpenChange(open, event)`: the second argument is the fold's click. A handler that takes one argument is unchanged.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- A file's name or folder cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

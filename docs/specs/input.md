@@ -103,12 +103,12 @@ hint): 28 tall, padding 4 10, radius 10, fill rgb(40), ink rgb(250), opacity 0 a
 | shell · shadow | none at rest, outline and soft (`input.css:45, 54`); focus halo only | Outline pass (number-field.md): controls at rest carry no shadow; no product field draws one (Notion, Figma, ChatGPT) | Untitled's `shadow-xs`; the third pass had kept `shadow-1`, since removed |
 | text · inset | 10.03 md (inset contract) | `inset.css:17-18` | Notion 8–8.55, Figma 8, ChatGPT 12, UUI 14: Area centres the cap height |
 | text · type | 14/20 400 at every size (sm was 12/16 until small controls moved to 14/20; `density.ts`) | Notion 14/20 400; ChatGPT 14/18 400 | Figma 11/16; UUI md 16/24 |
-| icon | 16px square, `fg-muted` #646464, equal inset (8 from the edge at md) | Notion 6 in a 28 row and Figma 10 in a 32 row are both (H − glyph) / 2 | ChatGPT 12 in |
+| icon | 16px square, `fg-muted` #636363, equal inset (8 from the edge at md) | Notion 6 in a 28 row and Figma 10 in a 32 row are both (H − glyph) / 2 | ChatGPT 12 in |
 | gap | **6** at sm, md and lg (`gap-sm/md/lg`, `input.css:18`, `:234-236`); also the file button's end margin (`input.css:138`); compact sm 4 | Notion 6 at 28, Figma 6 at 32 | ChatGPT 8 at 36. Was 8 (sm 4) until audit S14 |
 | action · box | field height − 8: 20 / 24 / 32 (`input.css:19`), corner field radius − 4, concentric (md 24 box, 4 ring, radius 4, measured); hover `bg-component-hover`, pressed `bg-component-active`; on soft fields the translucent `bg-hover` / `bg-active` (`input.css:206-211`); disabled: `fg-disabled` ink, no hover, not-allowed cursor (audit B-8) | Audit B-7 B + C (owner); row-plate rule; NumberField steppers | Was a fixed 24 with `radius-small` 6; the opaque #f3 all but vanished on the #f7 soft fill |
 | action · hint | a real Tooltip on the shared engine (`AnchoredTooltip`: `popover="manual"`, 500ms delay, bottom side, end-aligned, 4 from the action); describes the button only when `aria-label` names it (`describes`) | Peer: [Tooltip](tooltip.md); second pass item 17; audit S16 (owner 2026-09-30) | Was a second tooltip style, then a CSS-revealed absolute span (`input.css`, removed); was announced twice |
-| file button | the field's action plate at rest: `--_action` tall (the field less a 4px ring), the action's concentric corner, `bg-component` (the soft wash on a soft field), hover and press one and two steps up; label `fg-default` 500 at a Button's inset for that height; the field's start inset measures it (inset.css) | Native pickers, shadcn and Untitled UI set the action apart; B-33: 500 on a fill | Was a bare 400 label in the field's ink (visual pass 2026-10-26); before that `fg-accent` |
-| placeholder | `fg-placeholder` #646464 | UUI neutral-500; contrast | Notion's resting search text rgb(161,158,153) is 2.6:1 on white; kept (third pass): the contrast floor wins |
+| file button | the field's action plate at rest: `--_action` tall (the field less a 4px ring), the action's concentric corner, `bg-component`, hover and press one and two steps up (on a soft field the washes `bg-hover`, `bg-active`, `bg-pressed`); label `fg-default` 500 at a Button's inset for that height; the field's start inset measures it (inset.css) | Native pickers, shadcn and Untitled UI set the action apart; B-33: 500 on a fill | Was a bare 400 label in the field's ink (visual pass 2026-10-26); before that `fg-accent` |
+| placeholder | `fg-placeholder` #636363 | UUI neutral-500; contrast | Notion's resting search text rgb(161,158,153) is 2.6:1 on white; kept (third pass): the contrast floor wins |
 
 ## States
 
@@ -119,7 +119,7 @@ hint): 28 tall, padding 4 10, radius 10, fill rgb(40), ink rgb(250), opacity 0 a
 | read-only | the variant's rest paint (no soft fill), no hover edge, default cursor (`input.css:66, :111`) | Audit B-9 B (owner); `area--readonly` predates it |
 | disabled | the field shell's recipe (input.css, "Disabled and read-only"): fill #f7, `border-faint` (a soft field stays edgeless), ink, placeholder, affixes, icons and the action `fg-disabled`; no opacity. Read-only: the fill one step deeper (outline on the soft fill, soft on its hover step), the value's ink and edge kept, no hover edge | plan B7.8, B7.10 |
 | invalid / success / warning | border and halo in the tone colour, kept on focus | `input.css:73-95`; `area--invalid`, `--success`, `--warning` |
-| loading | Spinner in the icon slot; `aria-busy`; still editable | `area--loading`, `area--loading-leading` |
+| loading | Spinner in the icon slot, the slot's 16 at every size (C5A-13); `aria-busy`; still editable | `area--loading`, `area--loading-leading` |
 | action hover / focus-visible | plate `bg-component-hover` (soft field: `bg-hover`); 2px focus ring; hint opens after Tooltip's delay (hover, or keyboard focus) | `input.css:197`; [overlay.md](overlay.md) tooltip timing |
 
 ## Behavior and accessibility
@@ -325,3 +325,39 @@ Action buttons press at `bg-component-pressed`, one step past selected (Notion p
 ## Motion pass, 2026-12-08
 
 - Input's action button gives under a pointer press as a small Button does (`give.css`; the glyph keeps its size), and its plate leaves on `quick` (docs/MOTION.md, "Hover plate"; docs/research/motion-2026-12-08).
+
+## Soft file selector, 2026-12-22 (system review, SF-05)
+
+- On a soft field the file button hovers at `bg-active` and presses at `bg-pressed`. It hovered at the pressed wash and had
+  no press of its own (C-08 in `docs/research/system-review-2026-12-22`).
+
+- 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
+  it vanished. From the default up nothing changes.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · A picker's field is painted editable (review of Phase 2, PR-18)
+
+- An Input that is read-only to typing but opens a picker (`aria-haspopup`) has no `data-read-only`, so it keeps the editable ground. The native `readonly` attribute stays. One that is only read-only is unchanged.
+
+### 2026-12-28 · The loading spinner is the icon's size (C5A-13; owner took the recommendation)
+
+- 12 / 16 / 24 at sm / md / lg → 16 at each. It reads the slot's `--_icon`, so it follows the type as the icons do.

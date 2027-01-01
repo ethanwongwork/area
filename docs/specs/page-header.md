@@ -40,7 +40,7 @@ Intake (Governance § 1, the `area-component-intake` gates):
 | size | md (default) | A page: `title-lg` (26/30) at `weight-heading` (600) | Area's Settings title (`studio-settings__title`: title-sm); Primer `medium` |
 | size | lg | A top-level page (home, a library, a document): `title-xl` (32/40) at 600 | Primer `large`; the chat app's 24/32 title (`--cds-page-header-title-size:1.5rem`, `-title-leading:2rem`): Area's nearest step is `title-lg` (26/30), which `md` takes (plan A9.1) |
 | slots | parent, actions, description, navigation | Each part is optional and drawn only when given (no `show*` flags) | Primer's slots; the chat app's props |
-| titleAs | h1 (default) … h6 | The page's own header is its h1; a header for a part of a page takes the next level | Primer's `as` on Title |
+| headingLevel (was titleAs) | 1 (default) … 6 | The page's own header is its h1; a header for a part of a page takes the next level | Primer's `as` on Title |
 
 Excluded and why: Primer's leading and trailing visuals and the chat app's `status` and `band` (no Area page needs
 them yet; a status reads as a Badge in `actions`); the chat app's `search` and `viewToggle` (a Search field and a
@@ -151,3 +151,7 @@ Space between pieces reads a density role (DESIGN_SYSTEM.md, Size and shape; `de
 Compact / Default / Comfortable; each is whole at type 12 to 16 and every density, and the default is unchanged unless said.
 
 - Parent to title `ui-cluster` (6 / 8 / 10), actions two clusters from the title (12 / 16 / 20; 20 / 20 / 24 at type 16).
+
+### 2026-12-23 · `headingLevel`
+
+- `headingLevel` sets the heading's level, one name in every family (D-50); `titleAs` stays as an alias. The default is unchanged.

@@ -91,7 +91,7 @@ notion view tab  32 tall, padding 6/12, radius 20, 20px icon, 14/16.8 500;
 figma    button 24 tall, padding 0/8, radius 5, 11/16 450; rest 50% black;
          selected 550, 90% black on #f5; a hidden 550 copy reserves the bold width (tab-selected node 1)
 area  div.area-tabs (column; row when vertical, gap 16)
-  list  div.area-tabs__list[role=tablist] flex, gap 20 (md); with track, a 1px border-divider painted at the
+  list  div.area-tabs__list[role=tablist] flex, gap 20 (md); with track, a 1px edge-dividers painted at the
         bottom of its content box, under the tabs, so the indicator lies on it
     tab   button.area-tabs__tab[role=tab] 32px, padding 0, gap 6, fg-muted, 14/20 400
       icon  .area-tabs__icon 16px;  label .area-tabs__label (trimmed text; a column holding the text
@@ -132,11 +132,11 @@ Area (node trees): md 32px tall, 20px apart, selected ink rgb(40, 40, 40), rest 
 | tab · inline padding | 0, content-aligned | Manifest contract ("labels align with panel content"); `inset.css:65` | Notion pads 8 each side; kept (third pass): padding would carry the underline past the content |
 | tab · gap | 16 / 20 / 24 at the default, each N − 4 × `ui-gap-step` (sm 12 / 16 / 20, md 16 / 20 / 24, lg 20 / 24 / 28 at type 13 Compact / Default / Comfortable; lg was 24 at every density until plan B8.2) | not found (searched PRIOR_DECISIONS.md, navigation.css comments); unsourced, kept in the third pass | Notion 16 label to label (8 + 8, no gap); Untitled 12 |
 | text | 14/20 at every size (`control-sm/md/lg-text`; sm was 12/16 until small controls moved to 14/20); **400 at rest, 500 selected**, each tab's width reserved at 500 | Owner 2026-10-21 (C); Figma 450 → 550 with a hidden copy; Radix 400 → 500 with a hidden copy; Fluent and Primer 400 → 600, reserved | A written exception to one weight per label (DESIGN_SYSTEM.md): tabs carry no fill, so weight marks the selected view. Notion, Material 3, shadcn and Atlassian keep 500; Spectrum 2 and Ant keep 400 |
-| rest / selected ink | `fg-muted` #646464 / `fg-default` #282828 | Second pass: unselected options muted (Figma 50% black, Notion tertiary) | Untitled selected brand-700 |
+| rest / selected ink | `fg-muted` #636363 / `fg-default` #282828 | Second pass: unselected options muted (Figma 50% black, Notion tertiary) | Untitled selected brand-700 |
 | indicator | 2px, `radius-full`, `fg-selection` (neutral: `fg-default`), whole tab | Owner (rounded underline spanning icon and count); Notion 2px in primary ink | Untitled 2px square-ended brand-600 |
 | hover | pending indicator `border-hover` #b4b4b4 / #585858; ink fixed | Foreground fixed on hover; Figma panel tab keeps 50% ink on hover | Figma paints a #f5 plate; Untitled hovers to the selected paint |
-| pressed | indicator `fg-muted` | Earlier Area value | — |
-| track | 1px **`border-divider`** #e2e2e2 / #333333 at `stroke-width`, painted at the bottom of the list's content box; **the indicator lies on it** | Second pass divider role; Radix and Primer inset 1px, Material and Ant under the indicator; owner 2026-10-21 | Was a border under the list, outside the scrolling list's clip, so the indicator stacked above it as a second line |
+| pressed | indicator `fg-muted`, the chosen tab's too; no plate, the label keeps its ink | Earlier Area value; chosen: owner, 2026-12-23 | — |
+| track | 1px **`edge-dividers`** (the Dividers group; its 1px gradient ended on `border-divider` #e2e2e2 / #333333 until 2026-12-22) at `stroke-width`, painted at the bottom of the list's content box; **the indicator lies on it** | Second pass divider role; Radix and Primer inset 1px, Material and Ant under the indicator; owner 2026-10-21 | Was a border under the list, outside the scrolling list's clip, so the indicator stacked above it as a second line |
 | focus | 2px `focus-color` ring the tab's full height, standing `--_focus-room` beside the label: (height − leading) / 2, 4 sm, 6 md, 10 lg; radius min(8, 0.4 × height); the bar lies along its bottom edge. Vertical: from a focus gap past the rail to the tab's end, which gains the room. The list pads its start by the ring's reach and takes it back with a negative margin, so the first ring is not clipped; the panel's ring takes the same room round its content | Owner round 75 (2026-10-27): "is the focus state correct it looks kinda funny" | Was Untitled's 2px inset outline, which assumes a padded tab: on Area's unpadded tab it cut the label's first and last letters |
 | disabled | 50% | Audit disabled rule; Untitled 50% | — |
 | icon, gap | icon tier per size; icon-to-label gap 6 at sm, md and lg (`--_tab-item-gap`, navigation.css:16, :38, :79-81); compact sm 4 | Area icon and gap tiers; peer Button (audit S14) | Was 4 (sm) / 8 (md, lg) |
@@ -180,7 +180,7 @@ Forced colours: tab focus is listed in `forced-colors.css:31`, and the selected 
 | Segmented | option ink, weight | muted / default, 500 on a fill | muted / default, 400, no fill | same ink rule; labels on fills take 500 |
 | Code block tabs | hover | plate, ink fixed | indicator, ink fixed | both keep ink fixed |
 | Button, Menu, Nav | disabled | 50% | 50% | match |
-| Separator | rule | `border-divider` 1px | track 1px | match; Menu separators take `border-decorative` (surface.css:1121), a rule inside a floating surface |
+| Separator | rule | `edge-dividers` 1px | track 1px | match; Menu separators take `border-decorative` (surface.css:1121), a rule inside a floating surface |
 
 ## Visual pass
 
@@ -372,3 +372,43 @@ status. Tile: Change words and unseen.
   tab's start is the rail plus the glyph edge (`ui-row-inset`, 8 at every density), and the list's room for an
   Indicator's overhang stays 8 at every density (a mark's).
 - Boundary written (plan B8.1): Tabs switch panels in place; a strip of places is Nav horizontal (COMPONENTS.md).
+
+## Dividers, 2026-12-22 (system review, SF-10)
+
+- **What changed:** the track is `edge-dividers`; its 1px gradient ran from `edge-dividers` to the firmer `border-divider`, so
+  it drew a line between the two. It is a little lighter, most in dark, and it follows Dividers stroke.
+- **Why:** C-12 in `docs/research/system-review-2026-12-22`: every rule reads its stroke group.
+
+### 2026-12-22 · A plate Tab's press shows under a mouse (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. The plate Tab's hover rule outranked its press; the press is now as heavy and later. The chosen underline Tab still shows no press: treatments are with the owner (D-72).
+
+### 2026-12-23 · The chosen underline Tab presses its bar (D-72)
+
+- **What changed:** pressing the chosen underline Tab steps its bar to `fg-muted`, the ink an unchosen tab's bar presses to. It showed no press. No plate, and the label keeps its ink.
+- **Why:** owner's pick, 2026-12-23 ("go with the underline stepping to muted ink"): of three candidates, a plate behind the label did not look right on an underline.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · No empty panels (X-05), the last ring whole (R-10), a vertical panel on its tab's line (R-23)
+
+- With no `content` and no children (a panel's or a page's views drawn by the caller) only the strip is drawn, without `aria-controls`: three empty panels kept their 14 under the tabs and sat them 7 above a Panel bar's action.
+- The last underlined tab's focus ring has the start side's room at the list's end while it is focused, drawn back by a margin, so nothing moves; `scroll-padding-inline` keeps a scrolled tab's ring in view.
+- A vertical panel starts `(tab height - UI line) / 2` down, so its first line is level with the first tab's at every size.
+- Gallery: plate at lg and vertical.
+
+### 2026-12-27 · The selected tab in view, manual Tab, long names (C5B-07, C5B-10, C5B-23)
+
+- In a strip that scrolls, the selected tab is brought into view on mount and whenever the value changes; only the strip moves.
+- With manual activation the Tab stop follows focus while it is in the list, so Tab goes from the focused tab to the panel.
+- Vertical: the list and the panel are two tracks that fit their content and share the room when both cannot; a tab's name then ends in an ellipsis. Held by the behaviour `fit-rows` suite.
+
+### 2026-12-27 · A strip shown later (RV-05)
+
+- A strip mounted in a hidden place stood at its start once shown, its selected tab out of view (C5B-07 brings it there, and a strip that is not displayed cannot scroll). It is brought into view each time it is shown.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: vertical at sm and lg.

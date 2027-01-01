@@ -7,10 +7,12 @@
 // marks follow the data views system (apps/desktop/src/data-views.tsx). Assistive tech reads a visually hidden Table of
 // the same data; the plot is one tab stop whose arrow keys walk x and say each value through the shared announcer.
 import { forwardRef, useId, useMemo, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { chartVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { announce } from "./announce.ts";
+import { useLocale } from "./dates.ts";
 import { Badge, type BadgeProps } from "./Badge.tsx";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
@@ -52,11 +54,15 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   size?: ChartVariants["size"];
   /** Bars and areas stack their series instead of grouping or overlapping them. */
   stacked?: boolean;
-  /** Writes a value: axis labels, the tooltip, the table, the donut's total (default: grouped digits). */
+  /** The language and region numbers and shares are written in (BCP 47); the browser's by default. */
+  locale?: string;
+  /** Writes a value: axis labels, the tooltip, the table, the donut's total (default: grouped digits, as `locale` writes them,
+   * to two decimals, or two figures under 1; the axis to its step). */
   formatValue?: (value: number) => string;
   /** Writes an x value under the axis, in the tooltip and the table (default: as it is). */
   formatX?: (value: string | number) => string;
-  /** The series hidden from the plot (a donut: its parts, by x value); the legend toggles them. At least one stays. */
+  /** The series hidden from the plot (a donut: its parts, by x value, a repeated one `Other#2`); the legend toggles them.
+   * At least one stays. */
   hiddenKeys?: readonly string[];
   /** The series hidden at first, uncontrolled; none by default. */
   defaultHiddenKeys?: readonly string[];
@@ -80,7 +86,7 @@ export interface ChartProps extends Omit<HTMLAttributes<HTMLDivElement>, "childr
   loading?: boolean;
   /** Skeleton's wait before it shows: `short` 300 ms, `long` 1000 ms, or milliseconds. */
   delay?: LoadingDelay;
-  /** Said in the plot's place when there is nothing to plot. */
+  /** Said in the plot's place when there is nothing to plot: no rows, no series, or not one value. */
   emptyText?: string;
 }
 
@@ -90,8 +96,6 @@ const GAP = 2, LABEL_GAP = 4, TICK_GAP = 8, GUTTER = 40, TOP = 8, TIP = 12;
 const HEIGHT = { sm: 128, md: 192, lg: 256 } as const;
 const RING = { sm: [128, 12], md: [160, 14], lg: [192, 16] } as const;
 const DEFAULT_WIDTH = 480, DEFAULT_FONT = 11;
-const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
-const defaultFormat = (value: number) => number.format(value);
 const fixed = (value: number) => +value.toFixed(2);
 
 /** A mark's corner: 4, never past a quarter of its side (data views round 18). */
@@ -114,17 +118,17 @@ export function chartTicks(min: number, max: number, n = 4): number[] {
   const lo = Math.min(0, min), hi = Math.max(0, max) === lo ? lo + 1 : Math.max(0, max);
   const step = niceStep((hi - lo) / Math.max(1, n));
   const ticks: number[] = [];
-  for (let v = Math.floor(lo / step) * step; v <= Math.ceil(hi / step) * step + step * 1e-9; v += step) ticks.push(+v.toFixed(10));
+  // Each tick is a whole count of steps, so zero is exactly zero and a small step keeps its digits.
+  for (let i = Math.floor(lo / step), end = Math.ceil(hi / step - 1e-9); i <= end; i++) ticks.push(+(i * step).toPrecision(12) + 0);
   return ticks;
 }
-/** Which of n positions get a label, each `room` apart at least, the ends always. */
-const tickIndices = (n: number, width: number, room: number) => {
-  if (n <= 1) return n ? [0] : [];
-  const k = Math.max(2, Math.min(n, Math.floor(width / room) + 1));
-  if (k >= n) return Array.from({ length: n }, (_, i) => i);
-  return Array.from({ length: k }, (_, j) => Math.round(j * (n - 1) / (k - 1)));
+/** The decimals a tick step is written with: two, or as many as the step has. */
+const stepDecimals = (step: number) => {
+  const place = Math.floor(Math.log10(step) + 1e-9), whole = Math.abs(step / 10 ** place - Math.round(step / 10 ** place)) < 1e-6;
+  return Math.min(20, Math.max(2, (whole ? 0 : 1) - place));
 };
-const anchorAt = (i: number, n: number) => (i === 0 ? "start" : i === n - 1 ? "end" : "middle");
+/** k of n positions, evenly spread, the ends always. */
+const spread = (n: number, k: number) => k >= n ? Array.from({ length: n }, (_, i) => i) : Array.from({ length: k }, (_, j) => Math.round(j * (n - 1) / (k - 1)));
 const valueOf = (raw: unknown): number | null => {
   if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
   if (typeof raw === "string" && raw.trim() !== "" && Number.isFinite(Number(raw))) return Number(raw);
@@ -136,12 +140,73 @@ const paintAt = (place: number, own?: string) => {
   return { fill: own ?? `var(--area-series-${n}-fill)`, stroke: own ?? `var(--area-series-${n})` };
 };
 
-interface Box { width: number; height: number; font: number }
+/** `shown`: the plot is displayed, so its text can be measured. */
+interface Box { width: number; height: number; font: number; shown: boolean }
+
+/** A long figure in two lines, broken between two groups of digits or at a space, where the wider line is narrowest; null when
+ *  no such place fits `room`. `upTo` is the width of its first characters. */
+const inTwo = (text: string, upTo: (end: number) => number, room: number): string[] | null => {
+  const places = [...text.matchAll(/(?<=\d)[.,'’٬](?=\d)|\s/g)].map(found => found.index + 1);
+  const wider = (at: number) => Math.max(upTo(at), upTo(text.length) - upTo(at));
+  const at = places.sort((a, b) => wider(a) - wider(b))[0];
+  return at && wider(at) <= room ? [text.slice(0, at).trimEnd(), text.slice(at)] : null;
+};
+
+/* --- How wide a label is ------------------------------------------------------------------------------------------- */
+/** A text the plot draws: the part it is drawn as, and the donut total's step down in size. */
+interface Drawn { part: "tick" | "center" | "center-label"; text: string; step?: number }
+const drawnKey = ({ part, text, step = 0 }: Drawn) => `${part}/${step}/${text}`;
+/** Before a label is measured (a server, the first draw): 0.6 of the type a character, a full-width one all of it. */
+const WIDE = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/;
+const guessed = (text: string, font: number) => { let wide = 0; for (const c of text) wide += WIDE.test(c) ? 1 : 0.6; return wide * font; };
+/** No more labels than this are measured, the longest first; a chart shows far fewer. */
+const MEASURED = 120;
+
+/**
+ * Each text's width as the plot draws it, one number for each of its beginnings (the last is the whole), read from the
+ * drawing's own type in one pass; read again when the texts, the type or the loaded faces change, and when a chart that was
+ * not displayed (a hidden tab, `display: none`) is: text that is not drawn has no width, and asking for it throws (RV-01).
+ */
+function useDrawnWidths(plot: HTMLElement | null, texts: readonly Drawn[], font: number, shown: boolean): ReadonlyMap<string, readonly number[]> {
+  const [widths, setWidths] = useState<ReadonlyMap<string, readonly number[]>>(() => new Map());
+  const [faces, setFaces] = useState(0);
+  const wanted = texts.map(drawnKey).join("\n");
+  useLayoutEffect(() => {
+    if (!plot || typeof document === "undefined" || !document.fonts?.addEventListener) return;
+    const loaded = () => setFaces(n => n + 1);
+    document.fonts.addEventListener("loadingdone", loaded);
+    return () => document.fonts.removeEventListener("loadingdone", loaded);
+  }, [plot]);
+  useLayoutEffect(() => {
+    const svg = plot?.querySelector("svg");
+    if (!svg || !svg.getClientRects().length) return; // `shown` follows a frame later
+    const box = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    box.setAttribute("visibility", "hidden");
+    const nodes = texts.map(one => {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      node.setAttribute("class", chartVariants.element(one.part));
+      if (one.step) node.setAttribute("data-step", String(one.step));
+      node.textContent = one.text;
+      box.append(node);
+      return node;
+    });
+    svg.append(box);
+    // Only the characters drawn can be asked about: a blank label has none. A DOM that draws no text (a test's) keeps the guess.
+    const beginnings = (node: SVGTextElement, text: string) => {
+      const count = node.getNumberOfChars();
+      return count ? Array.from({ length: text.length }, (_, j) => node.getSubStringLength(0, Math.min(j + 1, count))) : [0];
+    };
+    const next = new Map(typeof nodes[0]?.getSubStringLength === "function" ? texts.map((one, i) => [drawnKey(one), beginnings(nodes[i]!, one.text)] as const) : []);
+    box.remove();
+    setWidths(was => was.size === next.size && [...next].every(([key, of]) => Math.abs((was.get(key)?.at(-1) ?? -1) - of.at(-1)!) < 0.05) ? was : next);
+  }, [plot, wanted, font, faces, shown]); // eslint-disable-line react-hooks/exhaustive-deps -- `wanted` is what `texts` says
+  return widths;
+}
 
 /** Rows of data as bars, lines, areas or a donut, with a legend that hides series, a tooltip and a table of the data. */
 export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(function Chart(
   {
-    kind = "bar", data, series, x, label, xLabel, size, stacked, formatValue = defaultFormat, formatX = String,
+    kind = "bar", data, series, x, label, xLabel, size, stacked, formatValue: formatProp, locale: localeProp, formatX = String,
     hiddenKeys: hiddenProp, defaultHiddenKeys, onHiddenKeysChange, view: viewProp, defaultView = "chart", onViewChange,
     tableToggle, tableLabel = "Show table", shareLabel = "Share", keysHint = "Left and Right move between values",
     loading, delay, emptyText = "No values yet", className, ...rest
@@ -149,24 +214,27 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   ref,
 ) {
   const id = useId();
+  const locale = useLocale(localeProp);
+  const written = useMemo(() => ({ value: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }), small: new Intl.NumberFormat(locale, { maximumSignificantDigits: 2 }), share: new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }) }), [locale]);
+  const formatValue = formatProp ?? ((value: number) => (value !== 0 && Math.abs(value) < 1 ? written.small : written.value).format(value));
+  const share = (part: number, whole: number) => written.share.format(part / (whole || 1));
   const tier = size ?? "md";
   const donut = kind === "donut";
-  const [ownHidden, setOwnHidden] = useState<readonly string[]>(() => defaultHiddenKeys ?? []);
-  const hidden = new Set(hiddenProp ?? ownHidden);
-  const [ownView, setOwnView] = useState<ChartView>(defaultView);
-  const view = viewProp ?? ownView;
+  const [hiddenKeys, setHiddenKeys] = useControllableValue(hiddenProp, () => defaultHiddenKeys ?? [], onHiddenKeysChange);
+  const hidden = new Set(hiddenKeys);
+  const [view, setView] = useControllableValue(viewProp, defaultView, onViewChange);
   const [active, setActive] = useState<number | null>(null);
   const [tip, setTip] = useState<HTMLDivElement | null>(null);
   const [tipWidth, setTipWidth] = useState(0);
   const [plot, setPlot] = useState<HTMLDivElement | null>(null);
-  const [box, setBox] = useState<Box>(() => ({ width: DEFAULT_WIDTH, height: donut ? RING[tier][0] : HEIGHT[tier], font: DEFAULT_FONT }));
+  const [box, setBox] = useState<Box>(() => ({ width: DEFAULT_WIDTH, height: donut ? RING[tier][0] : HEIGHT[tier], font: DEFAULT_FONT, shown: false }));
 
   useLayoutEffect(() => {
     if (!plot) return;
     const measure = () => {
       const font = parseFloat(getComputedStyle(plot).fontSize) || DEFAULT_FONT;
-      const next = { width: Math.round(plot.clientWidth) || DEFAULT_WIDTH, height: Math.round(plot.clientHeight) || HEIGHT[tier], font };
-      setBox(current => (current.width === next.width && current.height === next.height && current.font === next.font ? current : next));
+      const next = { width: Math.round(plot.clientWidth) || DEFAULT_WIDTH, height: Math.round(plot.clientHeight) || HEIGHT[tier], font, shown: plot.getClientRects().length > 0 };
+      setBox(current => (current.width === next.width && current.height === next.height && current.font === next.font && current.shown === next.shown ? current : next));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -176,19 +244,29 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   }, [plot, tier]);
 
   // The tooltip's width, read after it draws, so the next draw keeps it inside the box.
-  useLayoutEffect(() => {
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- measures after every draw, and sets only a width that changed
     if (tip && tip.offsetWidth !== tipWidth) setTipWidth(tip.offsetWidth);
   });
 
   // A donut plots the first series' value of each row, its parts keyed by x; the other kinds plot every shown series.
   const first = series[0];
-  const parts = useMemo(() => data.map((row, i) => ({ key: String(row[x] ?? i), row, place: i })), [data, x]);
+  const parts = useMemo(() => {
+    // Two parts of one name are two parts: the second is keyed after its place among them, so each toggles alone.
+    const taken = new Set<string>();
+    return data.map((row, i) => {
+      const name = String(row[x] ?? i);
+      let key = name;
+      for (let again = 2; taken.has(key); again++) key = `${name}#${again}`;
+      taken.add(key);
+      return { key, row, place: i };
+    });
+  }, [data, x]);
   const legendItems = donut
     ? parts.map(part => ({ key: part.key, label: formatX(part.row[x] ?? part.key), paint: paintAt(part.place) }))
     : series.map((one, i) => ({ key: one.key, label: one.label, paint: paintAt(i, one.color) }));
   const shownSeries = donut ? [] : series.map((one, place) => ({ ...one, place, paint: paintAt(place, one.color) })).filter(one => !hidden.has(one.key));
   const shownParts = donut && first ? parts.filter(part => !hidden.has(part.key) && (valueOf(part.row[first.key]) ?? 0) > 0) : [];
-  const empty = !data.length || !series.length;
+  const empty = !data.some(row => (donut ? series.slice(0, 1) : series).some(one => valueOf(row[one.key]) !== null));
 
   const toggle = (key: string, event: MouseEvent<HTMLButtonElement>) => {
     const next = new Set(hidden);
@@ -196,14 +274,12 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     else if (legendItems.filter(item => !next.has(item.key)).length > 1) next.add(key);
     else return; // the last one shown stays
     const keys = legendItems.map(item => item.key).filter(item => next.has(item));
-    if (hiddenProp === undefined) setOwnHidden(keys);
-    onHiddenKeysChange?.(keys, event);
+    setHiddenKeys(keys, event);
     setActive(null);
   };
   const switchView = (event: MouseEvent<HTMLButtonElement>) => {
     const next: ChartView = view === "table" ? "chart" : "table";
-    if (viewProp === undefined) setOwnView(next);
-    onViewChange?.(next, event);
+    setView(next, event);
     setActive(null);
   };
 
@@ -217,37 +293,87 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   }).flat() : values;
   const ticks = chartTicks(Math.min(0, ...totals), Math.max(0, ...totals), Math.max(2, Math.round(H / 48)));
   const lo = ticks[0]!, hi = ticks[ticks.length - 1]!;
-  const tickWidth = Math.max(...ticks.map(t => formatValue(t).length)) * box.font * 0.6;
+  const decimals = stepDecimals(ticks[1]! - ticks[0]!);
+  const axis = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: decimals }), [locale, decimals]);
+  const tickText = formatProp ?? ((value: number) => axis.format(value));
+  const xText = (i: number) => formatX(data[i]?.[x] ?? "");
+  // The widths of what is written in the plot, as it is drawn there.
+  const total = formatValue(donut && first ? shownParts.reduce((sum, part) => sum + (valueOf(part.row[first.key]) ?? 0), 0) : 0);
+  const drawn: Drawn[] = empty || loading || view !== "chart" ? [] : donut
+    ? [...[0, 1, 2].map((step): Drawn => ({ part: "center", text: total, step })), ...[first?.label ?? "", "…"].map((text): Drawn => ({ part: "center-label", text }))]
+    : [...new Set([...ticks.map(tickText), "…", ...[...new Set(data.map((_, i) => xText(i)))].sort((a, b) => b.length - a.length).slice(0, MEASURED)])].map((text): Drawn => ({ part: "tick", text }));
+  const widths = useDrawnWidths(plot, drawn, box.font, box.shown);
+  const widthOf = (text: string, part: Drawn["part"] = "tick") => widths.get(drawnKey({ part, text }))?.at(-1) ?? guessed(text, box.font);
+  /** A text no wider than `room`: its beginning and an ellipsis when it is longer. */
+  const fitted = (text: string, room: number, part: Drawn["part"] = "tick", step = 0) => {
+    const upTo = widths.get(drawnKey({ part, text, step }));
+    if ((upTo?.at(-1) ?? guessed(text, box.font)) <= room) return text;
+    const left = room - widthOf("…", part === "center" ? "center-label" : part);
+    let end = 0;
+    while (end < text.length && (upTo?.[end] ?? guessed(text.slice(0, end + 1), box.font)) <= left) end++;
+    return `${text.slice(0, end).replace(/[\ud800-\udbff]$/, "").trimEnd()}…`;
+  };
+  const tickWidth = Math.max(...ticks.map(t => Math.max(tickText(t).length * box.font * 0.6, widthOf(tickText(t)))));
   const x0 = Math.max(GUTTER, Math.ceil(tickWidth + TICK_GAP)), x1 = W, top = TOP, bottom = H - LABEL_GAP - line;
   const y = (v: number) => top + (hi - v) / (hi - lo || 1) * (bottom - top);
   const n = data.length, band = (x1 - x0) / Math.max(1, n), step = n > 1 ? (x1 - x0) / (n - 1) : 0;
   const cx = (i: number) => kind === "bar" ? x0 + (i + 0.5) * band : n > 1 ? x0 + i * step : (x0 + x1) / 2;
-  const xText = (i: number) => formatX(data[i]?.[x] ?? "");
 
   const cartesian = (): ReactNode => {
     const marks: ReactNode[] = [];
     const grid = ticks.map(t => (
       <g key={`t${t}`}>
         <line className={chartVariants.element(t === 0 ? "baseline" : "grid")} x1={x0} x2={x1} y1={fixed(Math.round(y(t)) + 0.5)} y2={fixed(Math.round(y(t)) + 0.5)} />
-        <text className={chartVariants.element("tick")} x={x0 - TICK_GAP} y={fixed(y(t))} dy="0.35em" textAnchor="end">{formatValue(t)}</text>
+        <text className={chartVariants.element("tick")} x={x0 - TICK_GAP} y={fixed(y(t))} dy="0.35em" textAnchor="end">{tickText(t)}</text>
       </g>
     ));
-    const labelWidth = Math.max(0, ...data.map((_, i) => xText(i).length)) * box.font * 0.6;
+    const labelWidth = data.reduce((most, _, i) => Math.max(most, xText(i).length * box.font * 0.6, widthOf(xText(i))), 0);
+    // Where a label stands and what it covers: centred on its x, the first and last from the plot's ends where they need it,
+    // and none past them.
+    const wide = kind !== "bar" || labelWidth > band;
+    const standing = (i: number, room: number) => {
+      const text = fitted(xText(i), room), w = widthOf(text), c = cx(i);
+      const from = kind === "bar" ? x0 + i * band : c, to = kind === "bar" ? from + band : c;
+      const anchor: "start" | "middle" | "end" = wide && n > 1 && i === 0 || c - w / 2 < x0 ? "start" : wide && n > 1 && i === n - 1 || c + w / 2 > x1 ? "end" : "middle";
+      const at = anchor === "start" ? Math.max(x0, Math.min(from, x1 - w)) : anchor === "end" ? Math.min(x1, Math.max(to, x0 + w)) : c;
+      return { i, text, anchor, at, start: anchor === "start" ? at : anchor === "end" ? at - w : at - w / 2, end: anchor === "start" ? at + w : anchor === "end" ? at : at + w / 2 };
+    };
+    const place = (at: number[], room = x1 - x0) => at.map(i => standing(i, room));
+    const clear = (placed: ReturnType<typeof place>) => placed.every((label, j) => !j || label.start - placed[j - 1]!.end >= TICK_GAP);
     // Bars label every category that fits, else every second, third…; lines and areas one about every 96, the ends always.
-    const stride = Math.max(1, Math.ceil((labelWidth + 16) / band));
-    const shown = kind === "bar" ? Array.from({ length: Math.ceil(n / stride) }, (_, j) => j * stride) : tickIndices(n, x1 - x0, Math.max(96, labelWidth + 16));
-    const labels = shown.map(i => {
-      const wide = kind !== "bar" || labelWidth > band;
-      const anchor = wide ? anchorAt(i, n) : "middle";
-      const at = kind === "bar" && wide ? (anchor === "start" ? x0 + i * band : anchor === "end" ? x0 + (i + 1) * band : cx(i)) : cx(i);
-      return <text key={`x${i}`} className={chartVariants.element("tick")} x={fixed(at)} y={bottom + LABEL_GAP} dominantBaseline="hanging" textAnchor={anchor}>{xText(i)}</text>;
-    });
+    // Fewer are drawn until none comes nearer than 8 to the next; two ends that still meet each keep half the plot.
+    let labels = [] as ReturnType<typeof place>;
+    if (kind === "bar") {
+      let stride = Math.max(1, Math.ceil((labelWidth + 16) / band));
+      do labels = place(Array.from({ length: Math.ceil(n / stride) }, (_, j) => j * stride)); while (!clear(labels) && stride++ < n);
+    } else {
+      let k = Math.min(n, Math.max(2, Math.floor((x1 - x0) / Math.max(96, labelWidth + 16)) + 1));
+      do labels = place(spread(n, k)); while (!clear(labels) && k-- > 2);
+      if (!clear(labels)) labels = place(spread(n, 2), (x1 - x0 - TICK_GAP) / 2);
+    }
+    const xLabels = labels.map(({ i, text, anchor, at }) => (
+      <text key={`x${i}`} className={chartVariants.element("tick")} x={fixed(at)} y={bottom + LABEL_GAP} dominantBaseline="hanging" textAnchor={anchor}>{text}</text>
+    ));
     const zero = y(Math.max(lo, Math.min(hi, 0)));
 
     if (kind === "bar") {
       if (active !== null) marks.push(<rect key="band" className={chartVariants.element("band")} data-active="" x={fixed(x0 + active * band)} y={top} width={fixed(band)} height={fixed(bottom - top)} />);
-      const groupGap = Math.max(GAP, band * 0.2), group = band - groupGap, count = Math.max(1, shownSeries.length);
-      const bw = stacked ? group : Math.max(1, (group - GAP * (count - 1)) / count);
+      // A bar is never under a pixel: the gaps give way first, and where a row has less than a pixel for each of its bars,
+      // rows share a place, which draws the largest of them.
+      const across = stacked ? 1 : Math.max(1, shownSeries.length);
+      const places = band < across ? Math.max(1, Math.floor((x1 - x0) / across)) : n;
+      const slot = (x1 - x0) / Math.max(1, places), wanted = Math.max(GAP, slot * 0.2) + GAP * (across - 1);
+      const give = slot - wanted < across ? Math.max(0, slot - across) / wanted : 1;
+      const groupGap = Math.max(GAP, slot * 0.2) * give, inner = GAP * give;
+      const bw = Math.max(Math.min(1, slot), (slot - groupGap - inner * (across - 1)) / across);
+      const slotOf = (i: number) => Math.min(places - 1, Math.floor(i * places / n));
+      const largest = (size: (row: ChartDatum) => number) => {
+        if (places === n) return () => true;
+        const best = new Map<number, number>();
+        data.forEach((row, i) => { const at = best.get(slotOf(i)); if (at === undefined || size(row) > size(data[at]!)) best.set(slotOf(i), i); });
+        return (i: number) => best.get(slotOf(i)) === i;
+      };
+      const tallest = stacked ? largest(row => shownSeries.reduce((sum, one) => sum + Math.abs(valueOf(row[one.key]) ?? 0), 0)) : null;
       // Stacked: each row's parts from its base, 2 apart, only the outermost rounded at its value end.
       const ups = data.map(() => 0), downs = data.map(() => 0);
       const outer = data.map(row => {
@@ -256,12 +382,13 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
         return [up, down];
       });
       shownSeries.forEach((one, s) => {
+        const shows = tallest ?? largest(row => Math.abs(valueOf(row[one.key]) ?? 0));
         const paths = data.map((row, i) => {
           const v = valueOf(row[one.key]);
-          if (v === null || v === 0) return null;
-          const gx = x0 + i * band + groupGap / 2;
+          if (v === null || v === 0 || !shows(i)) return null;
+          const gx = x0 + slotOf(i) * slot + groupGap / 2;
           if (!stacked) {
-            const bx = gx + s * (bw + GAP);
+            const bx = gx + s * (bw + inner);
             return v > 0 ? barUp(bx, y(v), bw, zero - y(v)) : barDown(bx, zero, bw, y(v) - zero);
           }
           if (v > 0) {
@@ -279,7 +406,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
           </g>,
         );
       });
-      return <>{grid}{marks}{labels}</>;
+      return <>{grid}{marks}{xLabels}</>;
     }
 
     // Lines and areas: a point per row; a gap where a value is missing.
@@ -322,7 +449,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
       marks.push(<g key={one.key} style={style}>{parts}</g>);
       if (stack) upper.forEach((v, i) => { lower[i] = v ?? lower[i]!; });
     });
-    return <>{defs.length ? <defs>{defs}</defs> : null}{grid}{marks}{labels}{guide}{dots}</>;
+    return <>{defs.length ? <defs>{defs}</defs> : null}{grid}{marks}{xLabels}{guide}{dots}</>;
   };
 
   // The donut: a ring across the plot's height, its parts 2 apart at the joins, the total in its middle.
@@ -341,19 +468,29 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
   const point = (radius: number, angle: number) => `${fixed(r + radius * Math.cos(angle))},${fixed(r + radius * Math.sin(angle))}`;
   const drawDonut = (): ReactNode => {
     const gapAngle = shownParts.length > 1 ? GAP / mid : 0;
+    const whole = `M${point(r, -Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, -Math.PI / 2)}M${point(inner, -Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, -Math.PI / 2)}Z`;
     const arcs = shownParts.map((part, i) => {
       const [start, end] = angles[i]!, paint = paintAt(part.place);
       const a0 = start + gapAngle / 2, a1 = end - gapAngle / 2;
       if (a1 <= a0) return null;
       const d = a1 - a0 >= Math.PI * 2 - 1e-6
-        ? `M${point(r, -Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, Math.PI / 2)}A${r},${r} 0 1 1 ${point(r, -Math.PI / 2)}M${point(inner, -Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, Math.PI / 2)}A${inner},${inner} 0 1 0 ${point(inner, -Math.PI / 2)}Z`
+        ? whole
         : `M${point(r, a0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${point(r, a1)}L${point(inner, a1)}A${inner},${inner} 0 ${a1 - a0 > Math.PI ? 1 : 0} 0 ${point(inner, a0)}Z`;
       return <path key={part.key} className={chartVariants.element("mark")} fillRule="evenodd" data-active={active === i ? "" : undefined} style={{ "--_chart-fill": paint.fill } as CSSProperties} d={d} />;
     });
+    // Both lines stay in the hole, 4 clear of the ring at each side: a long label is cut, a long total steps down in size
+    // before anything else.
+    const chord = (away: number) => Math.max(0, 2 * Math.sqrt(Math.max(0, inner * inner - away * away)) - TICK_GAP);
+    const totalTo = (end: number, one: number) => widths.get(drawnKey({ part: "center", text: total, step: one }))?.[end - 1] ?? guessed(total.slice(0, end), box.font * [16, 13, 12][one]! / 11);
+    const step = [0, 1, 2].find(one => totalTo(total.length, one) <= chord(line)) ?? 2;
+    // Too wide at its smallest, it takes two lines, as any long figure does; one with no place to break ends in an ellipsis.
+    const halves = totalTo(total.length, step) <= chord(line) ? null : inTwo(total, end => totalTo(end, 2), chord(line * 1.3));
+    const lines = halves ?? [fitted(total, chord(line), "center", step)];
     return <>
-      {arcs}
-      <text className={chartVariants.element("center")} x={r} y={fixed(r - line / 2)} dominantBaseline="central" textAnchor="middle">{formatValue(donutTotal)}</text>
-      <text className={chartVariants.element("center-label")} x={r} y={fixed(r + line)} dominantBaseline="central" textAnchor="middle">{first?.label}</text>
+      {/* A total of 0 has no parts: the ring is an empty track, as an empty Meter is (C5C-16). */}
+      {donutTotal > 0 ? arcs : <path className={chartVariants.element("track")} fillRule="evenodd" d={whole} />}
+      {lines.map((text, i) => <text key={i} className={chartVariants.element("center")} data-step={step || undefined} x={r} y={fixed(r + (halves ? i - 1 : -0.5) * line)} dominantBaseline="central" textAnchor="middle">{text}</text>)}
+      <text className={chartVariants.element("center-label")} x={r} y={fixed(r + line)} dominantBaseline="central" textAnchor="middle">{fitted(first?.label ?? "", chord(line * 1.3), "center-label")}</text>
     </>;
   };
 
@@ -363,7 +500,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     if (donut) {
       const part = shownParts[i]; if (!part || !first) return "";
       const v = valueOf(part.row[first.key]) ?? 0;
-      return `${formatX(part.row[x] ?? part.key)}: ${formatValue(v)}, ${Math.round(v / (donutTotal || 1) * 100)}%`;
+      return `${formatX(part.row[x] ?? part.key)}: ${formatValue(v)}, ${share(v, donutTotal)}`;
     }
     const row = data[i]; if (!row) return "";
     return `${xText(i)}: ${shownSeries.map(one => { const v = valueOf(row[one.key]); return `${one.label} ${v === null ? "–" : formatValue(v)}`; }).join(", ")}`;
@@ -406,7 +543,7 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
       rows = [<div key="v" className={chartVariants.element("tooltip-row")}>
         <span className={chartVariants.element("key")} style={{ "--_chart-fill": paintAt(part.place).fill } as CSSProperties} />
         <span>{first!.label}</span>
-        <span>{`${formatValue(v)}, ${Math.round(v / (donutTotal || 1) * 100)}%`}</span>
+        <span>{`${formatValue(v)}, ${share(v, donutTotal)}`}</span>
       </div>];
     } else {
       const row = data[active]!;
@@ -440,18 +577,19 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
           const v = valueOf(part.row[first.key]);
           const sum = parts.reduce((s, p) => s + Math.max(0, valueOf(p.row[first.key]) ?? 0), 0);
           return <tr key={part.key}>
-            <TableCell>{formatX(part.row[x] ?? part.key)}</TableCell>
+            <TableHeaderCell scope="row">{formatX(part.row[x] ?? part.key)}</TableHeaderCell>
             <TableCell numeric>{v === null ? "–" : formatValue(v)}</TableCell>
-            <TableCell numeric>{v === null || !sum ? "–" : `${Math.round(v / sum * 100)}%`}</TableCell>
+            <TableCell numeric>{v === null || !sum ? "–" : share(v, sum)}</TableCell>
           </tr>;
         })}</tbody>
       : <tbody>{data.map((row, i) => <tr key={i}>
-          <TableCell>{xText(i)}</TableCell>
+          <TableHeaderCell scope="row">{xText(i)}</TableHeaderCell>
           {series.map(one => { const v = valueOf(row[one.key]); return <TableCell key={one.key} numeric>{v === null ? "–" : formatValue(v)}</TableCell>; })}
         </tr>)}</tbody>;
     const columns = donut ? [first?.label ?? "", shareLabel] : series.map(one => one.label);
     return <div className={visible ? chartVariants.element("table") : "area-sr-only"}>
-      <Table aria-label={label} size={visible ? "sm" : undefined}>
+      {/* The hidden copy is no scroller: a browser makes any scroller without controls a Tab stop, here an unseen one (SF-49). */}
+      <Table aria-label={label} size={visible ? "sm" : undefined} wrapperProps={visible ? undefined : { style: { overflow: "visible" } }}>
         <thead><tr>
           <TableHeaderCell>{head}</TableHeaderCell>
           {columns.map((column, i) => <TableHeaderCell key={`${column}-${i}`} numeric>{column}</TableHeaderCell>)}
@@ -463,15 +601,18 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
 
   /* --- The parts ----------------------------------------------------------------------------------------------------- */
   const hintId = `${id}-keys`;
-  const legend = (legendItems.length > (donut ? 0 : 1) && view === "chart") || tableToggle ? (
+  const items = view === "chart" && legendItems.length > (donut ? 0 : 1), viewToggle = tableToggle
+    ? <Button type="button" variant="ghost" size="sm" className={chartVariants.element("view")} selected={view === "table"} onSelectedChange={(_, event) => switchView(event)}>{tableLabel}</Button> : null;
+  const legend = items || viewToggle && !donut ? (
     <div className={chartVariants.element("legend")}>
-      {view === "chart" && legendItems.length > (donut ? 0 : 1) ? legendItems.map(item => (
-        <button key={item.key} type="button" className={chartVariants.element("legend-item")} aria-pressed={!hidden.has(item.key)} onClick={event => toggle(item.key, event)}>
+      {items ? legendItems.map(item => (
+        <button key={item.key} type="button" className={chartVariants.element("legend-item")} aria-pressed={!hidden.has(item.key)}
+          aria-disabled={!hidden.has(item.key) && legendItems.every(other => other.key === item.key || hidden.has(other.key)) || undefined} onClick={event => toggle(item.key, event)}>
           <span className={chartVariants.element("key")} style={{ "--_chart-fill": item.paint.fill } as CSSProperties} aria-hidden="true" />
           <span className={chartVariants.element("legend-label")}>{item.label}</span>
         </button>
       )) : null}
-      {tableToggle ? <Button type="button" variant="ghost" size="sm" className={chartVariants.element("view")} selected={view === "table"} onSelectedChange={(_, event) => switchView(event)}>{tableLabel}</Button> : null}
+      {donut ? null : viewToggle}
     </div>
   ) : null;
 
@@ -511,6 +652,8 @@ export const Chart = /* @__PURE__ */ forwardRef<HTMLDivElement, ChartProps>(func
     <div ref={ref} {...rest} className={chartVariants({ kind, size, stacked }, className)} aria-busy={loading ? "true" : rest["aria-busy"]}>
       {body}
       {loading || empty ? null : legend}
+      {/* A donut's legend is centred under its ring, so the toggle has a row of its own there, centred too. */}
+      {donut && viewToggle && !loading && !empty ? <div className={chartVariants.element("legend")}>{viewToggle}</div> : null}
     </div>
   );
 });

@@ -68,10 +68,10 @@
   .area-message__stack > .area-message--user:not(:last-child) > .area-message__bubble,
   .area-message__stack > .area-message--user:not(:last-child) > .area-message__stack > .area-message__bubble:last-child { border-end-end-radius: var(--_bubble-meet); }
 
-  /* The person's message on its way (Queue's paint for a sending row): after the long wait the bubble dims to Queue's
-     60% and "Sending…" shows; until then the line keeps its place, unseen (Spinner's delay). Not sent: Turn notice's
+  /* The person's message on its way (Queue's paint for a sending row): after the long wait the bubble dims as Queue's row
+     does and "Sending…" shows; until then the line keeps its place, unseen (Spinner's delay). Not sent: Turn notice's
      error line, the words in the default ink, the mark in the danger ink, Retry after them. */
-  .area-message--sending { --_sending-opacity: var(--area-opacity-pending); /* Queue's sending opacity (Codex opacity-60) */ }
+  .area-message--sending { --_sending-opacity: var(--area-opacity-pending); /* Queue's sending paint */ }
   .area-message--sending:not([data-waiting]) > :is(.area-message__bubble, .area-message__stack) { opacity: var(--_sending-opacity); }
   .area-message--sending[data-waiting] > .area-message__status { visibility: hidden; }
   .area-message__status {
@@ -118,6 +118,37 @@
     .area-message--assistant > .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):last-child { text-box: trim-end cap text; }
     .area-message--assistant > .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote):only-child { text-box: trim-both cap text; }
   }
+  /* The reply's own links and quotes (markdown's `a` and `blockquote`; CD-14, 2026-12-23), never a component's: a link is
+     Link's inline paint (link.css), its ink and a line under it, where the browser drew its blue; a quote is an
+     Attachment quote's, a 3 rule in the dividers' edge and the muted ink, where the browser drew a 40 indent. */
+  :is(.area-message__content, .area-message__bubble) a:not([class]) {
+    color: inherit;
+    text-decoration: underline currentColor var(--area-stroke-width);
+    text-underline-offset: var(--area-underline-offset);
+    text-decoration-skip-ink: auto;
+    border-radius: var(--area-radius-min);
+  }
+  :is(.area-message__content, .area-message__bubble) a:not([class]):focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-gap); }
+  .area-message__content > blockquote:not([class]) {
+    --_quote-rule: 3px; /* spec: Attachment's quote (attachment.css) */
+    position: relative;
+    margin-inline: 0;
+    padding-inline-start: calc(var(--_quote-rule) + var(--area-gap-row));
+    color: var(--area-fg-muted);
+  }
+  .area-message__content > blockquote:not([class])::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--_quote-rule);
+    border-radius: var(--area-radius-full);
+    background-color: var(--area-edge-dividers);
+  }
+  .area-message__content > blockquote:not([class]) > :first-child { margin-block-start: 0; }
+  .area-message__content > blockquote:not([class]) > :last-child { margin-block-end: 0; }
+  .area-message__content > blockquote:not([class]) > * + * { margin-block-start: var(--area-space-8); /* a join in reading text, at every density */ }
+  .area-message__content > hr:not([class]) { block-size: 0; border: 0; border-block-start: var(--area-stroke-width) solid var(--area-edge-dividers); }
   .area-message__content > * + * { margin-block-start: var(--area-text-lg-prose-gap); }
   .area-message__content > :is(h1, h2, h3, h4, h5, h6):not(:first-child) { margin-block-start: calc(var(--area-text-lg-prose-gap) + var(--area-space-8)); }
   .area-message__content > :is(h1, h2, h3, h4, h5, h6) + *,
@@ -158,11 +189,10 @@
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows them. */
   @media (hover: hover) {
     .area-message--user > .area-message__actions { opacity: 0; }
-    .area-message--user:hover > .area-message__actions { opacity: 1; }
+    .area-message--user:hover > .area-message__actions { opacity: 1; transition-duration: 0s; }
   }
-  /* Keyboard focus shows them at once (MOTION.md: focus is instant, nothing opened from the keyboard
-     waits on a fade); the pointer's reveal keeps the duration-fast fade both ways, as the system's
-     other reveal-on-hover rows (Card, Tree view) do. */
+  /* The pointer and the keyboard show them at once and they leave on fade-fast, the one reveal rule (docs/MOTION.md,
+     "Hover-revealed actions"; SF-41, 2026-12-22: the pointer's reveal faded in). */
   .area-message--user:focus-within > .area-message__actions { opacity: 1; transition-duration: 0s; }
 
   /* While the answer streams in, a dot follows the last word: drawn on the last text block itself (its last line, or its
@@ -194,6 +224,7 @@
     .area-message__cursor,
     .area-message__content > :is(p, h1, h2, h3, h4, h5, h6, blockquote):has(+ .area-message__cursor:last-child)::after,
     .area-message__content > :is(ul, ol):has(+ .area-message__cursor:last-child) > li:last-child::after { forced-color-adjust: none; background-color: CanvasText; }
+    .area-message__content > blockquote:not([class])::before { background-color: CanvasText; }
   }
   @keyframes area-message-pulse { 50% { opacity: 0.3; } }
 }

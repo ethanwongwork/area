@@ -534,3 +534,44 @@ close; Tabs switches views of one page.
   Nothing visible changes; two actions still split their 2.
 - **Test:** `tests/behaviour/fixtures/hit.jsx` has a Tooltip-wrapped lone action; `npm run test:behaviour -- hit`.
 - 2026-11-25 · final pass → a trough's mutation is measured at the next animation frame: measured at once it forced the whole page's layout inside the click (114 ms on the Library's card open, dev build) → `Nav.tsx`.
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.
+
+### 2026-12-22 · One quiet row action (SF-31)
+
+- The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Hover-revealed actions on the one corner rule (D-58)
+
+- A row's, a card's or a picture's action reads inset.css, "A corner control": the corner round it less its distance, never under the floor. Nav, Tree view and a Board card keep their values; a Board column's action is 9 (was 8), a prompt suggestion's dismiss and a picture's hover action 4 (were 8).
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-22 · Only a cut name fades (SF-27, D-47)
+
+- The end fade was a standing mask, so a name that fits but ends in its last 24 read as cut. It is driven by the name's own scroll now (inset.css, "A row's cut name fades"). Tree view skips off-screen rows only past 60 rows, so a tree that hugs its names is as wide as the longest.
+
+### 2026-12-23 · A separator says which way it runs (R-12); the press reaches `onOpenChange` (R-20)
+
+- `NavSeparator` in a horizontal nav is `aria-orientation="vertical"`; it was read as horizontal.
+- `NavGroup`'s `onOpenChange(open, event)` passes the press.
+- Gallery: a trough tile; the sidebar recipe no longer shares the default tile's name.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- An item's or a group heading's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

@@ -4,6 +4,7 @@ import { forwardRef } from "react";
 import type { CSSProperties } from "react";
 import { progressVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
+import { ratioOf } from "./number-math.ts";
 export interface ProgressProps extends Omit<Div, "children"> {
   /** 0 to `max`. Omit for an indeterminate bar. */
   value?: number;
@@ -20,7 +21,7 @@ export const Progress = /* @__PURE__ */ forwardRef<HTMLDivElement, ProgressProps
   ref,
 ) {
   const indeterminate = value == null;
-  const pct = indeterminate ? 0 : Math.min(100, Math.max(0, (value / max) * 100));
+  const pct = indeterminate ? 0 : ratioOf(value, max) * 100;
 
   return (
     <div

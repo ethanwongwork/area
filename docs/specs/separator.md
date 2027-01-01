@@ -177,3 +177,7 @@ Separator paints `border-decorative` (#f3), the lightest line, at every orientat
 - **What changed:** The Dividers stroke group's default is 4 (10%, plan A10.3), was 3 (7.5%), which vanished on near black.
 - **Why:** docs/research/system-evaluation-2026-11-11 (README §5); the owner took every recommendation on 2026-11-11.
 - **Verdict:** awaiting the owner.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: vertical with normal spacing.

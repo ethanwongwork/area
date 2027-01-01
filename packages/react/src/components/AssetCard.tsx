@@ -5,8 +5,9 @@
 // of cards (one Tab stop, arrows in two dimensions, typeahead) that also opens the focused card on Enter or a double
 // click, as FileGrid; as a waterfall its cards hug their assets in columns, each dropped into the shortest. Spec:
 // docs/specs/asset-card.md.
-import { createContext, forwardRef, useContext, useRef, isValidElement } from "react";
+import { createContext, forwardRef, useContext, useMemo, useRef, isValidElement } from "react";
 import { useMergedRefs } from "./merge-refs.ts";
+import { FallbackImage, ImageGlyph } from "./fallback-image.tsx";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { assetCardVariants, assetGridVariants } from "../variants.ts";
@@ -98,8 +99,10 @@ export interface AssetCardProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   captionProps?: PartProps;
 }
 
+/** An image, or, when it can't load, the image icon in its place at its shape (C5C-20). */
 const image = (source: string, alt: string, ratio?: number) => (
-  <img src={source} alt={alt} loading="lazy" decoding="async" draggable={false} style={ratio ? { aspectRatio: ratio } : undefined} />
+  <FallbackImage src={source} alt={alt} loading="lazy" decoding="async" draggable={false} style={ratio ? { aspectRatio: ratio } : undefined}
+    fallback={<span className={assetCardVariants.element("missing")} role={alt ? "img" : undefined} aria-label={alt || undefined} style={ratio ? { aspectRatio: ratio } : undefined}><ImageGlyph /></span>} />
 );
 /** A strip shows at most this many; the rest run past the card's end anyway. */
 const STRIP = 8;
@@ -147,7 +150,7 @@ export const AssetCard = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetCardPro
 });
 
 interface AssetGridContext { open?: (value: string) => void; layout?: "grid" | "waterfall"; container?: AssetCardProps["container"] }
-const GridContext = createContext<AssetGridContext>({});
+const GridContext = /* @__PURE__ */ createContext<AssetGridContext>({});
 
 export interface AssetGridProps extends Omit<ListBoxProps, "layout"> {
   /** Opens a card: Enter on the focused card, or a double click. */
@@ -222,6 +225,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
   const box = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(box, ref);
   useWaterfall(box, layout === "waterfall");
+  const context = useMemo(() => ({ open: onOpen, layout, container }), [onOpen, layout, container]);
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented || !onOpen || event.key !== "Enter") return;
@@ -231,7 +235,7 @@ export const AssetGrid = /* @__PURE__ */ forwardRef<HTMLDivElement, AssetGridPro
     onOpen(option.dataset.value);
   };
   return (
-    <GridContext.Provider value={{ open: onOpen, layout, container }}>
+    <GridContext.Provider value={context}>
       <ListBox ref={mergedRef}
         layout="grid" className={assetGridVariants({ layout }, className)} onKeyDown={keyDown} {...rest}>
         {children}

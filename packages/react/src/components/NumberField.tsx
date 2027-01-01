@@ -1,4 +1,6 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
+import { useControllableValue } from "./controllable-value.ts";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import { forwardRef, useContext, useEffect, useId, useRef, useState } from "react";
@@ -16,10 +18,11 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   /** The number at first, uncontrolled; empty by default. */
   defaultValue?: number | null;
   /**
-   * Called with the new value and the event behind it (a held stepper's repeats have none), also while a scrub drags.
+   * Called with the new value and the event behind it, also while a scrub drags. A held stepper's repeats and a scrub put
+   * back with Escape, whose key the page hears and not the field, have none.
    */
   onValueChange?: (value: number | null, event?: SyntheticEvent) => void;
-  /** Called with the value once it is final: a typed value on Enter or blur, a step, or the end of a scrub. */
+  /** Called with the value once it is final: a typed value on Enter or blur, a step, or the end of a scrub that moved it. */
   onValueCommit?: (value: number | null) => void;
   /** The least value; a typed or stepped value stops there. */
   min?: number;
@@ -71,8 +74,10 @@ export interface NumberFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   "data-validation-status"?: "error" | "success" | "warning";
 }
 
+const scrubMultiplier = (event: { shiftKey: boolean; altKey: boolean }) => event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
+
 /** Text-entry spinbutton with deliberate commit/cancel and bounded arithmetic entry. */
-export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
+export const NumberField = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, NumberFieldProps>(function NumberField(
   props, ref,
 ) {
   // A Field around it passes its id, description and state by context (field-context.ts).
@@ -88,25 +93,18 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
   const groupState = useContext(InputGroupContext);
   const disabled = disabledProp ?? groupState.disabled;
   const validationStatus = validationStatusProp ?? groupState.validationStatus;
-  const controlled = value !== undefined;
-  const [internal, setInternal] = useState<number | null>(defaultValue);
-  const numeric = controlled ? value : internal;
+  const [numeric, setNumeric, putNumeric] = useControllableValue(value, defaultValue, onValueChange, true);
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [hasScrubbed, setHasScrubbed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(inputRef, ref);
-  const scrubOrigin = useRef<{ x: number; value: number; emitted: number } | null>(null);
+  // `value` is what Escape puts back; `from` is where the drag counts from, and it moves when Shift or Option changes.
+  const scrubOrigin = useRef<{ x: number; value: number; from: number; multiplier: number; emitted: number } | null>(null);
   const removeEscape = useRef<(() => void) | null>(null);
   const generatedId = useId();
   const inputId = id ?? `area-number-${generatedId}`;
-  useEffect(() => {
-    if (controlled) return;
-    const form = inputRef.current?.form;
-    const reset = () => { setInternal(defaultValue); setDraft(null); setError(false); };
-    form?.addEventListener("reset", reset);
-    return () => form?.removeEventListener("reset", reset);
-  }, [controlled, defaultValue]);
+  useFormReset(inputRef, () => { putNumeric(defaultValue); setDraft(null); setError(false); });
   const validStep = Number.isFinite(step) && step > 0 ? step : 1;
   const digits = Math.min(10, Math.max(0, fractionDigits ?? Math.max((String(validStep).split(".")[1] ?? "").length, (String(numeric ?? 0).split(".")[1] ?? "").length)));
   const symbols = new Intl.NumberFormat(locale, { numberingSystem: "latn" }).formatToParts(12345.6);
@@ -117,11 +115,11 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
   const disabledState = disabled || readOnly;
   const invalidState = error || invalid || validationStatus === "error" || fieldValidationStatus === "error" || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const resolvedValidation = invalidState ? "error" : validationStatus ?? fieldValidationStatus;
+  // A value that moves nothing (typed past the bound it stands at, a step there, or one smaller than the value's own
+  // digits) is no change, so nobody is told (C5A-24, C7C-08).
   const commitValue = (next: number | null, event?: SyntheticEvent) => {
     const bounded = next == null ? null : clampNumber(next, min, max);
-    if (!controlled) setInternal(bounded);
-    onValueChange?.(bounded, event);
-    onValueCommit?.(bounded);
+    if (mixed || bounded !== numeric) { setNumeric(bounded, event); onValueCommit?.(bounded); }
     setDraft(null);
     setError(false);
   };
@@ -165,7 +163,7 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
   const startScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     if (disabledState || event.button !== 0) return;
     const initial = mixed ? clampNumber(0, min, max) : numeric ?? clampNumber(0, min, max);
-    scrubOrigin.current = { x: event.clientX, value: initial, emitted: initial };
+    scrubOrigin.current = { x: event.clientX, value: initial, from: initial, multiplier: scrubMultiplier(event), emitted: initial };
     event.currentTarget.setPointerCapture(event.pointerId);
     setHasScrubbed(true);
     // Escape during a drag restores the starting value, as the spec's "cancel restores" (audit B-30).
@@ -181,30 +179,34 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
   const moveScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
     const origin = scrubOrigin.current;
     if (!origin) return;
-    const multiplier = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
+    const multiplier = scrubMultiplier(event);
+    // A modifier pressed or let go mid-drag changes the speed from here on, not of the distance already travelled (F-08).
+    if (multiplier !== origin.multiplier) { origin.multiplier = multiplier; origin.from = origin.emitted; origin.x = event.clientX; }
     const ticks = Math.trunc((event.clientX - origin.x) / 8);
-    const next = steppedNumber(origin.value, ticks * multiplier, validStep, min, max);
+    const next = steppedNumber(origin.from, ticks * multiplier, validStep, min, max);
     if (next !== origin.emitted) {
       origin.emitted = next;
-      if (!controlled) setInternal(next);
-      onValueChange?.(next, event);
+      setNumeric(next, event);
     }
   };
   const endScrub = () => {
-    if (scrubOrigin.current) onValueCommit?.(scrubOrigin.current.emitted);
+    const origin = scrubOrigin.current;
+    // A press that moved nothing commits nothing (C7C-09).
+    if (origin && origin.emitted !== origin.value) onValueCommit?.(origin.emitted);
     scrubOrigin.current = null;
     setHasScrubbed(false);
     removeEscape.current?.(); removeEscape.current = null;
   };
-  const cancelScrub = () => {
+  const cancelScrub = (event?: SyntheticEvent) => {
     const origin = scrubOrigin.current;
-    if (origin && !controlled) setInternal(origin.value);
-    if (origin && origin.emitted !== origin.value) onValueChange?.(origin.value);
+    if (origin && origin.emitted !== origin.value) setNumeric(origin.value, event);
     scrubOrigin.current = null;
     setHasScrubbed(false);
     removeEscape.current?.(); removeEscape.current = null;
   };
   useEffect(() => () => removeEscape.current?.(), []);
+  // A field that goes out of use mid-drag ends the drag at what it had reached (C7C-07).
+  useEffect(() => { if (disabledState) endScrub(); }, [disabledState]); // eslint-disable-line react-hooks/exhaustive-deps -- ends as the field goes out of use; endScrub is read as it is then
   useEffect(() => { if (mixed) setDraft(null); }, [mixed]);
   // Press and hold repeats, as native spinners and React Aria do: one step now, then every
   // 60ms after 400ms. The latest stepBy is read through a ref so repeats see the new value.
@@ -251,7 +253,7 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
     {scrub ? <span className="area-number-field__scrub" aria-hidden="true" title={scrubLabel}
       data-glyph={scrub === true ? "" : undefined}
       onPointerDown={startScrub} onPointerMove={moveScrub} onPointerUp={endScrub} onPointerCancel={cancelScrub}>
-      {scrub === true ? <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 3v10M8 3v10M11 3v10" stroke="currentColor" strokeLinecap="round" /></svg> : scrub}
+      {scrub === true ? <Glyph name="grip" rotate={90} /> : scrub}
     </span> : null}
     {split && showSteppers ? <span className="area-number-field__steppers">{stepButton("decrease")}</span> : null}
     <input {...rest} ref={mergedRef} id={inputId} type="text" inputMode="decimal"
@@ -265,7 +267,7 @@ export const NumberField = fieldControl(forwardRef<HTMLInputElement, NumberField
       onKeyDown={handleKeyDown} onBlur={event => { commitDraft(event); onBlur?.(event); }} onFocus={onFocus}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} />
     {error && <span id={`${inputId}-parse-error`} className="area-sr-only">Enter a valid number or calculation</span>}
-    {name && <input type="hidden" name={name} value={mixed || numeric == null ? "" : String(numeric)} disabled={disabled} />}
+    <FormValue name={name} form={rest.form} disabled={disabled} value={mixed || numeric == null ? "" : String(numeric)} />
     {/* No unit beside "Mixed" or an empty value: it would read as part of the placeholder. */}
     {unit && display !== "" && <span className="area-number-field__unit" aria-hidden="true">{unit}</span>}
     {trailing != null && trailing !== false ? <span className="area-number-field__trailing">{trailing}</span> : null}

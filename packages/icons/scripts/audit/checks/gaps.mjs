@@ -1,32 +1,35 @@
 // gaps.scale: the set-level view of the ink gaps between separate strokes (construction-system "Negative space").
 // Gap = min distance between centre-lines − half the line of each side (1.125 at 16; a filled shape counts from its
-// edge; a ⌀1.125 detail dot is measured from its ⌀1.5 placement, as the lint does). Pairs closer than 0.1 are joined
+// edge). Pairs closer than 0.1 are joined
 // and skipped; only gaps under 4 are recorded (wider is open space). Pairs are distinct elements and the subpaths of
 // one path (the lint does not measure the latter; they are marked). Between distinct elements the gap is the minimum
 // over all their subpaths, and a pair that touches anywhere is joined, as the lint measures it; elements sharing a
 // data-part are one shape. Pairs with the shared
 // off slash are left out (it lies on top with no gap).
-// Scale (owner 2026-11-01; the 0.875–1.125 detail step is retired): floor 1.125 = the line (except the ⌀1.5 dot under
-// an i, ! or ? stem, 0.94); tight 1.125–1.75; standard 1.75–2; open ≥ 2.5; 2–2.5 is a near miss.
-//   warn  under the floor, or in the 2–2.5 near miss, between distinct elements in an icon with no flag that
-//         tolerates it (the lint should have failed it: a measurement disagreement worth a look)
-//   info  the same when a root flag tolerates it (data-gap, data-floor) or between subpaths of one path
+// Scale, the lint's own (generate.mjs GAPS): the floor is 1.125, the line; the aim is 1.375 (2.5 between centre-lines);
+// anything wider is open. Corrected 2026-12-22 (review I-11): the rule also warned of a gap of 2 to 2.5, the band
+// between "standard" and "open" of the 2026-11-01 scale. The outline system of 2026-12-03 (SYSTEM.md section 5) has one
+// floor and no forbidden band above it, and the lint dropped the band then; 59 of the check's 61 warnings were that band.
+// The dot of an i, ! or ? sits one line from its stem (0.94 at the lint's heavier line).
+//   warn  under the floor between distinct elements in an icon with no flag that tolerates it (the lint should have
+//         failed it: a measurement disagreement worth a look)
+//   info  the same when a root flag tolerates it (data-gap, data-floor) or between subpaths of one path. "tight", 1.125 to
+//         1.375, is under the aim: the summary counts it
 // The filled variant is not compared: the core's filled raster leaves out free-end retraction, cut extension and
 // knockout run-outs (core.mjs rasterize), and filled gaps depend on exactly those, so a comparison would guess.
 import { finding, cluster1d, histogram, sample } from "../core.mjs";
 
 import { W16, r2 } from "./_optical.mjs";
 
-const FLOOR = W16, TOL = 0.01, MAX = 4, JOIN = 0.1;
-export const step = g => g < FLOOR - TOL ? "under" : g < 1.75 - TOL ? "tight" : g <= 2 + TOL ? "standard" : g < 2.5 - TOL ? "near-miss" : "open";
+const FLOOR = W16, AIM = 1.375, TOL = 0.01, MAX = 4, JOIN = 0.1;
+export const step = g => g < FLOOR - TOL ? "under" : g < AIM - TOL ? "tight" : "open";
 
 function units(icon) {
   const out = [];
   for (const el of icon.elements) {
     if (!el.inOutline || el.paint === "none") continue;
     const stroked = el.paint === "stroke" || el.paint === "both", filled = el.paint === "fill" || el.paint === "both";
-    let half = stroked ? W16 / 2 : 0;
-    if (el.dot && Math.abs(Number(el.attrs.r) - 0.5625) < 1e-6) half = 0.75 - 0.5625;   // detail dot: its ⌀1.5 placement
+    const half = stroked ? W16 / 2 : 0;
     el.subpaths.forEach((sp, s) => {
       const pts = sample(sp, 0.1); if (sp.closed || el.tag !== "path") pts.push(pts[0]);
       const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -88,7 +91,7 @@ export default {
   id: "gaps.scale",
   title: "Gap scale across the set",
   scope: "icon",
-  describe: "Ink gaps between separate strokes (centre-line distance − 1.125, from the outline geometry) against the scale: floor 1.125 (0.94 for the i/!/? dot), tight 1.125–1.75, standard 1.75–2, open ≥ 2.5; 2–2.5 near miss. Warn for an under-floor or near-miss gap the lint has no flag for; info when a root flag tolerates it or between subpaths of one path. Summary: histogram and distinct values. The filled variant is not compared (the core's filled raster is approximate).",
+  describe: "Ink gaps between separate strokes (centre-line distance − 1.125, from the outline geometry) against the scale: floor 1.125 (0.94 for the i/!/? dot), aim 1.375 (2.5 between centre-lines). Warn for an under-floor gap the lint has no flag for; info when a root flag tolerates it or between subpaths of one path. Summary: histogram and distinct values. The filled variant is not compared (the core's filled raster is approximate).",
   run(icon, ctx) {
     if (!all || all.ctx !== ctx) all = { ctx, list: [] };
     const gs = gapsOf(icon), out = [];
@@ -96,16 +99,15 @@ export default {
     for (const g of gs) {
       const st = step(g.gap);
       all.list.push({ icon: icon.name, gap: g.gap, step: st, same: g.sameElement });
-      if (st !== "under" && st !== "near-miss") continue;
+      if (st !== "under") continue;
       if (st === "under" && g.dot && Math.abs(g.gap - 0.94) <= 0.03) continue;   // the i / ! / ? dot (owner 2026-10-03)
       if (g.slash) continue;   // the shared off slash lies on top of the drawing with no gap (construction-system)
       const tolerated = flag || g.sameElement;
-      const target = st === "under" ? FLOOR : g.gap < 2.25 ? 2 : 2.5;
       out.push(finding({
         icon, check: "gaps.scale", severity: tolerated ? "info" : "warn",
-        message: `${st === "under" ? "gap under the floor" : "near-miss gap (between standard and open)"}: ${r2(g.gap, 3)} between element ${g.a[0]}${g.sameElement ? ` subpaths ${g.a[1]} and ${g.b[1]}` : ` and element ${g.b[0]}`}${flag ? ` (tolerated by ${flag})` : g.sameElement ? " (subpaths of one path: the lint does not measure these)" : ""}`,
-        value: r2(g.gap, 3), expected: st === "under" ? "≥ 1.125" : "≤ 2 or ≥ 2.5", where: { element: g.a[0], subpath: g.a[1], point: g.at.map(v => r2(v, 2)) },
-        fix: `move the parts ${r2(Math.abs(target - g.gap), 3)} ${target > g.gap ? "apart" : "closer"} to a ${target === FLOOR ? "tight gap (1.125)" : target === 2 ? "standard gap (2)" : "open gap (2.5)"}, or join them`,
+        message: `gap under the floor: ${r2(g.gap, 3)} between element ${g.a[0]}${g.sameElement ? ` subpaths ${g.a[1]} and ${g.b[1]}` : ` and element ${g.b[0]}`}${flag ? ` (tolerated by ${flag})` : g.sameElement ? " (subpaths of one path: the lint does not measure these)" : ""}`,
+        value: r2(g.gap, 3), expected: "≥ 1.125", where: { element: g.a[0], subpath: g.a[1], point: g.at.map(v => r2(v, 2)) },
+        fix: `move the parts ${r2(AIM - g.gap, 3)} apart to 2.5 between centre-lines (${r2(FLOOR - g.gap, 3)} for the floor), or join them`,
         data: { step: st },
       }));
     }

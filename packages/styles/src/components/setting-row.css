@@ -48,11 +48,14 @@
      on it and overhang it (the app's Settings rows). */
   .area-setting-row__heading {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--area-space-4);
-    block-size: var(--area-ui-leading);
     min-inline-size: 0;
   }
+  /* The dot, the help and Reset stand on the name's first line, however many it takes (SF-26, R-01: a fixed one-line
+     height printed a wrapped name over the description). */
+  .area-setting-row__heading > :is(.area-setting-row__help, .area-setting-row__reset) { block-size: var(--area-ui-leading); }
+  .area-setting-row__heading > .area-setting-row__modified { margin-block-start: calc((var(--area-ui-leading) - var(--area-space-6)) / 2); }
   .area-setting-row__label {
     min-inline-size: 0;
     color: var(--area-fg-default);

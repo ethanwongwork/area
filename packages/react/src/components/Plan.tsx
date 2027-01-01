@@ -1,6 +1,8 @@
 // Plan: a plan's progress, what is done, now and next; folds to its head. Spec: docs/specs/plan.md.
-import { forwardRef, useId, useState } from "react";
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import { ratioOf } from "./number-math.ts";
+import { forwardRef, useId } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import type { CSSProperties, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { planVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Glyph } from "./Glyph.tsx";
 import { Progress } from "./Progress.tsx";
@@ -52,22 +54,21 @@ export interface PlanProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   open?: boolean;
   /** Whether the steps show at first, uncontrolled; open by default. */
   defaultOpen?: boolean;
-  /** Called when the plan folds or opens. */
-  onOpenChange?: (open: boolean) => void;
+  /** Called when the plan folds or opens, with the click that did it. */
+  onOpenChange?: (open: boolean, event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
 const SPOKEN = { complete: "Done", current: "In progress", pending: "Not started", cancelled: "Cancelled" } as const;
 /** An item's share of the bar: done whole, current by its progress, the rest empty. */
-const shareOf = (item: PlanItem) => statusOf(item) === "complete" ? 1 : item.status === "current" ? Math.min(1, Math.max(0, item.progress ?? 0)) : 0;
+const shareOf = (item: PlanItem) => statusOf(item) === "complete" ? 1 : item.status === "current" ? ratioOf(item.progress ?? 0, 1) : 0;
 
 /** What is done, what it is doing, what is next, and a count; folds to its head. */
-export const Plan = forwardRef<HTMLElement, PlanProps>(function Plan(
+export const Plan = /* @__PURE__ */ forwardRef<HTMLElement, PlanProps>(function Plan(
   { items, title = "Plan", count, bar, rail, variant, icon, open: openProp, defaultOpen = true, onOpenChange, className, ...rest }, ref,
 ) {
   const listId = useId();
   const titleId = useId();
-  const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
+  const [open, setOpen] = useControllableValue(openProp, defaultOpen, onOpenChange);
   const done = items.filter(item => statusOf(item) === "complete").length;
   const counted = count ?? `${done} of ${items.length}`;
   // The whole plan's share, for the bar's one announced value: segmented, the mean of the segments; single, done of all.
@@ -75,7 +76,7 @@ export const Plan = forwardRef<HTMLElement, PlanProps>(function Plan(
   return (
     <section ref={ref} className={planVariants({ bar, rail, variant }, className)} data-open={open ? "" : undefined} aria-labelledby={titleId} {...rest}>
       <button type="button" className="area-plan__head" aria-expanded={open} aria-controls={listId}
-        onClick={() => { const next = !open; if (openProp === undefined) setOwn(next); onOpenChange?.(next); }}>
+        onClick={event => setOpen(!open, event)}>
         {icon ? <span className="area-plan__icon" aria-hidden="true">{icon}</span> : null}
         <span id={titleId} className="area-plan__title">{title}</span>
         <span className="area-plan__chevron" aria-hidden="true"><Glyph name="chevron-down" size={12} /></span>
@@ -110,7 +111,7 @@ function PlanRow({ item, nested }: { item: PlanItem; nested?: boolean }) {
         {item.status === "current" && !ring ? <Spinner size="sm" /> : null}
       </span>
       <span className="area-plan__text">
-        {item.label}
+        {item.detail != null ? <span className="area-plan__words">{item.label}</span> : item.label}
         {item.detail != null ? <span className="area-plan__detail">{item.detail}</span> : null}
         <span className="area-sr-only">{`, ${SPOKEN[statusOf(item)]}`}</span>
       </span>

@@ -455,4 +455,4 @@ the 79 px dead band in the stat/weather templates (VC20).
 VC19, VC25, VC26), refinement 10 (VC12 (also an opportunity: flush table), VC16, VC17, VC18, VC20, VC21, VC22, VC23,
 VC24, VC27), opportunity 1 (VC13), observation 1 (VC28).
 
-Crops and helpers: `/private/tmp/claude-501/-Users-ethanwong-Desktop-area--claude-worktrees-design-system-audit-6f0eac/76af9d58-c4d9-4456-ae0b-81f2ada27495/scratchpad/rendered/review-VC/`.
+Crops and helpers: `/private/tmp/claude-501/-Users-<name>-Desktop-area--claude-worktrees-design-system-audit-6f0eac/76af9d58-c4d9-4456-ae0b-81f2ada27495/scratchpad/rendered/review-VC/`.

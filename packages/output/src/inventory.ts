@@ -4,7 +4,8 @@
  *
  * A component is a manifest (its slug is its block without `area-`). Its React file is the one named after it
  * (button → Button.tsx); a component with none is CSS only. What a file needs is its relative imports, followed to the
- * end, and the manifests it reads (`buttonVariants`, `MANIFESTS.button`).
+ * end, and the manifests it reads (`buttonVariants`, `MANIFESTS.button`, or the named one, `import { card } from
+ * "@area/styles/manifest"`, which a component reads so its bundle holds no other family's).
  *
  * An option a system leaves out is dropped from the CSS and from the React types. It stays when it is the component's
  * default, or when a component the system holds uses it (`<Button variant="ghost">` inside Dialog), so nothing the
@@ -44,9 +45,16 @@ export function importsOf(source: string): string[] {
   return [...out];
 }
 
-/** The manifest keys a React file reads. */
-export function manifestsOf(source: string, keys: Set<string>, variantKey: Map<string, string>): Set<string> {
+/** The manifests a React file imports by name from Area's styles package (`card as cardManifest` → card), types aside. */
+export function namedManifests(source: string): string[] {
+  return [...source.matchAll(/import\s+\{([^}]*)\}\s+from\s+["']@area\/styles\/manifest["']/g)]
+    .flatMap(m => m[1]!.split(",").map(name => name.trim().split(/\s+as\s+/)[0]!)).filter(name => name && !name.startsWith("type "));
+}
+
+/** The manifest keys a React file reads. `byName` is each manifest's key by its export name, where the two differ. */
+export function manifestsOf(source: string, keys: Set<string>, variantKey: Map<string, string>, byName: Map<string, string> = new Map()): Set<string> {
   const out = new Set<string>();
+  for (const name of namedManifests(source)) { const key = byName.get(name) ?? name; if (keys.has(key)) out.add(key); }
   for (const m of source.matchAll(/\bMANIFESTS\.(\w+)/g)) if (keys.has(m[1]!)) out.add(m[1]!);
   for (const m of source.matchAll(/\b(\w+Variants)\b/g)) { const key = variantKey.get(m[1]!); if (key && keys.has(key)) out.add(key); }
   return out;
@@ -85,7 +93,7 @@ export function hold(lib: Library, inventory: Inventory): Held {
       if (!fileOwner.has(next)) fileOwner.set(next, slug);
       const source = lib.react.components[next];
       if (source === undefined) continue;
-      for (const key of manifestsOf(source, keys, variantKey)) {
+      for (const key of manifestsOf(source, keys, variantKey, byName)) {
         const other = slugByKey.get(key)!;
         if (chosen.has(other)) continue;
         const by = needed.get(other) ?? new Set<string>();
@@ -110,7 +118,7 @@ export function hold(lib: Library, inventory: Inventory): Held {
         files.add(next);
         grew = true;
         const source = lib.react.components[next]!;
-        for (const key of manifestsOf(source, keys, variantKey)) {
+        for (const key of manifestsOf(source, keys, variantKey, byName)) {
           const other = slugByKey.get(key)!;
           if (chosen.has(other)) continue;
           const by = needed.get(other) ?? new Set<string>();

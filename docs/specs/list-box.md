@@ -195,3 +195,20 @@ Grid options press at `bg-component-pressed`, one step past selected (Notion pre
 ## Selection paint (plan B7.6), 2026-11-14
 
 - The grid keeps the selected plate (a grid of glyphs or words, the selected-edge rule's other half); File grid draws the edge.
+
+### 2026-12-22 · The keyboard's place is a ring (SF-65)
+
+- An option in the list layout draws the inset ring the grid draws, and no focus plate with it: the plate was one step from the chosen option's.
+- An option that holds a design card draws no ring of its own: the card draws it, so there is one.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One set of list keys (SF-44)
+
+- Typeahead is `useTypeahead` (list-keys.ts), shared by every list and menu: a repeated letter cycles through the rows that start with it, and a longer run stays on a row it already names.
+
+### 2026-12-23 · An icon slot (X-18)
+
+- Additive `icon` on ListBoxItem draws in Menu's icon slot in the list layout. An icon among the children stacked above the words.

@@ -1,6 +1,13 @@
-# Area outline system, proposal of 2026-12-03
+# Area outline system, 2026-12-03
 
-Status: a proposal on trial. Nothing in `packages/icons/sources` follows it yet. The owner asked (2026-12-03) for the
+**Status (2026-12-22): in force.** The owner approved it on 2026-12-03, and every source follows it with the 66 amendments in
+`ROLLOUT.md`, which win where they differ. Four of them change a number below: r 0.5 is for a short side under 3.5, not 5
+(am. 1); the dot of i, ! and ? is 2.375 from its stem (am. 62); a badge has one place in both styles, inside where there is room
+(am. 56, replacing section 7's "corner always"); the line ships at 1.0625, and the lint still judges at 1.125 (am. 44). The rules
+as they stand are in the `area-icon-construction` skill, `references/construction-system.md`. The rest of this file is the
+record as proposed.
+
+The owner asked (2026-12-03) for the
 most consistent outline set possible, said the reference set described in "The making of Cursor's icons"
 (minoradventures.co, 2026-07-30) looks technical yet natural, cohesive and optically balanced, and is open to less
 round corners. Filled icons wait until the outline is settled.

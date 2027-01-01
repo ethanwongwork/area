@@ -73,7 +73,7 @@ the value string. No steppers.
 
 | Slot · property | Area value | Basis | Reason when it differs |
 |---|---|---|---|
-| scrub · content | the field's **letter or icon** (`scrub="X"`, `scrub={<RotateIcon />}`); `true` keeps a grip | Figma, Base UI | Was always a three-line grip, with the name in a label row above |
+| scrub · content | the field's **letter or icon** (`scrub="X"`, `scrub={<RotateIcon />}`); `true` draws the `grip` glyph, upright | Figma, Base UI | Was always a three-line grip, with the name in a label row above |
 | scrub · target | the whole leading square (control height), via `::after` | Figma (24 square) | Was the 16px glyph only |
 | scrub · geometry | glyph in the shared 16 icon slot, 8 in; text starts one control height in (32 at md) | Figma: text at the square's edge (24 at 24) | — (inset contract unchanged) |
 | scrub · color | `input-icon` (muted) | Figma 50% black | — |
@@ -123,7 +123,8 @@ Decisions:
 
 Unchanged: `role="spinbutton"` text input with `aria-valuenow/min/max` and a value text that
 includes the unit; ArrowUp/Down step (Shift ×10, Alt ×0.1), Home/End, Enter commits, Escape
-cancels; arithmetic entry; scrub by 8px per step with pointer capture, cancel restores. The
+cancels; arithmetic entry; scrub by 8px per step with pointer capture, cancel restores, and a scrub ends where it is
+when the field goes disabled or read-only. A value that is no change is not told. The
 scrub handle is `aria-hidden`; the letter is not the accessible name, so each inspector
 field needs `aria-label` (the demos give "X position", "Width" and so on). `invalid` paints the
 error state and sets `aria-invalid`, as Input, Select and Textarea; `className` and `style`
@@ -245,3 +246,51 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - **Q18.** PageUp / PageDown step by ten steps (APG spinbutton's larger step), as Shift with an arrow.
 - Test: behaviour `pickers`.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Scrub speed, long numbers and the grip (fields/F-08, F-25, I-05)
+
+- Shift or Option pressed or let go during a scrub changes the speed from that point. It re-counted the whole distance, so the value jumped (105 to 150 on pressing Shift 40 px in). Escape still puts back the value the drag began with. Held by the behaviour suite `field-details`.
+- A number too long for its box ends in an ellipsis at rest, as Input's text does; it was cut against the unit or the steppers. The caret still reaches all of it.
+- The handle `scrub` draws is the `grip` glyph turned upright (two lines at the icon weight), not a private three-line drawing.
+- Needs the owner: a Custom select in the trailing slot has a 6 corner, 4 in from an 8 corner; the concentric rule gives 4. Not changed.
+
+### 2026-12-27 · A step that moves nothing (C5A-24)
+
+- At a bound, or when a tenth of a step rounds back to the same value (Alt+Up at 12 with step 2), `onValueChange` and `onValueCommit` are not called. A mixed field still takes the value. Documentation states the rounding.
+
+### 2026-12-28 · The unit menu's corner, and two fields in a narrow panel (P3-02, P3-01; owner took the recommendations)
+
+- A Custom select in the trailing slot takes the stepper's corner, the field's less its 4 inset: 6 → 4 at md, 8 → 6 at lg, 4 at sm as before. One property (`--_step-corner`) sets both.
+- Two Number fields side by side in a Panel row stack when a value would be cut (panel.md).
+- P3-03 settled the unit's spacing on this field's: closed up to the number. Color field's opacity now follows it.
+
+### 2026-12-30 · Changes that are none, and a scrub that outlived its field (C7C-07, C7C-08, C7C-09, C7C-12)
+
+- Disabled or read-only mid-scrub, the drag ends and what it had reached is committed; it went on telling values.
+- Typing past the bound the value stands at, and a press on the handle that does not move, call neither `onValueChange` nor `onValueCommit`.
+- A scrub the browser cancels passes its event. One put back with Escape passes none: the page hears that key, not the field, so there is no React event to pass.
+- The value is held with `useControllableValue`; a form reset also drops a draft typed over a value the page holds. Held by the behaviour suite `own-value`.

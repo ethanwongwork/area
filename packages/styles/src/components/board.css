@@ -33,7 +33,7 @@
     --_ground: transparent;
     /* The colour as text (the count, the add row): the tone's words already follow a light page (the Layers model darkens
        them); in dark the column's ground is translucent, so they lighten with the dark layers as before (Layers sweep
-       2026-10-16: 4.06:1 at dark 24 + 8). Neutral darkens with the light page as the vivid inks do. */
+       2026-10-16: 4.06:1 at dark 24 + 8). Neutral darkens with the light page (`layer-light-page-darken`). */
     --_ink: light-dark(var(--_color), color-mix(in oklab, var(--_color), white calc(var(--area-layer-dark-tint-lift) * 100%)));
     display: flex;
     flex-direction: column;
@@ -57,17 +57,18 @@
   }
   /* Custom colours (owner, round 7: "custom colors rather than semantic"), each Tag's ink of that colour: the hue's roles
      (semantic/hues.ts; components audit D5, 2026-11-07), the same tone tokens by name. Neutral keeps its 3% wash of the
-     default ink (its `bg-translucent`). The tints' unread hover and active steps went with the move. */
-  .area-board-column--neutral { --_color: var(--area-hue-neutral-text); --_ground: var(--area-hue-neutral-bg-translucent); --_ink: light-dark(color-mix(in oklab, var(--_color), black calc(var(--area-layer-light-vivid-darken) * 100%)), var(--_color)); }
-  .area-board-column--gray { --_color: var(--area-hue-gray-text); --_surface-tone: var(--area-hue-gray-bg); --_ground: var(--area-hue-gray-bg-translucent); }
-  .area-board-column--brown { --_color: var(--area-hue-brown-text); --_surface-tone: var(--area-hue-brown-bg); --_ground: var(--area-hue-brown-bg-translucent); }
-  .area-board-column--orange { --_color: var(--area-hue-orange-text); --_surface-tone: var(--area-hue-orange-bg); --_ground: var(--area-hue-orange-bg-translucent); }
-  .area-board-column--yellow { --_color: var(--area-hue-yellow-text); --_surface-tone: var(--area-hue-yellow-bg); --_ground: var(--area-hue-yellow-bg-translucent); }
-  .area-board-column--green { --_color: var(--area-hue-green-text); --_surface-tone: var(--area-hue-green-bg); --_ground: var(--area-hue-green-bg-translucent); }
-  .area-board-column--blue { --_color: var(--area-hue-blue-text); --_surface-tone: var(--area-hue-blue-bg); --_ground: var(--area-hue-blue-bg-translucent); }
-  .area-board-column--purple { --_color: var(--area-hue-purple-text); --_surface-tone: var(--area-hue-purple-bg); --_ground: var(--area-hue-purple-bg-translucent); }
-  .area-board-column--pink { --_color: var(--area-hue-pink-text); --_surface-tone: var(--area-hue-pink-bg); --_ground: var(--area-hue-pink-bg-translucent); }
-  .area-board-column--red { --_color: var(--area-hue-red-text); --_surface-tone: var(--area-hue-red-bg); --_ground: var(--area-hue-red-bg-translucent); }
+     default ink (its `bg-translucent`). The tint's hover and pressed steps are the
+     add row's plates. */
+  .area-board-column--neutral { --_color: var(--area-hue-neutral-text); --_ground: var(--area-hue-neutral-bg-translucent); --_ink: light-dark(color-mix(in oklab, var(--_color), black calc(var(--area-layer-light-page-darken) * 100%)), var(--_color)); }
+  .area-board-column--gray { --_color: var(--area-hue-gray-text); --_surface-tone: var(--area-hue-gray-bg); --_surface-tone-hover: var(--area-hue-gray-bg-hover); --_surface-tone-active: var(--area-hue-gray-bg-active); --_ground: var(--area-hue-gray-bg-translucent); }
+  .area-board-column--brown { --_color: var(--area-hue-brown-text); --_surface-tone: var(--area-hue-brown-bg); --_surface-tone-hover: var(--area-hue-brown-bg-hover); --_surface-tone-active: var(--area-hue-brown-bg-active); --_ground: var(--area-hue-brown-bg-translucent); }
+  .area-board-column--orange { --_color: var(--area-hue-orange-text); --_surface-tone: var(--area-hue-orange-bg); --_surface-tone-hover: var(--area-hue-orange-bg-hover); --_surface-tone-active: var(--area-hue-orange-bg-active); --_ground: var(--area-hue-orange-bg-translucent); }
+  .area-board-column--yellow { --_color: var(--area-hue-yellow-text); --_surface-tone: var(--area-hue-yellow-bg); --_surface-tone-hover: var(--area-hue-yellow-bg-hover); --_surface-tone-active: var(--area-hue-yellow-bg-active); --_ground: var(--area-hue-yellow-bg-translucent); }
+  .area-board-column--green { --_color: var(--area-hue-green-text); --_surface-tone: var(--area-hue-green-bg); --_surface-tone-hover: var(--area-hue-green-bg-hover); --_surface-tone-active: var(--area-hue-green-bg-active); --_ground: var(--area-hue-green-bg-translucent); }
+  .area-board-column--blue { --_color: var(--area-hue-blue-text); --_surface-tone: var(--area-hue-blue-bg); --_surface-tone-hover: var(--area-hue-blue-bg-hover); --_surface-tone-active: var(--area-hue-blue-bg-active); --_ground: var(--area-hue-blue-bg-translucent); }
+  .area-board-column--purple { --_color: var(--area-hue-purple-text); --_surface-tone: var(--area-hue-purple-bg); --_surface-tone-hover: var(--area-hue-purple-bg-hover); --_surface-tone-active: var(--area-hue-purple-bg-active); --_ground: var(--area-hue-purple-bg-translucent); }
+  .area-board-column--pink { --_color: var(--area-hue-pink-text); --_surface-tone: var(--area-hue-pink-bg); --_surface-tone-hover: var(--area-hue-pink-bg-hover); --_surface-tone-active: var(--area-hue-pink-bg-active); --_ground: var(--area-hue-pink-bg-translucent); }
+  .area-board-column--red { --_color: var(--area-hue-red-text); --_surface-tone: var(--area-hue-red-bg); --_surface-tone-hover: var(--area-hue-red-bg-hover); --_surface-tone-active: var(--area-hue-red-bg-active); --_ground: var(--area-hue-red-bg-translucent); }
 
   /* The group header is the region bar (40 at the defaults, as measured; plan B4.1); the title starts on the cards' text, the column's
      inset plus the card's (plan B8.2: 14 / 18 / 22 at type 13 Compact / Default / Comfortable; 18 measured). */
@@ -86,11 +87,13 @@
     --_tone-fg: var(--_color);
   }
   /* The neutral column's count is muted text on the mark over the column's 3% tint, a step deeper than the mark the
-     Layers model solves muted for: it darkens with the light page as the vivid inks do (4.36:1 at 95 + 0 before). */
+     Layers model solves muted for: it darkens with the light page (4.36:1 at 95 + 0 before). */
   .area-board-column--neutral .area-board-column__count {
-    --_tone-fg: light-dark(color-mix(in oklab, var(--area-fg-muted), black calc(var(--area-layer-light-vivid-darken) * 100%)), var(--area-fg-muted));
+    --_tone-fg: light-dark(color-mix(in oklab, var(--area-fg-muted), black calc(var(--area-layer-light-page-darken) * 100%)), var(--area-fg-muted));
   }
   .area-board-column__actions { display: flex; align-items: center; gap: var(--area-space-2); margin-inline-start: auto; }
+  /* A corner control (inset.css): as far from the column's top as the region bar leaves it. */
+  .area-board-column__actions > .area-button:last-child { --_cc-corner: var(--_fr-around); --_cc-at: var(--_hb-region-room); }
 
   /* The body pads 0 8 8 and cards are 8 apart at the default (measured: 40 cards on a 48 pitch); both are the column's
      inset, a cluster (6 / 8 / 10, plan B8.2). */
@@ -109,7 +112,7 @@
   .area-board-column__footer { display: flex; flex-direction: column; padding: 0 var(--_column-inset) var(--_column-inset); }
   .area-board-column__add {
     --_add-ink: var(--area-fg-muted);
-    --_add-plate: var(--area-bg-hover);
+    --_add-plate: var(--area-bg-hover-track);
     /* Pressed as firm as the muted label allows on a gray ground (`bg-pressed-track`, layers.css; plan B7.4). */
     --_add-plate-active: var(--area-bg-pressed-track);
     appearance: none;
@@ -162,7 +165,10 @@
     /* spec: Notion's 1px ring in the column's tone at 8% (rgba(102,0,178,.08) in a purple column) carries the
        card; its lift is the Elevation axis's resting role (1.5% at the default step, none at 0; was Notion's
        0 4 12 / 0 1 2 at 2.7% / 2%). */
+    /* It has no border, only a ring in the column's tone, so it keeps the resting role's dark rim on that same pixel; the
+       role leaves it out where a frame is drawn (axes/depth.ts). */
     box-shadow: var(--area-shadow-edge), var(--area-shadow-resting),
+      0 0 0 1px light-dark(transparent, rgb(255 255 255 / var(--area-shadow-resting-rim))), /* spec: the resting role's own rim (axes/depth.ts) */
       0 0 0 var(--area-border-width) color-mix(in oklab, color-mix(in oklab, var(--_color, var(--area-fg-default)) calc(var(--area-stroke-cards-step) * 2.5% * var(--area-stroke-strength)), transparent), var(--_ring-strong, var(--area-border-card)) calc(var(--area-contrast-more) * 100%)); /* spec; Contrast takes it to the card frame (the strong stroke at More), or the colour's ink in a colour (2026-10-18) */
     transition: background-color var(--area-duration-quick) var(--area-ease-effects);
     user-select: none;
@@ -177,9 +183,10 @@
   @media (hover: hover) {
     .area-board-column:not(.area-board-column--neutral) .area-board-card:hover { --_card-bg: color-mix(in oklab, var(--_color) 6%, var(--area-bg-surface)); /* spec */ }
   }
-  /* Pressed, a step past hover (layers.css, "Pressed"): the card's next row rung, or 9% of the column's colour
+  /* Pressed, a step past hover (layers.css, "Pressed"): the row's
+     press, or 9% of the column's colour
      (the hover's 6% and as much again by half); the card's own actions press on their own. */
-  .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: var(--area-bg-component-active); transition-duration: var(--area-press-in); }
+  .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: var(--area-bg-component-pressed); transition-duration: var(--area-press-in); }
   .area-board-column:not(.area-board-column--neutral) .area-board-card:active:not(:has(.area-board-card__actions :active)) { --_card-bg: light-dark(color-mix(in oklab, var(--_color) 9%, var(--area-bg-surface)), color-mix(in oklab, var(--_color) 7%, var(--area-bg-surface))); /* spec: 7% in dark, where 9% left a tinted badge at 4.41:1 at dark 24 + 8 */ }
 
   .area-board-card__heading { display: flex; align-items: flex-start; gap: var(--area-gap-md); min-inline-size: 0; }
@@ -243,10 +250,7 @@
     pointer-events: none;
   }
   .area-board-card__actions:dir(rtl)::before { background: linear-gradient(to left, transparent, var(--_card-bg)); }
-  .area-board-card__actions > .area-button { --_height: var(--_card-action); --_radius: max(var(--area-radius-floor), calc(var(--area-radius-row) - var(--_card-action-inset))); }
-  .area-board-card__actions .area-button.area-button--ghost { --_fg: var(--area-fg-muted); --_bg-hover: transparent; --_bg-active: transparent; }
-  @media (hover: hover) { .area-board-card__actions .area-button.area-button--ghost:hover { --_fg: var(--area-fg-default); } }
-  .area-board-card__actions .area-button.area-button--ghost:is(:active, [aria-expanded="true"][aria-haspopup]) { --_fg: var(--area-fg-default); }
+  .area-board-card__actions > .area-button { --_height: var(--_card-action); --_cc-corner: var(--area-radius-row); --_cc-at: var(--_card-action-inset); } /* a corner control (inset.css) */
   .area-board-card:is(:focus-within, :has([aria-expanded="true"][aria-haspopup])) > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: 0s; }
-  @media (hover: hover) { .area-board-card:hover > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: var(--area-hover-in); } }
+  @media (hover: hover) { .area-board-card:hover > .area-board-card__actions { opacity: 1; pointer-events: auto; transition-duration: 0s; } }
 }

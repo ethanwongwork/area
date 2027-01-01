@@ -19,7 +19,7 @@ import { type TokenMap } from "../axes/schema.ts";
 
 /** Tokens set outside the axes: by component and app stylesheets (Layers' grounds above all) and by inline styles. */
 export const OVERRIDABLE: readonly string[] = [
-  "--area-accent-solid-full", "--area-action-solid", "--area-action-solid-hover", "--area-asset-card-corner",
+  "--area-accent-solid-full", "--area-action-solid", "--area-action-solid-hover", "--area-action-solid-pressed", "--area-asset-card-corner",
   "--area-asset-card-inset", "--area-asset-card-name-inset", "--area-asset-card-size", "--area-asset-card-strip-height", "--area-asset-grid-gap", "--area-bg-component",
   "--area-bg-component-active", "--area-bg-component-hover", "--area-bg-component-pressed", "--area-bg-surface",
   "--area-border", "--area-border-card", "--area-border-decorative", "--area-border-divider", "--area-border-faint",
@@ -36,7 +36,7 @@ export const OVERRIDABLE: readonly string[] = [
   "--area-menu-min-inline-size", "--area-nav-inline-size", "--area-nav-pin-fill", "--area-nav-sticky-top", "--area-neutral-solid", "--area-panel-inline-size",
   "--area-popover-corner", "--area-popover-inline-size", "--area-popover-inset", "--area-radius-control",
   "--area-radius-list", "--area-radius-list-row", "--area-select-edge", "--area-select-edge-hover",
-  "--area-select-inline-size", "--area-selection-band", "--area-selection-band-hover", "--area-selection-edge",
+  "--area-selection-band", "--area-selection-band-hover", "--area-selection-edge",
   "--area-selection-surface", "--area-selection-surface-hover", "--area-switch-color", "--area-switch-color-hover",
   "--area-card-corner", "--area-card-edge", "--area-card-fill", "--area-card-gap", "--area-card-inset", "--area-table-corner", "--area-table-edge", "--area-table-fill", "--area-table-head-fill", "--area-textarea-edge", "--area-textarea-edge-hover", "--area-textarea-edge-soft", "--area-token-edge", "--area-tree-view-pin-fill", "--area-tree-view-sticky-top",
   "--area-type-icon-line", "--area-weight-icon",

@@ -1,7 +1,7 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
-import { Children, forwardRef, useEffect, useRef, useState } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { avatarVariants, cx } from "../variants.ts";
 import type { Div } from "./shared.ts";
@@ -87,14 +87,14 @@ export const Avatar = /* @__PURE__ */ forwardRef<HTMLSpanElement, AvatarProps>(f
 export interface AvatarGroupProps extends Div {
   /** Limits visible avatars; the remaining count is rendered as an Avatar. */
   max?: number;
-  /** Size used by the generated overflow Avatar. */
+  /** The overflow Avatar's size. Default: its avatars' own. */
   size?: AvatarProps["size"];
   /** The overflow Avatar's accessible name, from the hidden count ("3 more avatars"). */
   overflowLabel?: (count: number) => string;
 }
 
 export const AvatarGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, AvatarGroupProps>(function AvatarGroup(
-  { max, size = "md", overflowLabel = count => `${count} more avatars`, className, children, role = "group", ...rest },
+  { max, size: sizeProp, overflowLabel = count => `${count} more avatars`, className, children, role = "group", ...rest },
   ref,
 ) {
   if (max !== undefined && (!Number.isFinite(max) || max < 0)) {
@@ -103,10 +103,13 @@ export const AvatarGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, AvatarGrou
   const items = Children.toArray(children);
   const visibleCount = max === undefined ? items.length : Math.min(items.length, Math.floor(max));
   const remaining = items.length - visibleCount;
+  const size = sizeProp ?? items.map(item => isValidElement<AvatarProps>(item) ? item.props.size : undefined).find(Boolean) ?? "md";
+  // The disc holds two figures, one at xs; the name keeps the whole number (system review D-49).
+  const shown = Math.min(remaining, size === "xs" ? 9 : 99);
   return (
     <div {...rest} ref={ref} role={role} className={cx("area-avatar-group", className)}>
       {items.slice(0, visibleCount).map((item, index) => <span className="area-avatar-group__item" key={index}>{item}</span>)}
-      {remaining > 0 ? <Avatar className="area-avatar-group__overflow" size={size} fallback={`+${remaining}`} alt={overflowLabel(remaining)} /> : null}
+      {remaining > 0 ? <Avatar className="area-avatar-group__overflow" size={size} fallback={`+${shown}`} alt={overflowLabel(remaining)} /> : null}
     </div>
   );
 });

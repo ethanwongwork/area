@@ -30,6 +30,7 @@
     border-radius: var(--_fr-block);
   }
   .area-figure__caption {
+    overflow-wrap: anywhere;
     contain: inline-size;
     /* spec: Notion's caption is its UI text (14, as its controls) in the secondary ink, 8 under the media (Carbon 8):
        Area's UI text, muted. */

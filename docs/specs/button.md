@@ -338,7 +338,7 @@ Open questions:
 
 ## Interaction polish, 2026-10-16
 
-Solid presses one step past hover in the same direction (`--_solid-active`: neutral #1d → about #15 in light, #fa → #fff in dark; tones and accent 10% toward black; ChatGPT #0d → #30 → #41). Neutral ghost and outline press at `bg-component-pressed`, one step past selected (Notion presses at 10%, ChatGPT 12%; it shared selected's fill, 1.5% below hover); neutral soft's press wash is `bg-pressed` (10%). Selected toggles are unchanged. See [interaction polish](../research/interaction-polish-2026-10-16.md).
+Solid presses one step past hover in the same direction (`--_solid-active`, `<tone>-solid-pressed`: the hover's step carried on; neutral #28 → #1d → #13 in light, #f3 → #e2 → #d1 in dark; ChatGPT #0d → #30 → #41). Neutral ghost and outline press at `bg-component-pressed`, one step past selected (Notion presses at 10%, ChatGPT 12%; it shared selected's fill, 1.5% below hover); neutral soft's press wash is `bg-pressed` (10%). Selected toggles are unchanged. See [interaction polish](../research/interaction-polish-2026-10-16.md).
 
 ## Feedback log
 
@@ -466,3 +466,131 @@ Solid presses one step past hover in the same direction (`--_solid-active`: neut
 ## State paint (plan B7.1, B7.2), 2026-11-14
 
 - Open is pressed for every popup kind: `[aria-expanded="true"]` with any `aria-haspopup` holds `--_bg-active` and `--_wash-active` (was `aria-haspopup="menu"` only, and not on a selected toggle). An on toggle presses: neutral to `bg-component-pressed` (`--_surface-pressed`), a tone back to its hover tint (a wash past the selected tint measured 4.10:1 for danger words in light), a solid to `--_solid-active`. Until now pressing an on toggle showed nothing (A-13 superseded).
+
+## Solid press, 2026-12-22 (system review, SF-06)
+
+- **What changed:** every solid presses at `<tone>-solid-pressed`, its hover's step carried on in the hover's direction by
+  the Pressed fill setting. The nine literals (10% toward black, 18% for the light neutral, white for the dark one) are
+  gone. In dark the neutral solid steps down: #f3 → #e2 → #d1 (was #f3 → #fa → #fff). Orange presses to #facba6 (was #dc9c6d,
+  darker than its rest); yellow in dark to #fdca5c. White-labelled solids press a little less deep: blue #0253be
+  (was #0152bc).
+- **Why:** C-04, C-06, A14, K-15 in `docs/research/system-review-2026-12-22`; the owner took D-03's recommendation. A bright
+  fill lightened on hover and then pressed back past its rest, and its black label fell to Lc 55 to 58.
+- **Gate:** `contrast/assertions.ts` asserts each label on its press (4.5:1, Lc 60).
+
+## Dark press, 2026-12-22 (system review, SF-07)
+
+- **What changed:** `bg-component-pressed` in dark is one press room past selected, L 0.04: #333 on the page (was #414141).
+  Every family that presses an opaque plate follows: ghost, outline and selected neutral Buttons, rows, Tabs, Menu.
+- **Why:** C-05. The press was 0.09 L past selected where the translucent press is about 0.02 and light's about 0.03.
+- **Not changed:** the opaque hover and selected plates stay a little firmer than the washes in dark (0.04 and 0.02 L). The
+  8% wash over the page is #161616, the soft control's own rest fill, so a hover drawn from it would not show on a soft
+  field or Button (0.035 L is the smallest dark step that reads).
+
+## Outline takes its host's ground in dark, 2026-12-22 (system review, SF-14)
+
+- **What changed:** an outline Button (and an outline Button group) has no fill of its own in dark, so on a Toast, an
+  Alert, a Dialog or a Popover it shows the surface under it. It painted `bg-surface`, L 0.085 on a Toast at 0.156 and
+  a soft Alert at 0.20. Light keeps the white fill; hover and press keep their plates. Outline fields stay recessed.
+- **Why:** S4; the owner took D-25's recommendation.
+
+### 2026-12-22 · An inactive solid keeps its words (SF-23, D-13)
+
+- An inactive neutral solid fades its fill and not its label, which had fallen to 1.82:1 on it in light and 2.20:1 in dark.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Opaque where it floats over content (review of Phase 2, PR-02)
+
+- An outline Button over content is filled with `bg-surface` in dark again. Taking the host's ground (SF-14) left it see-through where there is no surface under it. The hosts that place a Button over content say so once, through `--_over-content`: Scroll to latest, Card's overlay, Design card's controls and overlay, and a floating Toolbar without a surface of its own. On a Toast, an Alert, a Dialog or a Popover it still takes the host's ground, also when that opens from such a host.
+
+### 2026-12-23 · Clean-up (A20)
+
+- The tone comment counts seven tones; two unread properties (`--_button-shape`, `--_button-height`) are gone. A trailing
+  Kbd is known by its `keys` alone, since a component's name does not survive a build. No visual change.
+
+### 2026-12-23 · `overColor` (K-11, D-51)
+
+- The boolean for a painted ground is `overColor`; `onColor` read as a handler and stays as a deprecated alias. The class
+  (`--on-color`) and the paint are unchanged.
+
+## Every solid darkens on press, 2026-12-28 (P3-13, PR-07)
+
+- **What changed:** warning and caution darken on hover and press in both themes, as every other solid. Light warning
+  #fe9c51 → #fe8c30 → #fd7b00 (black label 10.1, 9.0, 8.0:1; it went to 14.2). Dark caution #f9ba1d → #f3b303 → #edac00,
+  as in light. Dark warning #fe9c51 → #f49c5a → #ea9c62 (10.1, 9.8, 9.4:1).
+- **Why:** owner, on the decisions page: one press should look like one press. This supersedes the lightening above.
+- **Dark warning's step is small** because its label is near its floor in dark (Lc 63.6 at rest, 60 needed); the floor holds.
+
+### 2026-12-30 · The last fills that lightened (P3-13, C7C-13)
+
+- **What changed:** in dark, nine accent fills (hues 25, 50 to 70 and 225 to 255, at some Shades) rest up to .018 of
+  lightness lighter, then darken on hover and press: hue 50 goes #fe9c61 → #f49c67 → #ea9c6d (it was #fe985b → #fdb186 →
+  #fac9ad). With Label tint on, their label is deeper in dark. No named accent changes.
+- A very dark primary goes to the first rung that is really darker: #1a237e → #182265 → #171f4d (it was #1e2b79 → #233274).
+- **Why:** owner, on the decisions page: "Take the recommendations". Their black label had no room to darken.
+- **Not covered:** a system's own bright primary under a black label can still lighten in dark; its resting colour is never moved.
+
+## Coloured solids darken under a material's light, 2026-12-28 (P3-11, SS-10)
+
+| Material | White label, light | dark | Black in the fill, light | dark |
+|---|---|---|---|---|
+| Glass | 3.69 → 4.67 | 4.35 → 4.64 | 13% | 3% |
+| Jelly | 3.45 → 4.70 | 4.12 → 4.63 | 18% | 6% |
+| Aero | 2.86 → 4.74 | 3.85 → 4.68 | 41% | 11% |
+| Glow | 4.25 → 4.64 | 4.42 → 4.62 | 5% | 2% |
+
+- **What changed:** the fill of a solid Button with a white label, and of a ticked Checkbox or Radio, under those four
+  materials. The words, the material's light, the neutral solid and the black-labelled tones (warning, caution) are unchanged,
+  and so is every Button with no material. Hover and press still step down from the darker fill.
+- **Why:** owner, on the decisions page: darken the colours under the words. Aero's light band is the strongest, so its light
+  fills are the deepest. The rule is `axes/material.ts` (`UNDER_LIGHT`), measured in `material.test.ts`.
+
+## Its fill in every state on Glow, 2026-12-30 (C7B-01)
+
+- **What changed:** On the Glow material a hovered, pressed, open, loading, inactive or disabled Button keeps its fill and edge.
+  They went, and the label stood on the page in its own ink.
+- **Label contrast, before → after, light:** neutral solid hovered 1.00 → at least 4.5, loading 1.04 → 14.1, inactive 1.04 → 2.9
+  (exempt; its reading with no material). Dark: caution loading 1.01 → 12.1, neutral loading 1.11 → 16.9.
+- **Why:** Glow draws the fill and edge as image layers, and each state wrote an image of its own over them. A state now sets
+  slots and one painter writes the background. An inactive Button takes no press under any material.
+- Nothing moves with no material, nor on Glow at rest. Held by the behaviour suite `materials` and `materials.test.mjs`.
+
+## Over a color, the plates darken, 2026-12-30 (C7B-04)
+
+- **What changed:** under a white (or any light) ink an `overColor` Button's plates are black, 12% hovered and 20% pressed. They were
+  the ink's own. A black label keeps its plate. The rest state and the solids are unchanged.
+- **White label at rest, hovered, pressed:** on accent 4.66, 3.87, 3.43 → 4.66, 5.73, 6.64:1; success 4.75, 3.88, 3.42 → 4.75, 5.84,
+  6.76; danger 4.61, 4.22, 3.88 → 4.61, 5.72, 6.62. The same in light and dark.
+- A soft one had its own wash over the plate, a light one in dark (4.66, 5.02, 4.80:1); it is off, so every variant has the same plate.
+- On a material a solid one (the default) still takes the material's light, on the ground around its words, and they read under
+  4.5:1 on accent at rest: Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29 in light; 4.39, 4.20, 3.82, 4.47 in dark. Settled the next day: none (RV4-01, below).
+- **Why:** owner, on the decisions page: a plate should not fade the words on it. Badge's held plate already follows this rule.
+
+## Aero's hover, 2026-12-30 (C7B-07)
+
+- **What changed:** on Aero a colored solid darkens 5% more when hovered, and as much more when pressed, so the press stays the darker.
+  Info in light #003279 → #002e70 hovered is now #002c6a (pressed #002862); in dark #005dd3 → #0156c3 is now #0152b9 (#014bac).
+- **Mean change on hover, of 255:** 2.7 to 5.3 → 4.0 to 8.7 in light, 4.3 to 9.0 → 6.7 to 15.3 in dark; 7.3 to 17.7 with no material.
+  White labels keep 4.68:1 or more. The neutral solid and the other materials are unchanged.
+- **Why:** owner, on the decisions page: a hover should be seen on every material. The strength is `hover` on the bundle
+  (`axes/material.ts`, `--area-material-hover`).
+
+## Glow's gradient edge, 2026-12-30 (GLOW-STROKE)
+
+- **What changed:** Glow's light-to-shade is drawn in the edge of a solid, outline or soft Button, in every state that keeps the
+  material. An outline's edge in dark goes #454545 at the top to #282828 at the foot (it was #333333 all round); in light #ebebeb to
+  #cecece (#e2e2e2). A solid's foot in light is #d1d1d1 (#ffffff).
+- The shade that showed inside an outline Button in dark is gone: #101317 a few pixels in → #02050a, which is the page's own glow.
+- **Why:** owner, on the decisions page: the setting should do what it says. The layer was clipped to the fill, under it.
+- Menus, dialogs and cards take no stroke on Glow and don't change. Held by the behaviour suite `materials`.
+
+## Over a color, no material, 2026-12-31 (RV4-01)
+
+- **What changed:** an `overColor` Button takes no material: no light, ring, shadow or gradient edge, in every variant and state, on all
+  six. No material rule names it, so it draws as it does with none. A solid's light had lain on the ground around its words.
+- **White label on accent at rest, before → after:** light Glass 3.83, Jelly 3.62, Aero 2.90, Glow 4.29, Tactile and Soft 4.66 → 4.66:1 on
+  all six; dark Glass 4.39, Jelly 4.20, Aero 3.82, Glow 4.47, Tactile and Soft 4.66 → 4.66:1 on all six. Hovered 5.75, pressed 6.64.
+- **Why:** owner: "No material". It has no fill for a material to light. Nothing else moves. Held by the behaviour suite `materials`: the paint is the same to the letter.

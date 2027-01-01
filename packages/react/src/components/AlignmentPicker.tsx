@@ -1,4 +1,6 @@
-import { forwardRef, useEffect, useId, useRef, useState } from "react";
+import { forwardRef, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import { useFormReset, useHeldRadios } from "./form-value.tsx";
 import { useMergedRefs } from "./merge-refs.ts";
 import type { ChangeEvent, HTMLAttributes, KeyboardEvent } from "react";
 import { alignmentPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
@@ -38,24 +40,17 @@ export interface AlignmentPickerProps extends Omit<HTMLAttributes<HTMLDivElement
 }
 
 /** A physical 3×3 position choice. Arrow keys wrap within their row or column. */
-export const AlignmentPicker = forwardRef<HTMLDivElement, AlignmentPickerProps>(function AlignmentPicker(
+export const AlignmentPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, AlignmentPickerProps>(function AlignmentPicker(
   { label, name, value, defaultValue = "center", onValueChange, variant, size: _size, stretch: _stretch, "data-preview": preview, disabled, required, className, onKeyDown, ...rest }, ref,
 ) {
   const generatedName = useId();
   const root = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
-  const [localValue, setLocalValue] = useState<AlignmentPosition>(defaultValue);
-  const selected = value ?? localValue;
+  const [selected, select, put] = useControllableValue(value, defaultValue, onValueChange);
 
-  useEffect(() => {
-    if (value !== undefined) return;
-    const form = root.current?.closest("form");
-    if (!form) return;
-    const reset = () => setLocalValue(defaultValue);
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value, defaultValue]);
+  useFormReset(root, () => put(defaultValue));
+  useHeldRadios(inputs, selected);
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
     onKeyDown?.(event);
@@ -84,10 +79,7 @@ export const AlignmentPicker = forwardRef<HTMLDivElement, AlignmentPickerProps>(
     {ALIGNMENT_POSITIONS.map((position, index) => <label className="area-alignment-picker__cell" key={position} data-preview={preview === position && selected !== position ? "" : undefined}>
       <input ref={node => { inputs.current[index] = node; }} type="radio" name={name ?? generatedName} value={position}
         checked={selected === position} disabled={disabled} required={required} aria-label={position.replace("-", " ")}
-        onChange={event => {
-          if (value === undefined) setLocalValue(position);
-          onValueChange?.(position, event);
-        }} />
+        onChange={event => select(position, event)} />
       <span className="area-alignment-picker__dot" aria-hidden="true"><i /><i /><i /></span>
     </label>)}
   </div>;

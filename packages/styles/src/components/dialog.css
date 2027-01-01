@@ -5,7 +5,7 @@
     margin: auto;
     padding: 0;
     border: 0;
-    max-inline-size: calc(100vw - var(--area-space-32));
+    max-inline-size: round(down, calc(100vw - var(--area-space-32)), 2px); /* even, or a window of an odd width centres it on half a pixel (C7B-11) */
     max-block-size: calc(100dvh - var(--area-space-32)); /* dvh: the visible height with a mobile toolbar (audit E-20) */
     background: transparent;
     overflow: visible;
@@ -19,7 +19,10 @@
    * Without calc-size() support the box stays fit-content, as before.
    */
   .area-dialog__modal {
-    inset-inline-end: calc(100% - round(down, 100%, 2px));
+    /* The window's width with its scrollbar, 100vw: a classic bar comes back as the exit starts, and 100% would then move
+       the surface by half of it (system review 2026-12-22, M-15). Physical sides, as the bar is. */
+    left: 0;
+    right: calc(100% - round(down, 100vw, 2px));
     inset-block-end: calc(100% - round(down, 100%, 2px));
     inline-size: calc-size(fit-content, round(up, size, 2px));
     block-size: calc-size(fit-content, round(up, size, 2px));
@@ -40,7 +43,7 @@
    * 2026-11-11 a dialog entered on `moderate` (280) and left on `base`, both ease-out.
    *
    * Command palette's modal shares the rule (system gaps C7, 2026-11-07) on the anchored surfaces' clocks, `fast` both
-   * ways (plan A5.2): it is opened often, and by a shortcut it appears at its size and only fades (`data-opened-by`).
+   * ways (plan A5.2): it is opened often.
    */
   :is(.area-dialog__modal, .area-command-palette__modal) {
     --_overlay-duration: var(--area-duration-base);
@@ -58,7 +61,9 @@
   }
   .area-command-palette__modal { --_overlay-duration: var(--area-duration-fast); --_overlay-fade: var(--area-fade-fast); }
   :is(.area-dialog__modal, .area-command-palette__modal):not([open]) { --_overlay-duration: var(--area-duration-fast); --_overlay-fade: var(--area-fade-fast); --_overlay-ease: var(--area-ease-exit); --_overlay-move: var(--area-ease-exit); opacity: 0; scale: var(--_overlay-scale); }
-  .area-command-palette__modal[data-opened-by="keyboard"] { --_overlay-scale: none; /* the resting value itself, so no identity transition starts */ }
+  /* Opened from a key, a dialog and the palette appear at their size and only fade (D-60, owner 2026-12-22). A Drawer keeps
+     its slide, which shows the edge it lives on. */
+  :is(.area-dialog__modal, .area-command-palette__modal)[data-opened-by="keyboard"] { --_overlay-scale: none; /* the resting value itself, so no identity transition starts */ }
   /* The backdrop names the motion tokens directly: ::backdrop inherits from its dialog only since
      Chrome 122, so the dialog's private properties may not reach it. */
   :is(.area-dialog__modal, .area-command-palette__modal)::backdrop {
@@ -103,7 +108,7 @@
     /* The width is the size's (below); md, 480, when no size class is set, or the public `--area-dialog-inline-size`
        (plan B6.3), which a size class still overrides. */
     --_dialog-size: var(--area-dialog-inline-size, var(--_modal-md));
-    inline-size: min(calc(100vw - var(--area-space-32)), var(--_dialog-size));
+    inline-size: min(round(down, calc(100vw - var(--area-space-32)), 2px), var(--_dialog-size));
     font-size: var(--area-ui-size);
     line-height: var(--area-ui-leading);
     max-block-size: calc(100dvh - var(--area-space-64));
@@ -159,6 +164,9 @@
    * The first pass of 2026-11-14 placed the title on the close's centre instead (cap 19–20, 3–4 off the inset).
    */
   :is(.area-dialog__header, .area-drawer__header) > :is(.area-dialog__dismiss, .area-drawer__dismiss) {
+    /* Never nearer than 4 to the edge it is centred towards: at large type the close steps down rather than crowd it (SF-29,
+       floating/F-13; 0 at type 16 in a popover, 2 in a dialog). */
+    --_height: min(var(--area-control-md), round(nearest, calc(1cap + 2 * (var(--_cc-inset, var(--_drawer-outer)) - var(--area-space-4))), 2px));
     --_cc-top: round(nearest, calc((1cap - var(--_height)) / 2), 1px);
     --_cc-near: min(var(--_cc-distance), calc(var(--_cc-inset) + var(--_cc-top)));
     margin-block: var(--_cc-top);
@@ -168,17 +176,17 @@
   :is(.area-dialog__heading, .area-drawer__heading) > :is(.area-dialog__description, .area-drawer__description):last-child { text-box: trim-end cap alphabetic; }
 
   /*
-   * A rule under the header once the body has scrolled (`data-scrolled`, set by Dialog from the body's scroll position;
-   * components audit V1, 2026-11-07): content passing under a fixed header needs an edge to pass under, and a dialog
+   * A rule under the header once the body has scrolled (`data-scrolled`, set by Dialog and Drawer from the body's scroll
+   * position; components audit V1, 2026-11-07; Drawer 2026-12-28, C5B-22): content passing under a fixed header needs an edge, and a dialog
    * whose body hasn't moved keeps the undivided look its decisions chose (dialog.md, "Excluded: a divided footer"). The
    * separator's line (`edge-dividers`, Separator's and Menu's), edge to edge inside the border, in the middle of the gap
    * between header and body, rounded to a whole pixel. It fades on the fade clock, which reduced motion keeps short.
    */
-  .area-dialog__header { position: relative; }
-  .area-dialog__header::after {
+  :is(.area-dialog__header, .area-drawer__header) { position: relative; }
+  :is(.area-dialog__header, .area-drawer__header)::after {
     content: "";
     position: absolute;
-    inset-inline: calc(-1 * var(--_dialog-inset));
+    inset-inline: calc(-1 * var(--_block-rule-reach, 0px));
     inset-block-end: calc(-1 * round(down, calc(var(--_block-gap) / 2), 1px) - var(--area-border-width) / 2);
     block-size: var(--area-border-width);
     background-color: var(--area-edge-dividers);
@@ -186,7 +194,7 @@
     pointer-events: none;
     transition: opacity var(--area-fade-fast) var(--area-ease-effects);
   }
-  .area-dialog[data-scrolled] > .area-dialog__header::after { opacity: 1; }
+  :is(.area-dialog, .area-drawer)[data-scrolled] > :is(.area-dialog__header, .area-drawer__header)::after { opacity: 1; }
   /*
    * And the mirror at the foot (plan B6.6, VN15; reopens dialog.md's "Excluded: a divided footer" for this one case): the
    * same line over the footer while the body can scroll further (`data-scroll-more`, set by the body's Scroll area), so
@@ -237,6 +245,7 @@
    * The scroll box clips, so it reaches a focus ring beyond the content edge (padding in,
    * the same margin out): a full-width field's halo is no longer cut at the sides. */
   .area-dialog__body {
+    overflow-wrap: break-word; /* a long word breaks; a table's columns still hold their words (C5B-10) */
     --_dialog-bleed: calc(var(--area-focus-width) + var(--area-focus-gap));
     flex: 1 1 auto;
     min-block-size: 0;

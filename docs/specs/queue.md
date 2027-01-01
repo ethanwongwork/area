@@ -30,9 +30,10 @@ order.
 | chevron | closed points along the reading direction (−90°, +90° in RTL), down when open, turns on `fast`; Accordion's hover plate | Plan (peer) |
 | head | the one collapsible head (inset.css, plan B4.4): "N queued" strong in the default ink, the chevron 4 after it; folds | Cursor "N Queued" (its muted tone and end chevron set aside for the chat cards' one head, VS7) |
 | actions | Send now (ghost sm) and Remove (icon), over the row's end on hover or focus; always on a failed row (Retry in place of Send now) and on touch. The last one ends as far from the row's end as from its top, never under 4, and the buttons' corner is the row's less that same inset | Cursor hover actions; Codex Steer + Delete; Edit summary's row buttons |
+| empty | with no `items` it draws nothing, and the last row's Remove or Send now gives focus to the composer's message field after the Queue, else the next control | owner, C5C-28 |
 | paused | not a prop or state of Queue: the app passes `title` ("N queued, paused") after the person stops a run, until the next send (`apps/desktop/src/chat/chat.tsx`, `session.queuePaused`) | Codex "Queue paused because you interrupted" |
 
-- A sending row dims its text by `opacity-pending` (0.6), the role Message shares.
+- A sending row dims its text by `opacity-pending` (0.72), the role Message shares.
 
 ## Feedback log
 
@@ -153,3 +154,42 @@ summary's row buttons (the row's corner less their inset).
 ## System status step C, 2026-11-18 (shared sources)
 
 0.6 became the `opacity-pending` role. Nothing moved.
+
+## Sending words stay readable, 2026-12-22 (system review, SF-11)
+
+- `opacity-pending` is 0.72 (was 0.6): the words were 4.06:1 on white, 3.42:1 at worst across the page and Layers settings;
+  now 5.9:1 on white and never under 4.5:1. Still plainly lighter than a sent item. CD-11 in
+  `docs/research/system-review-2026-12-22`.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · One quiet row action (SF-31)
+
+- The rule moved to `button.css`, shared by the four. Queue's and Edit summary's action now holds the default ink while a menu it opened is open.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-22 · Row plates concentric with the card (D-58)
+
+- A row's plate takes the card's corner less the 4 it stands in: 12 in the 16 card at the default (it was `radius-row`, 8, so the gap to the card opened in the corner). A row's actions are concentric with that plate, 10 (they were 6).
+- Owner, 2026-12-22: "the inset concentric corner radius pairing here for the backplates look wrong, can you make sure that is addressed". One rule: surface.css `--_chat-row` and inset.css, "A corner control".
+
+### 2026-12-23 · Focus after a row goes (SF-48)
+
+- A control that takes its own row away hands focus on through `focusAfterRemoval` (focus-after.ts): the next row's same control, else the one before, else what the list belongs to, also when the removal is saved first. Never the page.
+
+### 2026-12-23 · Words and names (CD-19, D-52)
+
+- Send now and Retry are named with their message ("Send now “<text>”"), as Remove was, so a list of buttons tells the rows apart.
+- `labels` translates the Queue's own words (the count, Sending, Not sent, Retry, Send now and its tooltip, and the row buttons' names). `onOpenChange` passes the click as a second argument.
+- Retry's muted ink that turns to the default ink on hover is the written rule for a row action (DESIGN_SYSTEM.md, Shared state paint; SF-31), so CD-18 is not a fault.
+- `QueueLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-28 · An empty Queue draws nothing (C5C-28)
+
+- Owner took the recommendation. With no items it drew a card that said "0 queued"; it draws nothing now, a `title` given or not.
+- The last message to go took the head with it, which held focus. Focus goes to the message field of the composer or form that follows (RV2-09: it went to an Add button before the field), else the next control, else the one before. Held by `tests/behaviour/suites/rows.test.mjs`.

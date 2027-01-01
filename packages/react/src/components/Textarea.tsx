@@ -23,7 +23,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   onValueChange?: (value: string, event: ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
-export const Textarea = /* @__PURE__ */ fieldControl(forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+export const Textarea = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   props,
   ref,
 ) {

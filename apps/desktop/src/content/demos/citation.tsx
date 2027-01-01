@@ -26,8 +26,8 @@ export const GalleryCitationLong = () => <Answer><Citation href="#citation" icon
 export const GalleryCitationHoverCard = () => (
   <Answer flow>
     <HoverCard trigger={<Citation href="#citation" icon={<BookIcon size={12} />} label="Label" title="Title" />}>
-      <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description that wraps onto a second line when the source says more about it.</PopoverDescription></div>
-      <div className="area-hover-card__meta"><span><LinkIcon />example.com</span></div>
+      <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description that wraps onto a second line when the source says more about it.</PopoverDescription></div>
+      <div className="area-hover-card__meta"><span><LinkIcon /><span>example.com</span></span></div>
     </HoverCard>
   </Answer>
 );
@@ -45,12 +45,37 @@ export const GalleryCitationFootnoteLink = () => (
 export const GalleryCitationFootnoteInherit = () => (
   <p style={article}>Body text.<Citation variant="footnote" ink="inherit" href="#cite-note-13" label="13" /></p>
 );
+/* Each other ink, as Link's: blue is the default. */
+export const GalleryCitationFootnoteMuted = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="muted" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteAction = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="action" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnotePurple = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="purple" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnotePink = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="pink" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteGreen = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="green" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteRed = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="red" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteOrange = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="orange" href="#cite-note-13" label="13" /></p>
+);
+export const GalleryCitationFootnoteBrown = () => (
+  <p style={article}>Body text.<Citation variant="footnote" ink="brown" href="#cite-note-13" label="13" /></p>
+);
 /* Hover or focus previews the source, as Wikipedia's reference previews. */
 export const GalleryCitationFootnoteHoverCard = () => (
   <div style={article}>Body text.
     <HoverCard trigger={<Citation variant="footnote" href="#cite-note-13" label="13" title="Title" />}>
-      <div><PopoverTitle level={false}>Title</PopoverTitle><PopoverDescription>Description that wraps onto a second line when the source says more about it.</PopoverDescription></div>
-      <div className="area-hover-card__meta"><span><LinkIcon />example.com</span></div>
+      <div><PopoverTitle headingLevel={false}>Title</PopoverTitle><PopoverDescription>Description that wraps onto a second line when the source says more about it.</PopoverDescription></div>
+      <div className="area-hover-card__meta"><span><LinkIcon /><span>example.com</span></span></div>
     </HoverCard>
   </div>
 );

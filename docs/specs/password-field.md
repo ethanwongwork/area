@@ -88,7 +88,7 @@ the app's density; it is evidence that a target product ships no reveal, not a s
 | reveal · name and state | the name says what it does: "Show password" / "Hide password" (`showLabel` / `hideLabel`), also the tooltip; `aria-controls` the input | Carbon, GOV.UK (APG: one model, a swapped name or a pressed state, not both) | Mantine and Fluent v8 keep one name with `aria-pressed`; PRODUCT_UI rule 6 (pressed toggles) covers chrome toggles, while this is a named action |
 | reveal · Tab order | in the Tab order | Carbon, Ant, Untitled, Fluent, GOV.UK | Mantine and Chakra take it out; nothing else reaches it from the keyboard, unlike Search field's clear (Escape) |
 | reveal · pointer | a press keeps focus and the caret in the field; the selection survives the type change | Mantine, Ant, Chakra (mousedown prevented); Ant keeps the caret | — |
-| disabled | no reveal action | Mantine hides it | Others disable it; a disabled value isn't read |
+| disabled | no reveal action, and a shown password hides (`onVisibleChange(false)`) | Mantine hides it | Others disable it; a disabled value isn't read |
 | read-only | the reveal still works | none handles it | A read-only key or token is still something to look at |
 | autocomplete | `current-password` | GOV.UK; MDN, WCAG 3.3.8 | Mantine defaults to `off`, against that guidance |
 | after submit | the form's submit hides it again | GOV.UK (resets on submit) | — |
@@ -146,3 +146,23 @@ Password field instead of its own recipe (it drew the Fluent eye).
 - Its field is Input, now drawn by the one field shell. No visible change.
 - Why: docs/research/system-evaluation-2026-11-11 (B3.1, B3.2, B3.3, B2.2 in fields; README §5); the owner took every recommendation on 2026-11-11 and the 24 targets on 2026-11-13. B3.2: field text stays on Button's inset (Keep 10, the pick), so nothing moved.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · A typed value on the label's pixel (SF-18)
+
+- At type 13 and 16 a native text control drew its value 1 above the label of a Button or a Custom select beside it; Number field drew it 1 below at 15. One rule in `inset.css` rounds it as the centred capitals do. Measured with Geist at types 12 to 16, sm, md and lg, at one and two pixels to the point: every control matches.
+
+### 2026-12-22 · The end action keeps an even inset (SF-20, D-26)
+
+- A nested action or stepper no longer clears the field's round corner, which it does not touch: 4 from the top and 4 from the side at every radius (it was 5 to 12 from the side at larger corners and pills).
+
+### 2026-12-22 · One ring (SF-65)
+
+- The field's ring shows while its text control holds focus. An action, a stepper or a remove inside it shows its own ring and the field none.
+
+### 2026-12-22 · Soft hover strengthens (SF-38, D-10)
+
+- A soft field's edge steps to the outline field's hover edge under the pointer; it stepped to that field's rest edge, which is fainter than the soft one, so it faded.
+
+### 2026-12-30 · Disabled hides it (C7C-10)
+
+- A shown password stayed readable once the field was disabled, with no action to hide it. It hides, tells `onVisibleChange(false)`, and stays hidden when the field is usable again. One the page keeps `visible` is hidden while disabled too. Held with `useControllableValue`; behaviour suite `own-value`.

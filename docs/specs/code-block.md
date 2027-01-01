@@ -36,6 +36,8 @@ itself; the consumer passes pre-highlighted `html` or plain `code`.
 | lines | numbered (default), unnumbered | Short excerpts drop the gutter | Gallery `unnumbered` |
 | line marks | highlighted, added, removed | Emphasis and diffs, glyph and colour | Gallery `highlighted`, `diff` |
 | linkLines | boolean | Shareable line references via `:target` | Gallery `linked` |
+| open | `open` / `defaultOpen` / `onOpenChange` with `collapsible` | Hold the fold from outside, in the system's word for a fold (GOVERNANCE.md); `defaultCollapsed` is `defaultOpen={false}` | — |
+| labels | `CodeBlockLabels`: show, hide, code, line | The fixed words, to translate them (the copy's and the languages' are `copyLabel` and `languageLabel`) | — |
 | wrap / collapsed / flush | booleans | Fixed measures, long samples, embedding | Gallery `wrap`, `collapsed`, Layout / flush |
 | size | md (default), sm | md is the page block; sm is the inspector's code well beside Box model | Gallery `size-sm`, `size-sm-titled`; Figma Dev Mode's code |
 | variant | outline (default), soft | soft is the soft fields' fill with no edge, for code in a panel whose fields are soft | Gallery `variant-soft`; the app's Inspector wells |
@@ -78,7 +80,7 @@ area   div.area-code-block  `stroke-width` `border-card` edge, the chat card's c
 
 Inset equations: header 4 + 28 copy + 4 = 36 (measured 36; 37 with the rule before 2026-10-25); the title's line
 to the first line of code 36 / 2 + 20 / 2 = 28 (measured 418 + 36 = 454, the first line's top). Without a header the
-copy floats on line 1: top = 12 + (20 − 28) / 2 = 8, plus 1 border = 9 (`code.css:177-178, 239-244`),
+copy floats on line 1: top = the block's inset + (the line − control-sm) / 2, the same from the end (10 + (18 − 26) / 2 = 6 at type 13 Default; it read a fixed 12 until 2026-12-23) (`code.css:177-178, 239-244`),
 so its midline (23) meets the first line's (13 + 10). Collapsed pre: 8 × 20 + 2 × 12 = 184
 (`code.css:482-485`); shell 1 + 37 + 184 + 1 = 223 (measured before 2026-10-25; now 1 + 36 + 172 + 1).
 
@@ -105,7 +107,7 @@ ground; batch 22 moved syntax to the 500 rungs, see Decisions). Tabs (`area--lan
 |---|---|---|---|
 | type | 14/20 mono throughout (`code.css:161-162, 252-260`) | Owner (prior) | Geist 13/20 |
 | block inset | 12, compact 8 (`code.css:163`) | Owner (prior: Area tokens, not Geist's 16) | — |
-| gutter | 32 (`code.css:166`) | Owner (prior) | — |
+| gutter | 32, or 4 + the digits + the number's end inset when that is wider | Owner (prior) | Two digits at types 15 and 16, and a hundredth line at any type, ran past the block's edge (2026-12-27) |
 | unnumbered · text inset | **12 start**, compact 8 (`code.css:288-291`) | Third pass: code starts where the header's filename and the numbers do | Was 0: hidden numbers left the code at the block's edge. Diff lines keep their marker column (`code.css:293-297`) |
 | shell radius / edge / ground | **the chat card's corner** (`surface.css`, plan B1.3, 2026-11-13): 16 at the default, the transcript's one card corner with Plan, Queue, Edit summary, Approval and the Composer; the copy keeps its own corner. Was the copy's corner + its inset + the border, 6 + 4 + 1 = 11 (owner, 2026-10-22), measured 13 beside Plan's 16 and the Composer's 19 (VS1). Card's edge, `border-card`, `bg-code`: the page white in light (dark: neutral 800) | Peers: the chat cards; audit S7a (owner 2026-09-30): a block standing alone takes Card's edge | Ground was #fafafa (neutral 25); edge was `border-decorative` #f3 |
 | header | min `control-md` 32, padding 4/12, compact 4/8 (`code.css:31-42`); the trailing action ends 4 from the edge (`code.css:46-48`) | Toolbar rhythm; equal insets (owner 2026-10-01) | — |
@@ -118,7 +120,7 @@ ground; batch 22 moved syntax to the 500 rungs, see Decisions). Tabs (`area--lan
 | linked line (`:target`) | `bg-active` + **2px `fg-selection` rail on the inline-start edge** (neutral: `fg-default`; `code.css:419-425`) | Owner (2026-09-26); emphasis roles (D1); peer Nav marker | Was `accent-solid`, and a physical left rail in RTL |
 | highlighted line | `bg-active` #00000011 (`code.css:383-385`); its inks (syntax, numbers, markers) 0.075 darker in light, lifted in dark past raised L 0.225 (`code.css:394-397`) | Translucent over any ground; owner 2026-10-16 (4.5:1 on the plate) | — |
 | diff lines | success / danger surface, vivid markers (`code.css:400-416`); inks 0.05 darker in light (`code.css:398`) | Semantic tones; owner 2026-10-16 | — |
-| diff gutter | 48 when the block has diff lines; marker at the gutter's start, number at its end | Fit: 6 + 8 marker + 4 + two digits + 12 | The 32px gutter could not hold a marker and a number, so the marker overflowed to the block's edge |
+| diff gutter | 48 (or its parts, when the digits need more) when the block has diff lines; marker at the gutter's start, number at its end | Fit: 6 + 8 marker + 4 + two digits + 12 | The 32px gutter could not hold a marker and a number, so the marker overflowed to the block's edge |
 | syntax | danger, discovery, info, accent vivid; punctuation and comments muted | Owner (prior); the vivid rung is each family's most saturated rung that clears 4.6:1 on the block's ground | On the white ground every family lands one rung lighter (500): keyword #e80945 4.61, tag #8d4df3 4.68, attr #006df5 4.66, string #5c5dfe 4.72 (was 550 on #fafafa, 5.4-5.5). Since 2026-10-16 the vivid inks follow the light page (tokens color/layers.ts VIVID_ROLES) |
 | toggle · label | UI type, `fg-muted`, **400** (`code.css:497-503`) | Type ramp: 500 is for labels on fills; the toggle is transparent | Was 500 |
 | collapsed | 8 lines; toggle floats with a `bg-code` fade (`code.css:482-485, 555-570`) | Area's own | — |
@@ -157,15 +159,17 @@ floating copy 4 from the outer top and end (1 + 3), the titled header 33 (2 + 28
 |---|---|---|
 | tab hover, selected | Tabs sm's (tabs.md) | `area--language-tabs` (before G-6 A) |
 | line number / toggle hover | underline | CSS; not captured |
+| open (`data-open`) | A collapsible block showing its whole code; the toggle reads "Hide code" | CSS; the paint is the block's own |
+| collapsed (`data-collapsed`) | The first `collapsedLines` under a fade; the toggle reads "Show code" | `area--collapsed` |
 | focus-visible (tab, number, toggle, copy) | 2px `focus-color`; tab and toggle inset by `focus-width` | CSS (Tabs' `__tab:focus-visible`, `__linenumber:focus-visible`, `__toggle:focus-visible`) |
 | linked line | `bg-active` + neutral rail | CSS; `:target` not captured |
 
 ## Behavior and accessibility
 
 Language tabs are a `tablist` named by `languageLabel` ("Language" by default) with Arrow,
-Home and End keys (mirrored in RTL); only the selected tab is in the tab order. The body is the
-`tabpanel`, always focusable, so a keyboard can scroll the code (2026-10-19: with `linkLines` it had dropped out of
-the Tab order, and the line links are not in it). The picker alternative is the
+Home and End keys (mirrored in RTL); only the selected tab is in the tab order. The scrolling `pre` is the
+`tabpanel`, named by its tab, and a Tab stop only while the code scrolls (C5C-18, 2026-12-27; the body was, which never
+scrolled). Tabs that don't fit scroll in their own list. The picker alternative is the
 shared Select, named by the same `languageLabel`. Without tabs, the scrolling `pre` takes focus
 (named by a string `title`, else "Code") so a keyboard can scroll it. Line numbers are
 `user-select: none`; with `linkLines` each is a link named "Line n" to its own `#<id>-L<n>`
@@ -452,3 +456,61 @@ stylesheet keeps `--removed` beside `--deleted`. No visible change.
 ## Selection paint (plan B7.4), 2026-11-14
 
 - Changed lines read `bg-change-added` / `bg-change-deleted`, Diff's firmer plates (were the status surfaces); their inks darken 0.09 (measured 4.27:1 and 4.21:1 at 0.05).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Room for the first ring (SF-65)
+
+- The scroller reaches up by the ring's width, so the first heading's toggle and actions, and a linked block's first line number, show their whole ring. Nothing moves.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · Its own manifest only (SF-53, D-55)
+
+- The component builds its classes from its own named manifest, not from `MANIFESTS`, so a bundle no longer carries every family's entry (48 kB minified). The builder stays internal. Held by `packages/react/tests/bundle-size.test.mjs`.
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · The fold controlled, and never locked (SF-51, D-53)
+
+- Additive `expanded`, `defaultExpanded`, `onExpandedChange` and `labels`. `defaultCollapsed` without `collapsible` no longer folds the code, as nothing could open it.
+
+### 2026-12-23 · Code runs out under the copy (system review, D-43, DA-07, DA-09)
+
+- The floating actions stand on the first line's own ground (its highlight or change plate included), the line tall, with a 24 fade before them, as Board card's actions; a long first line showed through the glyph. `revealActions` keeps its plate.
+- The floating copy centres on the first line at every type and density: it read a fixed 12, not the block's inset, and stood 4 low at Compact, 2 low at the default, 2 high at Comfortable. It is as far from the end as from the top (9 from the edge at the default, was 11).
+- The first line's number and marker stay on it when the code wraps (they centred on the wrapped lines).
+- Right to left: code reads left to right, so the copy, the cut line's fade and a linked line's rail keep to its own end and start. The copy covered the first characters and the fade fell on the wrong side.
+
+### 2026-12-23 · The controlled fold is `open` (owner decision, D-53)
+
+- `expanded`, `defaultExpanded` and `onExpandedChange`, added on 2026-12-22 and never released, are `open`, `defaultOpen` and `onOpenChange`, the word GOVERNANCE.md gives every fold. The owner chose the rename; the old names have no alias, and the family is off the vocabulary's list of deviations. `defaultCollapsed` stays. A collapsible block carries `data-open` while its code shows, as `data-collapsed` while it is folded.
+
+### 2026-12-23 · `CodeBlockLabels`
+
+- `CodeBlockLabels`, the type `labels` takes, is exported (review of Phase 3, R3-08).
+
+### 2026-12-23 · A flush block's ring is inside it
+
+- A flush block runs to its host's edges, which clip, so its ring lost 4 on three sides. It is drawn inside, as DESIGN_SYSTEM's "One ring per control" asks.
+
+### 2026-12-27 · A linked number's target, and numbers that stay in the block (DA-34)
+
+- A linked line number was 7 by 16 (sm) and 8 by 18 (md). Its target is 24 across, centred on it, and as tall as its line. It cannot be 24 tall: the numbers stand on the code's own lines, one straight after another, so a taller target would take the next line's (docs/DESIGN_SYSTEM.md, "Targets": the axis toward a neighbour keeps its own size). WCAG 2.5.8 excepts a target whose size the information it sits in sets, and a line can still be referenced from its URL. A target never reaches the code, whose nearest edge is 13 from a digit's centre at the default.
+- The gutter was a fixed 32 (28 at sm). At type 16 Comfortable a two-digit number began 4 outside the block and was cut, and so did three digits at the default. The gutter is that or the digits with 4 before them; the digits counted are 2, and 3 or 4 from the hundredth or thousandth line. Two digits at types 12 to 14 are where they were.
+
+### 2026-12-27 · Many languages, and one stop (system review, C5C-11, C5C-18)
+
+- Language tabs squeezed the title to 1 and pushed Copy 43 out of the block. They shrink and scroll in their list; Copy stays inside and the title keeps its room.
+- The tab panel was a stop that didn't scroll, and the `pre` inside a second one with no name. The `pre` is the tab panel, named by its tab, and the only stop, while it scrolls.
+- Held by `tests/behaviour/suites/data-cards.test.mjs` and `packages/react/tests/code-block.test.mjs`.

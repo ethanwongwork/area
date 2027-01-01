@@ -1,19 +1,24 @@
 // parts.dots-rings: dot diameters by role and stroked ring radii (construction-system.md, Shared parts: ring r 6 at
-// 8,8; dots ⌀2 marks, ⌀1.5 with a stem, ⌀1.125 details; hub r 1.5).
+// 8,8; dots ⌀2 marks, ⌀1.75 with a stem, ⌀1.5 details; hub r 1.5).
+// Corrected 2026-12-22 (review I-11): the rule expected a ⌀1.5 stem dot 2.25 from the stem and a ⌀1.125 detail dot, the
+// scale before the outline system. Since then the owner approved ⌀1.75 for the dot of an i, ! or ? (SYSTEM.md section 6,
+// ROLLOUT amendment 8), its centre 2.375 from the stem's end, one line of space (amendments 62b and 66), and the
+// line-weight dot is retired.
 //   rings: stroked full circles and rings cut by an overlap (all-arc subpaths about one centre sweeping ≥ 270°).
 //     warn  a radius within 0.02–0.15 of a radius used by ≥ 3 icons but not on it (near miss; 0.15–0.3 info: rings
 //           sized to fit a composition, such as blend's pair, sit a quarter step off by design)
 //     warn  an r 6 ring whose centre is 0.05–0.5 off 8,8
 //     info  radii used by one or two icons (singletons)
 //   dots: solid circles.
-//     warn  a dot under or over a stem end (i, !, ?) that is not ⌀1.5, or not 2.25 from the stem's end (0.02–0.6 off)
+//     warn  a dot under or over a stem end (i, !, ?) that is not ⌀1.75, or not 2.375 from the stem's end (0.02–0.6 off)
 //     info  a ⌀2 mark dot off whole-pixel centres (it fills 2 × 2 pixels at 1× only on whole centres; balance first)
 //     info  radii outside the three roles (data-dot="free" records them)
 import { finding, round } from "../core.mjs";
 import { rings, dots, strokes, marks, groupBy, fmt, pt, dist } from "./_parts-lib.mjs";
 
 const ID = "parts.dots-rings";
-const DOT_ROLES = { 1: "⌀2 mark", 0.75: "⌀1.5 stem dot", 0.5625: "⌀1.125 detail" };
+const DOT_ROLES = { 1: "⌀2 mark", 0.875: "⌀1.75 stem dot", 0.75: "⌀1.5 detail" };
+const STEM_DOT = 0.875, STEM_GAP = 2.375;
 const memo = new WeakMap();
 
 function ringsOf(icon) {
@@ -54,7 +59,7 @@ export default {
   id: ID,
   title: "Dots and rings by role",
   scope: "set",
-  describe: "Solid dot diameters by role (⌀2 marks, ⌀1.5 stem dots 2.25 from the stem, ⌀1.125 details) and stroked ring radii "
+  describe: "Solid dot diameters by role (⌀2 marks, ⌀1.75 stem dots 2.375 from the stem, ⌀1.5 details) and stroked ring radii "
     + "(full or overlap-cut rings): near misses to a radius used by ≥ 3 icons, the r 6 ring's centre, singletons.",
   run(icons) {
     const { R, D, ringBy, ringSteps } = collect(icons), out = [];
@@ -80,12 +85,12 @@ export default {
       const ctxIcon = icons.find(i => i.name === d.icon);
       const stem = stemOf(ctxIcon, d);
       if (stem) {
-        if (Math.abs(d.r - 0.75) > 1e-6 && !d.free) out.push(finding({ icon: d.icon, check: ID, severity: "warn",
-          message: `a dot at the end of a stem (${pt(stem.end)}) is ⌀${fmt(d.r * 2)}; a dot with a stem is ⌀1.5`, value: d.r * 2, expected: 1.5, where: d.where, fix: `r 0.75 at ${pt(d.centre)}` }));
-        const off = Math.abs(stem.L - 2.25);
+        if (Math.abs(d.r - STEM_DOT) > 1e-6 && !d.free) out.push(finding({ icon: d.icon, check: ID, severity: "warn",
+          message: `a dot at the end of a stem (${pt(stem.end)}) is ⌀${fmt(d.r * 2)}; a dot with a stem is ⌀1.75`, value: d.r * 2, expected: 1.75, where: d.where, fix: `r 0.875 at ${pt(d.centre)}` }));
+        const off = Math.abs(stem.L - STEM_GAP);
         if (off >= 0.02 && off <= 0.6) out.push(finding({ icon: d.icon, check: ID, severity: "warn",
-          message: `the stem dot sits ${fmt(stem.L)} from the stem's end ${pt(stem.end)} (centre to end); the i, ! and ? put it 2.25 below`, value: round(stem.L, 3), expected: 2.25, where: d.where,
-          fix: `move the dot (or the stem's end) so the centre is 2.25 from the end (ink gap 0.94)` }));
+          message: `the stem dot sits ${fmt(stem.L)} from the stem's end ${pt(stem.end)} (centre to end); the i, ! and ? put it 2.375 below`, value: round(stem.L, 3), expected: STEM_GAP, where: d.where,
+          fix: `move the dot (or the stem's end) so the centre is 2.375 from the end (one line of space)` }));
         continue;
       }
       if (Math.abs(d.r - 1) < 1e-6 && (Math.abs(d.centre[0] - Math.round(d.centre[0])) > 1e-6 || Math.abs(d.centre[1] - Math.round(d.centre[1])) > 1e-6))

@@ -58,6 +58,7 @@ Gap = min(role gap, the nearest Surface's inset).
 | `section` gap | 2 × `--area-gap-row` (24, Compact 16) | the group gap doubled | no section token exists; doubling keeps the rhythm without adding one |
 | gap cap | the nearest Surface's inset | layout rule: padding is at least the largest gap inside | |
 | children | `min-inline-size: 0` | text wraps inside its track instead of widening the row | |
+| type | none set | owner, 2026-12-28 (X-S5) | Bare text in a Stack takes the page's size; the page or a component that sets type (Section heading, Card) sets it. A trial on 2026-12-27 gave Stack the interface size and was taken back: it shrank headings, figures and reading text inside it (a 26 / 32 heading became 13 / 18) |
 
 ## States
 

@@ -167,3 +167,10 @@ their screens are the evidence for the rules, not for an API.
 - The frame recipe's name gap (`--_fr-name-gap`) is `ui-cluster` (6 / 8 / 10; 10 / 10 / 12 at type 16), so a name under a picture moves with its peers. Values at type 13 Compact / Default / Comfortable; unchanged at the default.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+- 2026-12-22 · SF-13 (D-24) → in dark the frame is the only edge: the resting shadow's light rim stands in only where the
+  frame is missing or fainter (Stroke width 0, Cards stroke near 0).
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.

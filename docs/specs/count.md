@@ -57,14 +57,13 @@ they end on a row's inset and follow a label by the composition's gap alone, one
 
 Soft inset: 0 border (the edge is drawn inside) + gutter (h − 6) / 2 + 0: 6 at md 18, 4 at sm 14 (type 13), the
 marks' text side shared with Badge (2026-11-07). One character (`data-single`) has no gutter, so one digit is a
-circle as a pill (min-width = height). The digits' cap centres in the plate on Badge's whole-pixel baseline,
-`edge + round((h − 2 · edge + 1cap) / 2)` from the top (11 at sm 14, type 13), so a Count and a Badge of one height
-draw their digits and words on one pixel row at every type and density (2026-11-07); the count is a block box trimmed
+circle as a pill (min-width = height). The digits' cap is centred in the plate, `(h − 1cap) / 2` above and below, so a Count and a Badge of one height
+share one baseline at every type and density (2026-12-28); the count is a block box trimmed
 to cap and baseline (`text-box`), its padding placing them.
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** Count is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Text text-xs, 400, tabular. Corner: the pill role (Pills flag `count`). A one-character count drops its sides (a circle as a pill). Indicator's count is the same mark on a tone's solid (plan B5.3).
+**Current (2026-11-13, one mark).** Count is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Text text-xs, 400, tabular. Corner: the pill role (Pills flag `count`). A one-character count drops its sides (a circle as a pill). Indicator's count is the same mark on a tone's solid (plan B5.3).
 
 `node scripts/capture-compare.mjs --slots shell` (Area recaptured after the build):
 
@@ -101,7 +100,7 @@ keeps the same fill and ink on the current tab (`primer--underline-nav-counter--
 | text | 12/16 (`control-xs`) | Primer 12, Fluent medium 12, shadcn 12; Badge md | Notion sets its count in its 14px heading text; Area keeps the count a step below the label, as Badge |
 | weight | 400, plain and soft (soft was 500 until 2026-11-01) | Owner 2026-11-01: a count's digits at 500 read larger than the regular label beside them; Notion 400 | Primer 600 |
 | numerals | tabular | shadcn, Chakra, Indicator | — |
-| plain ink | `fg-muted` #646464 | Notion's neutral count rgb(95, 94, 89) (muted heading ink); Nav trailing ink | — |
+| plain ink | `fg-muted` #636363 | Notion's neutral count rgb(95, 94, 89) (muted heading ink); Nav trailing ink | — |
 | soft plate | `light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1))` /* spec */ | Primer 12% of neutral 8 = #f0 on white = 6% black | Translucent so it stays visible on the hover and selected row plates (#f3 / active); dark 10% white, not measured. Not needed for readability: plain `fg-muted` holds its floor on the selected plate (2026-11-25, below) |
 | which variant | plain for a count of things; soft for a count that asks for attention | Owner, 2026-11-25 | From 2026-11-01 to 11-25 the app drew every count after a label soft sm ("one count everywhere") |
 | soft ink | `fg-muted` | Badge neutral soft (muted metadata) | Primer uses default ink |
@@ -251,3 +250,26 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
   8.36, selected 7.42. Plain is readable on every row state, so no plate is needed for that.
 - **Supersedes:** the 2026-11-01 note's "the desktop app draws every count that follows a label as Count soft sm"
   for counts of things. The 2026-11-07 shape decisions (pill, text side, one digit a circle) stand for soft.
+
+## In a selected row, 2026-12-22 (system review, SF-04)
+
+- **What changed:** the muted ink is #636363 at the defaults, was #646464 (1/255 darker), everywhere it is used.
+- **Why:** ST-24. A soft Count, a keycap or a soft neutral Badge in a selected row sets muted text on the mark over the
+  selected fill (#e0e0e0), and it read 4.48:1; now 4.55. The Layers model solves muted there too (`MARK_ROW_TARGET`).
+
+### 2026-12-22 · On the line's baseline (SF-33)
+
+- In running text the mark sits on the baseline, as Badge and Kbd do; it sat 0.56 off and made its line taller.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · Forced colours: the words hide no edge (S4-06)
+
+- The plate a browser puts behind forced text is a line tall and covered a small mark's top and bottom edge. The words name the system colours themselves and have no plate.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: 0.10 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

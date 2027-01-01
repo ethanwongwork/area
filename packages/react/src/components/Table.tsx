@@ -1,9 +1,13 @@
+import { cutTitle } from "./cut-title.ts";
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
 import { MANIFESTS } from "../variants.ts";
+import { useScrollStop } from "./scroll-stop.ts";
 import { Button } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { Children, forwardRef, isValidElement, useRef, useState } from "react";
+import { Children, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
+import { observeLayout } from "./after-layout.ts";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { TdHTMLAttributes, ThHTMLAttributes, AnchorHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
 import { cx, tableVariants } from "../variants.ts";
@@ -92,23 +96,27 @@ export interface TableHeaderCellProps extends ThHTMLAttributes<HTMLTableCellElem
    * The new order is said through the shared announcer ("Name, sorted ascending").
    */
   onSortChange?: (sort: Exclude<TableSort, "none">, event: MouseEvent<HTMLButtonElement>) => void;
+  /** What is said once the column is sorted, from its heading and the new order, to translate it. */
+  labels?: { sorted?: (heading: string, sort: Exclude<TableSort, "none">) => string };
 }
 
 /** A column heading (`scope="col"` by default), taking its column's `numeric` and `fit` so the heading aligns with its cells. */
-export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, TableHeaderCellProps>(function TableHeaderCell({ numeric, fit, sort, onSortChange, scope = "col", className, children, ...rest }, ref) {
+export const TableHeaderCell = /* @__PURE__ */ forwardRef<HTMLTableCellElement, TableHeaderCellProps>(function TableHeaderCell({ numeric, fit, sort, onSortChange, labels, scope = "col", className, children, ...rest }, ref) {
   const classes = cx(numeric && "area-table__cell--numeric", fit && "area-table__cell--fit", className) || undefined;
   if (sort === undefined) return <th ref={ref} scope={scope} className={classes} {...rest}>{children}</th>;
+  // The arrow, at the 12 cut, leads a number column's words, so they end on the figures' edge (D-44); it follows the others'.
+  const arrow = <Glyph name="arrow-up" size={12} rotate={sort === "descending" ? 180 : undefined} />;
   // aria-sort only on the sorted column (APG sortable table); the button's name is the heading, its state the th's.
   return <th ref={ref} scope={scope} className={classes} aria-sort={sort === "none" ? undefined : sort} {...rest}>
     <Button type="button" size="sm" variant="ghost" align={numeric ? "end" : "start"} className="area-table__sort" data-sort={sort}
-      trailingIcon={<Glyph name="arrow-up" rotate={sort === "descending" ? 180 : undefined} />}
+      icon={numeric ? arrow : undefined} trailingIcon={numeric ? undefined : arrow}
       onClick={event => {
         const order = sort === "ascending" ? "descending" : "ascending";
         onSortChange?.(order, event);
         // The button keeps its name and aria-sort changes silently, so the new order is said (audit Q17): "Name, sorted
         // ascending", once the rows have been sorted.
         const heading = event.currentTarget.textContent?.trim();
-        if (onSortChange && heading) announce(`${heading}, sorted ${order}`);
+        if (onSortChange && heading) announce(labels?.sorted?.(heading, order) ?? `${heading}, sorted ${order}`);
       }}>{children}</Button>
   </th>;
 });
@@ -138,16 +146,15 @@ export const TableGroup = /* @__PURE__ */ forwardRef<HTMLTableSectionElement, Ta
   { heading, count, summary, colSpan, expanded: expandedProp, defaultExpanded = true, onExpandedChange, className, children, ...rest },
   ref,
 ) {
-  const [own, setOwn] = useState(defaultExpanded);
-  const expanded = expandedProp ?? own;
+  const [expanded, setExpanded] = useControllableValue(expandedProp, defaultExpanded, onExpandedChange);
   return <tbody ref={ref} className={cx("area-table__group", className)} data-collapsed={expanded ? undefined : ""} {...rest}>
     <tr className="area-table__group-heading">
       <th scope="rowgroup" colSpan={colSpan}>
         <span className="area-table__group-row">
           <button type="button" className="area-table__group-toggle" aria-expanded={expanded}
-            onClick={event => { if (expandedProp === undefined) setOwn(!expanded); onExpandedChange?.(!expanded, event); }}>
+            onClick={event => setExpanded(!expanded, event)}>
             <span className="area-table__group-chevron" aria-hidden="true"><Glyph name="chevron-down" rotate={expanded ? undefined : 270} /></span>
-            <span className="area-table__group-name">{heading}</span>
+            <span className="area-table__group-name" {...cutTitle}>{heading}</span>
             {count !== undefined ? <span className="area-table__group-count">{count}</span> : null}
           </button>
           {summary !== undefined && summary !== null ? <span className="area-table__group-summary">{summary}</span> : null}
@@ -208,24 +215,47 @@ export const Table = /* @__PURE__ */ forwardRef<HTMLTableElement, TableProps>(fu
   // A wide table scrolls; a keyboard can only scroll what it can focus, so the wrapper becomes a
   // focusable region named after the table while it overflows (axe scrollable-region-focusable).
   const wrapper = useRef<HTMLDivElement | null>(null);
-  const [overflows, setOverflows] = useState(false);
-  useLayoutEffect(() => {
-    const node = wrapper.current;
-    if (!node) return;
-    // Either way: a wide table scrolls sideways, a sticky header's table in a height scrolls down.
-    const measure = () => setOverflows(node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
+  const overflows = useScrollStop(wrapper, { initial: false });
+  // A flush table that fits is no scroller, so its rows' plates hang past it as paint and widen no scroller around it
+  // (table.css, data-fits). Until it is measured, and with something that sticks, it stays one.
+  const [measured, setMeasured] = useState(false);
+  useEffect(() => setMeasured(true), []);
+  const fits = flush && measured && !overflows && !stickyHeader && !stickyFirstColumn;
+  // The header and the first cell as they are now: a page may draw others in their place, and each is measured.
+  const [stuck, setStuck] = useState<readonly [HTMLElement | null, HTMLElement | null]>([null, null]);
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- children read after every draw; the same two set nothing
+    if (!stickyHeader && !stickyFirstColumn) return;
+    const table = wrapper.current?.querySelector<HTMLTableElement>(":scope > table");
+    const head = table?.tHead ?? null, first = table?.rows[0]?.cells[0] ?? null;
+    if (head !== stuck[0] || first !== stuck[1]) setStuck([head, first]);
+  });
+  // What sticks covers the scroller's start, so a control that takes focus stops clear of it (table.css, scroll-padding).
+  useEffect(() => {
+    const node = wrapper.current, table = node?.querySelector<HTMLTableElement>(":scope > table");
+    if (!node || !table || !(stickyHeader || stickyFirstColumn)) return;
+    const [head, first] = stuck;
+    const measure = () => {
+      const room = getComputedStyle(node), px = (value: string) => parseFloat(value) || 0; // a flush table stands in from the edges
+      node.style.setProperty("--_sticky-block", `${stickyHeader ? (head?.offsetHeight ?? 0) + px(room.paddingBlockStart) : 0}px`);
+      node.style.setProperty("--_sticky-inline", `${stickyFirstColumn && first ? first.offsetWidth + px(room.paddingInlineStart) : 0}px`);
+    };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    if (node.firstElementChild) observer.observe(node.firstElementChild);
-    return () => observer.disconnect();
-  }, []);
+    const stop = observeLayout([head, first], measure);
+    return () => { stop(); node.style.removeProperty("--_sticky-block"); node.style.removeProperty("--_sticky-inline"); };
+  }, [stickyHeader, stickyFirstColumn, stuck]);
+  // The region's name: the table's own, else its caption's (SF-49).
+  const captionId = useId();
+  const [caption, setCaption] = useState<string>();
+  useLayoutEffect(() => { // eslint-disable-line react-hooks/exhaustive-deps -- the caption is a child read after every draw; the same id sets nothing
+    const node = wrapper.current?.querySelector<HTMLTableElement>(":scope > table")?.caption;
+    if (node && !node.id) node.id = captionId;
+    setCaption(node?.id || undefined);
+  });
   const name = rest["aria-label"];
-  const labelledBy = rest["aria-labelledby"];
+  const labelledBy = rest["aria-labelledby"] ?? caption;
   return (
-    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)}
-      {...(overflows ? { tabIndex: 0, role: "region", "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
+    <div {...wrapperProps} ref={wrapper} className={cx("area-table-wrapper", wrapperProps?.className)} data-fits={fits ? "auto" : undefined}
+      {...(overflows ? { tabIndex: 0, role: name || labelledBy ? "region" : undefined, "aria-label": name, "aria-labelledby": name ? undefined : labelledBy } : {})}>
       <table
         ref={ref}
         className={tableVariants({ interactive, size, layout, striped, columnDividers, flush, baseline, stickyHeader, stickyFirstColumn }, className)}

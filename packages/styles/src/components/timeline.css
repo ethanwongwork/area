@@ -15,7 +15,7 @@
     --_gap: var(--area-gap-row);
     --_spacing: calc(var(--area-ui-cluster) * 2);
     --_line: var(--area-stroke-width); /* spec: Figma 1px */
-    --_dot: 6px; /* spec: Indicator's dot */
+    --_dot: var(--area-space-6); /* spec: Indicator's dot, 6 */
     /* spec (owner, review round 8, after Linear's issue activity and an activity feed): the line stops short of
        every marker, so each mark stands on its own. */
     --_line-gap: var(--area-space-4); /* spec: owner, "small gaps around the indicators" */
@@ -104,6 +104,9 @@
      meta · time): who or where a gap after the title, and the time at the line's end, metadata at the ramp's secondary
      step (12), as every figure in a tracker. A long title wraps; the time keeps the end of the first line it fits. */
   .area-timeline-item__line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--area-ui-cluster); overflow-wrap: anywhere; }
+  /* The time is smaller words on the title's baseline: its line gives up a pixel below, so sharing the baseline never makes
+     the line taller than the title's. */
+  .area-timeline-item__line > .area-timeline-item__time { padding-block-end: calc((1lh - 1cap) / 2 - 1px); block-size: auto; }
   .area-timeline-item__title { flex: 0 1 auto; min-inline-size: 0; font-weight: var(--area-weight-regular); /* spec: 400 */ }
   .area-timeline-item__meta { color: var(--area-fg-muted); }
   .area-timeline-item__time { flex: none; margin-inline-start: auto; padding-inline-start: var(--area-ui-cluster); color: var(--area-fg-muted); font-size: var(--area-text-sm-size); letter-spacing: var(--area-text-sm-tracking); font-variant-numeric: tabular-nums; white-space: nowrap; }

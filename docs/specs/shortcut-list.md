@@ -174,3 +174,7 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - Groups 24 / 32 / 40 apart, name to keys 16 / 24 / 32, alternatives 6 / 8 / 10 (40 / 40 / 48, 32 / 32 / 40 and
   10 / 10 / 12 at type 16).
+
+### 2026-12-23 · `headingLevel`
+
+- `headingLevel` sets the heading's level, one name in every family (D-50); `titleAs` stays, for `p` and as an alias. The default is unchanged.

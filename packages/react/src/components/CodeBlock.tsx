@@ -1,14 +1,17 @@
 import { LinkAnchor } from "./link-component.tsx";
 import type { VariantProps } from "../variants.ts";
-import { MANIFESTS } from "../variants.ts";
+import type { MANIFESTS } from "../variants.ts";
+import { codeBlock as codeBlockManifest } from "@area/styles/manifest";
+import { useScrollStop } from "./scroll-stop.ts";
 import { CopyButton } from "./CopyButton.tsx";
 import { Select } from "./Select.tsx";
 import { forwardRef, useId, useRef, useState } from "react";
-import type { ReactNode, SyntheticEvent } from "react";
+import { useControllableValue } from "./controllable-value.ts";
+import type { MouseEvent, ReactNode, SyntheticEvent } from "react";
 import { cx, createVariants } from "../variants.ts";
 import type { Div } from "./shared.ts";
 import { useTabIndicator } from "./tab-indicator.ts";
-const codeBlockVariants = /* @__PURE__ */ createVariants(MANIFESTS.codeBlock);
+const codeBlockVariants = /* @__PURE__ */ createVariants(codeBlockManifest);
 
 /** A line's change, in the shared change words (components audit D6); `removed` is the deprecated spelling of `deleted`. */
 export type CodeLineMark = "added" | "deleted" | "removed";
@@ -16,14 +19,14 @@ export type CodeLineMark = "added" | "deleted" | "removed";
 /** `"3, 5-7"` or `[3, 5, 6, 7]` into the set of line numbers to emphasise. */
 function parseLineNumbers(value: number[] | string | undefined): Set<number> | undefined {
   if (value === undefined) return undefined;
-  if (Array.isArray(value)) return new Set(value.filter(line => Number.isInteger(line) && line > 0));
+  // The set is only ever asked for a line's own number, so a value that is not one is never found.
+  if (Array.isArray(value)) return new Set(value);
 
   const lines = new Set<number>();
   for (const part of value.split(",")) {
     const range = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
     if (!range) {
-      const single = Number(part.trim());
-      if (Number.isInteger(single) && single > 0) lines.add(single);
+      lines.add(Number(part));
       continue;
     }
     const start = Number(range[1]);
@@ -32,6 +35,18 @@ function parseLineNumbers(value: number[] | string | undefined): Set<number> | u
     for (let line = Math.min(start, end); line <= Math.max(start, end) && lines.size < 10000; line += 1) lines.add(line);
   }
   return lines;
+}
+
+/** Code block's fixed words, to translate them. */
+export interface CodeBlockLabels {
+  /** The control that shows the whole code ("Show code"). */
+  show?: string;
+  /** The control that folds it ("Hide code"). */
+  hide?: string;
+  /** The code region's name without a title ("Code"). */
+  code?: string;
+  /** A linked line number's name ("Line 4"). */
+  line?: (line: number) => string;
 }
 
 export interface CodeBlockProps extends Omit<Div, "title"> {
@@ -66,8 +81,17 @@ export interface CodeBlockProps extends Omit<Div, "title"> {
   linkLines?: boolean;
   /** Shows the show/hide control over an excerpt. */
   collapsible?: boolean;
-  /** Starts collapsed. Only meaningful with `collapsible`. */
+  /** Starts collapsed; the same as `defaultOpen={false}`. Without `collapsible` it does nothing, as nothing could open it. */
   defaultCollapsed?: boolean;
+  /** The whole code shows (controlled); `defaultOpen` sets it at first; `onOpenChange` hears the toggle. */
+  open?: boolean;
+  /** Whether the whole code shows at first, uncontrolled; shown by default. Needs `collapsible`. */
+  defaultOpen?: boolean;
+  /** Called when the show/hide control opens or folds the code. */
+  onOpenChange?: (open: boolean, event: MouseEvent<HTMLButtonElement>) => void;
+  /** The fixed words, to translate them: the control's ("Show code", "Hide code"), the code region's name without a title
+   * ("Code") and a linked line number's ("Line 4"). */
+  labels?: CodeBlockLabels;
   /** How many lines a collapsed block shows. Default 8. */
   collapsedLines?: number;
   /**
@@ -113,6 +137,10 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     linkLines,
     collapsible,
     defaultCollapsed,
+    open: openProp,
+    defaultOpen = !defaultCollapsed,
+    onOpenChange,
+    labels,
     collapsedLines,
     prompt,
     variant,
@@ -136,17 +164,17 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
   const source = useRef<HTMLElement>(null);
   const tabButtons = useRef(new Map<string, HTMLButtonElement>());
   const tabList = useRef<HTMLDivElement>(null);
-  const [localLanguage, setLocalLanguage] = useState(() => value ?? languages?.[0]);
-  const [collapsed, setCollapsed] = useState(Boolean(defaultCollapsed));
+  const [chosenLanguage, chooseLanguage] = useControllableValue(value, () => value ?? languages?.[0], onValueChange);
+  const [own, setOwn] = useState(defaultOpen);
+  const collapsed = !(openProp ?? (own || !collapsible));
 
-  const activeLanguage = value ?? localLanguage ?? languages?.[0];
+  const activeLanguage = chosenLanguage ?? languages?.[0];
   useTabIndicator(tabList, tabButtons, languageTabs ? activeLanguage : undefined, languages);
   const highlighted = parseLineNumbers(highlightLines);
   const lines = (html ?? code ?? "").split("\n");
 
   const selectLanguage = (next: string, event: SyntheticEvent) => {
-    if (value === undefined) setLocalLanguage(next);
-    onValueChange?.(next, event);
+    chooseLanguage(next, event);
     onLanguageChange?.(next);
   };
 
@@ -158,8 +186,8 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     if (code !== undefined && html === undefined) return code;
     const node = source.current;
     if (!node) return code ?? "";
-    const cells = node.querySelectorAll<HTMLElement>(".area-code-block__text");
-    return cells.length ? Array.from(cells, cell => cell.textContent ?? "").join("\n") : node.textContent ?? "";
+    // Every line draws a text cell, and there is always a line.
+    return Array.from(node.querySelectorAll<HTMLElement>(".area-code-block__text"), cell => cell.textContent).join("\n");
   };
 
   const picker = languages?.length ? (
@@ -178,17 +206,17 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
               /* Language names are the author's text, so the id is the index. */
               id={`${id}-tab-${index}`}
               className="area-tabs__tab"
-              {...(selected ? { "data-selected": "" } : {})}
+              data-selected={selected ? "" : undefined}
               ref={node => { if (node) tabButtons.current.set(item, node); else tabButtons.current.delete(item); }}
               aria-selected={selected}
-              aria-controls={`${id}-panel`}
+              aria-controls={`${id}-code`}
               /* Only the selected tab is in the tab order; arrows move between them. */
               tabIndex={selected ? 0 : -1}
               onKeyDown={event => {
                 if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                 event.preventDefault();
                 const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-                const step = (event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1);
+                const step = (event.key === "ArrowRight") === rtl ? -1 : 1;
                 const next = languages[event.key === "Home" ? 0 : event.key === "End" ? languages.length - 1 : (index + step + languages.length) % languages.length]!;
                 selectLanguage(next, event);
                 tabButtons.current.get(next)?.focus();
@@ -227,7 +255,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     </span>
   ) : null;
 
-  const header = title || language || languages?.length ? (
+  const header = title || picker ? (
     <div className="area-code-block__header">
       {title ? <span className="area-code-block__title">{title}</span> : null}
       {picker}
@@ -235,17 +263,20 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
     </div>
   ) : tools;
 
+  const pre = useRef<HTMLPreElement | null>(null);
+  const scrolls = useScrollStop(pre);
   const panel = languageTabs && languages?.length
-    ? { role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}`, tabIndex: 0 }
-    : {};
+    ? { role: "tabpanel", "aria-labelledby": `${id}-tab-${languages.indexOf(activeLanguage ?? "")}` }
+    : scrolls ? { role: "region", "aria-label": typeof title === "string" ? title : labels?.code ?? "Code" } : null;
 
   return (
-    <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : {})}
+    <div ref={ref} className={codeBlockVariants({ size, variant, flush, wrap, unnumbered: !lineNumbers, revealActions }, className)} {...(collapsed ? { "data-collapsed": "" } : collapsible ? { "data-open": "" } : {})}
       style={collapsedLines === undefined ? style : { ...style, ["--area-code-block-lines" as string]: Math.floor(collapsedLines) }} {...rest}>
       {header}
-      <div className="area-code-block__body" {...panel}>
-        {/* Without the tab panel, the scrolling block itself takes focus so a keyboard can scroll it (audit G-21). */}
-        <pre className="area-code-block__pre" id={`${id}-code`} {...(panel.role ? {} : { tabIndex: 0, "aria-label": typeof title === "string" ? title : "Code" })}>
+      <div className="area-code-block__body">
+        {/* The scrolling block itself takes focus so a keyboard can scroll it (audit G-21), and only while it has something to
+            scroll (SF-49). With language tabs it is their panel, so there is one stop and it has the tab's name (C5C-18). */}
+        <pre className="area-code-block__pre" id={`${id}-code`} ref={pre} {...panel} tabIndex={scrolls ? 0 : undefined}>
           <code className="area-code-block__code" ref={source}>
           {lines.map((text, index) => {
             const number = index + 1;
@@ -268,7 +299,7 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
                     {mark ? <span className="area-code-block__marker">{mark === "added" ? "+" : "-"}</span> : null}
                     {linkLines
                       // Out of the tab order, so a long block isn't a tab stop per line (audit G-21).
-                      ? <LinkAnchor className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={`Line ${number}`} tabIndex={-1}>{number}</LinkAnchor>
+                      ? <LinkAnchor className="area-code-block__linenumber" href={`#${id}-L${number}`} aria-label={labels?.line?.(number) ?? `Line ${number}`} tabIndex={-1}>{number}</LinkAnchor>
                       : lineNumbers ? <span className="area-code-block__linenumber" aria-hidden="true">{number}</span> : null}
                   </span>
                 ) : null}
@@ -288,9 +319,9 @@ export const CodeBlock = /* @__PURE__ */ forwardRef<HTMLDivElement, CodeBlockPro
             className="area-code-block__toggle"
             // The visible label carries the state; aria-expanded on top of it said it twice (audit G-21).
             aria-controls={`${id}-code`}
-            onClick={() => setCollapsed(current => !current)}
+            onClick={event => { if (openProp === undefined) setOwn(collapsed); onOpenChange?.(collapsed, event); }}
           >
-            {collapsed ? "Show code" : "Hide code"}
+            {collapsed ? labels?.show ?? "Show code" : labels?.hide ?? "Hide code"}
           </button>
         ) : null}
       </div>

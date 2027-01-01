@@ -66,7 +66,7 @@ Area's lift is the Elevation axis's modal role, as Dialog (`--area-shadow-modal`
 | lift | `--area-shadow-modal` after a material's layers and the Surface axis's `shadow-edge` (drawer.css:70-71) | Dialog; Elevation and Stroke audit 2026-10-18 (the modal lift under every material) | shadcn 0 10 15 −3 / 0 4 6 −4 at 10% |
 | scrim | Dialog's (`scrim`); none when non-modal | Peer: Dialog | shadcn 10% + blur |
 | non-modal | `modal={false}`: a manual popover in the top layer spanning the viewport, pointer passing through everywhere but the surface (drawer.css:166-167) | Owner 2026-10-06; Notion's side peek | `dialog.show()` painted under the gallery's rail |
-| motion | `translate` 100% from the edge, in on `duration-slow` (250), out on `duration-moderate` (200), `ease-drawer` both ways; scrim fade `moderate` ease-out; instant under reduced motion (2026-10-07, below) | docs/MOTION.md, "Drawer / sheet"; Vaul's curve | shadcn 200ms ease-in-out; was `duration-base` ease-out |
+| motion | `translate` 100% from the edge, in on `duration-slow` (250), out on `duration-moderate` (200), `ease-drawer` both ways; scrim fade `moderate` ease-out; under reduced motion the surface fades in its place (`fade-slow` in, `fade-moderate` out) | docs/MOTION.md, "Drawer / sheet"; Vaul's curve | shadcn 200ms ease-in-out; was `duration-base` ease-out |
 
 - Drawer's sm and md read the modal family's widths in `dialog.css` (`--_modal-sm` 384, `--_modal-md` 480), fixed at every type and density.
 
@@ -75,9 +75,10 @@ Area's lift is the Elevation axis's modal role, as Dialog (`--area-shadow-modal`
 Modal (default): a native modal `<dialog>` (focus trapped, Escape closes, focus returns to the
 trigger, page behind inert and unscrollable), named by the title and described by the description
 (or `aria-label` / `aria-labelledby` / `aria-describedby`); a press that starts and ends on the scrim
-closes it. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover; the page stays usable,
-focus moves to its first focusable control on open, Escape and the close control close it, and focus
-returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`;
+closes it, or a popup open in it alone, the next press the drawer, as Escape does. Non-modal (`modal={false}`): the same `<dialog>` as a manual popover; the page stays usable,
+focus moves to its first focusable control on open, Escape, the close control and its trigger pressed again close it, and
+focus returns to where it was if it was inside. `trigger` gets `aria-haspopup="dialog"` and `aria-controls`, and
+`aria-expanded` when not modal;
 `open` / `defaultOpen` / `onOpenChange` control it (shared `useOpenState`). The close is named by
 `dismissLabel` ("Close" by default). `start`/`end` follow the writing direction. On touch a swipe toward the edge it came
 from closes it (past a third of its size, or a fling over 0.5 px/ms; `SWIPE` in timing.ts): the surface follows the
@@ -87,7 +88,8 @@ scroll the body; a bottom drawer swipes by its header and footer (`touch-action:
 the same line. A drag across the line or away from the edge is left to the page. `inline` renders the
 surface in place with `role="dialog"` for documentation.
 
-**State hooks (manifest).** `open` is the modal dialog's `[open]`, or `:popover-open` when it is not modal (`stateAttributes: { open: "open" }`; `drawer.css`, the slide in and out).
+**State hooks (manifest).** `scrolled` (`data-scrolled`): the body has left its top, so the header has a rule under it, as
+Dialog's (`useScrolledHeader`, modal.ts; the rule is dialog.css's). `open` is the modal dialog's `[open]`, or `:popover-open` when it is not modal (`stateAttributes: { open: "open" }`; `drawer.css`, the slide in and out).
 
 ## Verification
 
@@ -246,3 +248,45 @@ Quality audit 2026-12-11, Q16: swipe to close on touch (Drawer.tsx pointer handl
 `tests/behaviour/suites/overlay.test.mjs` (end, right to left, bottom, a short slow swipe, a fling, a vertical scroll of
 the body, reduced motion). A horizontally scrolling element inside a side drawer can't be panned by touch (the surface
 takes horizontal pans): unverified on a device, and no family puts one there today.
+
+## Nested modals, 2026-12-22 (system review, SF-02)
+
+- **What changed:** a modal opened from a Drawer closes alone (dialog.md, the same date). An Escape inside a modal opened
+  from a non-modal Drawer is that modal's: the Drawer took it and closed instead.
+- **Why:** floating/F-01 in `docs/research/system-review-2026-12-22`. Held by the behaviour `modal` suite.
+
+### 2026-12-22 · Fades where it stands under reduced motion; its exit stays put (SF-40, M-15)
+
+- Under reduced motion the surface fades in its place; it popped in and was cut on the way out. The scrim and the top layer read the fade clocks.
+- A modal drawer spans the window with its scrollbar (100vw), so the exit no longer jumps by the scrollbar's width when a classic bar comes back.
+
+### 2026-12-22 · Fits the window (SF-29, D-33)
+
+- A floating surface stays 8 from each side; a popover taller than its room scrolls its body; a titled close keeps 4 from the top edge at large type. docs/DESIGN_SYSTEM.md, "Overlays".
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the trigger's press as it opens and the drawer's own `close` event as it closes; a drawer that isn't modal passes the key or press that closed it. Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word, and an open drawer's trigger (C5B-10, C5B-28)
+
+- The body breaks a word wider than itself, as Dialog's.
+- A non-modal drawer's trigger has `aria-expanded`; pressed while the drawer is open it no longer calls `onOpenChange(true)` again.
+
+### 2026-12-28 · A rule under a scrolled header; the trigger closes it (C5B-22, C5B-28)
+
+- Content passed under the header with no edge, where Dialog draws a rule. Drawer takes Dialog's: one hook (`useScrolledHeader`) sets `data-scrolled` from the body's scroll, and one CSS rule draws both, edge to edge, in the middle of the header-to-body gap, on every side.
+- A non-modal drawer's trigger, pressed while the drawer is open, closes it (`onOpenChange(false, event)`); `aria-expanded` follows and focus stays on the trigger. It did nothing since 2026-12-27. A modal drawer's trigger is out of reach while it is open.
+- The owner took both recommendations on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-30 · Whole pixels from the bottom; the Glow edge (C7B-08, C7B-05)
+
+- A bottom Drawer's height rounds up to a whole pixel, so its top and its text rest on one: top 647.59 → 647 at the defaults in
+  an 800 window. Without `calc-size()` its height stays `auto`, as before.
+- On Glow its edge is the one every overlay has (dark 1.57 → 2.38; light 1.19 as before, over its shadow).
+
+### 2026-12-30 · A press on the scrim closes one thing (C7B-09; owner took the recommendation)
+
+- With a popup open in it (a Popover, Menu, date panel, field's list, pinned Toggletip or the browser's select), one press on the scrim closed the popup and the drawer. It closes the popup alone; the next press closes the drawer, the order Escape keeps. Focus is where Escape leaves it: on the popup's trigger, or in the field whose list it was.
+- A Tooltip and a Hover card, which no press opens, are not counted.
+- `useBackdropDismiss` (modal.ts), shared by Dialog, Drawer and Command palette. Held by the behaviour `modal-popups` suite.

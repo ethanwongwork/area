@@ -64,7 +64,7 @@ area     a.area-citation--footnote (inline, 0.704em, line-height 1, super, 0 1px
 
 ## Measurements
 
-**Current (2026-11-13, one mark).** The pill is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap sits on the marks' whole-pixel baseline, edge + round((H − 2 · edge + 1cap) / 2). The tables below are the source evidence they were set from. Text text-xs at 500. Side 6 (was 7); the favicon side (H − 12) / 2, 3 at 18; gap 4. The label sits on the whole-pixel cap baseline (it sat 0.6 high on an optical lift). Fill: the translucent mark fill `bg-mark` (was the opaque bg-component-hover). Always a pill. The footnote is unchanged (max(10, 0.704em)).
+**Current (2026-11-13, one mark).** The pill is on the one mark recipe (inset.css, "One mark"). Heights are the mark ladder, the small text line plus 0 / 4 / 8: 14 / 18 / 22 at type 12 and 13, 16 / 20 / 24 at 14, 18 / 22 / 26 at 15, 20 / 24 / 28 at 16, the same at Compact, Default and Comfortable (Compact's md was 14 and its lg 18 until 2026-11-13). The text side is (H − 6) / 2 from the outer edge, edge counted once: 4 / 6 / 8 at type 13. The cap is centred in the plate, (H − 1cap) / 2 above and below (2026-12-28; it stood on a whole-pixel baseline). The tables below are the source evidence they were set from. Text text-xs at 500. Side 6 (was 7); the favicon side (H − 12) / 2, 3 at 18; gap 4. The label's cap is centred (it sat 0.6 high on an optical lift). Fill: the translucent mark fill `bg-mark` (was the opaque bg-component-hover). Always a pill. The footnote is unchanged (max(10, 0.704em)).
 
 `node scripts/capture-compare.mjs --slots shell,icon,label` (trimmed):
 
@@ -84,7 +84,7 @@ area     a.area-citation--footnote (inline, 0.704em, line-height 1, super, 0 1px
 |---|---|---|---|
 | pill | 20 tall (`mark-label-md`; 14 at Compact), round; sides from the height, icon side (h − icon) / 2 and text side (h − 4) / 2 (4 / 8 at 20, 1 / 5 at 14; the text side at both ends without an icon), 4 gap (citation.css:18-36) | prompt-kit h-5 with ChatGPT's and prompt-kit's 4 / 8; spacing audit 2026-10-17 (Badge's rule) | ChatGPT 18 at 9px text; AI Elements about 22 |
 | fill / ink | `bg-component-hover` (#f3) / `fg-muted` | ChatGPT #f3 / rgb(93) | Area's muted role |
-| hover / pressed | hover `bg-component-active`, pressed `bg-component-pressed`; the ink stays (citation.css:60-61) | ChatGPT darkens the plate; interaction polish 2026-10-16 | ChatGPT also darkens the ink; Area keeps the foreground fixed (DESIGN_SYSTEM.md) |
+| hover / pressed | pressed `bg-mark-hover`, hover half way to it from the resting `bg-mark`; the ink stays (citation.css) | ChatGPT darkens the plate; interaction polish 2026-10-16 | ChatGPT also darkens the ink; Area keeps the foreground fixed (DESIGN_SYSTEM.md) |
 | type | 12 / 16 500 (`text-xs`) | AI Elements (text-xs medium) and prompt-kit (text-xs); owner, round 7: "maybe even 12" | ChatGPT 9px; was 11 in round 7 |
 | name | cut at 15 characters with an ellipsis | ChatGPT `max-w-[15ch]` | — |
 | favicon | 12 round, at most the plate less 4 (10 at Compact's 14, the 10px cut) | ChatGPT `size-3` round; owner 2026-10-17 ("go with 10px icons") | — |
@@ -198,3 +198,36 @@ Plan B5.1 (and B5.2, B5.3 where they apply; docs/research/system-evaluation-2026
 ## Motion pass, 2026-12-09
 
 - The pill gives under a pointer press as a small Button does; its favicon, label and count keep their size (`give.css`; docs/MOTION.md, "Feedback"). A footnote, which draws no plate, stays still.
+
+## Hover and press from the soft mark, 2026-12-22 (system review, SF-05)
+
+- **What changed:** the pill hovers half way from `bg-mark` to `bg-mark-hover` and presses at `bg-mark-hover` (light #f0 /
+  #eaeaea / #e4 on white; dark white 10% / 13.6% / 17.2%). Hover was the opaque `bg-component-active`, #eee on #f0.
+- **Why:** C-07 in `docs/research/system-review-2026-12-22`: hover hardly showed in light. The review proposed
+  `bg-mark-pressed` for the press; the pill's muted words measure 4.15:1 on it, so the press stops at `bg-mark-hover`, 4.65:1.
+
+### 2026-12-22 · Marks on the baseline (SF-33)
+
+- A Count or Tag in the row's words sits on their baseline.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · "+N" on the name's baseline (review of Phase 3, R3-05)
+
+- The "+N" is a text part of the mark recipe, as the name is. It was centred as a line of its own, so at type 12 it stood 1 above the name (0.55 above the pill's middle, the name 0.43 under it). At the default type nothing moves by a pixel. Test: `data-display.test.mjs`, types 12 to 16.
+
+### 2026-12-27 · "+N" in the reader's numbers (system review, C5C-25)
+
+- `more={1200}` read "+1200"; it is grouped in the locale, as Count and Chart are.
+- Tiles for every footnote ink.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the site's icon goes with its box, and the label names the source. `fallback-image.tsx`, shared with Asset card and Attachment.
+
+### 2026-12-28 · Words centred exactly (P3-19)
+
+- The capitals stand on the plate's centre, `(H − 1cap) / 2` above and below; they stood on a whole-pixel baseline (2026-11-07), up to 0.48 off centre over types 12 to 16 and the three densities, now within 0.02. At type 13: the md rung's 0.10 off, now 0.02 at most. Heights, sides and the shared baseline of marks of one height are unchanged.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite and `cap-centring.mjs`.

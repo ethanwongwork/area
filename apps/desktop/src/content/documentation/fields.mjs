@@ -4,7 +4,7 @@ export default {
     // Spec: Job and boundaries.
     instead: [
       ["A set of checkboxes or radios that shares one label and message", ["checkbox", "radio"], "Their groups label and validate the whole set; Field labels exactly one control."],
-      ["Several values that share one shell", ["input-group"], "Input group draws the shell; wrap the group in one Field to label, disable or invalidate it."],
+      ["Several values that share one shell", ["input-group"], "Input group draws the shell; wrap the group in one Field to label the group and to disable or invalidate its fields. Give each field inside its own aria-label; Field names the group only."],
     ],
     // Spec: Variants, Behavior and accessibility; source: Field.tsx JSDoc.
     practices: [
@@ -70,7 +70,7 @@ export default {
     parts: {
       root: "The shell: owns the height by size, the 1px edge, corner, fill, focus halo and validation paint. className and style land here.",
       control: "The native input, stripped bare; it takes the ref and native props and fills the space between the slots.",
-      icon: "A square icon slot at either end, in the muted icon ink; a Spinner takes it while loading.",
+      icon: "A square icon slot at either end, in the muted icon ink; a Spinner of the icon's own size takes it while loading.",
       affix: "Static prefix or suffix text, such as a currency or unit, muted; not part of the value.",
       action: "The slot at the logical end that holds one InputAction; it replaces a trailing icon.",
       "action-button": "The action's button: the field's height less 8, its corner concentric with the field's, with hover and press plates.",
@@ -114,6 +114,7 @@ export default {
       ["Do", "Fold an InputGroupText's meaning, such as the currency or unit, into its neighbour's name: the text itself is passive."],
       ["Do", "Set size and variant on the group; the controls inside take its tier and draw no chrome of their own."],
       ["Do", "Wrap the group in a Field to label it; the Field's disabled and validation reach the Input, Number field and Select inside."],
+      ["Do", "Keep an action's words short: a Button inside is as wide as its words, and an icon-only one is a square."],
       ["Don't", "Use it for one value with an affix; Input's prefix and suffix do that."],
       ["Don't", "Leave a control inside without a name: the group's name doesn't name its children."],
     ],
@@ -178,7 +179,7 @@ export default {
       ["Up or Down", "Steps the value by step, within min and max."],
       ["Shift+Up or Shift+Down", "Steps by ten steps."],
       ["PageUp or PageDown", "Steps by ten steps, as Shift with an arrow."],
-      ["Alt+Up or Alt+Down", "Steps by a tenth of a step."],
+      ["Alt+Up or Alt+Down", "Steps by a tenth of a step, rounded to the decimals of the value, step and min. With whole numbers a step under 5 moves nothing, and no change is reported."],
       ["Home or End", "Sets min or max, when the field has one."],
       ["Enter", "Commits typed text or arithmetic, such as 24*2; with nothing typed, it submits the form."],
       ["Escape", "Cancels typed text or a scrub in progress, restoring the value; otherwise it reaches the surrounding popover or dialog."],
@@ -205,6 +206,7 @@ export default {
       ["Do", "Use kind=\"corners\" for a radius and the default sides for padding."],
       ["Do", "Turn the toggle off where the mode is fixed, as a popover that always edits each corner."],
       ["Do", "Set name to submit the four values as one CSS shorthand."],
+      ["Do", "Give a split lg field at least 220 across: narrower, a value of four digits ends in an ellipsis. At sm and md 200 is enough."],
       ["Don't", "Read Mixed as zero: a linked field shows Mixed while its parts differ, and typing writes every part it covers."],
       ["Don't", "Expect left and right to swap in right-to-left; they are physical sides, as padding values are."],
     ],
@@ -246,7 +248,7 @@ export default {
     ],
     // Spec: Job and boundaries, Anatomy.
     parts: {
-      root: "The native textarea, which carries its own edge, corner, fill and focus; rows set its height and resize its handle.",
+      root: "The native textarea, which carries its own edge, corner, fill and focus; rows set its height and resize its handle; sideways it stops at 80 wide.",
     },
     // Spec: States.
     states: {
@@ -276,6 +278,7 @@ export default {
     practices: [
       ["Do", "Use it for a short list of plain-text options in a form: it keeps the native keyboard, typeahead and form reset."],
       ["Do", "Give a long fixed list headings with optgroup."],
+      ["Do", "Let it size itself: on its own it is as wide as its longest option, in a Field, a Setting row or a Panel row as wide as the fields there, and fullWidth fills the space."],
       ["Do", "Make an empty-value option the placeholder: chosen, it shows in placeholder ink."],
       ["Do", "Use soft wherever the neighbouring fields are soft, such as in a Panel."],
       ["Do", "Read the chosen value from onValueChange(value, event), which runs after native onChange, as Input's."],
@@ -316,6 +319,7 @@ export default {
       ["Do", "Use it when options need an icon, a description line or groups; the chosen option's icon shows in the trigger too."],
       ["Do", "Name it with aria-label or a Field label; a string aria-label names the list as well."],
       ["Do", "Use ghost for an inline value with no chrome until hovered, as a property in a row."],
+      ["Do", "Let it size itself: on its own it is as wide as its longest option, in a Field, a Setting row or a Panel row as wide as the fields there, and fullWidth fills the space."],
       ["Do", "Set name to submit the chosen value through a hidden input; the label is never submitted."],
       ["Do", "Use onHighlightChange to preview an option while the pointer or arrows are on it; it never chooses."],
       ["Do", "Use layout grid when each choice is best seen as a picture (a setting's look, a color); give options a preview, or an icon for a swatch grid."],
@@ -332,6 +336,7 @@ export default {
       root: "The wrapper: owns the variant and size, and data-open while the list shows.",
       trigger: "The button with role combobox: Select's height, edge, corner, fill and focus. Focus stays here while the list is open.",
       icon: "The chosen option's icon, in a square at the start; only when that option has one.",
+      sizer: "Holds the value and, unseen, every option's label, so the trigger is as wide as the longest whichever is chosen.",
       value: "The chosen label, truncated; with multiple, one or two labels, then a count (\"3 selected\"); the placeholder shows in placeholder ink.",
       chevron: "The trailing chevron in the field chevron ink; it doesn't turn.",
       listbox: "Menu's surface in the top layer, placed below the trigger and at least as wide; it scrolls when the room runs out.",
@@ -400,6 +405,7 @@ export default {
       ["Do", "Set name to submit the option's value; typed text is submitted only with allowsCustomValue."],
       ["Do", "Control the list with open and onOpenChange when the page opens it (a shortcut, a first-run hint); defaultOpen opens it once."],
       ["Do", "Set loading while suggestions are on their way from a server: the field's Spinner and the list's loading row show, and \"No results\" waits until they arrive."],
+      ["Do", "Translate its words with emptyText, loadingText, toggleLabel and labels (the Create row)."],
       ["Don't", "Use it for a short fixed list; Select and Custom select need no typing."],
       ["Don't", "Put actions in the list; Command palette searches actions and places."],
     ],
@@ -424,7 +430,7 @@ export default {
       ["Alt+Up", "Picks the highlighted option and closes, or just closes when none is highlighted."],
       ["Enter", "While open, picks the highlighted option or the Create row; with nothing highlighted, settles the typed text."],
       ["Tab", "Picks the highlighted option and moves on."],
-      ["Escape", "Closes the list; on a closed field, clears the text and the value. While an input method composes, its keys are the composition's."],
+      ["Escape", "Closes the list; on a closed field, clears the text and the value, unless it is read-only. While an input method composes, its keys are the composition's."],
     ],
     aria: [
       ["role=\"combobox\", aria-autocomplete", "On the input, with aria-autocomplete=list."],
@@ -452,6 +458,7 @@ export default {
       ["Do", "Control the list with open and onOpenChange, or open it once with defaultOpen, as Combobox's."],
       ["Do", "Set loading while tags are on their way from a server: the list shows its loading row under the hint, and the empty words wait."],
       ["Do", "Set required when at least one tag is needed: an empty submit is stopped, the field takes focus and shows the error."],
+      ["Do", "Translate its words with hint, emptyText, loadingText and labels: the Create row, a tag's remove button and what is said when a tag is added or removed."],
       ["Don't", "Use it for one value; use Combobox or Custom select."],
       ["Don't", "Use it for filters people should see all at once; use Chips."],
     ],
@@ -512,6 +519,7 @@ export default {
       ["Do", "Add the calendar icon where the field must read as a date; leave it out in property rows."],
       ["Do", "Set name to submit YYYY-MM-DD; formatOptions changes only what the field shows."],
       ["Do", "Set readOnly to show a date set elsewhere; it stays focusable and readable, and the calendar never opens."],
+      ["Do", "Translate its words with placeholder and labels, which also takes Calendar's; dates follow locale."],
       ["Don't", "Use it for a range; use Date range picker, and Time field for a time."],
       ["Don't", "Use it where the month should stay in view; use Calendar."],
     ],
@@ -536,7 +544,7 @@ export default {
     // Source: DatePicker.tsx handleTextKey; Popover; Calendar.tsx key().
     keyboard: [
       ["Enter or Space", "On the field, opens the panel with focus in the typed date, its text selected."],
-      ["Enter", "In the typed date, commits it and closes; text that isn't an allowed date stays, with the invalid edge."],
+      ["Enter", "In the typed date, commits it and closes, read in the locale's order (4/10/2026 is 4 October in British English) or as 2026-10-04; text without a day, a month and a year, or outside the allowed dates, stays with the invalid edge."],
       ["Tab", "Moves from the typed date to the month's arrows and days, then Clear."],
       ["Left or Right or Up or Down", "In the month, moves by day or by week."],
       ["PageUp or PageDown", "In the month, moves by month; with Shift, by year."],
@@ -545,6 +553,7 @@ export default {
     ],
     aria: [
       ["aria-haspopup, aria-expanded, aria-controls", "On the field: dialog, whether the panel is open, and its id."],
+      ["aria-labelledby", "On the field with an aria-label or a Field label: the label and the shown date, so its name is \"Start date October 4, 2026\"."],
       ["role=\"dialog\"", "On the panel, named by the picker's aria-label (\"Choose a date\" by default)."],
       ["aria-invalid", "On the field, from invalid."],
     ],
@@ -563,6 +572,7 @@ export default {
       ["Do", "Show two months (visibleMonths={2}) when ranges often cross a month's end."],
       ["Do", "Name it with aria-label or a Field label; the panel takes the same name."],
       ["Do", "Read the form values from <name>-start and <name>-end, each YYYY-MM-DD."],
+      ["Do", "Translate its words with placeholder and labels, which also takes Calendar's; dates follow locale."],
       ["Don't", "Use it for one date; use Date picker."],
       ["Don't", "Wait for an Apply step: a preset or the second day sets the value and closes at once."],
     ],
@@ -581,7 +591,7 @@ export default {
       ["Escape", "Drops a half-picked range; a second Escape closes the panel and focus returns to the field."],
     ],
     aria: [
-      ["aria-haspopup, aria-expanded, aria-controls", "On the field, as Date picker's."],
+      ["aria-haspopup, aria-expanded, aria-controls", "On the field, as Date picker's; its name is the label and the shown range."],
       ["role=\"dialog\"", "On the panel, named by the picker's aria-label (\"Choose dates\" by default)."],
       ["role=\"group\"", "Around the presets, named Presets."],
       ["aria-pressed", "On each preset: true for the one matching the range."],
@@ -597,9 +607,10 @@ export default {
     ],
     // Spec: Variants, Decisions; source: TimeField.tsx JSDoc.
     practices: [
-      ["Do", "Set required when a time is needed: a submit without a whole time is stopped, the first segment takes focus and the field shows the error."],
+      ["Do", "Set required when a time is needed: a submit without a whole time is stopped, the hour takes focus and the field shows the error."],
       ["Do", "Name it with a Field label or aria-label; each segment adds its own name, such as Hour."],
       ["Do", "Leave hourCycle to the locale unless the product fixes 12 or 24 hours."],
+      ["Do", "Set locale for the AM and PM words and their place before or after the time, and labels for the segments' names and an empty one's value, in the reader's language."],
       ["Do", "Set step, such as 15, when times usually fall on an interval; the list opens on the chosen time."],
       ["Do", "Set granularity=\"second\" only when seconds matter."],
       ["Do", "Read value as 24-hour HH:MM; it is null until every segment is filled."],
@@ -614,7 +625,7 @@ export default {
       part: "One segment with the separator before it.",
       literal: "The colon or space between segments, hidden from assistive tech.",
       segment: "An hour, minute or second spin button; digits fill it and move on once no further digit could follow. Empty shows a placeholder dash pair.",
-      period: "The AM/PM segment, in a 12-hour cycle.",
+      period: "The AM/PM segment, in a 12-hour cycle; first where the locale writes it first.",
       list: "With step, a Menu of times step minutes apart; the chosen one is checked and in view.",
       trigger: "With step, the trailing chevron that opens the list; out of the Tab order.",
     },
@@ -650,7 +661,7 @@ export default {
       ["Do", "Set autoComplete=\"new-password\" where a password is chosen; the default, current-password, lets managers fill a sign-in."],
       ["Do", "Name the field with a Field label or aria-label; the reveal action names itself."],
       ["Do", "Change showLabel and hideLabel to fit the secret, such as Show key for an API key."],
-      ["Do", "Let a form submit hide it again: onVisibleChange(false) runs on submit."],
+      ["Do", "Let a form submit hide it again: onVisibleChange(false) runs on submit, and when the field is disabled."],
       ["Don't", "Build a strength meter or caps-lock warning into it; compose Meter beside it if you need one."],
       ["Don't", "Use it for one-time codes; OTP field shows the code's length."],
     ],
@@ -683,6 +694,7 @@ export default {
       ["Do", "Set length to the code's length, and groups, such as [3, 3], when the code is read out in parts."],
       ["Do", "Use onComplete to check the code, and show the result in the Field's description or error."],
       ["Do", "Name it with a Field label or aria-label: the code is one control with one name."],
+      ["Do", "Set required when the code is needed: a form can't submit part of one. Set incompleteMessage in the reader's language."],
       ["Do", "Set characters=\"alphanumeric\" for codes with letters; pasted spaces and dashes are dropped either way."],
       ["Don't", "Put a resend action inside it; place a Button beside it."],
       ["Don't", "Use it for passwords or secrets of open length; use Password field."],
@@ -813,12 +825,12 @@ export default {
     // Spec: Anatomy.
     parts: {
       root: "Input's shell with the color swatch in the leading slot and the hex in tabular numerals; with alpha, an Input group shell around hex and opacity.",
-      opacity: "With alpha, a Number field for 0 to 100% beside the hex, ruled apart and named by opacityLabel.",
+      opacity: "With alpha, a Number field for 0 to 100% beside the hex, or under it where six characters would not fit, ruled apart and named by opacityLabel.",
     },
     // Source: ColorField.tsx handleKeyDown; NumberField.
     keyboard: [
       ["Enter", "Commits a valid hex of 3, 4, 6 or 8 digits; a draft that doesn't parse reverts to the last value."],
-      ["Escape", "Restores the last committed value."],
+      ["Escape", "Restores the last committed value while a draft waits; otherwise it reaches the surrounding popover or dialog."],
       ["Up or Down", "In the opacity field, steps by one percent."],
     ],
     aria: [
@@ -867,7 +879,7 @@ export default {
       ["Enter or Space", "On Reset, puts the default back; Reset goes and focus moves to the control."],
     ],
     aria: [
-      ["aria-labelledby", "On the control: the setting's name."],
+      ["aria-labelledby", "On the control: the setting's name; a control that acts (a Button, Copy button or Link) keeps its own words after it (\"Storage Manage\")."],
       ["aria-describedby", "On the control: the description, and \"Modified\" while modified."],
       ["aria-label", "On Reset: resetLabel, \"Reset “Label” to default\" by default."],
       ["aria-labelledby", "On a Settings group's section, its heading."],

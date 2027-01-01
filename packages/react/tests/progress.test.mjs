@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
-import { Progress, MANIFESTS } from "../dist/modules/index.js";
+import { readFileSync } from "node:fs";
+import { Meter, Progress, Spinner, MANIFESTS } from "../dist/modules/index.js";
 
 for (const [axis, values] of Object.entries(MANIFESTS.progress.variants)) {
   for (const value of values) {
@@ -35,4 +36,12 @@ test("Progress distinguishes indeterminate state from zero progress", () => {
   assert.match(zero, /aria-valuenow="0"/);
   assert.match(zero, /--_progress-value:0"/);
   assert.doesNotMatch(zero, /data-indeterminate/);
+});
+
+test("a bar with no range is empty, never full, and 0 draws nothing (SF-52)", () => {
+  for (const props of [{ value: 0, max: 0 }, { value: 5, max: 0 }]) assert.match(renderToString(h(Progress, { label: "Upload", ...props })), /--_progress-value:0"/, JSON.stringify(props));
+  assert.match(renderToString(h(Meter, { value: 3, min: 5, max: 5, "aria-label": "Seats" })), /--_progress-value:0"/);
+  assert.match(renderToString(h(Spinner, { value: 0, max: 0, label: "Upload" })), /stroke-dasharray="0 200"/i);
+  // The offset rounds away from the full bar, so a bar of a fractional width leaves no sliver at 0.
+  assert.match(readFileSync(new URL("../../styles/src/components/progress.css", import.meta.url), "utf8"), /translate: calc\([^;]*round\(up, calc\(\(100 - var\(--_progress-value, 100\)\) \* 1%\), 1px\)\)/);
 });

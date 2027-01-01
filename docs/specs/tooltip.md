@@ -28,7 +28,7 @@ Tooltip names or briefly describes a control on hover or focus, optionally with 
 keyboard shortcut. It holds no interactive content (Popover does) and no status (Toast).
 
 The Area component is the visual surface (`role="tooltip"`, sides, arrow). With a `trigger`
-it shows on hover after 500ms (`delay`) and at once on keyboard focus, hides on Escape, press,
+it shows on hover after 300ms (`delay`) and at once on keyboard focus, hides on Escape, press,
 blur or pointer leave (after `closeDelay`, default 0), stays while hovered, and anchors and flips (2026-09-27; see
 [overlay behavior](overlay.md)).
 
@@ -107,7 +107,7 @@ centred by construction ((28 − 20) / 2 = 4).
 
 ## States
 
-With a trigger: closed, delayed open (500ms), open, closing. See [overlay behavior](overlay.md).
+With a trigger: closed, delayed open (300ms), open, closing. See [overlay behavior](overlay.md).
 
 **State hooks (manifest).** `open` is the native popover's `:popover-open` (`stateAttributes`), the entry in `surface.css`.
 
@@ -159,7 +159,7 @@ new file was saved. Area keeps its documented differences (28 tall, corner 10, 1
 
 ## Motion and interaction, 2026-10-07
 
-Contract: [MOTION.md](../MOTION.md), "Tooltip". Owner values kept: open delay 500 (`TOOLTIP_DELAY`),
+Contract: [MOTION.md](../MOTION.md), "Tooltip". Owner values kept: open delay 300 (`TOOLTIP.delay`, plan C5.6; 500 until 2026-11-11),
 skip window 300 (`TOOLTIP_SKIP_DELAY`), `closeDelay` 0, keyboard focus opens at once; all are
 inside the contract (500–700, ~300).
 
@@ -239,3 +239,20 @@ Quality audit 2026-12-11, Q10: an open tooltip closes when the page or a scrolle
 still pointer (a capture `scroll` listener while open, AnchoredTooltip; Radix and React Aria close on the trigger's
 scroll parent). Keyboard focus on the trigger keeps it open through a scroll, as it does through a pointer move. Held by
 `tests/behaviour/suites/overlay.test.mjs`.
+
+### 2026-12-23 · Belongs to its trigger (SF-43)
+
+- The arrow points from the trigger's centre, held clear of the corners, where the surface had to shift at a screen edge; the surface closes once its trigger has left the window or its own scroller. A popover without a body that is taller than its room scrolls whole, its arrow hidden (tests/behaviour, anchor).
+
+### 2026-12-23 · Handlers composed (SF-54)
+
+- Handlers given to the surface run before the family's own, and its `preventDefault` stops the family's; they were dropped where both existed.
+
+### 2026-12-27 · `onOpenChange` passes its event (K-10, D-52)
+
+- `onOpenChange(open, event)` passes the pointer, focus or key event that did it; a tooltip that waits passes the one that started the wait.
+- Only changes are told. A blur or a press while it was closed used to say `false`, and on React 19 one opening could be told twice (the pointer, then the popover's own `toggle`). Held by the behaviour `open-change` suite.
+
+### 2026-12-27 · A long word breaks (C5B-12)
+
+- An unbroken name wider than the 288 plate breaks inside it, as Toggletip's; it was painted past the edge.

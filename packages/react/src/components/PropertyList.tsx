@@ -32,8 +32,8 @@ interface ListContext {
   endDrag: (commit: boolean) => void;
   keyMove: (index: number, label: string, event: ReactKeyboardEvent<HTMLButtonElement>) => void;
 }
-const PropertyListContext = createContext<ListContext | null>(null);
-const ItemIndex = createContext(0);
+const PropertyListContext = /* @__PURE__ */ createContext<ListContext | null>(null);
+const ItemIndex = /* @__PURE__ */ createContext(0);
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
 /**
@@ -41,7 +41,7 @@ const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean
  * handle with the pointer, or with ArrowUp/ArrowDown when the handle has focus; the move is
  * announced, and focus stays on the moved item's handle.
  */
-export const PropertyList = forwardRef<HTMLUListElement, PropertyListProps>(function PropertyList(
+export const PropertyList = /* @__PURE__ */ forwardRef<HTMLUListElement, PropertyListProps>(function PropertyList(
   { label, onReorder, className, children, ...rest }, ref,
 ) {
   const items = Children.toArray(children).filter(isValidElement);
@@ -100,8 +100,11 @@ export const PropertyList = forwardRef<HTMLUListElement, PropertyListProps>(func
     moveDrag: event => {
       if (!drag.current) return;
       const next = slotAt(event.clientY);
-      dropRef.current = next && !next.noop ? { slot: next.slot, top: next.top } : null;
-      setDrop(dropRef.current);
+      const place = next && !next.noop ? { slot: next.slot, top: next.top } : null;
+      // A move within the same place draws nothing new, so the rows don't render for each one (K-14).
+      if (place?.slot === dropRef.current?.slot && place?.top === dropRef.current?.top) return;
+      dropRef.current = place;
+      setDrop(place);
     },
     endDrag: commit => {
       const state = drag.current;
@@ -143,7 +146,7 @@ export const PropertyList = forwardRef<HTMLUListElement, PropertyListProps>(func
   </PropertyListContext.Provider>;
 });
 
-export const PropertyListItem = forwardRef<HTMLLIElement, PropertyListItemProps>(function PropertyListItem(
+export const PropertyListItem = /* @__PURE__ */ forwardRef<HTMLLIElement, PropertyListItemProps>(function PropertyListItem(
   { label, inactive, actions, className, children, ...rest }, ref,
 ) {
   const list = useContext(PropertyListContext);

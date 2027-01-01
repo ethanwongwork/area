@@ -28,5 +28,5 @@ export function useTabIndicator(list: { current: HTMLElement | null }, buttons: 
     };
     // At the next frame and on every resize, on the layout already done (after-layout.ts).
     return observeLayout([host, ...buttons.current.values()], place);
-  }, [selected, key]);
+  }, [selected, key]); // eslint-disable-line react-hooks/exhaustive-deps -- the refs are read when it places; selected and key say when the tabs change
 }

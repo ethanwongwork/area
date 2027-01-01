@@ -58,7 +58,7 @@
     --_thumb-corner: max(min(var(--area-radius-floor), max(var(--area-radius-min), round(down, calc(var(--_thumb) * var(--area-radius-factor)), 2px))), calc(var(--_track-corner) - var(--_track-inset)), var(--area-pill-segmented) * var(--area-radius-full));
     --_thumb-bg: light-dark(var(--area-bg-surface), var(--area-bg-component-active)); /* spec: the white thumb in light */
     --_thumb-edge: var(--area-edge-selected);
-    --_thumb-shadow: var(--area-shadow-control);
+    --_thumb-shadow: var(--area-shadow-control-framed);
     gap: var(--_track-inset);
     block-size: var(--_track-height);
     padding: var(--_track-inset);
@@ -68,7 +68,9 @@
     outline-offset: calc(-1 * var(--area-border-width));
   }
 
-  .area-segmented--icon-only .area-segmented__item { inline-size: var(--_item); padding-inline: 0; }
+  .area-segmented--icon-only .area-segmented__item { padding-inline: 0; }
+  /* A square, unless the options share the width of their container (X-03). */
+  .area-segmented--icon-only:not(.area-segmented--full-width) .area-segmented__item { inline-size: var(--_item); }
   .area-segmented {
     --_height: var(--area-control-md);
     --_icon: var(--area-icon-md);
@@ -120,7 +122,7 @@
   .area-segmented__item[data-selected] { transition-duration: var(--area-hover-in); }
   @media (hover: hover) {
     .area-segmented__item:hover:not([data-selected]):not(:disabled) {
-      background-color: var(--area-bg-hover);
+      background-color: var(--area-bg-hover-track);
       transition-duration: var(--area-hover-in);
     }
   }
@@ -155,7 +157,7 @@
     position: absolute;
     z-index: 0;
     inset-block-start: var(--_inset);
-    inset-inline-start: 0;
+    left: 0; /* physical: --_plate-x is the option's left edge in either direction, as Nav's and Tabs' (SF-25) */
     inline-size: var(--_plate-w);
     block-size: var(--_item);
     box-sizing: border-box;
@@ -169,6 +171,9 @@
   }
   .area-segmented[data-plate] .area-segmented__item { position: relative; z-index: 1; }
   .area-segmented[data-plate] .area-segmented__item[data-selected] { background-color: transparent; border-color: transparent; box-shadow: none; }
+  /* The chosen option presses too (DESIGN_SYSTEM.md, "Press shows on every item"; owner 2026-12-22): the pressed plate,
+     over its raised one. */
+  .area-segmented .area-segmented__item[data-selected]:active:not(:disabled) { background-color: var(--area-bg-component-pressed); }
 
   .area-segmented__item:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);
@@ -194,10 +199,8 @@
 
   /* Outer-edge optical insets are shared in inset.css. */
 
-  .area-segmented__item:has(> .area-segmented__icon:only-child) {
-    padding-inline: 0;
-    inline-size: var(--_item);
-  }
+  .area-segmented__item:has(> .area-segmented__icon:only-child) { padding-inline: 0; }
+  .area-segmented:not(.area-segmented--full-width) .area-segmented__item:has(> .area-segmented__icon:only-child) { inline-size: var(--_item); }
 
   /*
    * Stretched to its container, with the items sharing the width equally. On a panel row

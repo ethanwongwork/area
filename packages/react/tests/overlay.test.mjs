@@ -23,6 +23,16 @@ test('flips to the opposite side only when it has more room', () => {
   assert.equal(place({ x: 900, y: 300, width: 40, height: 32 }, { side: 'right' }).side, 'left');
 });
 
+test('beside a trigger with room at neither side, it falls below or above and stays in the window (C5B-02)', () => {
+  const narrow = (anchor, floating, height = 700) => computePosition(anchor, floating, { width: 375, height }, { side: 'right', align: 'center', offset: 4, padding: 8 });
+  const below = narrow({ x: 150, y: 200, width: 80, height: 32 }, { width: 288, height: 120 });
+  assert.deepEqual([below.side, below.x, below.y], ['bottom', 46, 236]);
+  assert.equal(narrow({ x: 150, y: 600, width: 80, height: 32 }, { width: 288, height: 120 }).side, 'top');
+  // Under 96 above and below, it covers its trigger rather than leave the window, on the roomier side (138 to 133).
+  const short = narrow({ x: 150, y: 60, width: 80, height: 32 }, { width: 288, height: 120 }, 150);
+  assert.equal(short.side, 'left'); assert.ok(short.x >= 8 && short.x + 288 <= 367);
+});
+
 test('aligns on the cross axis and shifts inside the padded viewport', () => {
   assert.equal(place({ x: 500, y: 100, width: 80, height: 32 }, { align: 'end' }).x, 500 + 80 - 200);
   assert.equal(place({ x: 100, y: 100, width: 80, height: 32 }, { align: 'center' }).x, 100 + 40 - 100);

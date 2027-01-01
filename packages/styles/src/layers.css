@@ -89,7 +89,7 @@
   /* An Asset card paints the recessed ground (bg-subtle) under its head, so its More and Copy buttons step their plates
      from it (owner, round 60: "make sure the backplate on the button is accessible": on the page's plate the hover read
      #f3 on the card's #f7, 1.04:1; from the recessed ground #eb, 1.11:1, the step every plate takes from its ground). A
-     soft Surface paints the recessed ground too, and so does a preview choice card (Radio and Checkbox
+     soft Surface paints the recessed ground too, and so does a chosen preview choice card (Radio and Checkbox
      `layout="preview"`), the soft ground its picture sits on, a thumbnail choice's picture frame (`layout="thumbnail"`), Plan's steps box (an open item's steps) and a pictured
      Approval choice's frame. */
   /* Card tone's two grounds (owner, 2026-10-22; color/layers.ts): a Card paints the card tone (Auto: raised) and an
@@ -156,10 +156,10 @@
   }
   /* A well (`bg-well`, color/layers.ts): a fill painted to be seen, the recessed tone but never closer to the page than the
      page's own control fill, so it shows at Layer contrast 0, where the recessed tone is the page (2026-11-01: Table's
-     header had painted the page there). Controls in it step from it. A soft Surface, a preview choice card and Plan's
+     header had painted the page there). Controls in it step from it. A soft Surface, a chosen preview choice card and Plan's
      steps stay recessed: Flat keeps them flat (owner, 2026-10-29, Surface's spec; cohesion.test.mjs and layers.test.ts
      hold it). */
-  :where(.area-table th),
+  :where(.area-table th:not([scope="row"])),
   [data-area-ground="well"] {
     --area-bg-component: var(--area-bg-component-well);
     --area-bg-component-hover: var(--area-bg-component-well-hover);
@@ -203,7 +203,7 @@
     .area-asset-card--overlay.area-asset-card--image > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--group > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--screen > .area-asset-card__head > .area-asset-card__actions, .area-asset-card__badge,
     .area-titlebar:not(.area-titlebar--floating), .area-panel--flush, .area-asset-card__frame, .area-asset-card--raised > .area-asset-card__frame,
     .area-asset-card:not(.area-asset-card--containerless, .area-asset-card--raised), .area-design-card__ground, .area-surface--soft,
-    .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th
+    .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th:not([scope="row"])
   ),
   [data-area-ground],
   :where([data-area-theme], [data-area-neutral], [data-area-ground-light], [data-area-ground-dark], [data-area-layers-light],
@@ -216,8 +216,8 @@
           max(l, pow(calc(4.6 * (pow(var(--area-layer-light-muted), 3) + 0.05) - 0.05), 0.333333)) c h)
         calc(25% * var(--area-fill-pressed-step))),
       color-mix(in oklab, var(--area-bg-component-active),
-        oklch(from color-mix(in oklab, var(--area-bg-component-active), var(--area-fg-default) 14%)
-          min(l, pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) c h)
+        oklch(from var(--area-bg-component-active)
+          min(l + 0.04, pow(max(0, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.333333)) c h)
         calc(25% * var(--area-fill-pressed-step)))); /* spec */
     /* The press on a control fill (plan B7.4): Segmented's and soft Toggle group's options on their track, Board's add
        row. The translucent pressed wash (`wash-pressed-*`, emit/base.ts), capped at the alpha where the muted label keeps
@@ -229,6 +229,10 @@
         calc(1 - (1.055 * pow(calc(4.6 * (pow(var(--area-layer-light-muted), 3) + 0.05) - 0.05), 0.416667) - 0.055) / (1.055 * pow(l, 1.25) - 0.055))))),
       oklch(from var(--area-bg-component) 1 0 0 / max(0, min(var(--area-wash-pressed-dark),
         calc((1.055 * pow(max(0.0031308, calc((pow(var(--area-layer-dark-muted), 3) + 0.05) / 4.6 - 0.05)), 0.416667) - 1.055 * pow(l, 1.25)) / (1.055 - 1.055 * pow(l, 1.25))))))); /* spec */
+    /* The hover on the same tracks: half the press, so where the cap holds the press down (5.4% black on a Board column's
+       ground in light) the hover comes down with it and the press still shows (system review 2026-12-22, SW-06: hover
+       5% and press 5.4% were one colour). At the defaults 4.2% black on the page's track, 7.8% white in dark. */
+    --area-bg-hover-track: color-mix(in srgb, var(--area-bg-pressed-track) 50%, transparent);
   }
   /* The translucent pressed plate is derived with its twins in tokens (emit/base.ts), from the Pressed fill setting. */
 
@@ -270,7 +274,7 @@
     --area-edge-shift-light: max(0, calc(var(--area-layer-light-page) - var(--area-layer-light-recessed)));
     --area-edge-shift-dark: max(0, calc(var(--area-layer-dark-recessed) - var(--area-layer-dark-raised)));
   }
-  :where(.area-table th), [data-area-ground="well"] {
+  :where(.area-table th:not([scope="row"])), [data-area-ground="well"] {
     --area-edge-shift-light: max(0, calc(var(--area-layer-light-page) - var(--area-layer-light-well)));
     --area-edge-shift-dark: max(0, calc(var(--area-layer-dark-well) - var(--area-layer-dark-raised)));
   }
@@ -298,7 +302,7 @@
     .area-surface--surface, .area-asset-card--raised, .area-asset-card--overlay.area-asset-card--image > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--group > .area-asset-card__head > .area-asset-card__actions, .area-asset-card--overlay.area-asset-card--screen > .area-asset-card__head > .area-asset-card__actions, .area-asset-card__badge, [data-area-ground="raised"], [data-area-ground="float"],
     .area-titlebar:not(.area-titlebar--floating), .area-panel--flush, [data-area-ground="page"],
     .area-asset-card__frame, [data-area-ground="frame"], .area-asset-card--raised > .area-asset-card__frame, [data-area-ground="frame-raised"],
-    .area-surface--soft, .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th, [data-area-ground="well"],
+    .area-surface--soft, .area-radio--surface.area-radio--preview, .area-checkbox--surface.area-checkbox--preview, .area-radio--thumbnail > .area-radio__visual, .area-checkbox--thumbnail > .area-checkbox__visual, .area-plan__steps, .area-approval__visual, .area-table th:not([scope="row"]), [data-area-ground="well"],
     [data-area-ground="recessed"], .area-card, [data-area-ground="card"],
     .area-asset-card:not(.area-asset-card--containerless, .area-asset-card--raised), .area-design-card__ground, [data-area-ground="tile"]) > * {
     --area-border-decorative: light-dark(oklab(from var(--area-border-decorative-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-border-decorative-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
@@ -315,7 +319,7 @@
     --area-edge-control-strong: light-dark(oklab(from var(--area-edge-control-strong-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-edge-control-strong-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
     --area-fill-toggle: light-dark(oklab(from var(--area-fill-toggle-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-fill-toggle-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
     --area-fill-toggle-hover: light-dark(oklab(from var(--area-fill-toggle-hover-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-fill-toggle-hover-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
-    --area-composer-edge: light-dark(oklab(from var(--area-composer-edge-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-composer-edge-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
+    --area-composer-edge: light-dark(var(--area-edge-blocks-control), oklab(from var(--area-composer-edge-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
     --area-composer-focus-color: light-dark(oklab(from var(--area-composer-focus-color-page) calc(l - var(--area-edge-shift-light) * (1 - var(--area-contrast-more))) a b), oklab(from var(--area-composer-focus-color-page) calc(l + var(--area-edge-shift-dark) * (1 - var(--area-contrast-more))) a b));
     --area-fill-track: light-dark(oklab(from var(--area-fill-track-page) calc(l - var(--area-edge-shift-light)) a b), oklab(from var(--area-fill-track-page) calc(l + var(--area-edge-shift-dark)) a b));
     --area-fill-track-hover: light-dark(oklab(from var(--area-fill-track-hover-page) calc(l - var(--area-edge-shift-light)) a b), oklab(from var(--area-fill-track-hover-page) calc(l + var(--area-edge-shift-dark)) a b));
@@ -506,7 +510,7 @@
       --area-selection-band-hover: var(--area-selection-band-recessed-hover);
     }
   }
-  :where(.area-table th, [data-area-ground="well"]) {
+  :where(.area-table th:not([scope="row"]), [data-area-ground="well"]) {
     :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
     :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
     :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),
@@ -678,7 +682,7 @@
       --area-selection-band-hover: var(--area-selection-band-recessed-hover);
     }
   }
-  @scope (.area-table th, [data-area-ground="well"]) {
+  @scope (.area-table th:not([scope="row"]), [data-area-ground="well"]) {
     :where([data-area-theme]), :where([data-area-neutral]), :where([data-area-tint-hue]), :where([data-area-tint-hue-dark]), :where([data-area-colours]), :where([data-area-tint-light]),
     :where([data-area-tint-dark]), :where([data-area-ink-tint]), :where([data-area-accent]), :where([data-area-accent-strength]), :where([data-area-solid-light]), :where([data-area-solid-dark]),
     :where([data-area-label-tint]), :where([data-area-status-colours]), :where([data-area-tone-tint]), :where([data-area-tone-contrast]), :where([data-area-series-lightness]), :where([data-area-regular-weight]),

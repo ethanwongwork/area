@@ -39,7 +39,7 @@ test('every root takes the shell\'s tiers and soft; states set --_field-edge, ne
   for (const root of ROOTS) assert.ok(split(soft.selector).includes(`.${root}.${root}--soft`), `${root} soft is not the shell's`);
   assert.match(soft.body, /--_border-hover:\s*var\(--_border-soft-hover\)/, 'a soft field shows no edge under the pointer');
   const roots = ruleWith(s => s.startsWith('.area-input, .area-number-field, .area-input-group'), b => /--_border-soft-hover:/.test(b));
-  assert.match(roots.body, /--_border-soft-hover:\s*var\(--area-input-edge\)/, 'soft hover is not the control edge');
+  assert.match(roots.body, /--_border-soft-hover:\s*var\(--area-input-edge-hover\)/, 'soft hover is not the control hover edge (D-10: it fades under the outline rest edge)');
   // Hover and focus reach every shell, and set the edge through the variable.
   const hover = rules.find(r => /:hover/.test(r.selector) && /--_field-edge:\s*var\(--_border-hover\)/.test(r.body));
   const focus = rules.find(r => /focus/.test(r.selector) && /--_field-edge:\s*var\(--_border-focus\)/.test(r.body) && /outline:/.test(r.body));

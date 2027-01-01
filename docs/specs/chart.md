@@ -84,12 +84,13 @@ root          div.area-chart                  owns: kind, size (--_chart-height)
       line    path.area-chart__line           a series' line: 1.5, the series mark, round caps and joins
       guide   line.area-chart__guide          the hovered x on a line or area: 1px dashed 2 2, the guide grey
       dot     circle.area-chart__dot          a point at the hovered x: r 4, a 2 ring in the ground
-      center  text.area-chart__center         the donut's total: title-sm, 500
+      track   path.area-chart__track          a donut whose total is 0: the whole ring in `fill-track`, as Meter's rest
+      center  text.area-chart__center         the donut's total: title-sm, 400
       center-label text                       what it counts: the data label style
     tooltip   div.area-tooltip.area-chart__tooltip   Area's Tooltip: title, then a row per series (key 8, name, value)
   table       div.area-chart__table           Area's Table in the plot's place (view="table"); else a hidden one (.area-sr-only)
   empty       div.area-chart__empty           emptyText in the plot's place
-  legend      div.area-chart__legend          16 between items, 4 between rows
+  legend      div.area-chart__legend          16 between items; wrapped rows 24 apart
     legend-item button[aria-pressed]          key 8 (corner 2), 8 to its label; text-xs muted
     view      Button ghost sm (selected)      "Show table", at the legend's end
 number        div.area-chart.area-chart--number  4 between parts
@@ -117,16 +118,16 @@ at the top (half a label line clears the top tick), and 4 + one label line (14 a
 | Gridlines | 1px `--area-edge-dividers`, horizontal only; baseline `--area-border-divider` | Kit: grid decorative, baseline divider; "horizontal only, no y-axis line, one baseline" (round 1) | Gridlines take the Dividers stroke group (the 2026-10-30 rule for every divider) |
 | Guide | 1px dashed 2 2, the muted ink at 45% over the ground | Kit round 6 | — |
 | Labels | text-xs (11/14 at type 13), the UI sans, tabular, fg-muted (owner, 2026-11-11, plan A9.11; was Geist Mono); y labels 8 from the plot, x labels 4 under | Kit (round 3, round 9); area-type-usage "a data label" | — |
-| Ticks | about one per 48 of height, at round steps (1, 2, 2.5, 5 × 10ⁿ) from zero | Kit `ticksFor` (4 on 192) | — |
-| X labels | bars: every category that fits (label + 16), else every second, third…; lines: about one per 96, the ends always | Kit `tickIdx` (one per 96) | Categories are each a name worth reading, so bars show them all where they fit |
-| Legend | key 8 square, corner 2, 8 to its words; items 16 apart, 4 between rows; text-xs, fg-muted; 12 under the plot | Kit legend (round 9: blocks 12 apart) | Words in the sans (area-type-usage: numbers in mono, words in Geist) |
+| Ticks | about one per 48 of height, at round steps (1, 2, 2.5, 5 × 10ⁿ) from zero, written with the decimals the step has | Kit `ticksFor` (4 on 192) | — |
+| X labels | bars: every category that fits (label + 16), else every second, third…; lines: about one per 96, the ends always; in every kind only labels that stand 8 clear of the next and inside the plot, a longer one cut with an ellipsis (the tooltip and the table keep it whole) | Kit `tickIdx` (one per 96) | Categories are each a name worth reading, so bars show them all where they fit |
+| Legend | key 8 square, corner 2, 8 to its words; items 16 apart, wrapped rows 24 from top to top; text-xs, fg-muted; 12 under the plot | Kit legend (round 9: blocks 12 apart) | Words in the sans (area-type-usage: numbers in mono, words in Geist) |
 | Hidden series | the key empties to the trough with the control edge, the words struck through; at least one stays | Chat app `._LegendItem[data-d-hidden]`; kit (opacity 0.4, one stays) | Opacity took the words under 4.5:1; the strike and the empty key say "off" at full contrast |
 | Tooltip | Area's Tooltip (inverse ground), the x in 500, then rows: key 8, name, value tabular, 8 apart (16 before the value) | Cursor chat tooltip (context, labels, values 500 tabular, 16 between label and value); the kit used `.area-tooltip` | The value stays regular: the tooltip's one strong line is its title |
 | Tooltip place | beside the x, 12 off, on the side with more room (a donut: outside its ring), held inside the plot's box; top at the plot's top | Tremor's crosshair tooltip | — |
 | Colours | series n by place (1–8, cycling): `-fill` for bars, areas, keys, donut parts; the mark `--area-series-<n>` for lines; `color` overrides | DESIGN_SYSTEM.md data colours | — |
 | Donut total | title-sm with its tracking, 400, sans, tabular (plan A9.11; was 500 mono); its label under it in the data label style | Kit `.studio-data__total` (title-sm mono 500); Notion 42.6/600 over 12 | — |
-| Number | label text-base muted; figure title-lg regular tabular (CardValue); change a soft Badge with an up / down arrow, note text-xs sans muted; 4 between parts, 8 in the change row | Kit stat tile (CardValue, Badge soft, note in the label style) | — |
-| Empty | `emptyText` "No values yet", fg-muted, centred in the plot's height | WRITING.md (name what is missing) | — |
+| Number | label text-base muted; figure title-lg regular tabular (CardValue); change a soft Badge with an up / down arrow, note text-xs sans muted; 4 between parts, 8 in the change row; a figure wider than the chart wraps, never cut | Kit stat tile (CardValue, Badge soft, note in the label style) | — |
+| Empty | no rows, or no number in any of them: `emptyText` "No values yet", fg-muted, centred in the plot's height | WRITING.md (name what is missing) | — |
 | Loading | Skeleton block filling the plot's box, with `delay`; root `aria-busy` | Skeleton `delay` (V6); Table's loading | — |
 
 - The plot heights are named once on the root, `--_plot-sm` / `-md` / `-lg` (128 / 192 / 256); the donut's sm and lg read them (its md, 160, is its own). Fixed at every type and density, marked so on their lines; `Chart.tsx` draws in the same numbers (`HEIGHT`, `RING`) and says so.
@@ -234,3 +235,55 @@ the repository.
 ## System status step C, 2026-11-18 (shared sources)
 
 The repeated 128 and 192 became named plot heights. Nothing moved. Open for the owner: whether plot heights should follow type.
+
+## Legend targets, 2026-12-22 (system review, SF-01)
+
+- **What changed:** a legend that wraps stands its rows 24 apart (they were 18), and each toggle owns a 24 target through
+  the shared rule (inset.css). A legend on one row looks as it did.
+- **Why:** DA-15 in `docs/research/system-review-2026-12-22`; WCAG 2.5.8. Held by the behaviour `hit` suite.
+
+## The baseline keeps its rung, 2026-12-22 (system review, SF-10)
+
+- The review listed the baseline with three rules to move to `edge-dividers` (C-12) unless a spec gives a reason. It does:
+  the baseline is the value zero. On the gridlines' own line a chart with bars above and below it loses its zero, and
+  Dividers stroke 0 would remove it. It stays `border-divider`; nothing changed.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · A stop only while it scrolls (SF-49)
+
+- The scroller is a Tab stop only while it has something to scroll (`useScrollStop`, scroll-stop.ts), and a named one is a region: Scroll area by `viewportProps`, Code block by its title, Table by its name or its caption. A focused region that stops scrolling keeps focus until it leaves. The chart's hidden table is no scroller, so it adds no unseen stop.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `locale`; without it, numbers and shares are written in the browser's language (were always en-US), a server's in en-US.
+
+### 2026-12-23 · The legend and the data table (system review, DA-23, DA-24)
+
+- A legend name that wraps reads from its start with its key on its first line (it was centred). Pointed at, a name takes an underline, as Code block's text controls do; the ink stays.
+- The last series shown says it can't be hidden (`aria-disabled`) and stays in reach; pressing it did nothing, silently.
+- The data table's first cell in a row is its heading (`th scope="row"`), so values are read with their category.
+
+### 2026-12-27 · A long number stays in its chart (data/note-1)
+
+- A figure of 21 characters stood 265 wide in a chart of 180 (326 at type 16). It wraps inside the chart. It is not cut with an ellipsis, as a control's text is: a number missing its last digits reads as another number.
+
+### 2026-12-27 · Labels, small numbers and many rows (system review, C5C-01, 02, 09, 10, 16, 17, 24, 30)
+
+- Ticks take their decimals from the step: 0.0012 and 0.0031 read 0, 0, 0, 0, 0 up the axis and read 0.001, 0.002… now.
+- X labels are chosen by their measured widths: dates at 360 overlapped by 20.6 and long names by 109.6, running 25.7 out of the chart (115.6 at type 16). They keep 8 between them and none leaves the plot, at type 12, 13 and 16, right to left too.
+- A bar is never under 1 wide nor past its band: at 150 stacked rows it was 0.21 and drawn backwards.
+- A donut's label is cut to the hole's width at its own height, and a long total steps its size down. Still too wide at its smallest, it takes two lines, broken where the digits group (a 14-digit total at `sm`, type 16, was 13.9 wider than the hole; it stands 4.4 clear); only a figure with no such place, or too long for two lines, ends in an ellipsis.
+- Rows without one number are empty. A donut's parts are keyed by place, so two rows of one name toggle apart. The legend's line shows on hover only in forced colors; its rows start on one edge and the table's toggle has a row of its own.
+- Held by `tests/behaviour/suites/data-cards.test.mjs`.
+- A chart that is not displayed (a tab not selected, `display: none`) threw as it measured its text and took the page down, as did a `formatX` that returns a space (RV-01). It measures only what is drawn, and again when it is shown; a DOM that measures no text keeps the estimate. Held by `tests/behaviour/suites/shown.test.mjs`.
+
+### 2026-12-28 · A donut whose total is 0 (C5C-16)
+
+- Owner took the recommendation: the ring is an empty track, `fill-track` as Meter's and Progress's, with "0" in the middle as before. It drew no ring. In forced colors it is Canvas with a CanvasText edge, as Meter's rest. Held by `data-cards` and, not displayed, by `shown` (behaviour suites).

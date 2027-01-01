@@ -30,7 +30,8 @@
      2026-11-14) take the same stack on the same ground. Their edge is the same Floating edge drawn inside
      (`--_float-frame`, an inset ring), so a bar's inset holds no border term and its controls sit the inset from the
      outer edge at every Stroke width; each bar reads `var(--_float-frame), var(--_float-shadow)` as its box-shadow
-     (toolbar.css, selection-bar.css, titlebar.css). A material replaces a chrome bar's shadow (material.css). */
+     (toolbar.css, selection-bar.css, titlebar.css). Under a material the Toolbar's surface is an overlay as the others are;
+     the Selection bar and Titlebar take none (material.css). */
   :where(.area-toolbar--surface, .area-selection-bar--floating, .area-titlebar--floating) {
     --_float-frame: inset 0 0 0 var(--area-border-width) var(--area-edge-floating);
   }
@@ -40,6 +41,7 @@
     border: var(--area-border-width) solid var(--area-edge-floating);
     background-color: var(--area-bg-float);
     color: var(--area-fg-default);
+    font-weight: var(--area-weight-regular); /* never the trigger's: a list opened inside strong text drew every option strong and the chosen one lighter (SF-32, 2026-12-22) */
     box-shadow: var(--_float-shadow);
   }
   /* Select's native picker: the same frame and stack (and the field list's corner, below), on the pseudo-element. */

@@ -1,9 +1,15 @@
 # The construction system at 16px
 
-The rules every Area icon is drawn to, enforced where measurable by `packages/icons/scripts/generate.mjs`. Moved verbatim from SKILL.md (2026-10-19).
+The rules every Area icon is drawn to, enforced where measurable by `packages/icons/scripts/generate.mjs`. Moved from SKILL.md (2026-10-19).
+
+**Corrected 2026-12-22.** The outline system of 2026-12-03 (`docs/research/icon-system-2026-12-03/SYSTEM.md`) and the owner's
+66 amendments to it (`ROLLOUT.md`, 2026-12-03 to 2026-12-15) are folded in here. A later amendment replaces an earlier one, so
+only what still holds is written; "am. 56" names the amendment. Where a dated line below disagrees with "The system in
+numbers", the numbers win.
 
 ## Contents
 
+- The system in numbers
 - Weight
 - Pixel grid
 - Keylines
@@ -23,8 +29,33 @@ The rules every Area icon is drawn to, enforced where measurable by `packages/ic
 - Cohesion
 
 
-**Weight.** `--area-weight-icon`, 1.125px for Geist. Sources are authored at 1.25px and
-judged at 1.125px. Ink = centre-line + 0.5625px on each side.
+**The system in numbers.** All on the centre-line unless it says ink.
+
+| What | Value |
+|---|---|
+| Line | 1.0625 at 16 at type 13; authored at 1.25; judged at 1.125 |
+| Space between two strokes that do not touch | 2.5 or more (1.375 of ink at the lint's line); parallel lines prefer 3. The lint fails under 1.125 of ink |
+| Parallel 45° runs | 2.83, the lattice's step, meets the 2.5 (am. 7) |
+| Corner radius | 1; 0.5 on a closed part whose short side is under 3.5 (am. 1) |
+| Dots | ⌀2 a mark; ⌀1.75 the dot of i, ! and ?; ⌀1.5 a detail; ⌀3.5 the notification badge |
+| Dot of i, ! and ? | centre 2.375 from the end of its stem or hook (am. 62, 66) |
+| Sign on a corner | centre 12, 12: + and − arms 4, × 3 × 3, ✓ 4.5 × 3 |
+| Sign in a ring | + and − arms 5, × 4 × 4, ✓ 2 / 4 |
+| Square, wide, tall frame, ring | 11 × 11; 12 × 9 or 10; 9 or 10 × 12; r 6 |
+| Shortest piece of outline left beside a cut | 2; a shorter stub is dropped (am. 6) |
+
+*Character first* (am. 11): an object keeps its drawing and stays itself; these numbers are applied to it. Never rebuild an
+object from straight runs, square off a round form or re-proportion it for the lattice. A cloud is round underneath (am. 12).
+flame, the sparkles, wand, rocket, key, moon and library keep their curves (am. 2). Where a number would cost the object its
+character, keep the character and record the exception.
+
+*One part, one drawing* (am. 13): a part that recurs (pen, arrow, text, person, lock, lens, cog) is used exactly.
+
+*An icon the owner brings as a picture* is matched, not reinterpreted (am. 41).
+
+**Weight.** `--area-weight-icon`: 1.0625px at 16 at type 13, growing with the type (owner, 2026-12-09, am. 44). Sources are
+authored at 1.25px. The lint still judges gaps and keylines at 1.125px (`LINT_WEIGHT`), on purpose, so a drawing holds at
+both; every ink measure below is at 1.125. Ink = centre-line + 0.5625px on each side.
 
 **Pixel grid.** Every horizontal or vertical stroke, rect edge and circle extreme sits on
 the 0.5px grid. The whole-pixel grid lands on device-pixel edges at 2×. At 1×, a line on a
@@ -53,26 +84,24 @@ open lines (cross, close, check), reach to within about a pixel of it.
 
 **Negative space.** Negative space is designed like ink. Measure it in ink at 1.125px;
 the lint prints every gap and counter with `--report`.
-- **Gaps** between separate shapes come from a scale. No gap is narrower than the line (owner, 2026-11-01: at 16 the
-  0.875–1.125 *detail* step of the 2026-09-28 detail round read as clumped lines, and Lucide and Tabler keep 1.33);
-  the one exception is the ⌀1.5 dot under a !, i or ? stem (0.94, owner, 2026-10-03). Tight runs to 1.75:
-  - *tight*, 1.125–1.625px: satellites such as the bell's clapper, the dot of an i or !,
-    and a gear's hub, and overlap cuts (a gap equal to the line, 1.125px);
-  - *standard*, 1.75–2px (3px between centre-lines): parallel strokes, bars, a pupil or
-    check inside its surround;
-  - *open*, 2.5px or more: space that no longer reads as a gap.
-  Anything else is a near miss. Change it until it is one of the three, or join the shapes.
-  Cursor's rule is the floor: cuts of 2.5 grid units or less blur into one shape.
-- **Counters.** Enclosed pockets use the same scale, with a floor of 1.5 (owner, 2026-11-01). A satellite pocket,
-  such as a clapper cup or a document's fold, may be tight (1.5–1.75). Every other pocket is standard (1.75px or more;
-  1.875 for a 3px bar or an r 1.5 ring). Anything
+- **Gaps** between separate shapes have one floor, 2.5 between centre-lines, which is 1.375 of ink (SYSTEM.md section 5,
+  2026-12-03). It holds for overlap cuts, badges, satellites and neighbours alike; parallel lines and repeated parts prefer 3.
+  A wider gap is free: the tight / standard / open steps of 2026-11-01, and the near miss between 2 and 2.5, are retired. The
+  lint fails under 1.125, the line. Between the two (2.25 to 2.5) is for a drawing that cannot keep 2.5 even after losing a
+  detail, recorded. Exceptions:
+  - the dot of an i, ! or ? sits one line from its stem (0.94 at 1.125);
+  - a sign inside a container takes the detail step, 0.875 to 0.94 from the frame, so it is as large as the room allows (am. 15);
+  - `data-gap="close"`, 2 between centre-lines, for a detail inside or against its own body, never between two objects (am. 42);
+  - the flat slash against the base it crosses (am. 10).
+- **Counters.** An enclosed pocket has a floor of 1.5 of ink (owner, 2026-11-01), and aims at 1.75 or more (1.875 for a 3px
+  bar or an r 1.5 ring). A satellite pocket, such as a clapper cup or a document's fold, may stay at 1.5–1.75. Anything
   smaller reads as a blot at 16px: the r 1.5 clapper cup was 0.43, and Fluent's 3px
   dog-ear is 0.66 at this weight. Grow the pocket until it reaches a step, or remove it.
   A U shape (straight sides and a round bottom) holds a larger counter than a half-circle
   of the same width.
 - **Wedges** where two lines meet at an angle are allowed. A layering line (a fold, a
-  flap) must leave its pocket on the scale: the document's fold is 4px (tight 1.35), and
-  the folder's flap closes the tab, leaving a standard 1.93px pocket. It doesn't run across
+  flap) must leave its pocket over the floor: the document's fold is 4px (tight 1.35), and
+  the folder's flap closes the tab, leaving a 1.93px pocket. It doesn't run across
   the whole folder.
 - **Junctions** (delegated 2026-11-29; audit `junctions.darkness`, research A.6): where three or more strokes meet at
   one point the join reads darker than any crossing (1.8 × a lone stroke or more). Relieve it with the set's own
@@ -89,21 +118,19 @@ the lint prints every gap and counter with `--report`.
 - ring: r 6 at 8,8 (info, help, clock, token, status-available, any circled glyph);
 - check: 45° arms in a 1:2 ratio. Standalone it is 3.5 / 7 (M3 8 L6.5 11.5 L13.5 4.5).
   Inside a ring it is 2 / 4 (M5 8 L7 10 L11 6);
-- corner radius, on the centre-line, set by the frame's size, never by the object (owner, 2026-11-01:
-  folders at r 1.5 sat beside keyboards and cameras of the same 12 × 10 at r 2), and on the less round scale the owner
-  chose the same day (about Lucide's 1.33 at 16):
-  - 1.5px for a frame 9 or more long and 7 or more high: document page, folder, bookmark, mail, calendar, camera,
-    laptop, wallet, panel, the scan corners;
-  - 1px for a frame 5 to 8 (copy's sheets, the booleans' squares, lock and gift bodies, folders' back copy), and for
-    bars 3px tall and small parts (the trash handle, a phone in devices, building's annex);
-  - an unstroked small solid (fill only, no centre-line) takes r 0.5 on its corners: the frame rule is for stroked frames'
-    centre-lines, and r 1 rounds half of piano's 2.5-wide black keys (delegated 2026-11-29);
+- corner radius, on the centre-line, set by the part's size, never by the object (SYSTEM.md section 4, am. 1; the 1.5 of
+  2026-11-01 is retired):
+  - 1px for every frame and part whose short side is 3.5 or more, and for a join of two straight runs at 90° or wider;
+  - 0.5px for a closed part whose short side is under 3.5 (a bar, key, tab, handle, small box) and for points under 90°.
+    An open piece of a larger frame takes the frame's radius;
+  - an unstroked small solid takes r 0.5 on its corners (piano's black keys, delegated 2026-11-29);
+  - tips of chevrons, arrowheads and checks keep a plain round join, no fillet (am. 5, 14);
   - a curve that belongs to a glyph, a figure or an organic shape is not a corner and keeps its drawing (command's
     loops, braces, quote, the person's shoulders, bug, gauge, the database cylinder), and an object whose roundness is
     its shape keeps it (mouse, gamepad, the handset, toggle). `docs/research/icon-cohesion-2026-10-31/tools/reradius.py`
-    changes a radius without moving the shape; `tools/radii.py` audits it;
+    changes a radius without moving the shape; the audit's `radii` check lists the frames off the rule;
 - overlap cut: where one shape passes behind another (shapes' circle), the hidden part
-  stops so the gap equals the line (2.25px between centre-lines, 1.125px of space).
+  stops 2.5px short, centre to centre (1.375px of space; 2.25 until 2026-12-03).
   Owner, round 4: 3px read too far. **A gap is information, never style** (owner, 2026-10-02,
   from Cursor's set): the overlap cut separates layers (a stack's back copy, a figure or coin behind
   another, the sun behind a cloud) and a mark or badge from its host. Shapes on one plane cross
@@ -124,10 +151,11 @@ the lint prints every gap and counter with `--report`.
     open at 3.12; 2.5 left them 2.41. Filled: the front fills, the back stays a line. Source:
     `docs/research/icon-review/2026-10-02/multiples-phosphor.py`. A stack of flat cards shows the
     cards behind as two shorter lines above (cards, Phosphor's cards-three);
-- marks (owner, 2026-09-26: every +, −, × and arrowhead is one of a few intentional sizes):
-  - +, − standalone 11px (add, minus); beside or inside a shape 4px (person-add, zoom-in);
-  - × standalone 9px (dismiss; 0.82 of the +, as Phosphor; 10 read 20% larger than add, 2026-10-16); beside or inside a shape 3.5px (volume-off, backspace), a
-    diagonal reading larger than a 4px +; in a status ring 5px (error, the ring's glyph);
+- marks (owner, 2026-09-26: every +, −, × and arrowhead is one of a few intentional sizes; the corner and ring sizes are
+  those of 2026-12-03, am. 6):
+  - +, − standalone 11px (add, minus); on a corner or beside a shape arms 4 (person-add, zoom-in); in a ring arms 5;
+  - × standalone 9px (dismiss; 0.82 of the +, as Phosphor; 10 read 20% larger than add, 2026-10-16); on a container's corner 3 × 3; beside or inside a shape 3.5px (volume-off, backspace), a
+    diagonal reading larger than a 4px +; in a ring 4 × 4;
   - the small container step (delegated 2026-11-29): 3 for + and −, then **2.5** for + and × where the 3 cannot keep the
     gap floor in a container's free interior (calendar-add's and calendar-x's 7-unit body under the header, gamepad's
     D-pad between its buttons, document-dismiss's × under the fold, whose 3 × had to leave the family's 8, 10). 2.5 : 3
@@ -145,30 +173,29 @@ the lint prints every gap and counter with `--report`.
     redrawn onto it). Rotate uses reset's 3px head (Fluent's rotate, 2026-10-03),
     move 2px (four heads on a 12px cross: 2.5 left their barbs 0.3px apart, 2 keeps a
     standard gap) and shuffle 2px (two heads stacked on one side, the same reason);
-  - placement (audit 2026-09-26, owner 2026-09-27): the same rule for +, −, × and ✓, set by
-    the kind of shape, never by the mark:
-    - *inside, centred*: a closed shape whose open interior holds the mark with at least a
-      tight gap (2.5 between centre-lines) on every side: a ring (add-circle, error), a lens
-      (zoom-in), a shield (shield-check), a bookmark (bookmark-add), a chat bubble
-      (chat-add). The silhouette stays whole; filled, the mark is a knockout;
-    - *inside a container* (owner, 2026-10-04, replacing the 2026-09-27 corner placement): a
-      container (document, folder, calendar, clipboard, cloud, mail, image) holds its mark inside
-      its body, below its fold, flap or header, centred in the free interior with at least a
-      detail gap all round, in both styles (Phosphor, Material, Cursor). Filled, the body fills
-      and the mark is a plain knockout with round ends: no corner notch, no sawn arm. Use the
-      1.5 / 3 check or the 3px + where the 2 / 4 check or 4px + does not fit. Corner arrows on
-      files (file-download, file-export) move inside the same way;
-    - *beside*: a figure (person-add, at head height to its right) or an open line shape
-      (filter-dismiss on the funnel's lower right, volume-off);
+  - placement: **one badge, one place** (owner, 2026-12-11, am. 56; it replaces every earlier placement rule). A badge
+    (+ − × ✓ ! ? or a small object) has one position and one size, the same in the outline and the filled drawing:
+    - *inside, centred*, when the sign is at least 3 across and keeps 2 between its centre-line and every line of the body: a
+      ring, a lens, a shield, a bookmark, a bubble, a roomy page. Outline: the body whole, the sign a line. Filled: the body
+      solid, the same sign knocked out in white;
+    - *on the corner*, when there is no room, or when the badge is an object: centre 12, 12, in from a narrower body's corner
+      so it overhangs by at most 1. Outline: the body stops 2.5 short of the sign, stubs under 2 dropped. Filled: the sign is
+      ink at the same place and the body is cut one line clear of it (the sign's `halo`). No second, white copy inside;
+    - *beside*: a figure (person-add, at head height to its right) or an open line shape (filter-dismiss, volume-off);
+    - a person, lock, lens, cog, pen, note or clock on a page sits bottom-left at its larger size, crossing the page's edge
+      (am. 36);
+    - a family keeps one answer. Numbers and models: `docs/research/icon-system-2026-12-03/rollout/R14-BRIEF.md`.
     Cutting a shape whose outline is its identity (a bookmark's notched tail) is never
     right: move the mark inside or beside instead;
 - an arrow meeting a frame (tray, box, door) stops a gap short of it: tight, 2.5 between
   centre-lines, where it points into a tray or out of a box (download, upload, share,
-  open); log-in and log-out stop standard (3) from the door's back, the nearest the lattice
+  open); log-in and log-out stop 3 from the door's back, the nearest the lattice
   allows;
-- **mark pass rules (owner, 2026-10-02; spec "Mark pass"):** the ! and the i have a ⌀1.5 dot 2.25 below
-  the stem's end (ink gap 0.94; owner 2026-10-03: the old 2.75 read loose), stems 0.5 longer; the ? dot 2.25
-  below a longer hook; ring,
+- **mark pass rules (owner, 2026-10-02; spec "Mark pass"):** the !, i and ? have a ⌀1.75 dot whose centre is 2.375 below
+  the end of the stem or hook, one line of space (am. 8, 62, 66). A ? is a three-quarter hook, a curved return to the middle and
+  a short straight tail, never a straight diagonal (am. 29); make it larger by a longer stem, not a longer hook (am. 65). A
+  sign inside a container may take a ⌀1.5 dot (chat-alert, chat-question; am. 15); ring,
+  shield and squarering,
   shield and square containers take the ring's marks; corner arrows sit in the plus's 4 × 4 box 1 in
   from the edge they point at, 2px heads, so no barb leaves a triangle of fill against the edge;
   frame-contained chevrons and git heads are 2. Before calling a filled variant done, run
@@ -188,19 +215,16 @@ the lint prints every gap and counter with `--report`.
   (owner) and volume-off a speaker with a 3.5px × (Fluent's mute). The lint fails any other
   `-off` icon
   without the shared slash;
-- dots, three sizes by role (the lint allows only these):
+- dots, by role (SYSTEM.md section 6, 2026-12-03):
   - ⌀2 for a dot that is the icon or one of its marks: more, wi-fi's source,
     gap's dot, cart's wheels, list-bullet's bullets and a centre point in a frame (crosshair,
-    square-dot, circle-dot-dashed) (Cursor's dot roles; owner, 2026-10-02); on whole-pixel centres so they fill 2 × 2 pixels at 1×;
-  - ⌀1.5 (1.33× the line) for a dot with a stem (the i of info, the ! of warning, the ?);
-  - ⌀1.125, the line's own weight (r 0.5625), for a detail set inside a shape: keys (calculator,
-    keyboard), lights (server), windows (building), eyes (smile, the bots), an eyelet (tag), opacity's
-    grid, dots grouped inside a container (chat-more, square-list). Lucide's and Tabler's dots are the
-    line's weight; ⌀1.5 details were a third heavier and read as dark spots in a row (owner, 2026-11-01,
-    cohesion pass). A detail dot keeps a ⌀1.5 dot's place: the lint measures its gaps from the ⌀1.5
-    placement, so place it on the gap scale as a ⌀1.5 dot (quarter centres are fine for filled dots).
+    square-dot, circle-dot-dashed); on whole-pixel centres so they fill 2 × 2 pixels at 1×;
+  - ⌀1.75 (r 0.875) for the dot of an i, ! or ?;
+  - ⌀1.5 for a detail set inside a shape: a key, a light, a window, an eye, an eyelet, dots grouped in a container;
+  - ⌀3.5 for the notification badge.
+  The line-weight dot (⌀1.125, 2026-11-01) is retired: at 16 it reads as a speck beside the line.
   - a dot that carries the idea is a mark, never a detail (delegated 2026-11-29, by-eye pass): dice's pips are ⌀2, weather
-    flakes (cloud-snow) and brightness's rays ⌀1.5; ⌀1.125 is only for details that are not the subject. A line-weight
+    flakes (cloud-snow) and brightness's rays ⌀1.5. A line-weight
     hole in a filled body vanishes at 16 (the filled dice read as a blank tile);
   Every dot's radius follows the size curve with the line (`r` set from `sw`, owner 2026-10-05),
   so the ratio to the stem holds at 24–48px.
@@ -216,11 +240,10 @@ the lint prints every gap and counter with `--report`.
   grid-sparkle); **±2.5**, the small step where ±3 has no room (code-sparkle, between code's chevrons); **±4**, the large
   step where the sparkle is the subject or fills a frame (wand, corners-sparkle). The standalone sparkle (±6.25,
   sparkle, sparkle-off) is its own icon, not this part. No other size: corners-sparkle's ±3.5 and wand's ±4.5 became ±4;
-- satellites: the bell's clapper is a U cup 4 wide and 2.5 deep, joined to the base. The !
-  and the i share the ⌀1.5 dot and the tight gap to their stem;
+- satellites: the bell's clapper is a U cup 4 wide and 2.5 deep, joined to the base;
 - layering: fold and flap lines are `cut`s in the filled variant, so the layer reads in
   both states;
-- fold: a page's fold is a 4.5 L with an r 1.5 inner corner, and a 45° diagonal whose inner edge
+- fold: a page's fold is a 4.5 L, and a 45° diagonal whose inner edge
   runs exactly through the pocket's corners on the page's inner top and right edges, as Fluent's
   (owner, 2026-10-04): the diagonal is fixed at x − y = 6.795 (`M8 2L8.795 2L12.5 5.705L12.5 6.5`,
   r 0.5) and the L moves with the weight (`data-shift="0.7071 -0.7071"`, ends short of the edges so
@@ -240,7 +263,7 @@ the lint prints every gap and counter with `--report`.
   10 × 3.5 from 10; owner 2026-10-03: bigger head, smaller gap; 2026-10-07: smaller still, the framed figures' 2). Beside a mark or in a group the figure is the small cut (head r 2.5); in a frame
   (circle, square, shield) the head is r 2, identical in person-add, person-remove and people's front figure (people
   sits 1 lower to fill the circle keyline); a second figure behind is overlap-cut;
-- bars: 8 × 3 and 5 × 3, r 1, 3px between centre-lines (align family).
+- bars: 8 × 3 and 5 × 3, r 0.5 (3 tall, under 3.5), 3px between centre-lines (align family).
 
 **Acute corners.** A straight join sharper than 60° pinches the negative space inside it
 into a thin, sharp wedge (flash's 16° points, the A's apex, layers' side corners). What the lint does
@@ -260,7 +283,7 @@ fills the point solid, so no thin pocket shows. The counter rule still applies.
 
 **Families.** Related icons share one pattern, as Figma's alignment icons do:
 - the same parts at the same height, radius and spacing, and the same optical size. Every
-  alignment icon uses 3px-tall bars with r 1 at 3px spacing and an 11px guide. Bar length
+  alignment icon uses 3px-tall bars with r 0.5 at 3px spacing and an 11px guide. Bar length
   follows the icon's space: beside a guide line the bars are 8 and 5 long; centred on the
   guide they are 11 and 7 long, so that align-center fills the keyline like align-left.
   With the 8 and 5 bars it read small;
@@ -274,7 +297,7 @@ fills the point solid, so no thin pocket shows. The counter rule still applies.
 - grouped functions reuse their base drawing exactly and change it only by a shared
   modifier: add and remove marks, the slash, arrows in or out, a mirror. Before drawing
   one, find its family and copy the base path, never an approximation:
-  - calendar, folder, document → -add (mark on the corner);
+  - calendar, folder, document → -add (the family's one place, Marks);
   - person → person-add, person-remove, people;
   - cloud → cloud-upload, cloud-download (the cloud cut open where the arrow crosses it);
   - bell, mic, video, wi-fi, link → -off (the slash); eye → eye-off; volume → volume-off;
@@ -303,8 +326,8 @@ or the accessory fills instead (video_person, incognito; the bots' hats). Judge 
   - *Ends:* an ink stroke always ends round. A knocked-out stroke ends round when its end is inside
     the solid and is sawn flush when it reaches the edge: it runs through the silhouette as a cut,
     never stopping a hair short. A gap between parts is space, so its ends are sawn.
-  - *Marks inside containers* are plain knockouts (placement, above). Lines beside a solid stay
-    lines.
+  - *Marks* take one place in both styles (Marks, am. 56): a plain knockout inside, or ink on the corner with the body cut
+    one line round it. Lines beside a solid stay lines.
   - *Filled is simple: negative cutouts, not halos* (owner, 2026-10-08, overturning the 2026-10-06
     delegated halo rule; reference sheet: mic, database, smile, sparkle, pin, speaker, kanban, send, bug).
     The body is solid; a mark over it is a plain knockout at line weight; attached parts outside it
@@ -386,19 +409,24 @@ or the accessory fills instead (video_person, incognito; the bots' hats). Judge 
   halo round it (tried as a `front` role) read as an outlined sticker, unlike every other
   filled detail, and was removed. The lint fails a knockout that never enters a solid.
   A mark beside a solid (person-add's plus) is not over it and stays a line.
-- **Corner marks, filled (filled3/RULES.md rule 4, 2026-11-30; replaces the 2026-11-29 hull):** the mark stays ink and
-  the body loses one of two cuts. `data-bite=""` (own shape: a disc, lens, lock, person, pen, shield, cloud): the mark's
-  ink grown by one line, closed with a 1.5 L disc. `data-bite="bay"` (line and many-pointed marks: plus, check, ×, !,
-  sparkle, star, cog, arrows, bolt): one circle round the mark, its farthest ink + L. What either leaves thinner than
-  0.9 of a line goes (rule 5). Never a convex hull. A layer cut (a flap, a slope) runs on into the cut. Where that bite would leave less than
-  half the body (calendar-sync's sync), the body fills whole and a smaller copy of the mark is an `inset` knockout with even
-  fill round it (cloud-sync's). A ring holding a solid mark fills its disc; a mark whose knockout would make another
-  icon's picture (record's disc → disc) stays solid, parted by `data-halo`. A frame whose content is a line-weight dot grid
-  (opacity) fills by weight: its holes would vanish at 16.
+- **Corner marks, filled** (owner, 2026-12-14, am. 64, 65; it replaces the bays, hulls and squared-off cuts of
+  2026-11-29 to 2026-12-12, am. 20 to 25 and 57 to 61). The mark is ink and the body is cut at one even distance all round the
+  mark's own shape: a filled-only `halo` copy of the mark's strokes, `data-halo` on a solid mark. Nothing else: no rectangle
+  out to the edge, no hull, no hand-drawn bay; the body carries on past the sign. The one round bay left is the cog's
+  (`data-bay`, am. 23). `filled-geometry.mjs` tidies what the cut leaves, in one place (`tidyCut`, 2026-12-22): a scrap of body
+  under the island size, and a corner narrower than the opening round the cut, go whole; a corner is never half worn away.
+  A cut with a deep fold in it (two arrows of a sync, a plus over a minus) leaves teeth on the body: join the halo's strokes
+  with one more filled-only segment along the body's side, so the edge there is one line (calendar-sync, folder-sync,
+  cloud-sync, file-diff). End the filled body where the outline ends, never over the mark (folder-user).
+  Thin parts are fixed only when extreme: under 0.4 (`docs/research/icon-system-2026-12-03/filled/thin.mjs`, am. 65).
+- **A line over another body** (am. 51): an `inset` with `data-over` cuts the line's own band only where it lies on that
+  body; `data-band="outer"` keeps the cut outside the centre-line. A line that runs through a silhouette becomes an even
+  white gap that leaves it square (am. 46).
+- **A filled drawing keeps every section of its object** (globe-clock, bug-off): a size rule never drops one.
 - **The three filled constructions as rules (2026-11-30; spec "Filled constructions"; audit `filled/mark-gap`, `filled/flat`,
   `filled/slash-tip`, `filled/slash-body`; filled files are one closed path since filled3/RULES.md rule 1):**
-  - *Corner marks:* draw the body whole (a closed `fill`) and put `data-bite` on every part of the mark;
-    `filled-geometry.mjs` (2026-11-30) cuts the mark's own shape or its bay (`data-bite="bay"`), cuts the lines beside the body with it, runs
+  - *Corner marks:* the rule above (`halo`). `data-bite` stays only on the sources that still carry it: the body is whole (a
+    closed `fill`) and `data-bite` is on every part of the mark; `filled-geometry.mjs` (2026-11-30) cuts the mark's own shape or its bay (`data-bite="bay"`), cuts the lines beside the body with it, runs
     the body's layer lines on under the mark, and its rule-5 pass takes what the cut leaves thinner than 0.9 of a line and
     crumbs under 1.5 L². Never hand-draw the bite into the body's path. `data-bite-to` is retired (the lint fails it); a
     mark's own filled-only cut (a pen's nib) carries `data-bite`. The audit rule is `filled/mark-gap`.
@@ -428,11 +456,10 @@ or the accessory fills instead (video_person, incognito; the bots' hats). Judge 
   segment, so visible lengths and gaps match the outline. The generator does this; the
   lint measures filled gaps on the retracted geometry.
 - **Gaps must survive the heavier line.** The lint rechecks every gap at 1.5px; it must stay
-  at least 1px (Cursor's 2.5px between centre-lines). Prefer standard gaps in line
-  glyphs.
+  at least 1px (Cursor's 2.5px between centre-lines).
 
 **Proportions from references.** Where Fluent and ChatGPT agree on a shape, follow them:
-- panels are Fluent's frame (11 × 9 on the centre-line, r 2) with a divider line; the side
+- panels are a wide frame (12 wide on the centre-line, r 1) with a divider line; the side
   pane fills only in the filled variant, never as a pill in the outline;
 - a book's page tops hump up and meet at the spine (an M, not a V), with the bottom edges
   following them, and rounded outer corners;
@@ -489,7 +516,8 @@ at 24:
 
 | Size | 12 | 16 | 20 | 24 | 32 |
 |---|---|---|---|---|---|
-| Line | 1.0 | 1.125 | 1.24 | 1.35 | 1.54 |
+| Line at the lint's 1.125 | 1.0 | 1.125 | 1.24 | 1.35 | 1.8 |
+| Line as shipped (1.0625) | 0.93 | 1.0625 | 1.17 | 1.275 | 1.7 |
 
 Uniform scaling made large icons too thick (2.25px at 32) and small ones too light (0.84 at
 12). **The curve holds at 24** (2026-10-06, delegated): above 24 an icon is the 24px drawing scaled
@@ -541,7 +569,7 @@ apart was solid ink (35% of icons, against 16–17% in Lucide and Phosphor) and 
   (compass).
 - *Letters use their keyline.* A pair spans the horizontal keyline at cap 7.5 and x-height 4.5 (Aa, AB, ab),
   so it reads at the size of text's T and every library's Aa.
-- *A composition of separate shapes is a class* (shapes, system, grid, component): parts on the gap scale
+- *A composition of separate shapes is a class* (shapes, system, grid, component): parts at the gap floor
   cap at about 4.5 in the 12px box, so it reads lighter than one silhouette. Make each part as large as the
   gaps allow, the triangle largest (it covers half its box).
 - *Flat views, depth only where depth is the idea* (owner, 2026-11-01). Objects are drawn front or side on (car,

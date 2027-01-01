@@ -107,7 +107,7 @@ behaviour("menu", ({ it, gap }) => {
     });
   });
 
-  gap("C2.1", "typeahead: a repeated letter cycles through the rows that start with it", async page => {
+  it("typeahead: a repeated letter cycles through the rows that start with it", async page => {
     await openFile(page, "ArrowDown");
     await page.press("Home");
     await page.step("n from New file goes to New folder", async () => { await page.press("n"); assert.equal(await activeName(page), "New folder"); });

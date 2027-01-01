@@ -20,9 +20,6 @@ export const glyphs = {
   "check": [
     "M2 8L6 12L14 4"
   ],
-  "check-inset": [
-    "M5 8L7 10L11 6"
-  ],
   "chevron-down": [
     "M3.5 5.5L8 10L12.5 5.5"
   ],

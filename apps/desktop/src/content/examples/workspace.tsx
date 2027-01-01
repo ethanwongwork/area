@@ -101,7 +101,7 @@ export function WorkspaceScreen({ hold = new Set() }: { hold?: ReadonlySet<Hold>
                 the one action. */}
             <Popover className="ws-upsell" role="dialog">
               <PopoverHeader>
-                <PopoverTitle level={3}>Automations <Badge size="sm" tone="info">New</Badge></PopoverTitle>
+                <PopoverTitle headingLevel={3}>Automations <Badge size="sm" tone="info">New</Badge></PopoverTitle>
                 <PopoverDescription>Set work to run on a schedule, like a summary every Monday.</PopoverDescription>
                 <PopoverClose aria-label="Dismiss" />
               </PopoverHeader>

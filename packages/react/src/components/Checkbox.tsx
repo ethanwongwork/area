@@ -1,15 +1,15 @@
 import { useSystemDefault } from "./SystemDefaults.tsx";
+import { useFormReset, useHeldCheck } from "./form-value.tsx";
 import { fieldControl, useFieldControl } from "./field-context.ts";
 import { useMergedRefs } from "./merge-refs.ts";
 import {
   createContext,
   forwardRef,
   useContext,
-  useEffect,
   useId,
   useRef,
-  useState,
 } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useLayoutEffect } from "./layout-effect.ts";
 import type { FieldsetHTMLAttributes, ChangeEvent, MouseEvent, ReactNode } from "react";
 import { MANIFESTS, checkboxVariants, checkboxGroupVariants } from "../variants.ts";
@@ -52,7 +52,7 @@ export interface CheckboxProps extends ChoiceProps {
   onCheckedChange?: (checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+export const Checkbox = /* @__PURE__ */ fieldControl(/* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   props,
   ref,
 ) {
@@ -73,8 +73,12 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
   const invalidState = invalid || (ariaInvalid !== undefined && ariaInvalid !== false && ariaInvalid !== "false");
   const descriptionId = useId();
   const resolvedDescription = resolvedCaption ? [describedBy, descriptionId].filter(Boolean).join(" ") : describedBy;
+  // Named by its title (and its meta), not by the whole label: the description was in the name and read again as the
+  // description (SF-34, as Switch). A name of the caller's own stays.
+  const titled = label && resolvedCaption && !rest["aria-label"] ? [`${descriptionId}-title`, meta != null ? `${descriptionId}-meta` : null].filter(Boolean).join(" ") : undefined;
   const control = useRef<HTMLInputElement | null>(null);
   const setControl = useMergedRefs(control, ref);
+  useHeldCheck(control, checked, defaultChecked);
 
   // `indeterminate` is a DOM property only. Set after every render, before paint, so a click (which clears it in the
   // browser) can't leave the box out of step with the prop, whatever kind of ref the caller passed.
@@ -98,11 +102,13 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
         value={value}
         checked={checked}
         defaultChecked={checked === undefined ? defaultChecked : undefined}
+        aria-labelledby={titled}
         aria-describedby={resolvedDescription}
         aria-invalid={invalidState ? true : ariaInvalid}
         aria-readonly={readOnly || undefined}
         {...(invalidState ? { "data-invalid": "" } : {})}
         {...(indeterminate ? { "data-indeterminate": "" } : {})}
+        form={group?.form}
         {...rest}
         // A read-only box keeps its state: the click that would toggle it is cancelled (as Switch's).
         onClick={(event: MouseEvent<HTMLInputElement>) => { if (readOnly) { event.preventDefault(); return; } onClick?.(event); }}
@@ -117,16 +123,18 @@ export const Checkbox = /* @__PURE__ */ fieldControl(forwardRef<HTMLInputElement
       {leadingVisual ? <span className="area-checkbox__visual" aria-hidden="true">{leadingVisual}</span> : null}
       {label || resolvedCaption ? (
         <span className="area-choice-label">
-          {label ? <span className="area-choice-label__title">{label}</span> : null}
+          {label ? <span id={titled ? `${descriptionId}-title` : undefined} className="area-choice-label__title">{label}</span> : null}
           {resolvedCaption ? <span className="area-choice-label__description" id={descriptionId}>{resolvedCaption}</span> : null}
         </span>
       ) : null}
-      {meta != null ? <span className="area-checkbox__meta">{meta}</span> : null}
+      {meta != null ? <span id={titled ? `${descriptionId}-meta` : undefined} className="area-checkbox__meta">{meta}</span> : null}
     </label>
   );
 }));
 
 interface CheckboxGroupContextValue {
+  /** The form the fieldset names, which the browser never hands its inputs. */
+  form?: string;
   /** The checked values, when the group holds them (`value` or `defaultValue`); otherwise each Checkbox holds its own. */
   value?: readonly string[];
   name?: string;
@@ -135,7 +143,7 @@ interface CheckboxGroupContextValue {
   toggle: (value: string, checked: boolean, event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null);
+const CheckboxGroupContext = /* @__PURE__ */ createContext<CheckboxGroupContextValue | null>(null);
 
 export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "children" | "defaultValue"> {
   /** `vertical` (default): one option under another. `horizontal`: in a row that wraps. */
@@ -158,7 +166,7 @@ export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFiel
    * own state.
    */
   value?: readonly string[];
-  /** The values checked at first (uncontrolled); a form reset returns to them. */
+  /** The values checked at first (uncontrolled); a form reset returns to the latest ones. */
   defaultValue?: readonly string[];
   /** Shared native name, so every option submits under it; an individual Checkbox name takes precedence. */
   name?: string;
@@ -177,9 +185,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
   const errorId = useId();
   const root = useRef<HTMLFieldSetElement | null>(null);
   const mergedRef = useMergedRefs(root, ref);
-  const [uncontrolledValue, setUncontrolledValue] = useState<readonly string[] | undefined>(defaultValue);
-  const initial = useRef(defaultValue);
-  const selected = value ?? uncontrolledValue;
+  const [selected, setSelected, putSelected] = useControllableValue(value, defaultValue, onValueChange);
   const validationMessage = error ?? validation;
   const resolvedDescription = [describedBy, description ? descriptionId : undefined, validationMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   const status = error ? "error" : validationStatus;
@@ -187,18 +193,11 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
     if (readOnly) return;
     const current = selected ?? [];
     const next = checked ? (current.includes(option) ? [...current] : [...current, option]) : current.filter(entry => entry !== option);
-    if (value === undefined) setUncontrolledValue(next);
-    onValueChange?.(next, event);
+    setSelected(next, event);
   };
 
-  // A form reset returns an uncontrolled group to its first values, as Radio group's does.
-  useEffect(() => {
-    const form = root.current?.form ?? root.current?.closest("form");
-    if (!form || value !== undefined || initial.current === undefined) return;
-    const reset = (event: Event) => queueMicrotask(() => { if (!event.defaultPrevented) setUncontrolledValue(initial.current); });
-    form.addEventListener("reset", reset);
-    return () => form.removeEventListener("reset", reset);
-  }, [value]);
+  // A form reset returns an uncontrolled group to its defaults, as Radio group's does.
+  useFormReset(root, () => { if (selected !== undefined || defaultValue !== undefined) putSelected(defaultValue ?? []); });
 
   return (
     <fieldset
@@ -216,7 +215,7 @@ export const CheckboxGroup = /* @__PURE__ */ forwardRef<HTMLFieldSetElement, Che
       <legend className="area-checkbox-group__legend">{label}</legend>
       {description ? <span className="area-checkbox-group__description" id={descriptionId}>{description}</span> : null}
       <div className="area-checkbox-group__options">
-        <CheckboxGroupContext.Provider value={{ value: selected, name, disabled, readOnly, toggle }}>
+        <CheckboxGroupContext.Provider value={{ value: selected, name, disabled, readOnly, toggle, form: rest.form }}>
           {children}
         </CheckboxGroupContext.Provider>
       </div>

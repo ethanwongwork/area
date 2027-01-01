@@ -63,9 +63,10 @@ const PAGE = (title, css) => `<!doctype html><html lang="en"><head><meta charset
 <link rel="stylesheet" href="/app.css"><style>${css}</style></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>`;
 
 // The fixture's own layout: a plain page at the system's defaults, a classic 15 px scrollbar so a scroll lock that
-// drops the scrollbar's room shows as a width change (as on platforms that keep scrollbars).
+// drops the scrollbar's room shows as a width change (as on platforms that keep scrollbars). Its text is Area's own face,
+// which ships with the styles: a system font set a fixture in SF on a Mac and DejaVu Sans, a fifth wider, on a runner.
 const BASE_CSS = `html{scrollbar-width:auto}::-webkit-scrollbar{width:15px;height:15px;background:#eee}::-webkit-scrollbar-thumb{background:#999}
-body{margin:0;padding:24px;font:13px system-ui}#root{display:flex;flex-direction:column;align-items:flex-start;gap:16px}`;
+body{margin:0;padding:24px;font:13px var(--area-font-sans)}#root{display:flex;flex-direction:column;align-items:flex-start;gap:16px}`;
 
 // A fixture named react18*.jsx is bundled against React 18.3 (tests/react18/node_modules, installed on first use)
 // instead of the workspace's 19: every react and react-dom import resolves there, Area's built
@@ -128,6 +129,8 @@ async function launchEdge() {
     "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
     "--disable-component-update", "--disable-breakpad", "--disable-crash-reporter", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
     "--disable-backgrounding-occluded-windows", "--force-device-scale-factor=1", "--lang=en-US", "--font-render-hinting=none",
+    // Gray text edges everywhere, as on a Mac: Linux colors them by subpixel, and differently on a layer of its own.
+    "--disable-lcd-text",
     `--window-size=${VIEWPORT.width},${VIEWPORT.height}`, "about:blank"];
   if (!process.env.AREA_BEHAVIOUR_HEADED) args.unshift("--headless=new");
   const command = [EDGE, ...args].map(a => /\s/.test(a) ? JSON.stringify(a) : a).join(" ");
@@ -253,17 +256,18 @@ export class Page {
     if (!r) throw new Error(`No element for ${selector}`);
     return { ...r, cx: r.x + r.width / 2, cy: r.y + r.height / 2 };
   }
-  /** Moves the mouse in `steps` straight segments, so enter, leave and move fire along the way. */
+  /** Moves the mouse in `steps` straight segments, so enter, leave and move fire along the way. Between `down` and `up`
+   *  the moves carry the held button, as a real drag's do (a native range input ignores moves without it). */
   async move(x, y, { steps = 6 } = {}) {
     const from = this.mouse;
-    for (let s = 1; s <= steps; s++) await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: from.x + (x - from.x) * s / steps, y: from.y + (y - from.y) * s / steps, button: "none", pointerType: "mouse" });
+    for (let s = 1; s <= steps; s++) await this.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: from.x + (x - from.x) * s / steps, y: from.y + (y - from.y) * s / steps, ...(this.held ?? { button: "none" }), pointerType: "mouse" });
     this.mouse = { x, y };
   }
   /** Walks the mouse through each point in turn (a path such as a diagonal toward a submenu). */
   async path(points, { steps = 4 } = {}) { for (const [x, y] of points) await this.move(x, y, { steps }); }
   async hover(selector, opts) { const r = await this.rect(selector); await this.move(r.cx, r.cy, opts); return r; }
-  async down(button = "left") { await this.send("Input.dispatchMouseEvent", { type: "mousePressed", ...this.mouse, button, buttons: button === "right" ? 2 : 1, clickCount: 1, pointerType: "mouse" }); }
-  async up(button = "left") { await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...this.mouse, button, buttons: 0, clickCount: 1, pointerType: "mouse" }); }
+  async down(button = "left") { this.held = { button, buttons: button === "right" ? 2 : 1 }; await this.send("Input.dispatchMouseEvent", { type: "mousePressed", ...this.mouse, button, buttons: button === "right" ? 2 : 1, clickCount: 1, pointerType: "mouse" }); }
+  async up(button = "left") { this.held = null; await this.send("Input.dispatchMouseEvent", { type: "mouseReleased", ...this.mouse, button, buttons: 0, clickCount: 1, pointerType: "mouse" }); }
   /** A real press and release at the element's centre (or at { x, y }), after moving there. */
   async click(target, { button = "left", offset } = {}) {
     let x, y;
@@ -347,10 +351,14 @@ export class Page {
 
   /** Reloads the fixture (fresh state, fresh clock). `query` reaches the fixture as location.search. */
   async reload(query = "") {
-    this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 };
+    this.steps = []; this.console = []; this.mouse = { x: 0, y: 0 }; this.held = null;
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
     // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
     await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });
+    // A face is asked for when its first text is laid out, and the page moves when it lands: drawn, then the faces, then
+    // drawn in them, so nothing is measured, or pressed where it stood, in the fallback face.
+    await this.frames();
+    await this.eval(() => document.fonts.ready.then(() => true));
     await this.frames();
   }
   get clock() {

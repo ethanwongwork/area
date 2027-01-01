@@ -24,7 +24,7 @@ marker and the current page. It is not a tab bar (sibling views) or a menu.
 | composition | text trail | Ancestors and the current page | Notion page header; Untitled "text" |
 | composition | collapsed (…) | Long paths | Untitled; Area already supports `BreadcrumbEllipsis` |
 | composition | icons | A leading glyph per item | Untitled leading home icon |
-| layout | `nowrap` (one line) | A trail in a bar of one fixed height, where a second line would break the bar; the ancestors keep their width and the current page is cut with an ellipsis first | Notion's top-bar path stays on one line; Area's desktop Canvas bar (2026-10-25) |
+| layout | `nowrap` (one line) | A trail in a bar of one fixed height, where a second line would break the bar; the ancestors shorten with an ellipsis first and the current page keeps its words, or 8em of a longer name (owner, D-45, 2026-12-22) | Notion's top-bar path stays on one line; Area's desktop Canvas bar (2026-10-25) |
 
 Excluded: Untitled's "button" style (28px bordered items) and "text with line" container;
 no target product uses them. A slash separator (Notion) is recorded, not added.
@@ -189,3 +189,20 @@ Links and the ellipsis press at `bg-component-pressed`, one step past selected (
 ## State paint (plan B7.1), 2026-11-14
 
 - The ⋯ menu button holds the pressed plate while its menu is open (was the hover plate).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Narrow containers (SF-28, D-45)
+
+- Pagination drops its steps' words, then its numbers; a horizontal Stepper stands up; a one-line Breadcrumb shortens its ancestors before its page. docs/DESIGN_SYSTEM.md, "Narrow containers".
+
+### 2026-12-23 · The target is the plate (R-24)
+
+- A link's hit area covers its hover plate, 6 past the words at each side; a press there missed it.
+
+### 2026-12-23 · The ring in one line (S4-01)
+
+- A focused link's ring showed only its corners in a `nowrap` trail: the link clipped itself to shorten its words. The words shorten inside it now (`area-breadcrumb__text`, which every link has), so the link clips nothing. Markup with bare words clips on the link with room for the ring. `tests/behaviour/suites/focus.test.mjs` reads the ring's pixels.
+- An app that clips a trail leaves the ring room: `overflow-clip-margin` takes a `calc()` only with its box written first (`padding-box calc(…)`); without it Chromium computes 0.

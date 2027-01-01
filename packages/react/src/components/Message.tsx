@@ -32,7 +32,7 @@ export interface MessageProps extends Omit<HTMLAttributes<HTMLElement>, "role"> 
 }
 
 /** One turn in a conversation. */
-export const Message = forwardRef<HTMLElement, MessageProps>(function Message(
+export const Message = /* @__PURE__ */ forwardRef<HTMLElement, MessageProps>(function Message(
   { author = "assistant", authorName, actions, streaming, status, statusText, onRetry, split, className, children, ...rest }, ref,
 ) {
   const name = authorName ?? (author === "user" ? "You" : "Assistant");
@@ -71,7 +71,7 @@ export interface MessageActionsProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Copy, rate, read aloud, regenerate: ghost icon Buttons with no gap, muted. */
-export const MessageActions = forwardRef<HTMLDivElement, MessageActionsProps>(function MessageActions(
+export const MessageActions = /* @__PURE__ */ forwardRef<HTMLDivElement, MessageActionsProps>(function MessageActions(
   { label = "Message actions", className, ...rest }, ref,
 ) {
   return <div ref={ref} role="group" aria-label={label} className={["area-message__actions", className].filter(Boolean).join(" ")} {...rest} />;
@@ -83,6 +83,6 @@ export type MessageGroupProps = HTMLAttributes<HTMLDivElement>;
  * The person's consecutive messages, stacked 2 apart with tighter corners where their bubbles meet (a split message
  * uses the same stack inside one turn). The turns keep their own names; the group only sets the stack.
  */
-export const MessageGroup = forwardRef<HTMLDivElement, MessageGroupProps>(function MessageGroup({ className, ...rest }, ref) {
+export const MessageGroup = /* @__PURE__ */ forwardRef<HTMLDivElement, MessageGroupProps>(function MessageGroup({ className, ...rest }, ref) {
   return <div ref={ref} className={["area-message__stack", className].filter(Boolean).join(" ")} {...rest} />;
 });

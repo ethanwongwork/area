@@ -22,6 +22,9 @@
  * ------------------------------------------------------------------------- */
 @layer area.components {
   .area-titlebar {
+    /* The UI's text, as every other container (SF-30, 2026-12-22): bare text in it was the page's 15 / 22 beside 13 / 18. */
+    font-size: var(--area-ui-size);
+    line-height: var(--area-ui-leading);
     /* spec: Panel's md inset, 14 at Compact and the default, 18 at Comfortable (panel.css) */
     --_titlebar-start: max(calc(var(--area-space-16) - var(--area-space-2)), var(--area-inset-surface-md));
     --_titlebar-end: max(calc(var(--area-space-16) - var(--area-space-2)), var(--area-inset-surface-md));
@@ -55,10 +58,10 @@
   }
   /* A row of controls first (a button, a link, tabs in a Nav, a Segmented or a toolbar), or a wrapper that starts with
      one (a scrolling strip of tabs), starts at the even inset too (owner, 2026-10-30: the Canvas's tabs started 14 in,
-     beside 7 at the end). */
+     beside 7 at the end). Not the end slot, which is the first element of a bar whose title is bare text (C5B-15). */
   .area-titlebar:not(.area-titlebar--floating, .area-titlebar--macos):is(
     :has(> :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"])),
-    :has(> :first-child > :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"]))
+    :has(> :first-child > :first-child:is(button, a, .area-button, .area-nav, .area-segmented, [role="toolbar"]):not(.area-titlebar__end > *))
   ) { --_titlebar-start: var(--_titlebar-even); }
   .area-titlebar--macos { --_titlebar-start: 83px; } /* spec: Cursor's traffic lights, 13 + 54 + 16 */
   /* md (the default): Panel's md bar, as the base rule. */

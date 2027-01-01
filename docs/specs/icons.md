@@ -4,7 +4,7 @@
 the generator and tools in `packages/icons/scripts/` (`gen-pilot-icons.mjs` is `generate.mjs`, `icon-<tool>.mjs` is
 `<tool>.mjs`), the categories in `packages/icons/src/categories.ts`. Earlier sections keep the paths of their day.
 
-**Status (2026-12-15):** 963 sources (1,064 icons with turns and mirrors), every one approved (`batches.json`), shipped as
+**Status (2026-12-23):** 976 sources (1,077 icons with turns, mirrors and thirteen deprecated names), every one approved (`batches.json`; thirteen went back to review on 2026-12-22 and were approved on 2026-12-23, fourteen more on 2026-12-28 and 2026-12-30, last sections), shipped as
 `@area/icons` 0.1.0 (PR #258). The line is 1.0625px at 16 at type 13 (`--area-weight-icon` = 1.0625 × type / 13; owner,
 2026-12-09, `docs/research/icon-system-2026-12-03/weight/WEIGHT.md`); the lint still judges gaps at 1.125. Components
 draw their icons through `Glyph` (`packages/react/src/components/glyphs.ts`, generated); Copy button's and Color
@@ -426,8 +426,7 @@ decision. They are simple marks inside a ring, so the constant line holds up the
 **Components.** The first Fluent family is replaced in components that draw their own
 glyphs:
 - `apps/docs/scripts/gen-pilot-icons.mjs` writes `packages/react/src/components/glyphs.ts`
-  (PACKAGE_GLYPHS: add, arrow-up, check, check-inset (the check inside the Available ring),
-  chevron-down, dismiss, grip, subtract, corner, corners, padding-side, padding-axis, sides,
+  (PACKAGE_GLYPHS: add, arrow-up, check, chevron-down, dismiss, grip, subtract, corner, corners, padding-side, padding-axis, sides,
   search, stop). A rounded `rect` source becomes the same centre-line path (stop);
 - `Glyph.tsx` renders them, with `rotate` for 90/180/270 and `filled` for a solid shape (the
   Composer's Stop: the outline filled inside its own stroke, as the filled variant's solid role);
@@ -438,7 +437,7 @@ glyphs:
 | Badge dismiss (12px) | dismiss_12 | dismiss |
 | NumberField steppers (12px) | chevron_up/down_12 | chevron-down, rotated 180 for up |
 | TreeView disclosure (16px) | chevron_down_16 | chevron-down (CSS still rotates −90 when collapsed) |
-| TreeView checkbox (14px inside the box border) | checkmark_16 | check-inset, the same shared part as Available |
+| TreeView checkbox (14px inside the box border) | checkmark_16 | Checkbox's mark, as every boxed check (it was check-inset until 2026-12-23) |
 
 At 12px the scaled line is 0.84px against Fluent's 1px 12px cut. Composer's send arrow
 and the icons that demos pass in (folders, files) are still Fluent.
@@ -2826,7 +2825,7 @@ Removed by the owner the same day as too niche (no real product use, few systems
 | bluetooth-connected | bluetooth's rune with a ⌀1.5 dot each side at 2.5, 8 and 13.5, 8, standard 1.99 from the diagonals (Fluent's dots). Line glyph; circle keyline |
 | playlist | list's four lines (3.5–12.5) shortened to 14, 9.5, 7, 7 with a note at the lower right: music's head at r 1.5 (11, 11.5), a stem at 12.5 up to 6.5 and a 45° flag (Lucide list-music, Phosphor playlist). Filled: head solid. Centre 8.25 |
 | chart-bar-horizontal | bar-chart mirrored across the anti-diagonal: the axis L kept, bars at 4.5, 7.5, 10.5 from x 5 to 12.5, 10 and 7.5 (longest on top). Line glyph |
-| equal | two of minus's 11px bars at 6.5 and 9.5, 3 apart (Lucide equal, SF equal). Line glyph |
+| equal | two of minus's bars (12 long since 2026-12-22) at 6.5 and 9.5, 3 apart (Lucide equal, SF equal). Line glyph |
 | person-square | stop's r 2 square with person-circle's figure (r 1.5 head at 8, 6; r 2 shoulders 4.5–11.5 from 10 to the bottom edge; Lucide square-user). Filled: the frame stays a line and the figure fills (knocking the figure out of a solid square left slivers at the straight sides) |
 
 Later from the same list: book-plus, the diagonal circle arrows, toolbox, scroll, gavel; and the 3-of-5 product essentials in the report.
@@ -5830,7 +5829,7 @@ Turns recorded as data-rotations: border-right, border-bottom, border-left; hug-
 |---|---|
 | tabs | app-window's 11 × 11 frame (r 1.5) with its header row at 5.5 broken under the active tab: the header line runs 6.5–13.5 and dividers at 6.5 and 10 part two inactive tabs, so the active tab (2.5–6.5) opens into the body. Filled: body and active tab fill (data-filled fill), the inactive tabs stay lines (second pass 2026-11-29; was a body with two studs, read as toy-brick). |
 | popover | tooltip's bubble turned (flipy): an 11 × 6 panel (7.5–13.5, r 1.5) with the centred 45° caret (1.5 legs) pointing up at the ⌀2 anchor dot at 8, 3 (tight 1.44), holding one content line (5.5–10.5 at 10.5, 3 from every side). One anchor for the pair: tooltip points down at its dot, popover opens below its dot (second pass; the 4-long trigger bar read as a lid). |
-| dialog | A 7 × 7 box (r 1) with a header at 7.5 (counter 1.93), centred in a 12 × 12 page 2.5 in from it (tight 1.38). The page reaches the keyline: a smaller page leaves no gap on the scale (candidates). |
+| dialog | A 6 × 6 box (r 0.5, each half 3 tall) with a header at 8 (counters 1.93), centred in an 11 × 11 page r 1, 2.5 in from it (tight 1.38). Filled: the lower half fills. The page reaches the keyline: a smaller page leaves no gap on the scale (candidates). |
 | toast | A 6 × 3 card (r 1, the bar radius) 2.5 above the frame's foot, centred (tight 1.38 each side). |
 | tooltip | An 11 × 6 box (r 1.5) with a centred 45° pointer (1.5 legs) and the ⌀2 target dot under it (tight 1.44). |
 | context-menu | Menu card 8.5 × 8 (r 1) behind the pointer (pointer.svg × 0.5 from 2, 2; the card cut round it with the overlap cut), two item lines at 8.5 and 11. Filled (second pass): the card is data-filled solid (its open path closes on the cut's chord) with the lines knocked out; the pointer stays solid, parted by the cut. |
@@ -6053,20 +6052,20 @@ carried that construction; with the bite now cut by the generator they stay as s
 | capitol | Square: body 2.5–13.5 × 8.5–13.5 r 1 with home's door (3 wide, top 11, r 0.5), dome r 2.5 on the body's top, pole 6 → 1.5 with a 3 × 2.5 flag r 0.5; bank (columns) stays the money building. |
 | lighthouse | Square, free angles: tower legs (6, 6) → (5, 13.5) and (10, 6) → (11, 13.5) on a 9 base line, one stripe at 10 (knocked out filled), gallery 5.5–10.5 at 6, round-topped lantern 6.5–9.5 (r 1.5, top 2), a 2 ray each side at 4. |
 | mosque | Square: two minaret posts 2.5 and 13.5 from 3.5 joined by the base (r 1), roof line at 8, dome r 3 (top 5) with a 2 spire, arched door r 1.5 (top 10.5); filled: the hall and dome fill, posts stay lines. |
-| townhouse | Square 2–14 × 2–13.5: two 6-wide gabled houses at 45° (peaks 5, 2 and 11, 2, all joins r 1 incl. the valley), the party wall at 8 down to the base, one r 0.75 window under each peak at 7.5. |
+| townhouse | Square 2–14 × 2–13.5: two 6-wide gabled houses at 45° (peaks 5, 2 and 11, 2, all joins r 1 incl. the valley), the party wall at 8 down to the base, one r 0.75 window under each peak at 7.5 (two rows, 6 and 8.75, since; 2026-12-22). |
 | motorcycle | Horizontal, free angles: bike's wheels (r 2 at 3.5 and 12.5, y 10.5); seat and tank 2.5–10.25 at 6 meeting the 1:2 fork (hub → 9, 3.5, bar back to 7.5), engine on the same 1:2 slope from 9.75, 6 to 7.5, 10.5, then to the rear wheel. |
 | camper | Horizontal: truck and bus wheels (r 1.5 at 4.5 and 11.5, y 11.5, ground 13), body 2–14 × 3–11.5 r 1 with a 45° front (10, 3 → 14, 7) and bus's wheel cuts, one 3 × 2.5 window r 0.5 at 6–9 × 5.5–8 (between the wheels). |
 | trailer | Square: caravan body 2–11.5 × 2.5–11.5, rear-top corner r 3, others r 1, truck's wheel r 1.5 at 5.5, 11.5 with the bus cut, 2.5 × 2.5 window r 0.5, hitch bar at 10 to 14 turning down (r 1) as the jack to the ground line 13. |
 | tractor | Square: rear wheel r 3 at 5, 10 and truck's front wheel r 1.5 at 12, 11.5 (both on ground 13), cab 2.5–7.5 from 2.5 (r 1) with walls ending on the rear wheel, hood 7.5–13.5 × 5–7.5 r 0.5, exhaust at 10.5 from 5 to 2.5. |
-| desk | Horizontal: top 2–14 at 3.5, drawer pedestal 3–8 to 12.5 (r 1 feet) with a drawer line at 6.5, leg at 13; filled: the pedestal fills, the drawer line is knocked out. |
+| desk | Horizontal: one L outline 2–14 × 3.5–12.5, all corners r 1: the top 3 deep and the drawer pedestal 2–7.5 under it, a drawer line at 6.5, a handle 4–5.5 at 9, leg at 14; filled: top and pedestal fill, parted at the drawer line, the handle knocked out. |
 | picnic-table | Horizontal, free angles: top 3.5–12.5 at 3.5, bench 2–14 at 8.5, A legs from 6 and 10 on the top to 4 and 12 at 12.5 (2 : 9) crossing the bench; line-only filled. |
 | mailbox | Square: box 2–14 × 5.5–13 r 1 whose front is a half-round door (one r 3.5 circle about 5.5, 9: outer quarter and door quarter, the door's edge down at 9), raised flag: pole at 12 from 5.5 to 2.5 and arm to 10. |
-| microwave | Horizontal: 13 × 9 body 1.5–14.5 × 3.5–12.5 r 1, window 4–9.5 × 6–10 r 1, two r 0.75 knobs at 12, 6.5 and 12, 9.5; filled: window and knobs cut. |
-| refrigerator | Vertical: 9 × 12 body 3.5–12.5 × 2–14 r 1, freezer line at 6.5, one handle at 6 from 9 to 11.5 in the lower door; filled: line and handle knocked out. |
-| washing-machine | Square: 11 × 12 body 2.5–13.5 × 2–14 r 1, door ring r 2.5 at 8, 9, one r 0.75 control dot at 5, 4.5; filled: ring and dot cut. |
-| gas-can | Vertical: body 3.5–12.5 × 4.5–14 r 1 with a 45° shoulder (9.5, 4.5 → 12.5, 7.5), handle 3 × 2.5 r 0.5 on the top left, spout from the shoulder's middle to 13, 4 on the lattice, 3 × 3 × at 8, 10 (knocked out filled). |
-| gas-pump | Square: pump 2.5–10.5 × 2–14 r 1, display 5–8 × 4.5–7 r 0.5 (cut filled), hose from the side at 5 out to 13.5 with an r 1.5 bend, down to 11. |
-| propane-tank | Vertical: cylinder 4–12 × 5–14 r 2.5 (round form), two bands at 7.5 and 11.5 (knocked out filled), collar 6–10 × 2.5–5 r 0.5. |
+| microwave | Horizontal: 13 × 9 body 1.5–14.5 × 3.5–12.5 r 1, window 4–9.5 × 5.5–10.5 r 1 with a 1 long glint at 7.5, two r 0.75 knobs at 12, 6.25 and 12, 8.75; filled: window and knobs cut. |
+| refrigerator | Vertical: 9 × 12 body 3.5–12.5 × 2–14 r 1, freezer line at 7.5, handles at 6 from 4.25 to 5.25 and 9.75 to 11.75; filled: line and handles knocked out. |
+| washing-machine | Square: 11 × 11 body 2.5–13.5 r 1, door ring r 2.5 at 8, 9 with a wave of water, one r 0.75 control dot at 5, 5 and a display line 10.5–11.5 at 5; filled: ring, wave, dot and line cut. |
+| gas-can | Vertical, free angles: body 3.5–12.5 × 4.5–13.5 r 1, a handle curving r 2 from 6.5, 4.5 to 3.5, 2.5, a spout 9–11.5 at 1.5 whose straight side meets the body where its corner starts, 4 × 4 × at 8, 9 (knocked out filled). |
+| gas-pump | Square, free angles: pump 3–11 × 2.5–14, r 1 top corners, open at the foot on its base line 2–12 (so the line is drawn once), display 5–9 × 4.5–7.5 r 0.5 (cut filled), hose from the side at 10.5 round an r 1.25 bend up to 7.5 and 12.75, 6. |
+| propane-tank | Vertical: cylinder 3.5–12.5 × 5.5–13.5 r 1, one band at 9.5 (knocked out filled), a collar of two posts at 5.5 and 10.5 under a 4.5–11.5 ring at 2, a valve stub at 8. |
 | service-bell | Horizontal: dome r 5 on 3–13 at 10.5 (top 5.5), rim 2–14 at 10.5, base 2–14 at 13, button bar 6.5–9.5 at 3 on a stem to the dome; filled: the dome fills. |
 
 ## Batch 87: Interface and tools, 2026-12-07
@@ -6075,14 +6074,14 @@ carried that construction; with the bite now cut by the generator they stay as s
 |---|---|
 | auto-fit | two 10-long limit bars at y 1.5 and 14.5 (x 3 to 13); a double arrow on x 8 from 4 to 12 with small heads (h 2), tips 2.5 clear of the bars; vertical keyline 10 x 13 |
 | attach-text | attach's clip stood upright with three of its four wires at the 2.5 floor (wires x 2.5 / 5 / 7.5, outer loop r 2.5 at the foot, top loop r 1.25; inner wire ends at 9.5, outer at 4.5) beside stack3 text lines from 10 to 14 at 3.5 / 7.5 / 11.5 |
-| layout-sparkle | grid-sparkle with its top two tiles joined: a full-width tile 11 x 3.5 r 1 at 2.5, 2.5, grid-sparkle's lower-left tile (3.5 wide, here 4.5 tall from 9) and the badge sparkle (arm 3) at 11.5, 11.5; every gap 2.5 or 3 centre to centre |
-| meeting-display | wide frame 12 x 10 r 1 at 2, 3 with a speaker band below a rule at y 10.5 and the camera as a detail dot r 0.75 at 8, 5.5 (2.5 from the top edge); filled: body solid, rule cut, dot a hole |
-| video-bar | a 12 x 5 r 1 bar at 2, 4.5 with the lens as a detail dot r 0.75 at its centre (8, 7) and a 4-long mount line at y 12 (6 to 10); filled: bar solid, lens a hole |
+| layout-sparkle | A brush (drop tip 1.5–4.5 × 1.5–6, handle to 14.5) beside a ring r 4 about 7.5 open towards it and a 6 × 6 square r 1 at 8.5, 7 crossing the ring whole; filled: tip and handle fill, the shapes stay lines. |
+| meeting-display | Square: 11 × 11 frame r 1 at 2.5, 2.5 with a speaker band below a rule at y 10.5 and the camera as a detail dot r 0.75 at 8, 5.5; filled: body solid, rule cut, dot a hole |
+| video-bar | a 13 x 7 r 1 bar at 1.5, 3.5 with an r 1.5 lens ring at its centre (8, 7), a detail dot r 0.75 at 4, 7 and a 5-long mount line at y 12.5 (5.5 to 10.5); filled: bar solid, ring knocked out, dot a hole |
 | compare | a centre divider x 8 from 2 to 14 between two 3.5 x 4 r 1 items at 2, 6 and 10.5, 6, each 2.5 clear of the divider (centre to edge); filled: items solid |
 | math | + − × = in a 2 x 2 grid on centres 4.5 and 11.5, at the corner-mark sizes: + arms 4, − 4, × 3 x 3, = two 4-long lines 2.5 apart at 10 and 12.5 |
-| midi | 12 x 11 r 1 frame at 2, 2.5; control strip above a rule at y 7.5 holding a detail dot r 0.75 at 4.5, 5 and a display line 7 to 11.5 on y 5 (all 2.5 from the frame); white-key lines at x 5, 8, 11 from the rule to the foot; filled: body solid, rule, key lines, line and dot knocked out |
-| projector-screen | presentation's roller bar (2 to 14 at 2.5) and screen (2.5 to 13.5, foot at 10, r 1 lower corners) exactly, with a pull cord from 10 to 12.5 ending in a mark dot r 1 at 8, 13; filled: screen solid |
-| rename | text-cursor's I-beam at full size (12 tall, r 2.5 serifs) on x 10.5 across a 12 x 6 r 1 field (y 5 to 11), the field cut open round the stem from 8 to 13 and its right end kept as a short bracket |
+| midi | 13 x 10 r 1 frame at 1.5, 3; control strip above a rule at y 8 holding two detail dots r 0.75 at 4 and 6.5 and a display line 10.5 to 12.5 on y 5.5; four white-key lines at x 3.5, 6.5, 9.5, 12.5 from the rule to 10.5; filled: the control strip fills, dots and line knocked out, keys stay lines |
+| projector-screen | roller bar (1.5 to 14.5 at 3) and screen (2.5 to 13.5, foot at 11.5, r 1 lower corners) on a stand 8 from 11.5 to a 5-long foot at 13.5; filled: screen solid |
+| rename | an I-beam 2.5 to 13.5 on x 8 (3-wide serifs) in front of an 11 x 7 r 1 field (2.5 to 13.5, y 4.5 to 11.5) cut open 2 each side of the stem; filled: the field's two halves fill |
 | autocorrect | New source (skipped in round 6). Fluent x 0.8: the A's long left leg, an r 1 rounded apex, the right leg running into the bar at y 7.5 and the r 2.5 ring hanging from the bar's start; filled by weight as Fluent. |
 | panel-left-text | New source (skipped in round 6). The frame is 12 x 10 with the divider at x 8 (Fluent 11 x 9, divider 7.5), so Fluent's 1-long text dashes at 4.5 to 5.5 keep 2.5 from the frame and the divider; filled: the left panel solid with the dashes in white, the right panel open, as Fluent. |
 
@@ -6099,3 +6098,70 @@ carried that construction; with the bite now cut by the generator they stay as s
 | file-terminal | file-code's page and fold exactly; terminal's prompt reduced: chevron h 1 (6,9 / 7,10 / 6,11) and an underscore 9.25-10 on 11, white |
 | slot | square-dashed exactly with the framed + (arms 5, M8 5.5V10.5M5.5 8H10.5); 3 between the + and the frame; no filled roles (dashed frames stay lines) |
 | book-check | book-add exactly with its + replaced by the 1.5 / 3 check centred in the cover (5.75,6.5 / 7.25,8 / 10.25,5), white when filled; 2.25 from the cover's sides (a sign inside a container takes the detail step, amendment 15); data-angles free (the centred check is off the lattice by 0.25) |
+
+## Review of 2026-12-22
+
+Findings I-03 to I-13, SF-56 and SF-57 of `docs/research/system-review-2026-12-22/README.md`. Defects only; no icon was redrawn for taste.
+The thirteen icons below went back to review and stayed in the package's main entry; the owner approved them on 2026-12-23
+("approve the icon redraws"), and the twelve whose filled drawing changed are the filled baseline.
+
+| Icon | Change |
+|---|---|
+| file-diff | One sign, one place in both styles (am. 56): + and − with arms 2.5 at 11, 10.5 and 11, 14, a line in the outline, ink with the page cut one line round it when filled. The filled drawing had a second, white pair in the page's middle, and the outline's arms were 2. |
+| file-audio | The note is one part in both styles: head r 1.5 at 4.5, 12 (a ring, solid when filled), stem and flag as the outline's, the page cut one line round it. The filled drawing had a second, white note inside. |
+| folder-user | Filled: the body ends at x 10, where the outline ends. It ran on over the head and left a thin arc there. |
+| calendar-sync, folder-sync, cloud-sync | Filled: the two arrows' halo is joined down their left side, so the body's edge beside them is one line, not a row of teeth. |
+| calendar-clock | Filled: the scrap of body beside the clock is gone (the engine, below). |
+| chat-pen | Filled: the bubble ends on the pen's own diagonal; the hook over the pen is gone. The tail starts at 5.5, 11.5, on the grid. |
+| form | The second line ends at 7.5, was 8: a full line of page stays between it and the pen's cut. |
+| monitor-settings | The foot is at y 14, as monitor's and its other members'; was 13.5. |
+| equal | The bars run 2 to 14, as minus; were 2.5 to 13.5. |
+| townhouse | The upper windows are at y 6, 2.75 above the lower pair (1.125 of space at the lint's line); were 2.5. |
+| package-check | The outline ends at the box's bottom corner; a 0.6 stub ran past it (am. 6). |
+
+**Leftovers of a cut, in one place.** `filled-geometry.mjs` `tidyCut` cleans what a badge's cut leaves on a body, for every icon with a
+halo or a bay. A scrap is judged on the body alone, before the frame lines hide it; a scrap that lies under a line stays the line's; a
+corner narrower than the opening goes whole or stays whole, never half worn; and every boolean must take exactly the area it was given.
+Checked on all 69 such icons at all nine master lines. Besides the icons above, only corners of globe-clock and package-check moved, and
+three masters that had come out broken are right again: database-search at 1.15 (its lid's end was missing), file-search at 0.94 (a ring
+inside the lens) and goal at 1.43 (its centre was cut to a crescent).
+
+**The overlap cut's default** in `geometry.mjs` is 2.5, the system's floor; it was 2.25. No source changes with it.
+
+## Names, 2026-12-23
+
+D-36 and D-37 of `docs/research/system-review-2026-12-22/README.md`; the owner approved the renames on 2026-12-23. A name takes its
+family's word and order, as amendment 53 gave the signs: file-user, folder-user, shield-user → file-person, folder-person,
+shield-person; document-add, -check, -remove → file-add, -check, -remove; bar-chart, pie-chart → chart-bar, chart-pie;
+monitor-settings, monitor-off → desktop-settings, desktop-off; phone-missed → call-missed; unpin → pin-off; moon-stars → moon-star (it
+draws one star). Earlier sections keep the names of their day.
+
+- **The old names stay as deprecated aliases:** `data-alias-of` and `data-deprecated="0.2.0"` on the old file; the components carry
+  `@deprecated`, the metadata `deprecated: { by, since }`. The generator puts them in no category, so the icon browser and the library
+  list an icon once, and `keywords.mjs` gives the new name the old one as a search word.
+- `document` and `document-dismiss` keep their names (`file-dismiss` is already the latter's alias), and `pushpin` keeps its own beside
+  `pin-off`: neither was in the owner's question.
+- `check-inset`, the ring's check as a component glyph, is gone: every boxed check is Checkbox's mark (D-34).
+
+## Frame corners, 2026-12-28
+
+P3-10 of `docs/research/system-review-2026-12-22/README.md`: the owner took the recommendation ("Take the recommendations"), redraw the
+frames and the dialog and keep the dots. A corner is 1 on every frame, 0.5 where a closed part's short side is under 3.5 (am. 1). No edge
+moved: each frame keeps its box and only its corners changed. The fourteen went back to review and stayed in the package's main entry; the owner approved all of them on 2026-12-30. The
+rows above are corrected to the drawings, which had moved on since their batches.
+
+| Icon | Corner was | Now |
+|---|---|---|
+| gas-can, midi, layout-sparkle | 1.5 | 1 |
+| gas-pump, meeting-display, propane-tank, refrigerator, video-bar, washing-machine | 2 | 1 |
+| microwave | body 2, window 0.5 | both 1 (the window is 5.5 × 5) |
+| dialog | inner box 1 | 0.5 (each half is 3 tall) |
+| *Same frame, same rule:* desk, rename | 1.5 | 1 |
+| *Same frame, same rule:* projector-screen | 2 | 1 |
+
+desk is an L, projector-screen has three sides and rename is cut by its I-beam, so the audit's `radii/container` does not see them as frames.
+gas-pump's body is open at its foot: the base line had been drawn over the body's own edge, twice the ink at 1×.
+Left round because the roundness is the object: sofa, trailer, mailbox, paintbrush, the figures' shoulders.
+
+**Dots over a line, kept (owner, P3-10).** cake's flames, clip-content's crop marks, midi's keys and mosque's towers have a dot near the end of a
+line without being an i, ! or ?. The dot means something in each, so ⌀1.75 at 2.375 does not apply (`exceptions.json`, `parts.dots-rings`).

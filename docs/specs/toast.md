@@ -81,14 +81,14 @@ Notion's shadow is the 20/24 + 5/8 lift Area uses for Popover, Menu and Dialog, 
 | surface · inset | **`inset-surface-sm`** at the sides (12, compact 8; border included); above and below so the 16 icon sits as far from the top as from the side (10 + 2, compact 8) (surface.css:1554-1563) | Popover (the compact floating surface); compact pass 2026-10-01 | Was 10 (icon 11 from both). Notion 16, shadcn 16: Area keeps its compact-surface inset |
 | surface · width | 360, `--area-toast-inline-size` overrides; at most 100% | Not captured (shadcn 384) | — |
 | surface · height | **40** for one line, with or without controls (compact 32) | Notion 43; Popover's numbers (20 line + 2 × 10) | Was 38. Controls no longer change the height |
-| surface · radius | one line: `radius-control-lg`, capped (40 → 10, compact 32 → 8); titled: `radius-container` 12 (surface.css:1565, 1578) | Radius audit D2 (owner, 2026-10-03): a one-line toast is a bar, as Alert; concentric with the controls | Was 12 / 8. Notion 8, shadcn 18 |
+| surface · radius | one line: `radius-control-lg`, capped (40 → 10, compact 32 → 8); a title over a message: `radius-container` 12 (surface.css:1565, 1578); a title alone is one line | Radius audit D2 (owner, 2026-10-03): a one-line toast is a bar, as Alert; concentric with the controls | Was 12 / 8. Notion 8, shadcn 18 |
 | surface · edge | `border-width` `border-float` | Floating surfaces | — |
 | surface · shadow | **`--area-shadow-float`**, the Elevation axis's float role, after the Surface axis's `shadow-edge` (and a material's layers) (surface.css:1570) | Notion (same lift); Popover, Menu, Dialog; Surface axis (owner, 2026-10-14) | Was a 2/4 shadow. A role since audit S10 |
 | icon · gap | `ui-cluster` (8, compact 6) | Notion 8 | — |
 | controls | 28px box (compact 24), negative block margins; the last sits **6 from the top and side** (compact 4), concentric with the corner (surface.css:1593-1602) | Popover close rule | Was 5 top / 11 side; the dismiss was a bespoke-toned ghost button, now neutral with the dismiss glyph |
 | title | UI type (14/20), strong; 5 above the description (surface.css:1589-1590) | Typography: compact surface title; shadcn 500; Popover's title rule (audit E-13) | Was regular |
 | body under a title | **muted** (`area-toast__description`) | Sonner (muted description); every surface description | Was default |
-| danger and warning icons | the alert glyph | — | Danger used an ×, which reads as dismiss |
+| icon, by tone | success a check, info an i, warning the triangle, caution the octagon (2026-12-30), danger a crossed circle, discovery the sparkle; neutral none. `icon` replaces it, `null` removes it | Owner, 2026-12-28 (P3-05); Sonner gives each type an icon | Only the icon is coloured, so a toast without one hid its tone. Danger's × stands in a circle on the start side, so it does not read as the bare × that dismisses |
 
 Inset equations: text top = 1 + 9 = 10; icon = 10 + (20 − 16)/2 = 12; last control top = 10 +
 (20 − 28)/2 = 6, side = 12 + (16 − 28)/2 = 6.
@@ -262,3 +262,27 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
   its own `translate` transition; under reduced motion it stays in place and fades as it leaves. The list items take
   `touch-action: pan-y`, so a vertical drag still scrolls. No change at rest.
 - The hotkey stays F8 (the audit's reference, Radix). Held by `tests/behaviour/suites/toast.test.mjs` (new).
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-23 · A toast enters once; a tall stack scrolls (system review M-03, F-14)
+
+- Opening or closing a modal dialog moved the region in the page and every toast in it faded in again. A toast that has been shown is marked `data-shown` and only a new one enters.
+- A stack taller than the window ran off its top (20 toasts in 800: the first at -88). The region then runs the window's height and scrolls (`data-overflowing`), starting at the newest toast; toasts and shadows stay where they were.
+
+### 2026-12-28 · Every tone has its icon (P3-05, X-14)
+
+- A toast took an icon only when the caller passed one, and only the icon is coloured, so a danger toast looked like a neutral one. Each tone brings its own (Decisions, "icon, by tone"); `icon` replaces it and `icon={null}` removes it. Neutral, which has no outcome to show, still has none. Height is unchanged (36 at type 13). A Toaster's toasts get it too.
+- `error`, `warning` and `sparkle` are the icon set's own drawings, in a module only Toast loads (`glyph-tone.ts`), so no other component grows.
+- The owner took the recommendation on 2026-12-28. Held by the behaviour `surfaces-rows` suite.
+
+### 2026-12-30 · A title alone is one line (C7A-13)
+
+- A Toast with a `title` and no message drew an empty line under it, 49 tall. It is one line, 36, with the one-line bar's corner.
+
+### 2026-12-30 · Caution has its own icon (RV2-16; owner took the recommendation)
+
+- Warning and caution drew one triangle, told apart by orange and yellow alone. Caution takes `octagon-alert` from Area's set; warning keeps the triangle. Toast only. Sizes are unchanged.
+- The drawing is in `glyph-tone.ts`, which only Toast loads. Held by `toast.test.mjs`: each tone's icon is its own shape.

@@ -1,6 +1,7 @@
-import { forwardRef, useId, useRef, useState } from "react";
+import { forwardRef, useId, useRef } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import { useMergedRefs } from "./merge-refs.ts";
-import { useFormReset } from "./form-value.tsx";
+import { FormValue, useFormReset } from "./form-value.tsx";
 import type { HTMLAttributes, ReactNode, SyntheticEvent } from "react";
 import { boxFieldVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button } from "./Button.tsx";
@@ -27,8 +28,8 @@ export interface BoxFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "def
   independent?: boolean;
   /** Whether the fields start one per side or corner, uncontrolled. */
   defaultIndependent?: boolean;
-  /** Called with the new mode when the toggle switches between linked and independent. */
-  onIndependentChange?: (independent: boolean) => void;
+  /** Called with the new mode, and the press, when the toggle switches between linked and independent. */
+  onIndependentChange?: (independent: boolean, event?: SyntheticEvent) => void;
   /** Show the toggle between linked and independent. Off keeps the current mode fixed. */
   toggle?: boolean;
   /** The height and type of every field and the toggle: `md` (default), `sm` or `lg`. */
@@ -49,6 +50,8 @@ export interface BoxFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "def
   readOnly?: boolean;
   /** Submits the four values as one CSS shorthand ("8 16 8 16"). */
   name?: string;
+  /** The id of a form elsewhere on the page that the values submit with. */
+  form?: string;
 }
 
 type Part = { key: string; label: string; indices: number[]; icon: ReactNode; wide?: boolean };
@@ -87,35 +90,27 @@ const PARTS = {
 const EMPTY: BoxValue = [0, 0, 0, 0];
 
 /** Padding or corner radius, edited linked or one field per side or corner. */
-export const BoxField = forwardRef<HTMLDivElement, BoxFieldProps>(function BoxField(
+export const BoxField = /* @__PURE__ */ forwardRef<HTMLDivElement, BoxFieldProps>(function BoxField(
   { kind = "sides", label, hideLabel, value, defaultValue = EMPTY, onValueChange,
     independent, defaultIndependent = false, onIndependentChange, toggle = true,
-    size, variant, min = 0, max, step, unit, disabled, readOnly, name, className, ...rest }, ref,
+    size, variant, min = 0, max, step, unit, disabled, readOnly, name, form, className, ...rest }, ref,
 ) {
   const labelId = useId();
-  const [internal, setInternal] = useState<BoxValue>(defaultValue);
-  const values = value ?? internal;
-  const [internalIndependent, setInternalIndependent] = useState(defaultIndependent);
-  const split = independent ?? internalIndependent;
-  // A form reset puts back the first values and linking (plan C3).
+  const [values, setValues, putValues] = useControllableValue(value, defaultValue, onValueChange);
+  const [split, setSplit, putSplit] = useControllableValue(independent, defaultIndependent, onIndependentChange);
+  // A form reset puts back the default values and linking (plan C3).
   const rootRef = useRef<HTMLDivElement | null>(null);
   const mergedRef = useMergedRefs(rootRef, ref);
-  const initial = useRef({ values: defaultValue, independent: defaultIndependent });
   useFormReset(rootRef, () => {
-    if (value === undefined) setInternal(initial.current.values);
-    if (independent === undefined) setInternalIndependent(initial.current.independent);
-  });
+    putValues(defaultValue);
+    putSplit(defaultIndependent);
+  }, { form });
   const noun = label.toLowerCase();
 
   const update = (indices: number[], next: number | null, event?: SyntheticEvent) => {
     const copy = [...values] as [number | null, number | null, number | null, number | null];
     for (const index of indices) copy[index] = next;
-    if (value === undefined) setInternal(copy);
-    onValueChange?.(copy, event);
-  };
-  const setSplit = (next: boolean) => {
-    if (independent === undefined) setInternalIndependent(next);
-    onIndependentChange?.(next);
+    setValues(copy, event);
   };
 
   const parts: Part[] = PARTS[kind][split ? "independent" : "linked"];
@@ -135,11 +130,10 @@ export const BoxField = forwardRef<HTMLDivElement, BoxFieldProps>(function BoxFi
     <div className={boxFieldVariants.element("fields")}>
       {fields.slice(0, 2)}
       {toggle ? <Button className={boxFieldVariants.element("toggle")} size={size} variant="ghost" tone="neutral" iconOnly
-        aria-label={toggleLabel} selected={split} disabled={disabled || readOnly} onClick={() => setSplit(!split)}
+        aria-label={toggleLabel} selected={split} disabled={disabled || readOnly} onClick={event => setSplit(!split, event)}
         icon={<Glyph name={kind === "sides" ? "sides" : "corners"} />} /> : null}
       {fields.slice(2)}
     </div>
-    {name ? <input type="hidden" name={name} disabled={disabled}
-      value={values.every(part => part != null) ? values.join(" ") : ""} /> : null}
+    <FormValue name={name} form={form} disabled={disabled} value={values.every(part => part != null) ? values.join(" ") : ""} />
   </div>;
 });

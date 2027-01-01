@@ -80,7 +80,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "clipboard", "clipboard-check", "clipboard-paste", "clipboard-list", "clipboard-sparkle",
     "scissors", "save", "trash",
     "attach", "link", "link-add", "link-off",
-    "pushpin", "unpin", "merge", "replace", "text-select",
+    "pushpin", "pin-off", "merge", "replace", "text-select",
     "attach-text",
   ] },
   { slug: "draw", name: "Draw & color", icons: [
@@ -126,14 +126,14 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "cube", "cube-wireframe", "cylinder", "cone", "pyramid",
   ] },
   { slug: "files", name: "Files & documents", icons: [
-    "document", "document-add", "document-remove", "document-check", "document-dismiss", "file-dismiss", "file-upload", "file-video", "file-audio", "file-pdf", "file-question", "file-clock", "file-user", "file-zip",
+    "document", "file-add", "file-remove", "file-check", "document-dismiss", "file-dismiss", "file-upload", "file-video", "file-audio", "file-pdf", "file-question", "file-clock", "file-person", "file-zip",
     "files", "file-export", "file-download", "file-search", "file-pen", "file-lock", "file-settings",
     "file-code", "file-bot", "file-alert", "file-json", "file-css", "file-font", "file-diff", "file-image", "file-spreadsheet",
     "sticky-note", "notebook", "book", "book-add", "scroll", "library", "newspaper",
     "file-svg", "file-csv", "file-markdown", "file-3d", "file-slides", "file-design", "file-terminal", "book-check",
   ] },
   { slug: "folders", name: "Folders & storage", icons: [
-    "folder", "folder-add", "folder-remove", "folder-check", "folder-open", "folder-search", "folder-user",
+    "folder", "folder-add", "folder-remove", "folder-check", "folder-open", "folder-search", "folder-person",
     "folder-lock", "folder-settings", "folder-sync", "folder-zip", "folders",
     "archive", "archive-restore", "inbox",
     "cloud", "cloud-add", "cloud-check", "cloud-dismiss", "cloud-sync", "cloud-upload", "cloud-download", "cloud-alert", "cloud-off",
@@ -143,7 +143,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "chat", "chat-add", "chat-dot", "chat-more", "chat-question", "chat-alert", "chat-check", "chat-search", "chat-code", "chat-pen", "chat-quote", "chat-off",
     "chat-multiple", "composer", "gif", "vote",
     "mail", "mail-check", "mail-dismiss", "mail-off", "mail-dot", "mail-open", "send",
-    "call", "call-incoming", "call-outgoing", "call-forwarded", "call-end", "call-off", "phone-missed", "voicemail",
+    "call", "call-incoming", "call-outgoing", "call-forwarded", "call-end", "call-off", "call-missed", "voicemail",
     "megaphone", "megaphone-off", "broadcast", "rss",
     "mailbox",
   ] },
@@ -177,7 +177,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "spatial-audio", "midi",
   ] },
   { slug: "devices", name: "Devices", icons: [
-    "desktop", "monitor-off", "desktop-check", "monitor-settings", "desktop-play", "laptop", "tablet", "phone", "vibrate", "sim-card", "watch", "tv", "devices",
+    "desktop", "desktop-off", "desktop-check", "desktop-settings", "desktop-play", "laptop", "tablet", "phone", "vibrate", "sim-card", "watch", "tv", "devices",
     "mouse", "printer", "headphones", "headphones-off", "headset", "speaker",
     "chip", "circuit-board", "usb", "router", "gamepad", "joystick", "vr-goggles", "memory",
     "meeting-display", "video-bar", "projector-screen",
@@ -200,7 +200,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "webhook", "workflow", "puzzle", "whole-word", "text-search", "diff", "repository", "logs", "pipeline", "container",
   ] },
   { slug: "data", name: "Data & charts", icons: [
-    "chart", "bar-chart", "chart-bar-horizontal", "pie-chart", "chart-area", "chart-scatter", "chart-gantt",
+    "chart", "chart-bar", "chart-bar-horizontal", "chart-pie", "chart-area", "chart-scatter", "chart-gantt",
     "activity", "gauge", "radar", "network", "waypoints",
   ] },
   { slug: "places", name: "Places & travel", icons: [
@@ -212,7 +212,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
   ] },
   { slug: "security", name: "Security", icons: [
     "lock", "unlock", "key", "password", "fingerprint", "scan-face",
-    "shield", "shield-check", "shield-settings", "incognito", "shield-add", "shield-remove", "shield-dismiss", "shield-alert", "shield-question", "shield-lock", "shield-user", "shield-off",
+    "shield", "shield-check", "shield-settings", "incognito", "shield-add", "shield-remove", "shield-dismiss", "shield-alert", "shield-question", "shield-lock", "shield-person", "shield-off",
     "vault",
   ] },
   { slug: "time", name: "Time & calendar", icons: [
@@ -226,7 +226,7 @@ export const ICON_CATEGORIES: readonly IconCategory[] = [
     "service-bell",
   ] },
   { slug: "nature", name: "Weather & nature", icons: [
-    "sun", "moon", "moon-stars", "sun-moon", "sunrise", "sunset", "brightness", "cloud-sun", "cloud-rain", "cloud-lightning", "cloud-snow", "cloud-fog", "rainbow",
+    "sun", "moon", "moon-star", "sun-moon", "sunrise", "sunset", "brightness", "cloud-sun", "cloud-rain", "cloud-lightning", "cloud-snow", "cloud-fog", "rainbow",
     "wind", "tornado", "snowflake", "umbrella", "thermometer",
     "flame", "leaf", "flower", "tree", "recycle", "mountain", "tent", "paw",
     "cat", "dog", "rabbit", "turtle", "grass",

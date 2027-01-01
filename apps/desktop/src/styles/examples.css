@@ -56,7 +56,7 @@
 /* The chart draws in Meter's and Progress's fill, the Selection role, as every data mark in the app (styles/foundation.css). */
 .ex-chart { display: block; inline-size: 100%; block-size: auto }
 .ex-chart__grid { stroke: var(--area-border-decorative); stroke-width: 1 }
-.ex-chart__label { fill: var(--area-fg-muted); font-size: 11px; font-family: var(--area-font-sans) }
+.ex-chart__label { fill: var(--area-fg-muted); font-size: 11px; /* spec: in the drawing's own units (a 640 viewBox its axis room is cut for), which scale with it */ font-family: var(--area-font-sans) }
 /* The chart's series is the first data colour (color/series.ts, 2026-11-01): its mark for the line, its fill under it. */
 .ex-chart__area { fill: var(--area-series-1-fill); fill-opacity: 0.5 }
 .ex-chart__line { fill: none; stroke: var(--area-series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }

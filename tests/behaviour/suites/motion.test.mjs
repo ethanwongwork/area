@@ -20,6 +20,16 @@ async function keyOpen(page, trigger, key = "Enter") {
   await page.press(key);
 }
 
+// Disclosures and shown marks (SF-39, SF-40, D-59, D-60, 2026-12-22): the body grows and shrinks frame by frame, the fades
+// read the fade clock (so reduced motion keeps them, short), and a modal's exit stays where it stood.
+const SLOW = 350, MODERATE = 280;
+const heights = async (page, sel, act, ms = 480) => {
+  const going = page.eval((s, m) => window.__heights(s, m), sel, ms);
+  await act();
+  return going;
+};
+const between = list => new Set(list.filter(h => h > Math.min(...list) + 1 && h < Math.max(...list) - 1)).size;
+
 behaviour("motion", ({ it }) => {
   it("a pointer-opened menu grows from the overlay scale on fast, ease-out, and leaves on fast, ease-exit", async page => {
     await page.step("click File", () => page.click("#menu-trigger"));
@@ -124,6 +134,24 @@ behaviour("motion", ({ it }) => {
     assert.equal((await page.rect(plate)).width, rest.width, "the plate did not come back to rest");
   });
 
+  it("Toggletip's button gives as a small Button does; its mark keeps its size, its note its place, and a key does not give (C7B-12)", async page => {
+    const read = () => page.eval(() => { const b = document.querySelector("#press-tip"), box = el => el.getBoundingClientRect(); return { scale: getComputedStyle(b).scale, box: box(b).width, mark: box(b.firstElementChild).width, note: box(document.getElementById(b.getAttribute("aria-controls"))).toJSON() }; });
+    await page.hover("#press-tip"); await page.clock.tick(400); await page.settle();
+    const rest = await read();
+    await clear(page); await page.down(); await page.settle();
+    const held = await read();
+    assert.equal(held.scale, "0.96");
+    assert.ok(Math.abs(held.box - rest.box * 0.96) < 0.05 && Math.abs(held.mark - rest.mark) < 0.05, JSON.stringify({ rest, held }));
+    await page.up(); await page.settle();
+    assert.deepEqual(await read(), rest);
+    const release = await ran(page, "#press-tip", "scale");
+    assert.ok(release?.duration > 0 && release.easing === OUT, `the release: ${JSON.stringify(release)}`);
+    await reduced(page); await page.down(); await page.settle(); assert.equal((await read()).box, rest.box, "reduced motion"); await page.up(); await unreduced(page);
+    await page.move(0, 0); await page.eval(() => document.querySelector("#press-tip").focus({ focusVisible: true }));
+    const space = type => page.send("Input.dispatchKeyEvent", { type, key: " ", code: "Space", windowsVirtualKeyCode: 32 });
+    await space("keyDown"); await page.settle(); assert.equal((await read()).box, rest.box, "a key press"); await space("keyUp");
+  });
+
   it("a plate with words gives and the words keep their size; the current page stays still (Pagination)", async page => {
     const plate = '#press-pages .area-pagination__page[aria-label="Page 4"]', words = `${plate} > .area-pagination__label`;
     const watch = (b, l) => new Promise(r => { const out = []; const t0 = performance.now(); const f = () => { out.push({ plate: document.querySelector(b).getBoundingClientRect().width, words: document.querySelector(l).getBoundingClientRect().width }); performance.now() - t0 < 300 ? requestAnimationFrame(f) : r(out); }; f(); });
@@ -161,5 +189,62 @@ behaviour("motion", ({ it }) => {
       assert.equal(await page.style("#press-solid", "scale"), "1");
       await page.up();
     } finally { await unreduced(page); }
+  });
+
+  for (const [name, box, press] of [
+    ["Accordion", "#fold-accordion .area-accordion-item__content", "#fold-accordion button"],
+    ["Edit summary's Show code", "#fold-edits .area-edit-summary__files", "#fold-edits .area-edit-summary__code-toggle"],
+    ["Description list's Show more", "#fold-list", ".area-description-list__more"],
+  ]) it(`${name} opens and closes through its heights, never in one step`, async page => {
+    for (const way of ["opens", "closes"]) await page.step(way, async () => {
+      const seen = await heights(page, box, () => page.click(press));
+      assert.ok(between(seen) >= 4, `${between(seen)} heights between rest and rest: ${[...new Set(seen)].join(", ")}`);
+      await page.settle();
+    });
+  });
+
+  it("reduced motion: disclosures land at once and their content still fades", async page => {
+    await reduced(page);
+    try {
+      const seen = await heights(page, "#fold-list", () => page.click(".area-description-list__more"));
+      assert.equal(between(seen), 0, `the list moved: ${[...new Set(seen)].join(", ")}`);
+      assert.equal((await ran(page, "#fold-list > :last-child", "opacity"))?.duration, 160);
+      await clear(page); await page.click("#fold-accordion button");
+      assert.equal((await ran(page, "#fold-accordion .area-accordion-item__content", "opacity"))?.duration, 160);
+    } finally { await unreduced(page); }
+  });
+
+  it("reduced motion: a drawer, a mark and Scroll to latest fade where they stand", async page => {
+    await reduced(page);
+    try {
+      await clear(page); await page.eval(() => document.querySelector("#mark-toggle").click()); await page.frames();
+      assert.equal((await ran(page, "#mark .area-indicator-anchor__indicator", "opacity"))?.duration, 100);
+      assert.equal(await ran(page, "#mark .area-indicator-anchor__indicator", "scale"), undefined);
+      await page.eval(() => { document.querySelector("#latest-scroll").scrollTop = 800; });
+      await page.frames(3); await page.settle();
+      assert.equal(await page.style("#latest", "visibility"), "hidden");
+      await clear(page); await page.eval(() => { document.querySelector("#latest-scroll").scrollTop = 0; });
+      await page.frames(3);
+      assert.equal((await ran(page, "#latest", "opacity"))?.duration, 160);
+      await clear(page); await page.click("#drawer-trigger");
+      assert.equal((await ran(page, "#drawer", "opacity"))?.duration, 160);
+      assert.equal(await ran(page, "#drawer", "translate"), undefined);
+      await page.settle(); await clear(page);
+      await page.press("Escape"); await page.frames();
+      assert.equal((await ran(page, "#drawer", "opacity"))?.duration, 160);
+      assert.equal(await page.style("#drawer", "translate"), "none");
+    } finally { await unreduced(page); }
+  });
+
+  it("a dialog opened with a key only fades; a drawer keeps its slide (D-60)", async page => {
+    await keyOpen(page, "#dialog-trigger");
+    assert.equal(await ran(page, ".area-dialog__modal", "scale"), undefined);
+    assert.equal((await ran(page, ".area-dialog__modal", "opacity"))?.duration, BASE);
+    await page.press("Escape"); await page.settle(); await clear(page);
+    await keyOpen(page, "#drawer-trigger");
+    assert.equal((await ran(page, "#drawer", "translate"))?.duration, SLOW);
+    await page.settle(); await clear(page);
+    await page.press("Escape"); await page.frames();
+    assert.equal((await ran(page, "#drawer", "translate"))?.duration, MODERATE);
   });
 });

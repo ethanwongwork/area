@@ -134,7 +134,7 @@ const NEXT = "__next";
 /** One property's row: a choice of tokens or values, or the words. */
 function PropertyField({ row, onChange }: { row: PropertyRow; onChange: (value: string, label: string) => void }) {
   const [words, setWords] = useState(row.current);
-  useEffect(() => setWords(row.current), [row.current]);
+  useEffect(() => setWords(row.current), [row.current]); // eslint-disable-line react-hooks/exhaustive-deps -- the row object is new on every render; its value is what the draft follows
   if (row.size) return <RowField label={row.name} orientation="horizontal" reset={false}><SizeControl row={row} onChange={onChange} /></RowField>;
   if (!row.options) {
     const commit = () => { if (words.trim() && words !== row.current) onChange(words, words); };

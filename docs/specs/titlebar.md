@@ -116,3 +116,20 @@ Figma's panel tabs measure 8 and 8. (app-shell.css)
 - The floating Titlebar takes the one floating stack (popup.css): the Floating edge inside (`--_float-frame`) before `--_float-shadow`, the same values as before.
 - Why: docs/research/system-evaluation-2026-11-11 (plan B6.1, B6.5, B8.2, B2.2; README §5, phase2/leftovers.md); the owner took every recommendation on 2026-11-11. Fix the rule, not the instance.
 - Verdict: awaiting the owner.
+
+### 2026-12-22 · The UI's text (SF-30)
+
+- The root sets the UI size and line, so bare text in it is 13 / 18 at the default; it was the page's 15 / 22.
+
+### 2026-12-27 · Bare text with an end slot, forced colors (C5B-15, C5B-16)
+
+- A bar whose title is bare text starts on Panel's inset column (14) with an `end` too; the end slot counted as the first control and pulled it to 7.
+- The floating bar keeps an edge in forced colors, drawn inside as the floating Toolbar's.
+
+### 2026-12-28 · A long title is the page's to cut (C5B-33)
+
+- Documentation only; no title part was added. The bar's start is whatever the page puts there (tabs, a field, words), so it cuts nothing: a long title pushes `end` along. Give the title its own element with `min-inline-size: 0`, `overflow: hidden`, `text-overflow: ellipsis` and `white-space: nowrap`.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: plain and floating at sm.

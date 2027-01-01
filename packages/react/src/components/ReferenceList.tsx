@@ -13,6 +13,11 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLElement>, "t
   /** The heading over the list ("Sources"). Without it, give the list an `aria-label`. */
   title?: ReactNode;
   /**
+   * The heading's level in the page's outline.
+   * @default 3
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
    * `number` (default), for footnotes that `Citation variant="footnote"` points at, or `bullet`.
    * @default "number"
    */
@@ -24,14 +29,14 @@ export interface ReferenceListProps extends Omit<HTMLAttributes<HTMLElement>, "t
 }
 
 export const ReferenceList = /* @__PURE__ */ forwardRef<HTMLElement, ReferenceListProps>(function ReferenceList(
-  { title, marker, start, className, children, "aria-label": ariaLabel, ...rest },
+  { title, headingLevel = 3, marker, start, className, children, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
   const id = useId();
   const List = (marker ?? "number") === "number" ? "ol" : "ul";
   return (
     <section ref={ref} className={referenceListVariants({ marker }, className)} aria-labelledby={title && !ariaLabel ? `${id}-title` : undefined} aria-label={ariaLabel} {...rest}>
-      {title ? <div className={referenceListVariants.element("title")} id={`${id}-title`} role="heading" aria-level={3}>{title}</div> : null}
+      {title ? <div className={referenceListVariants.element("title")} id={`${id}-title`} role="heading" aria-level={headingLevel}>{title}</div> : null}
       <List className={referenceListVariants.element("list")} start={List === "ol" ? start : undefined}
         style={List === "ol" && start != null ? { ["--_start" as string]: start - 1 } : undefined}>{children}</List>
     </section>

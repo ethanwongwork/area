@@ -89,11 +89,11 @@
   /* Hidden only where there is hover (plan B7.11): a touch screen always shows the dismiss. */
   @media (hover: hover) {
     .area-prompt-suggestions__dismiss { opacity: 0; }
-    .area-prompt-suggestions__row:hover > .area-prompt-suggestions__dismiss { opacity: 1; }
+    .area-prompt-suggestions__row:hover > .area-prompt-suggestions__dismiss { opacity: 1; transition-duration: 0s; }
   }
-  .area-prompt-suggestions__row:focus-within > .area-prompt-suggestions__dismiss { opacity: 1; }
+  .area-prompt-suggestions__row:focus-within > .area-prompt-suggestions__dismiss { opacity: 1; transition-duration: 0s; }
   /* The row under it already shows the hover plate, so the dismiss hovers one step firmer. */
-  .area-prompt-suggestions__dismiss .area-button { --_bg-hover: var(--area-bg-component-active); }
+  .area-prompt-suggestions__dismiss .area-button { --_cc-corner: var(--area-radius-row); --_cc-at: var(--area-space-8); --_bg-hover: var(--area-bg-component-active); }
 
   /* --- Layouts ------------------------------------------------------------ */
   /* spec (spacing pass): list rows are 2 apart, Menu's rule, so neighbouring hover plates never touch. */
@@ -107,6 +107,4 @@
      the row's plate, at once, and fades out over duration-fast, ease-out. Was a fade both ways,
      which showed the plate 100ms before its dismiss. */
   .area-prompt-suggestions__dismiss { transition: opacity var(--area-fade-fast) var(--area-ease-effects); }
-  .area-prompt-suggestions__row:focus-within > .area-prompt-suggestions__dismiss { transition-duration: 0s; }
-  @media (hover: hover) { .area-prompt-suggestions__row:hover > .area-prompt-suggestions__dismiss { transition-duration: var(--area-hover-in); } }
 }

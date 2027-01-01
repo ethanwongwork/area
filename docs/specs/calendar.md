@@ -129,7 +129,7 @@ Day states: `notion--day--hover--light`, `notion--day-today--rest--light`,
 |---|---|---|---|
 | cell, day | **36, 32**; compact 32, 28 | Owner (2026-09-27: too compact); compact pass 2026-10-01 (Notion's geometry) | Notion 32 / 28; shadcn `--cell-size` 32 |
 | day · radius | radius-control-md (8), capped at 0.4 × the day (`calendar.css:10`) | Button md beside it (32, radius 8); audit S4 and F-12 (owner) | Notion 6 at 28px days. Was radius-control-sm (6) |
-| day · type | **12/16** 400, tabular (`--_day-text`), the caption role, not the small control text | Owner (third pass): numbers too large | Notion 14; the month title keeps 14/20 |
+| day · type | **12/16** 400, tabular, the caption role, not the small control text | Owner (third pass): numbers too large | Notion 14; the month title keeps 14/20 |
 | weekday | 12/16 400, fg-muted | Notion 12/18 in a tertiary ink | Area small text; secondary ink is fg-muted |
 | month label | 14/20 **500** | Notion 500 | Surface title at body size (batch 7; audit S2) |
 | nav | Button ghost sm (28; 24 compact), Area chevron | Notion 24px, radius 3 | Area's control tier; Breadcrumb's chevron |
@@ -377,3 +377,44 @@ when it changes after the first render, once however many months show; the week 
 ## State paint (plan B7.2, B7.3), 2026-11-14
 
 - The chosen day presses one step past its hover (`--_selected-pressed`, the solid press on the Selection role); a day in a range band presses to the pressed wash over the band.
+
+## Chosen day's press, 2026-12-22 (system review, SF-06)
+
+- It reads `selection-solid-pressed`, the press every solid takes, in place of its own copy of Button's literals. In dark at
+  Selection Neutral it steps down (#e2 → #d1), as the solid Button.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · The ring reads on the chosen day (SF-65)
+
+- The chosen day takes a solid fill's ring placement: off the fill, or under Inset inside it in the fill's label colour (it was 1:1).
+
+### 2026-12-22 · Popups set their own weight (SF-32)
+
+- The shared popup frame is regular, so a list opened inside strong text (Calendar's month and year) no longer draws every option strong and the chosen one lighter.
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-23 · One language (SF-50)
+
+- With no `locale`, dates are written in the browser's language in Calendar as in the pickers and Time field (`useLocale`, dates.ts; Calendar was en-US); a server writes en-US and the browser's follows, so markup agrees. `firstDayOfWeek` stays Sunday in every language, and the prop says so.
+
+### 2026-12-23 · Words and numbers in the reader's language (SF-51)
+
+- Additive `labels.hasEvents` and `labels.weekOf`; the type is exported as `CalendarLabels`.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

@@ -1,6 +1,7 @@
 // EditableText: text that turns into a field in place to rename it (Figma's layer names, Notion's
 // titles). Enter or leaving the field commits; Escape cancels. Spec: docs/specs/editable-text.md.
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { useControllableValue } from "./controllable-value.ts";
 import type { HTMLAttributes, InputHTMLAttributes, KeyboardEvent, ReactNode, SyntheticEvent } from "react";
 import { editableTextVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Tooltip } from "./Tooltip.tsx";
@@ -35,13 +36,14 @@ export interface EditableTextProps extends Omit<HTMLAttributes<HTMLSpanElement>,
   inputProps?: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange">;
 }
 
-export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(function EditableText(
+export const EditableText = /* @__PURE__ */ forwardRef<HTMLSpanElement, EditableTextProps>(function EditableText(
   { label, value: valueProp, defaultValue = "", onValueChange, defaultEditing = false, onEditingChange, placeholder, activation = "dblclick", fill, disabled,
-    hint, inputProps, className, ...rest },
+    hint, inputProps, className, "aria-label": ariaLabel, ...rest },
   ref,
 ) {
-  const [valueState, setValueState] = useState(defaultValue);
-  const value = valueProp ?? valueState;
+  // A native aria-label names both parts, as on every other control (F-27); it sat on the wrapper, which has no role.
+  const name = ariaLabel ?? label;
+  const [value, setValue] = useControllableValue(valueProp, defaultValue, onValueChange);
   const [editing, setEditing] = useState(defaultEditing);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -64,10 +66,7 @@ export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(funct
     setEditing(false);
     onEditingChange?.(false);
     returnFocus.current = refocus;
-    if (commit && draft !== value) {
-      if (valueProp === undefined) setValueState(draft);
-      onValueChange?.(draft, event);
-    }
+    if (commit && draft !== value) setValue(draft, event);
   };
   // The whole text is selected when editing starts (Figma), and focus returns to the text after a
   // keyboard commit or cancel.
@@ -92,7 +91,7 @@ export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(funct
   // The tooltip stays mounted while editing, so the text keeps its node (and its focus return).
   const previewEl = (
     <span ref={previewRef} className="area-editable-text__preview" role="button" tabIndex={disabled ? -1 : 0}
-      aria-label={`${label}: ${value || placeholder || ""}`} aria-disabled={disabled || undefined} aria-hidden={editing || undefined}
+      aria-label={`${name}: ${value || placeholder || ""}`} aria-disabled={disabled || undefined} aria-hidden={editing || undefined}
       data-placeholder={shown ? undefined : ""}
       onDoubleClick={activation === "dblclick" ? start : undefined}
       onClick={activation === "click" ? start : undefined}
@@ -108,7 +107,7 @@ export const EditableText = forwardRef<HTMLSpanElement, EditableTextProps>(funct
       data-editing={editing ? "" : undefined} data-disabled={disabled ? "" : undefined}>
       {disabled || hint === false ? previewEl : <Tooltip trigger={previewEl}>{hintText}</Tooltip>}
       {editing ? (
-        <input ref={inputRef} type="text" {...inputProps} className="area-editable-text__input" aria-label={label}
+        <input ref={inputRef} type="text" {...inputProps} className="area-editable-text__input" aria-label={name}
           placeholder={placeholder} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={onInputKey}
           onBlur={event => { inputProps?.onBlur?.(event); finish(true, false, event); }} />
       ) : null}

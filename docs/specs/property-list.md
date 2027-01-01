@@ -132,3 +132,23 @@ The move's own `aria-live` span is replaced by `announce` (`announce` / `useAnno
 ## System status step C, 2026-11-18 (shared sources)
 
 Kept 0.4 distinct from `opacity-pending`; its line names the reason for `opacity.test.mjs`. Nothing moved.
+
+### 2026-12-22 · The handle's ring is inside it (SF-65)
+
+- The handle starts on the scrolling body's edge, which cut the ring.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · The handle is a written target exception (S4-10)
+
+- The handle is as wide as the list's side inset and as tall as its row, between the panel's edge and the first field, so it cannot own 24 across. The arrow keys move a row too. docs/DESIGN_SYSTEM.md, "Targets".
+
+### 2026-12-27 · A long word breaks (C5B-10)
+
+- A value written as text breaks inside a long word rather than run under the actions.
+
+### 2026-12-30 · A color row's code is whole (SS-13)
+
+- Where a 240 panel has no room for a six-digit hex beside its opacity, the opacity goes under it and the row is two lines tall (docs/specs/color-field.md). It was cut.

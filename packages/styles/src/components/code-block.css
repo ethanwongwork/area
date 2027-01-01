@@ -47,10 +47,16 @@
     align-items: center;
     gap: var(--area-gap-md);
     min-inline-size: 0;
+    white-space: nowrap;
     color: var(--area-fg-default);
     font-family: var(--area-font-mono);
     font-weight: var(--area-weight-regular);
   }
+
+  /* A filename alone is a block, so a long one ends in an ellipsis before the language (inset.css, "A control never runs
+     past what holds it"; SF-26, DA-08). */
+  .area-code-block__title:not(:has(> *)) { display: block; }
+  .area-code-block__header > :not(.area-code-block__title) { flex-shrink: 0; }
 
   /* The language is a quiet annotation beside the filename, not a second title: a word, so the header's text (text-sm
      at sm, plan A9.2), never the small code size. */
@@ -70,6 +76,10 @@
      again keeps it clear of the filename, 6 at the defaults (round 77: it crossed the filename's last letter). Only the
      tabs: the room is the Tabs' own, and a picker inside some other Tabs would inherit it. */
   .area-tabs.area-code-block__languages { margin-inline-start: var(--_focus-room); }
+  /* More languages than the header holds scroll in their own row (Tabs' list scrolls), sharing the room with the filename,
+     so the filename keeps its start and the copy its place (C5C-11). */
+  .area-code-block__header > .area-tabs.area-code-block__languages { flex: 0 1 auto; align-items: stretch; }
+  .area-code-block__header > .area-tabs.area-code-block__languages > .area-tabs__list { min-inline-size: 0; scrollbar-width: none; }
 
   /*
    * The picker is chrome inside the header rather than a form control on a page, so it
@@ -104,18 +114,22 @@
     --_code-block-inset: var(--area-code-block-inset, var(--area-inset-surface-sm)); /* 12, compact 8 */
     --_code-inline-inset: var(--area-inset-surface-md); /* 16, compact 12 */
     --_code-start: var(--area-code-block-inset, var(--area-inset-surface-sm)); /* 12, compact 8 */
-    --_code-gutter: calc(var(--area-space-24) + var(--area-space-8));
-    --_code-diff-gutter: var(--area-space-48);
+    /* The measured gutter, and never narrower than its digits with 4 before them: at types 15 and 16 two digits ran past
+       the block's edge and were cut, and so did a hundredth line at every type (2026-12-27). */
+    --_code-digits: 2;
+    --_code-number-room: calc(var(--area-space-4) + var(--_code-digits) * 1ch + var(--_code-number-end));
+    --_code-gutter: max(calc(var(--area-space-24) + var(--area-space-8)), round(up, var(--_code-number-room), 1px));
+    --_code-diff-gutter: max(var(--area-space-48), round(up, calc(var(--_code-number-room) + var(--area-space-12)), 1px));
     --_code-number-start: var(--area-space-6);
     --_code-number-end: var(--area-inset-surface-sm);
     --_code-ui-size: var(--area-ui-size);
     --_code-ui-leading: var(--area-ui-leading);
     --_code-header-block: var(--area-space-4);
     --_code-bar: var(--area-control-md);
-    /* The floating copy: centred on the first line, as far from the end. */
-    --_code-copy-top: calc(var(--area-code-block-inset, var(--area-space-12)) + (var(--area-text-base-leading) - var(--area-control-sm)) / 2);
-    /* 8 from the end; with the inset hook, as far from the end as from the top. */
-    --_code-copy-end: calc(var(--area-code-block-inset, calc(var(--area-space-8) - (var(--area-text-base-leading) - var(--area-control-sm)) / 2)) + (var(--area-text-base-leading) - var(--area-control-sm)) / 2);
+    /* The floating copy: centred on the first line, as far from the end. It read a fixed 12, not the block's inset, so it
+       stood 4 low at Compact, 2 low at the default and 2 high at Comfortable (2026-12-23). */
+    --_code-copy-top: calc(var(--_code-block-inset) + (var(--_code-leading) - var(--area-control-sm)) / 2);
+    --_code-copy-end: var(--_code-copy-top);
     --_code-copy-clear: var(--area-space-48);
     /* The chat card's corner (surface.css, plan B1.3, 2026-11-13): one corner for every card in a transcript, 16 at the
        default, square at Sharp. It was concentric with the header's copy (6 + 4 + 1 = 11 at md, 10 at sm; owner
@@ -131,21 +145,23 @@
     --_code-inline-inset: calc(var(--area-space-8) - var(--area-space-2) * var(--area-ui-dense)); /* spec: Figma line padding 8 */
     --_code-start: var(--area-code-block-inset, calc(var(--area-space-8) - var(--area-space-2) * var(--area-ui-dense))); /* spec */
     /* spec: numbers 4 in, code 28 in (Figma 4 and 29, less its 1px column); compact 24. */
-    --_code-gutter: calc(var(--area-space-24) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense));
-    --_code-diff-gutter: calc(var(--area-space-40) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)); /* spec: 4 + 8 marker + 4 + two digits + 12 */
+    --_code-gutter: max(calc(var(--area-space-24) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)), round(up, var(--_code-number-room), 1px));
+    --_code-diff-gutter: max(calc(var(--area-space-40) + var(--area-space-4) - var(--area-space-4) * var(--area-ui-dense)), round(up, calc(var(--_code-number-room) + var(--area-space-12)), 1px)); /* spec: 4 + 8 marker + 4 + two digits + 12 */
     --_code-number-start: var(--area-space-4); /* spec: Figma 4 */
     /* The header's words (a file name, the language) are words, so text-sm (plan A9.2: text-xs is for marks); the code
        keeps the small step. */
     --_code-ui-size: var(--area-text-sm-size);
     --_code-ui-leading: var(--area-text-sm-leading);
     --_code-bar: var(--area-control-sm);
-    --_code-copy-top: calc(var(--_code-block-inset) + (var(--_code-leading) - var(--area-control-sm)) / 2);
-    --_code-copy-end: var(--_code-copy-top);
     --_code-copy-clear: calc(var(--_code-copy-top) + var(--area-control-sm) + var(--area-space-8));
     /* The header's copy sits as far in as the floating one (3, compact 2; owner, round 11). The corner is md's, the chat
        card's (above). */
     --_code-header-block: var(--_code-copy-top);
   }
+
+  /* A digit more from the hundredth line and the thousandth. */
+  .area-code-block:has(.area-code-block__line:nth-child(100)) { --_code-digits: 3; }
+  .area-code-block:has(.area-code-block__line:nth-child(1000)) { --_code-digits: 4; }
 
   .area-code-block {
     text-align: start;
@@ -195,14 +211,39 @@
   .area-code-block > .area-code-block__actions {
     position: absolute;
     inset-block-start: var(--_code-copy-top);
-    inset-inline-end: var(--_code-copy-end);
+    right: var(--_code-copy-end); /* the code's end in every direction: code reads left to right (inset.css), so in right-to-left text the copy covered its first characters */
     z-index: 1;
   }
+
+  /* The code runs out under the copy (owner, D-43, 2026-12-22; DA-07: a long first line showed through the glyph): the
+     first line's own ground behind the actions, a 24 fade before it, as Board card's actions. The ground is the line tall,
+     so the second line keeps its ink and its plate. */
+  .area-code-block:not(.area-code-block--reveal-actions) > .area-code-block__actions::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: calc((var(--area-control-sm) - var(--_code-leading)) / 2);
+    left: calc(-1 * var(--area-space-24));
+    right: calc(-1 * var(--_code-copy-end));
+    background: linear-gradient(var(--_code-plate, transparent), var(--_code-plate, transparent)), var(--_code-ground, var(--area-bg-code));
+    mask-image: linear-gradient(to right, transparent, #000 var(--area-space-24));
+    pointer-events: none;
+  }
+  .area-code-block:has(.area-code-block__line:first-child:is(.area-code-block__line--highlighted, :target)) { --_code-plate: var(--area-bg-active); }
+  .area-code-block:has(.area-code-block__line--added:first-child) { --_code-plate: var(--area-bg-change-added); }
+  .area-code-block:has(:is(.area-code-block__line--deleted, .area-code-block__line--removed):first-child) { --_code-plate: var(--area-bg-change-deleted); }
 
   /* Under a header the code starts at once: the header's own half row already sits between the title's line and the
      first line of code, so they are 28 apart (36 / 2 + 20 / 2), 1.4 lines (the reference's JSON label to its first line:
      1.4 of its 18 pitch; sm 17 + 9 over 18). The block's inset stays below the last line. */
   .area-code-block__header + .area-code-block__body > .area-code-block__pre { padding-block-start: var(--_code-head-gap, 0); }
+  /* Linked line numbers take focus, and the first line starts on the scroller's top edge, which cut its ring: the scroller
+     reaches up by the ring's room and nothing moves (system review 2026-12-22, SF-65). */
+  .area-code-block__header + .area-code-block__body > .area-code-block__pre:has(a.area-code-block__linenumber) {
+    --_ring-room: calc(var(--area-focus-gap) + var(--area-focus-width));
+    margin-block-start: calc(-1 * var(--_ring-room));
+    padding-block-start: calc(var(--_code-head-gap, 0px) + var(--_ring-room));
+  }
 
   /* The first line keeps clear of the control that floats over it. */
   .area-code-block > .area-code-block__actions ~ .area-code-block__body
@@ -259,7 +300,7 @@
 
   .area-code-block__gutter {
     display: flex;
-    align-items: center;
+    align-items: flex-start; /* a wrapped line's number and marker stay on its first line (DA-09) */
     justify-content: flex-end;
     gap: var(--area-space-4);
     /* The gap between number and code, and the row's leading inset when it is a link. */
@@ -390,11 +431,9 @@
   /* Following a line-number link marks the line it landed on. */
   .area-code-block__line:target {
     background-color: var(--area-bg-active);
-    /* The current line: neutral ink, as the Nav and Tree view markers are. */
-    box-shadow: inset var(--area-space-2) 0 0 0 var(--_target-marker, var(--area-fg-selection));
+    /* The current line: neutral ink, as the Nav and Tree view markers are; at the line's start, the left in every direction. */
+    box-shadow: inset var(--area-space-2) 0 0 0 var(--area-fg-selection);
   }
-  /* The rail sits on the inline-start edge, which is the right in right-to-left text. */
-  .area-code-block__line:target:dir(rtl) { box-shadow: inset calc(var(--area-space-2) * -1) 0 0 0 var(--_target-marker, var(--area-fg-selection)); }
 
   /*
    * Four hues, each at its scale's own vivid rung.
@@ -454,7 +493,7 @@
 
   .area-code-block[data-collapsed] .area-code-block__pre {
     /* Eight lines, or the count `collapsedLines` sets (Cursor's shell output shows 5; inspector-panel-2026-10-30). */
-    max-block-size: calc(var(--_code-leading) * var(--area-code-block-lines, 8) + var(--_code-block-inset) * 2);
+    max-block-size: calc(var(--_code-leading) * var(--area-code-block-lines, 8) + var(--_code-block-inset) * 2 + var(--_ring-room, 0px));
     overflow: hidden;
   }
 
@@ -498,7 +537,7 @@
       overflow-y: hidden;
       transition: max-block-size var(--area-duration-slow) var(--area-ease-in-out);
     }
-    .area-code-block:not([data-collapsed]) .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {
+    .area-code-block[data-open] .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {
       max-block-size: max-content;
     }
     .area-code-block[data-collapsed] .area-code-block__body:has(> .area-code-block__toggle) > .area-code-block__pre {
@@ -508,13 +547,18 @@
 
   /* Copy feedback is CopyButton's (copy-button.css): the check enters as a small mark. */
 
-  /* The code is in the tab order so a keyboard can scroll it (the scrolling pre, or the language tab panel; audit
-     G-21), but it showed no ring when focused (2026-10-26, the interaction pass: measured across every family). The
+  /* The code is in the tab order so a keyboard can scroll it (the scrolling pre, which is the language tab panel too; audit
+     G-21, C5C-18), but it showed no ring when focused (2026-10-26, the interaction pass: measured across every family). The
      ring goes around the whole block, Diff's and Board card's rule for a focused region: its frame is what moves. */
-  .area-code-block:has(> .area-code-block__body:focus-visible, > .area-code-block__body > .area-code-block__pre:focus-visible) {
+  .area-code-block:has(> .area-code-block__body > .area-code-block__pre:focus-visible) {
     outline: var(--area-focus-width) solid var(--area-focus-color);
     outline-offset: var(--area-focus-gap);
   }
+
+  /* Flush, the block runs to its host's edges, which clip: the ring goes inside, as a row's does, and
+     the ground behind the copy stops short of it (2026-12-23). */
+  .area-code-block--flush:has(> .area-code-block__body > .area-code-block__pre:focus-visible) { outline-offset: calc(-1 * var(--area-focus-width)); }
+  .area-code-block--flush:has(> .area-code-block__body > .area-code-block__pre:focus-visible) > .area-code-block__actions::before { right: calc(var(--area-focus-width) - var(--_code-copy-end)); }
 
   .area-code-block__toggle:focus-visible {
     outline: var(--area-focus-width) solid var(--area-focus-color);
@@ -610,7 +654,6 @@
       animation-fill-mode: both;
       animation-timeline: scroll(self x);
     }
-    .area-code-block__pre:dir(rtl) { mask-image: linear-gradient(to left, #000 calc(100% - var(--_code-fade)), transparent); }
   }
 }
 

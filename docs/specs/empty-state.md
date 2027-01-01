@@ -25,7 +25,7 @@ onboarding, and not a loading state (Skeleton, Spinner).
 | size | md (default) | A page or a main region | ChatGPT Space › Trash, Sites, Favorites |
 | size | sm | Inside a panel, list, popover or table | Notion Library › Favorites, Skills |
 | content | icon, title, description, actions, each optional | Products drop parts freely: ChatGPT's Favorites is a title alone, Figma's file browser a line alone | All three products; Untitled UI, shadcn, Primer slots |
-| titleAs | h2 … h6, p | The title is a heading at the page's next level (ChatGPT h2; Primer's `as`) | ChatGPT, Primer |
+| headingLevel | 2 … 6 (`titleAs="p"` for a title out of the outline) | The title is a heading at the page's next level (ChatGPT h2; Primer's `as`) | ChatGPT, Primer |
 
 Excluded: Untitled UI's illustrations, background patterns and avatar decorations (no product draws them), its lg size
 (20/30 title, 56 tile: larger than any product), a dashed or solid border (shadcn `border-dashed`, Primer `border`; no
@@ -63,12 +63,13 @@ heading; heading title-small / medium, 4 below; description muted; actions 16 ab
 area  div.area-empty-state.area-empty-state--{sm,md} (centred column, padding)
         span.__icon[aria-hidden] (soft tile) > svg (the glyph)
         div.__content (title and line, the measure)
-          h2.__title (titleAs) · p.__description
+          h2.__title (headingLevel) · p.__description
         div.__actions (Buttons, centred row, wraps)
 ```
 
-Insets (no border): md 32 padding; tile 48, then 16; title, 8, line; 16, actions. sm 16 padding; tile 40, then 12;
-title, 2, line; 8, actions. The tile's glyph is centred in its square (12 in md, 10 in sm). Captured: md content
+Insets (no border): md 32 padding; tile 48, then 16; title, 8, line; 16, actions. sm (since 2026-11-02): the md control's
+tile with a 16 glyph (30 at type 13), then a row's gap; title, 4, line; a row's gap, actions. The tile's glyph is centred
+in its square. Captured 2026-09, before those changes, as the tables below: md content
 96 = 32 + 48 + 16 from the shell top, line 32 under the title top (24 + 8), actions 16 under the content; sm content
 68 = 16 + 40 + 12, line 22 under the title top (20 + 2), actions 8 under (`area--content-actions`, `area--layout-panel`).
 
@@ -121,7 +122,7 @@ None of its own: it is static content. Actions are Buttons and carry their own s
 
 ## Behavior and accessibility
 
-The title is a heading (`h2` by default, `titleAs` to fit the page outline, `p` where a heading would break it). The icon
+The title is a heading (`h2` by default, `headingLevel` to fit the page outline, `titleAs="p"` where a heading would break it). The icon
 is decorative (`aria-hidden`). The component does not announce itself: when results empty out after a search or filter,
 the consumer can pass `role="status"` so the title and line are read (native props reach the root). Actions are real
 Buttons or Links, in reading order after the line.
@@ -213,3 +214,11 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - md: tile to title 12 / 16 / 20, text to actions 16 / 24 / 32. sm: 8 / 12 / 16 for both. Actions 6 / 8 / 10 apart.
   The title to its copy stays 4 (a text pair, at every density).
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · One name for the title's level (D-50)
+
+- `headingLevel` (2 by default). `titleAs` stays for `p`, a title that stays out of the outline.

@@ -64,7 +64,7 @@ actions     six 32 × 32 buttons, radius 8, no gap, icons 20 (16 for regenerate 
 | status line | 4 under the bubble (the person's actions' gap), a control-sm row (24) so it is one height with or without Retry, at the column's end | Message's own user gap | — |
 | stack | 2 apart; where two of the person's bubbles meet, their end corners (top-end of the lower, bottom-end of the upper) are a quarter of the bubble's corner: 4 at 16, 3 at compact 12; a bubble with a status line under it keeps them | gap: the reference's `--cds-message-bubble-stack-gap: 2px`; the meeting corner is set per look there with no default (chat-apps.md), so Area derives it from its own corner and the Radius setting | the person's bubbles line up on the column's end, so only the end corners meet |
 
-- Sending dims the bubble by `opacity-pending` (0.6), the role Queue shares. The status line's icon gap is `gap-md` (6, Compact 4, Comfortable 8 at type 13).
+- Sending dims the bubble by `opacity-pending` (0.72), the role Queue shares. The status line's icon gap is `gap-md` (6, Compact 4, Comfortable 8 at type 13).
 
 ## Visual pass
 
@@ -193,3 +193,30 @@ Owner, "Apply both" on Kit Type Decisions (artifact KeEDPx5sUTQXE6iKtu6sw1; docs
 ## System status step C, 2026-11-18 (shared sources)
 
 0.6 became the `opacity-pending` role; the status gap took `gap-md` (off the density waiting list). Nothing moved at the defaults.
+
+## Sending words stay readable, 2026-12-22 (system review, SF-11)
+
+- `opacity-pending` is 0.72 (was 0.6): the words were 4.06:1 on white, 3.42:1 at worst across the page and Layers settings;
+  now 5.9:1 on white and never under 4.5:1. Still plainly lighter than a sent item. CD-11 in
+  `docs/research/system-review-2026-12-22`.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-22 · Revealed at once (SF-41, D-58)
+
+- What a hover reveals (actions, a handle, a remove, a chevron, a bar) arrives at once and leaves on a fade; it faded in. One rule for every family: docs/MOTION.md, "Hover-revealed actions".
+
+### 2026-12-23 · Links, quotes and rules in a reply (CD-14)
+
+- A bare `a` (markdown's) takes Link's inline paint: the text's ink and a line under it. It was the browser's blue, rgb(0, 0, 238) in light. An element with a class of its own is a component and keeps its paint. The person's bubble too.
+- A bare `blockquote` is Attachment's quote: a 3 rule in the dividers' edge at its start, the row gap, the muted ink. It was a 40 indent. A bare `hr` is a line in the dividers' edge.
+
+### 2026-12-23 · A bare link's ring stands off by the gap (CD-14)
+
+- A link in a reply takes `focus-gap`, as Link and every ring round text; it took the controls' offset for one day.
+
+### 2026-12-27 · The person's bubble in forced colors (system review, C5C-27)
+
+- The bubble is its ground alone, which forced colors drop, so a sent message read as a reply. It has an edge in CanvasText.

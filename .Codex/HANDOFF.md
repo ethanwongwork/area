@@ -1,5 +1,20 @@
 # Handoff
 
+## Current state (2026-12-31)
+- **System review: done**, on branch `claude/area-design-system-refinement-593ea9` (local; nothing pushed, no pull request). It holds main
+  `8c76300f`. The one record is `docs/research/system-review-2026-12-22/README.md`: every finding with its status and commit, the owner's
+  answers, the checks and sizes, and what was not verified.
+- **This round (`30160452` on):** the owner took the recommendation on all 38 questions of the third page; what could be built is built (section 7),
+  then reviewed (RV4, nine: 6 fixed, 1 kept, 2 with the owner). On 2026-12-31 he answered RV4-01: a Button over a color takes no material; built. The fourteen redrawn icons are approved.
+- **Waiting on the owner:** pushing the rewritten history before anything is merged (O-01; prepared from main `8c76300f`, and it changes every
+  commit id), then the merged branches (O-14), private vulnerability reporting on GitHub (O-09), a private repository for the archive (P3-24, O-12)
+  and an npm name (D-67). Two questions: Glass at Transparency 7 and 8 (RV4-07), and
+  a system's bright colors that lighten in dark (RV4-08).
+- **At the pull request:** the rendered baselines for Linux are stale (`scripts/rendered/platforms/linux/`, RV2-11), so expect those jobs to fail
+  until they are recorded from a run there.
+- **Checks:** all 21 pass at `2343ce7d`, the last commit that changes code, the eight settings corners included.
+- **Not seen in the Electron app.** Everything was measured in a headless browser. No component was marked complete.
+
 ## Current state (2026-12-17)
 - **One workstream.** `origin/main` (PR #259) holds every committed branch: no open pull requests, no worktree has
   commits that main lacks. Anything below that says "uncommitted", "not pushed" or "nothing committed" for work dated
@@ -2755,9 +2770,7 @@ on the removed `ui` axis (`apps/docs/scripts/build.mjs`); review pages were buil
   covers. Instead the plan's last step: Panel tile "Recipe / Dev Mode inspector" (`demos/inspector.tsx`,
   `GalleryPanelDevMode`): header rows, Box model, Code block sm, copyable Token rows, an Asset row with download, in a
   280 Panel sm. Panel is Complete, so it isn't on the review page (screenshots sent to the owner instead).
-- Owner asked (side task): `apps/docs/public/images/david-tee.jpg` stripped of EXIF (iPhone, GPS, date) and IPTC; JFIF +
-  Display P3 profile kept, pixels byte-identical (121,475 bytes, was 122,591). The original stays in git history (commits
-  11df493, e86180b): owner's call. `chip-filter.png` carries a C2PA "made by OpenAI gpt-image" credential (left in).
+- `chip-filter.png` carries a C2PA "made by OpenAI gpt-image" credential (left in).
 - The session scratchpad was cleared mid-session; review builds are regenerated from `component-review.mjs` when needed.
 
 ## Round 13 → 14: Token row rethink, Asset row (2026-10-12, same branch)
@@ -2771,7 +2784,6 @@ on the removed `ui` axis (`apps/docs/scripts/build.mjs`); review pages were buil
 - Round 14 (`components14`) published: Token row (4 changed, 1 new) and Asset row (5 new), Before = round 13.
 - Next: Link row from the layer-header capture (16 icon + 8 + text, rows 16 apart); Description list "show more" needs
   Dev Mode's List view (not reachable under the dialog).
-- Note: `apps/docs/public/images/david-tee.jpg` carries iPhone EXIF with GPS data (pre-existing, not changed here).
 
 ## Token row; review rounds 12 → 13 (2026-10-12, same branch)
 

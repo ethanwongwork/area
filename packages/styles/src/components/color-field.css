@@ -23,8 +23,9 @@
   .area-input-group.area-color-field--alpha { inline-size: calc(var(--_color-field-width) + var(--area-space-48)); }
   /* spec (batch 9, owner: "the percentage fields … seem too large … Figma anchors % to the right"):
      the opacity part is as wide as its content, three tabular digits and "%", so the hex keeps the
-     room (Figma: hex 105, opacity 54, "%" in a box at the end). The number starts at the inset and
-     "%" ends on it; a plain NumberField keeps its unit right after the number. Was a fixed 72. */
+     room (Figma: hex 105, opacity 54, "%" in a box at the end). "%" ends on the inset and closes up to the number, as in
+     every Number field (P3-03, owner 2026-12-28: a gap stood between them), so a shorter number ends at the "%" and the
+     signs line up down a list. Was a fixed 72. */
   .area-input-group.area-color-field > .area-color-field__opacity {
     flex: 0 0 auto;
     inline-size: max-content;
@@ -38,8 +39,37 @@
     field-sizing: content;
     min-inline-size: 3.1ch; /* three tabular digits: they run ~3% wider than ch, so every row is the same width */
     font-variant-numeric: tabular-nums;
+    text-align: right; /* the number runs left to right in both directions, the unit at its right */
   }
-  .area-input-group.area-color-field > .area-color-field__opacity > .area-number-field__unit { margin-inline: 0; }
+  .area-input-group.area-color-field > .area-color-field__opacity > .area-number-field__unit { margin-inline-end: 0; }
+  /*
+   * Too narrow for the code beside the opacity (a panel row at type 16), the opacity goes under it, as two Number fields do
+   * in a Panel row (P3-01): the shell wraps, the code asking for room for six characters, so the width left decides at any type
+   * or density (SS-13, owner 2026-12-30: "8D4DF3" had 49 of its 61 in a 240 panel). Each line is the field's height less its
+   * edge, and stacked the opacity takes the whole line, its "%" where it stood. It has both seams, one stroke past the
+   * line's start and top, where the shell clips the one that isn't between the two parts.
+   */
+  @supports (field-sizing: content) {
+    .area-input-group.area-color-field--alpha { flex-wrap: wrap; block-size: auto; }
+    .area-input-group.area-color-field--alpha > :is(.area-input, .area-number-field) { block-size: calc(var(--_height) - 2 * var(--area-stroke-width)); }
+    .area-input-group.area-color-field--alpha > .area-input { flex: 9999 1 auto; margin-inline-end: var(--area-stroke-width); }
+    /* It asks for the widest six ("DDDDDD", 4% over six digits), whatever it holds, so a list of codes takes one arrangement
+       and typing never changes it. The code may run 4 into its end inset, which the narrowest line needs. */
+    .area-input-group.area-color-field--alpha > .area-input > .area-input__control { inline-size: 6.4ch; margin-inline-end: calc(-1 * var(--area-space-4)); }
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity {
+      flex: 1 0 auto;
+      position: relative;
+      margin-inline-start: calc(-1 * var(--area-stroke-width));
+    }
+    /* The seam over it, on the code's last pixel; in one line it lies past the shell's edge. */
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity::before {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--area-stroke-width)) 0 auto;
+      border-block-start: var(--area-stroke-width) solid var(--area-bg-surface);
+    }
+    .area-input-group.area-color-field--alpha > .area-color-field__opacity > .area-number-field__control { flex: 1 0 auto; }
+  }
   .area-input-group.area-color-field--full-width { inline-size: 100%; }
   .area-input.area-color-field--full-width { inline-size: 100%; }
 }

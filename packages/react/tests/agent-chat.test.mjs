@@ -45,7 +45,7 @@ test("a StepGroup folds its steps on the rule; Reasoning reads Thinking, then Th
 
 test("an Edit summary names itself, totals its files and speaks its counts", () => {
   const html = renderToString(h(EditSummary, { title: "Edited 1 file", added: 3, removed: 1, onKeepAll: () => {}, onUndoAll: () => {} },
-    h(EditSummaryFile, { name: "button.css", added: 3, removed: 1, diff: h(Diff, { hunks: [] }) })));
+    h(EditSummaryFile, { name: "button.css", added: 3, removed: 1, onUndo: () => {}, onKeep: () => {}, diff: h(Diff, { hunks: [] }) })));
   const id = html.match(/<section[^>]*aria-labelledby="([^"]+)"/)[1];
   assert.match(html, new RegExp(`id="${id}" class="area-edit-summary__title">Edited 1 file`));
   assert.match(html, /<span aria-hidden="true">\+3<\/span><span class="area-sr-only">3 added<\/span>/);
@@ -152,7 +152,7 @@ test("an Approval asks a question: descriptions, the answer given, head actions 
   // Every row keeps the check's column when an answer is given.
   assert.equal((html.match(/class="area-approval__check"/g) ?? []).length, 2);
   assert.match(html, /<div class="area-approval__actions"><span id="pager">1 of 2<\/span><\/div>/);
-  assert.match(html, /<p class="area-approval__hint">[^]*?<\/span> to skip<\/p><div class="area-approval__footer"><button id="go">Continue<\/button><\/div>/);
+  assert.match(html, /<p class="area-approval__hint">[^]*?<\/span><span class="area-approval__hint-text"> to skip<\/span><\/p><div class="area-approval__footer"><button id="go">Continue<\/button><\/div>/);
   // Without value, no check column; without items or a field, no options group.
   assert.doesNotMatch(renderToString(h(Approval, { title: "T", items: [{ value: "a", label: "A" }], onChoose: () => {} })), /area-approval__check/);
   assert.doesNotMatch(renderToString(h(Approval, { title: "T", items: [], onChoose: () => {} }, "detail")), /area-approval__options/);
@@ -212,7 +212,7 @@ test("a Plan on a rail holds its items' detail and the current item's steps in o
   assert.match(html, /class="area-plan area-plan--none area-plan--surface area-plan--rail"/);
   assert.match(html, /<span class="area-plan__icon" aria-hidden="true"><svg data-test="icon"><\/svg><\/span><span id="[^"]+" class="area-plan__title">Title/);
   // Detail sits in the item's words, before its status for assistive tech.
-  assert.match(html, /One<span class="area-plan__detail"><span class="chip">Value<\/span><\/span><span class="area-sr-only">, Done/);
+  assert.match(html, /<span class="area-plan__words">One<\/span><span class="area-plan__detail"><span class="chip">Value<\/span><\/span><span class="area-sr-only">, Done/);
   // One level of steps, in an ordered list inside the current item.
   assert.match(html, /area-plan__item--current[^]*<ol class="area-plan__steps"><li class="area-plan__item area-plan__item--complete">[^]*Step one[^]*Value[^]*Step two/);
   assert.equal(html.match(/area-plan__steps/g).length, 1);

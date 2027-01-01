@@ -99,7 +99,7 @@ tab keeps its 50% ink and gains an rgb(245) plate (`tabs/figma--panel-tab--hover
 | item · unselected ink | **`fg-muted` rgb(102)** (`segmented.css:74-76`) | Target-product agreement: ChatGPT rgb(93), Figma 50% black, Notion view tabs rgb(125, 122, 117) | Was `fg-default` (second pass, decision 2) |
 | item · selected ink | `fg-default` rgb(40) (`segmented.css:115`) | Two-ink rule: selected default, unselected muted (DESIGN_SYSTEM.md, Shared state paint) | — |
 | item · hover ink | fixed | Area rule: foreground fixed on hover; Figma panel tab keeps its ink | ChatGPT darkens 93 → 13 (decision 16) |
-| item · hover fill | `bg-hover` light-dark(#1414140d, #fcfcfc24) (`segmented.css:93-98`) | Audit rule: translucent hover on a track | Dark value was 20% white; now 14%, solved against the dark page rung (decision 1) |
+| item · hover fill | `bg-hover-track`, half of `bg-pressed-track` (2026-12-22; was `bg-hover`) | Audit rule: translucent hover on a track | Dark value was 20% white; now 14%, solved against the dark page rung (decision 1) |
 | item · pressed fill | `bg-pressed-track` (layers.css): the pressed wash capped where the muted label keeps 4.6:1 on the track; 8.5% black on the page's track and 15.7% white in dark at the defaults | Interaction polish 2026-10-16; plan B7.4 2026-11-14 | 7.5% / 16.5% literals until 2026-11-14 (the Pressed fill, Layers and tint didn't move them) |
 | track · height | tier 28 / 32 / 40 | Control tier; decision 18 | ChatGPT 36; Figma 32 / 24 |
 | track · inset / gap | 2 / 2, at every density (the track recipe's `--_track-inset`) | Figma toolbar mode switch 2 / 2 | ChatGPT's thumb fills the track; Figma's view toggle has no inset |
@@ -114,7 +114,7 @@ tab keeps its 50% ink and gains an rgb(245) plate (`tabs/figma--panel-tab--hover
 
 | State | Slot · property changes | Evidence |
 |---|---|---|
-| hover (unselected) | `bg-hover` plate; ink fixed | not captured for Area; `tabs/figma--panel-tab--hover` |
+| hover (unselected) | `bg-hover-track` plate; ink fixed | not captured for Area; `tabs/figma--panel-tab--hover` |
 | pressed (unselected) | `bg-pressed-track` | not captured |
 | selected | surface (active fill in dark), edge, `shadow-control`, default ink; weight unchanged | all `area--*` (light); dark measured live 2026-09-30 |
 | focus-visible | 2px focus ring, 2px offset (`segmented.css:120-123`); forced colours Highlight | not captured |
@@ -129,7 +129,7 @@ alias) and are `button role="radio"` with `aria-checked` and a roving tab stop (
 and select, skipping disabled options. Inside a Toolbar the options leave the Tab order and join
 the toolbar's arrows; Space or Enter chooses. `onValueChange(value, event)` reports the click or key
 event (`onSelect` is a deprecated alias). `name` / `form` submit the value through a hidden
-input; a form reset restores the initial value when uncontrolled. Group `disabled` disables every
+input; a form reset restores the latest default when uncontrolled. Group `disabled` disables every
 option and sets `aria-disabled` on the radiogroup. No `required`: a Segmented always has a value. Icon-only labels stay in `area-sr-only`, and each icon-only option shows its label in an
 Area Tooltip below it (`describes={false}`; PRODUCT_UI.md rule 4). Forced
 colours paint the selected item Highlight (`forced-colors.css:49-54`). Figma's view toggle
@@ -141,7 +141,7 @@ and mode switch are native radios in a `fieldset` with a hidden legend: the same
 |---|---|---|---|---|
 | Tabs | unselected / selected ink | `fg-muted` / `fg-default` | same | match (second pass) |
 | Solid Button | label on a fill | 14/20 500 (soft, outline and ghost 400) | 14/20 500 | match (labels on fills and tracks are 500) |
-| AlignmentPicker | hover on its own track | `bg-hover` | `bg-hover` | match |
+| AlignmentPicker | hover on its own track | `bg-hover-track` | `bg-hover-track` | match |
 | Toolbar | mode switch inside a bar | — | 2 / 2 construction | Figma's toolbar switch matches it |
 | Chip | selection | `bg-component-active` + hover edge | raised surface | differ by design (track vs free set) |
 
@@ -268,3 +268,44 @@ Unselected items press at `bg-pressed-track`, as firm as the muted label allows 
 ## Selection paint (plan B7.4), 2026-11-14
 
 - Unselected press reads `bg-pressed-track` (was 7.5% / 16.5% literals).
+
+- 2026-12-22 · SF-13 (D-24) → the raised thumb reads `shadow-control-framed`: in dark it draws its own edge alone, without
+  the shadow's light rim outside it. The rim returns where that edge is missing.
+
+### 2026-12-22 · Hover is half the track's press (SF-22)
+
+- System review, decision D-13: a mouse press is always a hover too. On a control's own track the hover wash had reached the capped press, so a press showed nothing: hover is now `bg-hover-track`, half of `bg-pressed-track`.
+
+### 2026-12-22 · The chosen item presses (SF-22, D-72)
+
+- Owner, decision D-72: press shows on every item, the chosen one too. Segmented's option and Toggle group's soft item press to `bg-component-pressed`, an Alignment picker cell to `bg-pressed-track`, a marker Nav row (Table of contents) to `bg-component-pressed` while held; at rest nothing changes.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-22 · Right to left (SF-25)
+
+- Numbers, codes and keys keep their order in every direction; a mark centred by a physical translate is placed physically; a submenu stays on its row. One rule each: docs/DESIGN_SYSTEM.md, "Right to left"; measured with Hebrew text in `tests/behaviour/suites/environments.test.mjs`.
+
+### 2026-12-22 · Text that cannot fit (SF-26)
+
+- Text is cut or wrapped, never spilled: docs/DESIGN_SYSTEM.md, "Text that cannot fit".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Icon-only at full width (X-03)
+
+- `fullWidth` with `iconOnly`: each option fills its column, as a text option does. It stayed a square in a wider column,
+  so most of the track answered nothing and the raised plate sat at one side. Without `fullWidth` it is still a square.
+- Held by the behaviour suite `actions`.
+
+### 2026-12-27 · Resets without a name
+
+- An uncontrolled Segmented with no `name` ignored its form's reset. It goes back to its first value, as every other control does. A canceled reset leaves it.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` (or, with none, the first item) the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

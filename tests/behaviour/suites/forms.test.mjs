@@ -16,12 +16,13 @@ const DEFAULTS = {
   "tag-picker": [["tag-picker", "design"]], "date-picker": [["date-picker", "2026-11-11"]],
   "date-range-picker": [["date-range-picker-start", "2026-11-02"], ["date-range-picker-end", "2026-11-06"]],
   "time-field": [["time-field", "09:30"]], "box-field": [["box-field", "8 8 8 8"]], "calendar": [["calendar", "2026-11-11"]],
+  "color-picker": [["color-picker", "#3366FF"]], "gamut-picker": [["gamut-picker", "oklch(0.6 0.1 250)"]],
 };
 // Known gaps, each tied to its plan item. A family listed here is asserted the same way and expected to fail.
 // C3's `name`, reset and `required` gaps closed in the interaction pass of 2026-12-15; the tables stay for the next gap.
 const NO_SUBMIT = {};                                          // no name reaches the form (I6)
 const NO_RESET = {};
-const SUBMITS_DISABLED = { "time-field": "C3", "calendar": "C3" }; // found in the browser, not in I6
+const SUBMITS_DISABLED = {}; // Time field and Calendar until SF-45
 // Families where an empty, required control must block the submit. Always-valued families (slider, slider range,
 // segmented, alignment picker, color field) and ones without `required` (box field, calendar) are left out.
 const REQUIRED = ["input", "textarea", "password-field", "search-field", "number-field", "otp-field", "select", "checkbox", "switch",
@@ -85,7 +86,11 @@ const CHANGE = {
   "time-field": async p => { await p.eval(s => document.querySelector(s + " [role=spinbutton]").focus(), scope("time-field")); await p.press("ArrowUp"); },
   "box-field": async p => { await p.eval(s => document.querySelector(s + " input").focus(), scope("box-field")); await p.press("ArrowUp"); await p.press("Tab"); },
   "calendar": async p => clickIn(p, "calendar", { selector: "button[data-date='2026-11-12']" }),
+  "color-picker": async p => { await p.eval(s => document.querySelector(s + " input[aria-label='Color hue']").focus(), scope("color-picker")); for (let i = 0; i < 9; i++) await p.press("ArrowRight"); },
+  "gamut-picker": async p => { await p.eval(s => document.querySelector(s + " input[aria-label='Gamut hue']").focus(), scope("gamut-picker")); for (let i = 0; i < 9; i++) await p.press("ArrowRight"); },
 };
+// Outside its form, naming it with `form`. The two radio grids take no `form`: their radios are the page's own.
+const NO_FORM_PROP = ["color-swatch-picker", "alignment-picker"];
 
 behaviour("forms", ({ it, gap }) => {
   for (const slug of Object.keys(DEFAULTS)) {
@@ -162,6 +167,23 @@ behaviour("forms", ({ it, gap }) => {
       assert.equal(sent, 0, `submitted combobox=${JSON.stringify(await page.eval(() => new FormData(document.getElementById("req-combobox")).get("combobox")))}`);
     });
   }, { query: "?mode=required" });
+
+  it("outside its form, every family sends its value to the form it names (SF-45)", async page => {
+    const data = await formData(page);
+    await page.step("FormData", async () => {
+      for (const slug of Object.keys(DEFAULTS)) if (!NO_FORM_PROP.includes(slug)) assert.deepEqual(own(data, slug), DEFAULTS[slug], slug);
+    });
+  }, { query: "?mode=outside", fresh: false });
+  for (const slug of ["number-field", "date-picker", "date-range-picker", "time-field", "calendar", "toggle-group", "box-field", "color-picker", "gamut-picker", "custom-select", "segmented"]) {
+    it(`${slug}: outside its form, resets with the form it names (SF-45)`, async page => {
+      const data0 = own(await formData(page), slug);
+      await CHANGE[slug](page); await page.settle();
+      must(JSON.stringify(own(await formData(page), slug)) !== JSON.stringify(data0), `${slug} changed`);
+      await page.eval(() => document.querySelector("#reset").scrollIntoView({ block: "center" }));
+      await page.click("#reset"); await page.settle();
+      assert.deepEqual(own(await formData(page), slug), data0);
+    }, { query: "?mode=outside" });
+  }
 
   it("disabled controls submit nothing", async page => {
     const names = new Set((await formData(page)).map(([k]) => k.replace(/-(start|end)$/, "")));

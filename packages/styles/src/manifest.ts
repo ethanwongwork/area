@@ -91,8 +91,8 @@ export const splitButton = {
   variants: { variant: ["solid", "soft", "outline", "ghost"], size: ["sm", "md", "lg"] },
   booleans: ["icon-only"],
   elements: ["action", "trigger", "menu"],
-  // open: the trigger's aria-expanded (split-button.css:108). selected, disabled, loading: its two Buttons' own, the
-  // dimmed pair a :has() rule (split-button.css:125) (F5, 2026-11-11).
+  // open: the trigger's aria-expanded (split-button.css, Chevron). selected, disabled, loading: its two Buttons' own, the
+  // dimmed pair a :has() rule (split-button.css, end) (F5, 2026-11-11).
   states: ["open", "selected", "disabled", "loading"],
   stateAttributes: { open: "aria-expanded" },
   statesFrom: { selected: "button", disabled: "button", loading: "button" },
@@ -254,8 +254,8 @@ export const breadcrumb = {
   block: "area-breadcrumb",
   description: "Shows the current page within a hierarchy of links.",
   variants: {},
-  booleans: ["nowrap"], // one line in a fixed-height bar, the page cut first (2026-10-25)
-  elements: ["list", "item", "link", "page", "separator", "chevron", "ellipsis"],
+  booleans: ["nowrap"], // one line in a fixed-height bar, the ancestors cut first (D-45, 2026-12-22)
+  elements: ["list", "item", "link", "page", "text", "separator", "chevron", "ellipsis"],
   defaults: {},
 } as const satisfies ComponentManifest;
 
@@ -358,7 +358,8 @@ export const treeView = {
   booleans: ["guides"],
   // pinned, pin: stickyBranches' open branches held at the top of the scroll (2026-11-01).
   // unseen: a dot for a row changed since it was last looked at, apart from its status (components audit D6, 2026-11-07).
-  elements: ["chevron", "check", "icon", "label", "trailing", "unseen", "status", "actions", "pinned", "pin"],
+  // row: each treeitem, so a page's own focus rule for unclassed elements leaves it to the tree (2026-12-22).
+  elements: ["row", "chevron", "check", "icon", "label", "trailing", "unseen", "status", "actions", "pinned", "pin"],
   defaults: { selectionMode: "navigation", size: "md" },
 } as const satisfies ComponentManifest;
 
@@ -601,7 +602,7 @@ export const approval = {
   variants: { layout: ["list", "grid"], variant: ["surface", "plain"] },
   // The question card's parts (owner 2026-10-28, Setup as a chat panel; Claude Code's AskUserQuestion): the head's
   // actions, an option's description and check, the foot's footer.
-  elements: ["head", "heading", "title", "description", "actions", "detail", "options", "option", "tile", "visual", "key", "lines", "label", "option-description", "check", "instead", "field", "skip", "foot", "hint", "footer"],
+  elements: ["head", "heading", "title", "description", "actions", "detail", "options", "option", "tile", "visual", "key", "lines", "label", "option-description", "check", "instead", "field", "skip", "foot", "hint", "hint-text", "footer"],
   states: ["selected"], // an option's, as Menu's rows (data-selected: the answer given)
   defaults: { layout: "list", variant: "surface" },
 } as const satisfies ComponentManifest;
@@ -615,7 +616,7 @@ export const plan = {
   // rail: the marks joined by a line, a timeline whose items carry detail and steps (owner 2026-10-25, the agent run).
   booleans: ["rail"],
   states: ["open"],
-  elements: ["head", "icon", "title", "count", "chevron", "bar", "segment", "items", "item", "mark", "text", "detail", "meta", "steps"],
+  elements: ["head", "icon", "title", "count", "chevron", "bar", "segment", "items", "item", "mark", "text", "words", "detail", "meta", "steps"],
   elementModifiers: { item: ["complete", "current", "pending", "cancelled", "done"], mark: ["ring"] }, // done: a deprecated alias of complete (2026-11-07)
   defaults: { bar: "none", variant: "surface" }, // the bare class and --surface draw the same frame
 } as const satisfies ComponentManifest;
@@ -632,14 +633,14 @@ export const attachment = {
   // kind: file, quote and video beside the image (components audit V10, 2026-11-07). status: the shared words
   // (Governance § 4) and the upload's own; ready is a deprecated alias of complete, kept for one release.
   variants: { kind: ["image", "file", "quote", "video"], status: ["complete", "uploading", "error", "ready"] },
-  elements: ["image", "overlay", "mark", "dismiss", "play", "body", "head", "icon", "name", "badge", "quote", "text"],
+  elements: ["image", "missing", "overlay", "mark", "dismiss", "play", "body", "head", "icon", "name", "badge", "quote", "text"],
   defaults: { kind: "image", status: "complete" },
 } as const satisfies ComponentManifest;
 
 export const composerMenu = {
   block: "area-composer-menu", description: "The @ and / suggestions above the composer: Menu rows with an icon, a name and a muted path, in groups.",
   variants: {},
-  elements: ["path"],
+  elements: ["group", "path"],
   defaults: {},
 } as const satisfies ComponentManifest;
 
@@ -749,7 +750,7 @@ export const panel = {
   variants: { size: ["sm", "md"] },
   booleans: ["flush", "bare-bar", "bare-footer", "action-column", "window-bar"],
   states: ["collapsed", "resizable", "resizing"],
-  elements: ["resize", "bar", "title", "body", "section", "heading", "heading-text", "count", "actions", "toggle", "toggle-text", "chevron", "summary", "rows", "row", "row-label", "row-controls", "row-action", "stack", "footer"],
+  elements: ["resize", "bar", "title", "body", "section", "heading", "heading-text", "count", "actions", "toggle", "toggle-text", "chevron", "summary", "rows", "row", "row-label", "row-controls", "row-cell", "row-action", "stack", "footer"],
   // reveal: the heading's actions show on hover or focus (owner 2026-10-30, docs/research/inspector-panel-2026-10-30).
   elementModifiers: { section: ["reveal"] },
   defaults: { size: "md" },
@@ -768,6 +769,8 @@ export const modelPicker = {
   block: "area-model-picker",
   description: "Chooses the model a message is sent with, and how hard it works, from inside the composer.",
   variants: {},
+  states: ["open", "disabled"], // its Menu's and its trigger Button's (PK-30, 2026-12-27)
+  statesFrom: { open: "menu", disabled: "button" },
   elements: ["trigger", "name", "effort"],
   defaults: {},
 } as const satisfies ComponentManifest;
@@ -860,7 +863,7 @@ export const customSelect = {
   stateAttributes: { disabled: "disabled", invalid: "aria-invalid" },
   // panel, header, filter, select-all, footer: the list with its filter field, Select all and footer (components audit V7,
   // 2026-11-07).
-  elements: ["trigger", "icon", "value", "chevron", "listbox", "option", "group", "separator", "grid", "preview", "caption", "panel", "header", "filter", "select-all", "footer"],
+  elements: ["trigger", "icon", "sizer", "value", "chevron", "listbox", "option", "group", "separator", "grid", "preview", "caption", "panel", "header", "filter", "select-all", "footer"],
   defaults: { variant: "outline", size: "md", layout: "list" },
 } as const satisfies ComponentManifest;
 
@@ -916,8 +919,9 @@ export const drawer = {
   description: "Slides a panel in from an edge of the screen for a task beside the page.",
   variants: { side: ["end", "start", "bottom"], size: ["sm", "md"], actions: ["row", "stacked"] },
   elements: ["modal", "header", "heading", "title", "description", "dismiss", "body", "footer"],
+  // scrolled: the body has scrolled, so a rule shows under the header, as Dialog's (2026-12-28, C5B-22).
   // open: the modal dialog's [open], or :popover-open when it is not modal (drawer.css:36, 113).
-  states: ["open"],
+  states: ["scrolled", "open"],
   stateAttributes: { open: "open" },
   defaults: { side: "end", size: "sm", actions: "row" },
 } as const satisfies ComponentManifest;
@@ -1116,7 +1120,7 @@ export const codeBlock = {
   // soft: the soft fields' fill with no edge, for code in a panel (owner 2026-10-30, docs/research/inspector-panel-2026-10-30).
   variants: { size: ["sm", "md"], variant: ["outline", "soft"] },
   booleans: ["flush", "wrap", "unnumbered", "reveal-actions"],
-  states: ["collapsed"],
+  states: ["open", "collapsed"], // of a collapsible block
   elements: ["header", "title", "language", "languages", "select", "actions", "body", "pre", "code", "line", "gutter", "linenumber", "marker", "prompt", "text", "toggle"],
   elementModifiers: { line: ["highlighted", "added", "deleted", "removed"] }, // removed: deprecated for deleted (D6)
   defaults: { size: "md", variant: "outline" },
@@ -1313,7 +1317,7 @@ export const chart = {
   states: ["active", "loading", "busy"],
   stateAttributes: { loading: "aria-busy", busy: "aria-busy" },
   elements: [
-    "plot", "svg", "grid", "baseline", "guide", "tick", "mark", "band", "line", "wash", "part", "dot", "center", "center-label",
+    "plot", "svg", "grid", "baseline", "guide", "tick", "mark", "band", "line", "wash", "part", "dot", "track", "center", "center-label",
     "tooltip", "tooltip-title", "tooltip-row", "key", "legend", "legend-item", "legend-label", "view", "table", "empty",
     "label", "figure", "change", "note",
   ],
@@ -1371,7 +1375,7 @@ export const assetCard = {
   variants: { kind: ["asset", "image", "color", "group"], container: ["framed", "basic", "containerless"], caption: ["above", "below", "overlay", "outside"], fill: ["recessed", "raised", "checker"], aspect: ["square", "landscape", "hug", "wide", "screen"], fit: ["natural", "cover", "contain"], mosaic: ["grid", "strip", "collage"] },
   booleans: ["interactive", "borderless"],
   states: ["selected"],
-  elements: ["head", "name", "actions", "frame", "media", "mosaic", "cell", "thumb", "badge"],
+  elements: ["head", "name", "actions", "frame", "media", "missing", "mosaic", "cell", "thumb", "badge"],
   defaults: { kind: "asset", container: "framed", caption: "above", fill: "recessed", aspect: "square", fit: "natural", mosaic: "grid" },
 } as const satisfies ComponentManifest;
 
@@ -1394,9 +1398,11 @@ export const designCard = {
   // room (2026-12-04): a frame's aspect (or `--area-design-card-ratio`) is its room's, between its rows, and the frame
   // hugs the room and its rows (a 1:1, 16:9 or content-shaped picture under the controls, its name under it).
   // fill: the design fills the room between the rows (a swatch, a picture, a mark drawn to its room), never placed.
-  // caption (2026-12-01): a frame's name inside along its bottom (its default) or below it, as a card's; reveal: a frame's
-  // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the overlay, for words
-  // over a picture.
+  // caption (2026-12-01): a frame's name inside along its bottom (its default) or below it, as a card's (its default with an
+  // overlay, 2026-12-28); reveal: a frame's
+  // controls and overlay show on hover and focus only, over the design; scrim: a dark fade under the words, for words
+  // over a picture, drawn only where the design runs under them (fill with reveal, a color, a cropped design, or one placed
+  // so far down that it reaches under the overlay).
   booleans: ["interactive", "bare", "fill", "reveal", "scrim", "room"],
   states: ["selected"],
   elements: ["ground", "design", "caption", "name", "detail", "actions", "controls", "overlay", "room", "header", "title", "tools"],
@@ -1580,7 +1586,7 @@ export const videoPlayer = {
   block: "area-video-player",
   description: "Plays a video with Area's own controls over it.",
   variants: { layout: ["floating", "bar", "minimal"], controls: ["auto", "always"] },
-  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "range", "duration", "volume", "skip", "optional", "surface"],
+  elements: ["media", "start", "controls", "transport", "group", "timeline", "clock", "clock-text", "range", "duration", "volume", "skip", "optional", "surface", "notice"],
   elementModifiers: { group: ["start", "center", "end"], clock: ["start"] },
   defaults: { layout: "bar", controls: "auto" },
 } as const satisfies ComponentManifest;

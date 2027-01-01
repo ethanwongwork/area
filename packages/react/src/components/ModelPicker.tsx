@@ -3,9 +3,9 @@ import type { HTMLAttributes, MouseEvent, ReactNode, Ref } from "react";
 import { modelPickerVariants, type VariantProps, MANIFESTS } from "../variants.ts";
 import { Button, type ButtonProps } from "./Button.tsx";
 import { Glyph } from "./Glyph.tsx";
-import { Menu, MenuItem, MenuLabel } from "./Menu.tsx";
-/** The empty collection, one reference so effects keyed on it stay still. */
-const NO_ITEMS: never[] = [];
+import { Menu, MenuItem, MenuLabel, type MenuProps } from "./Menu.tsx";
+import { useCloseWhenOff, useOpenState } from "./overlay.ts";
+import { NO_ITEMS } from "./shared.ts";
 
 /** The trigger's sizes, Button's axis. */
 type TriggerSize = VariantProps<typeof MANIFESTS.button>["size"];
@@ -50,6 +50,14 @@ export interface ModelPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   effortLabel?: string;
   /** The trigger's size, one of Button's. */
   size?: TriggerSize;
+  /** Dims the trigger, which then opens nothing and leaves the tab order; an open menu closes. */
+  disabled?: boolean;
+  /** Whether the menu is open, controlled. */
+  open?: boolean;
+  /** Whether the menu starts open, uncontrolled; closed by default. */
+  defaultOpen?: boolean;
+  /** Called when the menu opens or closes, as Menu's. */
+  onOpenChange?: MenuProps["onOpenChange"];
 }
 
 /**
@@ -58,9 +66,10 @@ export interface ModelPickerProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * back across the composer from the trigger's end), Enter, Space and the arrows to open,
  * Escape and Tab to close, and focus back on the trigger after a choice.
  */
-export const ModelPicker = forwardRef<HTMLDivElement, ModelPickerProps>(function ModelPicker(
+export const ModelPicker = /* @__PURE__ */ forwardRef<HTMLDivElement, ModelPickerProps>(function ModelPicker(
   { items, models: legacyModels, value, defaultValue, onValueChange, triggerProps, label = "Model", heading, size = "md",
-    efforts, effort: effortProp, defaultEffort, onEffortChange, effortLabel = "Effort", className, ...rest }, ref,
+    efforts, effort: effortProp, defaultEffort, onEffortChange, effortLabel = "Effort", disabled: disabledProp,
+    open: openProp, defaultOpen, onOpenChange, className, ...rest }, ref,
 ) {
   const models = items ?? legacyModels ?? NO_ITEMS;
   const [own, setOwn] = useState(defaultValue ?? models[0]?.value);
@@ -77,9 +86,12 @@ export const ModelPicker = forwardRef<HTMLDivElement, ModelPickerProps>(function
     if (effortProp === undefined) setOwnEffort(next);
     onEffortChange?.(next, event);
   };
+  const disabled = disabledProp ?? triggerProps?.disabled;
+  const [shownOpen, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  useCloseWhenOff(Boolean(disabled), shownOpen, setOpen);
   return <div ref={ref} className={modelPickerVariants({}, className)} {...rest}>
-    <Menu aria-label={label} align="end"
-      trigger={<Button {...triggerProps} className={["area-model-picker__trigger", triggerProps?.className].filter(Boolean).join(" ")} variant="ghost" tone="neutral" size={size}
+    <Menu aria-label={label} align="end" open={shownOpen && !disabled} onOpenChange={setOpen}
+      trigger={<Button {...triggerProps} disabled={disabled} className={["area-model-picker__trigger", triggerProps?.className].filter(Boolean).join(" ")} variant="ghost" tone="neutral" size={size}
         aria-label={`${label}: ${currentModel?.label ?? ""}${currentEffort ? `, ${currentEffort.label}` : ""}`} trailingIcon={<Glyph name="chevron-down" />}>
         {currentEffort ? <><span className={modelPickerVariants.element("name")}>{currentModel?.label}</span>{" "}<span className={modelPickerVariants.element("effort")}>{currentEffort.label}</span></> : currentModel?.label}
       </Button>}>

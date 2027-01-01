@@ -68,7 +68,7 @@ Inset equations: preview 8 from every edge of the 56 row (8 + 40 + 8), so stacke
 | row height | 56 | the 40 preview plus a cluster each side: 52 / 56 / 60 at type 13 Compact / Default / Comfortable | Figma; shadcn Attachment (8 around 40) | — |
 | preview | 56 flush at the panel edge, radius 2 | 40, inset 8, `bg-well` (#f9 at Layers 0, Box model's ground), `radius-small` (6), a 1px swatch ring over it; an image fills it (`cover`), an icon sits 4 inside | survey: 40 in shadcn, Penpot, Polaris, Untitled UI; every reference but Figma insets; Penpot 6 | Figma is the outlier (flush, 56, radius 2) |
 | preview content | a 16 placeholder mark | an image fills the well (`object-fit: cover`, no padding); an icon or vector at `icon-md` (16) centred, 4 inside | owner, round 15 ("should the image be full container?"); Figma's centred 16 mark | — |
-| ring | — | `token-swatch-ring` at `stroke-width`, inset, over the well and its content; forced colours: a CanvasText border | owner, round 15 ("should there be a light stroke too?"); Polaris 1px 8% | — |
+| ring | — | `edge-media` at `stroke-width`, inset, over the well and its content; forced colours: a CanvasText border | owner, round 15 ("should there be a light stroke too?"); Polaris 1px 8% | — |
 | text | 16 in, two lines | `gap-row` (8 / 12 / 16; 12 at the default); name 12/16 strong, meta 12/16 muted and tabular, no gap (32) | survey: 12 in Untitled UI, Fluent, Polaris; name 500 / 600 in shadcn, Untitled UI, Fluent | Figma's 16; Area's inspector type |
 | action | not captured | trailing slot inside the 8 padding, visible at rest | survey: file and attachment rows keep it visible (shadcn, Untitled UI, Fluent, Zeplin) | list patterns hide it until hover; Area keeps it, so it is never hover-only |
 
@@ -127,3 +127,19 @@ Compact / Default / Comfortable; each is whole at type 12 to 16 and every densit
 
 - Inset `ui-cluster` 6 / 8 / 10, preview to text `gap-row` 8 / 12 / 16, so the row is 52 / 56 / 60 (60 / 60 / 64 at type 16).
   The 40 preview is a measured media size, the same at every density.
+
+### 2026-12-22 · Words sit on their icon's centre (SF-17)
+
+- System review: words beside an icon, a mark or a Button took an untrimmed line, so they sat 0.26 to 0.62 high of it. They take the line slot (`inset.css`, "One centring model"); heights are unchanged. Measured by `scripts/rendered/rules/cap-centring.mjs`.
+
+### 2026-12-23 · Hangs in a panel (X-19)
+
+- Directly in a Panel section the row hangs by its inset, as Nav and Tree view: its preview starts on the section's text (14) and its action ends on the panel's inset; both stood 8 further in.
+
+### 2026-12-27 · A picture that can't load (RV-04)
+
+- It showed the browser's broken image; now the image icon stands in the well, named by `previewAlt`. `fallback-image.tsx`, shared with Asset card and Attachment.
+
+### 2026-12-30 · A cut name read in full (T-11)
+
+- The asset's name cut by the row shows its whole text in the browser's tooltip under the pointer, only while it is cut and never over a `title` the page gave (`cutTitle`). Keyboard users do not get it. Behaviour suite `cut-title`.

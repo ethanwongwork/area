@@ -4,7 +4,7 @@
 sizes, weights and foreground colors as possible, and let a single variable carry each
 distinction.
 
-## Current Area ramp (`packages/tokens/src/axes/type-size.ts`; faces and weights in `typography.ts`)
+## The ramp when this was measured (2026-09-25; today's is in `packages/tokens/src/axes/type-size.ts`)
 
 - Weights: regular 400 and strong 500 (never higher). Strong is used on control labels,
   field labels, nav and tab labels, badges, and every surface title (card, dialog,
@@ -184,3 +184,20 @@ line (14/20, 15/22, 16/24, 17/26, 18/28 for B 12–16), its prose line the same 
 - **Open:** A9.6 (a regular weight of 430–450) is to look at before deciding; no Typography setting holds the regular
   weight yet. Heading inks over runs of rows (Panel, Table group, Link groups, Reference list, TOC) wait for the ink pass.
 
+
+## Pairing Area Serif with Geist
+
+Area Serif is lighter than Geist at the same weight, so one number does not look like one weight. The stem of "l", per
+1000 units of the em:
+
+| Weight | Area Serif | Geist | Difference |
+|---|---|---|---|
+| 400 | 78 | 84 | −7% |
+| 500 | 90 | 106 | −15% |
+| 600 | 105 | 128 | −18% |
+
+- **At 400 they pair as they are:** serif reading text beside sans UI text is within 7%.
+- **A heading in Area Serif over Geist text** reads a step lighter than the same heading in Geist: 600 in the serif (105)
+  is Geist's 500 (106). Judge the level by its stem, not its number, and lean on size to separate it from the text.
+- **The weight tokens do not change.** `weight-strong` and `weight-heading` stay 500 and 600 whatever the face; this is a
+  note for choosing, not a correction the tokens make.

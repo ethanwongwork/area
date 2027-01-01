@@ -180,7 +180,7 @@ headings, **Stroke** and **Shadow**, and the states under **States**:
 | Setting | Inspector label | Values (default) | What it sets |
 |---|---|---|---|
 | `surface` | Stroke › Width | `0` (Flat), `hairline`, `0.5`, `1` (default), `1.5`, `2` px | The frame of cards, panels and floating surfaces (`frame-width`, read as `border-width`). Hairline is one device pixel (`--area-device-pixel`: 1px at 1x, 0.5px at 2x, a third at 3x; owner 2026-10-31, after Claude Code's ring hairline) |
-| `stroke` | Stroke › Edge contrast | `0` (None) … `8` in half steps (since 2026-10-22), `4` (default) | How dark every stroke is, its distance from its ground; a style, where Contrast is the accessibility layer |
+| `stroke` | Stroke › Edge contrast | `0` (None) … `8` in half steps (since 2026-10-22), `4` (default) | How dark every stroke is, its distance from its ground; a style, where Contrast is the accessibility layer. Under 4 an empty control's only edge falls half as far (outline fields and Buttons, Checkbox, Radio, the Fields and Options groups, and Composer's and Approval's frame since 2026-12-28), so at 0 it keeps half and every other stroke goes (owner, 2026-12-22). A tone's outline (`<tone>-border`, `-border-strong`: Alert, outline Badge, Button and Chip, Box model) moves with it, lightness and tint alike (owner, 2026-12-22, D-08) |
 | `stroke-cards` … `stroke-media` | Stroke › Cards, Blocks, Callouts, Floating, Regions, Dividers, Fields, Buttons, Options, Tracks, Tags, Media | `0` (None) … `8` in half steps; defaults 4, 5, 4, 5, 3, 4, 5, 3, 4, 3, 4, 2 (the owner's picks, 2026-10-30; Dividers and Tags 3 → 4, 10%, plan A10.3, 2026-11-11: at 7.5% rules and mark rings vanished on near black) | Each group's stroke: its amount × 2.5% of the text colour over the ground, times Edge contrast / 4; Contrast takes it on to the 3:1 stroke. Members: DESIGN_SYSTEM.md, "Strokes" (axes/stroke-groups.ts) |
 | `shadow-rest` | Shadow › Edge | `0` (None, default) … `8` | `shadow-edge`, a subtle edge round the same surfaces, with the line or instead of it |
 | `elevation` | Shadow › Floating | `0` (Flat) … `8`, `8` (default; `3` until 2026-11-05) | The Menu's shadow strength in percent: tooltip, float and modal roles |
@@ -198,7 +198,7 @@ headings, **Stroke** and **Shadow**, and the states under **States**:
 - Every role is the same nine slots at every setting (a lip, the dark rim, six soft layers, a highlight), transparent
   where unused, never `none`. The dark rim (owner, 2026-10-19: "make the shadow settings visible in dark mode") is
   `0 0 0 1px` white at the role's own strength × 2, at most 16%, transparent in light, so shadows read on the
-  near-black page.
+  near-black page. Where a frame is drawn the rim is not (DESIGN_SYSTEM.md, "One edge per side").
 - Under any raised contrast level, `border-width` is at least 1px, so Flat brings its frame
   back. The soft edge is drawn only while no frame is.
 - The ladder `shadow-1` … `4` is for apps. Components name roles.
@@ -218,7 +218,7 @@ Selected and focus share a colour and differ by placement: the selected edge ins
 | `focus-ring` | States › Focus ring | `hug` (default), `gap`, `halo`, `inset`, `bold` | Where the keyboard ring sits. It writes leaves (`focus-ring-width`, `focus-ring-offset`, `focus-ring-inside-solid`, `focus-gap`) and the fields' ring, recolour and halo switches; `emit/base.ts` derives `focus-width`, `focus-offset` and the solid-fill placement (`focus-solid-offset`, `focus-solid-inside`) from them and Contrast: a ring never sits flush on a solid fill, and at Contrast More every option is 3px off by the gap (plan A6.1, A6.3) |
 | `fill-hover` | States › Hover fill | `25` … `100`, `50` (default; 1 to 4 until 2026-10-26) | The hover plate under rows and ghost controls, opaque and translucent (`bg-component-hover`, `bg-hover`) |
 | `fill-selected` | States › Selected fill | `0` (Same as hover) … `100`, `25` (default; 0 to 4 until 2026-10-26) | How far past hover the selected plate sits (`bg-component-active`, `bg-active`) |
-| `fill-pressed` | States › Pressed fill | `25` … `100`, `100` (default; 1 to 4 until 2026-10-26) | The share of the way from selected to the firmest press: 12% toward the ink in light (ChatGPT's), 14% in dark, stopped where muted text keeps 4.6:1, which is always at least the press room past selected |
+| `fill-pressed` | States › Pressed fill | `25` … `100`, `100` (default; 1 to 4 until 2026-10-26) | The share of the way from selected to the firmest press: 12% toward the ink in light (ChatGPT's), L 0.04 lighter in dark (#333 on the page, from #292929; 14% toward the ink, #414141, until 2026-12-22), stopped where muted text keeps 4.6:1, which is always at least the press room past selected. A solid fill's press follows it too: at 100 it goes as far past hover as hover went past rest |
 | `danger-hover` | States › Danger hover | `tint` (default), `neutral` | A destructive row's hover, highlight and pressed plate (Menu, Context menu): the row's own plate turned to the danger hue at the same lightness, or the grey plate every row takes (`row-danger-tint`, 1 or 0) |
 | `selected-tint` | States › Selected tint | `none` (default), `tint`, `neutral` | A selected container's fill under its stroke: nothing, the accent's faint surface (half strength in dark), or the row's selected wash (`selected-tint`) |
 
@@ -226,7 +226,7 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   `FILL_STEPS`, checked against the CSS in `layers.test.ts`). Inks are solved against the deepest ground's selected fill
   pressed by the press room (`PRESS_ROOM`, 2026-10-23: 0.012 L in light, 0.04 in dark, the smallest steps Area ships
   that read), so a press shows on every ground: it had equalled selected on recessed surfaces in light at Layers 4 to 8
-  and on raised ones in dark from 16 + 8. At the defaults muted text is #646464 (was #666666) and the page's firmest press
+  and on raised ones in dark from 16 + 8. At the defaults muted text is #636363 (#646464 until 2026-12-22, when a Count in a selected row joined the grounds it is solved on) and the page's firmest press
   L 0.913 (was 0.925). A rule, not a setting: a press that cannot show is not a viable look.
 - The dark translucent washes (`bg-hover`, `bg-active`, `bg-pressed`, for plates over a ground a component can't know)
   are white at 4% a Hover step and 6% more a Selected step: 8% hover and 14% selected at the defaults (plan A4, owner
@@ -265,7 +265,32 @@ Selected and focus share a colour and differ by placement: the selected edge ins
   - switches and stroke styles.
 
   Materials paint only inside an element that has the attribute. They paint over a part's
-  Layers fill, never change size, type or ink, and add no outer lift beyond a contact shadow.
+  Layers fill, never change size or type (a coloured fill darkens under their light, and quiet words step on a see-through part, both
+  below), and add no outer lift beyond a contact shadow.
+  Each bundle is measured under a primary control's label (`material.test.ts`, 2026-12-22): a neutral solid keeps 4.5:1 in
+  all seven, Aero's sheen at 4 (was 6, 3.47:1). A white label on a coloured solid has 4.6 to 4.75 with no material, so any
+  light over it would take it under: the fill darkens by what the light needs (`--area-material-primary-shade-light` /
+  `-dark`, derived from the gradient and sheen levers; owner, 2026-12-28, P3-11), and every bundle keeps 4.6:1, at rest and
+  hovered, on every accent and Shade. A near-black fill and one with a black label keep their colour. A lever pushed by
+  hand past the bundles (a band sheen at 7 or 8, gradient and sheen both at 8) can still take the words under.
+  A state never takes a fill away (C7B-01, 2026-12-30): hover, press and open change a Button's slots (`--_m-raw`, `--_m-frame`,
+  `--_m-wash`), and the painters alone write its background; a disabled, inactive or loading Button drops the material and
+  keeps its own fill and edge. The behaviour suite `materials` reads every filled part in every state from rendered pixels.
+  **Quiet words on a see-through part** step toward the body ink (owner, 2026-12-30, C7B-03): over a page that contrasts with the
+  theme they read at 2.2 to 4:1 on Glass. The step grows with how much shows through: none on an opaque part, whole at Glass in
+  dark and 0.96 in light. An ink with a hue takes less (0.71 in light, 0.41 in dark) and keeps some of it. Every word keeps 4.5:1 at
+  Transparency 0 to 6 over any page, plain black and white too. At 7 and 8, set by hand, some fall under: keycaps first, at 8 the
+  body ink too. A part names its step once, in the list with its group (`--_m-see-light` / `-dark`), and what is inside reads the
+  stepped `fg-muted` and `fg-quiet`; a word that reads another role (a shortcut, a time, a tone, a blue link, an error) steps in its
+  own rule there. A field, a Badge and a soft Button have a fill of their own, so their hues stay.
+  **A Button over a color** (`overColor`) takes no material (owner, 2026-12-31, RV4-01): it has no fill or edge, and a light lay on the
+  ground around its words.
+  **Glow's edge** (owner, 2026-12-30): its light-to-shade is drawn in the border of a solid, outline or soft Button. Its overlays'
+  edge is the Floating edge in light, as with no material, and `border-float` in dark.
+  **Aero's hover** darkens a coloured solid 5% more, and its press as much more (`hover` on the bundle, `--area-material-hover`, 0
+  elsewhere; C7B-07), so the press stays the darker.
+  **On dark Glass** a hovered row takes a quarter of the sheen's white, 2% at most: #242424, between the ground and the selected
+  row (RV3-02). The behaviour suites `materials` and `materials-glass` hold these in rendered pixels.
   The bundles are named presets; the owner's "no named looks" rule makes their future an
   open question.
 - `data-area-ground="raised" | "recessed" | "well" | "page"`: marks a product's own region, so the
@@ -286,8 +311,8 @@ no script (audit R3, 2026-12-15). Every color is already a `light-dark()` pair, 
 whenever the device switches. Nothing flashes before hydration, as it does when a script reads `matchMedia` and then
 sets `light` or `dark`.
 
-- It shares Light's block in `axes.css` (the same paired colors) and adds only its `color-scheme`, so Light and Dark
-  render exactly as before.
+- Light, Dark and System share one block in `axes.css` (the same paired colors) and each adds only its
+  `color-scheme`.
 - Its tokens are the same pairs as Light's and Dark's; nothing else in the library reads the theme's value.
 - A product that lets people choose offers three values, Light, Dark and System, and writes the choice as it is. The app
   keeps its own Light and Dark (Settings › Appearance) and doesn't offer System; it is available to any product using
@@ -478,9 +503,10 @@ Contrast, Selection) keeps working over it in CSS.
 ## System tokens outside the axes
 
 - `opacity-disabled`: 0.5, a whole disabled control. Fields use their own disabled paint.
-- `opacity-pending`: 0.6, the words of an item still on its way (a Message or a Queue row being sent). Not a disabled
-  state: the item is live and its actions stay at full opacity.
-- `scrim`: the modal backdrop, 13% black in light and `bg-overlay` in dark. It is derived,
+- `opacity-pending`: 0.72, the words of an item still on its way (a Message or a Queue row being sent). Not a disabled
+  state: the item is live and its actions stay at full opacity, and its words stay at 4.5:1 on every ground (0.6 until
+  2026-12-22, 4.06:1 on white).
+- `scrim`: the modal backdrop, 13% black in light and 50% in dark. It is derived,
   so a themed subtree re-derives it.
 - `hue-<hue>-<role>` (components audit D5, 2026-11-07): every label hue's roles, `text`, `icon`, `border`, `bg`,
   `bg-hover`, `bg-active`, `accent`, `on-accent`, `bg-translucent`, `border-translucent`, for `neutral`, `gray`,

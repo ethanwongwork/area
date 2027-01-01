@@ -40,7 +40,7 @@ npm test               # token math, axes and the contrast gate
 | Documentation entries (`content/documentation/`) | `npm run check:docs -w @area/desktop` |
 | App content, demos, tiles | `npm run build -w @area/desktop`, `npm run check:playgrounds -w @area/desktop`, `npm run typecheck` |
 | App CSS (`apps/desktop/src/studio.css`, `src/styles/`) | `npm run check:app-css -w @area/desktop` (rule 13: no app rule restyles an Area component) |
-| React code (`packages/react/src`, `apps/desktop/src`) | `npm run lint`: ESLint with the rules of hooks only (`eslint.config.mjs`; quality 2026-12-11, T2). `rules-of-hooks` is an error; `exhaustive-deps` warns, and a suppression carries its reason on the line (`// eslint-disable-line react-hooks/exhaustive-deps -- why`); a suppression that no longer suppresses anything is an error. Nothing stylistic |
+| React code (`packages/react/src`, `apps/desktop/src`) | `npm run lint`: ESLint with the rules of hooks only (`eslint.config.mjs`; quality 2026-12-11, T2). `rules-of-hooks` and `exhaustive-deps` are errors (CI runs it), and a suppression carries its reason on the line (`// eslint-disable-line react-hooks/exhaustive-deps -- why`); a suppression that no longer suppresses anything is an error. Nothing stylistic |
 | Component CSS, manifest, React | `npm run lint`, `npm run build` (parity and token refs run in the styles build), `npm run typecheck`, `node --test packages/react/tests/<family>.test.mjs` and `cohesion.test.mjs`, `npm run check:docs -w @area/desktop`, then the app |
 | Tokens, colour, focus, state paint | `npm test` (includes the cross-setting sweeps in `packages/tokens/src/sweeps/`) and `node packages/tokens/src/contrast/report.ts` (exits non-zero on a failure). Never lower a floor or add a waiver to pass |
 | React that reads refs, writes `inert` or `popoverTarget`, listens for `toggle`, or uses any React API newer than 18.3 (the peer range is `^18.3 \|\| ^19`) | `npm run build -w @area/react`, `npm run test:react18`: renders every export on React 18.3 and on 19 and compares, then the `react18` behaviour suite opens a Menu, Popover, Tooltip, Dialog and Context menu on 18. React 18.3 installs into `tests/react18/node_modules` on first use, apart from the workspace's 19. A difference between the majors goes through one helper in `packages/react/src/components/react-versions.ts` (`childRef`, `inertProp`, `popoverTargetProp`), `useToggleEvent` (overlay.ts) or `layout-effect.ts`, never a per-file branch |
@@ -86,7 +86,9 @@ fifteen minutes, most of it the build) runs:
 
 Four more jobs run when CSS, tokens, React, icons, the app, the checks or the lockfile change
 (a `changes` job reads the pull request's paths; on `main` and a manual run they always run):
-**behaviour** (`npm run build`, then `test:behaviour` in headless Edge), **rendered**
+**behaviour** (`npm run build`, then `test:behaviour` in headless Edge, in four parts side by side since
+2027-01-01: `npm run test:behaviour -- --test-shard=1/4` runs one; **Behaviour suites (headless Edge)** passes when all
+four do), **rendered**
 (`check:rendered` at the defaults, every family), **rendered-corners** (the corners' fast subset)
 and **output** (`test:output`, then `area init`, `area build` and `area check` on the starter
 system: a file that keeps to the system passes, one with a literal colour fails; the repository
@@ -163,7 +165,8 @@ only the dark floating edge reads pixels. It never gates on picture diffs.
   to `.cache/rendered/` (ignored by git); PNGs never go in the repository.
 - **True scale.** Everything is measured at zoom 100% with every tile's stage at `scale:
   1`. The gallery shrinks a specimen wider than a whole row to fit its card, so a family
-  with a shrunk stage is measured in a wider window, widened until every stage is at 1.
+  with a shrunk stage is measured in a wider window, widened until every stage is at 1; when the
+  grid spends the width on another column instead of wider cards, with one card per row.
   A capture fails, naming the tile, if any measured stage is at another scale.
 - **Two kinds of rule.** An assert rule (cap centring, extent, visible at rest, tile
   names, wrap tiles) fails on a violation that `scripts/rendered/known-failures.json` does

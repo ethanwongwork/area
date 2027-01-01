@@ -51,22 +51,6 @@ export function p3Luminance(rgb: Rgb): number {
   return Math.max(0, oklabToXyz(rgbToOklab(rgb, DISPLAY_P3))[1]);
 }
 
-/**
- * The first colour along a hue, from `from` toward `to` in lightness, that clears `ratio` on every ground: the lightest
- * (walking down) or the darkest (walking up) colour on the hue that reads at that contrast. A ground is a hex, or a
- * relative luminance for a colour outside sRGB (a Display P3 fill).
- */
-export function firstClearing(h: number, share: number, grounds: ReadonlyArray<string | number>, ratio: number, from: number, to: number, cap = Infinity): string {
-  const ys = grounds.map(g => typeof g === "number" ? g : luminance(g));
-  const step = from < to ? 0.002 : -0.002;
-  for (let L = from; from < to ? L <= to + 1e-9 : L >= to - 1e-9; L += step) {
-    const hex = colourAt(h, L, share, cap);
-    const y = luminance(hex);
-    if (ys.every(g => ratioOf(y, g) >= ratio)) return hex;
-  }
-  return colourAt(h, to, share, cap);
-}
-
 const lin = (c: number) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 const luminance = (hex: string) => { const [r, g, b] = parseHex(hex).map(lin) as Rgb; return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 /** WCAG 2.2 contrast between two luminances. */

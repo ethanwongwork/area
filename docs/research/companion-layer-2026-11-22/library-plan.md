@@ -35,7 +35,7 @@ recorded; if your task needs a decision that is not here, report back instead of
 ## The owner's references
 
 Twelve images, in
-`/private/tmp/claude-501/-Users-ethanwong-Desktop-area--claude-worktrees-area-serif-c-9ea0ff/c139bdd5-5329-4366-8b9e-084220da4ac6/images/`.
+`/private/tmp/claude-501/-Users-<name>-Desktop-area--claude-worktrees-area-serif-c-9ea0ff/c139bdd5-5329-4366-8b9e-084220da4ac6/images/`.
 Open the ones your task names with the Read tool. Never copy them into the repository (the file-browser ones show personal
 file names). Never name the products they come from in app copy, docs rules or review pages.
 
@@ -149,7 +149,7 @@ re-reading the file first).
   second one. Never `pkill` Electron. To look at your work, save a frame from a separate window:
   `apps/desktop/electron/main.cjs --capture=<png> --hash=<hash> --theme=<light|dark> --width=<n>` with `--run=<script>`
   for interactions (read `main.cjs` and `docs/DEVELOPMENT.md` for the exact form), writing only into the scratchpad:
-  `/private/tmp/claude-501/-Users-ethanwong-Desktop-area--claude-worktrees-area-serif-c-9ea0ff/c139bdd5-5329-4366-8b9e-084220da4ac6/scratchpad/<your-task>/`.
+  `/private/tmp/claude-501/-Users-<name>-Desktop-area--claude-worktrees-area-serif-c-9ea0ff/c139bdd5-5329-4366-8b9e-084220da4ac6/scratchpad/<your-task>/`.
   Look at every frame you save, in light and in dark, before you report.
 - Say what you verified and what you could not. An unverified claim reported as done is the worst outcome.
 - Your report, as your final message: what you built (files), what you verified and how, what is not done, and any

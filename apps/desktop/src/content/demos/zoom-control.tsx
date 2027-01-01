@@ -7,7 +7,10 @@ const shortcuts = { zoomIn: "⌘+", zoomOut: "⌘−", zoomToFit: "⇧1", preset
 export const GalleryZoomControl = () => <ZoomControl defaultValue={0.48} onZoomToFit={() => {}} shortcuts={shortcuts} />;
 /* At a preset: its row is checked in the menu. */
 export const GalleryZoomControlPreset = () => <ZoomControl defaultValue={1} onZoomToFit={() => {}} shortcuts={shortcuts} />;
+/* Zoom out and Zoom in either side of the percentage, which still opens the menu. */
+export const GalleryZoomControlStepper = () => <ZoomControl stepper defaultValue={1} onZoomToFit={() => {}} shortcuts={shortcuts} />;
 export const GalleryZoomControlMd = () => <ZoomControl size="md" defaultValue={0.48} onZoomToFit={() => {}} shortcuts={shortcuts} />;
+export const GalleryZoomControlLg = () => <ZoomControl size="lg" defaultValue={0.48} onZoomToFit={() => {}} shortcuts={shortcuts} />;
 /* Figma's view toggles after the zoom rows. */
 export const GalleryZoomControlView = () => {
   const [grid, setGrid] = useState(true);

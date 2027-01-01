@@ -8,7 +8,15 @@ import { Kbd } from "./Kbd.tsx";
 export interface ShortcutListProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   /** The group's name ("Composer", "Navigation"). Names the list. */
   title?: ReactNode;
-  /** The heading level of the title. */
+  /**
+   * The title's heading level.
+   * @default 3
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * The title's element, for `p`: a title that stays out of the page's outline. Use `headingLevel` for a heading.
+   * @default "h3"
+   */
   titleAs?: "h2" | "h3" | "h4" | "h5" | "h6" | "p";
   /** @deprecated Ignored: every key is a keycap. */
   quiet?: boolean;
@@ -18,10 +26,11 @@ export interface ShortcutListProps extends Omit<HTMLAttributes<HTMLElement>, "ti
 
 /** A group of keyboard shortcuts. Stack several for a full sheet; they sit 32 apart. */
 export const ShortcutList = /* @__PURE__ */ forwardRef<HTMLElement, ShortcutListProps>(function ShortcutList(
-  { title, titleAs: Title = "h3", quiet: _quiet, divided, className, children, "aria-labelledby": labelledBy, ...rest },
+  { title, titleAs, headingLevel, quiet: _quiet, divided, className, children, "aria-labelledby": labelledBy, ...rest },
   ref,
 ) {
   const id = useId();
+  const Title = headingLevel ? `h${headingLevel}` as "h3" : titleAs ?? "h3";
   return (
     <section ref={ref} className={cx("area-shortcut-list", divided && "area-shortcut-list--divided", className)}
       aria-labelledby={labelledBy ?? (title != null ? `${id}-title` : undefined)} {...rest}>

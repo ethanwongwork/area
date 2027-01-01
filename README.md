@@ -57,9 +57,12 @@ export function Example() {
 ```
 
 `theme` is `light`, `dark` or `system`, which follows the device in CSS alone. Plain HTML uses
-the same stylesheet with the `area-*` classes and `data-area-*` settings. The packages are
-local, unpublished ESM workspaces; each has a README (install, use, supported browsers), and the
-supported browsers are listed once in [Architecture](docs/ARCHITECTURE.md#browser-support).
+the same stylesheet with the `area-*` classes and `data-area-*` settings.
+
+The packages are ESM and not on a registry yet. To use them in another project, pack them here and
+install the files there. [`@area/react`](packages/react/README.md#install) has the commands, and
+each package's README has its own install, use and supported browsers. The supported browsers are
+listed once in [Architecture](docs/ARCHITECTURE.md#browser-support).
 
 ## Where things are
 
@@ -95,6 +98,15 @@ Start with the first three; the rest are references.
 | [Writing](docs/WRITING.md) | How labels, buttons, errors and empty states read |
 | [Development](docs/DEVELOPMENT.md) | Commands, checks, CI, verifying in the app |
 
-Agents start from [AGENTS.md](AGENTS.md) and the skills in `.agents/skills/`. Completion is
+Agents start from [AGENTS.md](AGENTS.md) and the skills in `.claude/skills/`. Completion is
 owner-confirmed in [`component-status.mjs`](apps/desktop/src/content/component-status.mjs).
 Session notes are in [the handoff](.Codex/HANDOFF.md); history is in Git.
+
+## Status, issues and license
+
+- **Before 1.0, anything may change between minor versions:** names, props, tokens and looks. Pin an exact version.
+- **Bugs and ideas** go in [GitHub Issues](https://github.com/ethanwongwork/area/issues). Outside pull requests are not
+  accepted yet ([Contributing](CONTRIBUTING.md)).
+- **Security problems** are reported in private ([Security](SECURITY.md)).
+- **License:** Area's own code is [MIT](LICENSE). The fonts, Area Serif among them, and other third-party work keep their
+  own licenses ([Third-party notices](THIRD_PARTY_NOTICES.md)).

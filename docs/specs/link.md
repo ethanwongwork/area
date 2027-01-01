@@ -291,3 +291,17 @@ The hued inks read the hue role table (`--area-hue-<hue>-<role>`, packages/token
 - **Verification:** packages/react/tests/link-provider.test.mjs (every navigating part, plain and routed, refs),
   tests/react18 (`LinkProvider+router`), tests/behaviour suite `router` (a Nav item and a Breadcrumb link navigate
   through the router without a reload). Docs: ARCHITECTURE.md, "Links and routers".
+
+### 2026-12-23 · The app's note, and disabled (A16, C-21)
+
+- The app's Default note gives the line's real ink, the link's own (40% until review round 2, 2026-10-09).
+- The button form's `disabled` takes the disabled ink and drops the underline rather than dimming to the disabled
+  opacity: it stands inside a sentence, where the words beside it stay at full strength. Kept as is.
+
+### 2026-12-27 · A word longer than its line (C5A-08)
+
+- A link breaks inside a word that is longer than its line, such as an address; it ran 131 past a 200 column.
+
+### 2026-12-28 · No press beyond hover: kept (C5A-25, D-72)
+
+- A held Link looks as it does hovered. Kept as is (owner took the recommendation): it is words in a sentence, and following it is the answer to the press.

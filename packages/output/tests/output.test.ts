@@ -18,6 +18,7 @@ import { before, describe, it } from "node:test";
 import { parse, print } from "../src/css.ts";
 import { canonical, readDefinition, type SystemDefinition } from "../src/definition.ts";
 import { generate } from "../src/generate.ts";
+import { namedManifests } from "../src/inventory.ts";
 import { loadLibrary, withChanges, type Library } from "../src/library.ts";
 import { matches, merge3 } from "../src/merge.ts";
 import { answer } from "../src/mcp.ts";
@@ -117,9 +118,13 @@ describe("generation", () => {
   it("writes a theme sheet of the choices alone, and scopes the second theme", () => {
     const { files } = generate(LUMEN(), lib);
     const theme = files["design-system/css/theme.css"]!;
-    assert.ok(!/\[data-area-radius=/.test(theme), "no setting's rules are left keyed to attributes");
+    // Two exceptions: the mode, a reader's choice, and Motion 0 at the root, where reduced motion keeps no fades.
+    const keyed = [...theme.replaceAll(':root[data-area-motion="0"]', "").matchAll(/\[data-area-([a-z0-9-]+)~?="[^"]*"\]/g)].map(m => m[1]!).filter(name => name !== "theme" && name !== "system-theme");
+    assert.deepEqual([...new Set(keyed)], [], "no setting's rules are left keyed to attributes");
     assert.ok(theme.includes('[data-area-system-theme="night"]'));
-    assert.ok(theme.length < lib.tokens.axes.length / 1.5);
+    // Two themes in full, under 0.8 of the axes sheet: 1.22 MB, tighter than the 1.35 MB that 1 / 1.5 allowed while that
+    // sheet also held a third copy of every derivation and Dark's copy of the pairs (until 2026-12-23).
+    assert.ok(theme.length < lib.tokens.axes.length * 0.8, `${theme.length} of ${lib.tokens.axes.length}`);
   });
 
   it("keeps a state another component draws, and holds that component", () => {
@@ -145,6 +150,23 @@ describe("generation", () => {
     for (const [path, text] of Object.entries(files)) if (path.startsWith("design-system/react/")) {
       assert.ok(!/from ["']@area\//.test(text), `${path} imports Area's packages`);
       for (const m of text.matchAll(/from ["']\.\/([A-Za-z-]+)["']/g)) assert.ok(Object.keys(files).some(f => f.startsWith(`${path.slice(0, path.lastIndexOf("/") + 1)}${m[1]}.`)), `${path} imports ${m[1]}`);
+    }
+  });
+
+  it("gives a component that reads its named manifest the system's own, and holds what it names", () => {
+    // Card, Dialog and Code block read one manifest each, not MANIFESTS (their bundle size); the import is Area's package.
+    const readers = Object.entries(lib.react.components).filter(([, source]) => namedManifests(source).length);
+    assert.ok(readers.length >= 3, `${readers.length} components read a named manifest`);
+    for (const ending of ["", ".js", ".ts"] as const) {
+      const base = LUMEN();
+      const { files } = generate({ ...base, inventory: { ...base.inventory, components: ["card", "dialog", "code-block"] }, output: { ...base.output, importExtension: ending } }, lib);
+      const manifest = files["design-system/react/manifest.ts"]!;
+      for (const [file, source] of readers) {
+        const written = files[`design-system/react/components/${file}`];
+        if (!written) continue;
+        assert.ok(written.includes(`from "../manifest${ending}"`), `${file} reads ../manifest${ending}`);
+        for (const name of namedManifests(source)) assert.match(manifest, new RegExp(`^export const ${name} = `, "m"), `${file} reads ${name}`);
+      }
     }
   });
 });

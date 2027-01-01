@@ -194,7 +194,7 @@ export function ScreenFigure({ screen = "workspace", scope, hold = [], fidelity:
     f.after(ghost);
     ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing: app.getPropertyValue("--area-ease-out").trim() || "ease-out", fill: "forwards" })
       .finished.then(() => ghost.remove(), () => ghost.remove());
-  }, [full]);
+  }, [full]); // eslint-disable-line react-hooks/exhaustive-deps -- full is the scope as text; the object is new on every render, and crossfade alone draws nothing
   const [size, setSize] = useState({ w: 0, h: 0 });
   const cover = useContext(ScreenCover);
   useLayoutEffect(() => {
@@ -301,7 +301,7 @@ export function ScreenFigure({ screen = "workspace", scope, hold = [], fidelity:
     p.style.left = `${left}px`;
     p.style.top = `${top}px`;
     onMeasure?.(boxes);
-  }, [html, signature, size.w, size.h, region, regionZoom, scale, focusOn, fidelity, cover, measure?.join(" ")]);
+  }, [html, signature, size.w, size.h, region, regionZoom, scale, focusOn, fidelity, cover, measure?.join(" ")]); // eslint-disable-line react-hooks/exhaustive-deps -- measure is compared as text, and the two callbacks report this layout: a new one doesn't ask for another
   return (
     <div ref={frame} className={`ss-frame af-${fidelity}${className ? ` ${className}` : ""}`} inert aria-hidden="true" {...scope}>
       <div ref={place} className="ss-frame__place"><div ref={zoom} className="af-zoom" style={fidelity === "real" ? TRUE_STROKES : undefined} dangerouslySetInnerHTML={{ __html: html }} /></div>

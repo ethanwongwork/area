@@ -168,3 +168,23 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
 
 - **C3.** A form Reset puts back `defaultValue` and `defaultIndependent`.
 - Test: behaviour `forms`.
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · Takes form (SF-45)
+
+- `form` names a form elsewhere on the page, as a native control's does.
+
+### 2026-12-27 · `onIndependentChange` passes its event (K-10)
+
+- `onIndependentChange(independent, event)`: the second argument is the toggle's click. A handler that takes one argument is unchanged.
+
+### 2026-12-27 · Its least width (C5A-23)
+
+- A split `lg` field shows a four-digit value from 220 across; at 200 it shows "1,2…". At `sm` and `md` 200 is enough. Nothing changed but the Documentation.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the `defaultValue` and `defaultIndependent` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.

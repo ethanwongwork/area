@@ -69,6 +69,7 @@
 
   /* Strokes, all 1px: a gridline the Dividers group's line, the baseline the divider, a guide dashed 2 2. */
   .area-chart__grid { stroke: var(--area-edge-dividers); stroke-width: 1; shape-rendering: crispEdges; }
+  /* The baseline is the value zero, not a gridline, so it keeps a rung above the Dividers group (chart.md). */
   .area-chart__baseline { stroke: var(--area-border-divider); stroke-width: 1; shape-rendering: crispEdges; }
   .area-chart__guide { stroke: var(--_chart-guide); stroke-width: 1; stroke-dasharray: 2 2; pointer-events: none; }
   /* Axis labels: the data label style, muted, tabular. */
@@ -77,6 +78,8 @@
   /* Marks: a series' fill, flat, no edge (data views round 7). Bars and slices; the hovered band behind them is the
      hover plate. */
   .area-chart__mark { fill: var(--_chart-fill); }
+  /* A donut whose total is 0: the whole ring in the off-track grey, as Meter's rest (C5C-16, owner 2026-12-28). */
+  .area-chart__track { fill: var(--area-fill-track); }
   .area-chart__band { fill: transparent; }
   .area-chart__band[data-active] { fill: var(--area-bg-hover); }
   /* A line: the series' mark, 1.5, round caps and joins (spec: a notes app's line 1.25, the references' 2). */
@@ -93,6 +96,9 @@
   /* The donut's centre: the total, the second-rank figure (plan A9.11: one figure role, sans, 400, tabular, title-sm with
      its tracking), over its label in the data label style. */
   .area-chart__center { fill: var(--area-fg-default); font-size: var(--area-title-sm-size); letter-spacing: var(--area-title-sm-tracking); font-weight: var(--area-weight-regular); font-variant-numeric: tabular-nums; }
+  /* A total wider than the hole steps down in size (Chart.tsx measures it): the text's size, then the small text's. */
+  .area-chart__center[data-step="1"] { font-size: var(--area-text-base-size); letter-spacing: var(--area-text-base-tracking); }
+  .area-chart__center[data-step="2"] { font-size: var(--area-text-sm-size); letter-spacing: normal; }
   .area-chart__center-label { fill: var(--area-fg-muted); }
   .area-chart--donut .area-chart__plot { display: flex; justify-content: center; }
   .area-chart--donut .area-chart__mark[data-active] { fill: color-mix(in oklab, var(--_chart-fill) 80%, var(--area-fg-default)); /* spec: a slice under the pointer, a step deeper */ }
@@ -127,18 +133,19 @@
     background-color: var(--_chart-fill);
   }
 
-  /* The legend: each series' key and name, a toggle that hides and shows it; items 16 apart, 4 between rows. */
+  /* The legend: each series' key and name, a toggle that hides and shows it; items 16 apart. Wrapped rows
+     stand 24 apart, so each toggle owns a 24 target (inset.css; system review 2026-12-22, DA-15: they stood 18 apart). */
   .area-chart__legend {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--area-space-4) calc(var(--area-ui-cluster) * 2);
+    gap: max(var(--area-space-4), calc(var(--area-space-24) - var(--area-text-xs-leading))) calc(var(--area-ui-cluster) * 2);
     min-inline-size: 0;
   }
   .area-chart--donut .area-chart__legend { justify-content: center; }
   .area-chart__legend-item {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start; /* a wrapped name keeps its key on its first line */
     gap: var(--area-ui-cluster);
     min-inline-size: 0;
     padding: 0;
@@ -150,18 +157,28 @@
     font: inherit;
     font-size: var(--area-text-xs-size);
     line-height: var(--area-text-xs-leading);
+    text-align: start;
     cursor: pointer;
   }
+  .area-chart__legend-item > .area-chart__key { margin-block-start: calc((var(--area-text-xs-leading) - var(--area-space-8)) / 2); }
+  /* Text that acts takes an underline under the pointer, as Code block's line links and toggle; its ink stays. */
+  .area-chart__legend-label { text-decoration-thickness: var(--area-stroke-width); text-underline-offset: var(--area-underline-offset); }
+  /* The line is drawn on hover only: a clear one at rest is painted in the text colour by forced colours, which would underline every name. */
+  @media (hover: hover) { .area-chart__legend-item:not([aria-disabled="true"], [aria-pressed="false"]):hover > .area-chart__legend-label { text-decoration-line: underline; } }
+  @media (hover: hover) { .area-chart__legend-item[aria-pressed="false"]:hover > .area-chart__legend-label { text-decoration-line: underline line-through; } }
+  /* The last series shown can't be hidden: it stays in reach and says it is unavailable. */
+  .area-chart__legend-item[aria-disabled="true"] { cursor: default; }
   .area-chart__legend-item:focus-visible { outline: var(--area-focus-width) solid var(--area-focus-color); outline-offset: var(--area-focus-offset); }
   /* A hidden series keeps its words; its key empties to the trough with an edge, so the name still reads. */
   .area-chart__legend-item[aria-pressed="false"] > .area-chart__key {
     background-color: var(--area-bg-component);
     box-shadow: inset 0 0 0 var(--area-stroke-width) var(--area-border);
   }
-  .area-chart__legend-item[aria-pressed="false"] > .area-chart__legend-label { text-decoration-line: line-through; }
+  .area-chart__legend-item[aria-pressed="false"] > .area-chart__legend-label { text-decoration-line: line-through; text-decoration-color: currentColor; }
   .area-chart__legend-label { overflow-wrap: anywhere; }
-  /* The table toggle sits at the legend's end. */
+  /* The table toggle sits at the legend's end; a donut's, on its own row, in the middle with the legend. */
   .area-chart__view { margin-inline-start: auto; }
+  .area-chart--donut .area-chart__view { margin-inline-start: 0; }
 
   /* The table view: Area's Table in place of the plot. */
   .area-chart__table { min-inline-size: 0; }
@@ -180,7 +197,7 @@
   /* --- The number: one figure, its label and its change ------------------- */
   /* Label (text, muted) · figure (CardValue's: title-lg, regular, tabular) · the change (a soft Badge) and what it is
      against (the data label style, sans, muted); 4 apart, as Card's text pairs. */
-  .area-chart--number { gap: var(--area-space-4); }
+  .area-chart--number { grid-template-columns: minmax(0, 1fr); gap: var(--area-space-4); }
   .area-chart__label { color: var(--area-fg-muted); overflow-wrap: anywhere; }
   .area-chart__figure {
     font-size: var(--area-title-lg-size);
@@ -188,6 +205,7 @@
     letter-spacing: var(--area-title-lg-tracking);
     font-weight: var(--area-weight-regular);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word; /* a figure wider than its tile wraps, never cuts: a cut number reads as another number. Not `anywhere`: beside other content a number that fits stays whole */
   }
   .area-chart__change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--area-space-4) var(--area-ui-cluster); min-inline-size: 0; }
   .area-chart__note {
@@ -199,14 +217,13 @@
   }
 
   @media (forced-colors: active) {
-    .area-chart__mark, .area-chart--stacked .area-chart__wash { fill: CanvasText; }
-    .area-chart__wash { fill: transparent; }
-    .area-chart__line, .area-chart__part { stroke: CanvasText; }
-    .area-chart__dot { fill: Highlight; stroke: Canvas; }
+    /* A series is told by its colour, so the marks and their keys keep it (SS-05: all were CanvasText, one shape). */
+    .area-chart__mark, .area-chart__wash, .area-chart__line, .area-chart__part, .area-chart__dot { forced-color-adjust: none; }
+    .area-chart__dot { stroke: Canvas; }
+    .area-chart__track { fill: Canvas; stroke: CanvasText; stroke-width: var(--area-stroke-width); forced-color-adjust: none; } /* as Meter's rest: empty, with its bounds */
     .area-chart__grid, .area-chart__baseline, .area-chart__guide { stroke: GrayText; }
     .area-chart__tick, .area-chart__center, .area-chart__center-label { fill: CanvasText; }
     .area-chart__band[data-active] { fill: Highlight; }
-    .area-chart__key { background-color: CanvasText; }
     .area-chart__legend-item[aria-pressed="false"] > .area-chart__key { background-color: Canvas; box-shadow: inset 0 0 0 1px CanvasText; }
   }
 }

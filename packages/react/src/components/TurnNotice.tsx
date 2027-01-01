@@ -18,7 +18,7 @@ export interface TurnNoticeProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** One quiet line at the end of a turn; an error is announced as an alert, the others as a status. */
-export const TurnNotice = forwardRef<HTMLDivElement, TurnNoticeProps>(function TurnNotice({ status: statusProp, kind, action, children, className, ...rest }, ref) {
+export const TurnNotice = /* @__PURE__ */ forwardRef<HTMLDivElement, TurnNoticeProps>(function TurnNotice({ status: statusProp, kind, action, children, className, ...rest }, ref) {
   const status = statusProp ?? kind ?? "stopped";
   return (
     <div ref={ref} role={status === "error" ? "alert" : "status"} className={turnNoticeVariants({ status }, className)} {...rest}>

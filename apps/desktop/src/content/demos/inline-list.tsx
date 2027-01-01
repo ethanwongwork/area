@@ -16,8 +16,8 @@ export const GalleryInlineListRule = () => <InlineList separator="rule">{items.m
 export const GalleryInlineListNone = () => (
   <div style={{ color: "var(--area-fg-muted)" }}>
     <InlineList separator="none">
-      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--area-space-4)" }}><StarIcon width={16} height={16} aria-hidden />1</span>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--area-space-4)" }}><ClockIcon width={16} height={16} aria-hidden />Value</span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--area-space-4)" }}><StarIcon width={16} height={16} aria-hidden /><span>1</span></span>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--area-space-4)" }}><ClockIcon width={16} height={16} aria-hidden /><span>Value</span></span>
       <span>Label</span>
     </InlineList>
   </div>

@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { createElement as h } from "react";
 import { renderToString as render } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { Chart, ChartNumber, chartTicks, MANIFESTS } from "../dist/modules/index.js";
+import * as area from "../dist/modules/index.js";
+import { chartTicks } from "../dist/modules/components/Chart.js";
+
+const { Chart, ChartNumber, MANIFESTS } = area;
 
 // Chart (components audit N7, 2026-11-07; docs/specs/chart.md).
 const css = readFileSync(new URL("../../styles/dist/area.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -41,6 +44,8 @@ test("the axes: a baseline at zero, gridlines at round ticks with their labels, 
   assert.deepEqual(chartTicks(0, 0), [0, 0.25, 0.5, 0.75, 1], "nothing but zeros still has a scale");
 });
 
+test("the scale's ticks are Chart's own, not the package's (O-11)", () => assert.ok(!("chartTicks" in area)));
+
 test("stacked bars: one column per row, its parts 2 apart, only the outermost rounded", () => {
   const html = chart({ stacked: true });
   assert.match(html, /area-chart--stacked/);
@@ -72,7 +77,7 @@ test("a donut: the first series' parts by x, 2 apart, the total in the middle, t
   assert.equal(marks(html).length, 3);
   assert.match(html, /<text class="area-chart__center"[^>]*>45<\/text><text class="area-chart__center-label"[^>]*>Item one<\/text>/);
   assert.deepEqual([...html.matchAll(/class="area-chart__legend-label">([^<]+)</g)].map(m => m[1]), ["Jan", "Feb", "Mar"]);
-  assert.match(html, /<th scope="col" class="area-table__cell--numeric">Share<\/th>[^]*<td>Feb<\/td><td class="area-table__cell--numeric">18<\/td><td class="area-table__cell--numeric">40%<\/td>/);
+  assert.match(html, /<th scope="col" class="area-table__cell--numeric">Share<\/th>[^]*<th scope="row">Feb<\/th><td class="area-table__cell--numeric">18<\/td><td class="area-table__cell--numeric">40%<\/td>/);
   assert.match(chart({ kind: "donut", size: "sm" }), /width="128" height="128"/);
   // One part left draws a whole ring.
   assert.match(chart({ kind: "donut", defaultHiddenKeys: ["Jan", "Feb"] }), /fill-rule="evenodd"[^>]*d="M[^"]*A80,80 0 1 1[^"]*A80,80 0 1 1/);
@@ -80,7 +85,7 @@ test("a donut: the first series' parts by x, 2 apart, the total in the middle, t
 
 test("the legend toggles series with aria-pressed; hidden series leave the plot, never the table", () => {
   const html = chart({ defaultHiddenKeys: ["b"] });
-  assert.match(html, /<button type="button" class="area-chart__legend-item" aria-pressed="true"><span class="area-chart__key" style="--_chart-fill:var\(--area-series-1-fill\)" aria-hidden="true"><\/span><span class="area-chart__legend-label">Item one<\/span><\/button>/);
+  assert.match(html, /<button type="button" class="area-chart__legend-item" aria-pressed="true" aria-disabled="true"><span class="area-chart__key" style="--_chart-fill:var\(--area-series-1-fill\)" aria-hidden="true"><\/span><span class="area-chart__legend-label">Item one<\/span><\/button>/);
   assert.match(html, /aria-pressed="false"[^>]*><span class="area-chart__key" style="--_chart-fill:var\(--area-series-2-fill\)"/);
   assert.equal(marks(html).length, 3);
   assert.match(html, /<th scope="col" class="area-table__cell--numeric">Item two<\/th>/);
@@ -89,7 +94,7 @@ test("the legend toggles series with aria-pressed; hidden series leave the plot,
 
 test("a visually hidden Table of the data always; view=table shows Area's Table in the plot's place, and the toggle says so", () => {
   const html = chart();
-  assert.match(html, /<div class="area-sr-only"><div class="area-table-wrapper"><table class="area-table[^"]*" aria-label="Label"><thead><tr><th scope="col">month<\/th>/);
+  assert.match(html, /<div class="area-sr-only"><div style="overflow:visible" class="area-table-wrapper"><table class="area-table[^"]*" aria-label="Label"><thead><tr><th scope="col">month<\/th>/);
   const table = chart({ view: "table", tableToggle: true, xLabel: "Month" });
   assert.doesNotMatch(table, /area-chart__plot|area-sr-only"><div class="area-table/);
   assert.match(table, /<div class="area-chart__table"><div class="area-table-wrapper"><table class="area-table area-table--sm[^"]*" aria-label="Label"><thead><tr><th scope="col">Month<\/th>/);
@@ -134,4 +139,12 @@ test("paint: gridlines the Dividers group's line, the baseline the divider, labe
   assert.match(ruleFor(".area-chart--lg"), /--_chart-height:\s*var\(--_plot-lg\)/);
   // No draw-in: nothing in the family animates or transitions.
   for (const { selector, body } of rules) if (/\.area-chart/.test(selector)) assert.doesNotMatch(body, /animation|transition/, `${selector} moves`);
+});
+
+// DA-24, 2026-12-23: each row of the data table is named by its x value.
+test("the data table's rows have headings, in every kind", () => {
+  for (const kind of ["bar", "line", "donut"]) {
+    const html = render(h(Chart, { kind, label: "C", data: [{ x: "One", a: 1 }, { x: "Two", a: 2 }], x: "x", series: [{ key: "a", label: "A" }] }));
+    assert.equal(html.match(/<th scope="row">/g)?.length, 2, kind);
+  }
 });

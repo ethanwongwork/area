@@ -47,7 +47,7 @@ test("getHref makes every item a link; the disabled step has no address", () => 
   assert.match(html, /<a class="area-pagination__page" aria-label="Page 2" href="\/results\?page=2"><span class="area-pagination__label">2<\/span><\/a>/);
   assert.match(html, /<a class="area-pagination__page" aria-label="Page 3" aria-current="page" href="\/results\?page=3"><span class="area-pagination__label">3<\/span><\/a>/);
   assert.match(html, /rel="prev"/);
-  assert.match(html, /<a class="[^"]*area-pagination__step" aria-disabled="true" data-disabled="" rel="next">/);
+  assert.match(html, /<a class="[^"]*area-pagination__step" aria-disabled="true" data-disabled="" rel="next" role="link">/);
 });
 
 test("labels rename the landmark, the steps and the pages; the page is clamped to the count", () => {

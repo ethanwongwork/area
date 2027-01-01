@@ -134,8 +134,6 @@ function moveElement(id: string, to: string, row: HTMLElement, toaster: ToasterA
 
 /** A row that can be taken out: an element, or a folder the owner made. A variant row and Area's own folders cannot. */
 const removable = (id: string) => isElement(id) || id in getLibrary().made;
-/** The row with this id, in the tree `within` is part of. */
-const rowOf = (within: Element | null | undefined, id: string) => within?.closest('[role="tree"]')?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`);
 /** Focus goes to a row once the tree has drawn it (a timer, not a frame: a window that is not in view draws no frames). */
 function focusRow(tree: HTMLElement | null | undefined, id?: string) {
   setTimeout(() => (id && tree?.querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${CSS.escape(id)}"]`) || tree?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]'))?.focus());

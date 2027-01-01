@@ -29,7 +29,7 @@ Checkbox.
 |---|---|---|---|
 | size | md (default), lg (sm removed 2026-09-28); the box follows the type size (2026-10-14) | Label type follows the tier | Untitled sm 16 / md 20 |
 | variant | `surface` (was `card`, still accepted): a contained, full-width option with the control at the end, as Checkbox's (owner 2026-09-28; the one frame prop, plan B1.1) | Owner references (plan and registration pickers); shadcn Choice Card | gallery `card`, `card-tile` |
-| layout (card) | row (default): visual, text and control on one line; tile: visual above the label, control in the top-end corner; preview: the visual centred as the option's own picture, the label centred under it, no control drawn, the card a soft ground (2026-10-21), its picture in an 8px mat with concentric corners (2026-10-26); thumbnail: the picture is the card (its frame the edge and the selected stroke) and the name sits 8 under it outside, at the start (2026-11-07); media: the picture in the same mat with the list row (control, label, meta) under it at the card's inset; media-row: the picture at the row's start (`--area-choice-media`, 32%), the row centred beside it (2026-10-26). Any `--area-choice-ratio`; a photo or video covers its frame, `auto` keeps a photo's own ratio. Read with a variant (card or soft) (forms.tsx:318) | Owner reference 1; the owner's Appearance picker; Radix RadioCards | gallery `card`, `card-tile`, `card-preview`, `thumbnail`, `media`, `media-row` |
+| layout (card) | row (default): visual, text and control on one line; tile: visual above the label, control in the top-end corner; preview: the visual centred as the option's own picture, the label centred under it, no control drawn, the card a soft ground (2026-10-21), not chosen filled one step from the ground under it as `soft` is (2026-12-30), its picture in an 8px mat with concentric corners (2026-10-26); thumbnail: the picture is the card (its frame the edge and the selected stroke) and the name sits 8 under it outside, at the start (2026-11-07); media: the picture in the same mat with the list row (control, label, meta) under it at the card's inset; media-row: the picture at the row's start (`--area-choice-media`, 32%), the row centred beside it (2026-10-26). Any `--area-choice-ratio`; a photo or video covers its frame, `auto` keeps a photo's own ratio. Read with a variant (card or soft) (forms.tsx:318) | Owner reference 1; the owner's Appearance picker; Radix RadioCards | gallery `card`, `card-tile`, `card-preview`, `thumbnail`, `media`, `media-row` |
 | variant | `soft` (2026-10-25): the card's shape and inset painted as a control fill (`bg-component`) with no edge, the hover fill under the pointer, the chosen one the control fill a step darker (`bg-component-active`) under the card's Selected tint layer; options in a group stretch and sit 4 apart (the selection surface was tried first: a heavy navy band in dark at Accent) | Owner: "build the filled option rows (control first, trailing value, selected fill)"; Notion Calendar's settings options (rows 4 apart, the chosen one darker), a proposal card's options | gallery `soft`, `soft-caption` |
 | layout | `list` (2026-10-25): the control first, then the text, then meta; read with either variant | Notion Calendar (radio first) | gallery `soft` |
 | composition | `meta` (2026-10-25): a short value at the option's end, muted and tabular, trimmed to its cap and centred on the label's first line with the control (inset.css) | Notion Calendar ("11:24 AM"), the proposal card's counts | gallery `soft` |
@@ -106,7 +106,7 @@ Captures: `area--size-small`, `-medium`, `-large`, `area--selected`, `area--tone
 | hover, unchecked | edge → `edge-control-strong` #b4b4b4 (choice.css:273-274) | not captured |
 | hover, checked | fill → `selection-solid-hover` (choice.css:261-262) | not captured |
 | hover, card | card edge → `edge-control-hover` (choice.css:124-125) | not captured |
-| focus-visible | 2px focus outline, 2px offset (choice.css:284-287); on a card the ring moves to the card (choice.css:130-135, 289-290) | not captured |
+| focus-visible | 2px focus outline, 2px offset (choice.css:284-287); on a card, surface or soft, the ring moves to the card, on a thumbnail to its picture (choice.css:130-135, 289-290) | not captured |
 | checked | fill `selection-solid` at once; dot `scale` 0.6 → 1 + `opacity`, `fast` ease-out (Motion, 2026-10-07) | `area--selected` |
 | group invalid | unchecked edges `fg-danger-vivid`; the checked option `danger-solid` with `fg-on-danger` dot; message in danger ink | `area--invalid` |
 | group success / warning | `validation` with `validationStatus`: the message in `fg-success-vivid` / `fg-warning-vivid`; the options unchanged (2026-11-07, as Checkbox group) | Checkbox group |
@@ -382,3 +382,86 @@ From the interaction audit of 2026-12-11 (`docs/research/quality-2026-12-11/inte
   submit.
 - Tests: `radio.test.mjs` (the plain group is now a radiogroup; the assertion that it wasn't was turned round);
   behaviour `pickers`, `forms`.
+
+- 2026-12-22 · SF-67 (D-70) → at Edge contrast 0 the empty control keeps half its edge (#f0f0f0 on white, #171717 in dark);
+  it vanished. From the default up nothing changes.
+
+### 2026-12-22 · Rows, names and one line (SF-34, D-30)
+
+- In a vertical group a described option stands `ui-cluster` (8, compact 6) further from the next, so its description reads with its own title. (Replaced 2026-12-23, below.)
+- An option with a description is named by its title (and its meta) and described by the description; the description was read twice.
+- A one-line option's box and label are centred in its 24 target; they were at its top. A wrapped label starts where it did.
+
+### 2026-12-22 · Whole-pixel heights (SF-36)
+
+- A frame as tall as its content rounds up to a whole pixel, so what follows it stays on the grid. A set height and a stretched row win.
+
+### 2026-12-22 · Forced colours, one pass (SF-24)
+
+- What stands on the system selection is HighlightText; colour that is the content keeps its paint with a CanvasText edge; a frame or line drawn as a fill comes back at one width; disabled is GrayText at full strength; invalid is a dashed CanvasText edge. The rules: docs/CONTRAST.md, "State and forced colors".
+
+### 2026-12-23 · One form value and one reset (SF-45)
+
+- What the form gets is `FormValue` and a reset is `useFormReset` (form-value.tsx), the only hidden input and the only reset listener in the package: a disabled control submits nothing, `form` reaches the value and the reset both, and a prevented reset changes nothing.
+
+### 2026-12-23 · The group's form reaches its inputs (SF-45)
+
+- A group given `form` hands it to its inputs, which a fieldset does not do on its own.
+
+### 2026-12-23 · One lane for every option (review of Phase 2, PR-04)
+
+- Plain, wrapped and described options keep the same lane above the first line and below the last: half of what the box leaves of 24. A one-line option is 24; each further line adds its own height. So options in a group start on one line and stand one gap apart, whatever they say.
+- Only a one-line option was centred in its 24 (SF-34), so a plain option began 5 below a described one, and the gaps in a mixed group were 10 and 15.6.
+- This replaces D-30's extra 8 below a described option and keeps its purpose: the gap to the next title is now wider than that rule made it (32 between baselines at type 13, from 27.6), for every option. Cards are unchanged. Measured by `tests/behaviour/suites/choice-lines.test.mjs`.
+
+### 2026-12-23 · Invalid under the pointer (SW-05)
+
+- An unchosen option in an invalid group takes Checkbox's invalid hover fill and keeps the error edge; it took the plain hover.
+
+### 2026-12-23 · One equal gap between options (owner, D-30 superseded)
+
+- Owner, 2026-12-23: "keep the equal gap". Options stand one gap apart whether or not they have a description; D-30's extra 8 after a
+  described option is not built.
+
+### 2026-12-27 · Long words, a soft thumbnail's answer, and forced colors (C5A-06, C5A-08, C5A-17, C5A-21)
+
+- A title, a description, a group's label and its message break inside a word when they must. In 200 a long word ran 130 past a plain option and up to 212 past a card.
+- `soft` with `thumbnail` answers the pointer: its frame takes `edge-control-hover`, as `surface` does, and the card gives by Feedback's wide scale under a press. Its hover edge was its rest edge, so nothing moved.
+- `media` and `media-row` with no `meta` have no column for it. Its gap stood between the words and the inset, so the end side was 12 wider than the start.
+- In forced colors a chosen `preview` card's edge takes the selected width; it differed from the others by hue alone.
+- Needs the owner: an unchosen `surface` preview card has no fill or edge of its own in dark (C5A-05).
+
+### 2026-12-28 · A surface preview card shows in dark (C5A-05; owner took the recommendation)
+
+- An unchosen `surface` card in the `preview` layout takes `bg-component` in dark, as `soft`: 1.000:1 → 1.147:1 against the page. Light is unchanged (`bg-subtle`, 1.071:1).
+
+### 2026-12-28 · No press beyond hover while unchecked: kept (C5A-25, D-72)
+
+- An unchecked Radio hovers and then shows no further step while it is held. Kept as is (owner took the recommendation): the mark that follows the press at once is the answer, as D-72 kept checked boxes. A card or row around it still answers the press.
+
+### 2026-12-30 · One ring on a card (C7A-01)
+
+- A `soft` card in `list`, `media` and `media-row` drew its own ring and the box's inside it. Every card, whatever its variant and layout, draws one: on the card, or on a thumbnail's picture. The rule named `surface` only; in forced colors a second rule put the box's ring back on every card. Held by the behaviour suite `choice-cards`.
+
+### 2026-12-30 · A media row's words start at its inset (C7A-02)
+
+- `media-row` kept the grid's 12 gap between the three rows that center its words, so words taller than the picture stood 12 further from the card's edges: with a three-line description in 240, 110 → 86 tall at md and 112 → 88 at lg. A row whose picture is the taller is unchanged (73).
+
+### 2026-12-30 · A chosen soft card in forced colors (C7A-08)
+
+- Its edge is the system highlight, as `surface`: the chosen edge is a shadow, which forced colors drop, so only the box told it apart.
+
+### 2026-12-30 · Gallery tiles (fields/F-28, C7A-12)
+
+- Added: card and soft (list) at lg.
+
+### 2026-12-30 · A preview card that is not chosen steps from its ground (C7A-05; owner took the recommendation)
+
+- An unchosen `surface` card in the `preview` layout is filled as the soft card is, with the control fill of the ground under it, and still has no edge. On the gallery's well it had the well's own gray, 1.00:1.
+- On a gray ground: 0.976 → 0.952 in light, 0.20 → 0.24 in dark. On the page it keeps the fill it had (0.976, 0.20). A chosen card is unchanged.
+- Held by the behaviour `choice-cards` suite, five grounds, light and dark.
+
+### 2026-12-30 · A form reset returns to the latest default (C7C-11; owner took the recommendation)
+
+- A reset put back the group's `defaultValue` the control mounted with. It puts back the one the page passes now, as the browser's own fields do, so a form that saves and passes the saved values as defaults resets to them. A held value still wins, and a canceled reset leaves it. Held by the behaviour `later-default` and `react18-later-default` suites.
+- A value the page holds was lost too: the browser's reset put its own mark back to the first render's, under a page that still held another. It stays.

@@ -50,8 +50,10 @@ const clean = tags => tags.flatMap(tag => tag.toLowerCase().split(/\.\s+/)).map(
   .filter(tag => tag && !/^\*.*\*$/.test(tag) && !/\p{Extended_Pictographic}/u.test(tag));
 
 // Each icon's names in the other libraries, first, so a tag that is another icon's name in any library is known.
+// An icon renamed since the map was drawn is in it under its earlier name, its deprecated alias.
+const WAS = Object.fromEntries(icons.filter(icon => icon.deprecated).map(icon => [icon.deprecated.by, icon.name]));
 const namesOf = icon => {
-  const ref = map[icon.name] ?? {};
+  const ref = map[icon.name] ?? map[WAS[icon.name]] ?? {};
   const swapped = swaps(icon.name);
   const names = {
     lucide: ref.lucide ?? [icon.name, ...swapped].find(name => lucide[name]),
@@ -65,7 +67,7 @@ const namesOf = icon => {
 const NAMED = new Map(icons.map(icon => [icon.name, namesOf(icon)]));
 const KNOWN = new Map();  // a name in Area or any library → the Area icons it names
 for (const icon of icons) for (const name of [icon.name, ...Object.values(NAMED.get(icon.name).names).map(n => n.replaceAll("_", "-"))])
-  KNOWN.set(name, [...(KNOWN.get(name) ?? []), icon.name]);
+  KNOWN.set(name, [...(KNOWN.get(name) ?? []), icon.name, ...(icon.deprecated ? [icon.aliasOf] : [])]);  // an earlier name names its icon
 
 const out = {};
 let missing = [];
@@ -77,6 +79,7 @@ for (const icon of icons) {
   const hand = area[icon.name] ?? [];
   const found = [
     ...(LABELS[icon.name] && LABELS[icon.name] !== words(icon.name).join(" ") ? [LABELS[icon.name]] : []),
+    ...(WAS[icon.name] ? [WAS[icon.name].replaceAll("-", " ")] : []),
     ...swapped.map(name => name.replaceAll("-", " ")),
     ...Object.entries(names).filter(([, name]) => name.replaceAll("_", "-") !== icon.name).map(([, name]) => name.replaceAll(/[-_]/g, " ")),
     ...clean([...(names.lucide ? lucide[names.lucide] ?? [] : []), ...(names.phosphor ? phosphor.get(names.phosphor) ?? [] : [])]),

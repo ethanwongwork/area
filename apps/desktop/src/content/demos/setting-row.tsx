@@ -1,6 +1,6 @@
 /** Setting row and Settings group gallery specimens: one variant per tile. docs/specs/setting-row.md. */
 import { useState } from "react";
-import { Segmented, Select, SettingRow, SettingsGroup, Switch, Textarea, Toggletip } from "@area/react";
+import { Button, Segmented, Select, SettingRow, SettingsGroup, Switch, Textarea, Toggletip } from "@area/react";
 
 /* A settings page's reading column, and a narrow pane for the row that drops its control under its text. */
 const page = { inlineSize: "calc(var(--area-space-96) * 6)", maxInlineSize: "100%" };
@@ -14,6 +14,10 @@ export const GallerySettingRowSelect = () => (
   <SettingRow style={page} label="Label" description="Description">
     <Select size="sm" variant="soft" defaultValue="one"><option value="one">Option one</option><option value="two">Option two</option></Select>
   </SettingRow>
+);
+/* A Button is named by the setting and its own words, "Label Button"; pressing the label doesn't press it. */
+export const GallerySettingRowButton = () => (
+  <SettingRow style={page} label="Label" description="Description"><Button size="sm" variant="outline" tone="neutral">Button</Button></SettingRow>
 );
 /* Modified: the dot after the name and Reset on hover or focus, which puts the default back. */
 export const GallerySettingRowModified = () => {
