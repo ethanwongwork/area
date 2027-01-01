@@ -63,9 +63,10 @@ const PAGE = (title, css) => `<!doctype html><html lang="en"><head><meta charset
 <link rel="stylesheet" href="/app.css"><style>${css}</style></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>`;
 
 // The fixture's own layout: a plain page at the system's defaults, a classic 15 px scrollbar so a scroll lock that
-// drops the scrollbar's room shows as a width change (as on platforms that keep scrollbars).
+// drops the scrollbar's room shows as a width change (as on platforms that keep scrollbars). Its text is Area's own face,
+// which ships with the styles: a system font set a fixture in SF on a Mac and DejaVu Sans, a fifth wider, on a runner.
 const BASE_CSS = `html{scrollbar-width:auto}::-webkit-scrollbar{width:15px;height:15px;background:#eee}::-webkit-scrollbar-thumb{background:#999}
-body{margin:0;padding:24px;font:13px system-ui}#root{display:flex;flex-direction:column;align-items:flex-start;gap:16px}`;
+body{margin:0;padding:24px;font:13px var(--area-font-sans)}#root{display:flex;flex-direction:column;align-items:flex-start;gap:16px}`;
 
 // A fixture named react18*.jsx is bundled against React 18.3 (tests/react18/node_modules, installed on first use)
 // instead of the workspace's 19: every react and react-dom import resolves there, Area's built
@@ -352,6 +353,7 @@ export class Page {
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
     // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
     await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });
+    await this.eval(() => document.fonts.ready.then(() => true)); // no measure in the fallback face
     await this.frames();
   }
   get clock() {

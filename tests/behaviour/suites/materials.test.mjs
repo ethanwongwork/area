@@ -31,15 +31,16 @@ behaviour("materials", ({ it }) => {
     for (const material of MATERIALS) {
       await set(page, theme, material);
       const ground = (await pixels(page, { x: 0, y: 0, width: 8, height: 8 })).at(4, 4);
-      for (const state of ["rest", "hover", "press"]) for (const [name, selector, dx] of [["checkbox", ".area-checkbox__control", 3], ["radio", ".area-radio__control", 3], ["switch", ".area-switch__track", 6], ["progress", ".area-progress", 20], ["slider", ".area-slider__fill", 20]]) {
+      for (const state of ["rest", "hover", "press"]) for (const [name, selector, dx, up = 0] of [["checkbox", ".area-checkbox__control", 3, 3], ["radio", ".area-radio__control", 3], ["switch", ".area-switch__track", 6], ["progress", ".area-progress", 20], ["slider", ".area-slider__fill", 20]]) {
         const r = await page.rect(selector), pressed = state === "press" && name !== "progress";
         await page.move(1, 1);
         if (state !== "rest") await page.move(r.x + dx, r.cy);
         if (pressed) await page.down();
         await page.frames();
         const image = await pixels(page, { x: Math.floor(r.x), y: Math.floor(r.y), width: 24, height: Math.ceil(r.height) + 1 });
-        // A press on the Slider brings its knob to the pointer, so its fill is read before it.
-        const ratio = contrast(image.at(r.x + (name === "slider" ? 6 : dx), r.cy), ground);
+        // A press on the Slider brings its knob to the pointer, so its fill is read before it. The box is read above its
+        // tick, whose end is at this height: a box on a whole pixel gave the tick's own white.
+        const ratio = contrast(image.at(r.x + (name === "slider" ? 6 : dx), r.cy - up), ground);
         if (pressed) { await page.up(); if (name === "checkbox" || name === "switch") await page.click({ x: r.x + dx, y: r.cy }); } // back on
         assert.ok(ratio >= 3, `${name} on ${material}, ${state}: ${ratio.toFixed(2)} to the page`);
       }
