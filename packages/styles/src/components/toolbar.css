@@ -48,9 +48,12 @@
    * app's code-block bar). It lands at once and leaves on fast, as every revealed action does (Nav, Panel section, Code
    * block `revealActions`); a touch screen always shows it. Hidden, it is still in the tab order: Tab reaches it, and
    * focus inside it is focus inside the parent, which shows it. The parent is made the bar's containing block.
+   * Any element but the page's own html, head and body: a browser marks an element this `:has()` was asked of, and its
+   * parent, as changing with every node added below it, so with html among them each insertion anywhere worked out the
+   * root and its every token again (26 ms each on a page of charts, 3 without).
    * With `surface` it is the small bar: 2 in (the notes app's bars pad 2), the surface's floating edge and lift.
    */
-  :where(*):has(> .area-toolbar--floating) { position: relative; }
+  :where(:not(:root, head, body)):has(> .area-toolbar--floating) { position: relative; }
   .area-toolbar--floating {
     position: absolute;
     /* Derived, not measured (the notes app's bars sit in the block's corner; their offset wasn't read): 4 from the top

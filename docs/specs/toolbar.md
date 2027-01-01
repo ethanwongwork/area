@@ -155,7 +155,7 @@ captures were lost with a frozen tab and are not in the folder. Other tiles:
 | one-of-several | a Segmented inside the Toolbar (the `track` group was removed 2026-09-27) | Owner: "shouldn't that be a segmented control?" | Figma's mode switch is the same object |
 | fields | Select soft at the tier, as wide as its options | Owner references; Figma's type fields | Select's form default is 16rem |
 | overflow | ghost icon-only Button (`more` glyph, `aria-label` from `label`, default "More actions") opening a Menu in a native popover; Menu's surface and lift | Audit A-8 / S16 (owner 2026-09-30); SplitButton's model | Was a `details` disclosure of Buttons with its own surface (`toolbar.css`, removed) |
-| floating place | absolutely over the parent's top-end corner, 4 from the top and the end (`space-4`); the parent becomes its containing block (`:where(*):has(> .area-toolbar--floating)`, no specificity, so a host's own position wins) | Derived, not measured: the ladder's smallest step (a 40 row holds the 30 bar with 5 to spare) | The notes app's bars sit in the block's corner; their offset wasn't read |
+| floating place | absolutely over the parent's top-end corner, 4 from the top and the end (`space-4`); the parent becomes its containing block (`:where(:not(:root, head, body)):has(> .area-toolbar--floating)`, no specificity, so a host's own position wins; never the page's own `body`, whose place is the window already) | Derived, not measured: the ladder's smallest step (a 40 row holds the 30 bar with 5 to spare) | The notes app's bars sit in the block's corner; their offset wasn't read |
 | floating inset | 2 with `surface` (`space-2`): at sm the bar is the small control plus 4, 30 at type 13 | the notes app's bars (pad 2; its row bar 24 high, code-block bar 28) | Area's small control is 26 at type 13, so the bar is 2 over the notes app's code-block bar |
 | floating reveal | `opacity` 0 → 1 while the parent is `:hover` or `:focus-within`, or while one of its menus is open; lands at once, leaves on `fade-fast`; pointer events off while hidden; always shown without hover (touch) | Nav, Panel section and Code block `revealActions` (MOTION.md, Hover-revealed actions) | — |
 | floating and Code block | Code block keeps its own revealed actions | — | Not a pure swap: its copy is centred on the first line of code (`--_code-copy-top`), sits on the block's ground, concentric with the block's corner, and is several Tab stops; a Toolbar would move it, add a frame and make it one Tab stop |
@@ -351,3 +351,9 @@ cap would stop at 16, leaving pill buttons in a rounded bar. At every Corner bel
 - The surface bar keeps its Floating edge and its lift under every material, and takes the glass over the floating ground as
   every overlay does. It was grouped with chrome, which replaced its shadow and painted the page's fill: edge contrast at the
   top 1.25 → 1.00 in light and 1.57 → 1.00 in dark, now 1.25 and 1.57. With no material nothing moves.
+
+### 2027-01-01 · The floating bar's parent, asked of fewer elements (CI on Linux)
+
+- The rule that makes the parent the bar's containing block leaves out `html`, `head` and `body`. Asked of every element, it
+  had a browser work out the root, and every token on it, again for each node added anywhere in the page: a page of
+  charts spent 5.7 s on styles, now 0.8 s. A bar in any row or block is placed as before.

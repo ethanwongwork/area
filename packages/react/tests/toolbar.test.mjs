@@ -40,7 +40,7 @@ test("a floating Toolbar is the hover action bar: still one Tab stop, over its p
   const css = readFileSync(new URL("../../styles/dist/area.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const body = selector => [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)].find(([, s]) => s.trim().replace(/\s+/g, " ") === selector)?.[2] ?? "";
   assert.match(body(".area-toolbar--floating"), /position:\s*absolute;[^}]*inset-block-start:\s*var\(--area-space-4\);[^}]*inset-inline-end:\s*var\(--area-space-4\)/);
-  assert.match(body(":where(*):has(> .area-toolbar--floating)"), /position:\s*relative/);
+  assert.match(body(":where(:not(:root, head, body)):has(> .area-toolbar--floating)"), /position:\s*relative/);
   assert.match(body(".area-toolbar--floating.area-toolbar--surface"), /--_toolbar-inset:\s*var\(--area-space-2\)/);
   // Hidden with opacity, never display or visibility, so Tab still reaches it; focus inside the parent shows it.
   assert.doesNotMatch(css.match(/\.area-toolbar--floating[^{]*\{[^}]*\}/g).join(" "), /display:\s*none|visibility:\s*hidden/);

@@ -127,7 +127,7 @@ async function launchEdge() {
     // A headless Linux browser has no pointer, so `@media (hover: hover)` is false and no hover paint applies: say there is a mouse.
     "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
     "--disable-component-update", "--disable-breakpad", "--disable-crash-reporter", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
-    "--disable-backgrounding-occluded-windows", "--force-device-scale-factor=1", "--lang=en-US", "--font-render-hinting=none",
+    "--disable-backgrounding-occluded-windows", "--force-device-scale-factor=1", "--lang=en-US", "--font-render-hinting=none", ...(process.env.AREA_DIAG_LCD ? [] : ["--disable-lcd-text"]),
     `--window-size=${VIEWPORT.width},${VIEWPORT.height}`, "about:blank"];
   if (!process.env.AREA_BEHAVIOUR_HEADED) args.unshift("--headless=new");
   const command = [EDGE, ...args].map(a => /\s/.test(a) ? JSON.stringify(a) : a).join(" ");

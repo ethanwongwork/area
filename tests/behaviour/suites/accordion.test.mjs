@@ -112,13 +112,14 @@ behaviour("accordion", ({ it }) => {
   }, { fresh: false });
 
   it("a pointer click toggles; a click on the disabled item changes nothing", async page => {
-    await page.click(trigger("item-four"));
+    // Each click lands on a trigger at rest: the one before it opens or closes a panel, which moves the rows below.
+    await page.click(trigger("item-four")); await page.settle();
     assert.equal(await expanded(page, "item-four"), "true");
     assert.equal(await expanded(page, "item-one"), "false");
-    await page.click(trigger("item-two"));
+    await page.click(trigger("item-two")); await page.settle();
     assert.equal(await expanded(page, "item-two"), "false");
     assert.equal(await expanded(page, "item-four"), "true", "the disabled click closed nothing");
-    await page.click(trigger("item-four"));
+    await page.click(trigger("item-four")); await page.settle();
     assert.equal(await expanded(page, "item-four"), "false");
     assert.deepEqual(await log(page), ["single:four", "single:"]);
   });
