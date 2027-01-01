@@ -28,9 +28,10 @@ behaviour("chat-design", ({ it }) => {
   });
 
   it("a pictured answer's label takes two lines, then an ellipsis, its number on the first (P3-08)", async page => {
-    const read = await page.eval(() => [...document.querySelectorAll("#pictured .area-approval__label")].map(label => { const s = getComputedStyle(label), line = parseFloat(s.lineHeight), b = label.getBoundingClientRect(), words = document.createRange(), k = label.parentElement.querySelector(".area-approval__key").getBoundingClientRect(); words.selectNodeContents(label); const first = words.getClientRects()[0]; return { under: b.bottom - first.top - first.height / 2 - 1.5 * line, lines: Math.round((b.bottom - first.top) / line), cut: label.scrollHeight - label.clientHeight > line / 2, wide: label.scrollWidth - label.clientWidth, off: Math.abs(k.top + k.height / 2 - first.top - first.height / 2) }; }));
+    const read = await page.eval(() => [...document.querySelectorAll("#pictured .area-approval__label")].map(label => { const s = getComputedStyle(label), line = parseFloat(s.lineHeight), b = label.getBoundingClientRect(), words = document.createRange(), k = label.parentElement.querySelector(".area-approval__key").getBoundingClientRect(); words.selectNodeContents(label); const first = words.getClientRects()[0]; const lines = Math.round((b.bottom - first.top) / line); return { foot: first.top + first.height / 2 - b.top + (Math.min(lines, 2) - 0.5) * line, tall: b.height, lines, cut: label.scrollHeight - label.clientHeight > line / 2, wide: label.scrollWidth - label.clientWidth, off: Math.abs(k.top + k.height / 2 - first.top - first.height / 2) }; }));
     assert.deepEqual(read.map(r => [r.lines, r.cut]).slice(0, 3), [[1, false], [2, false], [2, true]]);
-    for (const r of read) { assert.ok(r.under <= 0.5, `the label is ${r.under} taller than two lines`); assert.ok(r.wide <= 1, `${r.wide} past its width`); assert.ok(r.off <= 1, `the number is ${r.off} off the first line`); }
+    // It ends where its last line does: a browser makes a clamped box a whole number tall, so exactly that, rounded up.
+    for (const r of read) { assert.equal(r.tall, Math.ceil(r.foot - 0.01), `the label is ${r.tall} tall, its last line ends at ${r.foot}`); assert.ok(r.wide <= 1, `${r.wide} past its width`); assert.ok(r.off <= 1, `the number is ${r.off} off the first line`); }
   });
 
   it("an attachment holds two lines and its badge, 8 in, at every type, and shows none of the line it cuts", async page => {

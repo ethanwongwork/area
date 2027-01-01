@@ -38,6 +38,7 @@ behaviour("environments", ({ it }) => {
     assert.ok(shell.right - unit.right < 16, `the pair is not at the start edge: ${JSON.stringify({ unit, shell })}`);
   });
   it("a submenu opens on its row's first line right to left", async page => {
+    await page.settle(); // the Plan above unfolds as it mounts, and moves the button
     await page.click("#rtl-menu"); await page.settle();
     await page.eval(() => document.querySelector(".area-menu:popover-open > [aria-haspopup], .area-menu:popover-open [aria-haspopup]").focus());
     await page.press("ArrowLeft"); await page.waitFor(() => document.querySelectorAll(".area-menu:popover-open").length === 2); await page.settle();

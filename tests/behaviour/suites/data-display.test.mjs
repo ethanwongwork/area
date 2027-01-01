@@ -74,6 +74,8 @@ behaviour("data-display", ({ it }) => {
     for (const state of ["hovered", "pressed"]) {
       const seen = {};
       for (const at of ["td", "th"]) {
+        // In the middle first: a row brought only to the window's edge was scrolled again to be read, from under the pointer.
+        await page.eval(at => document.querySelector(at).scrollIntoView({ block: "center" }), `[data-heading="${at}"] [data-row="rest"]`);
         await page.hover(`[data-heading="${at}"] [data-row="rest"] td:last-child`);
         if (state === "pressed") await page.down();
         seen[at] = await read(at);

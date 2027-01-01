@@ -117,14 +117,15 @@ behaviour("modal", ({ it }) => {
     it(`${fam}: leaving, it stays where it stood as the page's scrollbar comes back (M-15)`, async page => {
       must(await page.eval(() => document.documentElement.clientWidth < innerWidth), "the page shows a classic scrollbar");
       await openBy(page, fam);
-      const seen = page.eval(() => new Promise(done => {
+      // Started before the key goes: sent side by side, a busy browser can take the key first.
+      await page.eval(() => { window.__places = new Promise(done => {
         const box = document.querySelector("dialog:modal"), out = [], from = performance.now();
         // The box's own place: the exit's scale is about its centre, and a drawer's slide is its child's.
         const read = () => { const r = box.getBoundingClientRect(); if (r.width) out.push(Math.round((r.x + r.width / 2) * 2) / 2); if (performance.now() - from < 500) requestAnimationFrame(read); else done(out); };
         read();
-      }));
+      }); });
       await page.press("Escape");
-      const places = [...new Set(await seen)];
+      const places = [...new Set(await page.eval(() => window.__places))];
       assert.equal(places.length, 1, `its centre moved: ${places.join(", ")}`);
     });
   }

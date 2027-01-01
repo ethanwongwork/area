@@ -128,7 +128,9 @@ async function launchEdge() {
     // A headless Linux browser has no pointer, so `@media (hover: hover)` is false and no hover paint applies: say there is a mouse.
     "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
     "--disable-component-update", "--disable-breakpad", "--disable-crash-reporter", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
-    "--disable-backgrounding-occluded-windows", "--force-device-scale-factor=1", "--lang=en-US", "--font-render-hinting=none", ...(process.env.AREA_DIAG_LCD ? [] : ["--disable-lcd-text"]),
+    "--disable-backgrounding-occluded-windows", "--force-device-scale-factor=1", "--lang=en-US", "--font-render-hinting=none",
+    // Gray text edges everywhere, as on a Mac: Linux colors them by subpixel, and differently on a layer of its own.
+    "--disable-lcd-text",
     `--window-size=${VIEWPORT.width},${VIEWPORT.height}`, "about:blank"];
   if (!process.env.AREA_BEHAVIOUR_HEADED) args.unshift("--headless=new");
   const command = [EDGE, ...args].map(a => /\s/.test(a) ? JSON.stringify(a) : a).join(" ");
@@ -353,7 +355,10 @@ export class Page {
     await this.send("Page.navigate", { url: this.ctx.origin + "/" + query });
     // A fixture loads in well under a second on a desk machine; a busy CI runner has taken more than 5.
     await this.waitFor(() => document.readyState === "complete" && window.__ready === true, { timeout: 20000 });
-    await this.eval(() => document.fonts.ready.then(() => true)); // no measure in the fallback face
+    // A face is asked for when its first text is laid out, and the page moves when it lands: drawn, then the faces, then
+    // drawn in them, so nothing is measured, or pressed where it stood, in the fallback face.
+    await this.frames();
+    await this.eval(() => document.fonts.ready.then(() => true));
     await this.frames();
   }
   get clock() {

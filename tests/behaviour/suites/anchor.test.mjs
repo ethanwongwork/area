@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { behaviour, must } from "../suite.mjs";
 
 const shown = page => page.eval(() => [...document.querySelectorAll(":popover-open")].length);
+/** An IntersectionObserver closes it, which tells when the browser is ready to: a busy one takes more than two frames. */
+const closes = async page => { await page.waitFor(() => !document.querySelector(":popover-open")); await page.settle(); };
 
 behaviour("anchor", ({ it }) => {
   it("a popover's arrow points at its trigger in a corner of the window, clear of the surface's corner", async page => {
@@ -61,8 +63,8 @@ behaviour("anchor", ({ it }) => {
       assert.equal(await shown(page), 1);
     });
     await page.step("scroll it away", async () => {
-      await page.eval(() => { document.querySelector("#scroller").scrollTop = 700; }); await page.settle();
-      assert.equal(await shown(page), 0);
+      await page.eval(() => { document.querySelector("#scroller").scrollTop = 700; });
+      await closes(page);
       assert.equal(await page.eval(() => document.querySelector("#scroller").scrollTop), 700, "closing scrolled the trigger back");
     });
   });
@@ -70,8 +72,8 @@ behaviour("anchor", ({ it }) => {
   it("closes when the page scrolls its trigger out of the window, and focus returns to the trigger", async page => {
     await page.click("#menu"); await page.settle();
     must(await shown(page) === 1, "the menu opened");
-    await page.eval(() => window.scrollTo(0, 900)); await page.settle();
-    assert.equal(await shown(page), 0);
+    await page.eval(() => window.scrollTo(0, 900));
+    await closes(page);
     assert.equal((await page.active()).id, "menu");
   });
 

@@ -106,8 +106,12 @@ behaviour("surfaces-rows", ({ it }) => {
       const cap = el => { // the middle of the capitals of the first line of the element's own text
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode()) && (!n.data.trim() || n.parentElement.closest(".area-sr-only")));
         const range = document.createRange(); range.selectNodeContents(n); const s = getComputedStyle(n.parentElement);
-        ctx.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; const t = ctx.measureText("H");
-        return range.getClientRects()[0].y + t.fontBoundingBoxAscent - t.actualBoundingBoxAscent / 2;
+        const font = size => { ctx.font = `${s.fontWeight} ${size}px ${s.fontFamily}`; return ctx.measureText("H"); }, size = parseFloat(s.fontSize);
+        // An H's ink at its own size is a whole number of pixels on Linux (9 for 8.5), so it is read a hundred times as large.
+        // A keycap is in the system's face, whose letters a hinting platform draws on whole pixels: there the font says how tall, at its size.
+        let tall = font(size * 100).actualBoundingBoxAscent / 100;
+        if (!/^"?Geist/.test(s.fontFamily)) { const probe = Object.assign(document.createElement("span"), { style: "position:absolute;block-size:1cap" }); n.parentElement.append(probe); tall = probe.getBoundingClientRect().height; probe.remove(); }
+        return range.getClientRects()[0].y + font(size).fontBoundingBoxAscent - tall / 2;
       };
       const box = el => el.getBoundingClientRect();
       const panel = document.querySelector("#panel"), row = panel.querySelector(".area-nav__item");

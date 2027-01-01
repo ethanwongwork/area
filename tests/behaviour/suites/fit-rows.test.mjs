@@ -16,7 +16,11 @@ const SPILL = prefix => [...document.querySelectorAll(`[data-fit^="${prefix}"]`)
     if (s.opacity === "0" || s.visibility === "hidden") continue;
     if (/hidden|clip|auto|scroll/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== "ellipsis" && s.animationName !== "area-cut-name" && !el.matches("input, .area-tabs__reserve")) out.push(`${id}: ${el.className} cuts ${el.scrollWidth - el.clientWidth}`);
     const boxes = [[el.getBoundingClientRect(), el.parentElement]];
-    for (const n of el.childNodes) if (n.nodeType === 3 && n.data.trim()) { const r = document.createRange(); r.selectNodeContents(n); boxes.push([r.getBoundingClientRect(), el]); }
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.data.trim()) {
+      // Where spaces are kept, the one a line breaks at hangs past its end with nothing to see: there each word is read.
+      const runs = s.whiteSpace === "pre-wrap" ? [...n.data.matchAll(/\S+/g)].map(w => [w.index, w.index + w[0].length]) : [[0, n.length]];
+      for (const [from, to] of runs) { const r = document.createRange(); r.setStart(n, from); r.setEnd(n, to); boxes.push([r.getBoundingClientRect(), el]); }
+    }
     for (const [box, from] of boxes) { const [l, r] = seen(box, from), past = Math.max(room.left - l, r - room.right); if (r > l && past > 1 && !(from === el.parentElement && el.matches(".area-step__row") && past <= 4)) out.push(`${id}: ${el.className || el.tagName} +${past.toFixed(1)}`); }
   }
   return out;
@@ -28,7 +32,7 @@ const inside = (b, name) => { assert.ok(b.shown, `${name} is open`); for (const 
 
 behaviour("fit-rows", ({ it }) => {
   const live = (name, query, fn) => it(name, async page => { try { await fn(page); } finally { await size(page, 1200, 800); } }, { query: `?live=${query}` });
-  const still = (name, prefixes, more) => it(name, async page => { for (const p of prefixes) await none(page, p); await more?.(page); }, { fresh: false });
+  const still = (name, prefixes, more) => it(name, async page => { await page.settle(); /* a part still opening clips what it holds */ for (const p of prefixes) await none(page, p); await more?.(page); }, { fresh: false });
 
   // --- P1 ---
   const ROWS = s => { const menu = document.querySelector(s), row = parseFloat(getComputedStyle(menu).getPropertyValue("--area-ui-row")) || 30; return { rows: [...new Set([...menu.querySelectorAll(":scope .area-menu__item:not(:has(.area-menu__description))")].filter(r => r.closest("[role=menu]") === menu).map(r => r.offsetHeight))], row, scrolls: menu.scrollHeight > menu.clientHeight + 1, height: menu.offsetHeight }; };
