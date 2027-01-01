@@ -86,7 +86,9 @@ fifteen minutes, most of it the build) runs:
 
 Four more jobs run when CSS, tokens, React, icons, the app, the checks or the lockfile change
 (a `changes` job reads the pull request's paths; on `main` and a manual run they always run):
-**behaviour** (`npm run build`, then `test:behaviour` in headless Edge), **rendered**
+**behaviour** (`npm run build`, then `test:behaviour` in headless Edge, in four parts side by side since
+2027-01-01: `npm run test:behaviour -- --test-shard=1/4` runs one; **Behaviour suites (headless Edge)** passes when all
+four do), **rendered**
 (`check:rendered` at the defaults, every family), **rendered-corners** (the corners' fast subset)
 and **output** (`test:output`, then `area init`, `area build` and `area check` on the starter
 system: a file that keeps to the system passes, one with a literal colour fails; the repository

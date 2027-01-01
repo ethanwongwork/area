@@ -138,12 +138,19 @@ jobs:
             echo "output=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # Four parts side by side (node --test's own shards, one suite file to one part): the suites outgrew one runner's
+  # 20 minutes (run 53117534135 was cut off a little over halfway). `behaviour-result` below carries the job's name, so
+  # a pull request still reads one result.
   behaviour:
-    name: Behaviour suites (headless Edge)
+    name: Behaviour suites, part ${{ matrix.part }} of 4
     needs: changes
     if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
     steps:
@@ -177,10 +184,28 @@ jobs:
         run: npm run build
 
       # run.mjs starts Edge once first and stops with its cause if it cannot; the step limit keeps a hang from taking
-      # the job's 40 minutes (a full run is about 2 minutes on a laptop).
+      # the job's 40 minutes (a full run is about 15 minutes on a laptop).
       - name: Behaviour suites
         timeout-minutes: 20
-        run: npm run test:behaviour
+        run: npm run test:behaviour -- --test-shard=${{ matrix.part }}/4
+
+  # Passes only when every part passed, or when the change needs no browser and all four were skipped.
+  behaviour-result:
+    name: Behaviour suites (headless Edge)
+    needs: [changes, behaviour]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          BROWSER: ${{ needs.changes.outputs.browser }}
+          CHANGES: ${{ needs.changes.result }}
+          PARTS: ${{ needs.behaviour.result }}
+        run: |
+          echo "changes: $CHANGES, browser: $BROWSER, parts: $PARTS"
+          [ "$CHANGES" = success ] || exit 1
+          [ "$PARTS" = success ] || { [ "$BROWSER" = false ] && [ "$PARTS" = skipped ]; }
 
   rendered:
     name: Rendered checks (defaults, every family)
