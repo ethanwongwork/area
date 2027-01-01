@@ -31,7 +31,9 @@ try {
   // Copy actual installed peers/tools into isolation; no Area workspace links or registry access.
   const require=createRequire(import.meta.url);
   for(const name of ['react','react-dom','scheduler','csstype','@types/react','@types/react-dom','typescript','esbuild','@esbuild/'+process.platform+'-'+process.arch]) {
-    const packagePath=require.resolve(name+'/package.json');
+    // esbuild's platform package can sit under esbuild's own node_modules, so look from esbuild first.
+    const from=name.startsWith('@esbuild/')?createRequire(require.resolve('esbuild/package.json')):require;
+    const packagePath=from.resolve(name+'/package.json');
     await cp(dirname(packagePath),join(temp,'node_modules',name),{recursive:true});
   }
   await writeFile(join(temp,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'NodeNext',moduleResolution:'NodeNext',jsx:'react-jsx',strict:true,skipLibCheck:false,noEmit:true},include:['types.tsx']}));
