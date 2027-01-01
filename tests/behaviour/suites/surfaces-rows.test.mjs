@@ -107,10 +107,10 @@ behaviour("surfaces-rows", ({ it }) => {
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = walk.nextNode()) && (!n.data.trim() || n.parentElement.closest(".area-sr-only")));
         const range = document.createRange(); range.selectNodeContents(n); const s = getComputedStyle(n.parentElement);
         const font = size => { ctx.font = `${s.fontWeight} ${size}px ${s.fontFamily}`; return ctx.measureText("H"); }, size = parseFloat(s.fontSize);
-        // An H's ink is a whole number of pixels on Linux (9 for 8.5 at 12), so it is read large, at 200; past 256 the
-        // browser scales it up from a small one again.
+        // An H's ink is rounded out to a whole pixel on Linux (9 for 8.5 at 12), so it is read large, at every size from
+        // 200 to the 256 past which the browser scales a small one up, and the least of them is the one rounding added least to.
         // A keycap is in the system's face, whose letters a hinting platform draws on whole pixels: there the font says how tall, at its size.
-        let tall = font(200).actualBoundingBoxAscent / 200 * size;
+        let tall = Math.min(...Array.from({ length: 57 }, (_, i) => font(200 + i).actualBoundingBoxAscent / (200 + i))) * size;
         if (!/^"?Geist/.test(s.fontFamily)) { const probe = Object.assign(document.createElement("span"), { style: "position:absolute;block-size:1cap" }); n.parentElement.append(probe); tall = probe.getBoundingClientRect().height; probe.remove(); }
         return range.getClientRects()[0].y + font(size).fontBoundingBoxAscent - tall / 2;
       };
