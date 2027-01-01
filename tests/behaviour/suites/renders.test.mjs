@@ -21,7 +21,8 @@ behaviour("renders", ({ it }) => {
 
   it("after that each still tells the page's latest callback, and shows its change", async page => {
     for (let i = 0; i < 2; i++) { await page.eval(() => window.__page()); await page.frames(); }
-    await page.click("#accordion button"); await page.click("#checkboxes label:has([value=b])"); await page.click("#radios label:has([value=b])");
+    await page.click("#accordion button"); await page.settle(); // its panel opens and moves the rest
+    await page.click("#checkboxes label:has([value=b])"); await page.click("#radios label:has([value=b])");
     await page.click("#toggles button:nth-of-type(2)"); await page.click("#toggles button:nth-of-type(3)"); await page.settle();
     assert.deepEqual(await told(page), [["accordion", ["a"], 2], ["checkboxes", ["b"], 2], ["radios", "b", 2], ["toggles", ["b"], 2], ["toggles", ["b", "c"], 2]]);
     assert.deepEqual(await page.eval(() => [document.querySelector("#accordion button").ariaExpanded, document.querySelector("#checkboxes [value=b]").checked, document.querySelector("#radios [value=b]").checked,

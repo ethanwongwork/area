@@ -15,8 +15,9 @@
 // fontBoundingBoxAscent / Descent and the ink ascent of "H" (actualBoundingBoxAscent), which is the face's cap height.
 // That ink is rounded out to a whole pixel on Linux (10 for 9.23 at 13), which moves the cap box's centre by up to half
 // a pixel that is not there. So a face the page itself serves, whose outlines scale, is read large: at every size from
-// 200 to the 256 past which the browser scales a small one up, keeping the least (the one rounding added least to). The
-// system's own faces (a Kbd) are read at their size: they may be hinted, or drawn differently when large.
+// 200 to the 256 past which the browser scales a small one up, keeping the least (the one rounding added least to). In
+// the system's own face (a Kbd), which a platform may hint to whole pixels or draw differently when large, the font says
+// how tall it is at its size: `1cap`.
 // `capCheck` is the content-area height that metrics predict less the rect's height (0 when the two agree).
 (function install() {
   const r2 = v => Math.round(v * 100) / 100;
@@ -29,13 +30,20 @@
     if (!fonts.has(font)) {
       ctx.font = font;
       const m = ctx.measureText("H");
-      let cap = m.actualBoundingBoxAscent;
+      let cap;
       if (served(cs.fontFamily)) {
         const large = Array.from({ length: 57 }, (_, i) => {
           ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${200 + i}px ${cs.fontFamily}`;
           return ctx.measureText("H").actualBoundingBoxAscent / (200 + i);
         });
         cap = Math.min(...large) * parseFloat(cs.fontSize);
+      } else {
+        const probe = document.createElement("span");
+        probe.style.cssText = "position:absolute;visibility:hidden;block-size:1cap";
+        probe.style.font = font;
+        document.body.append(probe);
+        cap = probe.getBoundingClientRect().height;
+        probe.remove();
       }
       fonts.set(font, { ascent: m.fontBoundingBoxAscent, descent: m.fontBoundingBoxDescent, cap });
     }
